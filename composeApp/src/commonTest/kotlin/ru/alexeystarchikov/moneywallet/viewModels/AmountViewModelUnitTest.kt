@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.SavedStateHandle
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.toInt
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -12,11 +14,11 @@ class AmountViewModelUnitTest {
     @BeforeTest
     fun setup() {
         sut = AmountViewModel(SavedStateHandle())
-        sut.setup(BigDecimal.ZERO, 2, false)
     }
 
     @Test
     fun shouldReturn524() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("5")
         sut.inputNumber("2")
         sut.inputNumber("4")
@@ -25,6 +27,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReturn524Too() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("5")
         sut.inputNumber("2")
         sut.inputNumber("4")
@@ -34,6 +37,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReturn524_1() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("5")
         sut.inputNumber("2")
         sut.inputNumber("4")
@@ -44,6 +48,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReturn123_456() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("2")
         sut.inputNumber("3")
@@ -56,6 +61,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReturn583839_5831() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("5")
         sut.inputNumber("8")
         sut.inputNumber("3")
@@ -72,6 +78,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReturn123_456_del_del_del() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("2")
         sut.inputNumber("3")
@@ -87,6 +94,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReturn123_456_del_del_del_1() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("2")
         sut.inputNumber("3")
@@ -103,6 +111,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReturn123_456_del_del_del_del() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("2")
         sut.inputNumber("3")
@@ -119,6 +128,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldReturn123_456_del_del_del_del_1() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("2")
         sut.inputNumber("3")
@@ -136,6 +146,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun number_after_operation() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.inputNumber("1")
@@ -243,6 +254,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun longFraction() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("4")
         sut.inputNumber("7")
         sut.separator()
@@ -260,7 +272,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun backAfterSetup() {
-        sut.setup(BigDecimal.valueOf(144.55), 2, false)
+        sut.setup(BigDecimal.fromDouble(144.55), 2, false)
         sut.back()
         sut.back()
         sut.separator()
@@ -270,6 +282,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun operationsAfterEquals() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.minus()
@@ -284,6 +297,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun crashOnMinusAfterReset() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.minus()
@@ -301,6 +315,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun crashOnClear() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("7")
         sut.inputNumber("6")
         sut.inputNumber("9")
@@ -325,6 +340,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun deleteAfterSomeCalculations() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("5")
         sut.inputNumber("2")
         sut.divide()
@@ -344,6 +360,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun fullNumberDeleteInCalculation() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.inputNumber("0")
@@ -360,6 +377,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun fullNumberDeleteInCalculation1() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.inputNumber("0")
@@ -376,6 +394,7 @@ class AmountViewModelUnitTest {
 
     @Test
     fun shouldResetAfterEqual() {
+        sut.setup(BigDecimal.ZERO, 2, false)
         sut.inputNumber("1")
         sut.inputNumber("0")
         sut.separator()
@@ -409,6 +428,23 @@ class AmountViewModelUnitTest {
         sut.inputNumber("5")
         sut.equals()
         assertEquals(5.0, sut.getCurrentNumber().toDouble(), 1e-2)
+    }
+
+    @Test
+    fun `should delete digits from long decimal`() {
+        sut.setup(BigDecimal.ZERO, 2, false)
+        sut.inputNumber("0")
+        sut.separator()
+        sut.inputNumber("1")
+        sut.inputNumber("2")
+        sut.inputNumber("0")
+        sut.inputNumber("0")
+        sut.inputNumber("3")
+        sut.back()
+        sut.back()
+        sut.back()
+
+        assertEquals(0.12, sut.getCurrentNumber().toDouble(), 1e-4)
     }
 
     @Test
@@ -459,11 +495,11 @@ class AmountViewModelUnitTest {
 
     @Test
     fun `should limit decimals with precision value`() {
-        sut.setup(BigDecimal(5), 1, false)
+        sut.setup(BigDecimal.fromInt(5), 1, false)
         sut.divide()
         sut.inputNumber("4")
         sut.equals()
 
-        assertEquals(BigDecimal(12).divide(BigDecimal.TEN), sut.getCurrentNumber())
+        assertEquals(BigDecimal.fromInt(12).divide(BigDecimal.TEN), sut.getCurrentNumber())
     }
 }

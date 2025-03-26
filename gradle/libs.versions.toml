@@ -52,7 +52,6 @@ retrofit = "2.11.0"
 retrofit2-kotlinx-serialization-converter = "1.0.0"
 room = "2.7.0-rc02"
 sqlite = "2.5.0-rc02"
-runner = "1.6.2"
 rustore-appupdate = "8.0.0"
 rustore-billingclient = "8.0.0"
 rustore-review = "8.0.0"
@@ -71,12 +70,10 @@ measure-android-sdk = "0.9.0"
 appcenter = "5.0.6"
 human-readable = "1.11.0"
 ksoup = "0.2.2"
-kotlin-native-bigdecimal = "1.0.1"
+bignum = "0.3.10"
 
 kotlin = "2.1.10"
 kotlinx-coroutines = "1.10.1"
-
-material-icons-extended = "1.7.8"
 
 mockk = "1.13.17"
 kover = "0.9.1"
@@ -179,7 +176,8 @@ test-ktor-client = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
 humanReadable = { module = "nl.jacobras:Human-Readable", version.ref = "human-readable" }
 kotlin-ksoup = { module = "com.fleeksoft.ksoup:ksoup", version.ref = "ksoup" }
-kotlin-native-bigdecimal = { module = "com.crossoid:kotlin-native-bigdecimal", version.ref = "kotlin-native-bigdecimal" }
+kotlin-bignum = { module = "com.ionspin.kotlin:bignum", version.ref = "bignum" }
+kotlin-bignum-serialization = { module = "com.ionspin.kotlin:bignum-serialization-kotlinx", version.ref = "bignum" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }

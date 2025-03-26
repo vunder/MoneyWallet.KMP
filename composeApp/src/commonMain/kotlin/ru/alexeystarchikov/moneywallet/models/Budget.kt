@@ -5,9 +5,9 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @Entity(

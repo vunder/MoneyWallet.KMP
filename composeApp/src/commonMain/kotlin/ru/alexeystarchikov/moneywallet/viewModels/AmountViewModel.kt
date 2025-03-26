@@ -2,19 +2,20 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.DecimalMode
+import com.ionspin.kotlin.bignum.decimal.RoundingMode
+import com.ionspin.kotlin.bignum.integer.BigInteger
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
-import java.math.BigDecimal
-import java.math.BigInteger
-import java.math.MathContext
-import java.math.RoundingMode
 
 class AmountViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
+    private val decimalMode = DecimalMode(30, RoundingMode.ROUND_HALF_TO_EVEN)
     private val _currentNumber = savedStateHandle.getStateFlow("current-number", "")
-    val currentNumber = _currentNumber.map { it.convertToBigDecimal().toString() }
+    val currentNumber = _currentNumber.map { it.convertToBigDecimal().toPlainString() }
 
     val history = savedStateHandle.getStateFlow("history", "")
 
@@ -37,8 +38,17 @@ class AmountViewModel(
     private fun hasDecimalSeparator(): Boolean =
         savedStateHandle.get<Boolean>("has-decimal-separator") ?: false
 
-    private fun setDecimalPoints(value: Int) = savedStateHandle.set("decimal-points", value)
+    private fun setDecimalPoints(value: Int, isGreaterThenOne: Boolean) {
+        savedStateHandle["decimal-points"] = value
+        savedStateHandle["greater-then-one"] = isGreaterThenOne
+    }
+
     private fun getDecimalPoints(): Int = savedStateHandle.get<Int>("decimal-points") ?: 0
+
+    // Is the current number > 1. Otherwise, it is between 0..1
+    private fun isGreaterThenOne(): Boolean =
+        savedStateHandle.get<Boolean>("greater-then-one") ?: false
+
     private fun setDigits(value: Int) = savedStateHandle.set("digits", value)
     private fun getDigits(): Int = savedStateHandle.get<Int>("digits") ?: 0
     private fun setPrecision(value: Int) = savedStateHandle.set("precision", value)
@@ -62,14 +72,15 @@ class AmountViewModel(
         setCurrentNumber(amount)
         val fraction: Int
         if (amount.compareTo(BigDecimal.ZERO) != 0) {
-            setDigits(amount.unscaledValue().toString().length)
-            fraction = amount.scale()
+            val digits = amount.numberOfDecimalDigits().toInt()
+            setDigits(digits)
+            fraction = digits - amount.exponent.toInt() - 1
         } else {
             setDigits(0)
             fraction = 0
         }
         setHasDecimalSeparator(fraction > 0)
-        setDecimalPoints(fraction)
+        setDecimalPoints(fraction, amount.abs() > BigDecimal.ONE)
         setHistory("")
         setOperation("")
         setNewInput(true)
@@ -79,7 +90,7 @@ class AmountViewModel(
         if (isNewInput()) {
             setCurrentNumber(BigDecimal.ZERO)
             setDigits(0)
-            setDecimalPoints(0)
+            setDecimalPoints(0, false)
             setHasDecimalSeparator(false)
             setNewInput(false)
             if (getHistory().isNotEmpty()) {
@@ -90,21 +101,27 @@ class AmountViewModel(
         val number = digit.toInt()
         val digits = getDigits()
         if (digits > 0) {
-            current = BigDecimal(current.unscaledValue()).multiply(BigDecimal.TEN)
+            current = BigDecimal.fromBigInteger(current.significand).multiply(BigDecimal.TEN)
         }
         if (digits > 0 || number != 0)
             setDigits(digits + 1)
         if (number != 0) {
             current =
                 if (isNegative())
-                    current.subtract(BigDecimal.valueOf(number.toLong()))
+                    current.subtract(BigDecimal.fromInt(number))
                 else
-                    current.add(BigDecimal.valueOf(number.toLong()))
+                    current.add(BigDecimal.fromInt(number))
         }
         if (hasDecimalSeparator()) {
             val fraction = getDecimalPoints() + 1
-            setDecimalPoints(fraction)
-            current = BigDecimal.valueOf(current.toLong(), fraction)
+            var exponent = digits - fraction.toLong()
+            if (!isGreaterThenOne())
+                exponent = -exponent
+            current = BigDecimal.fromBigIntegerWithExponent(
+                current.toBigInteger(),
+                exponent
+            )
+            setDecimalPoints(fraction, current.abs() > BigDecimal.ONE)
         }
         setCurrentNumber(current)
     }
@@ -125,6 +142,7 @@ class AmountViewModel(
                 setNegative(false)
             }
         }
+        setDecimalPoints(getDecimalPoints(), getCurrentNumber().abs() > BigDecimal.ONE)
     }
 
     //"Backspace" operation
@@ -140,17 +158,20 @@ class AmountViewModel(
         if (hasDecimalSeparator()) {
             var fraction = getDecimalPoints()
             if (fraction > 0) {
-                current = BigDecimal(
-                    current.unscaledValue().divide(BigInteger.TEN),
-                    --fraction
+                var exponent = digits - 1 - (fraction--).toLong()
+                if (!isGreaterThenOne())
+                    exponent = -exponent
+                current = BigDecimal.fromBigIntegerWithExponent(
+                    current.significand.divide(BigInteger.TEN),
+                    exponent
                 )
-                setDecimalPoints(fraction)
+                setDecimalPoints(fraction, current.abs() > BigDecimal.ONE)
             } else {
-                current = BigDecimal(current.unscaledValue().divide(BigInteger.TEN))
+                current = BigDecimal.fromBigInteger(current.significand.divide(BigInteger.TEN))
                 setHasDecimalSeparator(false)
             }
         } else {
-            current = BigDecimal(current.unscaledValue().divide(BigInteger.TEN))
+            current = BigDecimal.fromBigInteger(current.significand.divide(BigInteger.TEN))
         }
         setCurrentNumber(current)
     }
@@ -172,10 +193,10 @@ class AmountViewModel(
         if (calculate()) {
             setCurrentNumber(getAmount() ?: BigDecimal.ZERO)
             setAmount(null)
-            setDigits(getCurrentNumber().unscaledValue().toString().length)
-            val fraction = getCurrentNumber().scale()
+            setDigits(getCurrentNumber().significand.toString().length)
+            val fraction = getCurrentNumber().exponent.toInt()
             setHasDecimalSeparator(fraction > 0)
-            setDecimalPoints(fraction)
+            setDecimalPoints(fraction, getCurrentNumber().abs() > BigDecimal.ONE)
             setHistory("")
             setNewInput(true)
         }
@@ -192,7 +213,7 @@ class AmountViewModel(
         setAmount(null)
         setCurrentNumber(BigDecimal.ZERO)
         setDigits(0)
-        setDecimalPoints(0)
+        setDecimalPoints(0, false)
         setHasDecimalSeparator(false)
         setNewInput(true)
         setHistory("")
@@ -213,7 +234,11 @@ class AmountViewModel(
             setHistory(history.removeRange(history.length - 3, history.length))
         } else {
             //There were no operations
-            setHistory(getHistory() + getCurrentNumber().toString())
+            val num = if (hasDecimalSeparator())
+                getCurrentNumber().scale(getDecimalPoints().toLong())
+            else
+                getCurrentNumber()
+            setHistory(getHistory() + num.toPlainString())
         }
         setCurrentNumber(getAmount() ?: BigDecimal.ZERO)
         setHistory(getHistory() + " $value ")
@@ -234,10 +259,16 @@ class AmountViewModel(
                 if (getCurrentNumber().compareTo(BigDecimal.ZERO) == 0) {
                     return false
                 }
-                amount = amount.divide(getCurrentNumber(), MathContext.DECIMAL128)
+                amount = amount.divide(getCurrentNumber(), decimalMode)
                 val precision = getPrecision()
-                if (amount.scale() > precision) {
-                    amount = amount.setScale(precision, RoundingMode.HALF_EVEN)
+                val digits = amount.numberOfDecimalDigits()
+                val pointIndex = amount.toStringExpanded().indexOf('.')
+                val currentPrecision = if (pointIndex > 0)
+                    digits - pointIndex + 1
+                else
+                    digits
+                if (currentPrecision > precision) {
+                    amount = amount.scale(precision.toLong())
                 }
             }
         }

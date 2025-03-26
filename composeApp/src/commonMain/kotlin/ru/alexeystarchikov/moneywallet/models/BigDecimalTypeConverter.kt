@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 object BigDecimalTypeConverter {
     //    @TypeConverter
@@ -14,11 +14,11 @@ object BigDecimalTypeConverter {
     //    }
     @TypeConverter
     fun toNullableReal(value: BigDecimal?): Double? {
-        return value?.toDouble()
+        return value?.doubleValue()
     }
 
     @TypeConverter
     fun toNullableBigDecimal(value: Double?): BigDecimal? {
-        return if (value == null) null else BigDecimal.valueOf(value)
+        return if (value == null) null else BigDecimal.fromDouble(value)
     }
 }

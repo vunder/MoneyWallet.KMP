@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
 
 sealed class ProjectionModel {
     data class ProjectionData(

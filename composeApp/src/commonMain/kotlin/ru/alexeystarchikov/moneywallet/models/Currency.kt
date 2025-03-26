@@ -5,9 +5,8 @@ import androidx.room.Entity
 import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.text.NumberFormat
 import kotlin.uuid.Uuid
 
@@ -66,7 +65,7 @@ data class Currency(
             numberFormat.minimumFractionDigits = digits
         val stringAmount = StringBuilder(
             numberFormat.format(
-                amountValue!!.setScale(digits, RoundingMode.HALF_EVEN).toDouble()
+                amountValue!!.scale(digits.toLong()).doubleValue()
             )
         )
         if (addSuffix) {

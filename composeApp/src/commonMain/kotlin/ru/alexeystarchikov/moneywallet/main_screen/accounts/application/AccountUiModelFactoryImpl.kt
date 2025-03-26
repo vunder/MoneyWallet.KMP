@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -11,8 +14,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
-import java.math.RoundingMode
 import kotlin.math.abs
 
 class AccountUiModelFactoryImpl(
@@ -53,7 +54,7 @@ class AccountUiModelFactoryImpl(
                         AccountBalance.ZERO,
                     creditUsage = if (hasCreditLimit)
                         try {
-                            available.divide(creditLimit, currency.digits, RoundingMode.HALF_UP)
+                            available.divide(creditLimit).scale(currency.digits.toLong())
                                 .abs().toFloat()
                         } catch (ex: Throwable) {
                             CrashesHelper.logError(

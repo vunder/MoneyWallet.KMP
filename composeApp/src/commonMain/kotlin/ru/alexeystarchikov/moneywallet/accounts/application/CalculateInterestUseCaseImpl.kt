@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 class CalculateInterestUseCaseImpl(
@@ -35,7 +35,7 @@ class CalculateInterestUseCaseImpl(
         var interest = BigDecimal.ZERO
         val sql =
             "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date>=? AND Date<?"
-        val dailyRate = BigDecimal.valueOf(rate / 100.0 / 365.0)
+        val dailyRate = BigDecimal.fromDouble(rate / 100.0 / 365.0)
         while (nextDay <= toDate) {
             val dayChanges = database.transactionDao.sumTransactions(
                 RoomRawQuery(sql) {

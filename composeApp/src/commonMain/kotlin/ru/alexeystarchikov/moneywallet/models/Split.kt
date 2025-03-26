@@ -5,8 +5,8 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @Entity(
@@ -40,12 +40,13 @@ data class Split(
     var transactionId: Uuid = emptyGuid()
 ) : SyncModel() {
     override fun equals(other: Any?): Boolean {
-        if (super.equals(other)) return true
-        val otherSplit = other as Split?
-        return amount.compareTo(otherSplit?.amount) == 0 &&
-                categoryId == otherSplit?.categoryId &&
-                projectId == otherSplit?.projectId &&
-                memo == otherSplit?.memo
+        if (super.equals(other))
+            return true
+        val otherSplit = other as Split? ?: return false
+        return amount.compare(otherSplit.amount) == 0 &&
+                categoryId == otherSplit.categoryId &&
+                projectId == otherSplit.projectId &&
+                memo == otherSplit.memo
     }
 
     override fun hashCode(): Int = super.hashCode()

@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -121,7 +121,7 @@ class AccountUiModelFactoryImplUnitTest {
     @Test
     fun should_has_zero_available_for_credit_card_without_limit() = runTest {
         val result = sut.create(
-            Account(type = AccountType.CreditCard, balance = BigDecimal(17)),
+            Account(type = AccountType.CreditCard, balance = BigDecimal.fromInt(17)),
             Currency.UNKNOWN
         ) as AccountUiModel.CreditCardAccountUiModel
 
@@ -134,7 +134,7 @@ class AccountUiModelFactoryImplUnitTest {
             val result = sut.create(
                 Account(
                     type = AccountType.CreditCard,
-                    balance = BigDecimal(17),
+                    balance = BigDecimal.fromInt(17),
                     additionalInfo = Account.CREDIT_LIMIT_INFO + "=" + value
                 ),
                 Currency.UNKNOWN
@@ -149,19 +149,19 @@ class AccountUiModelFactoryImplUnitTest {
         val result = sut.create(
             Account(
                 type = AccountType.CreditCard,
-                balance = BigDecimal(-17),
+                balance = BigDecimal.fromInt(-17),
                 additionalInfo = Account.CREDIT_LIMIT_INFO + "=-50"
             ),
             Currency.UNKNOWN
         ) as AccountUiModel.CreditCardAccountUiModel
 
-        assertEquals(33.0, result.available.value.toDouble())
+        assertEquals(33.0, result.available.value.doubleValue())
     }
 
     @Test
     fun should_has_zero_available_for_debit_card_without_limit() = runTest {
         val result = sut.create(
-            Account(type = AccountType.DebitCard, balance = BigDecimal(17)),
+            Account(type = AccountType.DebitCard, balance = BigDecimal.fromInt(17)),
             Currency.UNKNOWN
         ) as AccountUiModel.DebitCardAccountUiModel
 
@@ -174,7 +174,7 @@ class AccountUiModelFactoryImplUnitTest {
             val result = sut.create(
                 Account(
                     type = AccountType.DebitCard,
-                    balance = BigDecimal(17),
+                    balance = BigDecimal.fromInt(17),
                     additionalInfo = Account.OVERDRAFT_INFO + "=" + value
                 ),
                 Currency.UNKNOWN
@@ -189,20 +189,20 @@ class AccountUiModelFactoryImplUnitTest {
         val result = sut.create(
             Account(
                 type = AccountType.DebitCard,
-                balance = BigDecimal(5),
+                balance = BigDecimal.fromInt(5),
                 additionalInfo = Account.OVERDRAFT_INFO + "=50"
             ),
             Currency.UNKNOWN
         ) as AccountUiModel.DebitCardAccountUiModel
 
-        assertEquals(55.0, result.available.value.toDouble())
+        assertEquals(55.0, result.available.value.doubleValue())
     }
 
     @Test
     fun should_has_owe_null_for_loan_when_balance_is_zero() = runTest {
         listOf(0.0, -3.637978807091713E-12, 1.1641532182693481E-10).forEach { value ->
             val result = sut.create(
-                Account(type = AccountType.Loan, balance = BigDecimal(value)),
+                Account(type = AccountType.Loan, balance = BigDecimal.fromDouble(value)),
                 Currency.UNKNOWN
             ) as AccountUiModel.LoanAccountUiModel
 
@@ -213,7 +213,7 @@ class AccountUiModelFactoryImplUnitTest {
     @Test
     fun should_has_owe_true_for_loan_when_balance_is_positive() = runTest {
         val result = sut.create(
-            Account(type = AccountType.Loan, balance = BigDecimal(123)),
+            Account(type = AccountType.Loan, balance = BigDecimal.fromInt(123)),
             Currency.UNKNOWN
         ) as AccountUiModel.LoanAccountUiModel
 
@@ -223,7 +223,7 @@ class AccountUiModelFactoryImplUnitTest {
     @Test
     fun should_has_owe_true_for_loan_when_balance_is_negative() = runTest {
         val result = sut.create(
-            Account(type = AccountType.Loan, balance = BigDecimal(-123)),
+            Account(type = AccountType.Loan, balance = BigDecimal.fromInt(-123)),
             Currency.UNKNOWN
         ) as AccountUiModel.LoanAccountUiModel
 

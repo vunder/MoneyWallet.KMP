@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 object AccountHelper {
     @Suppress("UNCHECKED_CAST")
@@ -12,7 +12,7 @@ object AccountHelper {
 
         return when (defaultValue) {
             is BigDecimal -> {
-                BigDecimal.valueOf(valueToken.toDouble()) as T
+                BigDecimal.fromDouble(valueToken.toDouble()) as T
             }
 
             is Float -> {
@@ -45,7 +45,8 @@ object AccountHelper {
     }
 
     fun <T> setValue(info: String?, name: String?, value: T?): String {
-        if (info.isNullOrBlank()) return name + "=" + getStringValue(value)
+        if (info.isNullOrBlank())
+            return name + "=" + getStringValue(value)
         val tokens = info.split('&')
         val pairs: MutableList<String?> = ArrayList()
         var added = false

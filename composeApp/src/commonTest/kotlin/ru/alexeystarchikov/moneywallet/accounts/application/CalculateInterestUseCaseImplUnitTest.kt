@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.mockk.coEvery
 import io.mockk.coVerify
 import io.mockk.every
@@ -12,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.helpers.new
-import java.math.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

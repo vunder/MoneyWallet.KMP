@@ -1,16 +1,27 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import java.math.BigDecimal
-import java.math.BigInteger
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
+import kotlinx.serialization.json.Json
 
-fun BigDecimal.roundBy(decimalPoints: Int): BigDecimal {
-    val scaled = this.scaleByPowerOfTen(decimalPoints).toLong()
-    return BigDecimal.valueOf(scaled).scaleByPowerOfTen(-decimalPoints).stripTrailingZeros()
+fun BigDecimal.roundBy(decimalPoints: Int): BigDecimal = this.scale(decimalPoints.toLong())
+
+fun BigDecimal.convertToString() = Json.encodeToString(BigDecimalArraySerializer, this)
+
+fun String.convertToBigDecimal(): BigDecimal =
+    Json.decodeFromString(BigDecimalArraySerializer, this)
+
+inline fun <T> Iterable<T>.sumBigDecimal(selector: (T) -> BigDecimal): BigDecimal {
+    var sum: BigDecimal = BigDecimal.ZERO
+    for (element in this) {
+        sum += selector(element)
+    }
+    return sum
 }
 
-fun BigDecimal.convertToString() = "${this.unscaledValue()}|${this.scale()}"
+inline fun BigDecimal.min(other: BigDecimal) = if (this < other) this else other
+inline fun BigDecimal.max(other: BigDecimal) = if (this > other) this else other
 
-fun String.convertToBigDecimal(): BigDecimal {
-    val parts = this.split('|')
-    return BigDecimal(BigInteger(parts[0]), parts[1].toInt())
-}
+inline fun BigDecimal.toDouble() = this.doubleValue(false)
+inline fun BigDecimal.toFloat() = this.floatValue(false)
+inline fun BigDecimal.toInt() = this.intValue(false)

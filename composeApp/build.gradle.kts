@@ -249,6 +249,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
         }
         commonMain.dependencies {
+            // Compose
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material)
@@ -286,6 +287,8 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
 
             // Third-party
+            implementation(libs.kotlin.bignum)
+            implementation(libs.kotlin.bignum.serialization)
             implementation(libs.kotlinx.datetime)
             implementation(libs.compose.calendar)
             implementation(libs.reorderable) // Compose reorder
@@ -294,7 +297,7 @@ kotlin {
             implementation(libs.kotlin.ksoup)
 
             // Java lib for Excel files
-            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
+//            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
 
             // Ktor
             implementation(libs.ktor.client.core)
@@ -309,7 +312,6 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
-            implementation(libs.kotlin.native.bigdecimal)
         }
         commonTest.dependencies {
             implementation(libs.test.kotlin)
