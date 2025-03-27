@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.Serializable
-import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
-import java.math.BigDecimal
 
 @Serializable
 sealed interface Amount {
@@ -13,7 +13,7 @@ sealed interface Amount {
     data class IncomeAmount(
         override val text: String,
 
-        @Serializable(with = BigDecimalSerializer::class)
+        @Serializable(with = BigDecimalArraySerializer::class)
         override val value: BigDecimal
     ) : Amount
 
@@ -21,7 +21,7 @@ sealed interface Amount {
     data class ExpenseAmount(
         override val text: String,
 
-        @Serializable(with = BigDecimalSerializer::class)
+        @Serializable(with = BigDecimalArraySerializer::class)
         override val value: BigDecimal
     ) : Amount
 
@@ -29,7 +29,7 @@ sealed interface Amount {
     data class TransferAmount(
         override val text: String,
 
-        @Serializable(with = BigDecimalSerializer::class)
+        @Serializable(with = BigDecimalArraySerializer::class)
         override val value: BigDecimal,
         val isIncome: Boolean
     ) : Amount

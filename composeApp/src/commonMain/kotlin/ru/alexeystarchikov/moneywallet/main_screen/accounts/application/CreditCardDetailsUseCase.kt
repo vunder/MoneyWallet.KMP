@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 class CreditCardDetailsUseCase(
     database: MoneyWalletDatabase,

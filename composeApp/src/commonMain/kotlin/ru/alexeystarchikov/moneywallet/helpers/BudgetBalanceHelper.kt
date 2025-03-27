@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 object BudgetBalanceHelper {

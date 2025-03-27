@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,15 +26,13 @@ import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
-import java.math.MathContext
 import kotlin.uuid.Uuid
 
 class BudgetsViewModel(
@@ -81,7 +80,7 @@ class BudgetsViewModel(
             val progress =
                 if (budget.balance != null && budget.limit.compareTo(BigDecimal.ZERO) != 0) {
                     budget.balance!!
-                        .divide(budget.limit, MathContext.DECIMAL128)
+                        .divide(budget.limit)
                         .abs()
                         .toFloat()
                 } else {

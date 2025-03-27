@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 suspend fun ScheduleHistoryDetails.toUiModel(
     dateFormat: DateTimeFormat<LocalDate>,

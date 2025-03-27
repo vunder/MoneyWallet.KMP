@@ -1,8 +1,9 @@
 package ru.alexeystarchikov.moneywallet.services.notifications.models
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
-import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -11,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @Serializable
@@ -21,7 +21,7 @@ data class TransactionNotificationModel(
     var Receiver: Receiver? = null,
     var Date: LocalDateTime? = null,
     var Account: Account? = null,
-    @Serializable(with = BigDecimalSerializer::class)
+    @Serializable(with = BigDecimalArraySerializer::class)
     var Amount: BigDecimal? = null,
     var Category: Category? = null,
     var Project: Project? = null,

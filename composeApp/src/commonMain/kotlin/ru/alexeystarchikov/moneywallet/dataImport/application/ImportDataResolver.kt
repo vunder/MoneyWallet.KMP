@@ -6,7 +6,8 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
 
 class ImportDataResolver private constructor(
@@ -65,7 +66,7 @@ class ImportDataResolver private constructor(
         var parentId = project?.id
         if (project == null) {
             if (parts.size == 1) {
-                project = Project(parts[0])
+                project = Project(id = Uuid.new(), name = parts[0])
                 database.projectDao.add(project)
                 parentId = project.id
             } else {
@@ -73,9 +74,12 @@ class ImportDataResolver private constructor(
                     project =
                         projects.find { it.parentId == parentId && it.name.equals(parts[i], true) }
                     if (project == null) {
-                        project = Project(parts[i], null)
-                        project.parentId = parentId
-                        project.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                        project = Project(
+                            id = Uuid.new(),
+                            name = parts[i],
+                            parentId = parentId,
+                            fullName = parts.copyOfRange(0, i + 1).joinToString(":")
+                        )
                         database.projectDao.add(project)
                         projects.add(project)
                     }

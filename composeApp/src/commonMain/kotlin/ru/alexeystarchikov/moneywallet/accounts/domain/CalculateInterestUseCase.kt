@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
 import kotlinx.datetime.LocalDate
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 /**

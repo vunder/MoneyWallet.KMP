@@ -4,7 +4,7 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 data class ImportAccountInfo(
     val sourceName: String,

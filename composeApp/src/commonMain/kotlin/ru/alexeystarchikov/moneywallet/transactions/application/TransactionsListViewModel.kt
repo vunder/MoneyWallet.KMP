@@ -50,7 +50,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -138,11 +138,11 @@ class TransactionsListViewModel(
             }
 
             params.searchPattern.toDoubleOrNull()?.let { doubleValue ->
-                val amount = BigDecimal.valueOf(doubleValue).abs()
+                val amount = BigDecimal.fromDouble(doubleValue).abs()
                 filters.add(
                     TransactionFilter.AmountFilter(
-                        amount * BigDecimal(0.95),
-                        amount * BigDecimal(1.05)
+                        amount * BigDecimal.fromDouble(0.95),
+                        amount * BigDecimal.fromDouble(1.05)
                     )
                 )
             }

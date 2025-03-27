@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -75,7 +76,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toImageData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -396,7 +396,7 @@ open class TransactionEditViewModel(
             otherTransaction.accountId = otherAccountId!!
             if (isCurrencyTransfer) {
                 val otherAmount = (_otherAmount.value?.convertToBigDecimal() ?: amount).abs()
-                    .multiply(BigDecimal.valueOf(amount.negate().signum().toLong()))
+                    .multiply(BigDecimal.fromInt(amount.negate().signum()))
                 otherTransaction.amount = otherAmount
             } else {
                 otherTransaction.amount = amount.negate()
@@ -578,7 +578,7 @@ open class TransactionEditViewModel(
             // Transaction
             delay(300) // need delay otherwise "default" amount can overwrite this value
             val sign = if (receipt.type == 1) -1 else 1
-            val amount = BigDecimal.valueOf(receipt.amount * sign)
+            val amount = BigDecimal.fromDouble(receipt.amount * sign)
             savedStateHandle["date"] = receipt.date.toString()
             savedStateHandle["amount"] = amount.convertToString()
             // Splits
@@ -636,7 +636,7 @@ open class TransactionEditViewModel(
                 splitId = Uuid.new(),
                 categoryId = null,
                 projectId = null,
-                amount = BigDecimal(item.sum),
+                amount = BigDecimal.fromDouble(item.sum),
                 memo = """${item.price} x ${item.quantity}
 ${item.name}"""
             )

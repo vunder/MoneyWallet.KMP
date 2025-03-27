@@ -6,7 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalHumanReadableSerializer
+import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -49,7 +49,7 @@ data class Account(
     @ColumnInfo(name = "AdditionalInfo")
     var additionalInfo: String? = null,
 
-    @Serializable(with = BigDecimalHumanReadableSerializer::class)
+    @Serializable(with = BigDecimalArraySerializer::class)
     @ColumnInfo(name = "Balance")
     var balance: BigDecimal? = null,
 

@@ -6,7 +6,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 class ExportDataResolver private constructor(

@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -54,6 +55,7 @@ class ProjectsViewModel(
     fun add(name: String, description: String, parent: Project?, onAdded: (Project) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
             val project = Project(name, parent)
+            project.id = Uuid.new()
             project.description = description.trim().ifBlank { null }
             database.projectDao.add(project)
             GlobalBus.post(DataChangeNotification("Project", project))

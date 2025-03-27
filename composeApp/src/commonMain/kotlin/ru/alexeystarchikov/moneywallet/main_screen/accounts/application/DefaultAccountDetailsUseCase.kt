@@ -5,7 +5,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 open class DefaultAccountDetailsUseCase(
     protected val database: MoneyWalletDatabase
@@ -31,7 +31,8 @@ open class DefaultAccountDetailsUseCase(
                     result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
                     result.add(
                         "exchange_rate_balance" to mainCurrency.amountToText(
-                            (account.balance ?: BigDecimal.ZERO).multiply(BigDecimal.valueOf(rate))
+                            (account.balance
+                                ?: BigDecimal.ZERO).multiply(BigDecimal.fromDouble(rate))
                         )
                     )
                 }

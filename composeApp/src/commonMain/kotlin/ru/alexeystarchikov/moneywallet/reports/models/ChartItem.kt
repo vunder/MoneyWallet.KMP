@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
 import androidx.compose.runtime.Stable
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
-import java.math.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import kotlin.uuid.Uuid
 
 @Stable

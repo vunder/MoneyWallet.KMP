@@ -9,6 +9,7 @@ import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -48,6 +49,8 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
@@ -58,8 +61,6 @@ import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
-import java.math.MathContext
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -447,9 +448,9 @@ class BudgetDetailsViewModel(
             if (budget.limit.compareTo(BigDecimal.ZERO) != 0) {
                 var amount =
                     if (budget.limit < BigDecimal.ZERO)
-                        budget.limit.subtract(budget.balance)
+                        budget.limit.subtract(budget.balance!!)
                     else
-                        budget.limit.add(budget.balance)
+                        budget.limit.add(budget.balance!!)
                 amount = amount.subtract(totalDiff)
                 if (budget.limit < BigDecimal.ZERO) {
                     state = if (amount > BigDecimal.ZERO)
@@ -479,7 +480,7 @@ class BudgetDetailsViewModel(
         currency: Currency,
         date: LocalDateTime
     ): BudgetInfoModel {
-        val amount = limit.subtract(balance)
+        val amount = limit.subtract(balance!!)
         val spendStatus: AmountSpend
         val leftStatus: AmountLeft
         if (limit < BigDecimal.ZERO) {
@@ -499,7 +500,7 @@ class BudgetDetailsViewModel(
         }
         val progress = if (limit.abs().toDouble() > 1e-6)
             balance!!
-                .divide(limit, MathContext.DECIMAL128)
+                .divide(limit)
                 .abs()
                 .toFloat() else 0f
 

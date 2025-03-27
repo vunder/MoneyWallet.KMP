@@ -50,7 +50,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.abs
@@ -201,7 +201,7 @@ class AccountEditViewModel(
             } else {
                 accountModel.id = Uuid.new()
                 database.accountDao.addAccount(accountModel)
-                if (getBalanceValue().abs() > BigDecimal(1e-6)) {
+                if (getBalanceValue().abs() > BigDecimal.fromDouble(1e-6)) {
                     val transaction = Transaction()
                     transaction.amount = getBalanceValue()
                     transaction.accountId = accountModel.id

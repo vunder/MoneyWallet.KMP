@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @Immutable
@@ -61,19 +61,27 @@ data class ScheduleUiModel(
                     details.transaction.otherTransactionId != null ->
                         Amount.TransferAmount(
                             amountText,
-                            details.transaction.amount.multiply(BigDecimal(currencyMultiplier)),
+                            details.transaction.amount.multiply(
+                                BigDecimal.fromDouble(
+                                    currencyMultiplier
+                                )
+                            ),
                             details.transaction.amount >= BigDecimal.ZERO
                         )
 
                     details.transaction.amount >= BigDecimal.ZERO ->
                         Amount.IncomeAmount(
                             amountText,
-                            details.transaction.amount.multiply(BigDecimal(currencyMultiplier))
+                            details.transaction.amount.multiply(
+                                BigDecimal.fromDouble(
+                                    currencyMultiplier
+                                )
+                            )
                         )
 
                     else -> Amount.ExpenseAmount(
                         amountText,
-                        details.transaction.amount.multiply(BigDecimal(currencyMultiplier))
+                        details.transaction.amount.multiply(BigDecimal.fromDouble(currencyMultiplier))
                     )
                 },
                 isConfirmed = details.transaction.isConfirmed,

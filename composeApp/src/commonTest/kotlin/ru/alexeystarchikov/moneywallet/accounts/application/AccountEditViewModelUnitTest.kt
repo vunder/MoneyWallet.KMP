@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -211,20 +211,26 @@ class AccountEditViewModelUnitTest {
     @Test
     fun `save add transaction when balance is 123,456`() = runTest {
         sut.setName("123")
-        sut.setBalance(BigDecimal(123.456))
+        sut.setBalance(BigDecimal.fromDouble(123.456))
 
         sut.save("") {}.join()
 
-        coVerify { transactionDaoMock.add(match<Transaction> { it.amount == BigDecimal(123.456) }) }
+        coVerify {
+            transactionDaoMock.add(match<Transaction> {
+                it.amount == BigDecimal.fromDouble(
+                    123.456
+                )
+            })
+        }
     }
 
     @Test
     fun `save add transaction when balance is -42`() = runTest {
         sut.setName("123")
-        sut.setBalance(BigDecimal(-42))
+        sut.setBalance(BigDecimal.fromInt(-42))
 
         sut.save("") {}.join()
 
-        coVerify { transactionDaoMock.add(match<Transaction> { it.amount == BigDecimal(-42) }) }
+        coVerify { transactionDaoMock.add(match<Transaction> { it.amount == BigDecimal.fromInt(-42) }) }
     }
 }

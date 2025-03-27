@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.domain
 
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 data class AccountBalance(val value: BigDecimal, val text: String) {
     companion object {

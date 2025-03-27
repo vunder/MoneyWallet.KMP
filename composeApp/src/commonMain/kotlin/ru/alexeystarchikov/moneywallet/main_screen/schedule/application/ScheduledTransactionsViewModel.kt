@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.skip
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -150,7 +151,7 @@ class ScheduledTransactionsViewModel(
                 else 5
             }
             .map {
-                val balanceValue = it.value.sumOf { i -> i.amount.value }
+                val balanceValue = it.value.sumBigDecimal { i -> i.amount.value }
                 val balanceText = mainCurrency.amountToText(balanceValue)
                 when (it.key) {
                     1 -> ScheduleGroup.ExpiredGroup(balanceText, it.value.toImmutableList())

@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -167,7 +168,7 @@ class AccountProjectionViewModel(
 //            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
             val projection = groups.map {
-                val amount = it.value.sumOf { x -> x.amount }
+                val amount = it.value.sumBigDecimal { x -> x.amount }
                 balance += amount
 
                 ProjectionModel.ProjectionHeader(

@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
 import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @Immutable

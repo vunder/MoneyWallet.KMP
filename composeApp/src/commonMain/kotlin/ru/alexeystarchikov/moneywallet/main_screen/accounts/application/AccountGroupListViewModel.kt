@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,7 +48,7 @@ class AccountGroupListViewModel(
             var groupBalance = BigDecimal.ZERO
             g.accounts.forEach { a ->
                 val rate = ratesSet[a.id]?.rate ?: 1.0
-                groupBalance = groupBalance.add(a.balance!!.multiply(BigDecimal(rate)))
+                groupBalance = groupBalance.add(a.balance!!.multiply(BigDecimal.fromDouble(rate)))
             }
             AccountGroupUiModel(
                 id = g.accountsGroup.id,

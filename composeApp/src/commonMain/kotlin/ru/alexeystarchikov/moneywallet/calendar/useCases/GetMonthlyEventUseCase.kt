@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
     operator fun invoke(month: LocalDate): Flow<Map<LocalDate, ImmutableList<Int>>> {

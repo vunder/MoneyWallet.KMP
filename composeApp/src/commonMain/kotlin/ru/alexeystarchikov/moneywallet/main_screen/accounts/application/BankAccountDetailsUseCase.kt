@@ -12,7 +12,8 @@ import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import kotlin.math.abs
 import kotlin.math.absoluteValue
 import kotlin.math.pow
@@ -66,7 +67,7 @@ class BankAccountDetailsUseCase(
             if (incomeTax.absoluteValue > 1e-6) {
                 result.add("interest_rate_tax" to "$incomeTax%")
 
-                val tax = interest * BigDecimal(incomeTax / 100.0)
+                val tax = interest * BigDecimal.fromDouble(incomeTax / 100.0)
                 if (tax.abs().toDouble() > 1e-6)
                     result.add("bank_account_interest_tax" to currency.amountToText(tax))
             }

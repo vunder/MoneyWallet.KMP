@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.toBigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -42,6 +44,8 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -60,8 +64,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.isNotEmpty
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
-import java.math.BigDecimal
-import java.math.RoundingMode
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -531,11 +533,11 @@ abstract class TransactionEditViewModelBase(
         _amount.map { it.convertToBigDecimal() },
         splits
     ) { account, amount, splits ->
-        val sum = splits.sumOf { it.amount.value }
+        val sum = splits.sumBigDecimal { it.amount.value }
 
         //Calculating extra
         val extra = amount.subtract(sum)
-        val hasExtra = extra != BigDecimal.ZERO && extra.abs() > BigDecimal.valueOf(1e-6)
+        val hasExtra = extra != BigDecimal.ZERO && extra.abs() > BigDecimal.fromDouble(1e-6)
 
         val exceeded = (amount > BigDecimal.ZERO && hasExtra && extra < BigDecimal.ZERO
                 || amount < BigDecimal.ZERO && hasExtra && extra > BigDecimal.ZERO)
@@ -653,10 +655,10 @@ abstract class TransactionEditViewModelBase(
 
     val splitsHasRemain =
         combine(splits, _amount.map { it.convertToBigDecimal() }) { splits, amount ->
-            val sum = splits.sumOf { it.amount.value }
+            val sum = splits.sumBigDecimal { it.amount.value }
             //Calculating extra
             val extra = amount.subtract(sum)
-            return@combine splits.size > 1 && extra.abs() > BigDecimal.valueOf(1e-6)
+            return@combine splits.size > 1 && extra.abs() > BigDecimal.fromDouble(1e-6)
         }.stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     /**
@@ -666,13 +668,9 @@ abstract class TransactionEditViewModelBase(
     fun shareSplit() = viewModelScope.launch(Dispatchers.IO) {
         val currency = _accountFlow.first().second
         val splits = splits.value
-        val sum = splits.sumOf { i -> i.amount.value }
+        val sum = splits.sumBigDecimal { i -> i.amount.value }
         val extra = amount.subtract(sum)
-        val portion = extra.divide(
-            splits.size.toBigDecimal(),
-            currency.digits,
-            RoundingMode.HALF_EVEN
-        )
+        val portion = extra.divide(splits.size.toBigDecimal()).scale(currency.digits.toLong())
 
         var splitSum = BigDecimal.ZERO
         for (i in 0..<(splits.size - 1)) {
@@ -700,7 +698,7 @@ abstract class TransactionEditViewModelBase(
      * Change transaction amount to split sum if split sum does not equal transaction amount
      */
     fun changeAmountToSplitSum() {
-        val sum = splits.value.sumOf { it.amount.value }
+        val sum = splits.value.sumBigDecimal { it.amount.value }
         val extra = amount.subtract(sum)
         if (extra.compareTo(BigDecimal.ZERO) == 0)
             return
@@ -712,7 +710,7 @@ abstract class TransactionEditViewModelBase(
      * Creates new splits with the amount that equals to difference between split sum and transaction amount
      */
     fun newSplitWithExtra() {
-        val sum = splits.value.sumOf { it.amount.value }
+        val sum = splits.value.sumBigDecimal { it.amount.value }
         val extra = amount.subtract(sum)
         if (extra.compareTo(BigDecimal.ZERO) == 0)
             return

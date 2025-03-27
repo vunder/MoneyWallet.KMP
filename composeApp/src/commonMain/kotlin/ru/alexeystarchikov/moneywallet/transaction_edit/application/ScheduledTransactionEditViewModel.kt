@@ -45,7 +45,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFac
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -325,7 +325,7 @@ class ScheduledTransactionEditViewModel(
             otherScheduledTransaction.accountId = otherAccountId!!
             if (isCurrencyTransfer) {
                 val otherAmount = (_otherAmount.value?.convertToBigDecimal() ?: amount).abs()
-                    .multiply(BigDecimal.valueOf(amount.negate().signum().toLong()))
+                    .multiply(BigDecimal.fromInt(amount.negate().signum()))
                 otherScheduledTransaction.amount = otherAmount
             } else {
                 otherScheduledTransaction.amount = amount.negate()

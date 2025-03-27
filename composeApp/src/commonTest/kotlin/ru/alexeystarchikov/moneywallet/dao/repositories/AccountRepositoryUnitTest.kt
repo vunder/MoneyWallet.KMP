@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,11 +35,11 @@ class AccountRepositoryUnitTest {
 
     @Test
     fun allWithCurrencyAndBalance_shouldUpdateBalance() = runTest {
-        coEvery { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal(2)
+        coEvery { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal.fromInt(2)
         every { accountDaoMock.all } returns flowOf(
             listOf(
                 Account(name = "b1", balance = null),
-                Account(name = "b2", balance = BigDecimal(15))
+                Account(name = "b2", balance = BigDecimal.fromInt(15))
             ),
             emptyList()
         )
@@ -56,16 +56,16 @@ class AccountRepositoryUnitTest {
     fun allWithCurrencyAndBalance_shouldReturnBalance() = runTest {
         every { accountDaoMock.all } returns flowOf(
             listOf(
-                Account(name = "a1", balance = BigDecimal(7)),
-                Account(name = "a2", balance = BigDecimal(9))
+                Account(name = "a1", balance = BigDecimal.fromInt(7)),
+                Account(name = "a2", balance = BigDecimal.fromInt(9))
             )
         )
 
         val accounts = sut.allWithBalance.first()
 
         assertTrue(accounts.isNotEmpty())
-        assertEquals(BigDecimal(7), accounts[0].balance)
-        assertEquals(BigDecimal(9), accounts[1].balance)
+        assertEquals(BigDecimal.fromInt(7), accounts[0].balance)
+        assertEquals(BigDecimal.fromInt(9), accounts[1].balance)
 
         coVerify(exactly = 0) {
             accountDaoMock.getBalance(any<Uuid>())
@@ -82,13 +82,13 @@ class AccountRepositoryUnitTest {
                     pairs = emptyList()
                 },
                 AccountGroupDetails().apply {
-                    accounts = listOf(Account(name = "a2", balance = BigDecimal(15)))
+                    accounts = listOf(Account(name = "a2", balance = BigDecimal.fromInt(15)))
                     pairs = emptyList()
                 }
             ),
             emptyList()
         )
-        coEvery { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal(1)
+        coEvery { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal.fromInt(1)
 
         sut.groupsWithDetails.first()
 
@@ -104,12 +104,12 @@ class AccountRepositoryUnitTest {
             listOf(
                 AccountGroupDetails().apply {
                     accountsGroup = AccountsGroup()
-                    accounts = listOf(Account(name = "ag1", balance = BigDecimal(1)))
+                    accounts = listOf(Account(name = "ag1", balance = BigDecimal.fromInt(1)))
                     pairs = emptyList()
                 },
                 AccountGroupDetails().apply {
                     accountsGroup = AccountsGroup()
-                    accounts = listOf(Account(name = "ag2", balance = BigDecimal(2)))
+                    accounts = listOf(Account(name = "ag2", balance = BigDecimal.fromInt(2)))
                     pairs = emptyList()
                 }
             )
@@ -118,12 +118,12 @@ class AccountRepositoryUnitTest {
         val groups = sut.groupsWithDetails.first()
 
         assertEquals(
-            BigDecimal(1),
+            BigDecimal.fromInt(1),
             groups[0].accounts[0].balance,
             "First account has wrong balance"
         )
         assertEquals(
-            BigDecimal(2),
+            BigDecimal.fromInt(2),
             groups[1].accounts[0].balance,
             "Second account has wrong balance"
         )

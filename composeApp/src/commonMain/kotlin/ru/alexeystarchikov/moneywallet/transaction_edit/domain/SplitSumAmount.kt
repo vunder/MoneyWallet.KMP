@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 /**
  * Splits sum amount
