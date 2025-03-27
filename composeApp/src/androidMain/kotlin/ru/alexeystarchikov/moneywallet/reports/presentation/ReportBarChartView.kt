@@ -12,6 +12,7 @@ import com.github.mikephil.charting.data.BarEntry
 import com.github.mikephil.charting.formatter.LargeValueFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
 @Composable

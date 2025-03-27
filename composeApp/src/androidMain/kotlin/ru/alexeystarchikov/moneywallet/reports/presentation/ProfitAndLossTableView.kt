@@ -32,7 +32,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import kotlin.math.max
 
 @Composable
@@ -134,17 +135,17 @@ private fun ReportTable(
                 )
                 HeaderCell(
                     width = col2Width,
-                    header = decimalFormatter(chartItems.sumOf { it.profit }),
+                    header = decimalFormatter(chartItems.sumBigDecimal { it.profit }),
                     onWidthMeasure = { col2Width = max(col2Width, it) }
                 )
                 HeaderCell(
                     width = col3Width,
-                    header = decimalFormatter(chartItems.sumOf { it.loss }),
+                    header = decimalFormatter(chartItems.sumBigDecimal { it.loss }),
                     onWidthMeasure = { col3Width = max(col3Width, it) }
                 )
                 HeaderCell(
                     width = col4Width,
-                    header = decimalFormatter(chartItems.sumOf { it.Value }),
+                    header = decimalFormatter(chartItems.sumBigDecimal { it.Value }),
                     onWidthMeasure = { col4Width = max(col4Width, it) }
                 )
             }
@@ -211,9 +212,9 @@ fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal(1150911.31)),
-                    lossText = currency.amountToText(BigDecimal(-1143253.85)),
-                    valueText = currency.amountToText(BigDecimal(71657.46)),
+                    profitText = currency.amountToText(BigDecimal.fromDouble(1150911.31)),
+                    lossText = currency.amountToText(BigDecimal.fromDouble(-1143253.85)),
+                    valueText = currency.amountToText(BigDecimal.fromDouble(71657.46)),
                 ),
                 ProfitAndLossChartItem(
                     title = "2",
@@ -221,9 +222,9 @@ fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal(164876.35)),
-                    lossText = currency.amountToText(BigDecimal(-100861.42)),
-                    valueText = currency.amountToText(BigDecimal(64014.93))
+                    profitText = currency.amountToText(BigDecimal.fromDouble(164876.35)),
+                    lossText = currency.amountToText(BigDecimal.fromDouble(-100861.42)),
+                    valueText = currency.amountToText(BigDecimal.fromDouble(64014.93))
                 ),
                 ProfitAndLossChartItem(
                     "aug 23",
@@ -231,9 +232,9 @@ fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal(187708.06)),
-                    lossText = currency.amountToText(BigDecimal(-432513.02)),
-                    valueText = currency.amountToText(BigDecimal(-244804.96))
+                    profitText = currency.amountToText(BigDecimal.fromDouble(187708.06)),
+                    lossText = currency.amountToText(BigDecimal.fromDouble(-432513.02)),
+                    valueText = currency.amountToText(BigDecimal.fromDouble(-244804.96))
                 ),
                 ProfitAndLossChartItem(
                     "jul 23",
@@ -241,9 +242,9 @@ fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal(305728.2)),
-                    lossText = currency.amountToText(BigDecimal(-130579.73)),
-                    valueText = currency.amountToText(BigDecimal(175148.47))
+                    profitText = currency.amountToText(BigDecimal.fromDouble(305728.2)),
+                    lossText = currency.amountToText(BigDecimal.fromDouble(-130579.73)),
+                    valueText = currency.amountToText(BigDecimal.fromDouble(175148.47))
                 ),
                 ProfitAndLossChartItem(
                     "4",
@@ -251,9 +252,9 @@ fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal(1142212851646.52)),
-                    lossText = currency.amountToText(BigDecimal(-2970488.54)),
-                    valueText = currency.amountToText(BigDecimal(2808842.02)),
+                    profitText = currency.amountToText(BigDecimal.fromDouble(1142212851646.52)),
+                    lossText = currency.amountToText(BigDecimal.fromDouble(-2970488.54)),
+                    valueText = currency.amountToText(BigDecimal.fromDouble(2808842.02)),
                 )
             ),
             decimalFormatter = { currency.amountToText(it) },

@@ -15,10 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -87,9 +87,9 @@ fun PreviewBudgetItem() {
                 name = "Fun",
                 percent = 0.48f,
                 percentText = "48.5%",
-                limit = BigDecimal.valueOf(1000),
+                limit = BigDecimal.fromInt(1000),
                 limitText = "$1,000.00",
-                balance = BigDecimal.valueOf(485),
+                balance = BigDecimal.fromInt(485),
                 balanceText = "$495.5"
             ),
             onClick = {},
@@ -109,9 +109,9 @@ fun PreviewBudgetItemReorder() {
                 name = "Fun",
                 percent = 0.48f,
                 percentText = "48.5%",
-                limit = BigDecimal.valueOf(1000),
+                limit = BigDecimal.fromInt(1000),
                 limitText = "$1,000.00",
-                balance = BigDecimal.valueOf(485),
+                balance = BigDecimal.fromInt(485),
                 balanceText = "$495.5"
             ),
             onClick = {},

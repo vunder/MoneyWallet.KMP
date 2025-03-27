@@ -3,9 +3,10 @@ package ru.alexeystarchikov.moneywallet.reports.widget.renders
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.max
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import java.math.BigDecimal
-import java.math.MathContext
 
 class DailyExpensesReportRender : LineChartRenderInterface, BarChartRenderInterface {
     override fun renderLineChart(chartItems: List<ChartItem>, canvas: Canvas) {
@@ -23,8 +24,10 @@ class DailyExpensesReportRender : LineChartRenderInterface, BarChartRenderInterf
         for (i in 0 until chartItems.size - 1) {
             val l = i * barWidth
             val r = (i + 1) * barWidth
-            val y1 = imageHeight - chartItems[i].Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
-            val y2 = imageHeight - chartItems[i + 1].Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+            val y1 = imageHeight - chartItems[i].Value.divide(maxValue)
+                .multiply(BigDecimal.fromInt(imageHeight)).toFloat()
+            val y2 = imageHeight - chartItems[i + 1].Value.divide(maxValue)
+                .multiply(BigDecimal.fromInt(imageHeight)).toFloat()
             canvas.drawLine(l, y1, r, y2, strokePaint)
         }
     }
@@ -48,8 +51,22 @@ class DailyExpensesReportRender : LineChartRenderInterface, BarChartRenderInterf
         for (i in chartItems.indices) {
             val l = i * barWidth
             val r = (i + 1) * barWidth
-            canvas.drawRect(l.toFloat(), imageHeight.toFloat(), r.toFloat(), imageHeight - chartItems[i].Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toInt().toFloat(), fillPaint)
-            canvas.drawRect(l.toFloat(), imageHeight.toFloat(), r.toFloat(), imageHeight - chartItems[i].Value.divide(maxValue, MathContext.DECIMAL128).multiply(BigDecimal.valueOf(imageHeight.toLong())).toInt().toFloat(), strokePaint)
+            canvas.drawRect(
+                l.toFloat(),
+                imageHeight.toFloat(),
+                r.toFloat(),
+                imageHeight - chartItems[i].Value.divide(maxValue)
+                    .multiply(BigDecimal.fromInt(imageHeight)).toFloat(),
+                fillPaint
+            )
+            canvas.drawRect(
+                l.toFloat(),
+                imageHeight.toFloat(),
+                r.toFloat(),
+                imageHeight - chartItems[i].Value.divide(maxValue)
+                    .multiply(BigDecimal.fromInt(imageHeight)).toFloat(),
+                strokePaint
+            )
         }
     }
 }

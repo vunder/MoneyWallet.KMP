@@ -34,6 +34,7 @@ import androidx.glance.layout.size
 import androidx.glance.layout.wrapContentWidth
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
@@ -47,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 class AccountWidget : GlanceAppWidget() {
@@ -75,7 +75,7 @@ class AccountWidget : GlanceAppWidget() {
                         id = accountId,
                         name = account.name,
                         type = account.type,
-                        balance = BigDecimal(account.balance),
+                        balance = BigDecimal.fromDouble(account.balance),
                         image = accountImage
                     ),
                     Currency(

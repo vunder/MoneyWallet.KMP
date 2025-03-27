@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,16 +18,17 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
-import java.math.BigDecimal
-import java.math.MathContext
 import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.util.Locale
@@ -83,12 +85,12 @@ class CurrencyTransferViewModel(
         if (sourceCurrency.isMain || mDestCurrency!!.isMain) {
             _currencyCodeFlow.update { if (!sourceCurrency.isMain) sourceCurrency.isoCode else mDestCurrency!!.isoCode }
             _exchangeCodeFlow.update { if (!sourceCurrency.isMain) mDestCurrency!!.isoCode else sourceCurrency.isoCode }
-            mExchangeRate = BigDecimal.valueOf(if (!sourceCurrency.isMain) rate1 else rate2)
+            mExchangeRate = BigDecimal.fromDouble(if (!sourceCurrency.isMain) rate1 else rate2)
             mRevertRate = sourceCurrency.isMain
         } else {
             _currencyCodeFlow.update { sourceCurrency.isoCode }
             _exchangeCodeFlow.update { mDestCurrency!!.isoCode }
-            mExchangeRate = BigDecimal.valueOf(rate1 / rate2)
+            mExchangeRate = BigDecimal.fromDouble(rate1 / rate2)
             mRevertRate = false
         }
         mExchangeRate = mExchangeRate!!.roundBy(digits)
@@ -105,10 +107,14 @@ class CurrencyTransferViewModel(
         var destinationAmount = destAmount
         if (destinationAmount == null) {
             destinationAmount =
-                if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
-                    mExchangeRate,
-                    MathContext.DECIMAL128
-                ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
+                if (mRevertRate)
+                    if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0)
+                        mSourceAmount!!.divide(mExchangeRate!!)
+                    else
+                        mSourceAmount
+                else
+                    mSourceAmount!!.multiply(mExchangeRate!!)
+            mSourceAmount!!.multiply(mExchangeRate!!)
             destinationAmount = destinationAmount!!.roundBy(mDestCurrency!!.digits)
         }
         _destAmountFlow.update { destinationAmount }
@@ -176,7 +182,7 @@ class CurrencyTransferViewModel(
 
     private fun updateRate(rate: Double, raiseRate: Boolean) {
         if (abs(rate - mExchangeRate!!.toDouble()) > 1e-6) {
-            mExchangeRate = BigDecimal.valueOf(rate)
+            mExchangeRate = BigDecimal.fromDouble(rate)
             mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
             if (raiseRate) {
                 _exchangeRateTextFlow.update {
@@ -191,10 +197,13 @@ class CurrencyTransferViewModel(
                 }
             }
             var destAmount =
-                if (mRevertRate) if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
-                    mExchangeRate,
-                    MathContext.DECIMAL128
-                ) else mSourceAmount else mSourceAmount!!.multiply(mExchangeRate)
+                if (mRevertRate)
+                    if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0)
+                        mSourceAmount!!.divide(mExchangeRate!!)
+                    else
+                        mSourceAmount
+                else
+                    mSourceAmount!!.multiply(mExchangeRate!!)
             destAmount = destAmount!!.roundBy(mDestCurrency!!.digits)
             _destAmountFlow.update { destAmount }
         }
@@ -220,20 +229,20 @@ class CurrencyTransferViewModel(
         }
         var destAmount = _destAmountFlow.value
         if (abs(amount - destAmount.abs().toDouble()) > 1e-6) {
-            destAmount = BigDecimal.valueOf(amount)
+            destAmount = BigDecimal.fromDouble(amount)
             if (mSourceAmount!! < BigDecimal.ZERO) {
                 destAmount = destAmount.negate()
             }
             //            mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() +"f", mDestAmount.abs().floatValue()));
             _destAmountFlow.update { destAmount }
             mExchangeRate =
-                if (mRevertRate) if (destAmount.compareTo(BigDecimal.ZERO) != 0) mSourceAmount!!.divide(
-                    destAmount,
-                    MathContext.DECIMAL128
-                ) else mSourceAmount else destAmount.divide(
-                    mSourceAmount,
-                    MathContext.DECIMAL128
-                ).abs()
+                if (mRevertRate)
+                    if (destAmount.compareTo(BigDecimal.ZERO) != 0)
+                        mSourceAmount!!.divide(destAmount)
+                    else
+                        mSourceAmount
+                else
+                    destAmount.divide(mSourceAmount!!).abs()
             mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
             _exchangeRateTextFlow.update {
                 String.format(
@@ -267,11 +276,7 @@ class CurrencyTransferViewModel(
         _destCurrencyIdFlow.filter { it.isNotEmpty() }.map { database.currencyDao.get(it)!! },
         _destAmountFlow
     ) { currency, amount ->
-        String.format(
-            Locale.getDefault(),
-            "%." + currency.digits + "f",
-            amount.abs().toFloat()
-        )
+        amount.abs().toDouble().format(currency.digits)
     }
 
     val destCurrency = _destCurrencyIdFlow

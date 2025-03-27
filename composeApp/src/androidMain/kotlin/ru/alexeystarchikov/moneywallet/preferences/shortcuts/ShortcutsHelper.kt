@@ -7,13 +7,14 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import android.os.Bundle
 import androidx.core.net.toUri
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.putUUID
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 object ShortcutsHelper {
@@ -92,7 +93,7 @@ object ShortcutsHelper {
     fun getMemo(bundle: Bundle): String? = bundle.getString(MEMO, null)
 
     fun getAmount(bundle: Bundle): BigDecimal =
-        BigDecimal.valueOf(bundle.getDouble(AMOUNT, 0.0))
+        BigDecimal.fromDouble(bundle.getDouble(AMOUNT, 0.0))
 
     fun getTags(bundle: Bundle): List<String>? = bundle.getStringArray(TAGS)?.toList()
 

@@ -27,13 +27,13 @@ import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.views.CurrencyValueFormatter
-import java.math.BigDecimal
-import java.math.MathContext
 
 @Composable
 fun ReportPieChartView(
@@ -78,7 +78,7 @@ fun ReportPieChartView(
                     val entries: MutableList<PieEntry> = ArrayList()
                     for (item in list) {
                         if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
-                                .divide(total, MathContext.DECIMAL128).toFloat() > 0.01f
+                                .divide(total).toFloat() > 0.01f
                         )
                             entries.add(PieEntry(item.Value.abs().toFloat(), item.Title))
                         else

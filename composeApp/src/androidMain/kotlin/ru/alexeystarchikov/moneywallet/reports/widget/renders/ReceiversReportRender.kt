@@ -4,10 +4,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import com.github.mikephil.charting.utils.ColorTemplate
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import java.math.BigDecimal
-import java.math.MathContext
-import java.util.*
 import kotlin.math.min
 
 class ReceiversReportRender : PieChartRenderInterface {
@@ -39,7 +38,7 @@ class ReceiversReportRender : PieChartRenderInterface {
         var leftValue = BigDecimal.ZERO
         val rect = RectF(left, top, left + diameter, top + diameter)
         for (chartItem in chartItems) {
-            if (chartItem.Value.abs().divide(totalSum, MathContext.DECIMAL128).toFloat() <= 0.01f) {
+            if (chartItem.Value.abs().divide(totalSum).toFloat() <= 0.01f) {
                 leftValue = leftValue.add(chartItem.Value.abs())
             } else {
                 drawPie(rect, totalSum, total, chartItem.Value.abs(), colors[count++ % colors.size], strokePaint, fillPaint, canvas)
@@ -55,8 +54,8 @@ class ReceiversReportRender : PieChartRenderInterface {
         fillPaint.color = color
         fillPaint.alpha = 220
         strokePaint.color = color
-        val startAngle = -90 + total.divide(totalSum, MathContext.DECIMAL128).toFloat() * 360f
-        val angle = value.abs().divide(totalSum, MathContext.DECIMAL128).toFloat() * 360f
+        val startAngle = -90 + total.divide(totalSum).toFloat() * 360f
+        val angle = value.abs().divide(totalSum).toFloat() * 360f
         canvas.drawArc(rect, startAngle, angle, true, fillPaint)
         canvas.drawArc(rect, startAngle, angle, true, strokePaint)
     }

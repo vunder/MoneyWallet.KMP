@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @Composable
@@ -137,7 +137,7 @@ fun PreviewChartItemRowLongText() {
             ChartItemRow(
                 item = ChartItem(
                     Title = "SomeTitle: AndOtherLongLongText",
-                    Value = BigDecimal.valueOf(1234835.22)
+                    Value = BigDecimal.fromDouble(1234835.22)
                 ),
                 onClick = {}
             )
@@ -153,7 +153,7 @@ fun PreviewChartItemRowShortText() {
             ChartItemRow(
                 item = ChartItem(
                     Title = "Some title",
-                    Value = BigDecimal.valueOf(12335.22)
+                    Value = BigDecimal.fromDouble(12335.22)
                 ),
                 onClick = {}
             )
@@ -170,9 +170,9 @@ fun PreviewChartItemRowTwoValues() {
                 item = ProjectChartItem(
                     Uuid.new(),
                     "Some title",
-                    BigDecimal.valueOf(12335.22)
+                    BigDecimal.fromDouble(12335.22)
                 ).apply {
-                    valueWithChildren = BigDecimal.valueOf(564.12)
+                    valueWithChildren = BigDecimal.fromDouble(564.12)
                 },
                 onClick = {}
             )

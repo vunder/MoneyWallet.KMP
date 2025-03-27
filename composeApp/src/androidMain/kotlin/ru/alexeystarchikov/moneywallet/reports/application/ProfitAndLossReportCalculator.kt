@@ -9,7 +9,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.helpers.toInt
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
@@ -154,7 +156,7 @@ class ProfitAndLossReportCalculator(
         }
 
         //Calculating total value
-        val totalValue = items.sumOf { x -> x.Value }
+        val totalValue = items.sumBigDecimal { x -> x.Value }
 
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }

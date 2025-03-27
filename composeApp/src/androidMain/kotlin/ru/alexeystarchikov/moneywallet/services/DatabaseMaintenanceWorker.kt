@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.resetTime
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
@@ -503,8 +504,7 @@ SELECT Id, FullName_calculated AS FullName from category_tree where category_tre
                             R.string.notifications_database_check_transaction_account_message_details,
                             localDateFormat.format(transaction.date),
                             NumberFormat.getInstance().format(
-                                transaction.amount.setScale(digits, RoundingMode.HALF_EVEN)
-                                    .toDouble()
+                                transaction.amount.scale(digits.toLong()).toDouble()
                             )
                         )
                     )
@@ -549,8 +549,7 @@ SELECT Id, FullName_calculated AS FullName from category_tree where category_tre
                             R.string.notifications_database_check_scheduled_transaction_account_message_details,
                             localDateFormat.format(transaction.nextPayDate),
                             NumberFormat.getInstance().format(
-                                transaction.amount.setScale(digits, RoundingMode.HALF_EVEN)
-                                    .toDouble()
+                                transaction.amount.scale(digits.toLong()).toDouble()
                             )
                         )
                     )

@@ -14,7 +14,8 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toInt
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
@@ -22,8 +23,6 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 class DailyExpensesReportCalculator(
@@ -142,7 +141,7 @@ class DailyExpensesReportCalculator(
         }
 
         //Calculating total value
-        val totalValue = items.sumOf { x -> x.Value }
+        val totalValue = items.sumBigDecimal { x -> x.Value }
 
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }

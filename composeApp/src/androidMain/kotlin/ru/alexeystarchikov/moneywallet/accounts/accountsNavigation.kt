@@ -28,6 +28,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
@@ -41,11 +42,11 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScr
 import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditScreen
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
-import java.math.BigDecimal
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.accountsNavigation(
@@ -93,11 +94,11 @@ fun NavGraphBuilder.accountsNavigation(
                 amountSetCallback = viewModel::setBalance
             },
             onInterestClick = {
-                amountDialogValue = BigDecimal(viewModel.getInterestRateValue())
+                amountDialogValue = BigDecimal.fromDouble(viewModel.getInterestRateValue())
                 amountSetCallback = { x -> viewModel.setInterestRateValue(x.toDouble()) }
             },
             onIncomeTaxClick = {
-                amountDialogValue = BigDecimal(viewModel.getIncomeTaxValue())
+                amountDialogValue = BigDecimal.fromDouble(viewModel.getIncomeTaxValue())
                 amountSetCallback = { x -> viewModel.setIncomeTaxValue(x.toDouble()) }
             },
             onCreditLimitClick = {

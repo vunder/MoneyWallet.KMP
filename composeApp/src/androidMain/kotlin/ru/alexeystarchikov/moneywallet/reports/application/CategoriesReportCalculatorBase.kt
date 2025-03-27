@@ -15,7 +15,9 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.CategoryChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toInt
 import java.util.Arrays
 import kotlin.uuid.Uuid
 
@@ -173,7 +175,7 @@ abstract class CategoriesReportCalculatorBase(
         }
 
         //Calculating total value
-        val totalValue = items.sumOf { x -> x.Value }
+        val totalValue = items.sumBigDecimal { x -> x.Value }
 
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
@@ -230,7 +232,7 @@ abstract class CategoriesReportCalculatorBase(
     ): BigDecimal {
         var result = BigDecimal.ZERO
         if (level < MAX_PARENT_LEVEL) {
-            result = item.Value + categories.filter { it.parentId == item.Id }.sumOf {
+            result = item.Value + categories.filter { it.parentId == item.Id }.sumBigDecimal {
                 sumSubcategories(
                     items.first { x -> x.Id == it.id },
                     items,

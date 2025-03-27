@@ -47,7 +47,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ExecutionException
@@ -208,7 +208,8 @@ class ScheduledTransactionsWorker(
                                     interestTransaction.date.time.toSecondOfDay() + 1
                                 )
                             ),
-                        amount = interest.abs().negate().multiply(BigDecimal(incomeTax / 100.0))
+                        amount = interest.abs().negate()
+                            .multiply(BigDecimal.fromDouble(incomeTax / 100.0))
                             .roundBy(currency.digits),
                         memo = applicationContext.getString(
                             R.string.notifications_schedule_interest_tax_memo,

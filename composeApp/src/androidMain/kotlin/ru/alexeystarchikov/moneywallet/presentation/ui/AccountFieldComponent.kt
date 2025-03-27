@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @Composable
@@ -77,7 +77,7 @@ private fun PreviewAccountSelectComponent() {
                 id = Uuid.new(),
                 name = "My account",
                 type = AccountType.Cash,
-                balance = AccountBalance(BigDecimal(103.2), "$103.2")
+                balance = AccountBalance(BigDecimal.fromDouble(103.2), "$103.2")
             ),
             accounts = persistentListOf(),
             onSelect = {}

@@ -39,7 +39,8 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import kotlin.uuid.Uuid
 
 @Composable
@@ -136,7 +137,7 @@ private fun PreviewAccountSelectDialogContent() {
                     id = Uuid.new(),
                     name = "Bank account",
                     type = AccountType.BankAccount,
-                    balance = AccountBalance(BigDecimal(144.2), "$144.2")
+                    balance = AccountBalance(BigDecimal.fromDouble(144.2), "$144.2")
                 ),
                 AccountUiModel.GenericAccountUiModel(
                     id = Uuid.new(),
@@ -148,7 +149,7 @@ private fun PreviewAccountSelectDialogContent() {
                     id = Uuid.new(),
                     name = "Credit Card",
                     type = AccountType.CreditCard,
-                    balance = AccountBalance(BigDecimal(-29654.34), "-$29654.34")
+                    balance = AccountBalance(BigDecimal.fromDouble(-29654.34), "-$29654.34")
                 ),
             ),
             onAccountSelected = {}

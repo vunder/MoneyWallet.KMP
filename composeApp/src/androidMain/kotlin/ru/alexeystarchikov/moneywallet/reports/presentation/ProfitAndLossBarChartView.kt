@@ -22,6 +22,7 @@ import com.github.mikephil.charting.interfaces.dataprovider.LineDataProvider
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.toDate
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
@@ -122,7 +123,7 @@ fun ProfitAndLossBarChartView(
                 data.setData(lineData)
 //                data.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? ->
 //                    currency.amountToText(
-//                        BigDecimal.valueOf(value.toDouble())
+//                        BigDecimal.valueOf(value.doubleValue())
 //                    )
 //                }
                 data.setValueFormatter(CurrencyValueFormatter(currency))

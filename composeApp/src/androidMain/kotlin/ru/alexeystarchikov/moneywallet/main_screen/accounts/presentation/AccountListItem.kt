@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
@@ -24,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -120,7 +120,7 @@ private fun PreviewAccountListItemNegativeBalance() {
                 id = Uuid.new(),
                 name = "Some account",
                 type = AccountType.Loan,
-                balance = AccountBalance(BigDecimal(-100.0), "-100")
+                balance = AccountBalance(BigDecimal.fromDouble(-100.0), "-100")
             ),
             onClick = {},
             onLongClick = {}

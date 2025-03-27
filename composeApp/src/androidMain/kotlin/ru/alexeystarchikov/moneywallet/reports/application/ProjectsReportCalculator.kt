@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toInt
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -14,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
-import java.math.BigDecimal
 import java.util.Arrays
 import kotlin.uuid.Uuid
 
@@ -164,7 +166,7 @@ class ProjectsReportCalculator(
         }
 
         //Calculating total value
-        val totalValue = items.sumOf { x -> x.Value }
+        val totalValue = items.sumBigDecimal { x -> x.Value }
 
         return ReportCalculationResult(items, currency.amountToText(totalValue))
     }
@@ -221,7 +223,7 @@ class ProjectsReportCalculator(
     ): BigDecimal {
         var result = BigDecimal.ZERO
         if (level < MAX_PARENT_LEVEL) {
-            result = item.Value + projects.filter { it.parentId == item.Id }.sumOf {
+            result = item.Value + projects.filter { it.parentId == item.Id }.sumBigDecimal {
                 sumSubprojects(
                     items.first { x -> x.Id == it.id },
                     items,

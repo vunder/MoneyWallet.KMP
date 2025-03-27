@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 class ProjectChartItem(id: Uuid, name: String, value: BigDecimal) :

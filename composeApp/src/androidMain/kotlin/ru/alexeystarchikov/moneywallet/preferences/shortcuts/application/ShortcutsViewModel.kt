@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 class ShortcutsViewModel(
     private val provider: ShortcutsProvider,

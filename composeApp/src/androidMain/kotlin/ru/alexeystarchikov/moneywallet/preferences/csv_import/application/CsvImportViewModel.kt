@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportCo
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgressStatus
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.time.measureTime
 
 class CsvImportViewModel(

@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.math.absoluteValue
 
 class TransactionsWatcherService(
@@ -97,11 +97,11 @@ class TransactionsWatcherService(
         if (!currency.isMain) {
             val rate = database.currencyRateDao.getActualRate(currency.id, transaction.Date)
             if (rate.absoluteValue > 1e-6) {
-                amount = amount!!.multiply(BigDecimal.valueOf(rate))
+                amount = amount.multiply(BigDecimal.fromDouble(rate))
             }
         }
         dashboardStorage.updateIfNeeded { accessor ->
-            val positiveAmount = amount!! > BigDecimal.ZERO
+            val positiveAmount = amount > BigDecimal.ZERO
             val reviewHelper = DashboardHelper(_yearMonth)
             if (!isTransfer) {
                 //Day
@@ -247,7 +247,7 @@ class TransactionsWatcherService(
             balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         }
         val currency = database.currencyDao.get(transaction.Account!!.currencyId)!!
-        val rate = BigDecimal.valueOf(database.currencyRateDao.getActualRate(currency.id))
+        val rate = BigDecimal.fromDouble(database.currencyRateDao.getActualRate(currency.id))
         if (!hasSplits) {
             balance =
                 if (negative)
@@ -268,7 +268,7 @@ class TransactionsWatcherService(
                     )
             }
         }
-        if (budget.balance == null || budget.balance!!.compareTo(balance) != 0) {
+        if (budget.balance == null || budget.balance!!.compareTo(balance!!) != 0) {
             budget.balance = balance
             budget.lastUpdate = currentLocalDateTime()
             database.budgetDao.update(budget)

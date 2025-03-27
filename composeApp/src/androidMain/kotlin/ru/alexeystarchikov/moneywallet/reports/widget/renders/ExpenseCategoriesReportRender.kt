@@ -4,10 +4,9 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
 import com.github.mikephil.charting.utils.ColorTemplate
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import java.math.BigDecimal
-import java.math.MathContext
-import java.util.*
 import kotlin.math.min
 
 class ExpenseCategoriesReportRender : PieChartRenderInterface {
@@ -39,8 +38,8 @@ class ExpenseCategoriesReportRender : PieChartRenderInterface {
             fillPaint.color = colors[count % colors.size]
             fillPaint.alpha = 150
             strokePaint.color = colors[count % colors.size]
-            var startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).toFloat() * 360f
-            var angle = chartItem.Value.abs().divide(sum, MathContext.DECIMAL128).toFloat() * 360f
+            var startAngle = -90 + total.divide(sum).toFloat() * 360f
+            var angle = chartItem.Value.abs().divide(sum).toFloat() * 360f
             var rect = RectF(left, top, left + diameter, top + diameter)
             canvas.drawArc(rect, startAngle, angle, true, fillPaint)
             canvas.drawArc(rect, startAngle, angle, true, strokePaint)
@@ -49,8 +48,8 @@ class ExpenseCategoriesReportRender : PieChartRenderInterface {
                 if (count < chartItems.size) {
                     fillPaint.color = colors[count % colors.size]
                     strokePaint.color = colors[count % colors.size]
-                    startAngle = -90 + total.divide(sum, MathContext.DECIMAL128).toFloat() * 360f
-                    angle = sum.subtract(total).divide(sum, MathContext.DECIMAL128).toFloat() * 360f
+                    startAngle = -90 + total.divide(sum).toFloat() * 360f
+                    angle = sum.subtract(total).divide(sum).toFloat() * 360f
                     rect = RectF(left, top, left + diameter, top + diameter)
                     canvas.drawArc(rect, startAngle, angle, true, fillPaint)
                     canvas.drawArc(rect, startAngle, angle, true, strokePaint)

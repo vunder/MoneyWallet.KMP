@@ -11,11 +11,13 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.github.mikephil.charting.data.BarData
 import com.github.mikephil.charting.data.BarDataSet
 import com.github.mikephil.charting.data.BarEntry
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.time.YearMonth
 
 @Composable
 fun ChartContent(
@@ -74,11 +76,12 @@ fun ChartContent(
 @Composable
 private fun PreviewChartContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        val today = currentLocalDateTime().date
         ChartContent(
             entries = persistentListOf(
-                LoanData(0, YearMonth.now(), 10.0, 1000.0, 1000.0, 0.0),
-                LoanData(1, YearMonth.now().plusMonths(1), 10.0, 900.0, 1000.0, 50.0),
-                LoanData(2, YearMonth.now().plusMonths(1), 10.0, 800.0, 1000.0, 100.0),
+                LoanData(0, today, 10.0, 1000.0, 1000.0, 0.0),
+                LoanData(1, today.plus(1, DateTimeUnit.MONTH), 10.0, 900.0, 1000.0, 50.0),
+                LoanData(2, today.plus(2, DateTimeUnit.MONTH), 10.0, 800.0, 1000.0, 100.0),
             )
         )
     }

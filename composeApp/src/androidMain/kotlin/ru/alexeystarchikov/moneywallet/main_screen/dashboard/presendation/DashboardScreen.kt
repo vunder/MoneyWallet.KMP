@@ -6,6 +6,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
@@ -16,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @Composable
@@ -32,7 +32,7 @@ fun DashboardScreen(
 ) {
     val budgets by budgetsViewModel.budgets.collectAsState()
     val filteredBudgets = remember(budgets) {
-        val factor = BigDecimal.valueOf(0.7)
+        val factor = BigDecimal.fromDouble(0.7)
         budgets
             .filter { it.balance.abs() > it.limit.abs() * factor }
             .toImmutableList()

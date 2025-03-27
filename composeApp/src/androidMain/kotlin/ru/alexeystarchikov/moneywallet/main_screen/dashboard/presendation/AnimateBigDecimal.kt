@@ -6,8 +6,10 @@ import androidx.compose.animation.core.animateValueAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History
-import java.math.BigDecimal
 
 @Composable
 fun animateBigDecimal(value: History): State<BigDecimal> =
@@ -20,7 +22,7 @@ fun animateBigDecimal(value: History): State<BigDecimal> =
             targetValue = value.current,
             typeConverter = object : TwoWayConverter<BigDecimal, AnimationVector1D> {
                 override val convertFromVector: (AnimationVector1D) -> BigDecimal
-                    get() = { v -> BigDecimal(v.value.toDouble()) }
+                    get() = { v -> BigDecimal.fromDouble(v.value.toDouble()) }
                 override val convertToVector: (BigDecimal) -> AnimationVector1D
                     get() = { v -> AnimationVector1D(v.toFloat()) }
             },

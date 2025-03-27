@@ -15,6 +15,7 @@ import com.github.mikephil.charting.utils.ColorTemplate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem

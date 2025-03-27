@@ -6,7 +6,10 @@ import android.graphics.Paint
 import android.graphics.Path
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.max
+import ru.alexeystarchikov.moneywallet.helpers.min
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import java.math.MathContext
 
 class ProfitAndLossReportRender : BarChartRenderInterface {
@@ -23,8 +26,8 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
         }
         val diff = maxValue.subtract(minValue)
         if (diff.compareTo(BigDecimal.ZERO) == 0) return
-        val baseLine = maxValue.abs().divide(diff, MathContext.DECIMAL128)
-            .multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+        val baseLine = maxValue.abs().divide(diff)
+            .multiply(BigDecimal.fromInt(imageHeight)).toFloat()
         val profitFillPaint = Paint()
         profitFillPaint.color = PROFIT_COLOR
         profitFillPaint.alpha = 150
@@ -79,8 +82,8 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
                 imageHeight,
                 diff
             )
-            val y = maxValue.subtract(plItem.Value).divide(diff, MathContext.DECIMAL128)
-                .multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+            val y = maxValue.subtract(plItem.Value).divide(diff)
+                .multiply(BigDecimal.fromInt(imageHeight)).toFloat()
             diffPath.lineTo(i * barWidth + barWidth / 2f, y)
         }
         diffPath.lineTo(imageWidth - 1.toFloat(), baseLine)
@@ -102,8 +105,8 @@ class ProfitAndLossReportRender : BarChartRenderInterface {
         imageHeight: Int,
         diff: BigDecimal
     ) {
-        val y = maxValue.subtract(value).divide(diff, MathContext.DECIMAL128)
-            .multiply(BigDecimal.valueOf(imageHeight.toLong())).toFloat()
+        val y = maxValue.subtract(value).divide(diff)
+            .multiply(BigDecimal.fromInt(imageHeight)).toFloat()
         val isPositive = value >= BigDecimal.ZERO
         canvas.drawRect(
             left.toFloat(),

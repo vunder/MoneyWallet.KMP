@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
 import kotlinx.datetime.LocalDateTime
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 class ProfitAndLossChartItem(
     title: String,
