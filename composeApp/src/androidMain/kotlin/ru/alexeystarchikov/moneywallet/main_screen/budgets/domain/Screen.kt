@@ -4,7 +4,7 @@ import android.net.Uri
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen.AmountScreen
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 sealed class Screen(val route: String) {
@@ -26,10 +26,10 @@ sealed class Screen(val route: String) {
     }
 
     data object BudgetEditAmount : Screen("budget-edit-amount") {
-        val routeTemplate = "${AmountScreen.route}/{amount}/{precision}"
+        val routeTemplate = "$route/{amount}/{precision}"
 
         fun edit(amount: BigDecimal, precision: Int) = buildString {
-            append(AmountScreen.route)
+            append(route)
             append('/')
             append(Uri.encode(amount.convertToString()))
             append('/')

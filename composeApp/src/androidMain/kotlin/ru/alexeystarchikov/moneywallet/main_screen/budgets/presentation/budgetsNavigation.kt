@@ -14,9 +14,11 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
@@ -37,8 +39,6 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ProjectsSel
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
-import java.math.BigDecimal
-import java.math.BigInteger
 
 @SuppressLint("RestrictedApi")
 fun NavGraphBuilder.budgetsNavigation(
@@ -91,7 +91,11 @@ fun NavGraphBuilder.budgetsNavigation(
 
         BudgetEditScreen(
             viewModel = editViewModel,
-            onLimitRequest = { navController.navigate(Screen.BudgetEditAmount.route) },
+            onLimitRequest = {
+                navController.navigate(
+                    Screen.BudgetEditAmount.edit(editViewModel.getLimit(), 2)
+                )
+            },
             onCategoriesClick = { navController.navigate(Screen.BudgetEditCategories.route) },
             onDateRangeClick = { navController.navigate(Screen.BudgetEditDateRange.route) },
             onProjectsClick = { navController.navigate(Screen.BudgetEditProjects.route) },
@@ -143,10 +147,8 @@ fun NavGraphBuilder.budgetsNavigation(
             }
         )
     ) { backStackEntry ->
-        val amount = backStackEntry.arguments?.getString("amount")?.let {
-            val parts = it.split('|')
-            BigDecimal(BigInteger(parts[0]), parts[1].toInt())
-        } ?: BigDecimal.ZERO
+        val amount =
+            backStackEntry.arguments?.getString("amount")?.convertToBigDecimal() ?: BigDecimal.ZERO
         val precision = backStackEntry.arguments?.getInt("precision") ?: 2
 
         val amountViewModel = koinViewModel<AmountViewModel>()

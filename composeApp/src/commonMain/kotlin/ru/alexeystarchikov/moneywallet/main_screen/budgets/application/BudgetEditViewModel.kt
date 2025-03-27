@@ -85,6 +85,7 @@ class BudgetEditViewModel(
         }
     }
 
+    fun getLimit() = savedStateHandle.get<String>("limit")?.convertToBigDecimal() ?: BigDecimal.ZERO
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value.convertToString())
     val limitText = combine(
         database.currencyRepo.mainCurrency.flatMapLatest { currency ->
