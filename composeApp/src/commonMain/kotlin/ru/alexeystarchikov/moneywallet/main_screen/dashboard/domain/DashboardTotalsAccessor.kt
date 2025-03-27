@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 interface DashboardTotalsAccessor {
     val lastUpdateDate: Long

@@ -6,11 +6,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
-import ru.alexeystarchikov.moneywallet.helpers.BigDecimalSerializer
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValues
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 
 class DashboardTotalsStorageImpl(
     dataStoreFactory: DataStoreFactory
@@ -65,6 +65,6 @@ class DashboardTotalsStorageImpl(
         return if (value.isNullOrBlank())
             BigDecimal.ZERO
         else
-            Json.decodeFromString(BigDecimalSerializer, value)
+            Json.decodeFromString(BigDecimalArraySerializer, value)
     }
 }

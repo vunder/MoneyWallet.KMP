@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain
 
 import androidx.compose.runtime.Immutable
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 @Immutable
 data class DashboardValues(
