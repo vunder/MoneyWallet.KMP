@@ -77,8 +77,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.Transaction
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import java.math.BigDecimal
-import java.math.BigInteger
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @Composable
@@ -627,10 +626,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val amountViewModel = koinViewModel<AmountViewModel>()
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-            val amount = backStackEntry.arguments?.getString("amount")?.let {
-                val parts = it.split('|')
-                BigDecimal(BigInteger(parts[0]), parts[1].toInt())
-            } ?: BigDecimal.ZERO
+            val amount = backStackEntry.arguments?.getString("amount")?.convertToBigDecimal()
+                ?: BigDecimal.ZERO
             val currencyDigits = backStackEntry.arguments?.getInt("currencyDigits") ?: 2
             val isNegative = backStackEntry.arguments?.getBoolean("isNegative") ?: true
 
@@ -701,10 +698,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val categoryId = backStackEntry.arguments?.getString("category")?.toUUID()
         val projectId = backStackEntry.arguments?.getString("project")?.toUUID()
         val currencyId = backStackEntry.arguments?.getString("currency")?.toUUID()
-        val amount = backStackEntry.arguments?.getString("amount")?.let {
-            val parts = it.split('|')
-            BigDecimal(BigInteger(parts[0]), parts[1].toInt())
-        } ?: BigDecimal.ZERO
+        val amount =
+            backStackEntry.arguments?.getString("amount")?.convertToBigDecimal() ?: BigDecimal.ZERO
         val memoValue = backStackEntry.arguments?.getString("memo") ?: ""
 
         val splitEditViewModel =
@@ -877,10 +872,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val amountViewModel = koinViewModel<AmountViewModel>()
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-            val amount = backStackEntry.arguments?.getString("amount")?.let {
-                val parts = it.split('|')
-                BigDecimal(BigInteger(parts[0]), parts[1].toInt())
-            } ?: BigDecimal.ZERO
+            val amount = backStackEntry.arguments?.getString("amount")?.convertToBigDecimal()
+                ?: BigDecimal.ZERO
             val currencyDigits = backStackEntry.arguments?.getInt("currencyDigits") ?: 2
             val isNegative = backStackEntry.arguments?.getBoolean("isNegative") ?: true
 
@@ -927,14 +920,8 @@ fun NavGraphBuilder.transactionEditNavigation(
     ) { backStackEntry ->
         val sourceId = backStackEntry.arguments?.getString("source")?.toUUID()
         val destId = backStackEntry.arguments?.getString("dest")?.toUUID()
-        val amount = backStackEntry.arguments?.getString("amount")?.let {
-            val parts = it.split('|')
-            BigDecimal(BigInteger(parts[0]), parts[1].toInt())
-        }
-        val result = backStackEntry.arguments?.getString("result")?.let {
-            val parts = it.split('|')
-            BigDecimal(BigInteger(parts[0]), parts[1].toInt())
-        }
+        val amount = backStackEntry.arguments?.getString("amount")?.convertToBigDecimal()
+        val result = backStackEntry.arguments?.getString("result")?.convertToBigDecimal()
 
         if (sourceId == null || destId == null || amount == null) {
             val snackbarHostState = LocalSnackbarHostState.current

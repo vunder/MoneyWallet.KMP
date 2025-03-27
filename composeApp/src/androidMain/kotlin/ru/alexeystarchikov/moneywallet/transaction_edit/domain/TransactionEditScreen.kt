@@ -1,13 +1,14 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import android.net.Uri
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 sealed class TransactionEditScreen(val route: String) {
@@ -85,7 +86,7 @@ sealed class TransactionEditScreen(val route: String) {
                     arguments.add("project=${transaction.projectId!!.asString()}")
                 if (!transaction.memo.isNullOrBlank())
                     arguments.add("memo=${Uri.encode(transaction.memo)}")
-                val amount = "${transaction.amount.unscaledValue()}|${transaction.amount.scale()}"
+                val amount = transaction.amount.convertToString()
                 arguments.add("amount=$amount")
                 arguments.add("account=${transaction.accountId.asString()}")
                 if (!transaction.contact.isNullOrBlank())
@@ -178,7 +179,7 @@ sealed class TransactionEditScreen(val route: String) {
         fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = buildString {
             append(route)
             append('/')
-            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            append(Uri.encode(amount.convertToString()))
             append('/')
             append(currencyDigits)
             append('/')
@@ -192,7 +193,7 @@ sealed class TransactionEditScreen(val route: String) {
         fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = buildString {
             append(route)
             append('/')
-            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            append(Uri.encode(amount.convertToString()))
             append('/')
             append(currencyDigits)
             append('/')
@@ -213,7 +214,7 @@ sealed class TransactionEditScreen(val route: String) {
                 else
                     append("?")
                 append("a=")
-                append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+                append(Uri.encode(amount.convertToString()))
             }
         }
 
@@ -245,7 +246,7 @@ sealed class TransactionEditScreen(val route: String) {
                 append(currencyId.asString())
             }
             append("&a=")
-            append(Uri.encode("${split.amount.value.unscaledValue()}|${split.amount.value.scale()}"))
+            append(Uri.encode(split.amount.value.convertToString()))
             if (split.memo.isNotBlank()) {
                 append("&m=")
                 append(Uri.encode(split.memo))
@@ -264,12 +265,12 @@ sealed class TransactionEditScreen(val route: String) {
             append('/')
             append(sourceAccountId.asString())
             append('/')
-            append(Uri.encode("${amount.unscaledValue()}|${amount.scale()}"))
+            append(Uri.encode(amount.convertToString()))
             append('/')
             append(destAccountId.asString())
             if (result != null) {
                 append("?result=")
-                append(Uri.encode("${result.unscaledValue()}|${result.scale()}"))
+                append(Uri.encode(result.convertToString()))
             }
         }
     }
