@@ -6,8 +6,8 @@ import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import java.text.NumberFormat
 import kotlin.uuid.Uuid
 
 @Entity(
@@ -60,12 +60,10 @@ data class Currency(
 
     fun amountToText(amount: BigDecimal?, addSuffix: Boolean = true): String {
         val amountValue = amount ?: BigDecimal.ZERO
-        val numberFormat = NumberFormat.getInstance()
-        if (preserveDecimals)
-            numberFormat.minimumFractionDigits = digits
         val stringAmount = StringBuilder(
-            numberFormat.format(
-                amountValue!!.scale(digits.toLong()).doubleValue()
+            currentPlatform.formatNumber(
+                amountValue.scale(digits.toLong()).doubleValue(false),
+                if (preserveDecimals) digits else null
             )
         )
         if (addSuffix) {

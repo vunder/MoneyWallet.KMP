@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
+import platform.Foundation.NSNumber
 import platform.Foundation.NSNumberFormatter
 import platform.Foundation.NSTimeZone
 import platform.Foundation.countryCode
@@ -73,6 +74,15 @@ class IOSPlatform : Platform {
 
     override val timeZoneSeconds: Int
         get() = NSTimeZone().secondsFromGMT.toInt()
+
+    override fun formatNumber(value: Double, digits: Int?): String {
+        val numberFormat = NSNumberFormatter().apply {
+            setNumberStyle(1u) //Decimal
+        }
+        if (digits != null)
+            numberFormat.setMinimumFractionDigits(digits.toULong())
+        return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
+    }
 }
 
 actual fun getPlatform(): Platform = IOSPlatform()

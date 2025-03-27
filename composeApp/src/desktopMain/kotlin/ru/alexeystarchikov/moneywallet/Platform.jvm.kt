@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet
 import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.text.DecimalFormatSymbols
+import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -95,6 +96,13 @@ class JVMPlatform : Platform {
 
     override val timeZoneSeconds: Int
         get() = TimeZone.getDefault().rawOffset / 1000
+
+    override fun formatNumber(value: Double, digits: Int?): String {
+        val numberFormat = NumberFormat.getInstance()
+        if (digits != null)
+            numberFormat.minimumFractionDigits = digits
+        return numberFormat.format(value)
+    }
 }
 
 actual fun getPlatform(): Platform = JVMPlatform()

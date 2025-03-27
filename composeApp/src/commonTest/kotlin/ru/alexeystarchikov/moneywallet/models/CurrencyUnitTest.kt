@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import java.math.BigDecimal
-import java.text.DecimalFormatSymbols
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -14,8 +14,8 @@ class CurrencyUnitTest {
     @Test
     fun amountToText_Prefix_isCorrect() {
         val currency = Currency("", "$", 2, "USD", prefix = true, main = true)
-        val amount = BigDecimal.valueOf(450.24)
-        val decimalChar = DecimalFormatSymbols.getInstance().decimalSeparator
+        val amount = BigDecimal.fromDouble(450.24)
+        val decimalChar = currentPlatform.decimalSeparator
         assertEquals(
             "$450${decimalChar}24",
             currency.amountToText(amount),
@@ -36,8 +36,8 @@ class CurrencyUnitTest {
     @Test
     fun amountToText_Suffix_isCorrect() {
         val currency = Currency("", "$", 2, "USD", prefix = false, main = true)
-        val amount = BigDecimal.valueOf(450.24)
-        val decimalChar = DecimalFormatSymbols.getInstance().decimalSeparator
+        val amount = BigDecimal.fromDouble(450.24)
+        val decimalChar = currentPlatform.decimalSeparator
         assertEquals(
             "450${decimalChar}24$",
             currency.amountToText(amount),
@@ -58,7 +58,7 @@ class CurrencyUnitTest {
     @Test
     fun amountToText_Null_Amount() {
         val currency = Currency("", "", 2, "USD", prefix = false, main = true)
-        val decimalChar = DecimalFormatSymbols.getInstance().decimalSeparator
+        val decimalChar = currentPlatform.decimalSeparator
         assertEquals(
             "0${decimalChar}00",
             currency.amountToText(null),

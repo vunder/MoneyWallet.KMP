@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 
 object BigDecimalTypeConverter {
     //    @TypeConverter
@@ -14,7 +15,7 @@ object BigDecimalTypeConverter {
     //    }
     @TypeConverter
     fun toNullableReal(value: BigDecimal?): Double? {
-        return value?.doubleValue()
+        return value?.toDouble()
     }
 
     @TypeConverter

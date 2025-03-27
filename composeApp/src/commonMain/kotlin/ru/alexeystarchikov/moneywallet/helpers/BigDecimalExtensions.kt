@@ -6,6 +6,17 @@ import kotlinx.serialization.json.Json
 
 fun BigDecimal.roundBy(decimalPoints: Int): BigDecimal = this.scale(decimalPoints.toLong())
 
+fun BigDecimal.stripTrailingZeros(): BigDecimal {
+    val decimalIndex = this.toStringExpanded().indexOf('.')
+    if (decimalIndex > 0) {
+        val trimmedLength = this.significand.toString().trimEnd('0').length
+        val stripLength = this.significand.numberOfDecimalDigits() - trimmedLength
+        return this.scale(this.numberOfDecimalDigits() - decimalIndex - stripLength)
+    } else {
+        return this
+    }
+}
+
 fun BigDecimal.convertToString() = Json.encodeToString(BigDecimalArraySerializer, this)
 
 fun String.convertToBigDecimal(): BigDecimal =

@@ -8,14 +8,14 @@ class BigDecimalExtensionsUnitTest {
     fun `roundBy should strip zeros`() {
         val value = BigDecimal.fromDouble(23.400000001)
         val result = value.roundBy(2)
-        assertEquals("23.4", result.toString())
+        assertEquals("23.4", result.toStringExpanded())
     }
 
     @Test
     fun `roundBy should round zeros`() {
         val value = BigDecimal.fromDouble(23.423)
         val result = value.roundBy(2)
-        assertEquals("23.42", result.toString())
+        assertEquals("23.42", result.toPlainString())
     }
 
     @Test
@@ -47,5 +47,55 @@ class BigDecimalExtensionsUnitTest {
 
         assertEquals(a, a.max(b))
         assertEquals(a, b.max(a))
+    }
+
+    @Test
+    fun `stripTrailingZeros should do nothing with integer from int`() {
+        val value = BigDecimal.fromInt(12300)
+
+        val result = value.stripTrailingZeros()
+
+        assertEquals(12300, result.intValue())
+        assertEquals("12300", result.toPlainString())
+    }
+
+    @Test
+    fun `stripTrailingZeros should do nothing with integer from double`() {
+        val value = BigDecimal.fromDouble(12300.0)
+
+        val result = value.stripTrailingZeros()
+
+        assertEquals(12300, result.intValue())
+        assertEquals("12300", result.toPlainString())
+    }
+
+    @Test
+    fun `stripTrailingZeros should strip zeros`() {
+        val value = BigDecimal.fromDouble(12.300)
+
+        val result = value.stripTrailingZeros()
+
+        assertEquals(12.3, result.doubleValue(false))
+        assertEquals("12.3", result.toPlainString())
+    }
+
+    @Test
+    fun `stripTrailingZeros should do nothing`() {
+        val value = BigDecimal.fromDouble(12.3)
+
+        val result = value.stripTrailingZeros()
+
+        assertEquals(12.3, result.doubleValue(false))
+        assertEquals("12.3", result.toPlainString())
+    }
+
+    @Test
+    fun `stripTrailingZeros should do string small number`() {
+        val value = BigDecimal.fromDouble(23.400000001).scale(3)
+
+        val result = value.stripTrailingZeros()
+
+        assertEquals(23.4, result.doubleValue(false))
+        assertEquals("23.4", result.toPlainString())
     }
 }
