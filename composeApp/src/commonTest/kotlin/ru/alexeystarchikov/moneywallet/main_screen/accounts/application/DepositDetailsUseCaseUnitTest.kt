@@ -1,16 +1,18 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
+import io.mockk.verify
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import java.math.BigDecimal
-import java.text.NumberFormat
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -33,7 +35,10 @@ class DepositDetailsUseCaseUnitTest {
             coEvery { accountDao } returns daoMock
         }
 
-        timeServiceMock = mockk<TimeService>(relaxed = true)
+        timeServiceMock = mockk<TimeService> {
+            every { getLocalDateTime() } returns LocalDateTime(2025, 3, 27, 12, 16)
+            every { timeAgo(any<LocalDateTime>()) } returns ""
+        }
 
         sut = DepositDetailsUseCase(
             MoneyWalletDatabase(dbMock),
@@ -42,21 +47,48 @@ class DepositDetailsUseCaseUnitTest {
     }
 
     @Test
-    fun mapAdditionalDetails_shouldCalculateInterest() = runTest {
+    fun `mapAdditionalDetails should calculate interest`() = runTest {
         // Balance: 5000
         // Period: 30 days
         // InterestRate: 10%
 
         account.additionalInfo =
             "${Account.INTEREST_RATE_INFO}=10&${Account.SAVING_ACCOUNT_START_DATE}=2022-11-01 00:00:00&${Account.SAVING_ACCOUNT_END_DATE}=2022-11-30 00:00:00"
-        account.balance = BigDecimal.valueOf(5000)
+        account.balance = BigDecimal.fromInt(5000)
 //        Mockito.`when`(daoMock.getBalance(any(Uuid::class.java)))
 //            .thenReturn(account.balance)
 
         val details = sut(account, currency)
+
         assertEquals(
-            "$${NumberFormat.getInstance().format(41.67)}",
+            "$41.67",
             details.firstOrNull { it.first == "possible_interest" }?.second
         )
+    }
+
+    @Test
+    fun `mapAdditionalDetails should add interest_after from the service`() = runTest {
+        account.additionalInfo =
+            "${Account.INTEREST_RATE_INFO}=10&${Account.SAVING_ACCOUNT_START_DATE}=2022-11-01 00:00:00&${Account.SAVING_ACCOUNT_END_DATE}=2022-11-30 00:00:00"
+        account.balance = BigDecimal.fromInt(5000)
+        every { timeServiceMock.timeAgo(any<LocalDateTime>()) } returns "foo"
+
+        val details = sut(account, currency)
+
+        assertEquals(
+            "foo",
+            details.firstOrNull { it.first == "interest_after" }?.second
+        )
+    }
+
+    @Test
+    fun `mapAdditionalDetails call timeAgo from the account's info`() = runTest {
+        account.additionalInfo =
+            "${Account.INTEREST_RATE_INFO}=10&${Account.SAVING_ACCOUNT_START_DATE}=2022-11-01 00:00:00&${Account.SAVING_ACCOUNT_END_DATE}=2022-11-30 00:00:00"
+        account.balance = BigDecimal.fromInt(5000)
+
+        sut(account, currency)
+
+        verify { timeServiceMock.timeAgo(LocalDateTime(2022, 11, 30, 0, 0)) }
     }
 }

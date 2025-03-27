@@ -1,19 +1,16 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
-import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import java.math.BigDecimal
 import kotlin.math.pow
 
 class DepositDetailsUseCase(
@@ -55,7 +52,7 @@ class DepositDetailsUseCase(
             }
 
             val balance = account.balance ?: database.accountDao.getBalance(account.id)
-            val factor = BigDecimal.valueOf(1 + rate / 12.0 / 100.0).pow(months)
+            val factor = BigDecimal.fromDouble(1 + rate / 12.0 / 100.0).pow(months)
             val interest = balance.multiply(factor).subtract(balance)
 
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2)) {
