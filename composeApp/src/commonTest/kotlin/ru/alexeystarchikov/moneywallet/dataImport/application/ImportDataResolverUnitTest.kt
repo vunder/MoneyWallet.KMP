@@ -17,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

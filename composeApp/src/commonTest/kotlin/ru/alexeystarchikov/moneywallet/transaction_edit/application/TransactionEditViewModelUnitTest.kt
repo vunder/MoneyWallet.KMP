@@ -43,7 +43,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -386,7 +386,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             date.toString(),
             savedStateHandle["date"]
         )
-        assertEquals(BigDecimal.valueOf(75.3).convertToString(), savedStateHandle["amount"])
+        assertEquals(BigDecimal.fromDouble(75.3).convertToString(), savedStateHandle["amount"])
     }
 
     @Test
@@ -584,7 +584,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             otherTransactionId = otherId
         )
         coEvery { scheduledTransactionDaoMock.getOther(id) } returns ScheduledTransaction(
-            amount = BigDecimal(17.4),
+            amount = BigDecimal.fromDouble(17.4),
             accountId = otherAccountId
         )
 
@@ -592,7 +592,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         assertEquals(otherAccountId, savedStateHandle.get<String>("other-account")?.toUUID())
         assertEquals(
-            BigDecimal(17.4),
+            BigDecimal.fromDouble(17.4),
             savedStateHandle.get<String>("other-amount")?.convertToBigDecimal()
         )
     }

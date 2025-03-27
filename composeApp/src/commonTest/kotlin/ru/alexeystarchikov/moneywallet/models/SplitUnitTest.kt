@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import ru.alexeystarchikov.moneywallet.helpers.new
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.*
 import kotlin.uuid.Uuid
 

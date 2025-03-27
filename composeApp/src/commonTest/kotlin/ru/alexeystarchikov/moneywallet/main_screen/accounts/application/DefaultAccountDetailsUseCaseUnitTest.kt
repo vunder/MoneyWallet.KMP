@@ -12,7 +12,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -78,7 +78,7 @@ class DefaultAccountDetailsUseCaseUnitTest {
     @Test
     fun mapAdditionalDetails_shouldCalculateExchangeRateBalance_whenAccountCurrencyIsNotMain() =
         runTest {
-            account.balance = BigDecimal(500)
+            account.balance = BigDecimal.fromInt(500)
             coEvery { currencyRateDaoMock.getRateForCurrency(any<Uuid>()) } returns 1.5
 
             val details = sut(account, currency)

@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -66,11 +66,11 @@ class SplitEditViewModelUnitTest {
             listOf(10.0, -10.0).forEach { value ->
                 autoCorrectAmount.emit(true)
 
-                savedStateHandle["a"] = BigDecimal(value).convertToString()
+                savedStateHandle["a"] = BigDecimal.fromDouble(value).convertToString()
 
                 sut.checkAmount {}.join()
 
-                assertEquals(BigDecimal(value), sut.amount.first())
+                assertEquals(BigDecimal.fromDouble(value), sut.amount.first())
             }
         }
 
@@ -79,11 +79,11 @@ class SplitEditViewModelUnitTest {
         runTest {
             autoCorrectAmount.emit(false)
             listOf(10.0, -10.0).forEach { value ->
-                savedStateHandle["a"] = BigDecimal(value).convertToString()
+                savedStateHandle["a"] = BigDecimal.fromDouble(value).convertToString()
 
                 sut.checkAmount {}.join()
 
-                assertEquals(BigDecimal(value), sut.amount.first())
+                assertEquals(BigDecimal.fromDouble(value), sut.amount.first())
             }
         }
 
@@ -94,12 +94,12 @@ class SplitEditViewModelUnitTest {
                 autoCorrectAmount.emit(true)
                 every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = false))
 
-                savedStateHandle["a"] = BigDecimal(value).convertToString()
+                savedStateHandle["a"] = BigDecimal.fromDouble(value).convertToString()
                 savedStateHandle["cid"] = Uuid.new().asString()
 
                 sut.checkAmount {}.join()
 
-                assertEquals(BigDecimal(value).abs().negate(), sut.amount.first())
+                assertEquals(BigDecimal.fromDouble(value).abs().negate(), sut.amount.first())
             }
         }
 
@@ -110,12 +110,12 @@ class SplitEditViewModelUnitTest {
                 autoCorrectAmount.emit(true)
                 every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = true))
 
-                savedStateHandle["a"] = BigDecimal(value).convertToString()
+                savedStateHandle["a"] = BigDecimal.fromDouble(value).convertToString()
                 savedStateHandle["cid"] = Uuid.new().asString()
 
                 sut.checkAmount {}.join()
 
-                assertEquals(BigDecimal(value).abs(), sut.amount.first())
+                assertEquals(BigDecimal.fromDouble(value).abs(), sut.amount.first())
             }
         }
 
@@ -134,39 +134,39 @@ class SplitEditViewModelUnitTest {
         withContext(Dispatchers.Default) {
             delay(100)
         }
-        sut.setAmount(BigDecimal(14.5))
+        sut.setAmount(BigDecimal.fromDouble(14.5))
         sut.setCategoryId(null, false)
 
-        assertEquals(BigDecimal(-14.5), sut.amount.first())
+        assertEquals(BigDecimal.fromDouble(-14.5), sut.amount.first())
     }
 
     @Test
     fun `setCategoryId should not change amount from positive to negative when autoCorrect disabled`() =
         runTest {
             autoCorrectAmount.emit(false)
-            sut.setAmount(BigDecimal(14.5))
+            sut.setAmount(BigDecimal.fromDouble(14.5))
             sut.setCategoryId(null, false)
 
-            assertEquals(BigDecimal(14.5), sut.amount.first())
+            assertEquals(BigDecimal.fromDouble(14.5), sut.amount.first())
         }
 
     @Test
     fun `setCategoryId should change amount from negative to positive`() = runTest {
         autoCorrectAmount.emit(true)
-        sut.setAmount(BigDecimal(-14.5))
+        sut.setAmount(BigDecimal.fromDouble(-14.5))
         sut.setCategoryId(null, true)
 
-        assertEquals(BigDecimal(14.5), sut.amount.first())
+        assertEquals(BigDecimal.fromDouble(14.5), sut.amount.first())
     }
 
     @Test
     fun `setCategoryId should not change amount from negative to positive when autoCorrect disabled`() =
         runTest {
             autoCorrectAmount.emit(false)
-            sut.setAmount(BigDecimal(-14.5))
+            sut.setAmount(BigDecimal.fromDouble(-14.5))
             sut.setCategoryId(null, true)
 
-            assertEquals(BigDecimal(-14.5), sut.amount.first())
+            assertEquals(BigDecimal.fromDouble(-14.5), sut.amount.first())
         }
 
     @Test

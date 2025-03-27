@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import ru.alexeystarchikov.moneywallet.helpers.new
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -16,13 +16,13 @@ class TransactionUnitTest {
         val one = Transaction().apply {
             id = id1
             categoryId = id2
-            amount = BigDecimal.valueOf(33.21)
+            amount = BigDecimal.fromDouble(33.21)
         }
         val other = Transaction().apply {
             date = one.date
             id = id1
             categoryId = id2
-            amount = BigDecimal.valueOf(33.21)
+            amount = BigDecimal.fromDouble(33.21)
         }
         assertEquals(one, other)
         assertEquals(other, one)
@@ -44,9 +44,9 @@ class TransactionUnitTest {
         val id2 = Uuid.new()
 
         val one = Transaction()
-        one.amount = BigDecimal.valueOf(33.21)
+        one.amount = BigDecimal.fromDouble(33.21)
         val other = Transaction()
-        other.amount = BigDecimal.valueOf(33.21)
+        other.amount = BigDecimal.fromDouble(33.21)
         one.categoryId = id2
         assertNotEquals(one, other)
         assertNotEquals(other, one)

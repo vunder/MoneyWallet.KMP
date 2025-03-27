@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import java.text.NumberFormat
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -77,10 +77,10 @@ class CreditCardDetailsUseCaseUnitTest {
                 any<Uuid>(),
                 any<LocalDateTime>()
             )
-        } returns flowOf(BigDecimal.valueOf(-10_000))
+        } returns flowOf(BigDecimal.fromInt(-10_000))
         coEvery {
             daoMock.getIncomesBetween(any<Uuid>(), any<LocalDateTime>(), any<LocalDateTime>())
-        } returns BigDecimal.valueOf(+5_700)
+        } returns BigDecimal.fromInt(+5_700)
         account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=3"
 
         val details = sut(account, currency)

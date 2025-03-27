@@ -26,7 +26,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -110,9 +110,9 @@ class AccountListViewModelUnitTest {
         _showClosedAccountsFlow.update { true }
         _all.emit(
             listOf(
-                Account(name = "a1", balance = BigDecimal(1), isOpen = true),
-                Account(name = "a2", balance = BigDecimal(2), isOpen = false),
-                Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                Account(name = "a1", balance = BigDecimal.fromInt(1), isOpen = true),
+                Account(name = "a2", balance = BigDecimal.fromInt(2), isOpen = false),
+                Account(name = "a3", balance = BigDecimal.fromInt(3), isOpen = true)
             )
         )
 
@@ -130,9 +130,9 @@ class AccountListViewModelUnitTest {
         _showClosedAccountsFlow.update { true }
         _all.emit(
             listOf(
-                Account(name = "a1", balance = BigDecimal(1), isOpen = true),
-                Account(name = "a2", balance = BigDecimal(2), isOpen = false),
-                Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                Account(name = "a1", balance = BigDecimal.fromInt(1), isOpen = true),
+                Account(name = "a2", balance = BigDecimal.fromInt(2), isOpen = false),
+                Account(name = "a3", balance = BigDecimal.fromInt(3), isOpen = true)
             )
         )
 
@@ -152,9 +152,9 @@ class AccountListViewModelUnitTest {
         _showClosedAccountsFlow.update { false }
         _all.emit(
             listOf(
-                Account(name = "a1", balance = BigDecimal(1), isOpen = true),
-                Account(name = "a2", balance = BigDecimal(2), isOpen = false),
-                Account(name = "a3", balance = BigDecimal(3), isOpen = true)
+                Account(name = "a1", balance = BigDecimal.fromInt(1), isOpen = true),
+                Account(name = "a2", balance = BigDecimal.fromInt(2), isOpen = false),
+                Account(name = "a3", balance = BigDecimal.fromInt(3), isOpen = true)
             )
         )
         _showClosedAccountsFlow.update { false }

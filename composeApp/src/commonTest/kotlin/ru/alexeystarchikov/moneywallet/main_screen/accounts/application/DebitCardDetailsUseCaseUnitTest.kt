@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,7 +39,7 @@ class DebitCardDetailsUseCaseUnitTest {
 
     @Test
     fun should_add_confirmed_balance() = runTest {
-        every { daoMock.getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal(17))
+        every { daoMock.getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.fromInt(17))
 
         val result = sut(account, currency)
 

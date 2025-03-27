@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -168,9 +168,9 @@ class BudgetEditViewModelUnitTest {
 
     @Test
     fun `setLimit should set limit value`() {
-        sut.setLimit(BigDecimal(12.6))
+        sut.setLimit(BigDecimal.fromDouble(12.6))
 
-        assertEquals(BigDecimal(12.6).convertToString(), savedStateHandleMock["limit"])
+        assertEquals(BigDecimal.fromDouble(12.6).convertToString(), savedStateHandleMock["limit"])
     }
 
     @Test

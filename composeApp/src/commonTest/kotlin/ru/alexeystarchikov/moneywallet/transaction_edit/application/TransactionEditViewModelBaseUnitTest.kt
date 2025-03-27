@@ -41,7 +41,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -224,11 +224,11 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
             listOf(1.0, -1.0).forEach { value ->
                 autoCorrectAmount.emit(true)
-                savedStateHandle["amount"] = BigDecimal(value).convertToString()
+                savedStateHandle["amount"] = BigDecimal.fromDouble(value).convertToString()
 
                 _sut.otherAccountId = Uuid.new()
 
-                assertEquals(BigDecimal(value), _sut.amount)
+                assertEquals(BigDecimal.fromDouble(value), _sut.amount)
             }
         }
 
@@ -268,7 +268,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
     @Test
     fun `OtherAmount - should set other-amount to transaction amount when changing category to transfer`() {
-        val value = BigDecimal(45.76)
+        val value = BigDecimal.fromDouble(45.76)
         _sut.amount = value
         _sut.otherAccountId = Uuid.new()
 
@@ -281,7 +281,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
     @Test
     fun `OtherAmount - should set other-amount to zero when setting category`() = runTest {
-        _sut.amount = BigDecimal(564.77)
+        _sut.amount = BigDecimal.fromDouble(564.77)
         _sut.otherAccountId = Uuid.new()
         _sut.setCategoryId(Uuid.new()).join()
 
@@ -303,7 +303,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `IsNegative - should be true for negative amount`() = runTest {
         _sut.setCategoryId(null).join()
-        _sut.amount = BigDecimal(-3.2)
+        _sut.amount = BigDecimal.fromDouble(-3.2)
 
         assertTrue(_sut.isNegative)
     }
@@ -312,7 +312,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     fun `IsNegative - should be true for negative amount and income category`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = true))
         _sut.setCategoryId(Uuid.new()).join()
-        _sut.amount = BigDecimal(-3.2)
+        _sut.amount = BigDecimal.fromDouble(-3.2)
 
         withContext(Dispatchers.Default) {
             delay(100)
@@ -324,7 +324,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     fun `IsNegative - should be true for negative amount and expense category`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = false))
         _sut.setCategoryId(Uuid.new()).join()
-        _sut.amount = BigDecimal(-3.2)
+        _sut.amount = BigDecimal.fromDouble(-3.2)
 
         assertTrue(_sut.isNegative)
     }
@@ -332,7 +332,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `IsNegative - should be false for positive amount`() = runTest {
         _sut.setCategoryId(null).join()
-        _sut.amount = BigDecimal(40.2)
+        _sut.amount = BigDecimal.fromDouble(40.2)
 
         withContext(Dispatchers.Default) {
             delay(100)
@@ -344,7 +344,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     fun `IsNegative - should be false for positive amount and income category`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = true))
         _sut.setCategoryId(Uuid.new()).join()
-        _sut.amount = BigDecimal(10.2)
+        _sut.amount = BigDecimal.fromDouble(10.2)
 
         withContext(Dispatchers.Default) {
             delay(100)
@@ -356,7 +356,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     fun `IsNegative - should be false for positive amount and expense category`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = false))
         _sut.setCategoryId(Uuid.new()).join()
-        _sut.amount = BigDecimal(10.2)
+        _sut.amount = BigDecimal.fromDouble(10.2)
 
         withContext(Dispatchers.Default) {
             delay(100)
