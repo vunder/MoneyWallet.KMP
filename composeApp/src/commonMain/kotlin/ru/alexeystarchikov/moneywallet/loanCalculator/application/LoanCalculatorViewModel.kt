@@ -2,26 +2,30 @@ package ru.alexeystarchikov.moneywallet.loanCalculator.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.math.BigDecimal
-import java.time.YearMonth
 import kotlin.math.pow
 
 class LoanCalculatorViewModel(
     database: MoneyWalletDatabase,
-    transactionPreferenceAccessor: TransactionPreferenceAccessor
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    private val timeService: TimeService
 ) : ViewModel() {
     private var amount = 0.0
     private var percent = 0.0
@@ -68,23 +72,23 @@ class LoanCalculatorViewModel(
         val chartData = mutableListOf<LoanData>()
         if (months > 0 && percent > 0) {
             val percentPerMonth = percent / 100.0 / 12.0
-            val power = (1 + percentPerMonth).pow(months.toDouble())
+            val power = (1 + percentPerMonth).pow(months)
             payment = amount * (percentPerMonth + percentPerMonth / (power - 1))
             price = months * payment - amount
-            var currentMonth = YearMonth.now()
+            var currentDate = timeService.getLocalDate().let { LocalDate(it.year, it.month, 1) }
             var left = amount
             for (i in 0 until months) {
                 val balance = (months - i - 1) * payment
                 val amount = (i + 1) * payment
                 val percent = left * percent / 100.0 / 12.0
-                chartData.add(LoanData(i, currentMonth, percent, left, balance, amount))
-                currentMonth = currentMonth.plusMonths(1)
+                chartData.add(LoanData(i, currentDate, percent, left, balance, amount))
+                currentDate = currentDate.plus(1, DateTimeUnit.MONTH)
                 left = left + percent - payment
             }
         }
 
-        _paymentFlow.update { BigDecimal(payment) }
-        _priceFlow.update { BigDecimal(price) }
+        _paymentFlow.update { BigDecimal.fromDouble(payment) }
+        _priceFlow.update { BigDecimal.fromDouble(price) }
         _chartFlow.update { chartData.toImmutableList() }
     }
 }
