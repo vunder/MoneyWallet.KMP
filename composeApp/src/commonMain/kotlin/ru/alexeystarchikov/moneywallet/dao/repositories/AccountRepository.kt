@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Account
 import kotlin.uuid.Uuid
 

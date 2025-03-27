@@ -59,8 +59,13 @@ class DashboardTotalsAccessorImpl(
         val oldJson = preferences[key]
         val oldValue = if (oldJson.isNullOrEmpty())
             BigDecimal.ZERO
-        else
-            Json.decodeFromString(BigDecimalArraySerializer, oldJson)
+        else {
+            try {
+                Json.decodeFromString(BigDecimalArraySerializer, oldJson)
+            } catch (ignore: Throwable) {
+                BigDecimal.ZERO
+            }
+        }
         val newValue = transform(oldValue)
         if (oldValue != newValue) {
             _changed = true

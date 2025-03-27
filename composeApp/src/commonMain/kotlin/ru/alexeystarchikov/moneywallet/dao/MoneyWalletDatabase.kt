@@ -6,59 +6,62 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.BudgetRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CategoryRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.dao.repositories.ProjectRepository
 
-class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInternal) {
-    val currencyRepo by lazy { CurrencyRepository(mDatabaseInternal.currencyDao) }
+class MoneyWalletDatabase(
+    private var mDatabaseInternal: MoneyWalletDatabaseInternal
+) : IMoneyWalletDatabase {
+    override val currencyRepo: CurrencyRepository by lazy { CurrencyRepositoryImpl(mDatabaseInternal.currencyDao) }
 
-    val currencyDao: CurrencyDao
+    override val currencyDao: CurrencyDao
         get() = mDatabaseInternal.currencyDao
 
-    val currencyRateDao: CurrencyRateDao
+    override val currencyRateDao: CurrencyRateDao
         get() = mDatabaseInternal.currencyRateDao
 
-    val accountRepo by lazy { AccountRepository(mDatabaseInternal.accountDao) }
+    override val accountRepo by lazy { AccountRepository(mDatabaseInternal.accountDao) }
 
-    val accountDao: AccountDao
+    override val accountDao: AccountDao
         get() = mDatabaseInternal.accountDao
 
-    val categoryRepo by lazy { CategoryRepository(mDatabaseInternal.categoryDao) }
+    override val categoryRepo by lazy { CategoryRepository(mDatabaseInternal.categoryDao) }
 
-    val categoryDao: CategoryDao
+    override val categoryDao: CategoryDao
         get() = mDatabaseInternal.categoryDao
 
-    val projectRepo by lazy { ProjectRepository(mDatabaseInternal.projectDao) }
+    override val projectRepo by lazy { ProjectRepository(mDatabaseInternal.projectDao) }
 
-    val projectDao: ProjectDao
+    override val projectDao: ProjectDao
         get() = mDatabaseInternal.projectDao
 
-    val transactionDao: TransactionDao
+    override val transactionDao: TransactionDao
         get() = mDatabaseInternal.transactionDao
 
-    val tagDao: TagDao
+    override val tagDao: TagDao
         get() = mDatabaseInternal.tagDao
 
-    val budgetRepo by lazy { BudgetRepository(mDatabaseInternal.budgetDao) }
+    override val budgetRepo by lazy { BudgetRepository(mDatabaseInternal.budgetDao) }
 
-    val budgetDao: BudgetDao
+    override val budgetDao: BudgetDao
         get() = mDatabaseInternal.budgetDao
 
-    val scheduledTransactionDao: ScheduledTransactionDao
+    override val scheduledTransactionDao: ScheduledTransactionDao
         get() = mDatabaseInternal.scheduledTransactionDao
 
-    val receiverDao: ReceiverDao
+    override val receiverDao: ReceiverDao
         get() = mDatabaseInternal.receiverDao
 
-    val optionDao: OptionDao
+    override val optionDao: OptionDao
         get() = mDatabaseInternal.optionDao
 
-    val historyScheduledTransactionDao: HistoryScheduledTransactionDao
+    override val historyScheduledTransactionDao: HistoryScheduledTransactionDao
         get() = mDatabaseInternal.historyScheduledTransactionDao
 
-    val idReferenceDao: IdReferenceDao
+    override val idReferenceDao: IdReferenceDao
         get() = mDatabaseInternal.idReferenceDao
 
-    val serviceDao: ServiceDao
+    override val serviceDao: ServiceDao
         get() = mDatabaseInternal.serviceDao
 
     fun recreate() {
@@ -67,7 +70,7 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
 //            MoneyWalletDatabaseInternal.createInstance(context, "moneywallet.sqlite")
     }
 
-    suspend fun runInTransaction(body: suspend () -> Unit) =
+    override suspend fun runInTransaction(body: suspend () -> Unit) =
         mDatabaseInternal.useWriterConnection { transactor ->
             transactor.immediateTransaction {
                 body()
@@ -79,7 +82,7 @@ class MoneyWalletDatabase(private var mDatabaseInternal: MoneyWalletDatabaseInte
         mDatabaseInternal.close()
     }
 
-    suspend fun notifyTableChange(tableName: String) {
+    override suspend fun notifyTableChange(tableName: String) {
         mDatabaseInternal.invalidationTracker.refresh(tableName)
     }
 }

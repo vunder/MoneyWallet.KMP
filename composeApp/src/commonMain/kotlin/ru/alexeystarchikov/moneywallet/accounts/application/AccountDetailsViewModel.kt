@@ -8,6 +8,7 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
@@ -38,7 +39,7 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionFilter
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
@@ -63,12 +64,11 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 class AccountDetailsViewModel(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     applicationPrefsAccessor: ApplicationPreferenceAccessor,
@@ -137,11 +137,11 @@ class AccountDetailsViewModel(
             }
 
             pattern.toDoubleOrNull()?.let { doubleValue ->
-                val amount = BigDecimal.valueOf(doubleValue).abs()
+                val amount = BigDecimal.fromDouble(doubleValue).abs()
                 filters.add(
                     TransactionFilter.AmountFilter(
-                        amount * BigDecimal(0.95),
-                        amount * BigDecimal(1.05)
+                        amount * BigDecimal.fromDouble(0.95),
+                        amount * BigDecimal.fromDouble(1.05)
                     )
                 )
             }

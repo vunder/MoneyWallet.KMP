@@ -9,6 +9,7 @@ import androidx.room.RoomRawQuery
 import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
@@ -18,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
-import java.math.BigDecimal
 import kotlin.uuid.Uuid
 
 @Dao

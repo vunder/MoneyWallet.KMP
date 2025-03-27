@@ -64,7 +64,12 @@ class DashboardTotalsStorageImpl(
         val value = this[key]
         return if (value.isNullOrBlank())
             BigDecimal.ZERO
-        else
-            Json.decodeFromString(BigDecimalArraySerializer, value)
+        else {
+            try {
+                Json.decodeFromString(BigDecimalArraySerializer, value)
+            } catch (ignore: Throwable) {
+                BigDecimal.ZERO
+            }
+        }
     }
 }

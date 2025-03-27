@@ -1,16 +1,20 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.lifecycle.SavedStateHandle
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -19,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -40,21 +45,23 @@ class AccountDetailsViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        accountDaoMock = mockk(relaxed = true)
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
+        accountDaoMock = mock(MockMode.autofill)
+        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
+            every { currencyRepo } returns mock<CurrencyRepository>(MockMode.autofill) {
+                every { observeAll } returns flowOf(listOf(Currency.UNKNOWN))
+            }
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
-        applicationPrefsAccessorMock = mockk(relaxed = true)
-        transactionPrefsAccessorMock = mockk(relaxed = true)
-        accountUiModelFactoryMock = mockk(relaxed = true)
-        dashboardTotalsStorageMock = mockk(relaxed = true)
-        useCasesFactoryMock = mockk(relaxed = true)
-        getAccountInterestInfoUseCaseMock = mockk(relaxed = true)
-        widgetHelperMock = mockk(relaxed = true)
-        backgroundWorkerHelperMock = mockk(relaxed = true)
-        platformMock = mockk {
+        applicationPrefsAccessorMock = mock(MockMode.autofill)
+        transactionPrefsAccessorMock = mock(MockMode.autofill)
+        accountUiModelFactoryMock = mock(MockMode.autofill)
+        dashboardTotalsStorageMock = mock(MockMode.autofill)
+        useCasesFactoryMock = mock(MockMode.autofill)
+        getAccountInterestInfoUseCaseMock = mock(MockMode.autofill)
+        widgetHelperMock = mock(MockMode.autofill)
+        backgroundWorkerHelperMock = mock(MockMode.autofill)
+        platformMock = mock {
             every { shortDateFormat } returns "dd.MM"
         }
 
@@ -80,7 +87,7 @@ class AccountDetailsViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify { accountDaoMock.remove(account) }
+        verifySuspend { accountDaoMock.remove(account) }
     }
 
     @Test
@@ -89,7 +96,7 @@ class AccountDetailsViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify { backgroundWorkerHelperMock.runDatabaseMaintenance(false) }
+        verifySuspend { backgroundWorkerHelperMock.runDatabaseMaintenance(false) }
     }
 
     @Test
@@ -98,7 +105,7 @@ class AccountDetailsViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify { dashboardTotalsStorageMock.reset() }
+        verifySuspend { dashboardTotalsStorageMock.reset() }
     }
 
     @Test
@@ -107,7 +114,7 @@ class AccountDetailsViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify { widgetHelperMock.updateAllWidgets(false) }
+        verifySuspend { widgetHelperMock.updateAllWidgets(false) }
     }
 
     @Test
@@ -116,7 +123,7 @@ class AccountDetailsViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify(exactly = 0) {
+        verifySuspend(VerifyMode.exactly(0)) {
             accountDaoMock.remove(any<Account>())
             accountDaoMock.updateAccountsBalance()
             widgetHelperMock.updateAllAccountWidgets()

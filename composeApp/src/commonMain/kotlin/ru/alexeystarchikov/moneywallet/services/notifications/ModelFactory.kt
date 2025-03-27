@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services.notifications
 
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Split
@@ -11,7 +12,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 
 object ModelFactory {
     suspend fun toNotification(
-        db: MoneyWalletDatabase?,
+        db: IMoneyWalletDatabase?,
         transaction: Transaction?
     ): TransactionNotification? {
         if (transaction == null) return null
@@ -30,7 +31,7 @@ object ModelFactory {
 
     private suspend fun toNotificationModel(
         transaction: Transaction?,
-        db: MoneyWalletDatabase
+        db: IMoneyWalletDatabase
     ): TransactionNotificationModel? {
         if (transaction == null) {
             return null
@@ -69,7 +70,7 @@ object ModelFactory {
 
     private suspend fun toNotificationModel(
         split: Split,
-        db: MoneyWalletDatabase
+        db: IMoneyWalletDatabase
     ): SplitNotificationModel {
         val model = SplitNotificationModel(
             id = split.id,

@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.dao.repositories
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -10,8 +12,13 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.models.Currency
 
-class CurrencyRepository(private val mDao: CurrencyDao) {
-    val observeAll by lazy {
+interface CurrencyRepository {
+    val observeAll: Flow<List<Currency>>
+    val mainCurrency: SharedFlow<Currency>
+}
+
+class CurrencyRepositoryImpl(private val mDao: CurrencyDao) : CurrencyRepository {
+    override val observeAll by lazy {
         mDao.observeAll()
             .onEach { Log.d("dao", "CurrencyRepository.observeAll before sharing") }
             // disabled
@@ -19,7 +26,7 @@ class CurrencyRepository(private val mDao: CurrencyDao) {
             .onEach { Log.d("dao", "CurrencyRepository.observeAll after sharing") }
     }
 
-    val mainCurrency by lazy {
+    override val mainCurrency by lazy {
         observeAll
             .map { it.firstOrNull { i -> i.isMain } ?: Currency.UNKNOWN }
             .shareIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, 1)
