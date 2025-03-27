@@ -31,8 +31,6 @@ fun LocalDate.daysInMonth(): Int {
     return start.until(end, DateTimeUnit.DAY)
 }
 
-fun java.time.YearMonth.toLocalDate() = LocalDate(year, month, 1)
-
 fun LocalDate.atEndOfDay() = atTime(23, 59, 59, 999_999_999)
 
 fun LocalDate.backToMonth(month: Int): LocalDate =

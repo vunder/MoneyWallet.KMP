@@ -26,9 +26,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -38,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -49,10 +51,8 @@ import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
-import java.math.RoundingMode
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -644,11 +644,10 @@ SELECT Id, FullName_calculated AS FullName from category_tree where category_tre
             } catch (ignored: InterruptedException) {
                 policy = ExistingPeriodicWorkPolicy.UPDATE
             }
-            val now = Calendar.getInstance(Locale.getDefault())
-            val calendar = Calendar.getInstance(Locale.getDefault())
-            calendar.resetTime()
-            calendar[Calendar.HOUR_OF_DAY] = 12
-            if (now.after(calendar)) calendar.add(Calendar.DATE, 1)
+            val now = currentLocalDateTime()
+            var calendar = currentLocalDateTime().date.atTime(12, 0)
+            if (now > calendar)
+                calendar = calendar.date.plus(1, DateTimeUnit.DAY).atTime(12, 0)
             val scheduleRequest =
                 PeriodicWorkRequest.Builder(
                     DatabaseMaintenanceWorker::class.java,
@@ -656,7 +655,9 @@ SELECT Id, FullName_calculated AS FullName from category_tree where category_tre
                     TimeUnit.DAYS
                 )
                     .setInitialDelay(
-                        calendar.timeInMillis - now.timeInMillis,
+                        calendar.toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds() - now.toInstant(TimeZone.currentSystemDefault())
+                            .toEpochMilliseconds(),
                         TimeUnit.MILLISECONDS
                     )
                     .setBackoffCriteria(

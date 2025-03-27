@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
@@ -41,14 +42,9 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.resetTime
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import java.util.Calendar
-import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -59,19 +55,13 @@ fun ScheduledTransactionListItem(
     onLongClick: () -> Unit = {}
 ) {
     val calendar = remember(item.date.value) {
-        Calendar.getInstance(Locale.getDefault()).apply {
-            timeInMillis = item.date.value.toDate().time
-            resetTime()
-        }
+        item.date.value
     }
     val highLightCalendar = remember {
-        Calendar.getInstance(Locale.getDefault()).apply { resetTime() }
+        currentLocalDateTime().date.atTime(0, 0)
     }
     val highLightCalendar2 = remember(highLightCalendar) {
-        Calendar.getInstance(Locale.getDefault()).apply {
-            resetTime()
-            add(Calendar.DATE, 2)
-        }
+        highLightCalendar.date.plus(2, DateTimeUnit.DAY).atTime(0, 0)
     }
 
     val highlightColor = remember(calendar, highLightCalendar) {
@@ -312,7 +302,7 @@ fun PreviewScheduledTransfer() {
                 year = 2025,
                 dateText = "20.11",
                 timeText = "",
-                value = currentLocalDateTime().let{
+                value = currentLocalDateTime().let {
                     it.date.plus(1, DateTimeUnit.DAY).atTime(it.time)
                 }
             ),
