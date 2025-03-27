@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
+import android.net.Uri
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import java.math.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import kotlin.uuid.Uuid
 
 sealed class AccountDetailsScreen(val route: String) {
@@ -44,9 +46,7 @@ sealed class AccountDetailsScreen(val route: String) {
         fun amount(value: BigDecimal) = buildString {
             append(route)
             append("/")
-            append(value.unscaledValue().toString())
-            append("/")
-            append(value.scale().toString())
+            append(Uri.encode(value.convertToString()))
         }
     }
 

@@ -29,6 +29,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
@@ -38,8 +39,10 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.stripTrailingZeros
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -67,8 +70,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
-import java.math.BigDecimal
-import java.math.BigInteger
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.accountDetailsNavigation(
@@ -473,9 +474,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
         if (account.second != Currency.UNKNOWN) {
             val amountViewModel = koinViewModel<AmountViewModel>()
             val amountValue = account.first.balance?.let {
-                val sv = it.scaleByPowerOfTen(account.second.digits * 2)
+                val exponent = it.exponent
+                val sv = it.moveDecimalPoint(account.second.digits.toLong() * 2)
                 val bi = sv.toBigInteger()
-                val nv = BigDecimal(bi).scaleByPowerOfTen(-account.second.digits * 2)
+                val nv = BigDecimal.fromBigIntegerWithExponent(bi, exponent)
                     .stripTrailingZeros()
                 nv
             } ?: BigDecimal.ZERO
@@ -503,26 +505,21 @@ fun NavGraphBuilder.accountDetailsNavigation(
     }
 
     dialog(
-        route = AccountDetailsScreen.MatchBalanceApplyDialog.route + "/{base}/{scale}",
+        route = AccountDetailsScreen.MatchBalanceApplyDialog.route + "/{amount}",
         arguments = listOf(
-            navArgument("base") {
+            navArgument("amount") {
                 type = NavType.StringType
-            },
-            navArgument("scale") {
-                type = NavType.IntType
             }
         )
     ) {
-        val base = BigInteger(it.arguments?.getString("base") ?: "0")
-        val scale = it.arguments?.getInt("scale") ?: 2
+        val value = it.arguments?.getString("amount")?.convertToBigDecimal() ?: BigDecimal.ZERO
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val account by accountDetailsViewModel.accountRaw.collectAsState()
 
-        val value = BigDecimal(base, scale)
         val difference = value.subtract(account.first.balance!!)
         val diff = difference
-            .scaleByPowerOfTen(account.second.digits)
+            .scale(account.second.digits.toLong())
             .abs()
         if (diff > BigDecimal.ONE) {
             val localContext = LocalContext.current
