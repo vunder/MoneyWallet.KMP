@@ -100,6 +100,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
             mockk<SystemContactsProvider>(),
+            mockk(relaxed = true),
             receiptInfoServiceFactory,
             memoProcessorMock
         )

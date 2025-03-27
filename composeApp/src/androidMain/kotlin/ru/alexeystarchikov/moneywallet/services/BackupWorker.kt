@@ -10,6 +10,7 @@ import android.content.pm.PackageManager
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.net.toUri
 import androidx.work.BackoffPolicy
 import androidx.work.Constraints
 import androidx.work.Data
@@ -31,6 +32,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
@@ -52,15 +55,11 @@ import java.io.File
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.text.SimpleDateFormat
-import java.util.Calendar
 import java.util.Date
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.math.absoluteValue
 import kotlin.math.min
 import kotlin.random.Random
-import androidx.core.net.toUri
 
 class BackupWorker(
     context: Context,
@@ -73,6 +72,7 @@ class BackupWorker(
     private val storageProvider: CustomReportStorageProvider,
     private val cloudStorageFactory: CloudStorageFactory,
     private val preferences: DatabasePreferenceAccessor,
+    private val timeService: TimeService
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
@@ -116,8 +116,19 @@ class BackupWorker(
         try {
             setProgress(resultDataBuilder.putInt(PROGRESS, 0).build())
 
-            val sdf = SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault())
-            val timestamp = sdf.format(Calendar.getInstance(Locale.getDefault()).time)
+            val timestamp = LocalDateTime.Format {
+                year()
+                char('-')
+                monthNumber()
+                char('-')
+                dayOfMonth()
+                char('-')
+                hour()
+                char('-')
+                minute()
+                char('-')
+                second()
+            }.format(timeService.getLocalDateTime())
 
             // Preparing backup: get copy of the file, disable sync, shrink db, encrypt result
             val sourceFilename = inputData.getString(FILENAME)

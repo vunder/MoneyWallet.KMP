@@ -24,7 +24,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
-import kotlinx.datetime.format.char
+import kotlinx.datetime.format.byUnicodePattern
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -74,7 +76,8 @@ abstract class TransactionEditViewModelBase(
     protected val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val categoryUiModelFactory: CategoryUiModelFactory,
     protected val splitDataModelFactory: SplitDataModelFactory,
-    private val contactsReader: SystemContactsProvider
+    private val contactsReader: SystemContactsProvider,
+    private val platform: Platform
 ) : ViewModel() {
     protected val _id = savedStateHandle.getStateFlow("id", Id.Empty.convert())
     protected val _id_typed = _id.map { it.toId() }
@@ -87,16 +90,8 @@ abstract class TransactionEditViewModelBase(
 
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _date = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
-    private val _dateFormat = LocalDate.Format {
-        dayOfMonth()
-        char('.')
-        year()
-    }
-    private val _timeFormat = LocalTime.Format {
-        hour()
-        char(':')
-        minute()
-    }
+    private val _dateFormat = LocalDate.Format { byUnicodePattern(platform.shortDateFormat) }
+    private val _timeFormat = LocalTime.Format { byUnicodePattern(platform.shortTimeFormat) }
     protected val _amount =
         savedStateHandle.getStateFlow("amount", BigDecimal.ZERO.convertToString())
     protected val _otherAmount =

@@ -26,6 +26,7 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -88,6 +89,7 @@ open class TransactionEditViewModel(
     categoryUiModelFactory: CategoryUiModelFactory,
     splitDataModelFactory: SplitDataModelFactory,
     contactsReader: SystemContactsProvider,
+    platform: Platform,
     private val receiptInfoServiceFactory: ReceiptInfoServiceFactory,
     private val memoProcessor: MemoProcessor
 ) : TransactionEditViewModelBase(
@@ -97,7 +99,8 @@ open class TransactionEditViewModel(
     appPreferenceAccessor,
     categoryUiModelFactory,
     splitDataModelFactory,
-    contactsReader
+    contactsReader,
+    platform
 ) {
     private val eventsReceiver = EventsReceiver()
 

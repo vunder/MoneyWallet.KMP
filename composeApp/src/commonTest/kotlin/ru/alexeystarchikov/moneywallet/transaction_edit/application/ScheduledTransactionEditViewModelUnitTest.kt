@@ -61,6 +61,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
             mockk<SystemContactsProvider>(),
+            mockk(relaxed = true),
             mockk<ReceiptInfoServiceFactory>(),
             mockk<MemoProcessor>()
         )

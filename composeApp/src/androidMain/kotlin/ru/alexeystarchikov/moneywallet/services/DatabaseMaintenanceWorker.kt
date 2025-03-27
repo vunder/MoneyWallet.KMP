@@ -24,6 +24,7 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -52,8 +53,6 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import java.text.NumberFormat
-import java.text.SimpleDateFormat
-import java.util.Locale
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
@@ -456,10 +455,13 @@ SELECT Id, FullName_calculated AS FullName from category_tree where category_tre
                     .bigText(
                         applicationContext.getString(
                             R.string.notifications_database_check_transfer_message_details,
-                            SimpleDateFormat(
-                                "dd.MM.yyyy",
-                                Locale.getDefault()
-                            ).format(transaction.date),
+                            LocalDate.Format {
+                                dayOfMonth()
+                                char('.')
+                                monthNumber()
+                                char('.')
+                                year()
+                            }.format(transaction.date.date),
                             currency.amountToText(transaction.amount)
                         )
                     )

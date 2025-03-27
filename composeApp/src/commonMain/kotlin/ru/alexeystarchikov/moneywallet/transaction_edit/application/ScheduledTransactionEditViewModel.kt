@@ -46,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.Platform
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,6 +59,7 @@ class ScheduledTransactionEditViewModel(
     categoryUiModelFactory: CategoryUiModelFactory,
     splitDataModelFactory: SplitDataModelFactory,
     contactsReader: SystemContactsProvider,
+    platform: Platform,
     receiptInfoServiceFactory: ReceiptInfoServiceFactory,
     memoProcessor: MemoProcessor
 ) : TransactionEditViewModel(
@@ -69,6 +71,7 @@ class ScheduledTransactionEditViewModel(
     categoryUiModelFactory,
     splitDataModelFactory,
     contactsReader,
+    platform,
     receiptInfoServiceFactory,
     memoProcessor
 ) {
