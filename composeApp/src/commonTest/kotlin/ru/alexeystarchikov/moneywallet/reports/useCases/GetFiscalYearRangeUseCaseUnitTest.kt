@@ -3,20 +3,16 @@ package ru.alexeystarchikov.moneywallet.reports.useCases
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
-import org.junit.jupiter.api.Assertions
-import org.junit.jupiter.api.BeforeEach
-import org.junit.jupiter.params.ParameterizedTest
-import org.junit.jupiter.params.provider.MethodSource
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import java.text.SimpleDateFormat
-import java.util.Locale
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class GetFiscalYearRangeUseCaseUnitTest {
     private lateinit var _sut: GetFiscalYearRangeUseCase
     private lateinit var _now: LocalDate
     private val _dates = arrayOf(currentLocalDateTime(), currentLocalDateTime())
-    private val _formatter = SimpleDateFormat("dd.MM.yyyy HH:mm:ss.SSS")
-    private val _formatter1 = LocalDateTime.Format {
+    private val _formatter = LocalDateTime.Format {
         dayOfMonth()
         char('.')
         monthNumber()
@@ -24,31 +20,28 @@ class GetFiscalYearRangeUseCaseUnitTest {
         year()
     }
 
-    @BeforeEach
+    @BeforeTest
     fun setUp() {
         _sut = GetFiscalYearRangeUseCase()
         // October 2023
         _now = LocalDate(2023, 11, 1)
     }
 
-    @ParameterizedTest
-    @MethodSource("data")
-    fun `should calculate fiscal year range`(country: String, range: String) {
-        val locale = Locale.getAvailableLocales().firstOrNull { it.country == country }
-        if (locale == null)
-            println("No locale for country $country")
-        _sut(_now, _dates, locale ?: Locale.getDefault())
+    @Test
+    fun `should calculate fiscal year range`() {
+        data().forEach { (country, expectedRange) ->
+            _sut(_now, _dates, country)
 
-        Assertions.assertEquals(
-            range,
-            "${_formatter1.format(_dates[0])} - ${_formatter1.format(_dates[1])}",
-            "Fiscal year for country $country"
-        )
+            assertEquals(
+                expectedRange,
+                "${_formatter.format(_dates[0])} - ${_formatter.format(_dates[1])}",
+                "Fiscal year for country $country"
+            )
+        }
     }
 
     companion object {
-        @JvmStatic
-        fun data(): List<Array<Any>> =
+        fun data(): List<Array<String>> =
             listOf(
                 arrayOf("AU", "01.07.2023 - 01.07.2024"),
                 arrayOf("AT", "01.01.2023 - 01.01.2024"),

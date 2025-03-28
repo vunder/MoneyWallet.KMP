@@ -78,7 +78,7 @@ class MoneyWalletDatabase(
         }
 
     //Exposing Room methods
-    fun close() {
+    override fun close() {
         mDatabaseInternal.close()
     }
 

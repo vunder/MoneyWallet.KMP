@@ -23,36 +23,42 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.io.files.SystemFileSystem
 import ru.alexeystarchikov.moneywallet.MainActivity
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
-import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import java.io.File
-import java.text.SimpleDateFormat
 
 class DatabasePreferencesViewModel(
     private val dbPreferenceAccessor: DatabasePreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val authenticator: AuthLayerWrapper,
-    val database: MoneyWalletDatabase,
-    workDb: WorkDatabase
+    val database: IMoneyWalletDatabase,
+    workDb: IWorkDatabase,
+    private val platform: Platform,
+    private val backupJob: BackupBackgroundJob,
+    private val fileManager: FileManager
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
@@ -84,12 +90,14 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoBackupPeriod(value)
     }
 
-    val lastFinishedWorkFlow = workDb.workDao.lastTaskWork(BackupWorker::class.java.name)
-        .map { lastFinishedWork ->
-            lastFinishedWork?.let {
-                SimpleDateFormat.getDateTimeInstance().format(it.startDate.toDate())
+    val lastFinishedWorkFlow =
+        workDb.workDao.lastTaskWork("BackupWorker")//BackupWorker::class.java.name)
+            .map { lastFinishedWork ->
+                lastFinishedWork?.let {
+                    LocalDateTime.Format { byUnicodePattern(platform.dateTimeFormat) }
+                        .format(it.startDate)
+                }
             }
-        }
 
     suspend fun initCloudStorage(activity: Activity, forceSignIn: Boolean = true): Boolean {
         val channel = Channel<Boolean>()
@@ -108,9 +116,9 @@ class DatabasePreferencesViewModel(
 
     suspend fun cloudSignOut() = authenticator.signOut().firstOrNull()
 
-    fun launchDatabaseBackup(context: Context) {
-        BackupWorker.cancelAllSingle(context)
-        BackupWorker.launchOnce(context, authenticator.authHeader)
+    fun launchDatabaseBackup() {
+        backupJob.cancelAllSingle()
+        backupJob.launchOnce(authenticator.authHeader)
     }
 
     val autoRunDatabaseCheck = dbPreferenceAccessor.autoRunDatabaseCheckFlow
@@ -134,12 +142,14 @@ class DatabasePreferencesViewModel(
         syncPreferenceAccessor.setAutoSyncEnabled(false)
         syncPreferenceAccessor.setSyncEnabled(false)
         database.close()
-        SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
-        context.getDatabasePath(path)
-            .renameTo(context.getDatabasePath("moneywallet.sqlite"))
+        SystemFileSystem.delete(fileManager.getDatabasePath("moneywallet.sqlite"))
+        SystemFileSystem.atomicMove(
+            fileManager.getDatabasePath(path),
+            fileManager.getDatabasePath("moneywallet.sqlite")
+        )
         appPreferenceAccessor.readyToRestore()
         AppHelper.triggerRebirth(context, MainActivity::class.java)
-        SQLiteDatabase.deleteDatabase(context.getDatabasePath("temp.sqlite"))
+        SystemFileSystem.delete(fileManager.getDatabasePath(("temp.sqlite")))
     }
 
     private val _savedBackupsFlow = MutableStateFlow(persistentListOf<SavedBackupModel>())
@@ -164,8 +174,8 @@ class DatabasePreferencesViewModel(
         }
     }
 
-    fun launchSavedBackupUpload(context: Context, filename: String) =
-        BackupWorker.launchOnce(context, filename, authenticator.authHeader)
+    fun launchSavedBackupUpload(filename: String) =
+        backupJob.launchOnce(filename, authenticator.authHeader)
 
     suspend fun shrinkDatabase() = database.serviceDao.vacuum()
 

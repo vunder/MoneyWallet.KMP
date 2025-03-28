@@ -7,4 +7,8 @@ class FileManagerImpl : FileManager {
     override fun getExportsFolder(): Path {
         TODO("Not yet implemented")
     }
+
+    override fun getDatabasePath(name: String): Path {
+        TODO("Not yet implemented")
+    }
 }

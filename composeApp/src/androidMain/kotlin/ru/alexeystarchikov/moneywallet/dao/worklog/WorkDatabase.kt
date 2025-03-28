@@ -22,9 +22,9 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
     LaunchTypeTypeConverter::class,
     StatusTypeConverter::class
 )
-abstract class WorkDatabase : RoomDatabase() {
-    abstract val workDao: WorkDao
-    abstract val worklogDao: WorklogDao
+abstract class WorkDatabase : IWorkDatabase, RoomDatabase() {
+    abstract override val workDao: WorkDao
+    abstract override val worklogDao: WorklogDao
 
     companion object {
         @Synchronized

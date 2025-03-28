@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.appAbout.AppServices
 import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.BackgroundWorkerHelperImpl
+import ru.alexeystarchikov.moneywallet.application.BackupBackgroundJobImpl
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
@@ -57,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
@@ -64,6 +66,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
+import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
@@ -222,7 +225,7 @@ val databaseModule = module {
     }.bind<MoneyWalletDatabase>().bind<IMoneyWalletDatabase>()
     single {
         WorkDatabase.createInstance(get())
-    }.bind<WorkDatabase>()
+    }.bind<WorkDatabase>().bind<IWorkDatabase>()
 }
 
 val cloudBackupModule = module {
@@ -237,6 +240,7 @@ val cloudBackupModule = module {
     singleOf(::DatabasePreferenceAccessorImpl)
         .bind<DatabasePreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
+    factoryOf(::BackupBackgroundJobImpl).bind<BackupBackgroundJob>()
     worker {
         BackupWorker(
             get(),
@@ -333,6 +337,7 @@ val viewModelsModule = module {
             get(),
             get(),
             get(named("GenericCloudStorageAuthenticator")),
+            get(),
             get(),
             get()
         )

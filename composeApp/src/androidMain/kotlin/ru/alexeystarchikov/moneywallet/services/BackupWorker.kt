@@ -11,14 +11,6 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
-import androidx.work.BackoffPolicy
-import androidx.work.Constraints
-import androidx.work.Data
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.ExistingWorkPolicy
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequest
-import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
@@ -56,7 +48,6 @@ import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.Date
-import java.util.concurrent.TimeUnit
 import kotlin.math.absoluteValue
 import kotlin.math.min
 import kotlin.random.Random
@@ -569,94 +560,13 @@ class BackupWorker(
     }
 
     companion object {
-        private const val PERIODIC_JOB_UNIQUE_NAME = "periodic_autoBackup"
-        private const val JOB_UNIQUE_NAME = "autoBackup"
-        private const val ANY_JOB_UNIQUE_NAME = "any_backup_task"
+        const val PERIODIC_JOB_UNIQUE_NAME = "periodic_autoBackup"
+        const val JOB_UNIQUE_NAME = "autoBackup"
+        const val ANY_JOB_UNIQUE_NAME = "any_backup_task"
         const val PROGRESS = "progress"
         const val CHANNEL_ID = "database_backup_channel"
         private const val SESSION_PART_SIZE = 327680
-        private const val AUTH_HEADER = "AuthHeader"
-        private const val FILENAME = "Filename"
-
-        fun launchOnce(context: Context, authHeader: String = "") {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-            val syncRequest = OneTimeWorkRequest.Builder(BackupWorker::class.java)
-                .setConstraints(constraints)
-                .addTag(JOB_UNIQUE_NAME)
-                .setInputData(
-                    Data.Builder()
-                        .putString(AUTH_HEADER, authHeader)
-                        .build()
-                )
-                .build()
-            WorkManager.getInstance(context)
-                .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME,
-                    ExistingWorkPolicy.APPEND_OR_REPLACE,
-                    syncRequest
-                )
-        }
-
-        fun launchOnce(context: Context, filename: String, authHeader: String = "") {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-            val syncRequest = OneTimeWorkRequest.Builder(BackupWorker::class.java)
-                .setConstraints(constraints)
-                .addTag(JOB_UNIQUE_NAME)
-                .addTag(ANY_JOB_UNIQUE_NAME)
-                .setInputData(
-                    Data.Builder()
-                        .putString(AUTH_HEADER, authHeader)
-                        .putString(FILENAME, filename)
-                        .build()
-                )
-                .build()
-            WorkManager.getInstance(context)
-                .enqueueUniqueWork(
-                    JOB_UNIQUE_NAME + filename,
-                    ExistingWorkPolicy.APPEND_OR_REPLACE,
-                    syncRequest
-                )
-        }
-
-        fun launchPeriodically(context: Context, daysPeriod: Int) {
-            val constraints = Constraints.Builder()
-                .setRequiredNetworkType(NetworkType.CONNECTED)
-                .build()
-            val backupWorkRequest: PeriodicWorkRequest =
-                PeriodicWorkRequest.Builder(
-                    BackupWorker::class.java,
-                    daysPeriod.toLong(),
-                    TimeUnit.DAYS
-                )
-                    .setConstraints(constraints)
-                    .setInitialDelay(
-                        PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                        TimeUnit.MILLISECONDS
-                    )
-                    .setBackoffCriteria(
-                        BackoffPolicy.EXPONENTIAL,
-                        PeriodicWorkRequest.MIN_PERIODIC_FLEX_MILLIS,
-                        TimeUnit.MILLISECONDS
-                    )
-                    .addTag(PERIODIC_JOB_UNIQUE_NAME)
-                    .addTag(ANY_JOB_UNIQUE_NAME)
-                    .build()
-            WorkManager.getInstance(context)
-                .enqueueUniquePeriodicWork(
-                    PERIODIC_JOB_UNIQUE_NAME,
-                    ExistingPeriodicWorkPolicy.UPDATE,
-                    backupWorkRequest
-                )
-        }
-
-        fun cancelPeriodically(context: Context) =
-            WorkManager.getInstance(context).cancelAllWorkByTag(PERIODIC_JOB_UNIQUE_NAME)
-
-        fun cancelAllSingle(context: Context) =
-            WorkManager.getInstance(context).cancelAllWorkByTag(JOB_UNIQUE_NAME)
+        const val AUTH_HEADER = "AuthHeader"
+        const val FILENAME = "Filename"
     }
 }

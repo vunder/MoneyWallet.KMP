@@ -1,13 +1,12 @@
 package ru.alexeystarchikov.moneywallet.reports.useCases
 
-import android.util.Log
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.backToMonth
-import java.util.Locale
 
 /**
  * Get fiscal year date range from the current date
@@ -19,16 +18,9 @@ class GetFiscalYearRangeUseCase {
     operator fun invoke(
         now: LocalDate,
         dates: Array<LocalDateTime>,
-        locale: Locale = Locale.getDefault()
+        country: String
     ) {
         val firstOfJan = LocalDate(now.year, 1, 1)
-        val country = locale.country.ifBlank {
-            val tag = locale.toLanguageTag()
-            if (tag.contains('-'))
-                tag.substringAfter('-')
-            else
-                tag.takeLast(2)
-        }
         val startMonth = when (country.uppercase()) {
             "AU", "Australia" ->
                 // July
@@ -147,7 +139,7 @@ class GetFiscalYearRangeUseCase {
                 now.backToMonth(10)
 
             else -> {
-                Log.w("reports", "Could not get fiscal year range for locale $locale")
+                Log.e("reports", "Could not get fiscal year range for country $country")
                 firstOfJan
             }
         }

@@ -29,4 +29,5 @@ interface IMoneyWalletDatabase {
 
     suspend fun runInTransaction(body: suspend () -> Unit)
     suspend fun notifyTableChange(tableName: String)
+    fun close()
 }

@@ -35,7 +35,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -49,10 +48,12 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import org.koin.compose.getKoin
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -68,7 +69,6 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
-import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableMap
@@ -76,7 +76,6 @@ import java.io.File
 
 @Composable
 fun DatabaseBackupPreferencesContent() {
-    val localContext = LocalContext.current
     val viewModel = koinViewModel<DatabasePreferencesViewModel>()
     val autoBackup = viewModel.autoBackup.collectAsState()
     val autoBackupPeriod = viewModel.autoBackupPeriod.collectAsState()
@@ -145,18 +144,16 @@ fun DatabaseBackupPreferencesContent() {
         }
 
         val lastFinishedWork = viewModel.lastFinishedWorkFlow.collectAsState(initial = null)
+        val backupBackgroundJob = koinInject<BackupBackgroundJob>()
         AutoBackupComponent(
             value = autoBackup,
             lastFinishedWork = lastFinishedWork,
             onChange = {
                 viewModel.setAutoBackup(it)
                 if (it)
-                    BackupWorker.launchPeriodically(
-                        localContext,
-                        viewModel.autoBackupPeriod.value.days
-                    )
+                    backupBackgroundJob.launchPeriodically(viewModel.autoBackupPeriod.value.days)
                 else
-                    BackupWorker.cancelPeriodically(localContext)
+                    backupBackgroundJob.cancelPeriodically()
             }
         )
 
@@ -166,7 +163,7 @@ fun DatabaseBackupPreferencesContent() {
             onChange = {
                 viewModel.setAutoBackupPeriod(it)
                 if (viewModel.autoBackup.value)
-                    BackupWorker.launchPeriodically(localContext, it.days)
+                    backupBackgroundJob.launchPeriodically(it.days)
             }
         )
     }
@@ -323,13 +320,13 @@ private suspend fun backupToCloudStorage(
     activity: Activity
 ) {
     if (viewModel.initCloudStorage(activity)) {
-        viewModel.launchDatabaseBackup(activity)
+        viewModel.launchDatabaseBackup()
     }
 }
 
 private suspend fun backupToOtherApp(
     activity: Activity,
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     preferencesToBackup: List<PreferenceBackupRestore>,
     reportEnumerator: ReportEnumerator,
     storageProvider: CustomReportStorageProvider

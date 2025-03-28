@@ -98,7 +98,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                     if (encrypted)
                         CoroutineScope(Dispatchers.IO).launch {
                             if (viewModel.initCloudStorage(activity)) {
-                                viewModel.launchSavedBackupUpload(localContext, outputFile.path)
+                                viewModel.launchSavedBackupUpload(outputFile.path)
                             }
                             showBottomSheet = false
                             viewModel.refreshSavedBackups(localContext)
@@ -112,7 +112,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                                 copyTo(newFile, true)
                                 delete()
                             }
-                            viewModel.launchSavedBackupUpload(localContext, newFile.path)
+                            viewModel.launchSavedBackupUpload(newFile.path)
                         }
                         showBottomSheet = false
                         viewModel.refreshSavedBackups(localContext)

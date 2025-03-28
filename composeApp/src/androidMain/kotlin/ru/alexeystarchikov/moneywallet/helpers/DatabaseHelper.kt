@@ -12,6 +12,7 @@ import kotlinx.io.asSource
 import ru.alexeystarchikov.moneywallet.application.CryptoImpl
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
@@ -167,7 +168,7 @@ object DatabaseHelper {
     }
 
     suspend fun prepareDatabaseBackup(
-        database: MoneyWalletDatabase,
+        database: IMoneyWalletDatabase,
         preferencesToBack: List<PreferenceBackupRestore>,
         reportEnumerator: ReportEnumerator,
         storageProvider: CustomReportStorageProvider,

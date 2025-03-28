@@ -17,8 +17,8 @@ import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.QUOTA_LIMIT
 import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
+import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 class SignInHandlerActivity : AppCompatActivity() {
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
     private val backupAuthenticator: AuthLayerWrapper by inject(named("GenericCloudStorageAuthenticator"))
+    private val backupBackgroundJob: BackupBackgroundJob by inject()
     private val cloudStorageFactory: CloudStorageFactory by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
 
@@ -70,10 +71,7 @@ class SignInHandlerActivity : AppCompatActivity() {
 
                     BACKUP ->
                         wrapInitialize(backupAuthenticator) {
-                            BackupWorker.launchOnce(
-                                this@SignInHandlerActivity,
-                                backupAuthenticator.authHeader
-                            )
+                            backupBackgroundJob.launchOnce(backupAuthenticator.authHeader)
                         }
                 }
             }
@@ -86,10 +84,7 @@ class SignInHandlerActivity : AppCompatActivity() {
                     val wrapper = cloudStorageFactory.getStorage(backupAuthenticator.authHeader)
                     val quota = wrapper.getQuota()
                     if (quota.remaining >= QUOTA_LIMIT) {
-                        BackupWorker.launchOnce(
-                            this@SignInHandlerActivity,
-                            backupAuthenticator.authHeader
-                        )
+                        backupBackgroundJob.launchOnce(backupAuthenticator.authHeader)
                     }
                     quota.checkQuotaAndShowDialog(this@SignInHandlerActivity) { finish() }
                 }

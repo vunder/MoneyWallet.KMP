@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.serialization.json.Json
-import org.junit.Test
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
+import kotlin.test.Test
 
 class LocalDateTimeSerializerUnitTest {
     @Test
