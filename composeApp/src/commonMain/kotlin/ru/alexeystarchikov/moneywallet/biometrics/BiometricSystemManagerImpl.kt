@@ -1,0 +1,3 @@
+package ru.alexeystarchikov.moneywallet.biometrics
+
+expect class BiometricSystemManagerImpl : BiometricSystemManager

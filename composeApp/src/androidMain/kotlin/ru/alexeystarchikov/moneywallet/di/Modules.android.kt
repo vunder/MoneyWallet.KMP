@@ -46,6 +46,8 @@ import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.SystemContactsProviderImpl
 import ru.alexeystarchikov.moneywallet.application.WidgetHelperImpl
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManagerImpl
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
@@ -137,20 +139,21 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
 actual val platformModule = module {
-    singleOf(::AppServicesImpl).bind<AppServices>()
-    singleOf(::FileManagerImpl).bind<FileManager>()
-    singleOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
+    factoryOf(::AppServicesImpl).bind<AppServices>()
+    factoryOf(::FileManagerImpl).bind<FileManager>()
+    factoryOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
+    factoryOf(::BiometricSystemManagerImpl).bind<BiometricSystemManager>()
 }
 
 val androidInternalInfrastructureModule = module {
     single<AuthLayerWrapper>(named("OneDrive")) {
         MSALWrapperImpl("OneDriveMSALWrapper", arrayOf("files.readwrite"))
     }
-    singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
-    singleOf(::StoreCheck).bind<AppStoreCheck>()
+    factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
+    factoryOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
     singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
-    singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
+    factoryOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
 }
 
 val mobileServicesModule = module {
@@ -337,6 +340,8 @@ val viewModelsModule = module {
             get(),
             get(),
             get(named("GenericCloudStorageAuthenticator")),
+            get(),
+            get(),
             get(),
             get(),
             get()
