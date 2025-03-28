@@ -1,9 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
-import android.util.Log
-import androidx.activity.compose.LocalActivity
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,12 +14,23 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_security_biometrics
+import moneywallet.composeapp.generated.resources.prefs_security_biometrics_description
+import moneywallet.composeapp.generated.resources.prefs_security_biometrics_no_associations
+import moneywallet.composeapp.generated.resources.prefs_security_change_pin
+import moneywallet.composeapp.generated.resources.prefs_security_lock_in_background
+import moneywallet.composeapp.generated.resources.prefs_security_lock_in_background_description
+import moneywallet.composeapp.generated.resources.prefs_security_password_protection
+import moneywallet.composeapp.generated.resources.prefs_security_protect_quick_input
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricResult
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricsAvailability
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
@@ -41,10 +48,8 @@ fun SecurityPreferencesScreen(
     val useBiometric = viewModel.useBiometric.collectAsState()
     val snackbarHostState = LocalSnackbarHostState.current
 
-    val localContext = LocalActivity.current as FragmentActivity
-    val biometricManager = remember { BiometricManager.from(localContext) }
-    val status =
-        remember { biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) }
+    val biometricManager = koinInject<BiometricSystemManager>()
+    val status = remember { biometricManager.getAvailability() }
     val coroutineScope = rememberCoroutineScope()
 
     Column(modifier = modifier.fillMaxSize()) {
@@ -59,62 +64,45 @@ fun SecurityPreferencesScreen(
         )
 
         when (status) {
-            BiometricManager.BIOMETRIC_SUCCESS -> {
+            BiometricsAvailability.Available -> {
                 FingerprintsComponent(
                     value = useBiometric,
                     enabled = passwordProtection,
                     onChange = {
-                        Log.d("", "FingerprintsComponent change $it")
-                        if (it) {
-                            val biometricPrompt = BiometricPrompt(
-                                localContext,
-                                object : BiometricPrompt.AuthenticationCallback() {
-                                    override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                                        super.onAuthenticationSucceeded(result)
-                                        viewModel.setUseBiometric(true)
-                                    }
-
-                                    override fun onAuthenticationError(
-                                        errorCode: Int, errString: CharSequence
-                                    ) {
-                                        super.onAuthenticationError(errorCode, errString)
-                                        coroutineScope.launch {
-                                            snackbarHostState.showSnackbar(errString.toString())
-                                        }
-                                        Log.d("", "security component $errorCode $errString")
-                                        viewModel.setUseBiometric(false)
-                                    }
-                                })
-                            val promptInfo = BiometricPrompt.PromptInfo.Builder()
-                                .setTitle(localContext.getString(R.string.prefs_security_biometrics_prompt_title))
-                                .setSubtitle(localContext.getString(R.string.prefs_security_biometrics_prompt_subtitle))
-                                .setNegativeButtonText(localContext.getString(R.string.dialog_cancel))
-                                .build()
-                            biometricPrompt.authenticate(promptInfo)
-                        } else
-                            viewModel.setUseBiometric(false)
+                        coroutineScope.launch {
+                            biometricManager.tryToAuthenticate()
+                            biometricManager.authenticationResult.collect { result ->
+                                if (result is BiometricResult.Success)
+                                    viewModel.setUseBiometric(true)
+                                else {
+                                    viewModel.setUseBiometric(false)
+                                    if (result is BiometricResult.Error)
+                                        snackbarHostState.showSnackbar(result.error)
+                                }
+                            }
+                        }
                     }
                 )
             }
 
-            BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE, BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> {
+            BiometricsAvailability.HardwareNotAvailable, BiometricsAvailability.NoHardware -> {
                 viewModel.setUseBiometric(false)
             }
 
-            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> {
+            BiometricsAvailability.NotEnrolled -> {
                 viewModel.setUseBiometric(false)
                 FingerprintsComponent(
                     value = remember { mutableStateOf(false) },
                     enabled = remember { mutableStateOf(false) },
-                    summary = stringResource(id = R.string.prefs_security_biometrics_no_associations),
+                    summary = stringResource(Res.string.prefs_security_biometrics_no_associations),
                     onChange = {}
                 )
             }
 
-            else -> {
+            is BiometricsAvailability.UnknownStatus -> {
                 LaunchedEffect(Unit) {
                     snackbarHostState.showSnackbar(
-                        message = "Unknown Biometric result $status",
+                        message = "Unknown Biometric result ${status.status}",
                         duration = SnackbarDuration.Short
                     )
                 }
@@ -140,7 +128,7 @@ fun PasswordProtectionComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_security_password_protection),
+        name = stringResource(Res.string.prefs_security_password_protection),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -152,7 +140,7 @@ fun ChangePinComponent(
     onClick: () -> Unit
 ) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_security_change_pin),
+        name = stringResource(Res.string.prefs_security_change_pin),
         enabled = enabled.value,
         onClick = onClick
     )
@@ -167,9 +155,9 @@ fun FingerprintsComponent(
 ) {
     SettingsSwitch(
         icon = Icons.Default.Fingerprint,
-        name = stringResource(id = R.string.prefs_security_biometrics),
+        name = stringResource(Res.string.prefs_security_biometrics),
         description = summary
-            ?: stringResource(id = R.string.prefs_security_biometrics_description),
+            ?: stringResource(Res.string.prefs_security_biometrics_description),
         state = value,
         enabled = enabled.value,
         onClick = { onChange(!value.value) }
@@ -183,7 +171,7 @@ fun ProtectQuickInputComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_security_protect_quick_input),
+        name = stringResource(Res.string.prefs_security_protect_quick_input),
         state = value,
         enabled = enabled.value,
         onClick = { onChange(!value.value) }
@@ -197,15 +185,15 @@ fun LockInBackgroundComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_security_lock_in_background),
-        description = stringResource(id = R.string.prefs_security_lock_in_background_description),
+        name = stringResource(Res.string.prefs_security_lock_in_background),
+        description = stringResource(Res.string.prefs_security_lock_in_background_description),
         state = value,
         enabled = enabled.value,
         onClick = { onChange(!value.value) }
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewPasswordProtectionComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -216,7 +204,7 @@ private fun PreviewPasswordProtectionComponent() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewChangePinComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -227,7 +215,7 @@ private fun PreviewChangePinComponent() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewFingerprintsComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -239,7 +227,7 @@ private fun PreviewFingerprintsComponent() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewProtectQuickInputComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -251,7 +239,7 @@ private fun PreviewProtectQuickInputComponent() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewLockInBackgroundComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

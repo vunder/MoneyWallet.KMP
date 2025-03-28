@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation.components
 
-import androidx.annotation.DrawableRes
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,10 +22,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -77,7 +76,7 @@ fun SettingsSwitch(
 
 @Composable
 fun SettingsSwitch(
-    @DrawableRes iconResId: Int,
+    iconResId: DrawableResource,
     name: String,
     description: String? = null,
     state: State<Boolean>,
@@ -87,7 +86,7 @@ fun SettingsSwitch(
     SettingsSwitchInt(
         icon = {
             Icon(
-                painter = painterResource(id = iconResId),
+                painter = painterResource(iconResId),
                 contentDescription = null
             )
         },
