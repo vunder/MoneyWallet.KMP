@@ -1,17 +1,21 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_no
+import moneywallet.composeapp.generated.resources.schedule_skip
+import moneywallet.composeapp.generated.resources.schedule_skip_message
+import moneywallet.composeapp.generated.resources.schedule_skip_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun ScheduleExecutionDialog(
+fun ScheduleSkipDialog(
     date: String,
     amount: String,
     onConfirm: () -> Unit,
@@ -19,11 +23,11 @@ fun ScheduleExecutionDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.schedule_execute_title)) },
+        title = { Text(stringResource(Res.string.schedule_skip_title)) },
         text = {
             Text(
                 stringResource(
-                    id = R.string.schedule_execute_message,
+                    Res.string.schedule_skip_message,
                     date,
                     amount
                 )
@@ -31,22 +35,22 @@ fun ScheduleExecutionDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(id = R.string.schedule_execute))
+                Text(stringResource(Res.string.schedule_skip))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_no))
+                Text(stringResource(Res.string.dialog_no))
             }
         }
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
-private fun PreviewScheduleExecutionDialog() {
+private fun PreviewScheduleSkipDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
-        ScheduleExecutionDialog(
+        ScheduleSkipDialog(
             date = "01.02",
             amount = "$123.45",
             onDismiss = {},

@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
+import androidx.compose.runtime.Composable
+
 interface Platform {
     val name: String
     val deviceName: String
@@ -27,6 +29,9 @@ interface Platform {
     val timeZoneSeconds: Int
 
     fun formatNumber(value: Double, digits: Int? = null): String
+
+    @Composable
+    fun isPortrait(): Boolean
 }
 
 expect fun getPlatform(): Platform

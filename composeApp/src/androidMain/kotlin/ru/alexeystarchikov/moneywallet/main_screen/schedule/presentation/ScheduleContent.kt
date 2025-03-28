@@ -41,8 +41,8 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleExecutionDialog
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.ScheduleSkipDialog
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.ScheduleExecutionDialog
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.ScheduleSkipDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.persistentListOf

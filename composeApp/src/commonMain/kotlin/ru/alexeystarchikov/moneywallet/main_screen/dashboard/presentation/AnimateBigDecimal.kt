@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.TwoWayConverter

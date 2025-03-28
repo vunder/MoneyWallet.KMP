@@ -1,6 +1,5 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
-import android.content.res.Configuration
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
@@ -15,11 +14,11 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import java.util.Locale
 import kotlin.math.min
 
 @Composable
@@ -30,8 +29,7 @@ fun BudgetItem(
     percent: Float,
     onClick: () -> Unit
 ) {
-    val percentText =
-        remember(percent) { String.format(Locale.getDefault(), "%.2f%%", percent * 100) }
+    val percentText = remember(percent) { (percent * 100).format(2) }
     val animatedPercent by animateFloatAsState(targetValue = min(percent, 1f), label = "percent")
 
     Row(
@@ -77,8 +75,8 @@ fun BudgetItem(
     }
 }
 
-@Preview(heightDp = 20, uiMode = Configuration.UI_MODE_NIGHT_YES)
-@Preview(heightDp = 20, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview//(heightDp = 20, uiMode = Configuration.UI_MODE_NIGHT_YES)
+//@Preview(heightDp = 20, uiMode = Configuration.UI_MODE_NIGHT_NO)
 @Composable
 private fun PreviewBudgetItem() {
     AppTheme {

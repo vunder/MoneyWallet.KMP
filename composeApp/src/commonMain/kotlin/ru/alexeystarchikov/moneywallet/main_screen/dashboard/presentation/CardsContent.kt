@@ -1,6 +1,5 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,15 +8,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.review_week_text
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.ExpenseCard
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.IncomeCard
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards.TotalCard
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.ExpenseCard
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.IncomeCard
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.TotalCard
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -26,11 +26,8 @@ fun CardsContent(
     state: State<DashboardValuesState>,
     onCardClick: (ReviewType) -> Unit
 ) {
-    val configuration = LocalConfiguration.current
-
     Column(Modifier.fillMaxWidth()) {
-
-        if (configuration.orientation == Configuration.ORIENTATION_PORTRAIT) {
+        if (currentPlatform.isPortrait()) {
             PortraitCards(state = state.value, onCardClick = onCardClick)
         } else {
             LandscapeCards(state = state.value, onCardClick = onCardClick)
@@ -70,14 +67,14 @@ private fun PortraitCards(
         val wi by animateBigDecimal(state.weeklyIncome)
         IncomeCard(
             modifier = cardModifier,
-            title = stringResource(id = R.string.review_week_text, state.weekNumber),
+            title = stringResource(Res.string.review_week_text, state.weekNumber),
             value = { state.currency.amountToText(wi) },
             onClick = { onCardClick(ReviewType.WeekIncome) }
         )
         val we by animateBigDecimal(state.weeklyExpense)
         ExpenseCard(
             modifier = cardModifier,
-            title = stringResource(id = R.string.review_week_text, state.weekNumber),
+            title = stringResource(Res.string.review_week_text, state.weekNumber),
             value = { state.currency.amountToText(we) },
             onClick = { onCardClick(ReviewType.WeekExpense) }
         )
@@ -152,7 +149,7 @@ private fun LandscapeCards(
         val wi by animateBigDecimal(state.weeklyIncome)
         IncomeCard(
             modifier = cardModifier,
-            title = stringResource(id = R.string.review_week_text, state.weekNumber),
+            title = stringResource(Res.string.review_week_text, state.weekNumber),
             value = { state.currency.amountToText(wi) },
             onClick = { onCardClick(ReviewType.WeekIncome) }
         )
@@ -179,7 +176,7 @@ private fun LandscapeCards(
         val we by animateBigDecimal(state.weeklyExpense)
         ExpenseCard(
             modifier = cardModifier,
-            title = stringResource(id = R.string.review_week_text, state.weekNumber),
+            title = stringResource(Res.string.review_week_text, state.weekNumber),
             value = { state.currency.amountToText(we) },
             onClick = { onCardClick(ReviewType.WeekExpense) }
         )

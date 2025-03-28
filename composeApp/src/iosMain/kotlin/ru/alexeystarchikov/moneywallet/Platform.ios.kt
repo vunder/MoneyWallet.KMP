@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalWindowInfo
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
@@ -82,6 +85,13 @@ class IOSPlatform : Platform {
         if (digits != null)
             numberFormat.setMinimumFractionDigits(digits.toULong())
         return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Composable
+    override fun isPortrait(): Boolean {
+        val configuration = LocalWindowInfo.current
+        return configuration.containerSize.height > configuration.containerSize.width
     }
 }
 

@@ -1,6 +1,5 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
-import android.content.res.Configuration
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -25,18 +24,29 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.has_splits_text
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_day_after_tomorrow
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_day_before_yesterday
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_days_ago
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_days_later
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_today
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_tomorrow
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_yesterday
+import moneywallet.composeapp.generated.resources.schedule_transfer_dest
+import moneywallet.composeapp.generated.resources.schedule_transfer_source
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
@@ -46,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.math.abs
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
@@ -86,25 +95,25 @@ fun ScheduleItem(
     val title = when (item.overdueType) {
         ScheduleOverdue.Overdue ->
             // %d days expired
-            stringResource(id = R.string.notifications_schedule_reminder_days_ago, abs(days))
+            stringResource(Res.string.notifications_schedule_reminder_days_ago, abs(days))
 
         ScheduleOverdue.TheDayBeforeYesterday ->
-            stringResource(id = R.string.notifications_schedule_reminder_day_before_yesterday)
+            stringResource(Res.string.notifications_schedule_reminder_day_before_yesterday)
 
         ScheduleOverdue.Yesterday ->
-            stringResource(id = R.string.notifications_schedule_reminder_yesterday)
+            stringResource(Res.string.notifications_schedule_reminder_yesterday)
 
         ScheduleOverdue.Today ->
-            stringResource(id = R.string.notifications_schedule_reminder_today)
+            stringResource(Res.string.notifications_schedule_reminder_today)
 
         ScheduleOverdue.Tomorrow ->
-            stringResource(id = R.string.notifications_schedule_reminder_tomorrow)
+            stringResource(Res.string.notifications_schedule_reminder_tomorrow)
 
         ScheduleOverdue.TheDayAfterTomorrow ->
-            stringResource(id = R.string.notifications_schedule_reminder_day_after_tomorrow)
+            stringResource(Res.string.notifications_schedule_reminder_day_after_tomorrow)
 
         else ->
-            stringResource(id = R.string.notifications_schedule_reminder_days_later, days)
+            stringResource(Res.string.notifications_schedule_reminder_days_later, days)
     }
 
     Column(
@@ -190,7 +199,7 @@ fun ScheduleItem(
                 if (item.hasSplits || !item.projectName.isNullOrBlank())
                     Text(
                         modifier = Modifier.fillMaxWidth(),
-                        text = if (item.hasSplits) stringResource(id = R.string.has_splits_text) else item.projectName!!,
+                        text = if (item.hasSplits) stringResource(Res.string.has_splits_text) else item.projectName!!,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         fontSize = 14.sp,
@@ -258,7 +267,7 @@ fun ScheduleItem(
 private fun getScheduleCategoryString(item: ScheduleUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         return stringResource(
-            id = R.string.schedule_transfer_source,
+            Res.string.schedule_transfer_source,
             if (!item.amount.isIncome)
                 item.accountName ?: "<unknown>"
             else
@@ -272,7 +281,7 @@ private fun getScheduleCategoryString(item: ScheduleUiModel): String {
 private fun getScheduleReceiverString(item: ScheduleUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         return stringResource(
-            id = R.string.schedule_transfer_dest,
+            Res.string.schedule_transfer_dest,
             if (!item.amount.isIncome)
                 item.otherAccountName ?: "<unknown>"
             else
@@ -282,8 +291,8 @@ private fun getScheduleReceiverString(item: ScheduleUiModel): String {
     return item.receiverName ?: ""
 }
 
-@Preview(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun PreviewScheduleItemIncome() {
     AppTheme {
@@ -311,8 +320,8 @@ fun PreviewScheduleItemIncome() {
     }
 }
 
-@Preview(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun PreviewScheduleItemExpense() {
     AppTheme {
@@ -337,8 +346,8 @@ fun PreviewScheduleItemExpense() {
     }
 }
 
-@Preview(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun PreviewScheduleItemTransfer() {
     AppTheme {

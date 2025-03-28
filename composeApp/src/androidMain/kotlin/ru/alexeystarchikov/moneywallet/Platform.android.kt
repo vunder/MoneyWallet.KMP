@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet
 
+import android.content.res.Configuration
 import android.os.Build
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.text.DecimalFormatSymbols
@@ -97,6 +100,12 @@ class AndroidPlatform : Platform {
         if (digits != null)
             numberFormat.minimumFractionDigits = digits
         return numberFormat.format(value)
+    }
+
+    @Composable
+    override fun isPortrait(): Boolean {
+        val configuration = LocalConfiguration.current
+        return configuration.orientation == Configuration.ORIENTATION_PORTRAIT
     }
 }
 

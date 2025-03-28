@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation.cards
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text

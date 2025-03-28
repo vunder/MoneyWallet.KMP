@@ -1,5 +1,9 @@
 package ru.alexeystarchikov.moneywallet
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.LocalWindowInfo
 import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.text.DecimalFormatSymbols
@@ -102,6 +106,13 @@ class JVMPlatform : Platform {
         if (digits != null)
             numberFormat.minimumFractionDigits = digits
         return numberFormat.format(value)
+    }
+
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Composable
+    override fun isPortrait(): Boolean {
+        val configuration = LocalWindowInfo.current
+        return configuration.containerSize.height > configuration.containerSize.width
     }
 }
 

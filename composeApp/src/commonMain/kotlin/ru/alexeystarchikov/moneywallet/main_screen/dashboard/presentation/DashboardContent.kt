@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presendation
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Spacer
@@ -31,15 +31,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDateTime
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.schedule_edit_and_execute
+import moneywallet.composeapp.generated.resources.schedule_execute
+import moneywallet.composeapp.generated.resources.schedule_postpone
+import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_message
+import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_title
+import moneywallet.composeapp.generated.resources.schedule_skip
+import moneywallet.composeapp.generated.resources.title_budgets
+import moneywallet.composeapp.generated.resources.title_schedule
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
@@ -122,8 +129,8 @@ fun DashboardContent(
             onDismissRequest = {
                 schedulePostponeError = false
             },
-            title = { Text(stringResource(id = R.string.schedule_postpone_wrong_date_title)) },
-            text = { Text(stringResource(id = R.string.schedule_postpone_wrong_date_message)) },
+            title = { Text(stringResource(Res.string.schedule_postpone_wrong_date_title)) },
+            text = { Text(stringResource(Res.string.schedule_postpone_wrong_date_message)) },
             confirmButton = {
                 schedulePostponeError = false
             }
@@ -160,7 +167,7 @@ fun DashboardContent(
                 // execute
                 BottomSheetItem(
                     icon = Icons.Default.PlayArrow,
-                    text = stringResource(id = R.string.schedule_execute),
+                    text = stringResource(Res.string.schedule_execute),
                     onClick = {
                         if (needAskScheduleExecution()) {
                             scheduleExecuteConfirmation = contextMenuSchedule
@@ -173,7 +180,7 @@ fun DashboardContent(
                 // edit & execute
                 BottomSheetItem(
                     icon = Icons.Default.Edit,
-                    text = stringResource(id = R.string.schedule_edit_and_execute),
+                    text = stringResource(Res.string.schedule_edit_and_execute),
                     onClick = {
                         editAndExecuteSchedule(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -182,7 +189,7 @@ fun DashboardContent(
                 // skip
                 BottomSheetItem(
                     icon = Icons.Default.ChevronRight,
-                    text = stringResource(id = R.string.schedule_skip),
+                    text = stringResource(Res.string.schedule_skip),
                     onClick = {
                         scheduleSkipConfirmation = contextMenuSchedule
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -191,7 +198,7 @@ fun DashboardContent(
                 // postpone
                 BottomSheetItem(
                     icon = Icons.Default.SkipNext,
-                    text = stringResource(id = R.string.schedule_postpone),
+                    text = stringResource(Res.string.schedule_postpone),
                     onClick = {
                         schedulePostponeConfirmation = contextMenuSchedule
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -224,7 +231,7 @@ fun DashboardContent(
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
                             .animateItem(),
-                        text = stringResource(id = R.string.title_schedule),
+                        text = stringResource(Res.string.title_schedule),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 24.sp,
@@ -251,7 +258,7 @@ fun DashboardContent(
                             .fillMaxWidth()
                             .padding(top = 8.dp)
                             .animateItem(),
-                        text = stringResource(id = R.string.title_budgets),
+                        text = stringResource(Res.string.title_budgets),
                         textAlign = TextAlign.Center,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontSize = 24.sp,
@@ -275,8 +282,8 @@ fun DashboardContent(
     }
 }
 
-@PreviewLightDark
-@PreviewScreenSizes
+@Preview
+//@PreviewScreenSizes
 @Composable
 private fun PreviewDashboardScreen() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
