@@ -17,7 +17,7 @@ composable-timeline-view = "0.6"
 compose-calendar = "2.6.2"
 compose-investigator = "1.5.11-0.2.1"
 build-konfig = "0.17.0"
-constraintlayout-compose = "1.1.1"
+constraintlayout-compose-multiplatform = "0.5.1"
 core-ktx = "1.15.0"
 datastore-preferences = "1.1.4"
 dotmimsync = "1.0.10"
@@ -92,7 +92,7 @@ android-maps-utils = { module = "com.google.maps.android:android-maps-utils", ve
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
-androidx-constraintlayout-compose = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayout-compose" }
+constraintlayout = { module = "tech.annexflow.compose:constraintlayout-compose-multiplatform", version.ref = "constraintlayout-compose-multiplatform" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation-compose" }

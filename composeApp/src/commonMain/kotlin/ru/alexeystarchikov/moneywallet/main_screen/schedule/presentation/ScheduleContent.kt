@@ -32,14 +32,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDateTime
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.ScheduleExecutionDialog
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.ScheduleSkipDialog
@@ -121,8 +121,8 @@ fun ScheduleContent(
             onDismissRequest = {
                 schedulePostponeError = false
             },
-            title = { Text(stringResource(id = R.string.schedule_postpone_wrong_date_title)) },
-            text = { Text(stringResource(id = R.string.schedule_postpone_wrong_date_message)) },
+            title = { Text(stringResource(Res.string.schedule_postpone_wrong_date_title)) },
+            text = { Text(stringResource(Res.string.schedule_postpone_wrong_date_message)) },
             confirmButton = {
                 schedulePostponeError = false
             }
@@ -168,7 +168,7 @@ fun ScheduleContent(
                 // edit
                 BottomSheetItem(
                     icon = Icons.Default.Edit,
-                    text = stringResource(id = R.string.budget_edit),
+                    text = stringResource(Res.string.budget_edit),
                     onClick = {
                         onEditSchedule(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -177,7 +177,7 @@ fun ScheduleContent(
                 // execute
                 BottomSheetItem(
                     icon = Icons.Default.PlayArrow,
-                    text = stringResource(id = R.string.schedule_execute),
+                    text = stringResource(Res.string.schedule_execute),
                     onClick = {
                         if (needAskScheduleExecution()) {
                             scheduleExecuteConfirmation = contextMenuSchedule
@@ -190,7 +190,7 @@ fun ScheduleContent(
                 // edit & execute
                 BottomSheetItem(
                     icon = Icons.Default.Edit,
-                    text = stringResource(id = R.string.schedule_edit_and_execute),
+                    text = stringResource(Res.string.schedule_edit_and_execute),
                     onClick = {
                         onEditAndExecuteSchedule(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -199,7 +199,7 @@ fun ScheduleContent(
                 // skip
                 BottomSheetItem(
                     icon = Icons.Default.ChevronRight,
-                    text = stringResource(id = R.string.schedule_skip),
+                    text = stringResource(Res.string.schedule_skip),
                     onClick = {
                         scheduleSkipConfirmation = contextMenuSchedule
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -208,7 +208,7 @@ fun ScheduleContent(
                 // postpone
                 BottomSheetItem(
                     icon = Icons.Default.SkipNext,
-                    text = stringResource(id = R.string.schedule_postpone),
+                    text = stringResource(Res.string.schedule_postpone),
                     onClick = {
                         schedulePostponeConfirmation = contextMenuSchedule
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -217,7 +217,7 @@ fun ScheduleContent(
                 // delete
                 BottomSheetItem(
                     icon = Icons.Default.Delete,
-                    text = stringResource(id = R.string.budget_delete),
+                    text = stringResource(Res.string.budget_delete),
                     onClick = {
                         schedule2Delete = contextMenuSchedule
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -226,7 +226,7 @@ fun ScheduleContent(
                 // duplicate
                 BottomSheetItem(
                     icon = Icons.Default.ContentCopy,
-                    text = stringResource(id = R.string.transaction_duplicate),
+                    text = stringResource(Res.string.transaction_duplicate),
                     onClick = {
                         onDuplicateSchedule(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -235,7 +235,7 @@ fun ScheduleContent(
                 // history
                 BottomSheetItem(
                     icon = Icons.AutoMirrored.Default.List,
-                    text = stringResource(id = R.string.schedule_show_history),
+                    text = stringResource(Res.string.schedule_show_history),
                     onClick = {
                         onScheduleHistory(contextMenuSchedule.id)
                         contextMenuSchedule = ScheduleUiModel.EMPTY
@@ -259,7 +259,7 @@ fun ScheduleContent(
                             .fillMaxWidth()
                             .padding(top = 55.dp)
                             .animateItem(),
-                        text = stringResource(id = R.string.recurring_no_items),
+                        text = stringResource(Res.string.recurring_no_items),
                         style = MaterialTheme.typography.headlineLarge.copy(fontSize = 30.sp),
                         textAlign = TextAlign.Center
                     )
@@ -269,11 +269,11 @@ fun ScheduleContent(
             schedules.forEach { group ->
                 stickyHeader {
                     val name = when (group) {
-                        is ScheduleGroup.ExpiredGroup -> stringResource(id = R.string.schedule_group_expired)
-                        is ScheduleGroup.ThisWeekGroup -> stringResource(id = R.string.schedule_group_week)
-                        is ScheduleGroup.ThisMonthGroup -> stringResource(id = R.string.schedule_group_month)
-                        is ScheduleGroup.NextMonthGroup -> stringResource(id = R.string.schedule_group_next_month)
-                        is ScheduleGroup.LaterGroup -> stringResource(id = R.string.schedule_group_later)
+                        is ScheduleGroup.ExpiredGroup -> stringResource(Res.string.schedule_group_expired)
+                        is ScheduleGroup.ThisWeekGroup -> stringResource(Res.string.schedule_group_week)
+                        is ScheduleGroup.ThisMonthGroup -> stringResource(Res.string.schedule_group_month)
+                        is ScheduleGroup.NextMonthGroup -> stringResource(Res.string.schedule_group_next_month)
+                        is ScheduleGroup.LaterGroup -> stringResource(Res.string.schedule_group_later)
                     }
                     ScheduleHeaderItem(name, group.balance)
                 }

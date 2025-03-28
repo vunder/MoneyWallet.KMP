@@ -24,15 +24,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
-import ru.alexeystarchikov.moneywallet.R
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.has_splits_text
+import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
+import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
+import moneywallet.composeapp.generated.resources.ic_arrow_transfer_24dp
+import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
+import moneywallet.composeapp.generated.resources.transfer_dest
+import moneywallet.composeapp.generated.resources.transfer_from_account_to_debt_negative
+import moneywallet.composeapp.generated.resources.transfer_from_account_to_debt_positive
+import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_negative
+import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_positive
+import moneywallet.composeapp.generated.resources.transfer_source
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -40,7 +52,6 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -86,10 +97,10 @@ fun TransactionListItem(
                         start.linkTo(parent.start, margin = 4.dp)
                         top.linkTo(parent.top, margin = 10.dp)
                     },
-                drawableResId = when (item.amount) {
-                    is Amount.TransferAmount -> R.drawable.ic_arrow_transfer_24dp
-                    is Amount.IncomeAmount -> R.drawable.ic_arrow_income_24dp
-                    else -> R.drawable.ic_arrow_expense_24dp
+                drawableRes = when (item.amount) {
+                    is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
+                    is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
+                    else -> Res.drawable.ic_arrow_expense_24dp
                 }
             )
             //Location
@@ -125,7 +136,7 @@ fun TransactionListItem(
                             bottom.linkTo(parent.bottom, margin = 8.dp)
                             end.linkTo(parent.end)
                         },
-                    drawableResId = R.drawable.ic_confirmed_black_24dp,
+                    drawableRes = Res.drawable.ic_confirmed_black_24dp,
                     tint = MaterialTheme.colorScheme.onSurface
                 )
         }
@@ -287,25 +298,25 @@ private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         if (item.accountType == AccountType.Loan)
             return stringResource(
-                id = if (item.amount.isIncome)
-                    R.string.transfer_from_debt_to_account_positive
+                if (item.amount.isIncome)
+                    Res.string.transfer_from_debt_to_account_positive
                 else
-                    R.string.transfer_from_debt_to_account_negative
+                    Res.string.transfer_from_debt_to_account_negative
             )
         else if (item.otherAccountType == AccountType.Loan)
             return stringResource(
-                id = if (item.amount.isIncome)
-                    R.string.transfer_from_account_to_debt_positive
+                if (item.amount.isIncome)
+                    Res.string.transfer_from_account_to_debt_positive
                 else
-                    R.string.transfer_from_account_to_debt_negative
+                    Res.string.transfer_from_account_to_debt_negative
             )
         else
             return stringResource(
-                id = if (!item.amount.isIncome) R.string.transfer_dest else R.string.transfer_source,
+                if (!item.amount.isIncome) Res.string.transfer_dest else Res.string.transfer_source,
                 item.otherAccountName ?: "<unknown>"
             )
     } else if (item.hasSplits)
-        return stringResource(id = R.string.has_splits_text)
+        return stringResource(Res.string.has_splits_text)
     else if (!item.categoryName.isNullOrBlank())
         return item.categoryName
     else
@@ -321,14 +332,14 @@ private fun getDestString(item: TransactionUiModel.DataUiModel): String {
             "[${item.otherAccountName ?: "<unknown>"}]"
         else
             stringResource(
-                id = if (!item.amount.isIncome) R.string.transfer_source else R.string.transfer_dest,
+                if (!item.amount.isIncome) Res.string.transfer_source else Res.string.transfer_dest,
                 item.accountName ?: "<unknown>"
             )
     }
     return ""
 }
 
-@Preview(heightDp = 70)
+@Preview//(heightDp = 70)
 @Composable
 fun PreviewIncome() {
     TransactionListItem(
@@ -344,7 +355,7 @@ fun PreviewIncome() {
     )
 }
 
-@Preview(heightDp = 80)
+@Preview//(heightDp = 80)
 @Composable
 fun PreviewExpense() {
     TransactionListItem(
@@ -368,7 +379,7 @@ fun PreviewExpense() {
     )
 }
 
-@Preview(heightDp = 100)
+@Preview//(heightDp = 100)
 @Composable
 fun PreviewTransfer() {
     TransactionListItem(
@@ -387,7 +398,7 @@ fun PreviewTransfer() {
     )
 }
 
-@Preview(heightDp = 70)
+@Preview//(heightDp = 70)
 @Composable
 fun PreviewIncomeSelected() {
     TransactionListItem(
@@ -403,7 +414,7 @@ fun PreviewIncomeSelected() {
     )
 }
 
-@Preview(heightDp = 90)
+@Preview//(heightDp = 90)
 @Composable
 fun PreviewTags() {
     TransactionListItem(

@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui.extentions
 
 import androidx.compose.foundation.Image
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.res.painterResource
+import org.jetbrains.compose.resources.DrawableResource
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Wrapper for drawable resources to avoid recomposition
@@ -14,12 +14,12 @@ import androidx.compose.ui.res.painterResource
  */
 @Composable
 fun DrawableResource(
-    drawableResId: Int,
+    drawableRes: DrawableResource,
     modifier: Modifier = Modifier,
     contentDescription: String = "",
     tint: Color? = null
 ) {
-    val painter = painterResource(id = drawableResId)
+    val painter = painterResource(drawableRes)
     Image(
         painter = painter,
         contentDescription = contentDescription,

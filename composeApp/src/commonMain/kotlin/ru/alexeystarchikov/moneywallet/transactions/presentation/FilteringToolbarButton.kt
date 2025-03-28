@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -11,8 +10,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.filter_confirmed
+import moneywallet.composeapp.generated.resources.filter_no_transfers
+import moneywallet.composeapp.generated.resources.filter_none
+import moneywallet.composeapp.generated.resources.filter_not_confirmed
+import moneywallet.composeapp.generated.resources.filter_transfers_only
+import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
+import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
+import moneywallet.composeapp.generated.resources.ic_filter_confirmed_black_24dp
+import moneywallet.composeapp.generated.resources.ic_filter_no_transfers_black_24dp
+import moneywallet.composeapp.generated.resources.ic_filter_none_black_24dp
+import moneywallet.composeapp.generated.resources.ic_filter_not_confirmed_black_24dp
+import moneywallet.composeapp.generated.resources.ic_filter_transfers_only_black_24dp
+import moneywallet.composeapp.generated.resources.review_expenses
+import moneywallet.composeapp.generated.resources.review_incomes
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 
@@ -24,16 +37,16 @@ fun FilteringToolbarButton(
     var filterMenuOpened by remember { mutableStateOf(false) }
     IconButton(onClick = { filterMenuOpened = true }) {
         DrawableResource(
-            drawableResId = when (filterMode) {
-                TransactionFilterModeEnum.None -> R.drawable.ic_filter_none_black_24dp
-                TransactionFilterModeEnum.NotConfirmedOnly -> R.drawable.ic_filter_not_confirmed_black_24dp
-                TransactionFilterModeEnum.ConfirmedOnly -> R.drawable.ic_filter_confirmed_black_24dp
-                TransactionFilterModeEnum.ExcludeTransfers -> R.drawable.ic_filter_no_transfers_black_24dp
-                TransactionFilterModeEnum.TransfersOnly -> R.drawable.ic_filter_transfers_only_black_24dp
-                TransactionFilterModeEnum.Incomes -> R.drawable.ic_arrow_income_24dp
-                TransactionFilterModeEnum.Expenses -> R.drawable.ic_arrow_expense_24dp
+            drawableRes = when (filterMode) {
+                TransactionFilterModeEnum.None -> Res.drawable.ic_filter_none_black_24dp
+                TransactionFilterModeEnum.NotConfirmedOnly -> Res.drawable.ic_filter_not_confirmed_black_24dp
+                TransactionFilterModeEnum.ConfirmedOnly -> Res.drawable.ic_filter_confirmed_black_24dp
+                TransactionFilterModeEnum.ExcludeTransfers -> Res.drawable.ic_filter_no_transfers_black_24dp
+                TransactionFilterModeEnum.TransfersOnly -> Res.drawable.ic_filter_transfers_only_black_24dp
+                TransactionFilterModeEnum.Incomes -> Res.drawable.ic_arrow_income_24dp
+                TransactionFilterModeEnum.Expenses -> Res.drawable.ic_arrow_expense_24dp
             },
-            contentDescription = stringResource(id = R.string.filter_none)
+            contentDescription = stringResource(Res.string.filter_none)
         )
     }
     DropdownMenu(
@@ -41,10 +54,10 @@ fun FilteringToolbarButton(
         onDismissRequest = { filterMenuOpened = false }
     ) {
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_none_black_24dp) },
+            leadingIcon = { DrawableResource(Res.drawable.ic_filter_none_black_24dp) },
             text = {
                 Text(
-                    stringResource(id = R.string.filter_none),
+                    stringResource(Res.string.filter_none),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -54,10 +67,10 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_not_confirmed_black_24dp) },
+            leadingIcon = { DrawableResource(Res.drawable.ic_filter_not_confirmed_black_24dp) },
             text = {
                 Text(
-                    stringResource(id = R.string.filter_not_confirmed),
+                    stringResource(Res.string.filter_not_confirmed),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -67,10 +80,10 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_confirmed_black_24dp) },
+            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_filter_confirmed_black_24dp) },
             text = {
                 Text(
-                    stringResource(id = R.string.filter_confirmed),
+                    stringResource(Res.string.filter_confirmed),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -80,10 +93,10 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_no_transfers_black_24dp) },
+            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_filter_no_transfers_black_24dp) },
             text = {
                 Text(
-                    stringResource(id = R.string.filter_no_transfers),
+                    stringResource(Res.string.filter_no_transfers),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -93,10 +106,10 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_filter_transfers_only_black_24dp) },
+            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_filter_transfers_only_black_24dp) },
             text = {
                 Text(
-                    stringResource(id = R.string.filter_transfers_only),
+                    stringResource(Res.string.filter_transfers_only),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -106,10 +119,10 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_arrow_income_24dp) },
+            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_arrow_income_24dp) },
             text = {
                 Text(
-                    stringResource(id = R.string.review_incomes),
+                    stringResource(Res.string.review_incomes),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },
@@ -119,10 +132,10 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableResId = R.drawable.ic_arrow_expense_24dp) },
+            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_arrow_expense_24dp) },
             text = {
                 Text(
-                    stringResource(id = R.string.review_expenses),
+                    stringResource(Res.string.review_expenses),
                     style = MaterialTheme.typography.bodyMedium
                 )
             },

@@ -160,8 +160,6 @@ kotlin {
             implementation(libs.koin.workmanager)
 //            //    implementation(libs.koin.startup)
 
-            //Compose
-            implementation(libs.androidx.constraintlayout.compose)
             //To combine View and Compose
             implementation(libs.androidx.compose.ui)
 //            implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
@@ -287,6 +285,8 @@ kotlin {
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
 
+            // Compose
+            implementation(libs.constraintlayout)
             // Third-party
             implementation(libs.kotlin.bignum)
             implementation(libs.kotlin.bignum.serialization)

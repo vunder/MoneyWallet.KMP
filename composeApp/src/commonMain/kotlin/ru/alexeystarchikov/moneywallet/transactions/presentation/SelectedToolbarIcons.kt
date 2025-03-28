@@ -12,9 +12,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
+import moneywallet.composeapp.generated.resources.transaction_confirm
+import moneywallet.composeapp.generated.resources.transaction_duplicate
+import moneywallet.composeapp.generated.resources.transaction_schedule
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -31,8 +36,8 @@ fun RowScope.SelectedToolbarIcons(
         IconButton(onClick = { onAction(ActionOverSelection.Confirm) }) {
             DrawableResource(
                 modifier = Modifier.size(InputChipDefaults.AvatarSize),
-                drawableResId = R.drawable.ic_confirmed_black_24dp,
-                contentDescription = stringResource(id = R.string.transaction_confirm)
+                drawableRes = Res.drawable.ic_confirmed_black_24dp,
+                contentDescription = stringResource(Res.string.transaction_confirm)
             )
         }
     // Delete
@@ -40,7 +45,7 @@ fun RowScope.SelectedToolbarIcons(
         IconButton(onClick = { onAction(ActionOverSelection.Delete) }) {
             Icon(
                 Icons.Default.Delete,
-                stringResource(id = R.string.budget_delete)
+                stringResource(Res.string.budget_delete)
             )
         }
     if (singleSelection) {
@@ -49,7 +54,7 @@ fun RowScope.SelectedToolbarIcons(
             IconButton(onClick = { onAction(ActionOverSelection.Duplicate) }) {
                 Icon(
                     Icons.Default.ContentCopy,
-                    stringResource(id = R.string.transaction_duplicate)
+                    stringResource(Res.string.transaction_duplicate)
                 )
             }
         // Schedule
@@ -57,7 +62,7 @@ fun RowScope.SelectedToolbarIcons(
             IconButton(onClick = { onAction(ActionOverSelection.Schedule) }) {
                 Icon(
                     Icons.Default.Schedule,
-                    stringResource(id = R.string.transaction_schedule)
+                    stringResource(Res.string.transaction_schedule)
                 )
             }
     }
@@ -81,7 +86,7 @@ private fun PreviewSelectedToolbarIconsSingleSelection() {
 
 @Preview
 @Composable
-private fun PreviewSelectedToolbarIconsMiltipleSelection() {
+private fun PreviewSelectedToolbarIconsMultipleSelection() {
     AppTheme {
         Row {
             SelectedToolbarIcons(

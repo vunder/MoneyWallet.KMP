@@ -25,17 +25,21 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
-import ru.alexeystarchikov.moneywallet.R
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
+import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
+import moneywallet.composeapp.generated.resources.ic_arrow_transfer_24dp
+import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -102,10 +106,10 @@ fun ShortcutListItem(
                                 start.linkTo(parent.start, margin = 4.dp)
                                 top.linkTo(parent.top, margin = 10.dp)
                             },
-                        drawableResId = when (model.amount) {
-                            is Amount.TransferAmount -> R.drawable.ic_arrow_transfer_24dp
-                            is Amount.IncomeAmount -> R.drawable.ic_arrow_income_24dp
-                            else -> R.drawable.ic_arrow_expense_24dp
+                        drawableRes = when (model.amount) {
+                            is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
+                            is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
+                            else -> Res.drawable.ic_arrow_expense_24dp
                         }
                     )
                     //Location
@@ -141,7 +145,7 @@ fun ShortcutListItem(
                                     bottom.linkTo(parent.bottom, margin = 8.dp)
                                     end.linkTo(parent.end)
                                 },
-                            drawableResId = R.drawable.ic_confirmed_black_24dp,
+                            drawableRes = Res.drawable.ic_confirmed_black_24dp,
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                 }
@@ -202,7 +206,7 @@ fun ShortcutListItem(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewShortcutListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

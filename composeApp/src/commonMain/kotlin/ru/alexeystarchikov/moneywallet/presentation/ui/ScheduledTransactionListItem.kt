@@ -26,18 +26,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.has_splits_text
+import moneywallet.composeapp.generated.resources.schedule_transfer_dest
+import moneywallet.composeapp.generated.resources.schedule_transfer_source
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
@@ -152,7 +155,7 @@ fun ScheduledTransactionListItem(
             if (item.hasSplits || !item.projectName.isNullOrBlank())
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = if (item.hasSplits) stringResource(id = R.string.has_splits_text) else item.projectName!!,
+                    text = if (item.hasSplits) stringResource(Res.string.has_splits_text) else item.projectName!!,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
@@ -220,7 +223,7 @@ fun ScheduledTransactionListItem(
 private fun getScheduleCategoryString(item: ScheduleUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         return stringResource(
-            id = R.string.schedule_transfer_source,
+            Res.string.schedule_transfer_source,
             if (!item.amount.isIncome)
                 item.accountName ?: "<unknown>"
             else
@@ -234,7 +237,7 @@ private fun getScheduleCategoryString(item: ScheduleUiModel): String {
 private fun getScheduleReceiverString(item: ScheduleUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         return stringResource(
-            id = R.string.schedule_transfer_dest,
+            Res.string.schedule_transfer_dest,
             if (!item.amount.isIncome)
                 item.otherAccountName ?: "<unknown>"
             else
@@ -244,7 +247,7 @@ private fun getScheduleReceiverString(item: ScheduleUiModel): String {
     return item.receiverName ?: ""
 }
 
-@Preview(heightDp = 100)
+@Preview//(heightDp = 100)
 @Composable
 fun PreviewScheduledIncome() {
     ScheduledTransactionListItem(
@@ -269,7 +272,7 @@ fun PreviewScheduledIncome() {
     )
 }
 
-@Preview(heightDp = 100)
+@Preview//(heightDp = 100)
 @Composable
 fun PreviewScheduledExpense() {
     ScheduledTransactionListItem(
@@ -291,7 +294,7 @@ fun PreviewScheduledExpense() {
     )
 }
 
-@Preview(heightDp = 100)
+@Preview//(heightDp = 100)
 @Composable
 fun PreviewScheduledTransfer() {
     ScheduledTransactionListItem(
