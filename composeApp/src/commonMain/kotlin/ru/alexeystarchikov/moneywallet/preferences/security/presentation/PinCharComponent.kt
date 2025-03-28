@@ -12,11 +12,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-
 
 @Composable
 fun PinCharComponent(
@@ -57,7 +56,7 @@ fun PinCharComponent(
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewEmpty() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -65,7 +64,7 @@ private fun PreviewEmpty() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewNotEmpty() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

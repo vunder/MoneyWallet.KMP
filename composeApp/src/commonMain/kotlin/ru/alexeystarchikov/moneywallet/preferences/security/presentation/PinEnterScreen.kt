@@ -1,8 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 
-import androidx.activity.compose.LocalActivity
-import androidx.biometric.BiometricManager
-import androidx.biometric.BiometricPrompt
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -13,10 +10,16 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_security_incorrect_pin
+import moneywallet.composeapp.generated.resources.prefs_security_pins_not_equal
+import org.jetbrains.compose.resources.getString
+import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricResult
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricsAvailability
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinInputMode
 
@@ -32,32 +35,21 @@ fun PinEnterScreen(
     val coroutineScope = rememberCoroutineScope()
 
     val keyboardController = LocalSoftwareKeyboardController.current
-    val localContext = LocalActivity.current as FragmentActivity
-    val biometricManager = remember { BiometricManager.from(localContext) }
+    val biometricManager = koinInject<BiometricSystemManager>()
     val biometricsAccessible =
-        remember(useBiometrics) { useBiometrics && biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS }
+        remember(useBiometrics) { useBiometrics && biometricManager.getAvailability() == BiometricsAvailability.Available }
 
-    val biometricPrompt = remember {
-        BiometricPrompt(
-            localContext,
-            object : BiometricPrompt.AuthenticationCallback() {
-                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-                    super.onAuthenticationSucceeded(result)
-                    onEnter("xxx")
+    LaunchedEffect(Unit) {
+        biometricManager.authenticationResult.collect {
+            when (it) {
+                BiometricResult.Success -> onEnter("xxx")
+                is BiometricResult.Error -> coroutineScope.launch {
+                    snackbarHostState.showSnackbar(it.error)
                 }
 
-                override fun onAuthenticationError(
-                    errorCode: Int, errString: CharSequence
-                ) {
-                    super.onAuthenticationError(errorCode, errString)
-                    if (errorCode == BiometricPrompt.ERROR_CANCELED || errorCode == BiometricPrompt.ERROR_USER_CANCELED || errorCode == BiometricPrompt.ERROR_LOCKOUT || errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON)
-                        keyboardController?.show()
-                    else
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar(errString.toString())
-                        }
-                }
-            })
+                else -> keyboardController?.show()
+            }
+        }
     }
 
     when (mode) {
@@ -80,7 +72,7 @@ fun PinEnterScreen(
                             newPinValue = ""
                             newPinConfirmedValue = ""
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_pins_not_equal))
+                                snackbarHostState.showSnackbar(getString(Res.string.prefs_security_pins_not_equal))
                             }
                             pinMode = PinInputMode.New
                         } else {
@@ -94,14 +86,6 @@ fun PinEnterScreen(
         }
 
         PinEnterMode.AskToDisable -> {
-            val promptInfo = remember {
-                BiometricPrompt.PromptInfo.Builder()
-                    .setTitle(localContext.getString(R.string.prefs_security_biometrics_prompt_title))
-                    .setSubtitle(localContext.getString(R.string.prefs_security_biometrics_prompt_subtitle))
-                    .setNegativeButtonText(localContext.getString(R.string.prefs_security_enter_pin))
-                    .build()
-            }
-
             PinInputComponent(
                 modifier = modifier,
                 mode = PinInputMode.Enter,
@@ -111,19 +95,21 @@ fun PinEnterScreen(
                             onEnter("xxx")
                         else {
                             keyboardController?.hide()
-                            snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
+                            snackbarHostState.showSnackbar(getString(Res.string.prefs_security_incorrect_pin))
                         }
                     }
                 },
                 showBiometricButton = biometricsAccessible,
                 onBiometricClick = {
                     if (biometricsAccessible)
-                        biometricPrompt.authenticate(promptInfo)
+                        coroutineScope.launch {
+                            biometricManager.tryToAuthenticate()
+                        }
                 }
             )
             LaunchedEffect(useBiometrics) {
                 if (biometricsAccessible)
-                    biometricPrompt.authenticate(promptInfo)
+                    biometricManager.tryToAuthenticate()
             }
         }
 
@@ -144,7 +130,7 @@ fun PinEnterScreen(
                                 pinMode = PinInputMode.New
                                 pinAsked = true
                             } else {
-                                snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
+                                snackbarHostState.showSnackbar(getString(Res.string.prefs_security_incorrect_pin))
                             }
                         }
                     } else if (newPinValue.isEmpty()) {
@@ -156,7 +142,7 @@ fun PinEnterScreen(
                             newPinValue = ""
                             newPinConfirmedValue = ""
                             coroutineScope.launch {
-                                snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_pins_not_equal))
+                                snackbarHostState.showSnackbar(getString(Res.string.prefs_security_pins_not_equal))
                             }
                             pinMode = PinInputMode.New
                         } else {
@@ -170,14 +156,6 @@ fun PinEnterScreen(
         }
 
         PinEnterMode.Ask -> {
-            val promptInfo = remember {
-                BiometricPrompt.PromptInfo.Builder()
-                    .setTitle(localContext.getString(R.string.prefs_security_biometrics_prompt_title))
-                    .setSubtitle(localContext.getString(R.string.prefs_security_biometrics_prompt_subtitle))
-                    .setNegativeButtonText(localContext.getString(R.string.dialog_cancel))
-                    .build()
-            }
-
             PinInputComponent(
                 modifier = modifier,
                 mode = PinInputMode.Enter,
@@ -187,26 +165,28 @@ fun PinEnterScreen(
                             onEnter(it)
                         } else {
                             snackbarHostState.currentSnackbarData?.dismiss()
-                            snackbarHostState.showSnackbar(localContext.getString(R.string.prefs_security_incorrect_pin))
+                            snackbarHostState.showSnackbar(getString(Res.string.prefs_security_incorrect_pin))
                         }
                     }
                 },
                 showBiometricButton = biometricsAccessible,
                 onBiometricClick = {
                     if (biometricsAccessible)
-                        biometricPrompt.authenticate(promptInfo)
+                        coroutineScope.launch {
+                            biometricManager.tryToAuthenticate()
+                        }
                 }
             )
             LaunchedEffect(useBiometrics) {
                 if (biometricsAccessible)
-                    biometricPrompt.authenticate(promptInfo)
+                    biometricManager.tryToAuthenticate()
             }
         }
     }
 
-    DisposableEffect(biometricPrompt) {
+    DisposableEffect(biometricManager) {
         onDispose {
-            biometricPrompt.cancelAuthentication()
+            biometricManager.cancel()
         }
     }
 }
