@@ -18,11 +18,12 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.compose_multiplatform
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 @Preview
 fun App() {
-    MaterialTheme {
+    AppTheme {
         val vm = koinViewModel<AppAboutViewModel>()
         var showContent by remember { mutableStateOf(false) }
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
