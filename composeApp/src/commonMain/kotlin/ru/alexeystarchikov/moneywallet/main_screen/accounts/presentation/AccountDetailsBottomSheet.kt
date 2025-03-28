@@ -17,24 +17,26 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.allStringResources
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalResourceApi::class)
 @Composable
 fun AccountDetailsBottomSheet(
     item: State<AccountUiModel?>,
-    onDismiss:()->Unit
+    onDismiss: () -> Unit
 ) {
     val itemValue = item.value ?: return
 
     val modalBottomSheetState = rememberModalBottomSheetState()
-    val localContext = LocalContext.current
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -65,14 +67,10 @@ fun AccountDetailsBottomSheet(
         LazyColumn {
             items(items = itemValue.details) {
                 Column(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp)) {
-                    val id = localContext.resources.getIdentifier(
-                        "account_details_${it.first}",
-                        "string",
-                        localContext.packageName
-                    )
+                    val res = Res.allStringResources["account_details_${it.first}"]
 
                     Text(
-                        text = if (id > 0) localContext.getString(id) else it.first,
+                        text = res?.let { stringResource(it) } ?: it.first,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(

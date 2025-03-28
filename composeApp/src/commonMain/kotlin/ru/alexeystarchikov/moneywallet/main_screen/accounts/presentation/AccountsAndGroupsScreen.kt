@@ -12,8 +12,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupU
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
-import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import kotlin.uuid.Uuid
 
 @Composable
@@ -43,7 +43,7 @@ fun AccountsAndGroupsScreen(
         val showClosedAccounts by viewModel.showClosedAccounts.collectAsState()
         if (showClosedAccounts)
             DropdownMenuItem(
-                text = { ContextMenuText(stringResource(id = R.string.account_list_show_only_open)) },
+                text = { ContextMenuText(stringResource(Res.string.account_list_show_only_open)) },
                 onClick = {
                     onCloseMenu()
                     viewModel.setShowClosedAccounts(false)
@@ -51,7 +51,7 @@ fun AccountsAndGroupsScreen(
             )
         else
             DropdownMenuItem(
-                text = { ContextMenuText(stringResource(id = R.string.account_list_show_all)) },
+                text = { ContextMenuText(stringResource(Res.string.account_list_show_all)) },
                 onClick = {
                     onCloseMenu()
                     viewModel.setShowClosedAccounts(true)
@@ -59,7 +59,7 @@ fun AccountsAndGroupsScreen(
             )
         DropdownMenuItem(
             enabled = viewAccounts,
-            text = { ContextMenuText(stringResource(id = R.string.account_list_reorder)) },
+            text = { ContextMenuText(stringResource(Res.string.account_list_reorder)) },
             onClick = {
                 onCloseMenu()
                 reorder = true
@@ -130,11 +130,11 @@ fun AccountsAndGroupsScreen(
         var group2Delete by remember { mutableStateOf<AccountGroupUiModel?>(null) }
         if (group2Delete != null) {
             AlertDialog(
-                title = { Text(stringResource(id = R.string.account_group_delete_title)) },
+                title = { Text(stringResource(Res.string.account_group_delete_title)) },
                 text = {
                     Text(
                         stringResource(
-                            id = R.string.account_group_delete_message,
+                            Res.string.account_group_delete_message,
                             group2Delete!!.name
                         )
                     )
@@ -142,7 +142,7 @@ fun AccountsAndGroupsScreen(
                 onDismissRequest = { group2Delete = null },
                 dismissButton = {
                     TextButton(onClick = { group2Delete = null }) {
-                        Text(stringResource(id = R.string.dialog_cancel))
+                        Text(stringResource(Res.string.dialog_cancel))
                     }
                 },
                 confirmButton = {
@@ -150,7 +150,7 @@ fun AccountsAndGroupsScreen(
                         groupsViewModel.deleteGroup(group2Delete!!.id)
                         group2Delete = null
                     }) {
-                        Text(stringResource(id = R.string.account_group_delete_button_yes))
+                        Text(stringResource(Res.string.account_group_delete_button_yes))
                     }
                 }
             )

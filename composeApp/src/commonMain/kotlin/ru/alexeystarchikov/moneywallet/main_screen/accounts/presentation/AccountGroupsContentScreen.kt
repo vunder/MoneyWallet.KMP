@@ -26,16 +26,17 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_group_no_items
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
@@ -89,7 +90,7 @@ fun AccountGroupsContentScreen(
                             .fillMaxWidth()
                             .padding(top = 55.dp)
                             .animateItem(),
-                        text = stringResource(id = R.string.account_group_no_items),
+                        text = stringResource(Res.string.account_group_no_items),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
                         textAlign = TextAlign.Center
                     )
@@ -122,8 +123,7 @@ fun AccountGroupsContentScreen(
     }
 }
 
-
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAccountGroupsContentScreen() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

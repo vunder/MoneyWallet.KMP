@@ -12,13 +12,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_edit_state_closed
+import moneywallet.composeapp.generated.resources.account_loan_owes_you
+import moneywallet.composeapp.generated.resources.account_loan_you_owe
+import moneywallet.composeapp.generated.resources.account_type_loan
+import moneywallet.composeapp.generated.resources.dialog_ok
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -51,7 +56,7 @@ fun LoanListItem(
             )
             Row {
                 Text(
-                    text = stringResource(R.string.account_type_loan),
+                    text = stringResource(Res.string.account_type_loan),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -60,7 +65,7 @@ fun LoanListItem(
                 if (!item.isOpen) {
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = stringResource(id = R.string.account_edit_state_closed),
+                        text = stringResource(Res.string.account_edit_state_closed),
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontSize = 14.sp,
                             fontStyle = FontStyle.Italic,
@@ -72,10 +77,10 @@ fun LoanListItem(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(
-                        id = when (item.owe) {
-                            true -> R.string.account_loan_owes_you
-                            false -> R.string.account_loan_you_owe
-                            else -> R.string.dialog_ok
+                        when (item.owe) {
+                            true -> Res.string.account_loan_owes_you
+                            false -> Res.string.account_loan_you_owe
+                            else -> Res.string.dialog_ok
                         }
                     ),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
@@ -89,7 +94,7 @@ fun LoanListItem(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewLoanListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -105,7 +110,7 @@ private fun PreviewLoanListItem() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewLoanYouOweListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -122,7 +127,7 @@ private fun PreviewLoanYouOweListItem() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewLoanOwesYouListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -139,7 +144,7 @@ private fun PreviewLoanOwesYouListItem() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewClosedLoanListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

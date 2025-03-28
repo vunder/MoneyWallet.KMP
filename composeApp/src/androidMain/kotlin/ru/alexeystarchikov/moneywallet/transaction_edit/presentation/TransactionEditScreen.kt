@@ -49,7 +49,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionE
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
-import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

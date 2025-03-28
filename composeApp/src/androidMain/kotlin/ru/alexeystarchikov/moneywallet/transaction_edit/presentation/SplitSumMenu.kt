@@ -15,7 +15,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 
 @Composable
 fun SplitSumMenu(

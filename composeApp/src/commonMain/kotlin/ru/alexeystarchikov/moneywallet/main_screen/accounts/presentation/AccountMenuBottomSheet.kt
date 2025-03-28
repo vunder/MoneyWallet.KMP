@@ -23,14 +23,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_details_projection
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.budget_edit
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -98,17 +101,17 @@ fun AccountMenuBottomSheet(
 
         if (itemValue.hasProjection)
             BottomSheetItem(
-                text = stringResource(id = R.string.account_details_projection),
+                text = stringResource(Res.string.account_details_projection),
                 icon = Icons.Default.Timelapse,
                 onClick = onProjectionClick
             )
         BottomSheetItem(
-            text = stringResource(id = R.string.budget_edit),
+            text = stringResource(Res.string.budget_edit),
             icon = Icons.Default.Edit,
             onClick = onEditClick
         )
         BottomSheetItem(
-            text = stringResource(id = R.string.budget_delete),
+            text = stringResource(Res.string.budget_delete),
             icon = Icons.Default.Delete,
             onClick = onDeleteClick
         )
@@ -117,7 +120,7 @@ fun AccountMenuBottomSheet(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAccountMenuBottomSheet() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

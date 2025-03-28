@@ -52,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
@@ -75,7 +74,7 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
-import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -392,7 +391,7 @@ private fun ImageItem(
                     .fillMaxWidth()
                     .heightIn(max = 160.dp)
                     .scale(if (isSelected) 0.75f else 1f),
-                bitmap = bitmap.asImageBitmap(),
+                bitmap = bitmap,
                 contentScale = ContentScale.Crop,
                 contentDescription = null
             )

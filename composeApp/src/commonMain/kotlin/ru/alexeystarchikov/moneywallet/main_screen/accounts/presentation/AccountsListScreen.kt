@@ -13,8 +13,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -57,7 +57,7 @@ fun AccountsListScreen(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAccountsListScreen() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

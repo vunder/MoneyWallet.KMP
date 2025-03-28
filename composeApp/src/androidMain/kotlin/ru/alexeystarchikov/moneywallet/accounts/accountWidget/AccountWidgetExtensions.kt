@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 
 import android.graphics.Bitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.datastore.preferences.core.MutablePreferences
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -28,10 +29,11 @@ fun MutablePreferences.saveAccount(account: Account, currency: Currency) {
             200,
             200
         )
+        val b = bitmap.asAndroidBitmap()
         this[AccountWidget.ACCOUNT_IMAGE] = Json.encodeToString(
-            bitmapToPNGByteArray(bitmap)
+            bitmapToPNGByteArray(b)
         )
-        bitmap.recycle()
+        b.recycle()
     } else {
         this.remove(AccountWidget.ACCOUNT_IMAGE)
     }

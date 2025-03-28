@@ -44,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
@@ -189,7 +188,7 @@ fun AccountDetailsScreen(
                                             account.image!!,
                                             100,
                                             100
-                                        ).asImageBitmap(),
+                                        ),
                                         modifier = Modifier.size(40.dp),
                                         contentDescription = null
                                     )

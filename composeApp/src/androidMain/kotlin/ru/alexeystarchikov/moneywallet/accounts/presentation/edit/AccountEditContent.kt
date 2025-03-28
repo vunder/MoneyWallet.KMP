@@ -39,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -58,7 +57,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNullable
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -119,8 +118,7 @@ fun AccountEditContent(
     ) {
         Box {
             if (image.hasData()) {
-                val bitmap =
-                    decodeSampledBitmapFromResourceNullable(image.data, 100, 100)?.asImageBitmap()
+                val bitmap = decodeSampledBitmapFromResource(image.data, 100, 100)
                 if (bitmap != null) {
                     Image(
                         modifier = Modifier

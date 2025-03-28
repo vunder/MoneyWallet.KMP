@@ -12,7 +12,7 @@ import androidx.fragment.app.FragmentActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
-import ru.alexeystarchikov.moneywallet.transactions.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 
 @Composable
 fun ScanQrCodeMenuItemComponent(

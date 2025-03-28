@@ -12,13 +12,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_balance_caption
+import moneywallet.composeapp.generated.resources.account_edit_state_closed
+import moneywallet.composeapp.generated.resources.account_type_bankaccount
+import moneywallet.composeapp.generated.resources.account_type_cash
+import moneywallet.composeapp.generated.resources.account_type_credit
+import moneywallet.composeapp.generated.resources.account_type_creditcard
+import moneywallet.composeapp.generated.resources.account_type_debitcard
+import moneywallet.composeapp.generated.resources.account_type_deposit
+import moneywallet.composeapp.generated.resources.account_type_investments
+import moneywallet.composeapp.generated.resources.account_type_loan
+import moneywallet.composeapp.generated.resources.account_type_other
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -53,16 +64,16 @@ fun AccountListItem(
             Row {
                 Text(
                     text = stringResource(
-                        id = when (item.type) {
-                            AccountType.BankAccount -> R.string.account_type_bankaccount
-                            AccountType.Cash -> R.string.account_type_cash
-                            AccountType.Credit -> R.string.account_type_credit
-                            AccountType.CreditCard -> R.string.account_type_creditcard
-                            AccountType.DebitCard -> R.string.account_type_debitcard
-                            AccountType.Investments -> R.string.account_type_investments
-                            AccountType.Loan -> R.string.account_type_loan
-                            AccountType.Deposit -> R.string.account_type_deposit
-                            AccountType.Other -> R.string.account_type_other
+                        when (item.type) {
+                            AccountType.BankAccount -> Res.string.account_type_bankaccount
+                            AccountType.Cash -> Res.string.account_type_cash
+                            AccountType.Credit -> Res.string.account_type_credit
+                            AccountType.CreditCard -> Res.string.account_type_creditcard
+                            AccountType.DebitCard -> Res.string.account_type_debitcard
+                            AccountType.Investments -> Res.string.account_type_investments
+                            AccountType.Loan -> Res.string.account_type_loan
+                            AccountType.Deposit -> Res.string.account_type_deposit
+                            AccountType.Other -> Res.string.account_type_other
                         }
                     ),
                     style = MaterialTheme.typography.bodySmall.copy(
@@ -73,7 +84,7 @@ fun AccountListItem(
                 if (!item.isOpen) {
                     Spacer(Modifier.size(8.dp))
                     Text(
-                        text = stringResource(id = R.string.account_edit_state_closed),
+                        text = stringResource(Res.string.account_edit_state_closed),
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontSize = 14.sp,
                             fontStyle = FontStyle.Italic,
@@ -84,7 +95,7 @@ fun AccountListItem(
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = stringResource(id = R.string.account_balance_caption),
+                    text = stringResource(Res.string.account_balance_caption),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                 )
                 Spacer(Modifier.size(8.dp))
@@ -94,7 +105,7 @@ fun AccountListItem(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAccountListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -111,7 +122,7 @@ private fun PreviewAccountListItem() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAccountListItemNegativeBalance() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -128,7 +139,7 @@ private fun PreviewAccountListItemNegativeBalance() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewClosedAccountListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

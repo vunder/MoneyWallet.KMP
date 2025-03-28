@@ -8,20 +8,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResourceNullable
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
+import ru.alexeystarchikov.moneywallet.helpers.getKmpImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 
 @Composable
 fun AccountImage(item: AccountUiModel, dbSize: Int = 64) {
     if (item.image?.isNotEmpty() == true) {
         val bitmap = try {
-            decodeSampledBitmapFromResourceNullable(item.image!!, 100, 100)?.asImageBitmap()
+            decodeSampledBitmapFromResource(item.image!!, 100, 100)
         } catch (ex: Throwable) {
             CrashesHelper.logError(
                 ex,
@@ -47,7 +46,7 @@ fun AccountImage(item: AccountUiModel, dbSize: Int = 64) {
     } else {
         Image(
             modifier = Modifier.size(dbSize.dp),
-            painter = painterResource(id = item.type.getImageResource()),
+            painter = painterResource(item.type.getKmpImageResource()),
             contentScale = ContentScale.Fit,
             contentDescription = null,
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)

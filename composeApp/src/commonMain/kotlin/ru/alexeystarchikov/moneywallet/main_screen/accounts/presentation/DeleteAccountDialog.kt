@@ -8,9 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
@@ -24,23 +25,23 @@ fun DeleteAccountDialog(
     val itemValue = item.value ?: return
 
     AlertDialog(
-        title = { Text(stringResource(id = R.string.account_delete_title)) },
-        text = { Text(stringResource(id = R.string.account_delete_message, itemValue.second)) },
+        title = { Text(stringResource(Res.string.account_delete_title)) },
+        text = { Text(stringResource(Res.string.account_delete_message, itemValue.second)) },
         onDismissRequest = onDismiss,
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(itemValue.first) }) {
-                Text(stringResource(id = R.string.account_delete_button_yes))
+                Text(stringResource(Res.string.account_delete_button_yes))
             }
         }
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewDeleteAccountDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

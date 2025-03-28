@@ -15,11 +15,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -36,7 +36,7 @@ fun GroupHeader(
         IconButton(onClick = onEditClick) {
             Icon(
                 imageVector = Icons.Default.Edit,
-                contentDescription = stringResource(id = R.string.account_group_edit_title),
+                contentDescription = stringResource(Res.string.account_group_edit_title),
                 tint = MaterialTheme.colorScheme.onPrimary
             )
         }
@@ -55,14 +55,14 @@ fun GroupHeader(
         IconButton(onClick = onDeleteClick) {
             Icon(
                 imageVector = Icons.Default.Delete,
-                contentDescription = stringResource(id = R.string.account_group_delete_title),
+                contentDescription = stringResource(Res.string.account_group_delete_title),
                 tint = MaterialTheme.colorScheme.onPrimary
             )
         }
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewGroupHeader() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

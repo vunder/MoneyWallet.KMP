@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 import android.content.Context
 import android.util.Log
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -271,7 +272,7 @@ class AccountWidget : GlanceAppWidget() {
                         account.image!!,
                         dpSize * 2,
                         dpSize * 2
-                    )
+                    ).asAndroidBitmap()
                 )
             else
                 ImageProvider(account.type.getImageResource()),

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts_list_widget
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.ColorFilter
@@ -53,7 +54,7 @@ fun AccountsContent(
                                 Json.decodeFromString<ByteArray>(account.imageData),
                                 80,
                                 80
-                            )
+                            ).asAndroidBitmap()
                         )
                     else
                         ImageProvider(account.type.getImageResource()),
