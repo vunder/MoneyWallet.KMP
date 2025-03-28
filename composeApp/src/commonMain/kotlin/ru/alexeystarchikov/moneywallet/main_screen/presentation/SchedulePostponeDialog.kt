@@ -38,10 +38,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.kizitonwose.calendar.compose.HorizontalCalendar
@@ -64,12 +62,19 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.schedule_postpone_1day
+import moneywallet.composeapp.generated.resources.schedule_postpone_3days
+import moneywallet.composeapp.generated.resources.schedule_postpone_custom
+import moneywallet.composeapp.generated.resources.schedule_postpone_title
+import moneywallet.composeapp.generated.resources.schedule_postpone_week
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.time.format.TextStyle
-import java.util.Locale
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -85,7 +90,7 @@ fun SchedulePostponeDialog(
     AlertDialog(
         properties = DialogProperties(dismissOnClickOutside = false),
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.schedule_postpone_title)) },
+        title = { Text(stringResource(Res.string.schedule_postpone_title)) },
         text = {
             val click0 = remember {
                 Modifier.combinedClickable(
@@ -121,7 +126,7 @@ fun SchedulePostponeDialog(
                     RadioButton(selected = option == 0, onClick = null)
                     Spacer(Modifier.size(16.dp))
                     Text(
-                        text = stringResource(id = R.string.schedule_postpone_1day),
+                        text = stringResource(Res.string.schedule_postpone_1day),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -135,7 +140,7 @@ fun SchedulePostponeDialog(
                     RadioButton(selected = option == 1, onClick = null)
                     Spacer(Modifier.size(16.dp))
                     Text(
-                        text = stringResource(id = R.string.schedule_postpone_3days),
+                        text = stringResource(Res.string.schedule_postpone_3days),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -149,7 +154,7 @@ fun SchedulePostponeDialog(
                     RadioButton(selected = option == 2, onClick = null)
                     Spacer(Modifier.size(16.dp))
                     Text(
-                        text = stringResource(id = R.string.schedule_postpone_week),
+                        text = stringResource(Res.string.schedule_postpone_week),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -163,7 +168,7 @@ fun SchedulePostponeDialog(
                     RadioButton(selected = option == 3, onClick = null)
                     Spacer(Modifier.size(16.dp))
                     Text(
-                        text = stringResource(id = R.string.schedule_postpone_custom),
+                        text = stringResource(Res.string.schedule_postpone_custom),
                         style = MaterialTheme.typography.bodyLarge
                     )
                 }
@@ -238,12 +243,12 @@ fun SchedulePostponeDialog(
                 }
                 onConfirm(calendar.atTime(sourceDate.time))
             }) {
-                Text(stringResource(id = R.string.dialog_ok))
+                Text(stringResource(Res.string.dialog_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
         }
     )
@@ -280,7 +285,7 @@ fun DaysOfWeekHeader(daysOfWeek: List<DayOfWeek>) {
             Text(
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center,
-                text = dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()),
+                text = currentPlatform.getShortWeekNames()[dayOfWeek.ordinal],
             )
         }
     }
@@ -306,7 +311,7 @@ fun Day(day: CalendarDay, isSelected: Boolean, onClick: () -> Unit) {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewSchedulePostponeDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

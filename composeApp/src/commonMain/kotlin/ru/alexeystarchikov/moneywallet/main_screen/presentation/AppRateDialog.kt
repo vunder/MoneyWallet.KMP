@@ -17,11 +17,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
@@ -40,10 +40,10 @@ fun AppRateDialog(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.rate_dialog_title)
+                    text = stringResource(Res.string.rate_dialog_title)
                 )
                 Spacer(Modifier.size(16.dp))
-                Text(stringResource(id = R.string.rate_dialog_message))
+                Text(stringResource(Res.string.rate_dialog_message))
 
                 FlowRow(
                     modifier = Modifier
@@ -52,13 +52,13 @@ fun AppRateDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onLaunchReview) {
-                        Text(stringResource(id = R.string.rate_dialog_ok))
+                        Text(stringResource(Res.string.rate_dialog_ok))
                     }
                     TextButton(onClick = onDeclineReview) {
-                        Text(stringResource(id = R.string.rate_dialog_no))
+                        Text(stringResource(Res.string.rate_dialog_no))
                     }
                     TextButton(onClick = onReviewLater) {
-                        Text(stringResource(id = R.string.rate_dialog_cancel))
+                        Text(stringResource(Res.string.rate_dialog_cancel))
                     }
                 }
             }
@@ -66,7 +66,7 @@ fun AppRateDialog(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAppRateDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
