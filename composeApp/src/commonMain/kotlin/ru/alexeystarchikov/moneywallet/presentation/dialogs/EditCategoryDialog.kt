@@ -32,14 +32,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.category_description
+import moneywallet.composeapp.generated.resources.category_edit_category
+import moneywallet.composeapp.generated.resources.category_name
+import moneywallet.composeapp.generated.resources.category_new_category
+import moneywallet.composeapp.generated.resources.category_type_expense
+import moneywallet.composeapp.generated.resources.category_type_expense_short
+import moneywallet.composeapp.generated.resources.category_type_income
+import moneywallet.composeapp.generated.resources.category_type_income_short
+import moneywallet.composeapp.generated.resources.category_type_subcategory
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_save
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -84,7 +95,7 @@ fun EditCategoryDialog(
                 .padding(16.dp)
         ) {
             Text(
-                text = stringResource(id = if (n.isBlank()) R.string.category_new_category else R.string.category_edit_category),
+                text = stringResource(if (n.isBlank()) Res.string.category_new_category else Res.string.category_edit_category),
                 style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface)
             )
 
@@ -94,7 +105,7 @@ fun EditCategoryDialog(
                 TextField(
                     value = name,
                     onValueChange = { name = it },
-                    label = { Text(stringResource(id = R.string.category_name)) },
+                    label = { Text(stringResource(Res.string.category_name)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     colors = TextFieldDefaults.colors(
@@ -105,7 +116,7 @@ fun EditCategoryDialog(
                 TextField(
                     value = description,
                     onValueChange = { description = it },
-                    label = { Text(stringResource(id = R.string.category_description)) },
+                    label = { Text(stringResource(Res.string.category_description)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     colors = TextFieldDefaults.colors(
@@ -127,7 +138,7 @@ fun EditCategoryDialog(
             ) {
                 RadioButton(selected = type == 0, onClick = null)
                 Spacer(Modifier.size(4.dp))
-                Text(stringResource(id = R.string.category_type_income))
+                Text(stringResource(Res.string.category_type_income))
             }
             Row(
                 Modifier
@@ -139,7 +150,7 @@ fun EditCategoryDialog(
             ) {
                 RadioButton(selected = type == 1, onClick = null)
                 Spacer(Modifier.size(4.dp))
-                Text(stringResource(id = R.string.category_type_expense))
+                Text(stringResource(Res.string.category_type_expense))
             }
             Row(
                 Modifier
@@ -151,7 +162,7 @@ fun EditCategoryDialog(
             ) {
                 RadioButton(selected = type == 2, onClick = null)
                 Spacer(Modifier.size(4.dp))
-                Text(stringResource(id = R.string.category_type_subcategory))
+                Text(stringResource(Res.string.category_type_subcategory))
             }
 
             var expanded by remember { mutableStateOf(false) }
@@ -172,7 +183,12 @@ fun EditCategoryDialog(
                 )
                 Row {
                     Text(
-                        text = stringResource(id = if (parent is CategoryUiModel.IncomeCategoryUiModel) R.string.category_type_income_short else R.string.category_type_expense_short),
+                        text = stringResource(
+                            if (parent is CategoryUiModel.IncomeCategoryUiModel)
+                                Res.string.category_type_income_short
+                            else
+                                Res.string.category_type_expense_short
+                        ),
                         style = MaterialTheme.typography.bodyMedium.copy(
                             color = if (parent is CategoryUiModel.IncomeCategoryUiModel) customColors.amountPositiveColor else customColors.amountNegativeColor,
                         )
@@ -208,7 +224,7 @@ fun EditCategoryDialog(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
                 TextButton(
                     onClick = {
@@ -221,7 +237,7 @@ fun EditCategoryDialog(
                     },
                     enabled = name.isNotBlank() && type != null && (type != 2 || parent != null)
                 ) {
-                    Text(stringResource(id = R.string.dialog_save))
+                    Text(stringResource(Res.string.dialog_save))
                 }
             }
         }

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
-import android.view.KeyEvent
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -28,14 +27,21 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.core.text.parseAsHtml
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
@@ -78,12 +84,12 @@ fun AmountSelectDialogContent(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.End
             ) {
-                TextButton(onClick = onDismiss) { Text(stringResource(id = R.string.dialog_cancel)) }
+                TextButton(onClick = onDismiss) { Text(stringResource(Res.string.dialog_cancel)) }
 
                 TextButton(onClick = {
                     viewModel.equals()
                     onAmountSelected()
-                }) { Text(stringResource(id = R.string.dialog_ok)) }
+                }) { Text(stringResource(Res.string.dialog_ok)) }
             }
         }
     }
@@ -113,50 +119,61 @@ private fun AmountSelectDialogContentInternal(
         modifier = Modifier
             .fillMaxWidth()
             .onKeyEvent { event ->
-                if (event.nativeKeyEvent.action == KeyEvent.ACTION_DOWN)
+                if (event.type == KeyEventType.KeyDown)
                     return@onKeyEvent false
 
-                val keyCode = event.nativeKeyEvent.keyCode
+                Log.d("", "onKeyEvent $event")
+                val keyCode = event.key
                 when {
-                    keyCode == KeyEvent.KEYCODE_8 && event.nativeKeyEvent.isShiftPressed ->
+                    keyCode == Key.Eight && event.isShiftPressed ->
                         onMultiply()
 
-                    keyCode == KeyEvent.KEYCODE_EQUALS && event.nativeKeyEvent.isShiftPressed ->
+                    keyCode == Key.Equals && event.isShiftPressed ->
                         onAdd()
 
                     else ->
                         when (keyCode) {
-                            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ->
-                                onDigit((keyCode - KeyEvent.KEYCODE_0).toString())
+                            Key.NumPad0, Key.Zero -> onDigit("0")
+                            Key.NumPad1, Key.One -> onDigit("1")
+                            Key.NumPad2, Key.Two -> onDigit("2")
+                            Key.NumPad3, Key.Three -> onDigit("3")
+                            Key.NumPad4, Key.Four -> onDigit("4")
+                            Key.NumPad5, Key.Five -> onDigit("5")
+                            Key.NumPad6, Key.Six -> onDigit("6")
+                            Key.NumPad7, Key.Seven -> onDigit("7")
+                            Key.NumPad8, Key.Eight -> onDigit("8")
+                            Key.NumPad9, Key.Nine -> onDigit("9")
+//                            in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 ->
+//                                onDigit((keyCode - KeyEvent.KEYCODE_0).toString())
+//
+//                            in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 ->
+//                                onDigit((keyCode - KeyEvent.KEYCODE_NUMPAD_9).toString())
 
-                            in KeyEvent.KEYCODE_NUMPAD_0..KeyEvent.KEYCODE_NUMPAD_9 ->
-                                onDigit((keyCode - KeyEvent.KEYCODE_NUMPAD_9).toString())
-
-                            KeyEvent.KEYCODE_EQUALS, KeyEvent.KEYCODE_NUMPAD_EQUALS ->
+                            Key.Equals, Key.NumPadEquals ->
                                 onCalculate()
 
-                            KeyEvent.KEYCODE_PLUS ->
+                            Key.Plus ->
                                 onAdd()
 
-                            KeyEvent.KEYCODE_MINUS ->
+                            Key.Minus ->
                                 onSubtract()
 
-                            KeyEvent.KEYCODE_NUMPAD_MULTIPLY ->
+                            Key.Multiply, Key.NumPadMultiply ->
                                 onMultiply()
 
-                            KeyEvent.KEYCODE_SLASH, KeyEvent.KEYCODE_NUMPAD_DIVIDE ->
+                            Key.Slash, Key.NumPadDivide ->
                                 onDivide()
 
-                            KeyEvent.KEYCODE_NUMPAD_DOT, KeyEvent.KEYCODE_NUMPAD_COMMA, KeyEvent.KEYCODE_COMMA ->
+                            Key.NumPadDot, Key.NumPadComma, Key.Comma ->
                                 onSeparator()
 
-                            KeyEvent.KEYCODE_DEL ->
+                            Key.Backspace ->
                                 onBackspace()
 
-                            KeyEvent.KEYCODE_ESCAPE ->
+                            Key.Escape ->
                                 onDismiss()
 
-                            KeyEvent.KEYCODE_ENTER ->
+                            Key.Enter ->
                                 onAmountSelected()
 
                             else -> return@onKeyEvent false
@@ -192,23 +209,23 @@ private fun AmountSelectDialogContentInternal(
 
         item { ClearButton { onClear() } }
         item { BackspaceButton { onBackspace() } }
-        item { OperationButton("&#177;") { onSignChange() } }
-        item { OperationButton("&#247;") { onDivide() } }
+        item { OperationButton("\u00B1") { onSignChange() } }
+        item { OperationButton("\u00F7") { onDivide() } }
 
         item { DigitsButton("7") { onDigit("7") } }
         item { DigitsButton("8") { onDigit("8") } }
         item { DigitsButton("9") { onDigit("9") } }
-        item { OperationButton("&#215;") { onMultiply() } }
+        item { OperationButton("\u00D7") { onMultiply() } }
 
         item { DigitsButton("4") { onDigit("4") } }
         item { DigitsButton("5") { onDigit("5") } }
         item { DigitsButton("6") { onDigit("6") } }
-        item { OperationButton("&#45;") { onSubtract() } }
+        item { OperationButton("\u002D") { onSubtract() } }
 
         item { DigitsButton("1") { onDigit("1") } }
         item { DigitsButton("2") { onDigit("2") } }
         item { DigitsButton("3") { onDigit("3") } }
-        item { OperationButton("&#43;") { onAdd() } }
+        item { OperationButton("\u002B") { onAdd() } }
 
         item(span = { GridItemSpan(2) }) {
             DigitsButton("0") { onDigit("0") }
@@ -255,7 +272,7 @@ private fun BackspaceButton(onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.outline)
     ) {
-        ButtonText("&lt;", color = MaterialTheme.colorScheme.outlineVariant)
+        ButtonText("\u003C", color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
 
@@ -275,19 +292,19 @@ private fun EqualsButton(onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
     ) {
-        ButtonText("&#61;", color = MaterialTheme.colorScheme.onPrimary)
+        ButtonText("\u002D", color = MaterialTheme.colorScheme.onPrimary)
     }
 }
 
 @Composable
 private fun ButtonText(text: String, color: Color? = null) =
     Text(
-        text = text.parseAsHtml().toString(),
+        text = text,
         color = color ?: MaterialTheme.colorScheme.onSurface,
         fontSize = 20.sp
     )
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAmountSelectDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

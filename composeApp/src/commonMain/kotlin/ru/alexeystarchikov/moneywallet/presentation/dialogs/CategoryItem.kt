@@ -8,11 +8,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.category_type_expense_short
+import moneywallet.composeapp.generated.resources.category_type_income_short
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
@@ -39,7 +41,7 @@ fun CategoryItem(
             )
         )
         Text(
-            text = stringResource(id = if (isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
+            text = stringResource(if (isIncome) Res.string.category_type_income_short else Res.string.category_type_expense_short),
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = if (isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor,
                 fontWeight = if (emphasize) FontWeight.Bold else FontWeight.Normal,
@@ -49,7 +51,7 @@ fun CategoryItem(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewIncomeCategory() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -62,7 +64,7 @@ private fun PreviewIncomeCategory() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewExpenseCategory() {
     AppTheme {
@@ -75,7 +77,7 @@ private fun PreviewExpenseCategory() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewTopIncomeCategory() {
     AppTheme {
@@ -88,7 +90,7 @@ private fun PreviewTopIncomeCategory() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewTopExpenseCategory() {
     AppTheme {

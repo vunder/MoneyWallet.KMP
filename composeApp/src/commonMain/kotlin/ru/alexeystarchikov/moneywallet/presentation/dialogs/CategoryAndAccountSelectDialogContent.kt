@@ -32,14 +32,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.category_transfer
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -179,7 +179,7 @@ private fun AccountItem(
     ) {
         Text(
             modifier = Modifier.weight(1f),
-            text = stringResource(id = R.string.category_transfer, name),
+            text = stringResource(Res.string.category_transfer, name),
             style = MaterialTheme.typography.bodyMedium.copy(
                 color = MaterialTheme.colorScheme.onSurface
             ),
@@ -236,7 +236,7 @@ private fun PreviewCategoryAndAccountSelectDialogContent() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewPositiveAccount() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -250,7 +250,7 @@ private fun PreviewPositiveAccount() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewPositiveNegative() {
     AppTheme {

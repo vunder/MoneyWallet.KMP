@@ -31,12 +31,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.receiver_distance_kilometers
+import moneywallet.composeapp.generated.resources.receiver_distance_meters
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -173,10 +175,10 @@ private fun DistancedReceiverListItem(
         Text(
             text = when (item) {
                 is ReceiverUiModel.KmDistancedReceiverUiModel ->
-                    stringResource(id = R.string.receiver_distance_kilometers, item.value)
+                    stringResource(Res.string.receiver_distance_kilometers, item.value)
 
                 is ReceiverUiModel.MDistancedReceiverUiModel ->
-                    stringResource(id = R.string.receiver_distance_meters, item.value)
+                    stringResource(Res.string.receiver_distance_meters, item.value)
 
                 else -> ""
             },
@@ -187,7 +189,7 @@ private fun DistancedReceiverListItem(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewSelectReceiverDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -203,7 +205,7 @@ private fun PreviewSelectReceiverDialogContent() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewReceiverListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -217,7 +219,7 @@ private fun PreviewReceiverListItem() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewDistancedReceiverListItemKilometers() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -232,7 +234,7 @@ private fun PreviewDistancedReceiverListItemKilometers() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewDistancedReceiverListItemMeters() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

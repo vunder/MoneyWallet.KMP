@@ -260,6 +260,7 @@ kotlin {
             implementation(compose.materialIconsExtended)
             implementation(compose.material3AdaptiveNavigationSuite)
 //            implementation(compose.preview)
+            implementation(compose.animation)
             implementation(compose.animationGraphics)
 
             implementation(libs.lifecycle.viewmodel)

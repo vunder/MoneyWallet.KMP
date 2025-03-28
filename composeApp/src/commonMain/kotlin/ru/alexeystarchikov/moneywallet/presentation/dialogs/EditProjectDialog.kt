@@ -32,13 +32,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import moneywallet.composeapp.generated.resources.EmptyText
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_save
+import moneywallet.composeapp.generated.resources.project_description
+import moneywallet.composeapp.generated.resources.project_edit_project
+import moneywallet.composeapp.generated.resources.project_name
+import moneywallet.composeapp.generated.resources.project_new_project
+import moneywallet.composeapp.generated.resources.project_subproject
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -71,7 +79,7 @@ fun EditProjectDialog(
                 .padding(16.dp)
         ) {
             Text(
-                text = stringResource(id = if (n.isBlank()) R.string.project_new_project else R.string.project_edit_project),
+                text = stringResource(if (n.isBlank()) Res.string.project_new_project else Res.string.project_edit_project),
                 style = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface)
             )
 
@@ -80,7 +88,7 @@ fun EditProjectDialog(
             TextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text(stringResource(id = R.string.project_name)) },
+                label = { Text(stringResource(Res.string.project_name)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 colors = TextFieldDefaults.colors(
@@ -91,7 +99,7 @@ fun EditProjectDialog(
             TextField(
                 value = description,
                 onValueChange = { description = it },
-                label = { Text(stringResource(id = R.string.project_description)) },
+                label = { Text(stringResource(Res.string.project_description)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 colors = TextFieldDefaults.colors(
@@ -102,7 +110,7 @@ fun EditProjectDialog(
 
             Spacer(Modifier.size(16.dp))
 
-            Text(stringResource(id = R.string.project_subproject))
+            Text(stringResource(Res.string.project_subproject))
             var expanded by remember { mutableStateOf(false) }
             Row(
                 modifier = Modifier
@@ -112,7 +120,7 @@ fun EditProjectDialog(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    text = parent?.name ?: stringResource(id = R.string.EmptyText),
+                    text = parent?.name ?: stringResource(Res.string.EmptyText),
                     maxLines = 1,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         color = MaterialTheme.colorScheme.onSurface,
@@ -132,7 +140,7 @@ fun EditProjectDialog(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .padding(16.dp),
-                                text = project?.name ?: stringResource(id = R.string.EmptyText),
+                                text = project?.name ?: stringResource(Res.string.EmptyText),
                             )
                         },
                         onClick = {
@@ -150,20 +158,20 @@ fun EditProjectDialog(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
                 TextButton(
                     onClick = { onConfirm(name, description, parent) },
                     enabled = name.isNotBlank()
                 ) {
-                    Text(stringResource(id = R.string.dialog_save))
+                    Text(stringResource(Res.string.dialog_save))
                 }
             }
         }
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewEditProjectDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
