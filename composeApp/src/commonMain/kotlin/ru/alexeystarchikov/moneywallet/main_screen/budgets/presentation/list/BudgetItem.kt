@@ -13,9 +13,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -76,7 +76,7 @@ fun BudgetItem(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 fun PreviewBudgetItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -98,7 +98,7 @@ fun PreviewBudgetItem() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 fun PreviewBudgetItemReorder() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

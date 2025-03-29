@@ -16,10 +16,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.paging.compose.collectAsLazyPagingItems
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_details_title
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -44,7 +45,7 @@ fun BudgetDetailsScreen(
                     Text(
                         modifier = Modifier.fillMaxWidth(),
                         text = stringResource(
-                            R.string.budget_details_title,
+                            Res.string.budget_details_title,
                             info.value.name.replace("\"", "\\\"")
                         ),
                         softWrap = false,

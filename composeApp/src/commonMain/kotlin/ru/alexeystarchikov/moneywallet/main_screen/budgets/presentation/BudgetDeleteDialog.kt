@@ -5,9 +5,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_delete_button_yes
+import moneywallet.composeapp.generated.resources.budget_delete_message
+import moneywallet.composeapp.generated.resources.budget_delete_title
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -18,22 +22,22 @@ fun BudgetDeleteDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.budget_delete_title)) },
-        text = { Text(stringResource(id = R.string.budget_delete_message, name)) },
+        title = { Text(stringResource(Res.string.budget_delete_title)) },
+        text = { Text(stringResource(Res.string.budget_delete_message, name)) },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(id = R.string.budget_delete_button_yes))
+                Text(stringResource(Res.string.budget_delete_button_yes))
             }
         }
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewBudgetDeleteDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

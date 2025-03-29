@@ -17,12 +17,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_list_reorder
+import moneywallet.composeapp.generated.resources.budget_add
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import kotlin.uuid.Uuid
 
 @Composable
@@ -40,7 +42,7 @@ fun BudgetListScreen(
 
     additionalActions[3] = {
         DropdownMenuItem(
-            text = { ContextMenuText(stringResource(id = R.string.account_list_reorder)) },
+            text = { ContextMenuText(stringResource(Res.string.account_list_reorder)) },
             onClick = {
                 onCloseMenu()
                 isReordering = true
@@ -62,7 +64,7 @@ fun BudgetListScreen(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Default.Add, stringResource(id = R.string.budget_add))
+                Icon(Icons.Default.Add, stringResource(Res.string.budget_add))
             }
         }
     ) { innerPaddings ->

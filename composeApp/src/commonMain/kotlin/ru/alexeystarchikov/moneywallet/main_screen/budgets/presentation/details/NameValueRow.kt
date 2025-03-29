@@ -10,8 +10,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -44,7 +44,7 @@ fun ValueText(text: String) {
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewNameValueRow() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -52,7 +52,7 @@ private fun PreviewNameValueRow() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewNameText() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -60,7 +60,7 @@ private fun PreviewNameText() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewValueText() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

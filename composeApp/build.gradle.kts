@@ -142,8 +142,6 @@ kotlin {
             implementation(libs.work.runtime.ktx)
             implementation(libs.biometric)
             implementation(libs.activity.ktx)
-            implementation(libs.paging.runtime.ktx)
-            implementation(libs.paging.compose)
             implementation(libs.startup.runtime)
 
             // Kotlin
@@ -271,6 +269,9 @@ kotlin {
             implementation(libs.room.paging)
             implementation(libs.sqlite.bundled)
             api(libs.datastore.preferences)
+
+            implementation(libs.paging.runtime.ktx)
+            implementation(libs.paging.compose)
 
             // Kotlin
 //            implementation(libs.kotlin.stdlib.jdk8)

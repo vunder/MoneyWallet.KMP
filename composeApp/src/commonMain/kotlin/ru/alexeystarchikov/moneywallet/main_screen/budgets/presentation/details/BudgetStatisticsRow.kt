@@ -9,10 +9,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.total
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -24,7 +25,7 @@ fun BudgetStatisticsRow(row: StatisticsModel) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = row.period.ifBlank { stringResource(id = R.string.total) },
+            text = row.period.ifBlank { stringResource(Res.string.total) },
             color = MaterialTheme.colorScheme.onSurface
         )
         Row {
@@ -45,7 +46,7 @@ fun BudgetStatisticsRow(row: StatisticsModel) {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 fun PreviewBudgetStatisticsRow() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

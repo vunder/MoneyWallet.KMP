@@ -17,11 +17,14 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_create_title
+import moneywallet.composeapp.generated.resources.budget_edit_title
+import moneywallet.composeapp.generated.resources.budget_projects_empty
+import moneywallet.composeapp.generated.resources.budget_receivers_empty
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -47,7 +50,16 @@ fun BudgetEditScreen(
             val isNewBudget by viewModel.isNewBudget.collectAsState()
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(id = if (isNewBudget) R.string.budget_create_title else R.string.budget_edit_title)) },
+                title = {
+                    Text(
+                        text = stringResource(
+                            if (isNewBudget)
+                                Res.string.budget_create_title
+                            else
+                                Res.string.budget_edit_title
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -71,19 +83,20 @@ fun BudgetEditScreen(
         val categories by viewModel.categoriesText.collectAsState()
         val dateRange by viewModel.dateRangeText.collectAsState()
         val projects by viewModel.projectsText.collectAsState()
-        val localContext = LocalContext.current
+        val emptyProjectsResource = stringResource(Res.string.budget_projects_empty)
         val projectsText = remember(projects) {
             projects.replace(
                 "<NULL_PROJECT>",
-                localContext.getString(R.string.budget_projects_empty)
+                emptyProjectsResource
             )
         }
         val accounts by viewModel.accountsText.collectAsState()
         val receivers by viewModel.receiversText.collectAsState()
+        val emptyReceiverResource = stringResource(Res.string.budget_receivers_empty)
         val receiversText = remember(receivers) {
             receivers.replace(
                 "<NULL_RECEIVER>",
-                localContext.getString(R.string.budget_receivers_empty)
+                emptyReceiverResource
             )
         }
         val tags by viewModel.tags.collectAsState(initial = persistentListOf())

@@ -20,16 +20,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_details_earned
+import moneywallet.composeapp.generated.resources.budget_details_left
+import moneywallet.composeapp.generated.resources.budget_details_not_earned
+import moneywallet.composeapp.generated.resources.budget_details_over_earned
+import moneywallet.composeapp.generated.resources.budget_details_period
+import moneywallet.composeapp.generated.resources.budget_details_spend
+import moneywallet.composeapp.generated.resources.budget_details_spend_overdraft
+import moneywallet.composeapp.generated.resources.budget_limit
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.Locale
 
 @Composable
 fun BudgetInfo(
@@ -54,7 +62,7 @@ fun BudgetInfo(
                 modifier = Modifier.weight(1f),
                 text = if (infoValue.periodEnd != null)
                     stringResource(
-                        id = R.string.budget_details_period,
+                        Res.string.budget_details_period,
                         infoValue.periodStart,
                         infoValue.periodEnd
                     )
@@ -68,12 +76,12 @@ fun BudgetInfo(
             }
         }
 
-        NameValueRow(stringResource(id = R.string.budget_limit), infoValue.limit)
+        NameValueRow(stringResource(Res.string.budget_limit), infoValue.limit)
 
         NameValueRow(
             name = when (infoValue.spendStatus) {
-                AmountSpend.Spend -> stringResource(R.string.budget_details_spend)
-                AmountSpend.Earned -> stringResource(R.string.budget_details_earned)
+                AmountSpend.Spend -> stringResource(Res.string.budget_details_spend)
+                AmountSpend.Earned -> stringResource(Res.string.budget_details_earned)
                 else -> "?"
             },
             value = infoValue.spend
@@ -83,16 +91,16 @@ fun BudgetInfo(
             horizontalArrangement = Arrangement.End
         ) {
             ValueText(
-                text = String.format(Locale.getDefault(), "%.2f%%", infoValue.spendPart * 100),
+                text = (infoValue.spendPart * 100).format(2),
             )
         }
 
         NameValueRow(
             when (infoValue.leftStatus) {
-                AmountLeft.SpendOverdraft -> stringResource(R.string.budget_details_spend_overdraft)
-                AmountLeft.Left -> stringResource(R.string.budget_details_left)
-                AmountLeft.OverEarned -> stringResource(R.string.budget_details_over_earned)
-                AmountLeft.NotEarned -> stringResource(R.string.budget_details_not_earned)
+                AmountLeft.SpendOverdraft -> stringResource(Res.string.budget_details_spend_overdraft)
+                AmountLeft.Left -> stringResource(Res.string.budget_details_left)
+                AmountLeft.OverEarned -> stringResource(Res.string.budget_details_over_earned)
+                AmountLeft.NotEarned -> stringResource(Res.string.budget_details_not_earned)
                 else -> "?"
             },
             infoValue.left
@@ -107,7 +115,7 @@ fun BudgetInfo(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewBudgetInfo() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

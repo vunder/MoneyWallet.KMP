@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
-import android.view.KeyEvent
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -23,6 +22,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import ru.alexeystarchikov.moneywallet.ImmutableList
 
@@ -73,9 +74,7 @@ fun <T> AutoCompleteTextField(
                 .menuAnchor(MenuAnchorType.PrimaryEditable)
                 .fillMaxWidth()
                 .onKeyEvent {
-                    if ((it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_ENTER
-                                || it.nativeKeyEvent.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER) && onPressEnter != null
-                    ) {
+                    if ((it.key == Key.Enter || it.key == Key.NumPadEnter) && onPressEnter != null) {
                         onPressEnter.invoke()
                         true
                     } else

@@ -10,11 +10,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
@@ -59,10 +59,10 @@ fun BudgetDetailsContent(
                 item {
                     NameValueRow(
                         name = when (it.first) {
-                            AmountLeft.SpendOverdraft -> stringResource(R.string.budget_details_spend_overdraft)
-                            AmountLeft.Left -> stringResource(R.string.budget_details_left)
-                            AmountLeft.OverEarned -> stringResource(R.string.budget_details_over_earned)
-                            AmountLeft.NotEarned -> stringResource(R.string.budget_details_not_earned)
+                            AmountLeft.SpendOverdraft -> stringResource(Res.string.budget_details_spend_overdraft)
+                            AmountLeft.Left -> stringResource(Res.string.budget_details_left)
+                            AmountLeft.OverEarned -> stringResource(Res.string.budget_details_over_earned)
+                            AmountLeft.NotEarned -> stringResource(Res.string.budget_details_not_earned)
                             else -> ""
                         },
                         value = it.second

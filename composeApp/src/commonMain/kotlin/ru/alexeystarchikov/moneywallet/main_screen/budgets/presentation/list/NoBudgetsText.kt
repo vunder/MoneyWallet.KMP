@@ -6,10 +6,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_no_budgets
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun NoBudgetsText() {
@@ -17,7 +18,7 @@ fun NoBudgetsText() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 50.dp),
-        text = stringResource(id = R.string.budget_no_budgets),
+        text = stringResource(Res.string.budget_no_budgets),
         textAlign = TextAlign.Center,
         style = MaterialTheme.typography.displaySmall
     )

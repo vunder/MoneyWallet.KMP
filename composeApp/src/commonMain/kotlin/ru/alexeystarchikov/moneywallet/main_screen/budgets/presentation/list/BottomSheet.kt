@@ -12,15 +12,17 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.budget_edit
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
@@ -60,7 +62,7 @@ fun BottomSheet(
         val scope = rememberCoroutineScope()
         BottomSheetItem(
             icon = Icons.Default.Edit,
-            text = stringResource(id = R.string.budget_edit),
+            text = stringResource(Res.string.budget_edit),
             onClick = {
                 scope.launch {
                     modalBottomSheetState.hide()
@@ -71,7 +73,7 @@ fun BottomSheet(
 
         BottomSheetItem(
             icon = Icons.Default.Delete,
-            text = stringResource(id = R.string.budget_delete),
+            text = stringResource(Res.string.budget_delete),
             onClick = {
                 scope.launch {
                     modalBottomSheetState.hide()
@@ -84,7 +86,7 @@ fun BottomSheet(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewBottomSheets() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

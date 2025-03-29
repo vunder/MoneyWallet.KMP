@@ -15,13 +15,24 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_accounts
+import moneywallet.composeapp.generated.resources.budget_accounts_any
+import moneywallet.composeapp.generated.resources.budget_categories
+import moneywallet.composeapp.generated.resources.budget_categories_empty_title
+import moneywallet.composeapp.generated.resources.budget_date_range
+import moneywallet.composeapp.generated.resources.budget_limit
+import moneywallet.composeapp.generated.resources.budget_name
+import moneywallet.composeapp.generated.resources.budget_projects
+import moneywallet.composeapp.generated.resources.budget_projects_any
+import moneywallet.composeapp.generated.resources.budget_receivers
+import moneywallet.composeapp.generated.resources.budget_receivers_any
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.TagsComponent
@@ -61,7 +72,7 @@ fun BudgetEditContent(
             modifier = Modifier.fillMaxWidth(),
             value = name,
             onValueChange = onNameChanged,
-            label = { Text(stringResource(id = R.string.budget_name)) },
+            label = { Text(stringResource(Res.string.budget_name)) },
             singleLine = true,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.Transparent,
@@ -79,7 +90,7 @@ fun BudgetEditContent(
         Spacer(Modifier.size(8.dp))
 
         Text(
-            text = stringResource(id = R.string.budget_limit),
+            text = stringResource(Res.string.budget_limit),
             color = MaterialTheme.colorScheme.onSurface
         )
         ElevatedButton(onClick = onLimitClick) {
@@ -93,12 +104,12 @@ fun BudgetEditContent(
         Spacer(Modifier.size(8.dp))
 
         Text(
-            text = stringResource(id = R.string.budget_categories),
+            text = stringResource(Res.string.budget_categories),
             color = MaterialTheme.colorScheme.onSurface
         )
         ElevatedButton(onClick = onCategoriesClick) {
             Text(
-                text = categories.ifEmpty { stringResource(id = R.string.budget_categories_empty_title) },
+                text = categories.ifEmpty { stringResource(Res.string.budget_categories_empty_title) },
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 1,
@@ -110,7 +121,7 @@ fun BudgetEditContent(
         Spacer(Modifier.size(8.dp))
 
         Text(
-            text = stringResource(id = R.string.budget_date_range),
+            text = stringResource(Res.string.budget_date_range),
             color = MaterialTheme.colorScheme.onSurface
         )
         ElevatedButton(onClick = onDateRangeClick) {
@@ -124,12 +135,12 @@ fun BudgetEditContent(
         Spacer(Modifier.size(8.dp))
 
         Text(
-            text = stringResource(id = R.string.budget_projects),
+            text = stringResource(Res.string.budget_projects),
             color = MaterialTheme.colorScheme.onSurface
         )
         ElevatedButton(onClick = onProjectsClick) {
             Text(
-                text = projects.ifEmpty { stringResource(id = R.string.budget_projects_any) },
+                text = projects.ifEmpty { stringResource(Res.string.budget_projects_any) },
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 1,
@@ -141,12 +152,12 @@ fun BudgetEditContent(
         Spacer(Modifier.size(8.dp))
 
         Text(
-            text = stringResource(id = R.string.budget_accounts),
+            text = stringResource(Res.string.budget_accounts),
             color = MaterialTheme.colorScheme.onSurface
         )
         ElevatedButton(onClick = onAccountsClick) {
             Text(
-                text = accounts.ifEmpty { stringResource(id = R.string.budget_accounts_any) },
+                text = accounts.ifEmpty { stringResource(Res.string.budget_accounts_any) },
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 1,
@@ -158,12 +169,12 @@ fun BudgetEditContent(
         Spacer(Modifier.size(8.dp))
 
         Text(
-            text = stringResource(id = R.string.budget_receivers),
+            text = stringResource(Res.string.budget_receivers),
             color = MaterialTheme.colorScheme.onSurface
         )
         ElevatedButton(onClick = onReceiversClick) {
             Text(
-                text = receivers.ifEmpty { stringResource(id = R.string.budget_receivers_any) },
+                text = receivers.ifEmpty { stringResource(Res.string.budget_receivers_any) },
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 1,
@@ -184,7 +195,7 @@ fun BudgetEditContent(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewBudgetEditContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

@@ -20,11 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.transaction_editor_field_tags
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -45,7 +46,7 @@ fun TagsComponent(
     Column(modifier = modifier) {
         AutoCompleteTextField(
             modifier = Modifier.fillMaxWidth(),
-            label = stringResource(id = R.string.transaction_editor_field_tags),
+            label = stringResource(Res.string.transaction_editor_field_tags),
             value = text,
             onValueChange = { text.value = it },
             suggestions = suggestions,
@@ -90,7 +91,7 @@ fun TagsComponent(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewTagsComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
