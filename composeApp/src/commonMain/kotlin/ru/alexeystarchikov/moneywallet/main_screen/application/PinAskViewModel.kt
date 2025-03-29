@@ -10,7 +10,7 @@ class PinAskViewModel(
 ) : ViewModel() {
     val useBiometrics = preferences.useBiometricFlow
 
-    fun lockInBackground() = combine(
+    val lockInBackground = combine(
         preferences.passwordProtectionFlow,
         preferences.lockInBackgroundFlow
     ) { p1, p2 -> p1 && p2 }

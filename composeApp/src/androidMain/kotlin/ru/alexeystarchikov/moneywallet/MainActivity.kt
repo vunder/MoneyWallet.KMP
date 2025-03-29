@@ -340,7 +340,7 @@ class MainActivity : ComposableActivityBase() {
                 onDismiss = { state.value = false },
                 onLaunchReview = {
                     state.value = false
-                    appReviewLauncher.launchReview(this)
+                    appReviewLauncher.launchReview()
                 },
                 onDeclineReview = {
                     state.value = false
