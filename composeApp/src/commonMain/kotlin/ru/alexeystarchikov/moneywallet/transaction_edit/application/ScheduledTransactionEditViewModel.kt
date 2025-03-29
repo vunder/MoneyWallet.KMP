@@ -382,8 +382,8 @@ class ScheduledTransactionEditViewModel(
         val allTags = database.tagDao.allTagsFlow.first()
         for (tag in tagsToSave) {
             if (!currentTags.contains(tag)) {
-                if (!allTags.contains(tag)) database.tagDao.add(Tag(tag))
-                database.tagDao.addScheduledTag(transactionId, tag)
+                if (!allTags.contains(tag)) database.tagDao.addTag(Tag(id = Uuid.new(), name = tag))
+                database.tagDao.addScheduledTransactionTag(Uuid.new(), transactionId, tag)
             }
         }
     }

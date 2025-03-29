@@ -6,85 +6,62 @@ import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Tag
 import kotlin.uuid.Uuid
 
 @Dao
-abstract class TagDao {
-    suspend fun add(tag: Tag) {
-        tag.id = Uuid.new()
-        addTag(tag)
-    }
-
+interface TagDao {
     @Insert
-    protected abstract suspend fun addTag(tag: Tag)
+    suspend fun addTag(tag: Tag)
 
     @Update
-    abstract suspend fun update(tag: Tag)
+    suspend fun update(tag: Tag)
 
     @Delete
-    abstract suspend fun delete(tag: Tag)
+    suspend fun delete(tag: Tag)
 
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
-    abstract suspend fun removeTag(transactionId: Uuid, tag: String)
+    suspend fun removeTag(transactionId: Uuid, tag: String)
 
     @Query("DELETE FROM TagScheduledTransaction WHERE TransactionId=:transactionId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
-    abstract suspend fun removeScheduledTag(transactionId: Uuid, tag: String)
+    suspend fun removeScheduledTag(transactionId: Uuid, tag: String)
 
     @Query("SELECT * FROM Tags ORDER BY Name")
-    abstract suspend fun all(): List<Tag>
+    suspend fun all(): List<Tag>
 
     @Query("SELECT * FROM Tags ORDER BY Name")
-    abstract fun allFlow(): Flow<List<Tag>>
+    fun allFlow(): Flow<List<Tag>>
 
     @Query("SELECT Name FROM Tags ORDER BY Name")
-    abstract fun allNamesFlow(): Flow<List<String>>
+    fun allNamesFlow(): Flow<List<String>>
 
     @Query("SELECT * FROM Tags WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    abstract fun queryAll(query: String): Flow<List<Tag>>
+    fun queryAll(query: String): Flow<List<Tag>>
 
     @get:Query("SELECT Name FROM Tags ORDER BY Name")
-    abstract val allTagsFlow: Flow<List<String>>
+    val allTagsFlow: Flow<List<String>>
 
     @Query("SELECT Name FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=:transactionId")
-    abstract suspend fun getTags(transactionId: Uuid): List<String>
+    suspend fun getTags(transactionId: Uuid): List<String>
 
     @Query("SELECT Name FROM Tags INNER JOIN TagScheduledTransaction ON TagScheduledTransaction.TagId=Tags.Id AND TagScheduledTransaction.TransactionId=:transactionId")
-    abstract suspend fun getScheduledTags(transactionId: Uuid): List<String>
-
-    suspend fun addTag(transactionId: Uuid, tag: String) =
-        addTagInternal(Uuid.new(), transactionId, tag)
-
-    suspend fun addScheduledTag(transactionId: Uuid, tag: String) =
-        addScheduledTagInternal(Uuid.new(), transactionId, tag)
-
-    suspend fun addHistoryScheduledTag(transactionId: Uuid, tag: String) =
-        addHistoryScheduledTagInternal(Uuid.new(), transactionId, tag)
+    suspend fun getScheduledTags(transactionId: Uuid): List<String>
 
     @Query("INSERT INTO TagTransaction (Id, TransactionId, TagId) VALUES(:id, :transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
-    protected abstract suspend fun addTagInternal(id: Uuid, transactionId: Uuid, tag: String)
+    suspend fun addTransactionTag(id: Uuid, transactionId: Uuid, tag: String)
 
     @Query("INSERT INTO TagScheduledTransaction (Id, TransactionId, TagId) VALUES(:id, :transactionId, (SELECT Id FROM Tags WHERE Name=:tag))")
-    protected abstract suspend fun addScheduledTagInternal(
-        id: Uuid,
-        transactionId: Uuid,
-        tag: String
-    )
+    suspend fun addScheduledTransactionTag(id: Uuid, transactionId: Uuid, tag: String)
 
     @Query("INSERT INTO HistoryScheduledTag (Id, TransactionId, Tag) VALUES(:id, :transactionId, :tag)")
-    protected abstract suspend fun addHistoryScheduledTagInternal(
-        id: Uuid,
-        transactionId: Uuid,
-        tag: String
-    )
+    suspend fun addHistoryScheduledTransactionTag(id: Uuid, transactionId: Uuid, tag: String)
 
     @Query("SELECT * FROM Tags WHERE Id=:tagId")
-    abstract suspend fun get(tagId: Uuid): Tag?
+    suspend fun get(tagId: Uuid): Tag?
 
     @Query("SELECT EXISTS(SELECT Id FROM Tags WHERE Name=:tag)")
-    abstract suspend fun hasTag(tag: String): Boolean
+    suspend fun hasTag(tag: String): Boolean
 
     @Query("DELETE FROM TagTransaction WHERE TransactionId=:transactionId")
-    abstract suspend fun clear(transactionId: Uuid)
+    suspend fun clear(transactionId: Uuid)
 }

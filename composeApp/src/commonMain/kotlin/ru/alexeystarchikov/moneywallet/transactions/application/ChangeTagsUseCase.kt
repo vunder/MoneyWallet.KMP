@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transactions.application
 
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -27,7 +28,7 @@ class ChangeTagsUseCase(
     private suspend fun changeTagsTransaction(transaction: Transaction, tags: List<String>) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         database.tagDao.clear(transaction.id)
-        tags.forEach { database.tagDao.addTag(transaction.id, it) }
+        tags.forEach { database.tagDao.addTransactionTag(Uuid.new(), transaction.id, it) }
         val newTransactionNotification = ModelFactory.toNotification(database, transaction)
         GlobalBus.post(
             TransactionNotificationPair(

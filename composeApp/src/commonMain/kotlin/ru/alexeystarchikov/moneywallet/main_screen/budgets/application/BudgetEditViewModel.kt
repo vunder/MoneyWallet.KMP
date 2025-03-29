@@ -493,7 +493,7 @@ class BudgetEditViewModel(
         val allTags = database.tagDao.allTagsFlow.first()
         for (tag in tagsToSave) {
             if (!currentTags.contains(tag)) {
-                if (!allTags.contains(tag)) database.tagDao.add(Tag(tag))
+                if (!allTags.contains(tag)) database.tagDao.addTag(Tag(id = Uuid.new(), name = tag))
                 database.budgetDao.addTag(Uuid.new(), budgetId, tag)
             }
         }

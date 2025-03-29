@@ -98,7 +98,8 @@ suspend fun ScheduledTransaction.updateHistory(
             id = Uuid.new()
         })
         scheduledTags.forEach { tag ->
-            database.tagDao.addHistoryScheduledTag(
+            database.tagDao.addHistoryScheduledTransactionTag(
+                Uuid.new(),
                 historyScheduledTransaction.id,
                 tag
             )
@@ -121,7 +122,11 @@ suspend fun ScheduledTransaction.updateHistory(
                 historyScheduledTransaction.otherId = otherHistoryScheduledTransaction.id
                 dao.update(historyScheduledTransaction)
                 scheduledTags.forEach { tag ->
-                    database.tagDao.addHistoryScheduledTag(otherHistoryScheduledTransaction.id, tag)
+                    database.tagDao.addHistoryScheduledTransactionTag(
+                        Uuid.new(),
+                        otherHistoryScheduledTransaction.id,
+                        tag
+                    )
                 }
             }
         } else {
@@ -194,7 +199,13 @@ private suspend fun doExecuteScheduledTransaction(
     mutator(transaction)
     database.transactionDao.add(transaction)
     database.accountDao.updateAccountBalance(model.accountId)
-    scheduledTags.forEach { tag -> database.tagDao.addTag(transaction.id, tag) }
+    scheduledTags.forEach { tag ->
+        database.tagDao.addTransactionTag(
+            Uuid.new(),
+            transaction.id,
+            tag
+        )
+    }
     var otherTransaction: Transaction? = null
     if (otherModel != null) {
         otherTransaction =
@@ -203,7 +214,13 @@ private suspend fun doExecuteScheduledTransaction(
         database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id
         database.transactionDao.update(transaction)
-        scheduledTags.forEach { tag -> database.tagDao.addTag(otherTransaction.id, tag) }
+        scheduledTags.forEach { tag ->
+            database.tagDao.addTransactionTag(
+                Uuid.new(),
+                otherTransaction.id,
+                tag
+            )
+        }
         database.accountDao.updateAccountBalance(otherModel.accountId)
     } else {
         scheduledSplits.forEach {

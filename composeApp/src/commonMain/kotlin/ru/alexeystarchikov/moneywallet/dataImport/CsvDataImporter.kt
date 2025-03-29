@@ -358,6 +358,6 @@ class CsvDataImporter {
             return
 
         if (!database.tagDao.hasTag(name))
-            database.tagDao.add(Tag(name))
+            database.tagDao.addTag(Tag(id = Uuid.new(), name = name))
     }
 }

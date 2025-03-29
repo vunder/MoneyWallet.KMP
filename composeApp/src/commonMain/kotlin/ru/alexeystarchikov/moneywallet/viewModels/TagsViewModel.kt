@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -44,8 +45,8 @@ class TagsViewModel(
     }
 
     fun add(name: String) = viewModelScope.launch(Dispatchers.IO) {
-        val tag = Tag(name)
-        database.tagDao.add(tag)
+        val tag = Tag(id = Uuid.new(), name = name)
+        database.tagDao.addTag(tag)
         GlobalBus.post(DataChangeNotification("Tag", tag))
     }
 
