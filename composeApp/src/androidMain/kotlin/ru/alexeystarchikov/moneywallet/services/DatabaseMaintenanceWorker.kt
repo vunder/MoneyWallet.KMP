@@ -36,6 +36,9 @@ import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.integrityCheck
+import ru.alexeystarchikov.moneywallet.dao.quickCheck
+import ru.alexeystarchikov.moneywallet.dao.reindex
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
