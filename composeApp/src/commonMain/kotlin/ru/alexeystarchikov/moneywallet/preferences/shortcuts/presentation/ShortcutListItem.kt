@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -110,6 +111,11 @@ fun ShortcutListItem(
                             is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
                             is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
                             else -> Res.drawable.ic_arrow_expense_24dp
+                        },
+                        tint = when (model.amount) {
+                            is Amount.TransferAmount -> customColors.amountTransferColor
+                            is Amount.IncomeAmount -> customColors.amountPositiveColor
+                            else -> customColors.amountNegativeColor
                         }
                     )
                     //Location

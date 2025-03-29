@@ -28,6 +28,7 @@ import moneywallet.composeapp.generated.resources.review_incomes
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
 fun FilteringToolbarButton(
@@ -46,7 +47,12 @@ fun FilteringToolbarButton(
                 TransactionFilterModeEnum.Incomes -> Res.drawable.ic_arrow_income_24dp
                 TransactionFilterModeEnum.Expenses -> Res.drawable.ic_arrow_expense_24dp
             },
-            contentDescription = stringResource(Res.string.filter_none)
+            contentDescription = stringResource(Res.string.filter_none),
+            tint = when (filterMode) {
+                TransactionFilterModeEnum.Incomes -> customColors.amountPositiveColor
+                TransactionFilterModeEnum.Expenses -> customColors.amountNegativeColor
+                else -> MaterialTheme.colorScheme.onSurface
+            }
         )
     }
     DropdownMenu(
@@ -119,7 +125,12 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_arrow_income_24dp) },
+            leadingIcon = {
+                DrawableResource(
+                    drawableRes = Res.drawable.ic_arrow_income_24dp,
+                    tint = customColors.amountPositiveColor
+                )
+            },
             text = {
                 Text(
                     stringResource(Res.string.review_incomes),
@@ -132,7 +143,12 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_arrow_expense_24dp) },
+            leadingIcon = {
+                DrawableResource(
+                    drawableRes = Res.drawable.ic_arrow_expense_24dp,
+                    tint = customColors.amountNegativeColor
+                )
+            },
             text = {
                 Text(
                     stringResource(Res.string.review_expenses),

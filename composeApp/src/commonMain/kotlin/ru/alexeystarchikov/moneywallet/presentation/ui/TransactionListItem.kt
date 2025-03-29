@@ -101,6 +101,11 @@ fun TransactionListItem(
                     is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
                     is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
                     else -> Res.drawable.ic_arrow_expense_24dp
+                },
+                tint = when (item.amount) {
+                    is Amount.TransferAmount -> customColors.amountTransferColor
+                    is Amount.IncomeAmount -> customColors.amountPositiveColor
+                    else -> customColors.amountNegativeColor
                 }
             )
             //Location
