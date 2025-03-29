@@ -11,27 +11,22 @@ import ru.alexeystarchikov.moneywallet.models.Option
 import kotlin.uuid.Uuid
 
 @Dao
-abstract class OptionDao {
+interface OptionDao {
     @get:Query("SELECT * FROM Option")
-    abstract val all: Flow<List<Option>>
-
-    suspend fun add(option: Option) {
-        option.id = Uuid.new()
-        addOption(option)
-    }
+    val all: Flow<List<Option>>
 
     @Insert
-    protected abstract suspend fun addOption(option: Option)
+    suspend fun addOption(option: Option)
 
     @Update
-    abstract suspend fun update(option: Option)
+    suspend fun update(option: Option)
 
     @Delete
-    abstract suspend fun remove(option: Option)
+    suspend fun remove(option: Option)
 
     @Query("SELECT * FROM Option WHERE Name=:name LIMIT 1")
-    abstract suspend fun find(name: String): Option?
+    suspend fun find(name: String): Option?
 
     @Query("DELETE FROM Option")
-    abstract suspend fun clean()
+    suspend fun clean()
 }

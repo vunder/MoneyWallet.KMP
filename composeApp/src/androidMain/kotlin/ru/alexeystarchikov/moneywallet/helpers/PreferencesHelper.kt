@@ -177,7 +177,7 @@ object PreferencesHelper {
                 xmlString = PreferenceMigration9.patchReportXmlList(
                     getReferences = { p1, p2 ->
                         database.getReferences(p1, p2.map { x -> x.toInt() })
-                            .map { it.syncId}
+                            .map { it.syncId }
                     },
                     xmlString,
                     "Accounts",
@@ -379,7 +379,7 @@ object PreferencesHelper {
     ) {
         dao.clean()
         for (p in preferencesToBackup) {
-            p.backup().forEach { dao.add(it) }
+            p.backup().forEach { dao.addOption(it.copy(id = Uuid.new())) }
         }
 
         //Reports
@@ -421,7 +421,7 @@ object PreferencesHelper {
             }
             reportOptions.value = configBuilder.toString()
             if (reportOptions.id.isEmpty()) {
-                dao.add(reportOptions)
+                dao.addOption(reportOptions.apply { id = Uuid.new() })
             } else {
                 dao.update(reportOptions)
             }
@@ -500,7 +500,7 @@ object PreferencesHelper {
                 }
                 reportOptions.value = configBuilder.toString()
                 if (reportOptions.id.isEmpty()) {
-                    dao.add(reportOptions)
+                    dao.addOption(reportOptions.apply { id = Uuid.new() })
                 } else {
                     dao.update(reportOptions)
                 }
@@ -510,7 +510,7 @@ object PreferencesHelper {
             if (count > 0) {
                 reports.value = builder.toString()
                 if (reports.id.isEmpty()) {
-                    dao.add(reports)
+                    dao.addOption(reports.apply { id = Uuid.new() })
                 } else {
                     dao.update(reports)
                 }
@@ -773,8 +773,12 @@ object PreferencesHelper {
         })
         if (containers.isNotEmpty()) {
             if (option == null) {
-                option = Option("containers", containers.joinToString(","))
-                dao.add(option)
+                option = Option(
+                    id = Uuid.new(),
+                    name = "containers",
+                    value = containers.joinToString(",")
+                )
+                dao.addOption(option)
             } else {
                 option.value = containers.joinToString(",")
                 dao.update(option)
