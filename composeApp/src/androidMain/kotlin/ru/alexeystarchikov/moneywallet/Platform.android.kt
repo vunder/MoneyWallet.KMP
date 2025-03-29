@@ -41,8 +41,9 @@ class AndroidPlatform : Platform {
     }
 
     override fun getShortMonthNames(): List<String> {
-        val sdf = SimpleDateFormat("MMM", Locale.getDefault())
+        val sdf = SimpleDateFormat("LLL", Locale.getDefault())
         val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar[Calendar.DAY_OF_MONTH] = 1
         val mn = (1..12).map {
             calendar[Calendar.MONTH] = it - 1
             return@map sdf.format(calendar.time)
@@ -53,6 +54,7 @@ class AndroidPlatform : Platform {
     override fun getMonthNames(): List<String> {
         val sdf = SimpleDateFormat("LLLL", Locale.getDefault())
         val calendar = Calendar.getInstance(Locale.getDefault())
+        calendar[Calendar.DAY_OF_MONTH] = 1
         val mn = (1..12).map {
             calendar[Calendar.MONTH] = it - 1
             return@map sdf.format(calendar.time)
