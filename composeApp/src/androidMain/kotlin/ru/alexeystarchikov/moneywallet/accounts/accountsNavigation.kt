@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
@@ -179,7 +180,7 @@ fun NavGraphBuilder.accountsNavigation(
             val factor = remember(monthsCount) {
                 if (monthsCount < 12) (monthsCount - 1).toFloat() else (monthsCount / 12.0f) + 10
             }
-            val projection by viewModel.projection.collectAsState()
+            val projection by viewModel.projection.collectAsState(initial = persistentListOf())
 
             ProjectionContent(
                 modifier = Modifier.padding(contentPadding),

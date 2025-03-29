@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import io.mockk.clearMocks
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.calls
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.resetAnswers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -14,11 +17,12 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.MonthNames
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.HistoryScheduledTransactionDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -29,8 +33,10 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import kotlin.test.*
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -48,40 +54,50 @@ class AccountProjectionViewModelUnitTest {
     fun setup() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
-        transactionPreferenceAccessor = mockk {
+        transactionPreferenceAccessor = mock {
             every { preserveDecimalsFlow } returns flowOf(false)
             every { dateFormatFlow } returns flowOf("")
             every { timeFormat } returns ""
             every { showTimeFlow } returns flowOf(false)
             every { transactionTemplateFieldsFlow } returns flowOf(TransactionTemplateFields(0))
         }
-        memoProcessor = mockk {
-            coEvery { processTemplates(any<String>(), any<LocalDateTime>()) } answers { firstArg() }
+        memoProcessor = mock {
+            everySuspend {
+                processTemplates(any<String>(), any<LocalDateTime>())
+            } calls { (text: String, _: LocalDateTime) -> text }
         }
 
-        scheduleDaoMock = mockk {
+        scheduleDaoMock = mock {
             every { getProjectionFlow(any<Uuid>()) } returns flowOf(emptyList())
         }
-        accountDaoMock = mockk {
+        accountDaoMock = mock {
             every { getBalanceBeforeDate(any<Uuid>(), any<LocalDateTime>()) } returns flowOf(
                 BigDecimal.ONE
             )
         }
-        currencyDaoMock = mockk {
-            coEvery { getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
+        currencyDaoMock = mock {
+            everySuspend { getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
         }
-        historyDaoMock = mockk {
+        historyDaoMock = mock {
             every { getLastHistory(any<Uuid>()) } returns flowOf(null)
         }
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { scheduledTransactionDao } returns scheduleDaoMock
             every { accountDao } returns accountDaoMock
             every { currencyDao } returns currencyDaoMock
             every { historyScheduledTransactionDao } returns historyDaoMock
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
-        sut = AccountProjectionViewModel(databaseMock, transactionPreferenceAccessor, memoProcessor)
+        val platformMock = mock<Platform> {
+            every { getMonthNames() } returns MonthNames.ENGLISH_ABBREVIATED.names
+        }
+
+        sut = AccountProjectionViewModel(
+            databaseMock,
+            transactionPreferenceAccessor,
+            memoProcessor,
+            platformMock
+        )
     }
 
     @AfterTest
@@ -100,7 +116,7 @@ class AccountProjectionViewModelUnitTest {
             Pair(16f, 72),
             Pair(20f, 120)
         ).forEach { (factor, count) ->
-            clearMocks(scheduleDaoMock)
+            resetAnswers(scheduleDaoMock)
             every { scheduleDaoMock.getProjectionFlow(any<Uuid>()) } returns flowOf(
                 listOf(
                     ScheduleDetails(
@@ -117,7 +133,7 @@ class AccountProjectionViewModelUnitTest {
             sut.setAccountId(Uuid.new())
             sut.setFactor(factor)
 
-            val result = sut.projection.drop(1).first()
+            val result = sut.projection.first()
 
             assertEquals(count, result.size)
         }

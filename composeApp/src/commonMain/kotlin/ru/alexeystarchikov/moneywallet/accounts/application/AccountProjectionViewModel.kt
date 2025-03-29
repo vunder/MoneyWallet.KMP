@@ -27,8 +27,8 @@ import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
-import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -45,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
@@ -53,7 +52,8 @@ import kotlin.uuid.Uuid
 class AccountProjectionViewModel(
     private val database: IMoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
-    private val memoProcessor: MemoProcessor
+    private val memoProcessor: MemoProcessor,
+    private val platform: Platform
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _monthsCountFlow = MutableStateFlow(2)
@@ -68,9 +68,9 @@ class AccountProjectionViewModel(
             .distinctUntilChanged()
     ) { schedules, months ->
         val today = currentLocalDateTime().date
-        val maxDate =
-            kotlinx.datetime.LocalDate(today.year, today.month, 1).plus(months, DateTimeUnit.MONTH)
-                .atTime(0, 0, 0)
+        val maxDate = LocalDate(today.year, today.month, 1)
+            .plus(months, DateTimeUnit.MONTH)
+            .atTime(0, 0, 0)
         val list = mutableListOf<ScheduleDetails>()
         for (schedule in schedules) {
             val item = schedule.copy(transaction = schedule.transaction.copy())
@@ -157,7 +157,7 @@ class AccountProjectionViewModel(
                     null
             }
             val dateFormatter = LocalDate.Format {
-                monthName(MonthNames(currentPlatform.getMonthNames()))
+                monthName(MonthNames(platform.getMonthNames()))
                 char(' ')
                 year()
             }
@@ -206,7 +206,6 @@ class AccountProjectionViewModel(
             }
             projection.toImmutableList()
         }
-            .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun setAccountId(value: Uuid) = _accountIdFlow.update { value }
 
