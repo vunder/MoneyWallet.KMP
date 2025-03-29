@@ -248,7 +248,12 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         }
         if (mTransactionsWatcherService == null) {
             mTransactionsWatcherService =
-                TransactionsWatcherService(mDatabase, appPreferenceAccessor, dashboardTotalsStorage)
+                TransactionsWatcherService(
+                    mDatabase,
+                    appPreferenceAccessor,
+                    dashboardTotalsStorage,
+                    currentPlatform
+                )
         }
         if (runReviewCheck) {
             createRateAppReminder()

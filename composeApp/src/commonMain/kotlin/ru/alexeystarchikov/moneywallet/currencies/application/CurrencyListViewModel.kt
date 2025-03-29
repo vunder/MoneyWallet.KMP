@@ -117,6 +117,7 @@ class CurrencyListViewModel(
 
                     if (lastUpdateDate != null && lastUpdateDate < currentCalendar) {
                         val rate = CurrencyRate(
+                            id = Uuid.new(),
                             date = currentCalendar,
                             rate = rateInfo.rate,
                             parentCurrencyId = currency.id
@@ -140,27 +141,30 @@ class CurrencyListViewModel(
                 //New rate for old currency
                 val currencyRate = database.currencyRateDao.getRateForCurrency(currency.id)
                 var rate = CurrencyRate(
-                    currentLocalDateTime(),
-                    1.0 / currencyRate,
-                    mainCurrency
+                    id = Uuid.new(),
+                    date = currentLocalDateTime(),
+                    rate = 1.0 / currencyRate,
+                    parentCurrencyId = mainCurrency.id
                 )
                 database.currencyRateDao.removeRates(mainCurrency.id)
                 database.currencyRateDao.add(rate)
                 //Adding new rates for all other currencies
                 for (c in allCurrencies) {
                     rate = CurrencyRate(
-                        currentLocalDateTime(),
-                        database.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
-                        c
+                        id = Uuid.new(),
+                        date = currentLocalDateTime(),
+                        rate = database.currencyRateDao.getRateForCurrency(c.id) / currencyRate,
+                        parentCurrencyId = c.id
                     )
                     database.currencyRateDao.removeRates(c.id)
                     database.currencyRateDao.add(rate)
                 }
                 //New rate for new main currency
                 rate = CurrencyRate(
-                    currentLocalDateTime(),
-                    1.0,
-                    currency
+                    id = Uuid.new(),
+                    date = currentLocalDateTime(),
+                    rate = 1.0,
+                    parentCurrencyId = currency.id
                 )
                 database.currencyRateDao.removeRates(currency.id)
                 database.currencyRateDao.add(rate)

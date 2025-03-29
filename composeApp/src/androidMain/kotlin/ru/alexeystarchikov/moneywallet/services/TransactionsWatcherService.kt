@@ -26,12 +26,14 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationModel
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.Platform
 import kotlin.math.absoluteValue
 
 class TransactionsWatcherService(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
-    private val dashboardStorage: DashboardTotalsStorage
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val platform: Platform
 ) {
     private val _job = Job()
     private var _eventsReceiver = EventsReceiver()
@@ -95,9 +97,13 @@ class TransactionsWatcherService(
         val currency =
             database.currencyDao.getForAccount(transaction.Account!!.id) ?: Currency.UNKNOWN
         if (!currency.isMain) {
-            val rate = database.currencyRateDao.getActualRate(currency.id, transaction.Date)
-            if (rate.absoluteValue > 1e-6) {
-                amount = amount.multiply(BigDecimal.fromDouble(rate))
+            val rate = database.currencyRateDao.getActualRate(
+                currency.id,
+                transaction.Date,
+                platform.timeZoneSeconds
+            )
+            if (rate.rate!!.absoluteValue > 1e-6) {
+                amount = amount.multiply(BigDecimal.fromDouble(rate.rate!!))
             }
         }
         dashboardStorage.updateIfNeeded { accessor ->
@@ -247,7 +253,7 @@ class TransactionsWatcherService(
             balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         }
         val currency = database.currencyDao.get(transaction.Account!!.currencyId)!!
-        val rate = BigDecimal.fromDouble(database.currencyRateDao.getActualRate(currency.id))
+        val rate = BigDecimal.fromDouble(database.currencyRateDao.getActualRate(currency.id).rate!!)
         if (!hasSplits) {
             balance =
                 if (negative)
