@@ -13,7 +13,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.helpers.getKmpImageResource
+import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 
 @Composable
@@ -46,7 +46,7 @@ fun AccountImage(item: AccountUiModel, dbSize: Int = 64) {
     } else {
         Image(
             modifier = Modifier.size(dbSize.dp),
-            painter = painterResource(item.type.getKmpImageResource()),
+            painter = painterResource(item.type.getImageResource()),
             contentScale = ContentScale.Fit,
             contentDescription = null,
             colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
