@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
-import kotlinx.datetime.Clock
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
+import ru.alexeystarchikov.moneywallet.services.TimeService
 
-class AppRateImpl(private val storage: AppRateStorage) : AppRate {
+class AppRateImpl(
+    private val storage: AppRateStorage,
+    private val timeService: TimeService
+) : AppRate {
     override suspend fun monitor() {
         if (storage.isFirstLaunch()) {
             storage.setInstallDate()
@@ -28,8 +31,7 @@ class AppRateImpl(private val storage: AppRateStorage) : AppRate {
         isOverDate(storage.getRemindInterval(), REMIND_INTERVAL)
 
     private fun isOverDate(targetDate: Long, threshold: Int): Boolean {
-        return Clock.System.now()
-            .toEpochMilliseconds() - targetDate >= threshold * 24 * 60 * 60 * 1000
+        return timeService.getTime() - targetDate >= threshold * 24 * 60 * 60 * 1000
     }
 
     companion object {

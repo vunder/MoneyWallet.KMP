@@ -77,7 +77,7 @@ fun MainNavigation(
         }
     }
     LaunchedEffect(Unit) {
-        pinAskViewModel.lockInBackground().collect {
+        pinAskViewModel.lockInBackground.collect {
             lockInBackground.value = it
         }
     }

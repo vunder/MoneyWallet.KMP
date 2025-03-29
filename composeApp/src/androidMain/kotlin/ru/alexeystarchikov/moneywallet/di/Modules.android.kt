@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.Accounts
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppServices
 import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
+import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.BackgroundWorkerHelperImpl
 import ru.alexeystarchikov.moneywallet.application.BackupBackgroundJobImpl
@@ -89,6 +90,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDet
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
@@ -143,6 +145,7 @@ actual val platformModule = module {
     factoryOf(::FileManagerImpl).bind<FileManager>()
     factoryOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
     factoryOf(::BiometricSystemManagerImpl).bind<BiometricSystemManager>()
+    factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
 }
 
 val androidInternalInfrastructureModule = module {
