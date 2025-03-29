@@ -26,8 +26,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
@@ -36,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -48,10 +52,17 @@ import kotlin.uuid.Uuid
 class CurrencyListViewModel(
     private val database: MoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository,
-    private val dashboardStorage: DashboardTotalsStorage
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val platform: Platform
 ) : ViewModel() {
     private val _localChangesFlow = MutableStateFlow(0)
-    private val dateFormat = LocalDate.Formats.ISO
+    private val dateFormat = LocalDate.Format {
+        dayOfMonth()
+        char(' ')
+        monthName(MonthNames(platform.getShortMonthNames()))
+        char(' ')
+        year()
+    }
 
     val currencies = combine(
         database.currencyDao.observeAll(),
@@ -228,9 +239,10 @@ class CurrencyListViewModel(
                             ++updated
                             val calendar = LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
                             val rate = CurrencyRate(
-                                calendar,
-                                rateInfo.rate,
-                                currency
+                                id = Uuid.new(),
+                                date = calendar,
+                                rate = rateInfo.rate,
+                                parentCurrencyId = currency.id
                             )
                             database.currencyRateDao.add(rate)
                             GlobalBus.post(DataChangeNotification("CurrencyRate", rate))

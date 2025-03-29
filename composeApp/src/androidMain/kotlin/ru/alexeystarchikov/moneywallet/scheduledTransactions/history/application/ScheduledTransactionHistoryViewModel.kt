@@ -15,7 +15,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -53,9 +54,26 @@ class ScheduledTransactionHistoryViewModel(
             ).flow
         }
         .map {
-            val dateTimeFormatter =
-                LocalDateTime.Format { byUnicodePattern(platform.dateTimeFormat) }
-            val dateFormatter = LocalDate.Format { byUnicodePattern(platform.dateFormat) }
+            val dateTimeFormatter = LocalDateTime.Format {
+                dayOfMonth()
+                char(' ')
+                monthName(MonthNames(platform.getShortMonthNames()))
+                char(' ')
+                year()
+                char(' ')
+                hour()
+                char(':')
+                minute()
+                char(':')
+                second()
+            }
+            val dateFormatter = LocalDate.Format {
+                dayOfMonth()
+                char(' ')
+                monthName(MonthNames(platform.getShortMonthNames()))
+                char(' ')
+                year()
+            }
             it.map { x -> x.toUiModel(dateFormatter, dateTimeFormatter, memoProcessor) }
         }
 

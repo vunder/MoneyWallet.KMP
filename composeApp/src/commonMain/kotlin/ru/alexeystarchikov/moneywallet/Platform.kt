@@ -15,8 +15,9 @@ interface Platform {
     fun getMonthNames(): List<String>
     val decimalSeparator: String
     val groupingSeparator: String
-    val dateFormat: String
-    val dateTimeFormat: String
+
+    //    val dateFormat: String
+//    val dateTimeFormat: String
     val shortDateFormat: String
     val shortTimeFormat: String
 

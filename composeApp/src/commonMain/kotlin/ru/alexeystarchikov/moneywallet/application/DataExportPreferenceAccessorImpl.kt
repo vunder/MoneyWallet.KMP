@@ -87,11 +87,11 @@ class DataExportPreferenceAccessorImpl(
 
     override val exportDateFormatFlow: Flow<String> = _preferences.data
         .map {
-            it[EXPORT_DATE_FORMAT] ?: platform.dateFormat
+            it[EXPORT_DATE_FORMAT] ?: "dd.MM.yyyy"
         }
         .map {
             if (it.contains("SimpleDateFormat"))
-                platform.dateFormat
+                "dd.MM.yyyy"
             else
                 it
         }

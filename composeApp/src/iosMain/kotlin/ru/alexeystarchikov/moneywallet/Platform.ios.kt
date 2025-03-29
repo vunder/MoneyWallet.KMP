@@ -45,12 +45,13 @@ class IOSPlatform : Platform {
         get() = NSNumberFormatter().decimalSeparator
     override val groupingSeparator: String
         get() = NSNumberFormatter().groupingSeparator
-    override val dateFormat: String
-        get() = NSDateFormatter().apply {
-            timeStyle = 0u // none
-        }.dateFormat
-    override val dateTimeFormat: String
-        get() = NSDateFormatter().dateFormat
+
+    //    override val dateFormat: String
+//        get() = NSDateFormatter().apply {
+//            timeStyle = 0u // none
+//        }.dateFormat
+//    override val dateTimeFormat: String
+//        get() = NSDateFormatter().dateFormat
     override val shortDateFormat: String
         get() {
             val dateFormatter = NSDateFormatter()

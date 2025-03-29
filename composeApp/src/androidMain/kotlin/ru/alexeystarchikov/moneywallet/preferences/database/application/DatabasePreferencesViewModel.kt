@@ -24,7 +24,8 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
 import kotlinx.io.files.SystemFileSystem
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.Platform
@@ -94,7 +95,19 @@ class DatabasePreferencesViewModel(
         workDb.workDao.lastTaskWork("BackupWorker")//BackupWorker::class.java.name)
             .map { lastFinishedWork ->
                 lastFinishedWork?.let {
-                    LocalDateTime.Format { byUnicodePattern(platform.dateTimeFormat) }
+                    LocalDateTime.Format {
+                        dayOfMonth()
+                        char(' ')
+                        monthName(MonthNames(platform.getShortMonthNames()))
+                        char(' ')
+                        year()
+                        char(' ')
+                        hour()
+                        char(':')
+                        minute()
+                        char(':')
+                        second()
+                    }
                         .format(it.startDate)
                 }
             }

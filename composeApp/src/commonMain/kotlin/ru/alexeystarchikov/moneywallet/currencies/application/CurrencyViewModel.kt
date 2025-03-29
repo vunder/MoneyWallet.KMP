@@ -159,18 +159,20 @@ class CurrencyViewModel(
             database.currencyDao.add(currency)
             database.currencyRateDao.add(
                 CurrencyRate(
-                    currentLocalDateTime(),
-                    _rateFlow.value,
-                    currency
+                    id = Uuid.new(),
+                    date = currentLocalDateTime(),
+                    rate = _rateFlow.value,
+                    parentCurrencyId = currency.id
                 )
             )
         } else {
             if (_rateChanged) {
                 database.currencyRateDao.add(
                     CurrencyRate(
-                        currentLocalDateTime(),
-                        _rateFlow.value,
-                        currency
+                        id = Uuid.new(),
+                        date = currentLocalDateTime(),
+                        rate = _rateFlow.value,
+                        parentCurrencyId = currency.id
                     )
                 )
             }
