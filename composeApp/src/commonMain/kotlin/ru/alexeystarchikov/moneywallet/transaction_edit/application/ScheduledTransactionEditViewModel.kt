@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -300,7 +301,9 @@ class ScheduledTransactionEditViewModel(
         if (scheduledTransaction.id.isNotEmpty()) {
             database.scheduledTransactionDao.update(scheduledTransaction)
         } else {
-            database.scheduledTransactionDao.add(scheduledTransaction)
+            database.scheduledTransactionDao.add(scheduledTransaction.apply {
+                this.id = Uuid.new()
+            })
         }
 
         processScheduledTransactionTags(scheduledTransaction.id)
@@ -345,7 +348,9 @@ class ScheduledTransactionEditViewModel(
             } else {
                 // Created new other transaction, making link
                 otherScheduledTransaction.otherTransactionId = scheduledTransaction.id
-                database.scheduledTransactionDao.add(otherScheduledTransaction)
+                database.scheduledTransactionDao.add(otherScheduledTransaction.apply {
+                    this.id = Uuid.new()
+                })
                 scheduledTransaction.otherTransactionId = otherScheduledTransaction.id
                 database.scheduledTransactionDao.update(scheduledTransaction)
             }
@@ -389,6 +394,7 @@ class ScheduledTransactionEditViewModel(
             val entity = when (split.state) {
                 SplitState.Add -> {
                     ScheduledSplit(
+                        id = Uuid.new(),
                         amount = split.item.amount.value,
                         projectId = split.item.project?.id,
                         categoryId = if (split.item.category !is CategoryUiModel.Empty) split.item.category.id else null,

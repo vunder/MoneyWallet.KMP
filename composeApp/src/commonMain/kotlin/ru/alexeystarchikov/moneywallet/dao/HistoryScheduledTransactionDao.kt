@@ -4,40 +4,26 @@ import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
-import androidx.room.RawQuery
-import androidx.room.RoomRawQuery
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import kotlin.uuid.Uuid
 
 @Dao
-abstract class HistoryScheduledTransactionDao {
-    suspend fun add(transaction: HistoryScheduledTransaction) {
-        transaction.id = Uuid.new()
-        addTransaction(transaction)
-    }
-
-    suspend fun add(split: HistoryScheduledSplit) {
-        split.id = Uuid.new()
-        addSplit(split)
-    }
+interface HistoryScheduledTransactionDao {
+    @Insert
+    suspend fun add(transaction: HistoryScheduledTransaction)
 
     @Insert
-    protected abstract suspend fun addTransaction(transaction: HistoryScheduledTransaction)
-
-    @Insert
-    protected abstract suspend fun addSplit(split: HistoryScheduledSplit)
+    suspend fun add(split: HistoryScheduledSplit)
 
     @Update
-    abstract suspend fun update(transaction: HistoryScheduledTransaction)
+    suspend fun update(transaction: HistoryScheduledTransaction)
 
-    fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails> {
-        val sql = """
+    @Query(
+        """
 SELECT
     hst.*,
     EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
@@ -47,21 +33,17 @@ JOIN Account ON Account.AccountID=hst.AccountAccountID
 LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
 LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
 WHERE
-  hst.ParentScheduledTransactionID=?
+  hst.ParentScheduledTransactionID=:scheduledTransactionId
   AND hst.Type>0
 ORDER BY ProcessingDate DESC
-"""
-        val query = RoomRawQuery(sql) { it.bindText(1, scheduledTransactionId.asString()) }
-        return getHistory(query)
-    }
-
-    @RawQuery(observedEntities = [ScheduleHistoryDetails::class])
-    abstract fun getHistory(query: RoomRawQuery): PagingSource<Int, ScheduleHistoryDetails>
+    """
+    )
+    fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
-    abstract fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
+    fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
 
     @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")
-    abstract fun getTransactionId(id: String): Flow<Uuid?>
+    fun getTransactionId(id: String): Flow<Uuid?>
 }

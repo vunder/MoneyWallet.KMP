@@ -29,7 +29,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -51,7 +51,7 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class AccountProjectionViewModel(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor
 ) : ViewModel() {

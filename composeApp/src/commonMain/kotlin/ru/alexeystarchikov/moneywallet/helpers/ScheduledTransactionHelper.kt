@@ -94,7 +94,9 @@ suspend fun ScheduledTransaction.updateHistory(
         )
     if (historyScheduledTransaction != null) {
         historyScheduledTransaction.memo = executed?.memo
-        dao.add(historyScheduledTransaction)
+        dao.add(historyScheduledTransaction.apply {
+            id = Uuid.new()
+        })
         scheduledTags.forEach { tag ->
             database.tagDao.addHistoryScheduledTag(
                 historyScheduledTransaction.id,
@@ -113,7 +115,9 @@ suspend fun ScheduledTransaction.updateHistory(
                 otherHistoryScheduledTransaction.memo = otherExecuted?.memo
                 otherHistoryScheduledTransaction.type = ScheduleType.None
                 otherHistoryScheduledTransaction.otherId = historyScheduledTransaction.id
-                dao.add(otherHistoryScheduledTransaction)
+                dao.add(otherHistoryScheduledTransaction.apply {
+                    this.id = Uuid.new()
+                })
                 historyScheduledTransaction.otherId = otherHistoryScheduledTransaction.id
                 dao.update(historyScheduledTransaction)
                 scheduledTags.forEach { tag ->
@@ -125,7 +129,7 @@ suspend fun ScheduledTransaction.updateHistory(
                 val historyScheduledSplit =
                     HistoryScheduledTransactionFactory.fromScheduledSplit(scheduledSplit!!)
                 historyScheduledSplit.parentId = historyScheduledTransaction.id
-                dao.add(historyScheduledSplit)
+                dao.add(historyScheduledSplit.apply { id = Uuid.new() })
             }
         }
     }

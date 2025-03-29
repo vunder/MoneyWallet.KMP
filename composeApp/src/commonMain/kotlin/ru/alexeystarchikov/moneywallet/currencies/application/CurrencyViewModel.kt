@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -142,7 +143,7 @@ class CurrencyViewModel(
 
     fun saveCurrency(onSave: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         val currency = Currency(
-            id = _currencyId,
+            id = if (_currencyId.isEmpty()) Uuid.new() else _currencyId,
             name = _currencyNameFlow.value,
             isoCode = _isoCodeFlow.value,
             suffix = _suffixFlow.value,
@@ -153,7 +154,7 @@ class CurrencyViewModel(
         if (!currency.isValid)
             return@launch
 
-        if (currency.id.isEmpty()) {
+        if (_currencyId.isEmpty()) {
             //Creating new mCurrency
             database.currencyDao.add(currency)
             database.currencyRateDao.add(

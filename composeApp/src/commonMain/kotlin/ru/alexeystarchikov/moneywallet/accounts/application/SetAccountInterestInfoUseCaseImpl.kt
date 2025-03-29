@@ -8,6 +8,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUse
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -31,6 +32,7 @@ class SetAccountInterestInfoUseCaseImpl(
             if (calendar < now)
                 calendar = calendar.date.plus(1, DateTimeUnit.MONTH).atTime(calendar.time)
             schedule = ScheduledTransaction(
+                id = Uuid.new(),
                 accountId = accountId,
                 date = calendar,
                 nextPayDate = calendar,
