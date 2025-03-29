@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.domain
 
 import kotlinx.coroutines.flow.Flow
-import java.util.Date
 
 interface AppRateStorage {
     suspend fun isFirstLaunch(): Boolean

@@ -76,8 +76,8 @@ val sharedModule = module {
 //    singleOf(::WidgetHelperImpl).bind<WidgetHelper>()
 //    singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
     singleOf(::StringResourceProviderImpl).bind<StringResourceProvider>()
-    single<Platform> { getPlatform() }
-    single<Crypto> { getCrypto() }
+    factory<Platform> { getPlatform() }
+    factory<Crypto> { getCrypto() }
 }
 
 val transactionProcessingModule = module {

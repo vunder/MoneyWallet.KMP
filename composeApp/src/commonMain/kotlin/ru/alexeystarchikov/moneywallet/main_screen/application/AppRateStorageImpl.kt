@@ -1,13 +1,9 @@
 package ru.alexeystarchikov.moneywallet.main_screen.application
 
-import android.content.Context
-import androidx.datastore.preferences.SharedPreferencesMigration
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.debounce
@@ -15,19 +11,12 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.Clock
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 
 @OptIn(FlowPreview::class)
-class AppRateStorageImpl(context: Context) : AppRateStorage {
-    private val _preferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            SharedPreferencesMigration(
-                context,
-                "android_rate_pref_file"
-            )
-        ),
-        produceFile = { context.preferencesDataStoreFile(PREFS_NAME) }
-    )
+class AppRateStorageImpl(dataStoreFactory: DataStoreFactory) : AppRateStorage {
+    private val _preferences = dataStoreFactory.create(PREFS_NAME)
 
     override suspend fun isFirstLaunch(): Boolean =
         _preferences.data
@@ -69,7 +58,7 @@ class AppRateStorageImpl(context: Context) : AppRateStorage {
 
     override suspend fun setRemindInterval() {
         _preferences.edit {
-            it -= PREF_KEY_REMIND_INTERVAL
+            it -= PREF_KEY_INSTALL_DATE
             it[PREF_KEY_REMIND_INTERVAL] = Clock.System.now().toEpochMilliseconds()
         }
     }
