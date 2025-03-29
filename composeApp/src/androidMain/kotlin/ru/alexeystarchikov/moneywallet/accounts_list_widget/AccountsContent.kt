@@ -9,6 +9,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.action.actionRunCallback
@@ -24,10 +25,11 @@ import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.models.AccountType
 
 @Composable
 fun AccountsContent(
@@ -57,13 +59,13 @@ fun AccountsContent(
                             ).asAndroidBitmap()
                         )
                     else
-                        ImageProvider(account.type.getImageResource()),
+                        ImageProvider(getAccountDrawableResource(account.type)),
                     contentDescription = null,
                     colorFilter =
-                    if (account.imageData.isNotEmpty())
-                        null
-                    else
-                        ColorFilter.tint(GlanceTheme.colors.onBackground)
+                        if (account.imageData.isNotEmpty())
+                            null
+                        else
+                            ColorFilter.tint(GlanceTheme.colors.onBackground)
                 )
 
                 Spacer(GlanceModifier.size(4.dp))
@@ -88,6 +90,21 @@ fun AccountsContent(
                 }
             }
         }
+    }
+}
+
+private fun getAccountDrawableResource(type: AccountType): Int {
+    return when (type) {
+        AccountType.BankAccount -> R.drawable.account_type_bankaccount
+        AccountType.Cash -> R.drawable.account_type_cash
+        AccountType.Credit -> R.drawable.account_type_bankloan
+        AccountType.CreditCard, AccountType.DebitCard -> R.drawable.account_type_card
+        AccountType.Investments -> R.drawable.account_type_investments
+        AccountType.Loan -> R.drawable.account_type_loan
+        AccountType.Deposit -> R.drawable.account_type_bankaccount
+        AccountType.Other -> R.drawable.account_type_other
+
+        else -> android.R.color.transparent
     }
 }
 

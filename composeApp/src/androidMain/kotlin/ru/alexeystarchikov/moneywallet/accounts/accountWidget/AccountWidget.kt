@@ -42,13 +42,13 @@ import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.GlanceWidgetTheme
+import java.lang.reflect.Field
 import kotlin.uuid.Uuid
 
 class AccountWidget : GlanceAppWidget() {
@@ -275,13 +275,13 @@ class AccountWidget : GlanceAppWidget() {
                     ).asAndroidBitmap()
                 )
             else
-                ImageProvider(account.type.getImageResource()),
+                ImageProvider(getAccountDrawableResource(account.type)),
             contentDescription = null,
             colorFilter =
-            if (account.hasImage())
-                null
-            else
-                ColorFilter.tint(getTextColor())
+                if (account.hasImage())
+                    null
+                else
+                    ColorFilter.tint(getTextColor())
         )
     }
 
@@ -316,6 +316,21 @@ class AccountWidget : GlanceAppWidget() {
                 AccountType.Other -> R.string.account_type_other
             }
         )
+
+    private fun getAccountDrawableResource(type: AccountType): Int {
+        return when (type) {
+            AccountType.BankAccount -> R.drawable.account_type_bankaccount
+            AccountType.Cash -> R.drawable.account_type_cash
+            AccountType.Credit -> R.drawable.account_type_bankloan
+            AccountType.CreditCard, AccountType.DebitCard -> R.drawable.account_type_card
+            AccountType.Investments -> R.drawable.account_type_investments
+            AccountType.Loan -> R.drawable.account_type_loan
+            AccountType.Deposit -> R.drawable.account_type_bankaccount
+            AccountType.Other -> R.drawable.account_type_other
+
+            else -> android.R.color.transparent
+        }
+    }
 
     companion object {
         val ACCOUNT_ID_KEY = stringPreferencesKey("ACCOUNT_ID")
