@@ -46,7 +46,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
+import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
@@ -193,10 +193,9 @@ fun AccountDetailsScreen(
                                         contentDescription = null
                                     )
                                 } else {
-                                    Image(
-                                        painter = painterResource(id = account.type.getImageResource()),
-                                        modifier = Modifier.size(40.dp),
-                                        contentDescription = null
+                                    DrawableResource(
+                                        drawableRes = account.type.getImageResource(),
+                                        modifier = Modifier.size(40.dp)
                                     )
                                 }
                                 Column(

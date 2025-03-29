@@ -41,7 +41,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -63,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
 
@@ -150,13 +150,11 @@ fun AccountEditContent(
                     )
                 }
             } else {
-                Image(
+                DrawableResource(
                     modifier = Modifier
                         .size(100.dp)
                         .clickable { onImageClick() },
-                    painter = painterResource(type.getImageResource()),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit
+                    drawableRes = type.getImageResource()
                 )
             }
         }

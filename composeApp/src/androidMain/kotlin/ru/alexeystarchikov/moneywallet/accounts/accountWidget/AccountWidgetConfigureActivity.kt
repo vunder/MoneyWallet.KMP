@@ -58,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import kotlin.math.max
@@ -219,10 +220,9 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                     contentDescription = null
                 )
             else
-                Image(
-                    painter = painterResource(id = account.type.getImageResource()),
-                    modifier = Modifier.size(40.dp),
-                    contentDescription = null
+                DrawableResource(
+                    drawableRes = account.type.getImageResource(),
+                    modifier = Modifier.size(40.dp)
                 )
             Column(
                 modifier = Modifier
