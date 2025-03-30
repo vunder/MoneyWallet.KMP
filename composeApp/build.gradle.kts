@@ -243,6 +243,8 @@ kotlin {
 
             // Ktor
             implementation(libs.ktor.client.okhttp)
+
+            implementation(libs.paging.android)
         }
         commonMain.dependencies {
             // Compose
@@ -270,8 +272,8 @@ kotlin {
             implementation(libs.sqlite.bundled)
             api(libs.datastore.preferences)
 
-            implementation(libs.paging.runtime.ktx)
-            implementation(libs.paging.compose)
+            implementation(libs.paging.multiplatform.common)
+            implementation(libs.paging.multiplatform.compose.common)
 
             // Kotlin
 //            implementation(libs.kotlin.stdlib.jdk8)
@@ -314,6 +316,7 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
+            implementation(libs.paging.uikit)
         }
         commonTest.dependencies {
             implementation(libs.test.kotlin)

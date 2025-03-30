@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -42,15 +41,28 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
-import androidx.paging.compose.collectAsLazyPagingItems
+import app.cash.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.review_title_all_transactions
+import moneywallet.composeapp.generated.resources.review_title_day_expenses
+import moneywallet.composeapp.generated.resources.review_title_day_incomes
+import moneywallet.composeapp.generated.resources.review_title_month_expenses
+import moneywallet.composeapp.generated.resources.review_title_month_incomes
+import moneywallet.composeapp.generated.resources.review_title_week_expenses
+import moneywallet.composeapp.generated.resources.review_title_week_incomes
+import moneywallet.composeapp.generated.resources.review_title_year_expenses
+import moneywallet.composeapp.generated.resources.review_title_year_incomes
+import moneywallet.composeapp.generated.resources.search
+import moneywallet.composeapp.generated.resources.transactions_filter_hide_total_sum
+import moneywallet.composeapp.generated.resources.transactions_filter_total_sum
+import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.BackHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
@@ -66,6 +78,7 @@ fun ListBackHandler(
     val hasFilter by viewModel.hasFilterFlow.collectAsState(initial = false)
     val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
     val searchMode by viewModel.searchModeFlow.collectAsState(initial = false)
+
     BackHandler(selectionMode || hasFilter || searchMode) {
         if (selectionMode) {
             onSelectionReset()
@@ -109,11 +122,11 @@ fun TransactionsListScreen(
 
     if (filterPanelData.first.isNotBlank() || filterPanelData.second > 0) {
         val message = stringResource(
-            id = R.string.transactions_filter_total_sum,
+            Res.string.transactions_filter_total_sum,
             filterPanelData.first,
             filterPanelData.second
         )
-        val actionText = stringResource(id = R.string.transactions_filter_hide_total_sum)
+        val actionText = stringResource(Res.string.transactions_filter_hide_total_sum)
         LaunchedEffect(filterPanelData, searchMode) {
             if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
                 snackbarHostState.currentSnackbarData?.dismiss()
@@ -141,15 +154,15 @@ fun TransactionsListScreen(
                     val reviewType by viewModel.reviewType.collectAsState(initial = ReviewType.Total)
                     val selectedItems by viewModel.selectedIds.collectAsState()
                     val getTitleResId = when (reviewType) {
-                        ReviewType.DayIncome -> R.string.review_title_day_incomes
-                        ReviewType.DayExpense -> R.string.review_title_day_expenses
-                        ReviewType.WeekIncome -> R.string.review_title_week_incomes
-                        ReviewType.WeekExpense -> R.string.review_title_week_expenses
-                        ReviewType.MonthIncome -> R.string.review_title_month_incomes
-                        ReviewType.MonthExpense -> R.string.review_title_month_expenses
-                        ReviewType.YearIncome -> R.string.review_title_year_incomes
-                        ReviewType.YearExpense -> R.string.review_title_year_expenses
-                        ReviewType.Total -> R.string.review_title_all_transactions
+                        ReviewType.DayIncome -> Res.string.review_title_day_incomes
+                        ReviewType.DayExpense -> Res.string.review_title_day_expenses
+                        ReviewType.WeekIncome -> Res.string.review_title_week_incomes
+                        ReviewType.WeekExpense -> Res.string.review_title_week_expenses
+                        ReviewType.MonthIncome -> Res.string.review_title_month_incomes
+                        ReviewType.MonthExpense -> Res.string.review_title_month_expenses
+                        ReviewType.YearIncome -> Res.string.review_title_year_incomes
+                        ReviewType.YearExpense -> Res.string.review_title_year_expenses
+                        ReviewType.Total -> Res.string.review_title_all_transactions
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -169,7 +182,7 @@ fun TransactionsListScreen(
                                 )
                             }
                         } else if (!searchMode) {
-                            Text(text = stringResource(id = getTitleResId), softWrap = false)
+                            Text(text = stringResource(getTitleResId), softWrap = false)
                         }
                         AnimatedVisibility(visible = searchMode) {
                             val searchText by viewModel.searchText.collectAsState()
@@ -237,7 +250,7 @@ fun TransactionsListScreen(
                         // Search
                         AnimatedVisibility(visible = !searchMode) {
                             IconButton(onClick = { searchMode = true }) {
-                                Icon(Icons.Default.Search, stringResource(id = R.string.search))
+                                Icon(Icons.Default.Search, stringResource(Res.string.search))
                             }
                         }
                     } else {

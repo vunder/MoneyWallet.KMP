@@ -4,9 +4,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.transactions_change_project
+import moneywallet.composeapp.generated.resources.transactions_change_project_message
+import moneywallet.composeapp.generated.resources.transactions_change_project_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -18,11 +22,11 @@ fun ChangeProjectDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.transactions_change_project_title)) },
+        title = { Text(stringResource(Res.string.transactions_change_project_title)) },
         text = {
             Text(
                 stringResource(
-                    id = R.string.transactions_change_project_message,
+                    Res.string.transactions_change_project_message,
                     name,
                     count
                 )
@@ -30,18 +34,18 @@ fun ChangeProjectDialog(
         },
         confirmButton = {
             TextButton(onClick = { onConfirm() }) {
-                Text(stringResource(id = R.string.transactions_change_project))
+                Text(stringResource(Res.string.transactions_change_project))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
         }
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewChangeProjectDialog() {
     AppTheme {

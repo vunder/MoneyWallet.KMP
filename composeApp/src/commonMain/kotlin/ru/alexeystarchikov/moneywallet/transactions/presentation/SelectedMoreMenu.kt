@@ -12,9 +12,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.PopupProperties
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.transaction_remove_location
+import moneywallet.composeapp.generated.resources.transactions_change_category
+import moneywallet.composeapp.generated.resources.transactions_change_project
+import moneywallet.composeapp.generated.resources.transactions_change_receiver
+import moneywallet.composeapp.generated.resources.transactions_change_tags
+import moneywallet.composeapp.generated.resources.transactions_clear_project
+import moneywallet.composeapp.generated.resources.transactions_clear_receiver
+import moneywallet.composeapp.generated.resources.transactions_clear_tags
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -36,7 +44,7 @@ fun RowScope.SelectedMoreMenu(
         if (transactionOperations.contains(TransactionOperations.ChangeReceiver))
             DropdownMenuItem(
                 text = {
-                    ContextMenuText(stringResource(id = R.string.transactions_change_receiver))
+                    ContextMenuText(stringResource(Res.string.transactions_change_receiver))
                 },
                 onClick = {
                     menuExpanded = false
@@ -46,7 +54,7 @@ fun RowScope.SelectedMoreMenu(
         if (transactionOperations.contains(TransactionOperations.ClearReceiver))
             DropdownMenuItem(
                 text = {
-                    ContextMenuText(stringResource(id = R.string.transactions_clear_receiver))
+                    ContextMenuText(stringResource(Res.string.transactions_clear_receiver))
                 },
                 onClick = {
                     menuExpanded = false
@@ -56,7 +64,7 @@ fun RowScope.SelectedMoreMenu(
         if (transactionOperations.contains(TransactionOperations.ChangeCategory))
             DropdownMenuItem(
                 text = {
-                    ContextMenuText(stringResource(id = R.string.transactions_change_category))
+                    ContextMenuText(stringResource(Res.string.transactions_change_category))
                 },
                 onClick = {
                     menuExpanded = false
@@ -66,7 +74,7 @@ fun RowScope.SelectedMoreMenu(
         if (transactionOperations.contains(TransactionOperations.ChangeProject))
             DropdownMenuItem(
                 text = {
-                    ContextMenuText(stringResource(id = R.string.transactions_change_project))
+                    ContextMenuText(stringResource(Res.string.transactions_change_project))
                 },
                 onClick = {
                     menuExpanded = false
@@ -76,7 +84,7 @@ fun RowScope.SelectedMoreMenu(
         if (transactionOperations.contains(TransactionOperations.ClearProject))
             DropdownMenuItem(
                 text = {
-                    ContextMenuText(stringResource(id = R.string.transactions_clear_project))
+                    ContextMenuText(stringResource(Res.string.transactions_clear_project))
                 },
                 onClick = {
                     menuExpanded = false
@@ -86,7 +94,7 @@ fun RowScope.SelectedMoreMenu(
         if (transactionOperations.contains(TransactionOperations.ChangeTags))
             DropdownMenuItem(
                 text = {
-                    ContextMenuText(stringResource(id = R.string.transactions_change_tags))
+                    ContextMenuText(stringResource(Res.string.transactions_change_tags))
                 },
                 onClick = {
                     menuExpanded = false
@@ -96,7 +104,7 @@ fun RowScope.SelectedMoreMenu(
         if (transactionOperations.contains(TransactionOperations.ClearTags))
             DropdownMenuItem(
                 text = {
-                    ContextMenuText(stringResource(id = R.string.transactions_clear_tags))
+                    ContextMenuText(stringResource(Res.string.transactions_clear_tags))
                 },
                 onClick = {
                     menuExpanded = false
@@ -106,7 +114,7 @@ fun RowScope.SelectedMoreMenu(
         if (transactionOperations.contains(TransactionOperations.ClearLocation))
             DropdownMenuItem(
                 text = {
-                    ContextMenuText(stringResource(id = R.string.transaction_remove_location))
+                    ContextMenuText(stringResource(Res.string.transaction_remove_location))
                 },
                 onClick = {
                     menuExpanded = false

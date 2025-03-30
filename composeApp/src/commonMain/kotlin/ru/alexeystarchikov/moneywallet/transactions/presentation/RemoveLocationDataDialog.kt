@@ -4,31 +4,35 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.transaction_remove_location
+import moneywallet.composeapp.generated.resources.transactions_remove_location_message
+import moneywallet.composeapp.generated.resources.transactions_remove_location_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun RemoveLocationDataDialog(count: Int, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.transactions_remove_location_title)) },
-        text = { Text(stringResource(id = R.string.transactions_remove_location_message, count)) },
+        title = { Text(stringResource(Res.string.transactions_remove_location_title)) },
+        text = { Text(stringResource(Res.string.transactions_remove_location_message, count)) },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(id = R.string.transaction_remove_location))
+                Text(stringResource(Res.string.transaction_remove_location))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
         }
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewRemoveLocationDataDialog() {
     AppTheme {
