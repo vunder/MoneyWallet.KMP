@@ -13,14 +13,19 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.loan_calculator_amount
+import moneywallet.composeapp.generated.resources.loan_calculator_loan_price
+import moneywallet.composeapp.generated.resources.loan_calculator_monthly_payment
+import moneywallet.composeapp.generated.resources.loan_calculator_months_count
+import moneywallet.composeapp.generated.resources.loan_calculator_yearly_percent
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -38,7 +43,7 @@ fun OptionsContent(
     Column(modifier = modifier) {
         TextField(
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.loan_calculator_amount)) },
+            label = { Text(stringResource(Res.string.loan_calculator_amount)) },
             value = loanAmount,
             onValueChange = onLoanAmountTextChange,
             keyboardOptions = KeyboardOptions.Default.copy(
@@ -53,7 +58,7 @@ fun OptionsContent(
                 modifier = Modifier.weight(1f),
                 label = {
                     Text(
-                        text = stringResource(R.string.loan_calculator_months_count),
+                        text = stringResource(Res.string.loan_calculator_months_count),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -70,7 +75,7 @@ fun OptionsContent(
                 modifier = Modifier.weight(1f),
                 label = {
                     Text(
-                        text = stringResource(R.string.loan_calculator_yearly_percent),
+                        text = stringResource(Res.string.loan_calculator_yearly_percent),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
@@ -94,7 +99,7 @@ fun OptionsContent(
                 Text(
                     modifier = Modifier.padding(start = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
-                    text = stringResource(R.string.loan_calculator_monthly_payment)
+                    text = stringResource(Res.string.loan_calculator_monthly_payment)
                 )
                 Text(
                     modifier = Modifier.padding(start = 4.dp),
@@ -109,7 +114,7 @@ fun OptionsContent(
                 Text(
                     modifier = Modifier.padding(start = 16.dp),
                     style = MaterialTheme.typography.bodySmall,
-                    text = stringResource(R.string.loan_calculator_loan_price)
+                    text = stringResource(Res.string.loan_calculator_loan_price)
                 )
                 Text(
                     modifier = Modifier.padding(start = 4.dp),
@@ -121,7 +126,7 @@ fun OptionsContent(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewOptionsContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

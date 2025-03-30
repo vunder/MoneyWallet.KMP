@@ -29,6 +29,7 @@ interface Platform {
 
     val timeZoneSeconds: Int
 
+    fun formatNumber(value: Float, digits: Int? = null): String
     fun formatNumber(value: Double, digits: Int? = null): String
 
     @Composable

@@ -103,6 +103,13 @@ class JVMPlatform : Platform {
     override val timeZoneSeconds: Int
         get() = TimeZone.getDefault().rawOffset / 1000
 
+    override fun formatNumber(value: Float, digits: Int?): String {
+        val numberFormat = NumberFormat.getInstance()
+        if (digits != null)
+            numberFormat.minimumFractionDigits = digits
+        return numberFormat.format(value)
+    }
+
     override fun formatNumber(value: Double, digits: Int?): String {
         val numberFormat = NumberFormat.getInstance()
         if (digits != null)

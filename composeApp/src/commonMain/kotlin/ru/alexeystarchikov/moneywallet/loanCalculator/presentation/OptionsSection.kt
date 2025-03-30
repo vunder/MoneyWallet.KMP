@@ -16,13 +16,14 @@ import kotlin.math.max
 fun OptionsSection(
     modifier: Modifier = Modifier,
     viewModel: LoanCalculatorViewModel,
-    formatValue: (Double) -> String
+    formatAmount: (Double) -> String,
+    formatPercent: (Double) -> String
 ) {
     var loan by remember {
         mutableStateOf(
             TextFieldValue(
                 if (viewModel.getAmount() > 1e-6)
-                    formatValue(viewModel.getAmount())
+                    formatAmount(viewModel.getAmount())
                 else
                     ""
             )
@@ -59,26 +60,27 @@ fun OptionsSection(
         loan,
         { field ->
             var formattedString = field.text
-            try {
-                val originalString = formattedString.trimValue()
-                val value = originalString.toDouble()
-                formattedString = formatValue(value)
-            } catch (nfe: java.lang.NumberFormatException) {
-                nfe.printStackTrace()
+
+            formattedString.trimValue().toDoubleOrNull()?.let {
+                formattedString = formatPercent(it)
             }
 
             //setting text after format to EditText
             loan = TextFieldValue(
                 text = formattedString,
-                selection = TextRange(max(0, field.selection.start + (formattedString.length - field.text.length)))
+                selection = TextRange(
+                    max(
+                        0,
+                        field.selection.start + (formattedString.length - field.text.length)
+                    )
+                )
             )
 
-            if (formattedString.isNotEmpty())
-                try {
-                    viewModel.setLoadAmount(formattedString.trimValue().toDouble())
-                } catch (exception: NumberFormatException) {
-                    exception.printStackTrace()
+            if (formattedString.isNotEmpty()) {
+                formattedString.trimValue().toDoubleOrNull()?.let {
+                    viewModel.setLoadAmount(it)
                 }
+            }
         },
         months,
         { text ->

@@ -95,4 +95,10 @@ class LoanCalculatorViewModel(
         _priceFlow.update { BigDecimal.fromDouble(price) }
         _chartFlow.update { chartData.toImmutableList() }
     }
+
+    init {
+        setLoadAmount(1_000_000.0)
+        setMonths(200)
+        setYearlyPercent(5.0)
+    }
 }
