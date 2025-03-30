@@ -5,7 +5,9 @@ import platform.UIKit.UIApplication
 
 class AppServicesImpl : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
-        TODO("Not yet implemented")
+        val emailUrl = "mailto:$receiver?subject=$subject&body=$body"
+        val url = NSURL(string = emailUrl)
+        UIApplication.sharedApplication.openURL(url)
     }
 
     override fun openUrl(url: String) {
