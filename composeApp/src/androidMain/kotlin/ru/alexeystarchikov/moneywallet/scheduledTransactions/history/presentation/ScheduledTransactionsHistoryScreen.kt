@@ -16,6 +16,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import kotlin.uuid.Uuid
@@ -48,7 +49,7 @@ fun ScheduledTransactionsHistoryScreen(
                 .padding(16.dp),
             data = data,
             onEditTransactionClick = { historyId: String ->
-                viewModel.getTransactionId(historyId, onEditTransaction)
+                viewModel.getTransactionId(historyId.toUUID(), onEditTransaction)
             }
         )
     }

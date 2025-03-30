@@ -48,5 +48,6 @@ ORDER BY ProcessingDate DESC
     fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
 
     @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")
-    fun getTransactionId(id: String): Flow<Uuid?>
+    @TypeConverters(UUIDTypeConverter::class)
+    fun getTransactionId(id: Uuid): Flow<Uuid?>
 }

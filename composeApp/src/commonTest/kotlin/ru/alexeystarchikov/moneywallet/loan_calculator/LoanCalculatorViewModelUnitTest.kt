@@ -48,7 +48,9 @@ class LoanCalculatorViewModelUnitTest {
             every { preserveDecimalsFlow } returns flowOf(false)
         }
 
-        timeService = mock()
+        timeService = mock {
+            every { getLocalDate() } returns LocalDate(2025, 3, 30)
+        }
 
         viewModel = LoanCalculatorViewModel(
             databaseMock,
