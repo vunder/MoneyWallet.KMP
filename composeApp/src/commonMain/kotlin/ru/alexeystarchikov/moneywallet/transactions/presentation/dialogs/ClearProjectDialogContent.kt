@@ -4,9 +4,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.clear_project
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.transactions_clear_project_message
+import moneywallet.composeapp.generated.resources.transactions_clear_project_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -17,20 +21,20 @@ fun ClearProjectDialogContent(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.transactions_clear_project_title)) },
+        title = { Text(stringResource(Res.string.transactions_clear_project_title)) },
         text = {
             Text(
-                stringResource(id = R.string.transactions_clear_project_message, count)
+                stringResource(Res.string.transactions_clear_project_message, count)
             )
         },
         confirmButton = {
             TextButton(onClick = { onConfirm() }) {
-                Text(stringResource(id = R.string.clear_project))
+                Text(stringResource(Res.string.clear_project))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
         }
     )
