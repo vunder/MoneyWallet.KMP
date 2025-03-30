@@ -17,7 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -67,7 +67,7 @@ private fun AccountName(account: Account) {
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewExistingAccountSelector() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

@@ -18,9 +18,12 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_list_reorder
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 import kotlin.uuid.Uuid
@@ -34,7 +37,7 @@ fun ReorderItemsDialog(
     val list = remember { mutableStateListOf(*items.toTypedArray()) }
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.account_list_reorder)) },
+        title = { Text(stringResource(Res.string.account_list_reorder)) },
         text = {
             val lazyColumnState = rememberLazyListState()
             val reorderState = rememberReorderableLazyListState(lazyColumnState) { from, to ->
@@ -73,14 +76,14 @@ fun ReorderItemsDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 onConfirm(list.map { it.first })
             }) {
-                Text(stringResource(id = R.string.dialog_ok))
+                Text(stringResource(Res.string.dialog_ok))
             }
         }
     )

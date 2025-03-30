@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
-import androidx.annotation.StringRes
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,12 +13,14 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.AmountText
+import moneywallet.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -27,12 +28,12 @@ fun AmountComponent(
     amountText: State<String>,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    @StringRes titleResId: Int = R.string.AmountText
+    titleResource: StringResource = Res.string.AmountText
 ) {
     Column(modifier = modifier) {
         Text(
             modifier = Modifier.padding(start = 4.dp),
-            text = stringResource(id = titleResId),
+            text = stringResource(resource = titleResource),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Light
@@ -59,7 +60,7 @@ fun AmountComponent(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAmountComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

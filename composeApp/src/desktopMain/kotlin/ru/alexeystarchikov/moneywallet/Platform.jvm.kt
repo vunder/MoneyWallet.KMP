@@ -71,10 +71,11 @@ class JVMPlatform : Platform {
         get() = DecimalFormatSymbols.getInstance().decimalSeparator.toString()
     override val groupingSeparator: String
         get() = DecimalFormatSymbols.getInstance().groupingSeparator.toString()
-    override val dateFormat: String
-        get() = (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
-    override val dateTimeFormat: String
-        get() = (SimpleDateFormat.getDateTimeInstance() as SimpleDateFormat).toPattern()
+
+    //    override val dateFormat: String
+//        get() = (SimpleDateFormat.getDateInstance() as SimpleDateFormat).toPattern()
+//    override val dateTimeFormat: String
+//        get() = (SimpleDateFormat.getDateTimeInstance() as SimpleDateFormat).toPattern()
     override val shortDateFormat: String
         get() = (SimpleDateFormat.getDateInstance(DateFormat.SHORT) as SimpleDateFormat).toPattern()
     override val shortTimeFormat: String

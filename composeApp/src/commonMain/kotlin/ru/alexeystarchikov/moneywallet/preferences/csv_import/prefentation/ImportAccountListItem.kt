@@ -20,13 +20,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -81,7 +81,7 @@ fun ImportAccountListItem(
                     onCheckedChange = null
                 )
                 Text(
-                    stringResource(id = R.string.prefs_database_import_from_csv_account_settings_use_existing_account),
+                    stringResource(Res.string.prefs_database_import_from_csv_account_settings_use_existing_account),
                     modifier = Modifier.padding(start = 4.dp)
                 )
             }
@@ -97,7 +97,7 @@ fun ImportAccountListItem(
                 modifier = Modifier.fillMaxWidth(),
                 value = accountName,
                 onValueChange = onAccountNameChange,
-                label = { Text(stringResource(id = R.string.account_edit_name)) }
+                label = { Text(stringResource(Res.string.account_edit_name)) }
             )
 
             Spacer(modifier = Modifier.size(8.dp))
@@ -113,13 +113,13 @@ fun ImportAccountListItem(
             AmountComponent(
                 amountText = balanceText,
                 onClick = onBalanceClick,
-                titleResId = R.string.account_edit_initial_balance,
+                titleResource = Res.string.account_edit_initial_balance,
             )
 
             Spacer(modifier = Modifier.size(8.dp))
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(id = R.string.account_details_description)) },
+                label = { Text(stringResource(Res.string.account_details_description)) },
                 value = description,
                 onValueChange = onDescriptionChange,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
@@ -134,7 +134,7 @@ fun ImportAccountListItem(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewNewAccount() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -161,7 +161,7 @@ private fun PreviewNewAccount() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewExistingAccount() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -188,7 +188,7 @@ private fun PreviewExistingAccount() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewNoExistingAccounts() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

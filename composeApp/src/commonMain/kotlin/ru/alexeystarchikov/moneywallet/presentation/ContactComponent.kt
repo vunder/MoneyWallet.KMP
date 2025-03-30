@@ -8,10 +8,11 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
+import moneywallet.composeapp.generated.resources.ContactText
+import moneywallet.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -24,7 +25,7 @@ fun ContactComponent(
 ) {
     AutoCompleteTextField(
         modifier = modifier,
-        label = stringResource(id = R.string.ContactText),
+        label = stringResource(Res.string.ContactText),
         value = value,
         onValueChange = onChange,
         suggestions = suggestions.value,
@@ -40,7 +41,7 @@ fun ContactComponent(
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewContactComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

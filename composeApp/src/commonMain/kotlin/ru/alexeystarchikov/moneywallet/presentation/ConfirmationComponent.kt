@@ -13,11 +13,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.IsConfirmedText
+import moneywallet.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -41,14 +42,14 @@ fun ConfirmationComponent(
             modifier = Modifier
                 .padding(start = 8.dp)
                 .align(Alignment.CenterVertically),
-            text = stringResource(id = R.string.IsConfirmedText),
+            text = stringResource(Res.string.IsConfirmedText),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium
         )
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewConfirmationComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

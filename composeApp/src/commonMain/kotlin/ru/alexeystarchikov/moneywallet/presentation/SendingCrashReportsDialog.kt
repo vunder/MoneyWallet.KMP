@@ -17,10 +17,15 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.crash_confirmation_dialog_always_send_button
+import moneywallet.composeapp.generated.resources.crash_confirmation_dialog_message
+import moneywallet.composeapp.generated.resources.crash_confirmation_dialog_not_send_button
+import moneywallet.composeapp.generated.resources.crash_confirmation_dialog_send_button
+import moneywallet.composeapp.generated.resources.crash_confirmation_dialog_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -36,11 +41,11 @@ fun SendingCrashReportsDialog(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.crash_confirmation_dialog_title)
+                    text = stringResource(Res.string.crash_confirmation_dialog_title)
                 )
                 Spacer(Modifier.size(16.dp))
                 Text(
-                    text = stringResource(id = R.string.crash_confirmation_dialog_message)
+                    text = stringResource(Res.string.crash_confirmation_dialog_message)
                 )
                 FlowRow(
                     modifier = Modifier
@@ -49,13 +54,13 @@ fun SendingCrashReportsDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onSendClick) {
-                        Text(stringResource(id = R.string.crash_confirmation_dialog_send_button))
+                        Text(stringResource(Res.string.crash_confirmation_dialog_send_button))
                     }
                     TextButton(onClick = onDoNotSendClick) {
-                        Text(stringResource(id = R.string.crash_confirmation_dialog_not_send_button))
+                        Text(stringResource(Res.string.crash_confirmation_dialog_not_send_button))
                     }
                     TextButton(onClick = onAlwaysSendClick) {
-                        Text(stringResource(id = R.string.crash_confirmation_dialog_always_send_button))
+                        Text(stringResource(Res.string.crash_confirmation_dialog_always_send_button))
                     }
                 }
             }
@@ -63,7 +68,7 @@ fun SendingCrashReportsDialog(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewSendingCrashReportsDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

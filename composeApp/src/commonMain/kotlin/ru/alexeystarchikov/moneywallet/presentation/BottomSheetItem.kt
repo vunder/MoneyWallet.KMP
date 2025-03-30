@@ -17,9 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -58,7 +58,7 @@ fun BottomSheetItem(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewBottomSheetItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -70,7 +70,7 @@ private fun PreviewBottomSheetItem() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewBottomSheetItemWithDescription() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

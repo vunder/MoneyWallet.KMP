@@ -19,12 +19,14 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.EmptyText
+import moneywallet.composeapp.generated.resources.ProjectText
+import moneywallet.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -37,7 +39,7 @@ fun ProjectComponent(
     Column(modifier = modifier) {
         Text(
             modifier = Modifier.padding(start = 4.dp),
-            text = stringResource(id = R.string.ProjectText),
+            text = stringResource(Res.string.ProjectText),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.Light
@@ -54,7 +56,7 @@ fun ProjectComponent(
                 onClick = onClick
             ) {
                 Text(
-                    text = valueText.value ?: stringResource(id = R.string.EmptyText),
+                    text = valueText.value ?: stringResource(Res.string.EmptyText),
                     textAlign = TextAlign.Start,
                     color = MaterialTheme.colorScheme.onSurface,
                     style = MaterialTheme.typography.bodyMedium,

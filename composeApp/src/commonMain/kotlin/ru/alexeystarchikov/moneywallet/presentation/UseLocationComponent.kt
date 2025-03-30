@@ -13,11 +13,12 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.UseLocationText
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -40,7 +41,7 @@ fun UseLocationComponent(
             modifier = Modifier
                 .padding(end = 8.dp)
                 .align(Alignment.CenterVertically),
-            text = stringResource(id = R.string.UseLocationText),
+            text = stringResource(Res.string.UseLocationText),
             color = MaterialTheme.colorScheme.onSurface,
             style = MaterialTheme.typography.bodyMedium
         )
@@ -48,7 +49,7 @@ fun UseLocationComponent(
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewUseLocationComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
