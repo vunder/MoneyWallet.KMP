@@ -1,17 +1,19 @@
 package ru.alexeystarchikov.moneywallet.loan_calculator
 
-import io.mockk.every
-import io.mockk.mockk
+import androidx.lifecycle.SavedStateHandle
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.mock
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
-import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
@@ -24,30 +26,36 @@ import kotlin.test.assertEquals
 class LoanCalculatorViewModelUnitTest {
     private lateinit var preferenceAccessor: TransactionPreferenceAccessor
     private lateinit var timeService: TimeService
-    private val mainCurrency = Currency(isMain = true)
+    private val mainCurrencyMock = Currency(isMain = true)
 
     private lateinit var viewModel: LoanCalculatorViewModel
 
     @BeforeTest
     fun setup() {
-        val daoMock = mockk<CurrencyDao> {
-            every { observeAll() } returns flowOf(listOf( mainCurrency))
+        val databaseMock = mock<IMoneyWalletDatabase> {
+            every { currencyRepo } returns mock<CurrencyRepository> {
+                every { observeAll } returns flowOf(listOf(mainCurrencyMock))
+                every { mainCurrency } returns MutableSharedFlow<Currency>(1).apply {
+                    tryEmit(mainCurrencyMock)
+                }
+            }
+            every { accountDao } returns mock<AccountDao>()
+            every { categoryDao } returns mock<CategoryDao>()
+            every { projectDao } returns mock<ProjectDao>()
         }
-        val internalMock = mockk<MoneyWalletDatabaseInternal> {
-            every { currencyDao } returns daoMock
-            every { accountDao } returns mockk<AccountDao>()
-            every { categoryDao } returns mockk<CategoryDao>()
-            every { projectDao } returns mockk<ProjectDao>()
-        }
-        val databaseMock = MoneyWalletDatabase(internalMock)
 
-        preferenceAccessor = mockk {
+        preferenceAccessor = mock {
             every { preserveDecimalsFlow } returns flowOf(false)
         }
 
-        timeService = mockk()
+        timeService = mock()
 
-        viewModel = LoanCalculatorViewModel(databaseMock, preferenceAccessor, timeService)
+        viewModel = LoanCalculatorViewModel(
+            databaseMock,
+            preferenceAccessor,
+            SavedStateHandle(),
+            timeService
+        )
     }
 
     @Test
