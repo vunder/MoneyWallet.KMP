@@ -15,8 +15,11 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -217,7 +220,17 @@ class ReportSettingsViewModel(
     val categories = _configurationGetter.map { it.categories }
     val severalCategories = _configurationGetter
         .map { it.categories }
-        .map { list -> list ?: database.categoryDao.getTopFrequentCategories(5).map { it.id } }
+        .map { list ->
+            if (list == null) {
+                val threeMonthAgoDate = currentLocalDateTime().let {
+                    it.date.minus(90, DateTimeUnit.DAY).atTime(it.time)
+                }
+                database.categoryDao.getTopFrequentCategories(threeMonthAgoDate, 5)
+                    .map { it.id }
+            } else {
+                list
+            }
+        }
     val considerEmptyCategory = _configurationGetter.map { it.considerEmptyCategory() }
     val severalCategoriesText = combine(allCategories, severalCategories) { all, selected ->
         var value = all

@@ -2,13 +2,16 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -34,9 +37,12 @@ class DynamicsInCategoriesReportCalculator(
             return ReportCalculationResult()
 
         //Categories
+        val threeMonthAgoDate = currentLocalDateTime().let {
+            it.date.minus(90, DateTimeUnit.DAY).atTime(it.time)
+        }
         val categories =
             configuration.categories?.let { database.categoryDao.getList(it).first() }
-                ?: database.categoryDao.getTopFrequentCategories(5)
+                ?: database.categoryDao.getTopFrequentCategories(threeMonthAgoDate, 5)
 
         if (categories.isEmpty())
             return ReportCalculationResult()
