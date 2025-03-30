@@ -43,6 +43,7 @@ interface CurrencyRateDao {
     suspend fun get(currencyId: Uuid): CurrencyRate?
 
     @Query("SELECT * FROM (SELECT *, min(abs(strftime('%s', 'now')-strftime('%s', Date)+(:seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId)")
+    @TypeConverters(UUIDTypeConverter::class)
     suspend fun getActualRate(
         currencyId: Uuid,
         seconds: Int = currentPlatform.timeZoneSeconds

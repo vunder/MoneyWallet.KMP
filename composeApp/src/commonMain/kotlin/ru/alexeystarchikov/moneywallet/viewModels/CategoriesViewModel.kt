@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -57,6 +58,7 @@ class CategoriesViewModel(
         parent: CategoryUiModel?
     ) = viewModelScope.launch(Dispatchers.IO) {
         val category = Category(
+            id = Uuid.new(),
             name = name,
             description = description.ifBlank { null },
             isIncome = income,

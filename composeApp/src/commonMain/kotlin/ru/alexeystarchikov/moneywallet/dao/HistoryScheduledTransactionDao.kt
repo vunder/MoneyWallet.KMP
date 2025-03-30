@@ -4,11 +4,13 @@ import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.TypeConverters
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 @Dao
@@ -38,6 +40,7 @@ WHERE
 ORDER BY ProcessingDate DESC
     """
     )
+    @TypeConverters(UUIDTypeConverter::class)
     fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
 
     //4 - ScheduleEditHistory.Postpone

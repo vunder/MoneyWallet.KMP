@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.application
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
@@ -11,8 +10,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.models.Option
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -160,15 +157,12 @@ class DataExportPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest(
     }
 
     @Test
-    fun `exportDateFormatFlow should have platform default value`() = runTest {
-        every { platformMock.dateFormat } returns "000"
-
-        assertEquals("000", sut.exportDateFormatFlow.first())
+    fun `exportDateFormatFlow should have value when no preference`() = runTest {
+        assertEquals("dd.MM.yyyy", sut.exportDateFormatFlow.first())
     }
 
     @Test
     fun `exportDateFormatFlow should have value from preferences`() = runTest {
-        every { platformMock.dateFormat } returns "!"
         dataStoreMock.edit {
             it[stringPreferencesKey("export_date_format")] = "2"
         }

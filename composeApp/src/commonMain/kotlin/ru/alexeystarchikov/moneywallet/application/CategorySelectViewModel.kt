@@ -15,6 +15,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -22,6 +25,8 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -37,7 +42,16 @@ class CategorySelectViewModel(
     private val filter = _filterFlow.debounce(300).distinctUntilChanged()
 
     val topFrequentCategories = filter
-        .map { if (it.isEmpty()) database.categoryDao.getTopFrequentCategories(5) else emptyList() }
+        .map {
+            if (it.isEmpty()) {
+                val threeMonthAgoDate = currentLocalDateTime().let { now ->
+                    now.date.minus(90, DateTimeUnit.DAY).atTime(now.time)
+                }
+                database.categoryDao.getTopFrequentCategories(threeMonthAgoDate, 5)
+            } else {
+                emptyList()
+            }
+        }
         .map { list ->
             list.map {
                 if (it.isIncome)
@@ -128,6 +142,7 @@ class CategorySelectViewModel(
         onSave: (Category) -> Unit
     ) = viewModelScope.launch(Dispatchers.IO) {
         val category = Category(
+            id = Uuid.new(),
             name = name,
             description = description.ifBlank { null },
             isIncome = income,

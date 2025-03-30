@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dataImport.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
 
 class ImportDataResolver private constructor(
@@ -33,7 +33,8 @@ class ImportDataResolver private constructor(
         for (i in parts.indices) {
             category = categories.find { it.parentId == parentId && it.name.equals(parts[i], true) }
             if (category == null) {
-                category = Category(parts[i], amount > BigDecimal.ZERO)
+                category = Category(name = parts[i], income = amount > BigDecimal.ZERO)
+                category.id = Uuid.new()
                 category.parentId = parentId
                 category.fullName = parts.copyOfRange(0, i + 1).joinToString(":")
                 database.categoryDao.add(category)
