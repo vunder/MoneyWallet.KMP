@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.calendar.presentation
 
-import android.util.Log
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +15,7 @@ import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.now
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.persistentListOf
 
 @Composable
