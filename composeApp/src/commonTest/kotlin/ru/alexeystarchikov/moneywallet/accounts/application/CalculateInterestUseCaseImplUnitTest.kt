@@ -2,10 +2,14 @@ package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import dev.mokkery.answering.returns
+import dev.mokkery.answering.sequentiallyReturns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
@@ -25,10 +29,10 @@ class CalculateInterestUseCaseImplUnitTest {
 
     @BeforeTest
     fun setup() {
-        transactionsDaoMock = mockk<TransactionDao> {
-            coEvery { sumTransactions(any<RoomRawQuery>()) } returns BigDecimal.ZERO
+        transactionsDaoMock = mock<TransactionDao> {
+            everySuspend { sumTransactions(any<RoomRawQuery>()) } returns BigDecimal.ZERO
         }
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        val dbMock = mock<MoneyWalletDatabaseInternal> {
             every { transactionDao } returns transactionsDaoMock
         }
 
@@ -38,7 +42,7 @@ class CalculateInterestUseCaseImplUnitTest {
     @Test
     fun should_calculate() = runTest {
         val x = 10.0 / 365 // 100% annual rate, 10 days
-        coEvery { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } returnsMany listOf(
+        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } sequentiallyReturns listOf(
             BigDecimal.TEN,
             BigDecimal.ZERO
         )
@@ -50,14 +54,14 @@ class CalculateInterestUseCaseImplUnitTest {
             LocalDate(2024, 1, 11)
         )
 
-        coVerify(exactly = 1 + 10) { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) }
+        verifySuspend(VerifyMode.exactly(1 + 10)) { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) }
         assertEquals(x * 10, result.toDouble(), 1e-6)
     }
 
     @Test
     fun should_calculate_with_additional_incomes() = runTest {
         val x = 1.0 / 365 // 100% annual rate, 1 day
-        coEvery { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } returnsMany listOf(
+        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } sequentiallyReturns listOf(
             BigDecimal.TEN, // balance
             BigDecimal.ZERO, // 1 day
             BigDecimal.ONE, // 2 day

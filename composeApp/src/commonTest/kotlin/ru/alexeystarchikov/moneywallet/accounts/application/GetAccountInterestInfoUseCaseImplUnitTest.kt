@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -23,11 +25,11 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
     @BeforeTest
     fun setup() {
-        scheduleDaoMock = mockk {
-            coEvery { getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction()
+        scheduleDaoMock = mock {
+            everySuspend { getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction()
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        val dbMock = mock<MoneyWalletDatabaseInternal> {
             every { scheduledTransactionDao } returns scheduleDaoMock
         }
         val databaseMock = MoneyWalletDatabase(dbMock)
@@ -40,12 +42,12 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
         val id = Uuid.random()
         sut.invoke(id)
 
-        coVerify { scheduleDaoMock.getAccountInterestSchedule(id) }
+        verifySuspend { scheduleDaoMock.getAccountInterestSchedule(id) }
     }
 
     @Test
     fun `should return null results when not isExecuteAutomatically`() = runTest {
-        coEvery { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
+        everySuspend { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
             isExecuteAutomatically = false
         )
 
@@ -58,7 +60,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
     @Test
     fun `should return day+hour+minute`() = runTest {
-        coEvery { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
+        everySuspend { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
             isExecuteAutomatically = true,
             date = LocalDateTime(2025, 1, 17, 18, 19, 20)
         )
@@ -72,7 +74,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
     @Test
     fun `should return nulls when no schedule`() = runTest {
-        coEvery { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns null
+        everySuspend { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns null
 
         val result = sut(Uuid.random())
 
@@ -81,7 +83,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
     @Test
     fun `should return nulls when no schedule for account`() = runTest {
-        coEvery { scheduleDaoMock.getAccountInterestSchedule(Uuid.random()) } returns ScheduledTransaction(
+        everySuspend { scheduleDaoMock.getAccountInterestSchedule(Uuid.random()) } returns ScheduledTransaction(
             isExecuteAutomatically = true
         )
 
@@ -92,7 +94,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
     @Test
     fun `should return nulls when schedule not executed`() = runTest {
-        coEvery { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
+        everySuspend { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
             isExecuteAutomatically = false
         )
 
@@ -103,7 +105,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
     @Test
     fun `should return date items`() = runTest {
-        coEvery { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
+        everySuspend { scheduleDaoMock.getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction(
             date = LocalDateTime(2024, 1, 17, 9, 24),
             isExecuteAutomatically = true
         )
