@@ -22,6 +22,7 @@ datastore-preferences = "1.1.4"
 dotmimsync = "1.0.10"
 exifinterface = "1.4.0"
 glance = "1.1.1"
+android-material = "1.12.0"
 
 google-app-update-ktx = "2.1.0"
 google-play-services-basement = "18.6.0"
@@ -88,6 +89,7 @@ kotlinx-coroutines-swing = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-
 kotlinx-coroutines-iossimulatorarm64 = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core-iossimulatorarm64", version.ref = "kotlinx-coroutines" }
 
 
+android-material = { module = "com.google.android.material:material", version.ref = "android-material" }
 accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
 android-maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "android-maps-utils" }

@@ -134,6 +134,8 @@ kotlin {
         val desktopMain by getting
 
         androidMain.dependencies {
+            implementation(libs.android.material)
+
             implementation(libs.androidx.activity.compose)
 
             //AndroidX
