@@ -11,12 +11,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.budget_edit
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
@@ -51,12 +53,12 @@ fun ReceiverBottomSheet(
         BottomSheetDivider()
 
         BottomSheetItem(
-            text = stringResource(id = R.string.budget_edit),
+            text = stringResource(Res.string.budget_edit),
             icon = Icons.Default.Edit,
             onClick = onEditClick
         )
         BottomSheetItem(
-            text = stringResource(id = R.string.budget_delete),
+            text = stringResource(Res.string.budget_delete),
             icon = Icons.Default.Delete,
             onClick = onDeleteClick
         )

@@ -23,12 +23,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_save
+import moneywallet.composeapp.generated.resources.tag_edit
+import moneywallet.composeapp.generated.resources.tag_name
+import moneywallet.composeapp.generated.resources.tag_new
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -47,9 +52,10 @@ fun EditTagDialog(
         Column(
             Modifier
                 .background(MaterialTheme.colorScheme.surface)
-                .padding(16.dp)) {
+                .padding(16.dp)
+        ) {
             Text(
-                text = stringResource(id = if (n.isBlank()) R.string.tag_new else R.string.tag_edit),
+                text = stringResource(if (n.isBlank()) Res.string.tag_new else Res.string.tag_edit),
                 style = MaterialTheme.typography.titleLarge
             )
 
@@ -58,7 +64,7 @@ fun EditTagDialog(
             TextField(
                 value = name,
                 onValueChange = { name = it },
-                label = { Text(stringResource(id = R.string.tag_name)) },
+                label = { Text(stringResource(Res.string.tag_name)) },
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 colors = TextFieldDefaults.colors(
@@ -74,13 +80,13 @@ fun EditTagDialog(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
                 TextButton(
                     onClick = { onConfirm(name) },
                     enabled = name.isNotBlank()
                 ) {
-                    Text(stringResource(id = R.string.dialog_save))
+                    Text(stringResource(Res.string.dialog_save))
                 }
             }
         }

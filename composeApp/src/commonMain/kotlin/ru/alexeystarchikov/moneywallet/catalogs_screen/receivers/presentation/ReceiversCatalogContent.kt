@@ -45,7 +45,7 @@ fun ReceiversCatalogContent(
     ) { contentPadding ->
         val groups = remember(receivers) {
             receivers.groupBy {
-                if (Character.isLetter(it.name.first())) it.name.first().toString() else "#"
+                if (it.name.first().isLetter()) it.name.first().toString() else "#"
             }
         }
         LazyColumn(modifier = Modifier.padding(contentPadding)) {

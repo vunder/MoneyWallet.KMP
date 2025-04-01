@@ -15,12 +15,14 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.category_type_expense_short
+import moneywallet.composeapp.generated.resources.category_type_income_short
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -60,7 +62,7 @@ fun CategoriesCatalogContent(
                     )
                     val isIncome = it is CategoryUiModel.IncomeCategoryUiModel
                     Text(
-                        text = stringResource(id = if (isIncome) R.string.category_type_income_short else R.string.category_type_expense_short),
+                        text = stringResource(if (isIncome) Res.string.category_type_income_short else Res.string.category_type_expense_short),
                         style = MaterialTheme.typography.bodyLarge.copy(
                             color = if (isIncome) customColors.amountPositiveColor else customColors.amountNegativeColor,
                             fontSize = 18.sp

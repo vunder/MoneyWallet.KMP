@@ -32,11 +32,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.catalogs_activity_title
+import moneywallet.composeapp.generated.resources.catalogs_categories
+import moneywallet.composeapp.generated.resources.catalogs_projects
+import moneywallet.composeapp.generated.resources.catalogs_receivers
+import moneywallet.composeapp.generated.resources.catalogs_tags
+import moneywallet.composeapp.generated.resources.search
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoriesCatalogScreen
 import ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation.ProjectsCatalogScreen
 import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.presentation.ReceiversCatalogScreen
@@ -72,7 +78,7 @@ fun CatalogsScreen(
                 colors = topAppBarColorsDefault(),
                 title = {
                     if (!searchMode)
-                        Text(stringResource(id = R.string.catalogs_activity_title))
+                        Text(stringResource(Res.string.catalogs_activity_title))
 
                     AnimatedVisibility(visible = searchMode) {
                         val (getSearchText, setSearchText) = remember { mutableStateOf("") }
@@ -133,7 +139,7 @@ fun CatalogsScreen(
                 actions = {
                     AnimatedVisibility(visible = !searchMode) {
                         IconButton(onClick = { searchMode = true }) {
-                            Icon(Icons.Default.Search, stringResource(id = R.string.search))
+                            Icon(Icons.Default.Search, stringResource(Res.string.search))
                         }
                     }
                 }
@@ -145,7 +151,12 @@ fun CatalogsScreen(
             TabRow(selectedTabIndex = pagerState.currentPage) {
                 Tab(
                     selected = pagerState.currentPage == 0,
-                    text = { Text(text = stringResource(id = R.string.catalogs_receivers), fontSize = 10.sp) },
+                    text = {
+                        Text(
+                            text = stringResource(Res.string.catalogs_receivers),
+                            fontSize = 10.sp
+                        )
+                    },
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(0)
@@ -154,7 +165,12 @@ fun CatalogsScreen(
                 )
                 Tab(
                     selected = pagerState.currentPage == 1,
-                    text = { Text(text = stringResource(id = R.string.catalogs_categories), fontSize = 11.sp) },
+                    text = {
+                        Text(
+                            text = stringResource(Res.string.catalogs_categories),
+                            fontSize = 11.sp
+                        )
+                    },
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(1)
@@ -163,7 +179,12 @@ fun CatalogsScreen(
                 )
                 Tab(
                     selected = pagerState.currentPage == 2,
-                    text = { Text(text = stringResource(id = R.string.catalogs_projects), fontSize = 13.sp) },
+                    text = {
+                        Text(
+                            text = stringResource(Res.string.catalogs_projects),
+                            fontSize = 13.sp
+                        )
+                    },
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(2)
@@ -172,7 +193,7 @@ fun CatalogsScreen(
                 )
                 Tab(
                     selected = pagerState.currentPage == 3,
-                    text = { Text(stringResource(id = R.string.catalogs_tags)) },
+                    text = { Text(stringResource(Res.string.catalogs_tags)) },
                     onClick = {
                         coroutineScope.launch {
                             pagerState.animateScrollToPage(3)

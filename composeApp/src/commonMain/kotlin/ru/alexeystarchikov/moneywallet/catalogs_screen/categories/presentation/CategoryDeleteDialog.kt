@@ -4,9 +4,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.category_delete
+import moneywallet.composeapp.generated.resources.category_delete_message
+import moneywallet.composeapp.generated.resources.category_delete_title
+import moneywallet.composeapp.generated.resources.dialog_no
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -17,16 +21,16 @@ fun CategoryDeleteDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.category_delete_title)) },
-        text = { Text(stringResource(id = R.string.category_delete_message, name)) },
+        title = { Text(stringResource(Res.string.category_delete_title)) },
+        text = { Text(stringResource(Res.string.category_delete_message, name)) },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_no))
+                Text(stringResource(Res.string.dialog_no))
             }
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(stringResource(id = R.string.category_delete))
+                Text(stringResource(Res.string.category_delete))
             }
         }
     )
