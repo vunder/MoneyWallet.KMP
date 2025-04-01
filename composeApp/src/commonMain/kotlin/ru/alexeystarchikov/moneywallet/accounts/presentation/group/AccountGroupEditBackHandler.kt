@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.group
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import ru.alexeystarchikov.moneywallet.BackHandler
 
 @Composable
 fun AccountGroupEditBackHandler(

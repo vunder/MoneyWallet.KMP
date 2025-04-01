@@ -5,10 +5,13 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_details_match_balance
+import moneywallet.composeapp.generated.resources.account_details_match_balance_description
+import moneywallet.composeapp.generated.resources.dialog_no
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -17,28 +20,28 @@ fun AccountBalanceMatchDialog(
     onConfirm: () -> Unit
 ) {
     AlertDialog(
-        title = { Text(stringResource(id = R.string.account_details_match_balance)) },
+        title = { Text(stringResource(Res.string.account_details_match_balance)) },
         text = {
             Text(
-                text = stringResource(id = R.string.account_details_match_balance_description),
+                text = stringResource(Res.string.account_details_match_balance_description),
                 textAlign = TextAlign.Justify
             )
         },
         onDismissRequest = onDismiss,
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(text = stringResource(id = R.string.account_details_match_balance))
+                Text(text = stringResource(Res.string.account_details_match_balance))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.dialog_no))
+                Text(text = stringResource(Res.string.dialog_no))
             }
         }
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewAccountBalanceMatchDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

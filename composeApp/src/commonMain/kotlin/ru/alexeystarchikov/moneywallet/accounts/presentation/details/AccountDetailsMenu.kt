@@ -11,8 +11,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_details_interest_setup
+import moneywallet.composeapp.generated.resources.account_details_match_balance
+import moneywallet.composeapp.generated.resources.account_details_projection
+import moneywallet.composeapp.generated.resources.account_details_show_details
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.budget_edit
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 
 @Composable
@@ -35,7 +41,7 @@ fun AccountDetailsMenu(
         onDismissRequest = { menuExpanded = false }
     ) {
         DropdownMenuItem(
-            text = { ContextMenuText(stringResource(id = R.string.account_details_match_balance)) },
+            text = { ContextMenuText(stringResource(Res.string.account_details_match_balance)) },
             onClick = {
                 menuExpanded = false
                 onMatchBalance()
@@ -43,7 +49,7 @@ fun AccountDetailsMenu(
         )
         if (hasProjection) {
             DropdownMenuItem(
-                text = { ContextMenuText(stringResource(id = R.string.account_details_projection)) },
+                text = { ContextMenuText(stringResource(Res.string.account_details_projection)) },
                 onClick = {
                     menuExpanded = false
                     onProjection()
@@ -52,7 +58,7 @@ fun AccountDetailsMenu(
         }
         if (hasInterest) {
             DropdownMenuItem(
-                text = { ContextMenuText(stringResource(id = R.string.account_details_interest_setup)) },
+                text = { ContextMenuText(stringResource(Res.string.account_details_interest_setup)) },
                 onClick = {
                     menuExpanded = false
                     onSetupInterest()
@@ -60,21 +66,21 @@ fun AccountDetailsMenu(
             )
         }
         DropdownMenuItem(
-            text = { ContextMenuText(stringResource(id = R.string.budget_edit)) },
+            text = { ContextMenuText(stringResource(Res.string.budget_edit)) },
             onClick = {
                 menuExpanded = false
                 onEdit()
             }
         )
         DropdownMenuItem(
-            text = { ContextMenuText(stringResource(id = R.string.account_details_show_details)) },
+            text = { ContextMenuText(stringResource(Res.string.account_details_show_details)) },
             onClick = {
                 menuExpanded = false
                 onDetails()
             }
         )
         DropdownMenuItem(
-            text = { ContextMenuText(stringResource(id = R.string.budget_delete)) },
+            text = { ContextMenuText(stringResource(Res.string.budget_delete)) },
             onClick = {
                 menuExpanded = false
                 onDelete()

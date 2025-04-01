@@ -23,11 +23,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_group_create_title
+import moneywallet.composeapp.generated.resources.account_group_edit_cancel_changes
+import moneywallet.composeapp.generated.resources.account_group_edit_confirm_cancel
+import moneywallet.composeapp.generated.resources.account_group_edit_has_changed
+import moneywallet.composeapp.generated.resources.account_group_edit_title
+import moneywallet.composeapp.generated.resources.dialog_no
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountGroupSaveErrorSnack
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
@@ -47,8 +53,8 @@ fun AccountGroupEditScreen(
     if (askToGoBack) {
         AlertDialog(
             onDismissRequest = { askToGoBack = false },
-            title = { Text(stringResource(id = R.string.account_group_edit_has_changed)) },
-            text = { Text(stringResource(id = R.string.account_group_edit_cancel_changes)) },
+            title = { Text(stringResource(Res.string.account_group_edit_has_changed)) },
+            text = { Text(stringResource(Res.string.account_group_edit_cancel_changes)) },
             confirmButton = {
                 TextButton(onClick = {
                     askToGoBack = false
@@ -58,12 +64,12 @@ fun AccountGroupEditScreen(
                         onGoBack()
                     }
                 }) {
-                    Text(stringResource(id = R.string.account_group_edit_confirm_cancel))
+                    Text(stringResource(Res.string.account_group_edit_confirm_cancel))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { askToGoBack = false }) {
-                    Text(stringResource(id = R.string.dialog_no))
+                    Text(stringResource(Res.string.dialog_no))
                 }
             }
         )
@@ -93,7 +99,16 @@ fun AccountGroupEditScreen(
             val isNewAccount by viewModel.isNewGroup.collectAsState()
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(id = if (isNewAccount) R.string.account_group_create_title else R.string.account_group_edit_title)) },
+                title = {
+                    Text(
+                        text = stringResource(
+                            if (isNewAccount)
+                                Res.string.account_group_create_title
+                            else
+                                Res.string.account_group_edit_title
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = {
                         if (viewModel.changed.value)

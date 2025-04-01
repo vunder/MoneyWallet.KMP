@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
@@ -46,17 +45,22 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.paging.compose.collectAsLazyPagingItems
+import app.cash.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.search
+import moneywallet.composeapp.generated.resources.transaction_create_title
+import moneywallet.composeapp.generated.resources.transactions_filter_hide_total_sum
+import moneywallet.composeapp.generated.resources.transactions_filter_total_sum
+import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.BackHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
@@ -128,11 +132,11 @@ fun AccountDetailsScreen(
 
     if (filterPanelData.first.isNotBlank() || filterPanelData.second > 0) {
         val message = stringResource(
-            id = R.string.transactions_filter_total_sum,
+            Res.string.transactions_filter_total_sum,
             filterPanelData.first,
             filterPanelData.second
         )
-        val actionText = stringResource(id = R.string.transactions_filter_hide_total_sum)
+        val actionText = stringResource(Res.string.transactions_filter_hide_total_sum)
         LaunchedEffect(filterPanelData, searchMode) {
             if (snackbarHostState.currentSnackbarData?.visuals?.duration == SnackbarDuration.Indefinite)
                 snackbarHostState.currentSnackbarData?.dismiss()
@@ -284,7 +288,7 @@ fun AccountDetailsScreen(
                         // Search
                         AnimatedVisibility(visible = !searchMode) {
                             IconButton(onClick = { searchMode = true }) {
-                                Icon(Icons.Default.Search, stringResource(id = R.string.search))
+                                Icon(Icons.Default.Search, stringResource(Res.string.search))
                             }
                         }
 
@@ -328,7 +332,7 @@ fun AccountDetailsScreen(
 
             AnimatedVisibility(visible = fabVisibility) {
                 FloatingActionButton(onClick = { onAddTransaction(account.id) }) {
-                    Icon(Icons.Default.Add, stringResource(id = R.string.transaction_create_title))
+                    Icon(Icons.Default.Add, stringResource(Res.string.transaction_create_title))
                 }
             }
         }

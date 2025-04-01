@@ -10,13 +10,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_edit_consider
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun AccountOpenComponent(
+fun AccountConsiderComponent(
     modifier: Modifier = Modifier,
     value: Boolean,
     onValueChange: (Boolean) -> Unit
@@ -34,7 +35,7 @@ fun AccountOpenComponent(
         Switch(checked = value, onCheckedChange = null)
         Spacer(Modifier.size(8.dp))
         Text(
-            text = stringResource(id = if (value) R.string.account_edit_state_open else R.string.account_edit_state_closed),
+            text = stringResource(Res.string.account_edit_consider),
             color = MaterialTheme.colorScheme.onSurface
         )
     }

@@ -29,13 +29,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_group_edit_add_account
+import moneywallet.composeapp.generated.resources.account_group_edit_delete_account
+import moneywallet.composeapp.generated.resources.account_group_edit_name
+import moneywallet.composeapp.generated.resources.account_no_accounts
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -55,7 +59,7 @@ fun AccountGroupEditContent(
             modifier = Modifier.fillMaxWidth(),
             value = name,
             onValueChange = onNameChange,
-            label = { Text(stringResource(id = R.string.account_group_edit_name)) },
+            label = { Text(stringResource(Res.string.account_group_edit_name)) },
             singleLine = true
         )
 
@@ -63,7 +67,7 @@ fun AccountGroupEditContent(
 
         TextButton(onClick = onAddAccount) {
             Icon(Icons.Default.Add, null)
-            Text(stringResource(id = R.string.account_group_edit_add_account))
+            Text(stringResource(Res.string.account_group_edit_add_account))
         }
 
         Box(Modifier.fillMaxSize()) {
@@ -77,7 +81,7 @@ fun AccountGroupEditContent(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 30.dp),
-                    text = stringResource(id = R.string.account_no_accounts),
+                    text = stringResource(Res.string.account_no_accounts),
                     style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
                     textAlign = TextAlign.Center
                 )
@@ -116,7 +120,7 @@ fun AccountGroupEditContent(
                                 this@SwipeToDismissBox.AnimatedVisibility(visible = dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
                                     Icon(
                                         Icons.Default.Delete,
-                                        contentDescription = stringResource(id = R.string.account_group_edit_delete_account),
+                                        contentDescription = stringResource(Res.string.account_group_edit_delete_account),
                                     )
                                 }
                             }

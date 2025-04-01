@@ -17,11 +17,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -32,29 +31,28 @@ fun AccountTypeSelector(
     onValueChange: (AccountType) -> Unit
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
-    val localContext = LocalContext.current
     val items = remember {
         mapOf(
-            AccountType.Cash to localContext.getString(R.string.account_type_cash),
-            AccountType.BankAccount to localContext.getString(R.string.account_type_bankaccount),
-            AccountType.DebitCard to localContext.getString(R.string.account_type_debitcard),
-            AccountType.CreditCard to localContext.getString(R.string.account_type_creditcard),
-            AccountType.Credit to localContext.getString(R.string.account_type_credit),
-            AccountType.Investments to localContext.getString(R.string.account_type_investments),
-            AccountType.Loan to localContext.getString(R.string.account_type_loan),
-            AccountType.Deposit to localContext.getString(R.string.account_type_deposit),
-            AccountType.Other to localContext.getString(R.string.account_type_other),
+            AccountType.Cash to Res.string.account_type_cash,
+            AccountType.BankAccount to Res.string.account_type_bankaccount,
+            AccountType.DebitCard to Res.string.account_type_debitcard,
+            AccountType.CreditCard to Res.string.account_type_creditcard,
+            AccountType.Credit to Res.string.account_type_credit,
+            AccountType.Investments to Res.string.account_type_investments,
+            AccountType.Loan to Res.string.account_type_loan,
+            AccountType.Deposit to Res.string.account_type_deposit,
+            AccountType.Other to Res.string.account_type_other
         )
     }
     Column(modifier = modifier.clickable { dropDownMenu = true }) {
         Text(
-            stringResource(id = R.string.account_edit_type),
+            stringResource(Res.string.account_edit_type),
             color = MaterialTheme.colorScheme.onSurface
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 modifier = Modifier.weight(1f),
-                text = items[value] ?: "",
+                text = items[value]?.let { stringResource(it) } ?: "",
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 18.sp
             )
@@ -70,7 +68,7 @@ fun AccountTypeSelector(
                 DropdownMenuItem(
                     text = {
                         Text(
-                            text = it.value,
+                            text = stringResource(it.value),
                             color = MaterialTheme.colorScheme.onSurface
                         )
                     },

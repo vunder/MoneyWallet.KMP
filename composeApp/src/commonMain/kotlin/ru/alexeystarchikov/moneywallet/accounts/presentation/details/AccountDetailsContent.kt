@@ -14,13 +14,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
-import androidx.paging.compose.LazyPagingItems
-import ru.alexeystarchikov.moneywallet.R
+import app.cash.paging.compose.LazyPagingItems
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_details_no_transactions
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import kotlin.uuid.Uuid
@@ -47,7 +48,7 @@ fun AccountDetailsContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 55.dp),
-                text = stringResource(id = R.string.account_details_no_transactions),
+                text = stringResource(Res.string.account_details_no_transactions),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 30.sp),
                 textAlign = TextAlign.Center
             )
