@@ -13,7 +13,6 @@ android-maps-utils = "3.11.0"
 biometric = "1.1.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
-composable-timeline-view = "0.6"
 compose-calendar = "2.6.2"
 compose-investigator = "1.5.11-0.2.1"
 build-konfig = "0.17.0"
@@ -102,7 +101,6 @@ navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-co
 #androidx-navigation-safeargs = { module = "androidx.navigation:navigation-safe-args-gradle-plugin", version.ref = "navigation-compose" }
 billingclient-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "android-billing-ktx" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
-compose-timelineview = { module = "com.github.yeocak:ComposableTimelineView", version.ref = "composable-timeline-view" }
 compose-calendar = { module = "com.kizitonwose.calendar:compose-multiplatform", version.ref = "compose-calendar" }
 core-ktx = { module = "androidx.core:core-ktx", version.ref = "core-ktx" }
 datastore-preferences = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore-preferences" }

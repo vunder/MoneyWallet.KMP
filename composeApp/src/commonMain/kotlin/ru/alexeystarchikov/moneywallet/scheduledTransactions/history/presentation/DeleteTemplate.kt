@@ -1,54 +1,40 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
-import com.yeocak.timelineview.TimelineView
-import ru.alexeystarchikov.moneywallet.R
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.schedule_history_edit_type_delete
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 @Composable
-fun NothingToExecuteAutomaticallyTemplate(item: HistoryItemModel) {
-    ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
-        val (node, data) = createRefs()
-
-        TimelineView.SingleNode(
-            modifier = Modifier.constrainAs(node) {
-                height = Dimension.fillToConstraints
-                top.linkTo(parent.top)
-                bottom.linkTo(parent.bottom)
-            },
-            color = MaterialTheme.colorScheme.primary,
-            nodeType = TimelineView.NodeType.FIRST,
-            nodeSize = 50f,
-            isDashed = true,
-            isChecked = false
-        )
-
+fun DeleteTemplate(
+    position: TimelineNodePosition,
+    item: HistoryItemModel
+) {
+    TimelineNode(
+        position = position,
+        circleParameters = CircleParametersDefaults.circleParameters(
+            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            stroke = StrokeParameters(color = MaterialTheme.colorScheme.primary, width = 4.dp)
+        ),
+        lineParameters = LineParametersDefaults.solid(MaterialTheme.colorScheme.primary)
+    ) { modifier ->
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .padding(vertical = 10.dp, horizontal = 8.dp)
-                .constrainAs(data) {
-                    width = Dimension.fillToConstraints
-                    start.linkTo(node.end)
-                    end.linkTo(parent.end)
-                }
         ) {
             Text(
-                text = stringResource(id = R.string.schedule_history_edit_type_nothing_to_execute_automatically),
+                text = stringResource(Res.string.schedule_history_edit_type_delete),
                 style = MaterialTheme.typography.headlineMedium
             )
             Text(
@@ -61,9 +47,10 @@ fun NothingToExecuteAutomaticallyTemplate(item: HistoryItemModel) {
 
 @Preview
 @Composable
-fun NothingToExecuteAutomaticallyTemplatePreview() {
-    NothingToExecuteAutomaticallyTemplate(
-        HistoryItemModel(
+fun DeleteTemplatePreview() {
+    DeleteTemplate(
+        position = TimelineNodePosition.MIDDLE,
+        item = HistoryItemModel(
             "",
             ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",

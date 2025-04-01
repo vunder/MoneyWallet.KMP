@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -10,67 +11,80 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pageview
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
-import com.yeocak.timelineview.TimelineView
-import ru.alexeystarchikov.moneywallet.R
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.schedule_history_edit_type_edit_and_execute
+import moneywallet.composeapp.generated.resources.schedule_history_edit_type_skip_next
+import moneywallet.composeapp.generated.resources.transfer_dest
+import moneywallet.composeapp.generated.resources.transfer_source
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
-    ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
-        val (node, data) = createRefs()
-
-        TimelineView.SingleNode(
-            modifier = Modifier.constrainAs(node) {
-                height = Dimension.fillToConstraints
-                top.linkTo(parent.top)
-                bottom.linkTo(parent.bottom)
-            },
-            color = MaterialTheme.colorScheme.primary,
-            nodeType = TimelineView.NodeType.MIDDLE,
-            nodeSize = 50f,
-            isDashed = false,
-            isChecked = false
-        )
-
+fun EditAndExecuteTemplate(
+    position: TimelineNodePosition,
+    item: HistoryItemModel,
+    prevItem: HistoryItemModel?,
+    viewTransactionClick: () -> Unit
+) {
+    TimelineNode(
+        position = position,
+        circleParameters = CircleParametersDefaults.circleParameters(
+            backgroundColor = MaterialTheme.colorScheme.primary
+        ),
+        lineParameters = LineParametersDefaults.solid(MaterialTheme.colorScheme.primary),
+        onClick = {
+            if (item.hasTransaction) {
+                viewTransactionClick()
+            }
+        }
+    ) { modifier ->
         Column(
-            modifier = Modifier
+            modifier = modifier
                 .padding(vertical = 10.dp, horizontal = 8.dp)
-                .constrainAs(data) {
-                    width = Dimension.fillToConstraints
-                    start.linkTo(node.end)
-                    end.linkTo(parent.end)
-                }
         ) {
-            Text(
-                text = stringResource(id = R.string.schedule_history_edit_type_edit),
-                style = MaterialTheme.typography.headlineMedium
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f),
+                    text = stringResource(Res.string.schedule_history_edit_type_edit_and_execute),
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                if (item.hasTransaction) {
+                    Icon(Icons.Default.Pageview, null)
+                }
+            }
             Text(
                 text = item.processingDateText,
                 style = MaterialTheme.typography.bodyLarge
             )
             Row {
                 Text(
-                    text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                    text = stringResource(Res.string.schedule_history_edit_type_skip_next),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
@@ -80,7 +94,7 @@ fun EditTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
                 )
             }
 
-            val changeLog = buildChangelog(item = item, prevItem = prevItem, includeScheduleFor = true)
+            val changeLog = buildChangelog(item = item, prevItem = prevItem)
             if (changeLog.isNotBlank())
                 Text(
                     modifier = Modifier.padding(top = 4.dp),
@@ -99,9 +113,9 @@ fun EditTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
 
                 val categoryText = if (item.amount is Amount.TransferAmount) {
                     if (item.amount.isIncome)
-                        stringResource(id = R.string.transfer_source, item.otherAccountName ?: "")
+                        stringResource(Res.string.transfer_source, item.otherAccountName ?: "")
                     else
-                        stringResource(id = R.string.transfer_dest, item.otherAccountName ?: "")
+                        stringResource(Res.string.transfer_dest, item.otherAccountName ?: "")
                 } else {
                     item.categoryName
                 }
@@ -193,8 +207,9 @@ fun EditTemplate(item: HistoryItemModel, prevItem: HistoryItemModel?) {
 
 @Preview
 @Composable
-fun EditTemplatePreview() {
-    EditTemplate(
+fun EditAndExecuteTemplatePreview() {
+    EditAndExecuteTemplate(
+        position = TimelineNodePosition.MIDDLE,
         item = HistoryItemModel(
             id = "",
             editMode = ScheduleEditHistory.Create,
@@ -223,31 +238,33 @@ fun EditTemplatePreview() {
             amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
             categoryName = "Cat1:Cat2",
             projectName = "Project1:Project2",
-            memo = "Some notes for the scheduled transaction that could take more that one line",
+            memo = "Some notes for the scheduled transaction",
             hasSplits = false,
             otherAccountName = null,
             type = ScheduleType.EveryDay,
             repeatPeriod = null,
             repeatCount = null,
-            nextPayDateText = "24.11.2023",
+            nextPayDateText = "03.12.2023",
             payedCount = 0
-        )
+        ),
+        viewTransactionClick = {}
     )
 }
 
-@Preview
+@Preview//(widthDp = 200)
 @Composable
-fun EditTemplate1Preview() {
-    EditTemplate(
+fun EditAndExecuteTemplateWithTransactionPreview() {
+    EditAndExecuteTemplate(
+        position = TimelineNodePosition.MIDDLE,
         item = HistoryItemModel(
             id = "",
             editMode = ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
-            receiverName = null,
+            receiverName = "Some receiver",
             accountName = "My cash",
             amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
-            categoryName = null,
-            projectName = null,
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
             memo = "Some notes for the scheduled transaction",
             hasSplits = false,
             otherAccountName = null,
@@ -256,25 +273,26 @@ fun EditTemplate1Preview() {
             repeatCount = null,
             nextPayDateText = "23.11.2023",
             payedCount = 0,
-            tags = listOf("123", "abc", "123:abc")
+            hasTransaction = true
         ),
         prevItem = HistoryItemModel(
             id = "",
             editMode = ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",
-            receiverName = null,
+            receiverName = "Some receiver",
             accountName = "My cash",
             amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
-            categoryName = null,
-            projectName = null,
-            memo = "Some notes for the scheduled transaction that could take more that one line",
+            categoryName = "Cat1:Cat2",
+            projectName = "Project1:Project2",
+            memo = "Some notes for the scheduled transaction",
             hasSplits = false,
             otherAccountName = null,
             type = ScheduleType.EveryDay,
             repeatPeriod = null,
             repeatCount = null,
-            nextPayDateText = "24.11.2023",
+            nextPayDateText = "03.12.2023",
             payedCount = 0
-        )
+        ),
+        viewTransactionClick = {}
     )
 }

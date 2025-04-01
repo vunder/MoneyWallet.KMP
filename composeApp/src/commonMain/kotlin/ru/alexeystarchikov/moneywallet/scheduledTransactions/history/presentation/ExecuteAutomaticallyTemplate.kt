@@ -14,60 +14,55 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pageview
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.constraintlayout.compose.ConstraintLayout
 import androidx.constraintlayout.compose.Dimension
 import androidx.constraintlayout.compose.Visibility
-import com.yeocak.timelineview.TimelineView
-import ru.alexeystarchikov.moneywallet.R
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.schedule_history_edit_type_execute_automatically
+import moneywallet.composeapp.generated.resources.schedule_history_edit_type_skip_next
+import moneywallet.composeapp.generated.resources.schedule_history_planned_date
+import moneywallet.composeapp.generated.resources.transfer_dest
+import moneywallet.composeapp.generated.resources.transfer_source
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun EditAndExecuteTemplate(
+fun ExecuteAutomaticallyTemplate(
+    position: TimelineNodePosition,
     item: HistoryItemModel,
     prevItem: HistoryItemModel?,
     viewTransactionClick: () -> Unit
 ) {
-    ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
-        val (node, data) = createRefs()
-
-        TimelineView.SingleNode(
-            modifier = Modifier.constrainAs(node) {
-                height = Dimension.fillToConstraints
-                top.linkTo(parent.top)
-                bottom.linkTo(parent.bottom)
-            },
-            color = MaterialTheme.colorScheme.primary,
-            nodeType = TimelineView.NodeType.MIDDLE,
-            nodeSize = 50f,
-            isDashed = false,
-            isChecked = true
-        )
-
+    TimelineNode(
+        position = position,
+        circleParameters = CircleParametersDefaults.circleParameters(
+            backgroundColor = MaterialTheme.colorScheme.primary,
+            stroke = StrokeParameters(color = MaterialTheme.colorScheme.primary, width = 4.dp)
+        ),
+        lineParameters = LineParametersDefaults.solid(MaterialTheme.colorScheme.primary),
+        onClick = {
+            if (item.hasTransaction) {
+                viewTransactionClick()
+            }
+        }
+    ) { modifier ->
         Column(
-            modifier = Modifier
-                .padding(vertical = 10.dp, horizontal = 8.dp)
-                .constrainAs(data) {
-                    width = Dimension.fillToConstraints
-                    start.linkTo(node.end)
-                    end.linkTo(parent.end)
-                }
+            modifier = modifier.padding(vertical = 10.dp, horizontal = 8.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -75,23 +70,33 @@ fun EditAndExecuteTemplate(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Text(
-                    modifier = Modifier.weight(1f),
-                    text = stringResource(id = R.string.schedule_history_edit_type_edit_and_execute),
+                    text = stringResource(Res.string.schedule_history_edit_type_execute_automatically),
                     style = MaterialTheme.typography.headlineMedium
                 )
                 if (item.hasTransaction) {
-                    IconButton(onClick = viewTransactionClick) {
-                        Icon(Icons.Default.Pageview, null)
-                    }
+                    Icon(Icons.Default.Pageview, null)
                 }
             }
             Text(
                 text = item.processingDateText,
                 style = MaterialTheme.typography.bodyLarge
             )
+            prevItem?.let {
+                Row {
+                    Text(
+                        text = stringResource(Res.string.schedule_history_planned_date),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    Text(
+                        modifier = Modifier.padding(start = 4.dp),
+                        text = prevItem.nextPayDateText,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                }
+            }
             Row {
                 Text(
-                    text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                    text = stringResource(Res.string.schedule_history_edit_type_skip_next),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
@@ -100,16 +105,6 @@ fun EditAndExecuteTemplate(
                     style = MaterialTheme.typography.bodyMedium
                 )
             }
-
-            val changeLog = buildChangelog(item = item, prevItem = prevItem)
-            if (changeLog.isNotBlank())
-                Text(
-                    modifier = Modifier.padding(top = 4.dp),
-                    text = changeLog,
-                    fontSize = 10.sp,
-                    lineHeight = 12.sp,
-                    style = MaterialTheme.typography.bodySmall
-                )
 
             ConstraintLayout(
                 modifier = Modifier
@@ -120,9 +115,9 @@ fun EditAndExecuteTemplate(
 
                 val categoryText = if (item.amount is Amount.TransferAmount) {
                     if (item.amount.isIncome)
-                        stringResource(id = R.string.transfer_source, item.otherAccountName ?: "")
+                        stringResource(Res.string.transfer_source, item.otherAccountName ?: "")
                     else
-                        stringResource(id = R.string.transfer_dest, item.otherAccountName ?: "")
+                        stringResource(Res.string.transfer_dest, item.otherAccountName ?: "")
                 } else {
                     item.categoryName
                 }
@@ -214,8 +209,9 @@ fun EditAndExecuteTemplate(
 
 @Preview
 @Composable
-fun EditAndExecuteTemplatePreview() {
-    EditAndExecuteTemplate(
+fun ExecuteAutomaticallyTemplatePreview() {
+    ExecuteAutomaticallyTemplate(
+        position = TimelineNodePosition.MIDDLE,
         item = HistoryItemModel(
             id = "",
             editMode = ScheduleEditHistory.Create,
@@ -250,17 +246,18 @@ fun EditAndExecuteTemplatePreview() {
             type = ScheduleType.EveryDay,
             repeatPeriod = null,
             repeatCount = null,
-            nextPayDateText = "03.12.2023",
+            nextPayDateText = "23.12.2023",
             payedCount = 0
         ),
         viewTransactionClick = {}
     )
 }
 
-@Preview(widthDp = 200)
+@Preview
 @Composable
-fun EditAndExecuteTemplateWithTransactionPreview() {
-    EditAndExecuteTemplate(
+fun ExecuteAutomaticallyTemplateWithTransactionPreview() {
+    ExecuteAutomaticallyTemplate(
+        position = TimelineNodePosition.MIDDLE,
         item = HistoryItemModel(
             id = "",
             editMode = ScheduleEditHistory.Create,
@@ -295,7 +292,7 @@ fun EditAndExecuteTemplateWithTransactionPreview() {
             type = ScheduleType.EveryDay,
             repeatPeriod = null,
             repeatCount = null,
-            nextPayDateText = "03.12.2023",
+            nextPayDateText = "23.12.2023",
             payedCount = 0
         ),
         viewTransactionClick = {}

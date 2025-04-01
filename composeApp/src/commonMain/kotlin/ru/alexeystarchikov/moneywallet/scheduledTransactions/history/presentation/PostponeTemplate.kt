@@ -2,54 +2,42 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentati
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
-import com.yeocak.timelineview.TimelineView
-import ru.alexeystarchikov.moneywallet.R
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.schedule_history_edit_type_postpone
+import moneywallet.composeapp.generated.resources.schedule_history_edit_type_skip_next
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 @Composable
-fun SkipTemplate(item: HistoryItemModel) {
-    ConstraintLayout(modifier = Modifier.fillMaxWidth()) {
-        val (node, data) = createRefs()
-
-        TimelineView.SingleNode(
-            modifier = Modifier.constrainAs(node) {
-                height = Dimension.fillToConstraints
-                top.linkTo(parent.top)
-                bottom.linkTo(parent.bottom)
-            },
-            color = MaterialTheme.colorScheme.primary,
-            nodeType = TimelineView.NodeType.MIDDLE,
-            nodeSize = 50f,
-            isDashed = true,
-            isChecked = false
-        )
-
+fun PostponeTemplate(
+    position: TimelineNodePosition,
+    item: HistoryItemModel
+) {
+    TimelineNode(
+        position = position,
+        circleParameters = CircleParametersDefaults.circleParameters(
+            backgroundColor = Color.Transparent,
+            stroke = StrokeParameters(color = Color.Transparent, width = 4.dp)
+        ),
+        lineParameters = LineParametersDefaults.dash(MaterialTheme.colorScheme.primary)
+    ) { modifier ->
         Column(
-            modifier = Modifier
-                .padding(vertical = 10.dp, horizontal = 8.dp)
-                .constrainAs(data) {
-                    width = Dimension.fillToConstraints
-                    start.linkTo(node.end)
-                    end.linkTo(parent.end)
-                }
+            modifier = Modifier.padding(vertical = 10.dp, horizontal = 8.dp)
         ) {
             Text(
-                text = stringResource(id = R.string.schedule_history_edit_type_skip),
+                text = stringResource(Res.string.schedule_history_edit_type_postpone),
                 style = MaterialTheme.typography.headlineMedium
             )
             Text(
@@ -58,7 +46,7 @@ fun SkipTemplate(item: HistoryItemModel) {
             )
             Row(modifier = Modifier) {
                 Text(
-                    text = stringResource(id = R.string.schedule_history_edit_type_skip_next),
+                    text = stringResource(Res.string.schedule_history_edit_type_skip_next),
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
@@ -73,9 +61,10 @@ fun SkipTemplate(item: HistoryItemModel) {
 
 @Preview
 @Composable
-fun SkipTemplatePreview() {
-    SkipTemplate(
-        HistoryItemModel(
+fun PostponeTemplatePreview() {
+    PostponeTemplate(
+        position = TimelineNodePosition.MIDDLE,
+        item = HistoryItemModel(
             "",
             ScheduleEditHistory.Create,
             processingDateText = "13.11.2023 11:34",

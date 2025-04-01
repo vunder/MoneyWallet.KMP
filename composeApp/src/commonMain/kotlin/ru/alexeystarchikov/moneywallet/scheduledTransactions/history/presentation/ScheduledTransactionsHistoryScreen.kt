@@ -12,10 +12,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.collectAsLazyPagingItems
-import ru.alexeystarchikov.moneywallet.R
+import app.cash.paging.compose.collectAsLazyPagingItems
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.schedule_show_history
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
@@ -32,7 +33,7 @@ fun ScheduledTransactionsHistoryScreen(
         topBar = {
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(id = R.string.schedule_show_history)) },
+                title = { Text(text = stringResource(Res.string.schedule_show_history)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -42,6 +43,7 @@ fun ScheduledTransactionsHistoryScreen(
         }
     ) { innerPaddings ->
         val data = viewModel.uiData.collectAsLazyPagingItems()
+
         ScheduledTransactionsHistoryContent(
             modifier = Modifier
                 .fillMaxSize()

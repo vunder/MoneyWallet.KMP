@@ -224,7 +224,6 @@ kotlin {
 
             // Third-party
             implementation(libs.mpandroidchart)
-            implementation(libs.compose.timelineview)
             implementation(libs.accompanist.permissions)
 
             implementation(libs.dotmimsync)
