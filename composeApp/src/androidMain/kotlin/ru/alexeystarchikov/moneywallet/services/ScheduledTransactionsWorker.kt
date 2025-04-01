@@ -215,7 +215,9 @@ class ScheduledTransactionsWorker(
                             R.string.notifications_schedule_interest_tax_memo,
                             incomeTax
                         )
-                    )
+                    ).apply {
+                        this.id = Uuid.new()
+                    }
                 database.transactionDao.add(taxesTransaction)
                 val taxesTransactionNotification =
                     ModelFactory.toNotification(database, taxesTransaction)!!

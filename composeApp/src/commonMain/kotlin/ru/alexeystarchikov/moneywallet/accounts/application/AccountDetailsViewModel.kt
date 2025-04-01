@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -380,12 +381,14 @@ class AccountDetailsViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             account.balance = account.balance!!.add(value)
             database.accountDao.update(account)
-            val transaction = Transaction()
-            transaction.amount = value
-            transaction.accountId = account.id
-            transaction.isConfirmed = true
-            transaction.date = currentLocalDateTime()
-            transaction.memo = memo
+            val transaction = Transaction(
+                id = Uuid.new(),
+                amount = value,
+                accountId = account.id,
+                isConfirmed = true,
+                date = currentLocalDateTime(),
+                memo = memo
+            )
             database.transactionDao.add(transaction)
             viewModelScope.launch(Dispatchers.IO) {
                 widgetHelper.updateAllWidgets()

@@ -202,11 +202,13 @@ class AccountEditViewModel(
                 accountModel.id = Uuid.new()
                 database.accountDao.addAccount(accountModel)
                 if (getBalanceValue().abs() > BigDecimal.fromDouble(1e-6)) {
-                    val transaction = Transaction()
-                    transaction.amount = getBalanceValue()
-                    transaction.accountId = accountModel.id
-                    transaction.isConfirmed = true
-                    transaction.memo = memoText
+                    val transaction = Transaction(
+                        id = Uuid.new(),
+                        amount = getBalanceValue(),
+                        accountId = accountModel.id,
+                        isConfirmed = true,
+                        memo = memoText
+                    )
                     database.transactionDao.add(transaction)
                     widgetHelper.updateAllWidgets()
                     val newTransactionNotification =

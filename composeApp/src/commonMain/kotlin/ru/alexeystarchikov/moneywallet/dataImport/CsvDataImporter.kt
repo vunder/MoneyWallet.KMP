@@ -44,6 +44,7 @@ class CsvDataImporter {
             if (account.startBalance > BigDecimal.ZERO) {
                 database.transactionDao.add(
                     Transaction(
+                        id = Uuid.new(),
                         date = currentLocalDateTime(),
                         accountId = account.existingAccount.id,
                         isConfirmed = true,

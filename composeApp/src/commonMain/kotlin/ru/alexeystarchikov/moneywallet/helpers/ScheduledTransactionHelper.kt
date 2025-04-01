@@ -197,6 +197,7 @@ private suspend fun doExecuteScheduledTransaction(
     //Adding new transaction
     val transaction = TransactionFactory.fromScheduledTransaction(model, database, memoProcessor)
     mutator(transaction)
+    transaction.id = Uuid.new()
     database.transactionDao.add(transaction)
     database.accountDao.updateAccountBalance(model.accountId)
     scheduledTags.forEach { tag ->
@@ -210,6 +211,7 @@ private suspend fun doExecuteScheduledTransaction(
     if (otherModel != null) {
         otherTransaction =
             TransactionFactory.fromScheduledTransaction(otherModel, database, memoProcessor)
+        otherTransaction.id = Uuid.new()
         otherTransaction.otherTransactionId = transaction.id
         database.transactionDao.add(otherTransaction)
         transaction.otherTransactionId = otherTransaction.id
@@ -224,13 +226,14 @@ private suspend fun doExecuteScheduledTransaction(
         database.accountDao.updateAccountBalance(otherModel.accountId)
     } else {
         scheduledSplits.forEach {
-            val split = Split().apply {
-                categoryId = it.categoryId
-                projectId = it.projectId
-                amount = it.amount
-                memo = memoProcessor.processTemplates(it.memo, transaction.date)
+            val split = Split(
+                id = Uuid.new(),
+                categoryId = it.categoryId,
+                projectId = it.projectId,
+                amount = it.amount,
+                memo = memoProcessor.processTemplates(it.memo, transaction.date),
                 transactionId = transaction.id
-            }
+            )
             database.transactionDao.add(split)
         }
     }

@@ -235,6 +235,7 @@ open class TransactionEditViewModel(
             when (image) {
                 is TransactionImageData.Add -> database.transactionDao.add(
                     TransactionImage(
+                        id = Uuid.new(),
                         transactionId = transactionId,
                         image = image.data,
                         note = image.note.ifBlank { null }
@@ -431,7 +432,7 @@ open class TransactionEditViewModel(
         if (transaction.id.isNotEmpty()) {
             database.transactionDao.update(transaction)
         } else {
-            database.transactionDao.add(transaction)
+            database.transactionDao.add(transaction.apply { this.id = Uuid.new() })
         }
         database.accountDao.updateAccountBalance(transaction.accountId)
         processTransactionTags(transaction.id)
@@ -442,7 +443,9 @@ open class TransactionEditViewModel(
             } else {
                 //Created new other transaction, making link
                 otherTransaction.otherTransactionId = transaction.id
-                database.transactionDao.add(otherTransaction)
+                database.transactionDao.add(otherTransaction.apply {
+                    this.id = Uuid.new()
+                })
                 transaction.otherTransactionId = otherTransaction.id
                 database.transactionDao.update(transaction)
             }
@@ -485,6 +488,7 @@ open class TransactionEditViewModel(
             val entity = when (split.state) {
                 SplitState.Add -> {
                     Split(
+                        id = Uuid.new(),
                         amount = split.item.amount.value,
                         projectId = split.item.project?.id,
                         categoryId = if (split.item.category !is CategoryUiModel.Empty) split.item.category.id else null,
@@ -546,7 +550,9 @@ open class TransactionEditViewModel(
                     }
                 }
                 if (oldLocation.id.isEmpty())
-                    database.transactionDao.add(oldLocation)
+                    database.transactionDao.add(oldLocation.apply {
+                        this.id = Uuid.new()
+                    })
                 else
                     database.transactionDao.update(oldLocation)
             }

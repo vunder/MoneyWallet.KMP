@@ -18,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.dataExport.domain.ExportModel
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
@@ -31,37 +30,17 @@ import kotlin.uuid.Uuid
 
 @Dao
 abstract class TransactionDao {
-    suspend fun add(transaction: Transaction) {
-        transaction.id = Uuid.new()
-        addTransaction(transaction)
-    }
-
-    suspend fun add(transactionLocation: TransactionLocation) {
-        transactionLocation.id = Uuid.new()
-        addTransactionLocation(transactionLocation)
-    }
-
-    suspend fun add(split: Split) {
-        split.id = Uuid.new()
-        addSplit(split)
-    }
-
-    suspend fun add(image: TransactionImage) {
-        image.id = Uuid.new()
-        addImage(image)
-    }
+    @Insert
+    abstract suspend fun add(transaction: Transaction)
 
     @Insert
-    protected abstract suspend fun addTransaction(transaction: Transaction)
+    abstract suspend fun add(transactionLocation: TransactionLocation)
 
     @Insert
-    protected abstract suspend fun addTransactionLocation(transactionLocation: TransactionLocation)
+    abstract suspend fun add(split: Split)
 
     @Insert
-    protected abstract suspend fun addSplit(split: Split)
-
-    @Insert
-    protected abstract suspend fun addImage(image: TransactionImage)
+    abstract suspend fun add(image: TransactionImage)
 
     @Update
     abstract suspend fun update(transaction: Transaction)
