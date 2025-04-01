@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
-import android.app.Activity
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -37,9 +36,8 @@ fun SyncSigninComponent(viewModel: SynchronizationPreferencesViewModel) {
     )
 
     if (!signedIn) {
-        val localContext = LocalContext.current
         SigninComponent(!signingIn) {
-            viewModel.signIn(localContext as Activity)
+            viewModel.signIn()
         }
     } else {
         val coroutineScope = rememberCoroutineScope()

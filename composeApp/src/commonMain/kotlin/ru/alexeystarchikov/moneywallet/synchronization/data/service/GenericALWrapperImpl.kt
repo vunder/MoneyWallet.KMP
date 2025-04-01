@@ -1,10 +1,9 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
-import android.app.Activity
-import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -35,22 +34,22 @@ class GenericALWrapperImpl(
     override val userId: String
         get() = _wrapper.userId
 
-    override suspend fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
+    override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
         _wrapper =
             if (syncPreferenceAccessor.authProviderFlow.first() == AuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
-        return _wrapper.initialize(activity, canUseInteractiveFlow)
+        return _wrapper.initialize(canUseInteractiveFlow)
     }
 
-    override suspend fun initialize(context: Context): Boolean {
+    override suspend fun initialize(): Boolean {
         _wrapper =
             if (syncPreferenceAccessor.authProviderFlow.first() == AuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
-        return _wrapper.initialize(context)
+        return _wrapper.initialize()
     }
 
     override fun signOut(): Flow<Boolean> = _wrapper.signOut()

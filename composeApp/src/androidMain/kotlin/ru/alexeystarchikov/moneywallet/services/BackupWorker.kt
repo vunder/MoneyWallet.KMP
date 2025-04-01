@@ -544,7 +544,7 @@ class BackupWorker(
 
     private suspend fun initCloudStorage(): Boolean {
         val channel = Channel<Boolean>()
-        authenticator.initialize(applicationContext)
+        authenticator.initialize()
         CoroutineScope(Dispatchers.IO + Job()).launch {
             authenticator.state
                 .filter { it.isDeterministic() }

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.application
 
-import android.app.Activity
 import android.content.Context
 import android.os.Build
 import androidx.lifecycle.ViewModel
@@ -224,11 +223,8 @@ class SynchronizationPreferencesViewModel(
         detailsBuilder.toString()
     }
 
-    fun signIn(activity: Activity) = viewModelScope.launch(Dispatchers.Default + SupervisorJob()) {
-        authWrapper.initialize(
-            activity,
-            true
-        )
+    fun signIn() = viewModelScope.launch(Dispatchers.Default + SupervisorJob()) {
+        authWrapper.initialize(true)
     }
 
     suspend fun signOut(context: Context): Boolean {

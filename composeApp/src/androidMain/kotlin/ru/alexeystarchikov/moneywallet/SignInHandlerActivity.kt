@@ -80,7 +80,7 @@ class SignInHandlerActivity : AppCompatActivity() {
 
         if (intent?.extras?.getBoolean(BACKUP_SIGN_IN, false) == true) {
             CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
-                if (backupAuthenticator.initialize(this@SignInHandlerActivity, true)) {
+                if (backupAuthenticator.initialize(true)) {
                     val wrapper = cloudStorageFactory.getStorage(backupAuthenticator.authHeader)
                     val quota = wrapper.getQuota()
                     if (quota.remaining >= QUOTA_LIMIT) {
@@ -94,7 +94,7 @@ class SignInHandlerActivity : AppCompatActivity() {
     }
 
     private suspend fun wrapInitialize(wrapper: AuthLayerWrapper, callback: suspend () -> Unit) {
-        if (!wrapper.initialize(this@SignInHandlerActivity, true)) {
+        if (!wrapper.initialize(true)) {
             val channel = Channel<AuthState>()
             val scope = CoroutineScope(Dispatchers.IO + Job())
             scope.launch {

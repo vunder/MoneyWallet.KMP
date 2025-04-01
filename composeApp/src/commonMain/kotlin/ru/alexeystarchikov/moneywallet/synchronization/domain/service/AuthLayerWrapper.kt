@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.service
 
-import android.app.Activity
-import android.content.Context
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
 
 interface AuthLayerWrapper {
     val state: Flow<AuthState>
@@ -14,8 +11,8 @@ interface AuthLayerWrapper {
     /**
      * Returns true when already signed-in
      */
-    suspend fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean
-    suspend fun initialize(context: Context): Boolean
+    suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean
+    suspend fun initialize(): Boolean
 
     fun signOut(): Flow<Boolean>
 }

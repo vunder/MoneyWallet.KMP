@@ -3,24 +3,41 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 import android.app.Activity
 import android.content.Context
 import android.util.Log
-import com.microsoft.identity.client.*
+import com.microsoft.identity.client.AcquireTokenSilentParameters
+import com.microsoft.identity.client.AuthenticationCallback
+import com.microsoft.identity.client.IAccount
+import com.microsoft.identity.client.IAuthenticationResult
+import com.microsoft.identity.client.IPublicClientApplication
+import com.microsoft.identity.client.ISingleAccountPublicClientApplication
+import com.microsoft.identity.client.PublicClientApplication
+import com.microsoft.identity.client.SignInParameters
+import com.microsoft.identity.client.SilentAuthenticationCallback
 import com.microsoft.identity.client.exception.MsalException
 import com.microsoft.identity.client.exception.MsalUiRequiredException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import java.util.*
 
 class MSALWrapperImpl(
     name: String,
-    scopes: Array<String>
-) : AuthLayerBase(name, scopes) {
+    scopes: Array<String>,
+    timeService: TimeService,
+    private val context: Context
+) : AuthLayerBase(name, scopes, timeService) {
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: ISingleAccountPublicClientApplication? = null
@@ -32,8 +49,9 @@ class MSALWrapperImpl(
     override val userId: String
         get() = authenticationResult?.account?.claims?.get("sub")?.toString() ?: ""// Not Signed-In
 
-    override suspend fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
+    override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
         updateState(AuthState.GettingApp)
+        val activity = (context as AndroidApp).activity!!
         PublicClientApplication.createSingleAccountPublicClientApplication(
             activity,
             R.raw.auth_config_single_account,
@@ -41,7 +59,7 @@ class MSALWrapperImpl(
         )
     }
 
-    override suspend fun doSignin(context: Context) {
+    override suspend fun doSignin() {
         updateState(AuthState.GettingApp)
         PublicClientApplication.createSingleAccountPublicClientApplication(
             context,
@@ -60,7 +78,10 @@ class MSALWrapperImpl(
         return channel.consumeAsFlow()
     }
 
-    override suspend fun getTokenExpiration(): Date? = authenticationResult?.expiresOn
+    override suspend fun getTokenExpiration(): LocalDateTime? =
+        authenticationResult?.expiresOn?.time?.let { time ->
+            Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZone.currentSystemDefault())
+        }
 
     override suspend fun onTokenExpired() {
         authenticationResult = null
@@ -248,7 +269,7 @@ class MSALWrapperImpl(
         val properties = hashMapOf<String, String>(
             "ComponentName" to name,
             "source" to source,
-            "exceptionClassName" to this::class.java.name,
+            "exceptionClassName" to (this::class.simpleName ?: ""),
             "errorCode" to this.errorCode,
             "msg" to (this.message ?: ""),
             "speRing" to (this.speRing ?: ""),

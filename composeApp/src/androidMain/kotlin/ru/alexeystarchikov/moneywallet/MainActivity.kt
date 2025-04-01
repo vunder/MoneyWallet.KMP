@@ -159,7 +159,7 @@ class MainActivity : ComposableActivityBase() {
         val coroutineScope = CoroutineScope(Dispatchers.IO)
         coroutineScope.launch {
             if (syncPreferenceAccessor.syncEnabledFlow.first()) {
-                authWrapper.initialize(this@MainActivity, false)
+                authWrapper.initialize(false)
             }
         }
         coroutineScope.launch {

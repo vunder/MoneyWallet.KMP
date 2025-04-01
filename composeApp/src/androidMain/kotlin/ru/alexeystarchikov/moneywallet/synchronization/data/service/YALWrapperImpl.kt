@@ -2,12 +2,9 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import android.app.Activity
 import android.content.Context
-import androidx.datastore.preferences.SharedPreferencesMigration
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import androidx.fragment.app.FragmentActivity
 import com.yandex.authsdk.YandexAuthLoginOptions
 import com.yandex.authsdk.YandexAuthOptions
@@ -30,37 +27,32 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import java.util.Calendar
-import java.util.Date
-import java.util.Locale
 
 class YALWrapperImpl(
     scopes: Array<String>,
     private val jwtResult: Boolean = true,
-    appContext: Context,
+    private val context: Context,
+    dataStoreFactory: DataStoreFactory,
     private val client: HttpClient,
-    private val json: Json
-) : AuthLayerBase("SyncYALWrapper", scopes) {
+    private val json: Json,
+    timeService: TimeService
+) : AuthLayerBase("SyncYALWrapper", scopes, timeService) {
     private var jwt: String? = null
     private var userInfo: YandexUserInfo? = null
     private var oauthToken: YandexAuthToken? = null
-    private val _preferences = PreferenceDataStoreFactory.create(
-        migrations = listOf(
-            SharedPreferencesMigration(
-                appContext,
-                getStorageName()
-            )
-        ),
-        produceFile = { appContext.preferencesDataStoreFile(getStorageName()) }
-    )
+    private val _preferences = dataStoreFactory.create(getStorageName())
 
     override val authHeader: String
         get() =
@@ -82,7 +74,7 @@ class YALWrapperImpl(
         val psuid: String
     )
 
-    override suspend fun doSignin(activity: Activity, canUseInteractiveFlow: Boolean) {
+    override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
         updateState(AuthState.SigningIn)
         if (checkToken()) {
             updateState(AuthState.SignedIn)
@@ -93,6 +85,7 @@ class YALWrapperImpl(
             return
         }
         CoroutineScope(Dispatchers.Default).launch {
+            val activity = (context as AndroidApp).activity!!
             if (doSigninInternal(activity)) {
                 saveToken()
                 updateState(AuthState.SignedIn)
@@ -102,14 +95,15 @@ class YALWrapperImpl(
         }
     }
 
-    override suspend fun doSignin(context: Context) {
+    override suspend fun doSignin() {
         updateState(AuthState.GettingTokenSilently)
         if (checkToken()) {
             updateState(AuthState.SignedIn)
             return
         }
         clearToken()
-        if (context !is FragmentActivity) {
+
+        if ((context as AndroidApp).activity !is FragmentActivity) {
             updateState(AuthState.NeedToSignIn)
             return
         }
@@ -119,7 +113,7 @@ class YALWrapperImpl(
             .first()
         if (hasToken) {
             CoroutineScope(Dispatchers.Default).launch {
-                if (doSigninInternal(context)) {
+                if (doSigninInternal((context as AndroidApp).activity!!)) {
                     saveToken()
                     updateState(AuthState.SignedIn)
                 } else {
@@ -144,11 +138,11 @@ class YALWrapperImpl(
         emit(true)
     }
 
-    override suspend fun getTokenExpiration(): Date? {
+    override suspend fun getTokenExpiration(): LocalDateTime? {
         if (oauthToken != null) {
-            return Calendar.getInstance(Locale.getDefault()).apply {
-                add(Calendar.SECOND, oauthToken!!.expiresIn.toInt())
-            }.time
+            return Instant.fromEpochMilliseconds(
+                timeService.getTime() + oauthToken!!.expiresIn.toInt()
+            ).toLocalDateTime(TimeZone.currentSystemDefault())
         }
         return null
     }

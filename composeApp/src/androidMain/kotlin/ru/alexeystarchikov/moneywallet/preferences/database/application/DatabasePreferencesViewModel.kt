@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
-import android.app.Activity
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
@@ -113,9 +112,9 @@ class DatabasePreferencesViewModel(
                 }
             }
 
-    suspend fun initCloudStorage(activity: Activity, forceSignIn: Boolean = true): Boolean {
+    suspend fun initCloudStorage(forceSignIn: Boolean = true): Boolean {
         val channel = Channel<Boolean>()
-        authenticator.initialize(activity, forceSignIn)
+        authenticator.initialize(forceSignIn)
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             authenticator.state
                 .filter { it.isDeterministic() }

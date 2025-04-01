@@ -150,7 +150,12 @@ actual val platformModule = module {
 
 val androidInternalInfrastructureModule = module {
     single<AuthLayerWrapper>(named("OneDrive")) {
-        MSALWrapperImpl("OneDriveMSALWrapper", arrayOf("files.readwrite"))
+        MSALWrapperImpl(
+            name = "OneDriveMSALWrapper",
+            scopes = arrayOf("files.readwrite"),
+            timeService = get(),
+            context = get()
+        )
     }
     factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
     factoryOf(::StoreCheck).bind<AppStoreCheck>()
@@ -186,21 +191,25 @@ val synchronizationModule = module {
         GenericALWrapperImpl(
             get(),
             MSALWrapperImpl(
-                "SyncMSALWrapper",
-                arrayOf(
+                name = "SyncMSALWrapper",
+                scopes = arrayOf(
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
-                )
+                ),
+                timeService = get(),
+                context = get()
             ),
             YALWrapperImpl(
-                arrayOf(
+                scopes = arrayOf(
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
                 ),
                 jwtResult = true,
-                appContext = get(),
+                context = get(),
+                dataStoreFactory = get(),
                 client = get(),
-                json = get()
+                json = get(),
+                timeService = get()
             )
         )
     }
@@ -238,8 +247,21 @@ val cloudBackupModule = module {
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
         GenericCloudStorageALWrapperImpl(
             get(),
-            MSALWrapperImpl("OneDriveStorageALWrapper", arrayOf("files.readwrite")),
-            YALWrapperImpl(emptyArray(), false, get(), get(), get())
+            MSALWrapperImpl(
+                name = "OneDriveStorageALWrapper",
+                scopes = arrayOf("files.readwrite"),
+                timeService = get(),
+                context = get()
+            ),
+            YALWrapperImpl(
+                scopes = emptyArray(),
+                jwtResult = false,
+                context = get(),
+                dataStoreFactory = get(),
+                client = get(),
+                json = get(),
+                timeService = get()
+            )
         )
     }
     singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()

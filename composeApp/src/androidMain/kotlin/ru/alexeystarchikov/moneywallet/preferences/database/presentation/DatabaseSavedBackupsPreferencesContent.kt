@@ -97,7 +97,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
 
                     if (encrypted)
                         CoroutineScope(Dispatchers.IO).launch {
-                            if (viewModel.initCloudStorage(activity)) {
+                            if (viewModel.initCloudStorage()) {
                                 viewModel.launchSavedBackupUpload(outputFile.path)
                             }
                             showBottomSheet = false
@@ -106,7 +106,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                 },
                 onUpload = {
                     CoroutineScope(Dispatchers.IO).launch {
-                        if (viewModel.initCloudStorage(activity)) {
+                        if (viewModel.initCloudStorage()) {
                             val newFile = File(activity.cacheDir, selectedFile.filename)
                             File(selectedFile.fullpath).apply {
                                 copyTo(newFile, true)

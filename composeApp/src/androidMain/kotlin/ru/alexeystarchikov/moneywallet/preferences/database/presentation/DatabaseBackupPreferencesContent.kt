@@ -94,7 +94,7 @@ fun DatabaseBackupPreferencesContent() {
                 isDialogShown = false
                 coroutineScope.launch {
                     if (it == 0) {
-                        backupToCloudStorage(viewModel, activity)
+                        backupToCloudStorage(viewModel)
                     } else {
                         backupToOtherApp(
                             activity,
@@ -115,11 +115,10 @@ fun DatabaseBackupPreferencesContent() {
     ) {
         val authProvider = viewModel.authProvider.collectAsState()
         val signedIn = viewModel.signedIn.collectAsState()
-        val activity = LocalActivity.current!!
 
         LaunchedEffect(Unit) {
             coroutineScope.launch {
-                viewModel.initCloudStorage(activity, false)
+                viewModel.initCloudStorage(false)
             }
         }
 
@@ -128,7 +127,7 @@ fun DatabaseBackupPreferencesContent() {
             onChange = {
                 viewModel.setAuthProvider(it)
                 coroutineScope.launch {
-                    viewModel.initCloudStorage(activity, true)
+                    viewModel.initCloudStorage(true)
                 }
             },
             signInState = signedIn,
@@ -315,11 +314,8 @@ fun AutoBackupPeriodComponent(
     )
 }
 
-private suspend fun backupToCloudStorage(
-    viewModel: DatabasePreferencesViewModel,
-    activity: Activity
-) {
-    if (viewModel.initCloudStorage(activity)) {
+private suspend fun backupToCloudStorage(viewModel: DatabasePreferencesViewModel) {
+    if (viewModel.initCloudStorage()) {
         viewModel.launchDatabaseBackup()
     }
 }

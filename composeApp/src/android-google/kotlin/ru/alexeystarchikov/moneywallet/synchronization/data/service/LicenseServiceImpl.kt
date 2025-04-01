@@ -143,7 +143,7 @@ class LicenseServiceImpl(
                     || lastCheck < threeDaysAgo
                     || (license != null && license.isValid && currentLocalDateTime() > license.expiresOn)))) {
             setCurrentStatus(LicenseCheckState.SigningIn)
-            val state: AuthState = if (!authWrapper.initialize(context)) {
+            val state: AuthState = if (!authWrapper.initialize()) {
                 val stateChannel = Channel<AuthState>()
                 scope.launch {
                     authWrapper.state

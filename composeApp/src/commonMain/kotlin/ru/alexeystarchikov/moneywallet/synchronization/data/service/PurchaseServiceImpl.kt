@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
-import android.util.Log
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -10,6 +9,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.serialization.ExperimentalSerializationApi
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
@@ -70,7 +70,7 @@ class PurchaseServiceImpl(private val client: HttpClient) : PurchaseService {
         }
 
     companion object {
-        private val TAG = PurchaseServiceImpl::class.java.simpleName
+        private val TAG = PurchaseServiceImpl::class.simpleName ?: ""
         private const val BASE_URL = "https://purchase-api.money-wallet.net/"
         //        private const val BASE_URL = "http://192.168.0.206:7000/"
         private const val HUAWEI = "${BASE_URL}purchase/huawei"

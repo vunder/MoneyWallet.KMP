@@ -36,22 +36,22 @@ class GenericCloudStorageALWrapperImpl(
     override val userId: String
         get() = _wrapper.userId
 
-    override suspend fun initialize(activity: Activity, canUseInteractiveFlow: Boolean): Boolean {
+    override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
         _wrapper =
             if (preferenceAccessor.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
-        return _wrapper.initialize(activity, canUseInteractiveFlow)
+        return _wrapper.initialize(canUseInteractiveFlow)
     }
 
-    override suspend fun initialize(context: Context): Boolean {
+    override suspend fun initialize(): Boolean {
         _wrapper =
             if (preferenceAccessor.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
-        return _wrapper.initialize(context)
+        return _wrapper.initialize()
     }
 
     override fun signOut(): Flow<Boolean> = _wrapper.signOut()

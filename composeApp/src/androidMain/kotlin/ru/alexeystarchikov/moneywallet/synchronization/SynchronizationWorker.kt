@@ -200,7 +200,7 @@ class SynchronizationWorker(
         if (userId.isNullOrBlank() || authHeader.isNullOrBlank()) {
             updateNotification(R.string.prefs_sync_signing_in)
             try {
-                if (!authWrapper.initialize(applicationContext)) {
+                if (!authWrapper.initialize()) {
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + Job()).launch {
                         authWrapper.state
