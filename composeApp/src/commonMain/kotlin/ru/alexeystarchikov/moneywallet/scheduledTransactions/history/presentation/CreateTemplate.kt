@@ -45,7 +45,7 @@ fun CreateTemplate(
     TimelineNode(
         position = position,
         circleParameters = CircleParametersDefaults.circleParameters(
-            backgroundColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            backgroundColor = MaterialTheme.colorScheme.surface,
             stroke = StrokeParameters(color = MaterialTheme.colorScheme.primary, width = 4.dp)
         ),
         lineParameters = LineParametersDefaults.solid(MaterialTheme.colorScheme.primary)

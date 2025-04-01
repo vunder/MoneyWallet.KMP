@@ -33,7 +33,7 @@ fun ScheduledTransactionsHistoryContent(
             }
 
             val position = when (it) {
-//                0 -> TimelineNodePosition.FIRST
+                0 -> TimelineNodePosition.FIRST
                 data.itemCount - 1 -> TimelineNodePosition.LAST
                 else -> TimelineNodePosition.MIDDLE
             }

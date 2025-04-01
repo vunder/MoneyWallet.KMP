@@ -38,18 +38,19 @@ fun TimelineNode(
             .wrapContentSize()
             .drawBehind {
                 val circleRadiusInPx = circleParameters.radius.toPx()
+                val spacerBetweenNodesInPx = spacerBetweenNodes.toPx()
 
                 lineParameters?.let {
                     val startYPosition =
                         if (position == TimelineNodePosition.FIRST)
-                            this.size.height / 2f
+                            (this.size.height + spacerBetweenNodesInPx) / 2f
                         else
                             0f
                     val endYPosition =
                         if (position == TimelineNodePosition.LAST)
-                            this.size.height / 2f
+                            (this.size.height + spacerBetweenNodesInPx) / 2f
                         else
-                            this.size.height
+                            this.size.height + spacerBetweenNodesInPx / 2f
                     drawLine(
                         brush = lineParameters.brush,
                         start = Offset(x = circleRadiusInPx, y = startYPosition),
@@ -66,9 +67,9 @@ fun TimelineNode(
                 val circleCenter = Offset(
                     x = circleRadiusInPx,
                     y = if (position == TimelineNodePosition.LAST)
-                        this.size.height / 2f
+                        (this.size.height + spacerBetweenNodesInPx) / 2f
                     else
-                        this.size.height / 2f - circleRadiusInPx
+                        (this.size.height + spacerBetweenNodesInPx) / 2f - circleRadiusInPx
                 )
 
                 drawCircle(
@@ -127,7 +128,8 @@ fun TimelineNode(
                 .defaultMinSize(minHeight = circleParameters.radius * 2)
                 .padding(
                     start = circleParameters.radius * 2 + contentStartOffset,
-                    bottom = if (position != TimelineNodePosition.LAST) spacerBetweenNodes else 0.dp
+                    top = if (position != TimelineNodePosition.FIRST) spacerBetweenNodes / 2 else 0.dp,
+                    bottom = if (position != TimelineNodePosition.LAST) spacerBetweenNodes / 2 else 0.dp
                 ),
             shape = CardDefaults.shape,
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
