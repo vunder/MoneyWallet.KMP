@@ -184,7 +184,12 @@ val mobileServicesModule = module {
 val synchronizationModule = module {
     singleOf(::PurchaseServiceImpl).bind<PurchaseService>()
     single<LicenseService> {
-        LicenseServiceImpl(get(named("GenericSync")), get(), get())
+        LicenseServiceImpl(
+            authWrapper = get(named("GenericSync")),
+            purchaseService = get(),
+            preferenceAccessor = get(),
+            context = get()
+        )
     }
     singleOf(::SyncServiceImpl).bind<SyncService>()
     single<AuthLayerWrapper>(named("GenericSync")) {
@@ -341,12 +346,13 @@ val viewModelsModule = module {
     viewModelOf(::PreferencesViewModel)
     viewModel {
         SynchronizationPreferencesViewModel(
-            get(),
-            get(),
-            get(),
-            get(named("GenericSync")),
-            get(),
-            get()
+            appPreferenceAccessor = get(),
+            syncPreferenceAccessor = get(),
+            workDb = get(),
+            authWrapper = get(named("GenericSync")),
+            licenseService = get(),
+            syncWorkerConfigurator = get(),
+            appServices = get()
         )
     }
     viewModelOf(::SecurityPreferencesViewModel)

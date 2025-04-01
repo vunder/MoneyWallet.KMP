@@ -1,20 +1,13 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
-import android.content.Intent
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Support
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.net.toUri
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toDate
@@ -28,8 +21,6 @@ import java.text.DateFormat
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
     val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
     val status by viewModel.licenseStatus.collectAsState(initial = SyncLicenseStatus.NoData)
-    val localContext = LocalContext.current
-    val coroutineScope = rememberCoroutineScope()
     val canGetLicense by viewModel.canGetLicense.collectAsState(initial = false)
 
 //    var showFreeMonthDialog by remember { mutableStateOf(false) }
@@ -61,30 +52,12 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 //    }
 
     LicenseStatusComponent(status, enabled = signedIn && canGetLicense) {
-        coroutineScope.launch {
-            viewModel.refreshLicenseStatus(localContext)
-        }
+        viewModel.refreshLicenseStatus()
     }
 
     if (signedIn) {
         SupportComponent {
-            coroutineScope.launch {
-                val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                    data = "mailto:".toUri()
-                    putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
-                    putExtra(
-                        Intent.EXTRA_SUBJECT,
-                        String.format(
-                            "#MoneyWallet %s sync license support request",
-                            BuildKonfig.VERSION_NAME
-                        )
-                    )
-                    val detailsText = viewModel.supportEmailText.first()
-
-                    putExtra(Intent.EXTRA_TEXT, detailsText)
-                }
-                localContext.startActivity(Intent.createChooser(emailIntent, "Send email..."))
-            }
+            viewModel.emailToSupport()
         }
     }
 }
@@ -96,13 +69,15 @@ fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick:
             SyncLicenseStatus.NoData -> stringResource(id = R.string.prefs_sync_license_no_data)
             is SyncLicenseStatus.FreeSubscription -> {
                 val dateString =
-                    DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate.toDate())
+                    DateFormat.getDateInstance(DateFormat.LONG)
+                        .format(status.expirationDate.toDate())
                 stringResource(id = R.string.prefs_sync_license_free_license, dateString)
             }
 
             is SyncLicenseStatus.Subscription -> {
                 val dateString =
-                    DateFormat.getDateInstance(DateFormat.LONG).format(status.expirationDate.toDate())
+                    DateFormat.getDateInstance(DateFormat.LONG)
+                        .format(status.expirationDate.toDate())
                 stringResource(id = R.string.prefs_sync_license_purchased_license, dateString)
             }
 
@@ -164,7 +139,10 @@ private fun PreviewLicenseStatusComponent_NoData_Disabled() {
 @Composable
 private fun PreviewLicenseStatusComponent_FreeSubscription() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.FreeSubscription(currentLocalDateTime(), "Goo"), true) {}
+        LicenseStatusComponent(
+            SyncLicenseStatus.FreeSubscription(currentLocalDateTime(), "Goo"),
+            true
+        ) {}
     }
 }
 
@@ -172,7 +150,10 @@ private fun PreviewLicenseStatusComponent_FreeSubscription() {
 @Composable
 private fun PreviewLicenseStatusComponent_Subscription() {
     AppTheme {
-        LicenseStatusComponent(SyncLicenseStatus.Subscription(currentLocalDateTime(), "Foo"), true) {}
+        LicenseStatusComponent(
+            SyncLicenseStatus.Subscription(currentLocalDateTime(), "Foo"),
+            true
+        ) {}
     }
 }
 

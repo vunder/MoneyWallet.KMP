@@ -49,7 +49,8 @@ import java.util.Locale
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
-    private val preferenceAccessor: SynchronizationPreferenceAccessor
+    private val preferenceAccessor: SynchronizationPreferenceAccessor,
+    private val context: Context
 ) : LicenseService {
     private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
         name = PREFS_NAME,
@@ -77,21 +78,18 @@ class LicenseServiceImpl(
     override val currentStatus: LicenseCheckState
         get() = _currentStatus
 
-    override suspend fun init(context: Context) =
-        doRefreshLicenseStatus(context, false)
+    override suspend fun init() =
+        doRefreshLicenseStatus(false)
 
-    override suspend fun refreshLicenceStatus(context: Context) =
-        doRefreshLicenseStatus(context, true)
+    override suspend fun refreshLicenceStatus() =
+        doRefreshLicenseStatus(true)
 
-    override suspend fun savedLicense(context: Context): LicenseStatusResponse? =
-        loadLicense(context)
+    override suspend fun savedLicense(): LicenseStatusResponse? =
+        loadLicense()
 
-    override suspend fun getGooglePurchase(
-        context: Context,
-        productId: String
-    ): GooglePurchaseModel? {
+    override suspend fun getGooglePurchase(productId: String): GooglePurchaseModel? {
         val googlePurchaseChannel =
-            createGoogleBilling(context, productId, productId == SyncInfo.SUBSCRIPTION_ID)
+            createGoogleBilling(productId, productId == SyncInfo.SUBSCRIPTION_ID)
         val purchase = googlePurchaseChannel.receive()
         googlePurchaseChannel.close()
         destroyGoogleBillingClient()
@@ -99,13 +97,13 @@ class LicenseServiceImpl(
         return purchase
     }
 
-    override suspend fun resetSavedLicense(context: Context) {
-        saveLicense(context, null)
+    override suspend fun resetSavedLicense() {
+        saveLicense(null)
         _licenseStatus.emit(null)
     }
 
-    private suspend fun doRefreshLicenseStatus(context: Context, forceCheck: Boolean) {
-        if (!isNetworkEnabled(context))
+    private suspend fun doRefreshLicenseStatus(forceCheck: Boolean) {
+        if (!isNetworkEnabled())
             return
 
         val preferences = context.dataStore.data.first()
@@ -120,7 +118,7 @@ class LicenseServiceImpl(
 
         val isSyncEnabled = preferenceAccessor.syncEnabledFlow.first()
 
-        if ((isSyncEnabled || forceCheck) && loadLicense(context)?.isValid != true) {
+        if ((isSyncEnabled || forceCheck) && loadLicense()?.isValid != true) {
             val lastPositiveCheck = preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]
             if (lastPositiveCheck == null) {
                 context.dataStore.edit {
@@ -135,13 +133,14 @@ class LicenseServiceImpl(
             }
         }
 
-        var license = loadLicense(context)
+        var license = loadLicense()
         // Re-checking when force or have license that is Valid but date expired
         if (forceCheck
             || (isSyncEnabled
                     && (lastCheck == null
                     || lastCheck < threeDaysAgo
-                    || (license != null && license.isValid && currentLocalDateTime() > license.expiresOn)))) {
+                    || (license != null && license.isValid && currentLocalDateTime() > license.expiresOn)))
+        ) {
             setCurrentStatus(LicenseCheckState.SigningIn)
             val state: AuthState = if (!authWrapper.initialize()) {
                 val stateChannel = Channel<AuthState>()
@@ -160,13 +159,12 @@ class LicenseServiceImpl(
             if (state == AuthState.SignedIn) {
                 //Checking server license
                 setCurrentStatus(LicenseCheckState.GettingServerLicense)
-                checkServerLicense(context)
-                license = loadLicense(context)
+                checkServerLicense()
+                license = loadLicense()
                 if (license == null) {
                     //Checking local purchases
                     setCurrentStatus(LicenseCheckState.GettingLocalLicense)
-                    val googlePurchaseChannel =
-                        createGoogleBilling(context, SyncInfo.SUBSCRIPTION_ID, true)
+                    val googlePurchaseChannel = createGoogleBilling(SyncInfo.SUBSCRIPTION_ID, true)
                     val purchase = googlePurchaseChannel.receive()
                     googlePurchaseChannel.close()
                     destroyGoogleBillingClient()
@@ -177,7 +175,7 @@ class LicenseServiceImpl(
                             purchase
                         )
                     setCurrentStatus(LicenseCheckState.RegettingServerLicense)
-                    checkServerLicense(context)
+                    checkServerLicense()
                 }
                 setCurrentStatus(LicenseCheckState.Done)
             } else {
@@ -186,7 +184,7 @@ class LicenseServiceImpl(
         } else {
             setCurrentStatus(LicenseCheckState.NothingToDo)
         }
-        _licenseStatus.emit(loadLicense(context))
+        _licenseStatus.emit(loadLicense())
     }
 
     private suspend fun setCurrentStatus(value: LicenseCheckState) {
@@ -194,7 +192,7 @@ class LicenseServiceImpl(
         _status.emit(_currentStatus)
     }
 
-    private suspend fun checkServerLicense(context: Context) {
+    private suspend fun checkServerLicense() {
         val licenseData = purchaseService.licenseStatus(authWrapper.authHeader)
         _licenseDataStatus.emit(licenseData)
         context.dataStore.edit {
@@ -202,18 +200,18 @@ class LicenseServiceImpl(
                 Calendar.getInstance(Locale.getDefault()).timeInMillis
         }
         if (licenseData.succeed) {
-            saveLicense(context, licenseData.data!!)
+            saveLicense(licenseData.data!!)
             if (licenseData.data.isValid)
                 context.dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
                         Calendar.getInstance(Locale.getDefault()).timeInMillis
                 }
         } else if (licenseData.statusCode == "404" || licenseData.statusCode == "NotFound") {
-            saveLicense(context, null)
+            saveLicense(null)
         }
     }
 
-    private suspend fun saveLicense(context: Context, license: LicenseStatusResponse?) {
+    private suspend fun saveLicense(license: LicenseStatusResponse?) {
         context.dataStore.edit {
             if (license != null)
                 it[stringPreferencesKey(LICENSE_STATUS)] = json.encodeToString(license)
@@ -222,7 +220,7 @@ class LicenseServiceImpl(
         }
     }
 
-    private suspend fun loadLicense(context: Context): LicenseStatusResponse? {
+    private suspend fun loadLicense(): LicenseStatusResponse? {
         val preferences = context.dataStore.data.first()
         val string = if (preferences.contains(stringPreferencesKey(LICENSE_STATUS)))
             preferences[stringPreferencesKey(LICENSE_STATUS)] ?: ""
@@ -232,7 +230,11 @@ class LicenseServiceImpl(
             try {
                 json.decodeFromString<LicenseStatusResponse?>(string)
             } catch (exception: Throwable) {
-                CrashesHelper.logError(exception, "loadLicense.decode", mutableMapOf("string" to string))
+                CrashesHelper.logError(
+                    exception,
+                    "loadLicense.decode",
+                    mutableMapOf("string" to string)
+                )
                 null
             }
         else
@@ -240,7 +242,6 @@ class LicenseServiceImpl(
     }
 
     private fun createGoogleBilling(
-        context: Context,
         productId: String,
         isSubscription: Boolean
     ): Channel<GooglePurchaseModel?> {
@@ -324,7 +325,7 @@ class LicenseServiceImpl(
         GlobalBus.post(ShowSnackbarMessageEvent(message))
     }
 
-    private fun isNetworkEnabled(context: Context): Boolean {
+    private fun isNetworkEnabled(): Boolean {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
         if (connectivityManager != null) {
@@ -353,8 +354,8 @@ class LicenseServiceImpl(
         )
 
     companion object {
-        private val TAG = LicenseService::class.java.simpleName
-        private val PREFS_NAME = LicenseService::class.java.simpleName
+        private val TAG = LicenseService::class.simpleName ?: ""
+        private val PREFS_NAME = LicenseService::class.simpleName ?: ""
         const val LICENSE_STATUS = "LicenseStatus"
         const val LICENSE_LAST_CHECK = "LicenseLastCheck"
         const val LICENSE_LAST_POSITIVE_CHECK = "LicenseLastPositiveCheck"

@@ -477,7 +477,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             LaunchedEffect(Unit) {
                 if (action == "ResetLicense") {
-                    syncViewModel.resetLicense(localContext)
+                    syncViewModel.resetLicense()
                 }
             }
 

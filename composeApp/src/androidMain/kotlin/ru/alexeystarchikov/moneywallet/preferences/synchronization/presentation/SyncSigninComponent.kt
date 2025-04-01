@@ -10,11 +10,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
@@ -40,12 +37,8 @@ fun SyncSigninComponent(viewModel: SynchronizationPreferencesViewModel) {
             viewModel.signIn()
         }
     } else {
-        val coroutineScope = rememberCoroutineScope()
-        val localContext = LocalContext.current
         SignoutComponent {
-            coroutineScope.launch {
-                viewModel.signOut(localContext)
-            }
+            viewModel.signOut()
         }
     }
 }

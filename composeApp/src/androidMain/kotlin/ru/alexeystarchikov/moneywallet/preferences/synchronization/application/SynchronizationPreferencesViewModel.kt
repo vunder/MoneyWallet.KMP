@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.application
 
-import android.content.Context
 import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.appAbout.AppServices
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -43,36 +43,38 @@ class SynchronizationPreferencesViewModel(
     private val workDb: WorkDatabase,
     private val authWrapper: AuthLayerWrapper,
     private val licenseService: LicenseService,
-    private val syncWorkerConfigurator: SynchronizationWorkerConfigurator
+    private val syncWorkerConfigurator: SynchronizationWorkerConfigurator,
+    private val appServices: AppServices
 ) : ViewModel() {
-    val latestStatusFlow = workDb.workDao.lastTaskWork(SynchronizationWorker::class.java.name)
-        .filterNotNull()
-        .flatMapLatest { work -> workDb.worklogDao.get(work.id).map { work to it } }
-        .map { log ->
-            val syncResultLog =
-                log.second.firstOrNull { x -> x.name == "SyncResult.finish" }
-            val syncResultString = syncResultLog?.value
+    val latestStatusFlow =
+        workDb.workDao.lastTaskWork(SynchronizationWorker::class.simpleName ?: "")
+            .filterNotNull()
+            .flatMapLatest { work -> workDb.worklogDao.get(work.id).map { work to it } }
+            .map { log ->
+                val syncResultLog =
+                    log.second.firstOrNull { x -> x.name == "SyncResult.finish" }
+                val syncResultString = syncResultLog?.value
 
-            val summary: String
-            val totalChanges = if (!syncResultString.isNullOrBlank()) {
-                val syncResult =
-                    Json.decodeFromString<SyncResult>(syncResultString)
-                summary = syncResult.toString()
-                (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
-                        (syncResult.changesAppliedOnServer?.totalAppliedChanges
-                            ?: 0)
-            } else {
-                summary = ""
-                0
+                val summary: String
+                val totalChanges = if (!syncResultString.isNullOrBlank()) {
+                    val syncResult =
+                        Json.decodeFromString<SyncResult>(syncResultString)
+                    summary = syncResult.toString()
+                    (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
+                            (syncResult.changesAppliedOnServer?.totalAppliedChanges
+                                ?: 0)
+                } else {
+                    summary = ""
+                    0
+                }
+
+                SyncStatus(
+                    log.first.startDate,
+                    log.first.status,
+                    totalChanges,
+                    summary
+                )
             }
-
-            SyncStatus(
-                log.first.startDate,
-                log.first.status,
-                totalChanges,
-                summary
-            )
-        }
 
     val authProvider = syncPreferenceAccessor.authProviderFlow
         .stateIn(
@@ -159,8 +161,9 @@ class SynchronizationPreferencesViewModel(
     val authHeader get() = authWrapper.authHeader
     val userId get() = authWrapper.userId
 
-    suspend fun refreshLicenseStatus(context: Context) =
-        licenseService.refreshLicenceStatus(context)
+    fun refreshLicenseStatus() = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+        licenseService.refreshLicenceStatus()
+    }
 
     val signingInFlow = authWrapper.state.map {
         it in AuthState.GettingApp..AuthState.GettingTokenSilently
@@ -195,7 +198,33 @@ class SynchronizationPreferencesViewModel(
             }
         }
 
-    val supportEmailText = licenseService.licenseStatus.map {
+    fun signIn() = viewModelScope.launch(Dispatchers.Default + SupervisorJob()) {
+        authWrapper.initialize(true)
+    }
+
+    fun signOut() = viewModelScope.launch(Dispatchers.IO) {
+        licenseService.resetSavedLicense()
+        authWrapper.signOut().first()
+    }
+
+    suspend fun resetLicense() = licenseService.resetSavedLicense()
+
+    suspend fun showShowDataProcessingDialog(): Boolean =
+        syncPreferenceAccessor.everShowedDataProcessing.first()
+
+    fun triggerEverShowerDataProcessing() = viewModelScope.launch(Dispatchers.IO) {
+        syncPreferenceAccessor.setEverShowedDataProcessing(true)
+    }
+
+    fun emailToSupport() = viewModelScope.launch(Dispatchers.IO) {
+        appServices.launchEmail(
+            receiver = "support@money-wallet.net",
+            subject = "#MoneyWallet ${BuildKonfig.VERSION_NAME} sync license support request",
+            body = getSupportEmailText()
+        )
+    }
+
+    private suspend fun getSupportEmailText(): String = licenseService.licenseStatus.map {
         val detailsBuilder = StringBuilder(700)
             .appendLine("DO NOT DELETE FOLLOWING DATA!!!").appendLine()
             .appendLine("License validity is ${it?.validity} (id is ${it?.id})")
@@ -221,25 +250,7 @@ class SynchronizationPreferencesViewModel(
             .appendLine("Describe your problem...")
 
         detailsBuilder.toString()
-    }
-
-    fun signIn() = viewModelScope.launch(Dispatchers.Default + SupervisorJob()) {
-        authWrapper.initialize(true)
-    }
-
-    suspend fun signOut(context: Context): Boolean {
-        licenseService.resetSavedLicense(context)
-        return authWrapper.signOut().first()
-    }
-
-    suspend fun resetLicense(context: Context) = licenseService.resetSavedLicense(context)
-
-    suspend fun showShowDataProcessingDialog(): Boolean =
-        syncPreferenceAccessor.everShowedDataProcessing.first()
-
-    fun triggerEverShowerDataProcessing() = viewModelScope.launch(Dispatchers.IO) {
-        syncPreferenceAccessor.setEverShowedDataProcessing(true)
-    }
+    }.first()
 
     init {
         viewModelScope.launch {

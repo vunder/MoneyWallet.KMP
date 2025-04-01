@@ -230,7 +230,7 @@ class SubscriptionHelper(
             hideProgressHandler?.invoke()
             if (!response.succeed)
                 errorHandler?.invoke()
-            licenseService.refreshLicenceStatus(context)
+            licenseService.refreshLicenceStatus()
         }
     }
 
@@ -244,6 +244,6 @@ class SubscriptionHelper(
     }
 
     private fun logError(message: String) {
-        Log.e(this.javaClass.simpleName, message)
+        Log.e(this::class.simpleName ?: "", message)
     }
 }

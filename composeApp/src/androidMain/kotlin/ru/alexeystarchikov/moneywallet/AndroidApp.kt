@@ -204,7 +204,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         registerActivityLifecycleCallbacks(this)
 
         CoroutineScope(Dispatchers.IO).launch {
-            getKoin().get<LicenseService>().init(this@AndroidApp)
+            getKoin().get<LicenseService>().init()
         }
 
         subscribe()
