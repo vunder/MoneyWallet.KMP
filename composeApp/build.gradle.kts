@@ -93,7 +93,7 @@ fun getVersionTag(): String {
     return try {
         val tagText = "git describe --tags --abbrev=0".runCommand()
         println("tag: $tagText")
-        "\"" + tagText + "\""
+        tagText
     } catch (ex: Exception) {
         println(ex)
         "1.0"
@@ -400,7 +400,7 @@ android {
         create("google") {
             isDefault = true
             dimension = "store"
-            buildConfigField("String", "MapsApiKey", googleMapsApiKey)
+            buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
 
             sourceSets["google"].java.srcDirs("src/android-google/kotlin")
@@ -454,9 +454,9 @@ android {
             val appCenterSecret = project.properties["APP_CENTER_SECRET"] as String
             val fnsClientSecret = project.properties["FnsClientSecret"] as String
 
-            buildConfigField("String", "AppCenterSecret", appCenterSecret)
-            buildConfigField("String", "ShortVersion", getVersionTag())
-            buildConfigField("String", "FnsClientSecret", fnsClientSecret)
+            buildConfigField("String", "AppCenterSecret", "\"$appCenterSecret\"")
+            buildConfigField("String", "ShortVersion", "\"${getVersionTag()}\"")
+            buildConfigField("String", "FnsClientSecret", "\"$fnsClientSecret\"")
             resValue("string", "full_version", getFullVersion())
             resValue("string", "short_version", getVersionTag())
             resValue("string", "app_copyright", "Copyright © 2018-2025")
