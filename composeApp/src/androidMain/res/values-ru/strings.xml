@@ -617,8 +617,8 @@
     <string name="account_details_bank_account_interest">Возможный процент на остаток</string>
     <string name="account_details_bank_account_interest_tax">Налог</string>
     <string name="account_details_projection">Прогноз</string>
-    <string name="account_details_projection_months">месяцев: %d</string>
-    <string name="account_details_projection_years">лет: %d</string>
+    <string name="account_details_projection_months">месяцев: %1$d</string>
+    <string name="account_details_projection_years">лет: %1$d</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>

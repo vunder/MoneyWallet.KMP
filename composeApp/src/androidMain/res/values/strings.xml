@@ -628,8 +628,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_bank_account_interest">Possible interest</string>
     <string name="account_details_bank_account_interest_tax">Interest tax</string>
     <string name="account_details_projection">Projection</string>
-    <string name="account_details_projection_months">months: %d</string>
-    <string name="account_details_projection_years">years: %d</string>
+    <string name="account_details_projection_months">months: %1$d</string>
+    <string name="account_details_projection_years">years: %1$d</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>
