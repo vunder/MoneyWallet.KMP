@@ -142,9 +142,11 @@ fun TransactionItem(
                     .defaultWeight()
                     .padding(horizontal = 8.dp)
             ) {
+                var linesCount = 0
                 //Category or transfer
                 val paymentSourceText = getSourceString(item)
                 if (paymentSourceText.isNotBlank())
+                    ++linesCount
                     Text(
                         modifier = GlanceModifier.wrapContentWidth(),
                         text = paymentSourceText,
@@ -156,6 +158,7 @@ fun TransactionItem(
                     )
                 val paymentDestText = getDestString(item)
                 if (paymentDestText.isNotBlank())
+                    ++linesCount
                     Text(
                         modifier = GlanceModifier.wrapContentWidth(),
                         text = paymentDestText,
@@ -166,7 +169,8 @@ fun TransactionItem(
                         )
                     )
                 //Receiver
-                if (!item.receiverName.isNullOrBlank())
+                if (!item.receiverName.isNullOrBlank()) {
+                    ++linesCount
                     Text(
                         modifier = GlanceModifier.wrapContentWidth(),
                         text = item.receiverName,
@@ -177,6 +181,7 @@ fun TransactionItem(
                             color = GlanceTheme.colors.onSurface
                         )
                     )
+                }
                 //Project
                 if (!item.projectName.isNullOrBlank())
                     Text(
@@ -190,7 +195,8 @@ fun TransactionItem(
                     )
                 //Memo
                 val memoText = item.memo ?: ""
-                if (memoText.isNotBlank())
+                if (memoText.isNotBlank()) {
+                    // If linesCount > 2 we can have memo below receiver/category and amount/account
                     Text(
                         modifier = GlanceModifier
                             .wrapContentWidth()
@@ -199,8 +205,10 @@ fun TransactionItem(
                         style = TextStyle(
                             color = GlanceTheme.colors.onSurface,
                             fontSize = 10.sp
-                        )
+                        ),
+                        maxLines = 3
                     )
+                }
                 // Tags
 //            if (!item.tags.isNullOrEmpty()) {
 //                Spacer(Modifier.size(4.dp))
