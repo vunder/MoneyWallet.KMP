@@ -162,7 +162,7 @@ fun NavGraphBuilder.accountsNavigation(
                             Icon(
                                 Icons.Default.KeyboardDoubleArrowRight,
                                 null,
-                                tint = MaterialTheme.colorScheme.onTertiaryContainer,
+//                                tint = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.padding(horizontal = 4.dp)
                             )
                             Text(text = accountName)
