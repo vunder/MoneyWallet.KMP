@@ -1,20 +1,20 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
-import android.util.Log
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.platform.LocalContext
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.currency_refreshing_rate
+import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 
 @Composable
 fun CurrencyRateUpdateEventHandler(eventState: State<RateUpdateEvent>) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val localContext = LocalContext.current
 
     LaunchedEffect(Unit) {
         snapshotFlow { eventState.value }
@@ -24,7 +24,7 @@ fun CurrencyRateUpdateEventHandler(eventState: State<RateUpdateEvent>) {
                 when (rateUpdateEvent) {
                     is RateUpdateEvent.GettingValue -> {
                         snackbarHostState.showSnackbar(
-                            message = localContext.getString(R.string.currency_refreshing_rate),
+                            message = getString(Res.string.currency_refreshing_rate),
                             duration = SnackbarDuration.Indefinite
                         )
                     }

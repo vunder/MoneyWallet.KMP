@@ -13,10 +13,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.currency_set_as_current_message
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.title_activity_currencies
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import kotlin.uuid.Uuid
@@ -70,11 +74,11 @@ fun CurrenciesListContent(
     if (primaryCurrencyCandidate != null) {
         AlertDialog(
             onDismissRequest = { primaryCurrencyCandidate = null },
-            title = { Text(text = stringResource(id = R.string.title_activity_currencies)) },
+            title = { Text(text = stringResource(Res.string.title_activity_currencies)) },
             text = {
                 Text(
                     text = stringResource(
-                        id = R.string.currency_set_as_current_message,
+                        Res.string.currency_set_as_current_message,
                         primaryCurrencyCandidate!!.name
                     )
                 )
@@ -84,12 +88,12 @@ fun CurrenciesListContent(
                     onSetAsPrimary(primaryCurrencyCandidate!!.id)
                     primaryCurrencyCandidate = null
                 }) {
-                    Text(text = stringResource(id = R.string.dialog_ok))
+                    Text(text = stringResource(Res.string.dialog_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { primaryCurrencyCandidate = null }) {
-                    Text(text = stringResource(id = R.string.dialog_cancel))
+                    Text(text = stringResource(Res.string.dialog_cancel))
                 }
             }
         )

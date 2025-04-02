@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
-import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -17,10 +16,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.currency_create_title
+import moneywallet.composeapp.generated.resources.currency_edit_title
+import moneywallet.composeapp.generated.resources.currency_refreshing_rate
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -39,7 +42,6 @@ fun CurrencyEditScreen(
     val prefixOrSuffix = viewModel.prefixOrSuffix.collectAsState()
     val digits = viewModel.digits.collectAsState()
     val rate = viewModel.rate.collectAsState()
-    val localContext = LocalContext.current
 
     LaunchedEffect(Unit) {
         viewModel.rateUpdateStatus.collect {
@@ -47,7 +49,7 @@ fun CurrencyEditScreen(
             snackbarHostState.currentSnackbarData?.dismiss()
             when (it) {
                 is RateUpdateEvent.GettingValue -> {
-                    val text = localContext.getString(R.string.currency_refreshing_rate)
+                    val text = getString(Res.string.currency_refreshing_rate)
                     snackbarHostState.showSnackbar(
                         message = text,
                         duration = SnackbarDuration.Indefinite
@@ -83,10 +85,10 @@ fun CurrencyEditScreen(
                 title = {
                     Text(
                         stringResource(
-                            id = if (viewModel.isNew)
-                                R.string.currency_create_title
+                            if (viewModel.isNew)
+                                Res.string.currency_create_title
                             else
-                                R.string.currency_edit_title
+                                Res.string.currency_edit_title
                         )
                     )
                 },

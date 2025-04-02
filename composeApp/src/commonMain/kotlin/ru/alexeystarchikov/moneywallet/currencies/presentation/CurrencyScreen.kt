@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -32,20 +33,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_details_exchange_rate
+import moneywallet.composeapp.generated.resources.currency_create_title
+import moneywallet.composeapp.generated.resources.currency_digits
+import moneywallet.composeapp.generated.resources.currency_digits_values
+import moneywallet.composeapp.generated.resources.currency_iso_code
+import moneywallet.composeapp.generated.resources.currency_name
+import moneywallet.composeapp.generated.resources.currency_save_error_empty_iso_code
+import moneywallet.composeapp.generated.resources.currency_save_error_empty_name
+import moneywallet.composeapp.generated.resources.currency_save_error_empty_suffix
+import moneywallet.composeapp.generated.resources.currency_save_error_parse_rate
+import moneywallet.composeapp.generated.resources.currency_suffix_or_prefix
+import moneywallet.composeapp.generated.resources.currency_use_prefix
+import moneywallet.composeapp.generated.resources.currency_use_suffix
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.presentation.AutoCompleteTextField
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
+import ru.alexeystarchikov.moneywallet.presentation.AutoCompleteTextField
 import kotlin.math.max
 
 @Composable
@@ -84,8 +97,8 @@ fun CurrencyScreen(
                     onSave()
             }) {
                 Icon(
-                    painterResource(id = R.drawable.ic_save_black_24dp),
-                    stringResource(id = R.string.currency_create_title)
+                    Icons.Default.Save,
+                    stringResource(Res.string.currency_create_title)
                 )
             }
         }
@@ -119,7 +132,7 @@ fun CurrencyScreen(
         Column(modifier = Modifier.padding(innerPaddings)) {
             AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
-                label = stringResource(id = R.string.currency_name),
+                label = stringResource(Res.string.currency_name),
                 value = name,
                 onValueChange = {
                     emptyNameError = it.isBlank()
@@ -149,12 +162,12 @@ fun CurrencyScreen(
                     imeAction = ImeAction.Next
                 ),
                 hasError = emptyNameError,
-                errorText = stringResource(id = R.string.currency_save_error_empty_name)
+                errorText = stringResource(Res.string.currency_save_error_empty_name)
             )
 
             AutoCompleteTextField(
                 modifier = Modifier.fillMaxWidth(),
-                label = stringResource(id = R.string.currency_iso_code),
+                label = stringResource(Res.string.currency_iso_code),
                 value = isoCode,
                 onValueChange = {
                     emptyIsoCodeError = it.isBlank()
@@ -184,12 +197,12 @@ fun CurrencyScreen(
                     imeAction = ImeAction.Next
                 ),
                 hasError = emptyIsoCodeError,
-                errorText = stringResource(id = R.string.currency_save_error_empty_iso_code)
+                errorText = stringResource(Res.string.currency_save_error_empty_iso_code)
             )
 
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(text = stringResource(id = R.string.currency_use_suffix)) },
+                label = { Text(text = stringResource(Res.string.currency_use_suffix)) },
                 value = suffix.value,
                 onValueChange = {
                     emptySuffixError = it.isBlank()
@@ -204,7 +217,7 @@ fun CurrencyScreen(
                 isError = emptySuffixError,
                 supportingText = {
                     if (emptySuffixError)
-                        Text(stringResource(id = R.string.currency_save_error_empty_suffix))
+                        Text(stringResource(Res.string.currency_save_error_empty_suffix))
                 }
             )
 
@@ -212,7 +225,7 @@ fun CurrencyScreen(
             Text(
                 modifier = Modifier.padding(horizontal = 16.dp),
                 style = MaterialTheme.typography.bodySmall,
-                text = stringResource(id = R.string.currency_suffix_or_prefix)
+                text = stringResource(Res.string.currency_suffix_or_prefix)
             )
             Row(
                 modifier = Modifier
@@ -228,7 +241,12 @@ fun CurrencyScreen(
             ) {
                 Text(
                     style = MaterialTheme.typography.bodyMedium,
-                    text = stringResource(id = if (prefixOrSuffix.value) R.string.currency_use_prefix else R.string.currency_use_suffix)
+                    text = stringResource(
+                        if (prefixOrSuffix.value)
+                            Res.string.currency_use_prefix
+                        else
+                            Res.string.currency_use_suffix
+                    )
                 )
                 Switch(
                     checked = prefixOrSuffix.value,
@@ -236,12 +254,12 @@ fun CurrencyScreen(
                 )
             }
 
-            val digitStrings = stringArrayResource(id = R.array.currency_digits_values)
+            val digitStrings = stringArrayResource(Res.array.currency_digits_values)
 
             Spacer(modifier = Modifier.padding(8.dp))
             Text(
                 modifier = Modifier.padding(horizontal = 16.dp),
-                text = stringResource(id = R.string.currency_digits),
+                text = stringResource(Res.string.currency_digits),
                 style = MaterialTheme.typography.bodySmall,
             )
             Row(
@@ -284,13 +302,13 @@ fun CurrencyScreen(
 
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(text = stringResource(id = R.string.account_details_exchange_rate)) },
+                label = { Text(text = stringResource(Res.string.account_details_exchange_rate)) },
                 isError = hasRateError,
                 supportingText = {
                     if (hasRateError)
                         Text(
                             stringResource(
-                                id = R.string.currency_save_error_parse_rate,
+                                Res.string.currency_save_error_parse_rate,
                                 exchangeRateText
                             )
                         )

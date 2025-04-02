@@ -16,13 +16,17 @@ import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.currency_delete
+import moneywallet.composeapp.generated.resources.currency_edit
+import moneywallet.composeapp.generated.resources.currency_refresh_rate
+import moneywallet.composeapp.generated.resources.currency_set_as_current
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
@@ -62,7 +66,7 @@ fun CurrencyBottomSheet(
         if (!currency.isMain)
             BottomSheetItem(
                 icon = Icons.Default.Refresh,
-                text = stringResource(id = R.string.currency_refresh_rate),
+                text = stringResource(Res.string.currency_refresh_rate),
                 onClick = {
                     scope.launch {
                         modalBottomSheetState.hide()
@@ -74,7 +78,7 @@ fun CurrencyBottomSheet(
 
         BottomSheetItem(
             icon = Icons.Default.Edit,
-            text = stringResource(id = R.string.currency_edit),
+            text = stringResource(Res.string.currency_edit),
             onClick = {
                 scope.launch {
                     modalBottomSheetState.hide()
@@ -86,7 +90,7 @@ fun CurrencyBottomSheet(
 
         BottomSheetItem(
             icon = Icons.Default.Delete,
-            text = stringResource(id = R.string.currency_delete),
+            text = stringResource(Res.string.currency_delete),
             onClick = {
                 scope.launch {
                     modalBottomSheetState.hide()
@@ -106,7 +110,7 @@ fun CurrencyBottomSheet(
                         onDismiss()
                     }
                 },
-                text = stringResource(id = R.string.currency_set_as_current)
+                text = stringResource(Res.string.currency_set_as_current)
             )
 
         Spacer(Modifier.size(16.dp))

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
-import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -18,9 +17,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.title_activity_currencies
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -44,7 +45,7 @@ fun CurrencyListScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = {
-                    Text(text = stringResource(id = R.string.title_activity_currencies))
+                    Text(text = stringResource(Res.string.title_activity_currencies))
                 },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {

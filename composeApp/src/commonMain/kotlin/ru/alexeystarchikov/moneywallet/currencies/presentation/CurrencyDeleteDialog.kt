@@ -4,8 +4,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.currency_delete
+import moneywallet.composeapp.generated.resources.currency_delete_cannot_delete_because_accounts
+import moneywallet.composeapp.generated.resources.currency_delete_cannot_delete_main
+import moneywallet.composeapp.generated.resources.currency_delete_title
+import moneywallet.composeapp.generated.resources.dialog_no
+import moneywallet.composeapp.generated.resources.dialog_ok
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CurrencyDeleteConfirmationDialog(
@@ -19,7 +25,7 @@ fun CurrencyDeleteConfirmationDialog(
         title = {
             Text(
                 text = stringResource(
-                    id = R.string.currency_delete_title,
+                    Res.string.currency_delete_title,
                     currencyName,
                     isoCode
                 )
@@ -28,7 +34,7 @@ fun CurrencyDeleteConfirmationDialog(
         text = {
             Text(
                 text = stringResource(
-                    id = R.string.currency_delete_title,
+                    Res.string.currency_delete_title,
                     currencyName,
                     isoCode
                 )
@@ -36,12 +42,12 @@ fun CurrencyDeleteConfirmationDialog(
         },
         dismissButton = {
             TextButton(onClick = { onDismiss() }) {
-                Text(text = stringResource(id = R.string.dialog_no))
+                Text(text = stringResource(Res.string.dialog_no))
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm() }) {
-                Text(text = stringResource(id = R.string.currency_delete))
+                Text(text = stringResource(Res.string.currency_delete))
             }
         }
     )
@@ -59,7 +65,7 @@ fun CouldNotDeleteCurrencyInUseDialog(
         title = {
             Text(
                 text = stringResource(
-                    id = R.string.currency_delete_title,
+                    Res.string.currency_delete_title,
                     currencyName,
                     isoCode
                 )
@@ -68,14 +74,14 @@ fun CouldNotDeleteCurrencyInUseDialog(
         text = {
             Text(
                 text = stringResource(
-                    id = R.string.currency_delete_cannot_delete_because_accounts,
+                    Res.string.currency_delete_cannot_delete_because_accounts,
                     accounts
                 )
             )
         },
         confirmButton = {
             TextButton(onClick = { onDismiss() }) {
-                Text(text = stringResource(id = R.string.dialog_ok))
+                Text(text = stringResource(Res.string.dialog_ok))
             }
         }
     )
@@ -92,16 +98,16 @@ fun CouldNotDeletePrimaryCurrencyDialog(
         title = {
             Text(
                 text = stringResource(
-                    id = R.string.currency_delete_title,
+                    Res.string.currency_delete_title,
                     currencyName,
                     isoCode
                 )
             )
         },
-        text = { Text(text = stringResource(id = R.string.currency_delete_cannot_delete_main)) },
+        text = { Text(text = stringResource(Res.string.currency_delete_cannot_delete_main)) },
         confirmButton = {
             TextButton(onClick = { onDismiss() }) {
-                Text(text = stringResource(id = R.string.dialog_ok))
+                Text(text = stringResource(Res.string.dialog_ok))
             }
         }
     )

@@ -20,11 +20,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.currency_maincurrency
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -74,7 +75,7 @@ fun CurrencyListItem(item: CurrencyModel, onLongClick: (CurrencyModel) -> Unit) 
 
             if (item.isMain)
                 Text(
-                    text = stringResource(id = R.string.currency_maincurrency),
+                    text = stringResource(Res.string.currency_maincurrency),
                     style = MaterialTheme.typography.bodySmall,
                     fontSize = 12.sp
                 )
@@ -99,7 +100,7 @@ fun CurrencyListItem(item: CurrencyModel, onLongClick: (CurrencyModel) -> Unit) 
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewCurrencyListItemWithLongName() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -118,7 +119,7 @@ private fun PreviewCurrencyListItemWithLongName() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewCurrencyListItem() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -137,7 +138,7 @@ private fun PreviewCurrencyListItem() {
     }
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewCurrencyListItemMain() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
