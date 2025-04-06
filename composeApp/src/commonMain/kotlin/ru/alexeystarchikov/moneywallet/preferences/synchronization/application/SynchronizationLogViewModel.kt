@@ -8,25 +8,26 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import kotlin.uuid.Uuid
 
 class SynchronizationLogViewModel(
     private val database: WorkDatabase
 ) : ViewModel() {
-    val log
-        get() = run {
-            val factory = database.workDao.getWorkLog(SynchronizationWorker::class.java.name)
-                .asPagingSourceFactory()
-            val config = PagingConfig(
-                enablePlaceholders = false,
-                prefetchDistance = 50,
-                pageSize = 25,
-                initialLoadSize = 50,
-                maxSize = 200 // Must be at least pageSize + 2*prefetchDist
-            )
-            Pager(config = config, pagingSourceFactory = factory).flow
-        }
+    val log = PagingConfig(
+        enablePlaceholders = false,
+        prefetchDistance = 50,
+        pageSize = 25,
+        initialLoadSize = 50,
+        maxSize = 200 // Must be at least pageSize + 2*prefetchDist
+    ).let { config ->
+        Pager(
+            config = config,
+            pagingSourceFactory = {
+                database.workDao.getWorkLog(
+                    "SynchronizationWorker"//SynchronizationWorker::class.simpleName ?: ""
+                )
+            }).flow
+    }
 
     suspend fun getSyncResult(workId: Uuid): String {
         val log = database.worklogDao.get(workId)

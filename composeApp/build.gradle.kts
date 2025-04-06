@@ -149,7 +149,7 @@ kotlin {
             // Kotlin
 //            implementation(libs.kotlin.stdlib.jdk8)
 //            implementation(libs.kotlinx.coroutines.core)
-//            implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.kotlinx.coroutines.android)
 
             // Koin (IoC)
             implementation(libs.koin.android)
@@ -228,13 +228,6 @@ kotlin {
             implementation(libs.mpandroidchart)
             implementation(libs.accompanist.permissions)
 
-            implementation(libs.dotmimsync)
-
-            // retrofit and ok-http for sync
-            implementation(libs.retrofit)
-            implementation(libs.retrofit2.kotlinx.serialization.converter)
-            implementation(libs.okhttp)
-            implementation(libs.okhttp.urlconnection)
             //AppCenter
             implementation(libs.appcenter.analytics)
             implementation(libs.appcenter.crashes)
@@ -300,6 +293,7 @@ kotlin {
             implementation(libs.koalaplot.core)
             implementation(libs.humanReadable)
             implementation(libs.kotlin.ksoup)
+            implementation(libs.dotmimsync)
 
             // Java lib for Excel files
 //            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))

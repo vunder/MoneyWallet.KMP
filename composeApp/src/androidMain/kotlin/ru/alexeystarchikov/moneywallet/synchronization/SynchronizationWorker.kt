@@ -612,7 +612,7 @@ class SynchronizationWorker(
 
             val serverOrchestrator = WebClientOrchestrator(
                 "https://sync-api.money-wallet.net/",
-//                httpClient,
+                httpClient,
                 authHeader,
                 object : Converter {
                     override val key: String

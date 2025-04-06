@@ -16,15 +16,18 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
-import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.collectAsLazyPagingItems
+import app.cash.paging.compose.LazyPagingItems
+import app.cash.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.byUnicodePattern
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDate
@@ -34,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import java.text.DateFormat
 import kotlin.math.abs
 import kotlin.uuid.Uuid
 
@@ -68,7 +70,8 @@ fun SynchronizationLogContent(
     LazyColumn(
         modifier = modifier.fillMaxSize()
     ) {
-        val format = DateFormat.getDateTimeInstance()
+        val format =
+            LocalDateTime.Format { byUnicodePattern(currentPlatform.shortDateFormat + " " + currentPlatform.shortTimeFormat) }
         items(
             count = logItems.itemCount,
             key = { logItems[it]?.id ?: Uuid.new() }
@@ -87,13 +90,13 @@ fun SynchronizationLogContent(
 @Composable
 private fun LogItem(
     data: Work,
-    dateFormatProvider: (java.util.Date) -> String,
+    dateFormatProvider: (LocalDateTime) -> String,
     onClick: (Uuid) -> Unit
 ) {
     ListItem(
         modifier = Modifier.clickable { onClick(data.id) },
         headlineContent = {
-            Text(text = dateFormatProvider(data.startDate.toDate()))
+            Text(text = dateFormatProvider(data.startDate))
         },
         overlineContent = {
             if (data.finishDate != null) {
@@ -146,7 +149,7 @@ private fun PreviewSynchronizationLogContent() {
     }
 }
 
-@Preview(heightDp = 80)
+@Preview//(heightDp = 80)
 @Composable
 private fun PreviewLogItem() {
     AppTheme {
@@ -159,7 +162,7 @@ private fun PreviewLogItem() {
                 type = LaunchType.Manual,
                 status = Status.Unknown
             ),
-            dateFormatProvider = DateFormat.getDateTimeInstance()::format,
+            dateFormatProvider = LocalDateTime.Formats.ISO::format,
             onClick = {}
         )
     }
@@ -175,7 +178,7 @@ private fun getVConfDuration(startTime: Long, endTime: Long): String {
     val m = moH / 60 / 1000
     val moM = moH % (60 * 1000)
     val s = moM / 1000
-    val sb = StringBuffer(20)
+    val sb = StringBuilder(20)
     if (h < 10) {
         sb.append(0)
     }
