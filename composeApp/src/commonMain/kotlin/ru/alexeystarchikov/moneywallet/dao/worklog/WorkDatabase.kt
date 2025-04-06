@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dao.worklog
 
-import android.content.Context
+import androidx.room.ConstructedBy
 import androidx.room.Database
-import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.RoomDatabaseConstructor
 import androidx.room.TypeConverters
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchTypeTypeConverter
@@ -22,14 +25,22 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
     LaunchTypeTypeConverter::class,
     StatusTypeConverter::class
 )
+@ConstructedBy(WorkDatabaseConstructor::class)
 abstract class WorkDatabase : IWorkDatabase, RoomDatabase() {
     abstract override val workDao: WorkDao
     abstract override val worklogDao: WorklogDao
 
     companion object {
-        @Synchronized
-        fun createInstance(context: Context) =
-            Room.databaseBuilder(context, WorkDatabase::class.java, "work.sqlite")
+        fun createInstance(builder: RoomDatabase.Builder<WorkDatabase>) =
+            builder
+                .setDriver(BundledSQLiteDriver())
+                .setQueryCoroutineContext(Dispatchers.IO)
                 .build()
     }
+}
+
+@Suppress("NO_ACTUAL_FOR_EXPECT")
+expect object WorkDatabaseConstructor :
+    RoomDatabaseConstructor<WorkDatabase> {
+    override fun initialize(): WorkDatabase
 }

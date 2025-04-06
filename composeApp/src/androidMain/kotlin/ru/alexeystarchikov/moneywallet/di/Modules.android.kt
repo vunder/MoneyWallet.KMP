@@ -61,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
+import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
@@ -244,7 +245,7 @@ val databaseModule = module {
         )
     }.bind<MoneyWalletDatabase>().bind<IMoneyWalletDatabase>()
     single {
-        WorkDatabase.createInstance(get())
+        WorkDatabase.createInstance(getWorkDatabaseBuilder(get(), "work.sqlite"))
     }.bind<WorkDatabase>().bind<IWorkDatabase>()
 }
 

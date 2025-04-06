@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.worklog
 
-import androidx.paging.DataSource
+import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
@@ -34,5 +34,5 @@ interface WorkDao {
     fun getLastRun(name: String): LocalDateTime?
 
     @Query("SELECT * FROM Work WHERE Status!=0 AND Name=:name ORDER BY StartDate DESC")
-    fun getWorkLog(name: String): DataSource.Factory<Int, Work>
+    fun getWorkLog(name: String): PagingSource<Int, Work>
 }
