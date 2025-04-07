@@ -1,8 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports
 
-import android.content.SharedPreferences
-import android.content.SharedPreferences.OnSharedPreferenceChangeListener
-import androidx.core.content.edit
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.floatPreferencesKey
@@ -10,17 +7,15 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.*
 import kotlin.uuid.Uuid
 
-class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferenceChangeListener {
+class ReportConfiguration(val preferences: ReportPreferences) : ReportPreferences.Listener {
     private var changed = false
     private val changeListeners = mutableListOf<() -> Unit>()
 
@@ -101,7 +96,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             try {
                 dates[0] = parseDate(preferences.getString(DateRangeStartName, ""))
                 dates[1] = parseDate(preferences.getString(DateRangeEndName, ""))
-            } catch (e: java.time.format.DateTimeParseException) {
+            } catch (e: IllegalArgumentException) {
                 val properties = mutableMapOf(
                     "Source" to "ReportConfiguration.getDateRange_Custom",
                     "defaultRange" to defaultRange.toString(),
@@ -116,18 +111,21 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         }
     }
 
-    private val fullPattern = "yyyy-MM-dd'T'HH:mm:ss.SSS"
+    private val shortPattern: String = "yyyy-MM-dd'T'HH:mm:ss"
+    private val fullPattern: String = "yyyy-MM-dd'T'HH:mm:ss.SSS"
 
-    @Throws(ParseException::class)
+    private val fullFormat = LocalDateTime.Format { byUnicodePattern(fullPattern) }
+    private val shortFormat = LocalDateTime.Format { byUnicodePattern(shortPattern) }
+
+    @Throws(IllegalArgumentException::class)
     private fun parseDate(dateValue: String?): LocalDateTime {
         if (dateValue.isNullOrBlank()) {
             return currentLocalDateTime()
         }
-        val shortPattern = "yyyy-MM-dd'T'HH:mm:ss"
         return if (dateValue.length + 2 == shortPattern.length)
-            SimpleDateFormat(shortPattern, Locale.getDefault()).parse(dateValue)!!.toLocalDateTime()
+            shortFormat.parse(dateValue)
         else
-            SimpleDateFormat(fullPattern, Locale.getDefault()).parse(dateValue)!!.toLocalDateTime()
+            fullFormat.parse(dateValue)
     }
 
     fun setDateRange(value: ReportDateRange, defaultValue: ReportDateRange) {
@@ -148,11 +146,11 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             preferences.edit()
                 .putString(
                     DateRangeStartName,
-                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[0].toDate())
+                    fullFormat.format(value[0].toDate())
                 )
                 .putString(
                     DateRangeEndName,
-                    SimpleDateFormat(fullPattern, Locale.getDefault()).format(value[1].toDate())
+                    fullFormat.format(value[1].toDate())
                 )
                 .apply()
         }
@@ -160,7 +158,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
 
     var currencyId: Uuid
         get() = try {
-            preferences.getUUID(CurrencyIdName)
+            preferences.getUuid(CurrencyIdName)
         } catch (exception: Exception) {
             if (exception !is ClassCastException)
                 CrashesHelper.logError(
@@ -172,7 +170,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
             emptyGuid()
         }
         set(value) {
-            preferences.edit().putUUID(CurrencyIdName, value).apply()
+            preferences.edit().putUuid(CurrencyIdName, value).apply()
         }
 
     private fun getList(name: String): List<Uuid>? {
@@ -298,9 +296,9 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     }
 
     var accountId: Uuid
-        get() = preferences.getUUID(AccountIdName)
+        get() = preferences.getUuid(AccountIdName)
         set(value) {
-            preferences.edit().putUUID(AccountIdName, value).apply()
+            preferences.edit().putUuid(AccountIdName, value).apply()
         }
 
     fun includeSubcategories(): Boolean {
@@ -327,7 +325,7 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
         preferences.edit().putBoolean(SplitProjectsName, value).apply()
     }
 
-    override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences, key: String?) {
+    override fun onChange(preferences: ReportPreferenceEditor, name: String) {
         changed = true
         raiseChanged()
     }
@@ -364,6 +362,6 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
     }
 
     init {
-        preferences.registerOnSharedPreferenceChangeListener(this)
+        preferences.registerChangerListener(this)
     }
 }
