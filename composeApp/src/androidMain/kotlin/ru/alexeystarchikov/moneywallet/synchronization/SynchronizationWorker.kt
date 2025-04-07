@@ -13,6 +13,8 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.core.net.toUri
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import androidx.work.Constraints
 import androidx.work.Data
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -36,7 +38,6 @@ import com.mimetis.dotmim.sync.enumerations.SyncProvision
 import com.mimetis.dotmim.sync.enumerations.SyncStage
 import com.mimetis.dotmim.sync.serialization.Converter
 import com.mimetis.dotmim.sync.set.SyncRow
-import com.mimetis.dotmim.sync.setup.SyncSetup
 import com.mimetis.dotmim.sync.sqlite.SqliteSyncProvider
 import com.mimetis.dotmim.sync.utcNow
 import com.mimetis.dotmim.sync.web.client.WebClientOrchestrator
@@ -62,7 +63,6 @@ import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -70,7 +70,6 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
@@ -80,6 +79,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
@@ -107,7 +107,8 @@ class SynchronizationWorker(
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
-    private val widgetHelper: WidgetHelper
+    private val widgetHelper: WidgetHelper,
+    private val fileManager: FileManager
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -314,37 +315,27 @@ class SynchronizationWorker(
             return Result.failure(resultData)
         }
 
-        DatabaseHelper.DbHelper(
-            applicationContext,
-            "moneywallet.sqlite",
-            null,
-            DB_VERSION
-        ).use { helper ->
+        val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite").toString()
+        BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
 //            helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
 
-            val syncSetup = helper.fillSyncSetup(SyncSetup())
+            val syncSetup = sqliteConnection.fillSyncSetup()
 
             updateNotification(R.string.notifications_sync_getting_user_data)
             var scopeId: Uuid? = null
             var deleteMetaData = false
             try {
                 val hasScopeTable =
-                    helper.readableDatabase.rawQuery(
-                        "SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';",
-                        null
-                    )
+                    sqliteConnection.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';")
                         .use { cursor ->
-                            cursor.moveToNext()
+                            cursor.step()
                         }
                 if (hasScopeTable) {
                     scopeId =
-                        helper.readableDatabase.rawQuery(
-                            "SELECT sync_scope_id FROM scope_info",
-                            null
-                        )
+                        sqliteConnection.prepare("SELECT sync_scope_id FROM scope_info")
                             .use { cursor ->
-                                if (cursor.moveToNext())
-                                    Uuid.parse(cursor.getString(0))
+                                if (cursor.step())
+                                    Uuid.parse(cursor.getText(0))
                                 else
                                     null
                             }
@@ -416,12 +407,12 @@ class SynchronizationWorker(
                     for (table in syncSetup.tables) {
                         // Executing query to update all duplicated primary key values
                         // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
-                        val column = helper.writableDatabase.tableColumns(table.tableName)
+                        val column = sqliteConnection.tableColumns(table.tableName)
                             .firstOrNull { it.isPK && it.type == "TEXT" } ?: continue
-                        helper.writableDatabase.execSQL("UPDATE [${table.tableName}] SET ${column.name}=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE ${column.name} IN (SELECT ${column.name} FROM [${table.tableName}] GROUP BY ${column.name} HAVING COUNT(*)>1)")
-                        updated += helper.writableDatabase.rawQuery("SELECT changes()", null)
+                        sqliteConnection.execSQL("UPDATE [${table.tableName}] SET ${column.name}=(select substr(u,1,8)||'-'||substr(u,9,4)||'-4'||substr(u,13,3)|| '-'||v||substr(u,17,3)||'-'||substr(u,21,12) from (select upper(hex(randomblob(16))) as u, substr('89ab',abs(random()) % 4 + 1, 1) as v, ROWID)) WHERE ${column.name} IN (SELECT ${column.name} FROM [${table.tableName}] GROUP BY ${column.name} HAVING COUNT(*)>1)")
+                        updated += sqliteConnection.prepare("SELECT changes()")
                             .use { cursor ->
-                                if (cursor.moveToNext())
+                                if (cursor.step())
                                     cursor.getInt(0)
                                 else
                                     0
@@ -429,43 +420,33 @@ class SynchronizationWorker(
                     }
                     if (updated == 0 && hasServerData) {
                         val transactionsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Transaction`",
-                                null
-                            )
+                            sqliteConnection.prepare("SELECT COUNT(*) FROM `Transaction`")
                                 .use { cursor ->
-                                    if (cursor.moveToNext())
+                                    if (cursor.step())
                                         cursor.getInt(0)
                                     else
                                         0
                                 }
                         val budgetsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Budget`",
-                                null
-                            )
+                            sqliteConnection.prepare("SELECT COUNT(*) FROM `Budget`")
                                 .use { cursor ->
-                                    if (cursor.moveToNext())
+                                    if (cursor.step())
                                         cursor.getInt(0)
                                     else
                                         0
                                 }
-                        val scheduledTransactionsCount = helper.writableDatabase.rawQuery(
-                            "SELECT COUNT(*) FROM `ScheduledTransaction`",
-                            null
-                        ).use { cursor ->
-                            if (cursor.moveToNext())
-                                cursor.getInt(0)
-                            else
-                                0
-                        }
-                        val projectsCount =
-                            helper.writableDatabase.rawQuery(
-                                "SELECT COUNT(*) FROM `Project`",
-                                null
-                            )
+                        val scheduledTransactionsCount =
+                            sqliteConnection.prepare("SELECT COUNT(*) FROM `ScheduledTransaction`")
                                 .use { cursor ->
-                                    if (cursor.moveToNext())
+                                    if (cursor.step())
+                                        cursor.getInt(0)
+                                    else
+                                        0
+                                }
+                        val projectsCount =
+                            sqliteConnection.prepare("SELECT COUNT(*) FROM `Project`")
+                                .use { cursor ->
+                                    if (cursor.step())
                                         cursor.getInt(0)
                                     else
                                         0
@@ -584,7 +565,7 @@ class SynchronizationWorker(
                 }
 
                 finishWithSuccess(wdb, work, "sync-has-data", "need response from user")
-                helper.close()
+                sqliteConnection.close()
                 return Result.success()
             } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
                 //No data on server!!!
@@ -600,7 +581,7 @@ class SynchronizationWorker(
 
             if (clearCurrentData) {
                 for (table in syncSetup.tables) {
-                    helper.writableDatabase.execSQL("DELETE FROM [${table.tableName}]")
+                    sqliteConnection.execSQL("DELETE FROM [${table.tableName}]")
                 }
                 // Forcing to delete metadata to get all data from the server
                 deleteMetaData = true
@@ -627,7 +608,7 @@ class SynchronizationWorker(
                     }
                 }
             )
-            val clientProvider = SqliteSyncProvider(helper)
+            val clientProvider = SqliteSyncProvider(sqliteConnection)
             val syncOptions = SyncOptions(useVerboseErrors = true)
             val agent =
                 SyncAgent(clientProvider, serverOrchestrator, syncOptions, syncSetup).apply {
