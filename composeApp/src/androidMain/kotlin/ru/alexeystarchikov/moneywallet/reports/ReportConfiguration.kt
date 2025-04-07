@@ -9,8 +9,8 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
@@ -65,12 +65,16 @@ class ReportConfiguration(val preferences: SharedPreferences) : OnSharedPreferen
                 }
 
                 value != null -> {
-                    for (type in value.javaClass.genericInterfaces) {
-                        if (type.toString() == "java.util.Set<E>") {
-                            @Suppress("UNCHECKED_CAST")
-                            preferences[stringSetPreferencesKey(key)] = value as Set<String>
-                        }
-                    }
+                    Log.e(
+                        "",
+                        "ReportConfiguration.saveTo: Do not know what to do with $value, of type ${value::class}"
+                    )
+//                    for (type in value.javaClass.genericInterfaces) {
+//                        if (type.toString() == "java.util.Set<E>") {
+//                            @Suppress("UNCHECKED_CAST")
+//                            preferences[stringSetPreferencesKey(key)] = value as Set<String>
+//                        }
+//                    }
                 }
             }
         }
