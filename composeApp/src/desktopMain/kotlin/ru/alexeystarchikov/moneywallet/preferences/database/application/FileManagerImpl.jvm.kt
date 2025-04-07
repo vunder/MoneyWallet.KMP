@@ -6,11 +6,12 @@ import java.io.File
 
 class FileManagerImpl : FileManager {
     override fun getExportsFolder(): Path {
-//        return Path(System.getProperty("user.dir"))
-        return Path(File(".").canonicalPath, "exports")
+        val userDir = File(System.getProperty("user.dir"))
+        return Path(userDir.canonicalPath, "exports")
     }
 
     override fun getDatabasePath(name: String): Path {
-        return Path(File(".").canonicalPath, "databases", name)
+        val databasesDir = File(System.getProperty("user.dir"), "databases")
+        return Path(databasesDir.canonicalPath, "databases", name)
     }
 }

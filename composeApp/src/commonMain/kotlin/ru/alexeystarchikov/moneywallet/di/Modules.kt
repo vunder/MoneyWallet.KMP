@@ -83,3 +83,5 @@ val sharedModule = module {
 val transactionProcessingModule = module {
     singleOf(::MemoProcessorImpl).bind<MemoProcessor>()
 }
+
+expect val databaseModule: Module

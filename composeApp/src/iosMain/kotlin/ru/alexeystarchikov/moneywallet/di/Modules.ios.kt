@@ -10,6 +10,13 @@ import ru.alexeystarchikov.moneywallet.application.BackupBackgroundJobImpl
 import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManagerImpl
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
+import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
@@ -23,4 +30,17 @@ actual val platformModule = module {
     factoryOf(::BackupBackgroundJobImpl).bind<BackupBackgroundJob>()
     factoryOf(::BiometricSystemManagerImpl).bind<BiometricSystemManager>()
     factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
+}
+
+actual val databaseModule = module {
+    single {
+        MoneyWalletDatabase(
+            MoneyWalletDatabaseInternal.createInstance(
+                getMoneyWalletDatabaseInternalBuilder("moneywallet.sqlite")
+            )
+        )
+    }.bind<MoneyWalletDatabase>().bind<IMoneyWalletDatabase>()
+    single {
+        WorkDatabase.createInstance(getWorkDatabaseBuilder("work.sqlite"))
+    }.bind<WorkDatabase>().bind<IWorkDatabase>()
 }

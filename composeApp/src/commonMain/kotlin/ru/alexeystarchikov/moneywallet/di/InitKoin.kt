@@ -13,7 +13,8 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             accountsModule,
             appRateModule,
             transactionProcessingModule,
-            platformModule
+            platformModule,
+            databaseModule
         )
     }
 }

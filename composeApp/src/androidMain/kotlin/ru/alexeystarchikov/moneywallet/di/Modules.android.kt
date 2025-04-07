@@ -231,12 +231,13 @@ val synchronizationModule = module {
             get(),
             get(),
             get(),
+            get(),
             get()
         )
     }
 }
 
-val databaseModule = module {
+actual val databaseModule = module {
     single {
         MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(

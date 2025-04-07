@@ -2,12 +2,12 @@ package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import platform.Foundation.NSHomeDirectory
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.preferences.database.application.FileManagerImpl
 
 fun getWorkDatabaseBuilder(databaseName: String): RoomDatabase.Builder<WorkDatabase> {
-    val dbFile = NSHomeDirectory() + "/" + databaseName
+    val dbFile = FileManagerImpl().getDatabasePath(databaseName).toString()
     return Room.databaseBuilder<WorkDatabase>(
-        name = dbFile,
-        factory = { WorkDatabase::class.instantiateImpl() }
+        name = dbFile
     )
 }
