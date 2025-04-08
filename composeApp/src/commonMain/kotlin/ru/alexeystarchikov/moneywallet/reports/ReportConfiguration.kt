@@ -1,95 +1,80 @@
 package ru.alexeystarchikov.moneywallet.reports
 
-import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.backToMonth
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.uuid.Uuid
 
-class ReportConfiguration(val preferences: DataStore<Preferences>) {
+class ReportConfiguration(val preferences: MutablePreferences) {
     private var changed = false
     private val changeListeners = mutableListOf<() -> Unit>()
 
-    suspend fun getDateRange(defaultRange: ReportDateRange): ReportDateRange {
-        val intValue = preferences.data
-            .map { it[intPreferencesKey(DateRangeName)] ?: defaultRange.ordinal }
-            .first()
-        val range = ReportDateRange.entries[intValue]
-        val doesNotContainsAnyDateRange = preferences.data.map {
-            !it.contains(stringPreferencesKey(DateRangeStartName))
-                    || !it.contains(stringPreferencesKey(DateRangeEndName))
-        }.first()
-        return if (range == ReportDateRange.Custom && doesNotContainsAnyDateRange) {
+    fun getDateRange(defaultRange: ReportDateRange): ReportDateRange {
+        val range =
+            ReportDateRange.entries[preferences[intPreferencesKey(DateRangeName)]
+                ?: defaultRange.ordinal]
+        return if (range == ReportDateRange.Custom &&
+            (!preferences.contains(stringPreferencesKey(DateRangeStartName))
+                    || !preferences.contains(stringPreferencesKey(DateRangeEndName)))
+        ) {
             defaultRange
-        } else {
-            range
-        }
+        } else range
     }
 
-    fun changed(): Boolean = changed
+    fun changed(): Boolean {
+        return changed
+    }
 
-    suspend fun saveTo(preferences: MutablePreferences) {
+    fun saveTo(preferences: MutablePreferences) {
         preferences.clear()
-        this.preferences.data.map {
-            val map = it.asMap()
-            for (key in map.keys) {
-                val value = map[key]
-                when {
-                    value is Int -> {
-                        preferences[intPreferencesKey(key.name)] = value
-                    }
+        val map = this.preferences.asMap()
+        for (key in map.keys) {
+            val value = map[key]
+            when {
+                value is Int -> {
+                    preferences[intPreferencesKey(key.name)] = value
+                }
 
-                    value is Long -> {
-                        preferences[longPreferencesKey(key.name)] = value
-                    }
+                value is Long -> {
+                    preferences[longPreferencesKey(key.name)] = value
+                }
 
-                    value is Float -> {
-                        preferences[floatPreferencesKey(key.name)] = value
-                    }
+                value is Float -> {
+                    preferences[floatPreferencesKey(key.name)] = value
+                }
 
-                    value is Boolean -> {
-                        preferences[booleanPreferencesKey(key.name)] = value
-                    }
+                value is Boolean -> {
+                    preferences[booleanPreferencesKey(key.name)] = value
+                }
 
-                    value is String -> {
-                        preferences[stringPreferencesKey(key.name)] = value
-                    }
+                value is String -> {
+                    preferences[stringPreferencesKey(key.name)] = value
+                }
 
-                    value != null -> {
-                        Log.e(
-                            "",
-                            "ReportConfiguration.saveTo: Do not know what to do with $value, of type ${value::class}"
-                        )
+                value != null -> {
+                    Log.e(
+                        "",
+                        "ReportConfiguration.saveTo: Do not know what to do with $value, of type ${value::class}"
+                    )
 //                    for (type in value.javaClass.genericInterfaces) {
 //                        if (type.toString() == "java.util.Set<E>") {
 //                            @Suppress("UNCHECKED_CAST")
 //                            preferences[stringSetPreferencesKey(key)] = value as Set<String>
 //                        }
 //                    }
-                    }
                 }
             }
-        }.first()
+        }
         changed = false
     }
 
@@ -100,26 +85,30 @@ class ReportConfiguration(val preferences: DataStore<Preferences>) {
     //    public boolean isAllTheTime() {
     //        return getDateRange() == ReportDateRange.AllTheTime;
     //    }
-    suspend fun isAllTheTime(defaultRange: ReportDateRange): Boolean =
-        getDateRange(defaultRange) == ReportDateRange.AllTheTime
+    fun isAllTheTime(defaultRange: ReportDateRange): Boolean {
+        return getDateRange(defaultRange) == ReportDateRange.AllTheTime
+    }
 
-    suspend fun getDateRange(dates: Array<LocalDateTime>, defaultRange: ReportDateRange) {
+    fun getDateRange(dates: Array<LocalDateTime>, defaultRange: ReportDateRange) {
         val range = getDateRange(defaultRange)
-        val containsDateRange = preferences.data
-            .map {
-                it.contains(stringPreferencesKey(DateRangeStartName))
-                        && it.contains(stringPreferencesKey(DateRangeEndName))
+        if (range == ReportDateRange.Custom
+            && preferences.contains(stringPreferencesKey(DateRangeStartName))
+            && preferences.contains(stringPreferencesKey(DateRangeEndName))
+        ) {
+            try {
+                dates[0] = parseDate(preferences[stringPreferencesKey(DateRangeStartName)] ?: "")
+                dates[1] = parseDate(preferences[stringPreferencesKey(DateRangeEndName)] ?: "")
+            } catch (e: IllegalArgumentException) {
+                val properties = mutableMapOf(
+                    "Source" to "ReportConfiguration.getDateRange_Custom",
+                    "defaultRange" to defaultRange.toString(),
+                    "range" to range.toString(),
+                    "DateRangeStart" to (preferences[stringPreferencesKey(DateRangeStartName)]
+                        ?: ""),
+                    "DateRangeEnd" to (preferences[stringPreferencesKey(DateRangeEndName)] ?: "")
+                )
+                CrashesHelper.logError(e, properties)
             }
-            .first()
-        if (range == ReportDateRange.Custom && containsDateRange) {
-            preferences.data
-                .map {
-                    dates[0] =
-                        parseDate(it[stringPreferencesKey(DateRangeStartName)] ?: "")
-                    dates[1] =
-                        parseDate(it[stringPreferencesKey(DateRangeEndName)] ?: "")
-                }
-                .first()
         } else {
             range.getDates(dates)
         }
@@ -142,194 +131,205 @@ class ReportConfiguration(val preferences: DataStore<Preferences>) {
             fullFormat.parse(dateValue)
     }
 
-    suspend fun setDateRange(value: ReportDateRange, defaultValue: ReportDateRange) {
-        preferences.edit {
-            if (value == defaultValue) {
-                it.remove(intPreferencesKey(DateRangeName))
-            } else {
-                it[intPreferencesKey(DateRangeName)] = value.ordinal
-            }
-            if (value != ReportDateRange.Custom) {
-                it.remove(stringPreferencesKey(DateRangeStartName))
-                it.remove(stringPreferencesKey(DateRangeEndName))
-            }
+    fun setDateRange(value: ReportDateRange, defaultValue: ReportDateRange) {
+        if (value == defaultValue) {
+            preferences.remove(intPreferencesKey(DateRangeName))
+        } else {
+            preferences[intPreferencesKey(DateRangeName)] = value.ordinal
+        }
+        if (value != ReportDateRange.Custom) {
+            preferences.remove(stringPreferencesKey(DateRangeStartName))
+            preferences.remove(stringPreferencesKey(DateRangeEndName))
         }
         onChange()
     }
 
-    suspend fun setDates(value: Array<LocalDateTime>) {
+    fun setDates(value: Array<LocalDateTime>) {
         if (value.size == 2) {
-            preferences.edit {
-                it[stringPreferencesKey(DateRangeStartName)] = fullFormat.format(value[0])
-                it[stringPreferencesKey(DateRangeEndName)] = fullFormat.format(value[1])
-            }
+            preferences[stringPreferencesKey(DateRangeStartName)] = fullFormat.format(value[0])
+            preferences[stringPreferencesKey(DateRangeEndName)] = fullFormat.format(value[1])
             onChange()
         }
     }
 
-    suspend fun getCurrencyId(): Uuid = preferences.data
-        .map { it[stringPreferencesKey(CurrencyIdName)]?.toUUID() ?: emptyGuid() }
-        .first()
+    var currencyId: Uuid
+        get() = try {
+            preferences[stringPreferencesKey(CurrencyIdName)]?.toUUID() ?: emptyGuid()
+        } catch (exception: Exception) {
+            if (exception !is ClassCastException)
+                CrashesHelper.logError(
+                    exception, "ReportConfiguration.currencyId",
+                    mutableMapOf(
+                        "value" to (preferences[stringPreferencesKey(CurrencyIdName)] ?: "<empty>")
+                    )
+                )
+            emptyGuid()
+        }
+        set(value) {
+            preferences[stringPreferencesKey(CurrencyIdName)] = value.asString()
+            onChange()
+        }
 
-    suspend fun setCurrencyId(value: Uuid) {
-        preferences.edit { it[stringPreferencesKey(CurrencyIdName)] = value.asString() }
-        onChange()
-    }
-
-    private suspend fun getList(name: String): List<Uuid>? =
-        preferences.data.map {
-            if (it.contains(stringPreferencesKey(name))) {
-                val value = it[stringPreferencesKey(name)] ?: ""
-                if (value.isBlank()) {
-                    return@map emptyList()
-                }
-                return@map value.split(",".toRegex())
-                    .map {
-                        try {
-                            it.toUUID()
-                        } catch (ignored: IllegalArgumentException) {
-                            emptyGuid()
-                        }
+    private fun getList(name: String): List<Uuid>? {
+        if (preferences.contains(stringPreferencesKey(name))) {
+            val value = preferences[stringPreferencesKey(name)]
+            if (value.isNullOrBlank()) {
+                return emptyList()
+            }
+            return value.split(",".toRegex())
+                .map {
+                    try {
+                        it.toUUID()
+                    } catch (ignored: IllegalArgumentException) {
+                        emptyGuid()
                     }
-                    .filter { x -> x.isNotEmpty() }
-            } else {
-                return@map null
-            }
-        }.first()
+                }
+                .filter { it.isNotEmpty() }
+        }
+        return null
+    }
 
-    private suspend fun setList(name: String, value: List<Uuid>?) {
-        preferences.edit {
-            if (value == null) {
-                it.remove(stringPreferencesKey(name))
-            } else {
-                it[stringPreferencesKey(name)] = value.joinToString(",") { x -> x.asString() }
-            }
+    private fun setList(name: String, value: List<Uuid>?) {
+        if (value == null) {
+            preferences.remove(stringPreferencesKey(name))
+        } else {
+            preferences[stringPreferencesKey(name)] = value.joinToString(",") { it.asString() }
         }
         onChange()
     }
 
-    suspend fun getAccounts(): List<Uuid>? = getList(AccountsName)
-    suspend fun setAccounts(value: List<Uuid>?) = setList(AccountsName, value)
+    var accounts: List<Uuid>?
+        get() = getList(AccountsName)
+        set(value) {
+            setList(AccountsName, value)
+        }
 
-    suspend fun getReceivers(): List<Uuid>? = getList(ReceiversName)
-    suspend fun setReceivers(value: List<Uuid>?) = setList(ReceiversName, value)
+    var receivers: List<Uuid>?
+        get() = getList(ReceiversName)
+        set(value) {
+            setList(ReceiversName, value)
+        }
 
-    suspend fun considerEmptyReceiver(): Boolean = preferences.data
-        .map { it[booleanPreferencesKey(IncludeEmptyReceiverName)] ?: true }
-        .first()
+    fun considerEmptyReceiver(): Boolean {
+        return preferences[booleanPreferencesKey(IncludeEmptyReceiverName)] ?: true
+    }
 
-
-    suspend fun setConsiderEmptyReceiver(value: Boolean) {
-        preferences.edit { it[booleanPreferencesKey(IncludeEmptyReceiverName)] = value }
+    fun setConsiderEmptyReceiver(value: Boolean) {
+        preferences[booleanPreferencesKey(IncludeEmptyReceiverName)] = value
         onChange()
     }
 
-    suspend fun getCategories(): List<Uuid>? = getList(CategoriesName)
-    suspend fun setCategories(value: List<Uuid>?) = setList(CategoriesName, value)
+    var categories: List<Uuid>?
+        get() = getList(CategoriesName)
+        set(value) {
+            setList(CategoriesName, value)
+        }
 
-    suspend fun considerEmptyCategory(): Boolean = preferences.data
-        .map { it[booleanPreferencesKey(IncludeEmptyCategoryName)] ?: true }
-        .first()
+    fun considerEmptyCategory(): Boolean {
+        return preferences[booleanPreferencesKey(IncludeEmptyCategoryName)] ?: true
+    }
 
-    suspend fun setConsiderEmptyCategory(value: Boolean) {
-        preferences.edit { it[booleanPreferencesKey(IncludeEmptyCategoryName)] = value }
+    fun setConsiderEmptyCategory(value: Boolean) {
+        preferences[booleanPreferencesKey(IncludeEmptyCategoryName)] = value
         onChange()
     }
 
-    suspend fun getProjects(): List<Uuid>? = getList(ProjectsName)
-    suspend fun setProjects(value: List<Uuid>?) = setList(ProjectsName, value)
+    var projects: List<Uuid>?
+        get() = getList(ProjectsName)
+        set(value) {
+            setList(ProjectsName, value)
+        }
 
-    suspend fun getTags(): List<Uuid>? = getList(TagsName)
-    suspend fun setTags(value: List<Uuid>?) = setList(TagsName, value)
+    var tags: List<Uuid>?
+        get() = getList(TagsName)
+        set(value) {
+            setList(TagsName, value)
+        }
 
-    suspend fun withoutTags(): Boolean = preferences.data
-        .map { it[booleanPreferencesKey(WithoutTagsName)] ?: true }
-        .first()
+    fun withoutTags(): Boolean {
+        return preferences[booleanPreferencesKey(WithoutTagsName)] ?: true
+    }
 
-    suspend fun setWithoutTags(value: Boolean) {
-        preferences.edit { it[booleanPreferencesKey(WithoutTagsName)] = value }
+    fun setWithoutTags(value: Boolean) {
+        preferences[booleanPreferencesKey(WithoutTagsName)] = value
         onChange()
     }
 
-    suspend fun considerEmptyProject(): Boolean = preferences.data
-        .map { it[booleanPreferencesKey(IncludeEmptyProjectName)] ?: true }
-        .first()
+    fun considerEmptyProject(): Boolean {
+        return preferences[booleanPreferencesKey(IncludeEmptyProjectName)] ?: true
+    }
 
-    suspend fun setConsiderEmptyProject(value: Boolean?) {
-        preferences.edit {
-            if (value != null) {
-                it[booleanPreferencesKey(IncludeEmptyProjectName)] = value
-            } else {
-                it.remove(booleanPreferencesKey(IncludeEmptyProjectName))
-            }
+    fun setConsiderEmptyProject(value: Boolean?) {
+        if (value != null) {
+            preferences[booleanPreferencesKey(IncludeEmptyProjectName)] = value
+        } else {
+            preferences.remove(booleanPreferencesKey(IncludeEmptyProjectName))
         }
         onChange()
     }
 
-    suspend fun confirmation(): ConfirmStatus = preferences.data
-        .map { it[intPreferencesKey(ConfirmStatusName)] ?: 0 }
-        .map { ConfirmStatus.entries[it] }
-        .first()
+    fun confirmation(): ConfirmStatus {
+        return ConfirmStatus.entries[preferences[intPreferencesKey(ConfirmStatusName)] ?: 0]
+    }
 
-    suspend fun setConfirmStatus(value: ConfirmStatus) {
-        preferences.edit { it[intPreferencesKey(ConfirmStatusName)] = value.ordinal }
+    fun setConfirmStatus(value: ConfirmStatus) {
+        preferences[intPreferencesKey(ConfirmStatusName)] = value.ordinal
         onChange()
     }
 
-    suspend fun reportFrequency(defaultFrequency: ReportFrequency): ReportFrequency =
-        preferences.data
-            .map { it[intPreferencesKey(ReportFrequencyName)] ?: defaultFrequency.ordinal }
-            .map { ReportFrequency.entries[it] }
-            .first()
+    fun reportFrequency(defaultFrequency: ReportFrequency): ReportFrequency {
+        return ReportFrequency.entries[
+            preferences[intPreferencesKey(ReportFrequencyName)] ?: defaultFrequency.ordinal
+        ]
+    }
 
-    suspend fun getYearStartMonth(): LocalDate = preferences.data
-        .map { it[intPreferencesKey(YearStartMonthName)] ?: 1 }
-        .map { currentLocalDateTime().date.backToMonth(it) }
-        .first()
+    var yearStartMonth
+        get() = currentLocalDateTime().date.backToMonth(
+            preferences[intPreferencesKey(
+                YearStartMonthName
+            )] ?: 1
+        )
+        set(value) {
+            preferences[intPreferencesKey(YearStartMonthName)] = value.monthNumber
+            onChange()
+        }
 
-    suspend fun setYearStartMonth(value: LocalDate) {
-        preferences.edit { it[intPreferencesKey(YearStartMonthName)] = value.monthNumber }
+    fun setReportFrequency(reportFrequency: ReportFrequency) {
+        preferences[intPreferencesKey(ReportFrequencyName)] = reportFrequency.ordinal
         onChange()
     }
 
-    suspend fun setReportFrequency(reportFrequency: ReportFrequency) {
-        preferences.edit { it[intPreferencesKey(ReportFrequencyName)] = reportFrequency.ordinal }
+    var accountId: Uuid
+        get() = preferences[stringPreferencesKey(AccountIdName)]?.toUUID() ?: emptyGuid()
+        set(value) {
+            preferences[stringPreferencesKey(AccountIdName)] = value.asString()
+            onChange()
+        }
+
+    fun includeSubcategories(): Boolean {
+        return preferences[booleanPreferencesKey(IncludeSubcategoriesName)] ?: false
+    }
+
+    fun setIncludeSubcategories(value: Boolean) {
+        preferences[booleanPreferencesKey(IncludeSubcategoriesName)] = value
         onChange()
     }
 
-    suspend fun getAccountId(): Uuid = preferences.data
-        .map { it[stringPreferencesKey(AccountIdName)]?.toUUID() ?: emptyGuid() }
-        .first()
+    fun splitCategories(): Boolean {
+        return preferences[booleanPreferencesKey(SplitCategoriesName)] ?: false
+    }
 
-    suspend fun setAccountId(value: Uuid) {
-        preferences.edit { it[stringPreferencesKey(AccountIdName)] = value.asString() }
+    fun setSplitCategories(value: Boolean) {
+        preferences[booleanPreferencesKey(SplitCategoriesName)] = value
         onChange()
     }
 
-    suspend fun includeSubcategories(): Boolean = preferences.data
-        .map { it[booleanPreferencesKey(IncludeSubcategoriesName)] ?: false }
-        .first()
-
-    suspend fun setIncludeSubcategories(value: Boolean) {
-        preferences.edit { it[booleanPreferencesKey(IncludeSubcategoriesName)] = value }
-        onChange()
+    fun splitProjects(): Boolean {
+        return preferences[booleanPreferencesKey(SplitProjectsName)] ?: false
     }
 
-    suspend fun splitCategories(): Boolean = preferences.data
-        .map { it[booleanPreferencesKey(SplitCategoriesName)] ?: false }
-        .first()
-
-    suspend fun setSplitCategories(value: Boolean) {
-        preferences.edit { it[booleanPreferencesKey(SplitCategoriesName)] = value }
-        onChange()
-    }
-
-    suspend fun splitProjects(): Boolean = preferences.data
-        .map { it[booleanPreferencesKey(SplitProjectsName)] ?: false }
-        .first()
-
-    suspend fun setSplitProjects(value: Boolean) {
-        preferences.edit { it[booleanPreferencesKey(SplitProjectsName)] = value }
+    fun setSplitProjects(value: Boolean) {
+        preferences[booleanPreferencesKey(SplitProjectsName)] = value
         onChange()
     }
 

@@ -41,7 +41,7 @@ class DynamicsInCategoriesReportCalculator(
             it.date.minus(90, DateTimeUnit.DAY).atTime(it.time)
         }
         val categories =
-            configuration.getCategories()?.let { database.categoryDao.getList(it).first() }
+            configuration.categories?.let { database.categoryDao.getList(it).first() }
                 ?: database.categoryDao.getTopFrequentCategories(threeMonthAgoDate, 5)
 
         if (categories.isEmpty())

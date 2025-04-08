@@ -36,7 +36,7 @@ class AccountBalanceReportCalculator(
         //Date range
         val dates = getDateRange()
         //Accounts
-        val accounts = configuration.getAccounts()
+        val accounts = configuration.accounts
             ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
         if (accounts.isEmpty())
             return ReportCalculationResult()

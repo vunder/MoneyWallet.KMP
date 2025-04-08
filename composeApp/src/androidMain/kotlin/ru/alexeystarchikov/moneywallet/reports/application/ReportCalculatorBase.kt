@@ -60,7 +60,7 @@ abstract class ReportCalculatorBase(
         configuration.reportFrequency(ReportFrequency.Month)
 
     suspend fun getCurrency(): Currency {
-        val currencyId = configuration.getCurrencyId()
+        val currencyId = configuration.currencyId
         val currency =
             if (currencyId.isNotEmpty())
                 database.currencyDao.get(currencyId)
@@ -128,7 +128,7 @@ abstract class ReportCalculatorBase(
             ReportFrequency.CustomYear -> {
                 if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
                     calendar.set(Calendar.DAY_OF_MONTH, 1)
-                val month = configuration.getYearStartMonth().monthNumber - 1
+                val month = configuration.yearStartMonth.monthNumber - 1
                 if (calendar.get(Calendar.MONTH) != month)
                     calendar.set(Calendar.MONTH, month)
                 calendar.add(Calendar.YEAR, 1)
@@ -139,7 +139,7 @@ abstract class ReportCalculatorBase(
     }
 
     suspend fun applyAccountsFilter(query: StringBuilder, table: String = "Transaction") {
-        val accounts = configuration.getAccounts()
+        val accounts = configuration.accounts
         if (!accounts.isNullOrEmpty()) {
             query
                 .append("AND (`$table`.AccountAccountID IN (")
@@ -152,7 +152,7 @@ abstract class ReportCalculatorBase(
     suspend fun applyReceiversFilter(query: StringBuilder, table: String = "Transaction") {
         applyListCondition(
             query,
-            configuration.getReceivers(),
+            configuration.receivers,
             configuration.considerEmptyReceiver(),
             "`$table`.ReceiverReceiverID"
         )
@@ -161,7 +161,7 @@ abstract class ReportCalculatorBase(
     suspend fun applyCategoriesFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
             query,
-            configuration.getCategories(),
+            configuration.categories,
             configuration.considerEmptyCategory(),
             "`$table`.CategoryCategoryID"
         )
@@ -170,7 +170,7 @@ abstract class ReportCalculatorBase(
     suspend fun applyProjectsFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
             query,
-            configuration.getProjects(),
+            configuration.projects,
             configuration.considerEmptyProject(),
             "`$table`.ProjectProjectID"
         )
@@ -225,7 +225,7 @@ abstract class ReportCalculatorBase(
 
     suspend fun applyTagsFilter(query: StringBuilder, table: String = "Transaction") {
         val without = configuration.withoutTags()
-        val ids = configuration.getTags()
+        val ids = configuration.tags
         if (without && ids == null)
             return
 

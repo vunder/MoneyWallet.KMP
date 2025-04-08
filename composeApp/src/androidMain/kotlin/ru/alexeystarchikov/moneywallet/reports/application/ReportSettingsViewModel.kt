@@ -208,18 +208,18 @@ class ReportSettingsViewModel(
                 }.collect {}
         }
 
-    val selectedAccounts = _configurationGetter.map { it.getAccounts() }
+    val selectedAccounts = _configurationGetter.map { it.accounts }
 
     fun setAccounts(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
-                it.setAccounts(value)
+                it.accounts = value
             }
         }
 
-    val categories = _configurationGetter.map { it.getCategories() }
+    val categories = _configurationGetter.map { it.categories }
     val severalCategories = _configurationGetter
-        .map { it.getCategories() }
+        .map { it.categories }
         .map { list ->
             if (list == null) {
                 val threeMonthAgoDate = currentLocalDateTime().let {
@@ -247,7 +247,7 @@ class ReportSettingsViewModel(
     fun setCategories(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
-                it.setCategories(value)
+                it.categories = value
             }
         }
 
@@ -258,13 +258,13 @@ class ReportSettingsViewModel(
             }
         }
 
-    val projects = _configurationGetter.map { it.getProjects() }
+    val projects = _configurationGetter.map { it.projects }
     val considerEmptyProject = _configurationGetter.map { it.considerEmptyProject() }
 
     fun setProjects(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
-                it.setProjects(value)
+                it.projects = value
             }
         }
 
@@ -276,13 +276,13 @@ class ReportSettingsViewModel(
         }
 
 
-    val receivers = _configurationGetter.map { it.getReceivers() }
+    val receivers = _configurationGetter.map { it.receivers }
     val considerEmptyReceiver = _configurationGetter.map { it.considerEmptyReceiver() }
 
     fun setReceivers(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
-                it.setReceivers(value)
+                it.receivers = value
             }
         }
 
@@ -303,7 +303,7 @@ class ReportSettingsViewModel(
         }
 
     val currency = _configurationGetter.map {
-        val currencyId = it.getCurrencyId()
+        val currencyId = it.currencyId
         if (currencyId.isNotEmpty())
             database.currencyDao.get(currencyId)
         else
@@ -313,7 +313,7 @@ class ReportSettingsViewModel(
     fun setCurrencyId(value: Uuid) =
         viewModelScope.launch {
             configurationSetter().collect {
-                it.setCurrencyId(value)
+                it.currencyId = value
             }
         }
 
@@ -321,7 +321,7 @@ class ReportSettingsViewModel(
         .map { it.reportFrequency(ReportFrequency.Month) }
         .stateIn(viewModelScope, SharingStarted.Lazily, ReportFrequency.Month)
     val customYearDate = _configurationGetter
-        .map { it.getYearStartMonth() }
+        .map { it.yearStartMonth }
         .stateIn(viewModelScope, SharingStarted.Lazily, currentLocalDateTime().date)
 
     fun setReportFrequency(value: ReportFrequency) =
@@ -334,7 +334,7 @@ class ReportSettingsViewModel(
     fun setCustomYearDate(value: LocalDate) =
         viewModelScope.launch {
             configurationSetter().collect {
-                it.setYearStartMonth(value)
+                it.yearStartMonth = value
             }
         }
 
@@ -369,14 +369,14 @@ class ReportSettingsViewModel(
         }
 
     val tags = _configurationGetter
-        .map { it.getTags() }
+        .map { it.tags }
     val withoutTags = _configurationGetter
         .map { it.withoutTags() }
 
     fun setTags(value: List<Uuid>?) =
         viewModelScope.launch {
             configurationSetter().collect {
-                it.setTags(value)
+                it.tags = value
             }
         }
 
