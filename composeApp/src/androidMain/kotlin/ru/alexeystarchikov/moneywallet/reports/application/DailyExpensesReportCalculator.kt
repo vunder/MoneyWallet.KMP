@@ -70,7 +70,7 @@ class DailyExpensesReportCalculator(
             "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
         val items = ArrayList<ChartItem>()
         val total = dates[0].date.daysUntil(dates[1].date).toDouble()
-        val sdf = when (frequency) {
+        val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week -> LocalDate.Format {
                 dayOfMonth()
                 char(' ')
@@ -88,7 +88,7 @@ class DailyExpensesReportCalculator(
             }
         }
         while (dates[0] < dates[1]) {
-            val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
+            val calendar = increaseDate(dates[0].date, getFrequency()).atTime(0, 0)
             //Transactions
             var sum = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsQuery) {
@@ -167,7 +167,7 @@ class DailyExpensesReportCalculator(
             "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
         val splitsQuery =
             "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitsConditions"
-        val calendar = increaseDate(chartItem.Date.date, frequency)
+        val calendar = increaseDate(chartItem.Date.date, getFrequency())
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
             SqlParameters().apply {

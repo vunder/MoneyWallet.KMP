@@ -60,7 +60,7 @@ class ProfitAndLossReportCalculator(
         )
         val items = ArrayList<ProfitAndLossChartItem>()
         val total = dates[0].date.daysUntil(dates[1].date).toFloat()
-        val sdf = when (frequency) {
+        val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week ->
                 SimpleDateFormat("d MMMM", Locale.getDefault())
 
@@ -69,7 +69,7 @@ class ProfitAndLossReportCalculator(
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0] < dates[1]) {
-            val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
+            val calendar = increaseDate(dates[0].date, getFrequency()).atTime(0, 0)
             //Profit
             var psum = database.transactionDao.sumTransactions(
                 RoomRawQuery(
@@ -178,7 +178,7 @@ class ProfitAndLossReportCalculator(
         applyConfirmationFilter(splitsConditions)
         splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         val startDate = chartItem.Date
-        val endDate = increaseDate(chartItem.Date.date, frequency).atTime(0, 0)
+        val endDate = increaseDate(chartItem.Date.date, getFrequency()).atTime(0, 0)
         val transactionsQuery =
             "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) $transactionsConditions"
         val splitsQuery =

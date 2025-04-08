@@ -35,7 +35,7 @@ abstract class CategoriesReportCalculatorBase(
         val currency = getCurrency()
         //Categories
         val categories =
-            (configuration.categories?.let { database.categoryDao.getList(it).first() }
+            (configuration.getCategories()?.let { database.categoryDao.getList(it).first() }
                 ?: getDefaultCategories())
                 .toMutableList()
         val splitCategories = configuration.splitCategories()
@@ -286,7 +286,7 @@ abstract class CategoriesReportCalculatorBase(
     private suspend fun fillCategories(parentId: Uuid, ids: MutableList<Uuid>) {
         ids.add(parentId)
         val categories = database.categoryDao.getSubcategories(parentId)
-        val acceptable = configuration.categories
+        val acceptable = configuration.getCategories()
         for (item in categories.filter { acceptable == null || acceptable.contains(it.id) }) {
             fillCategories(item.id, ids)
         }

@@ -41,7 +41,7 @@ class DynamicsInCategoriesReportCalculator(
             it.date.minus(90, DateTimeUnit.DAY).atTime(it.time)
         }
         val categories =
-            configuration.categories?.let { database.categoryDao.getList(it).first() }
+            configuration.getCategories()?.let { database.categoryDao.getList(it).first() }
                 ?: database.categoryDao.getTopFrequentCategories(threeMonthAgoDate, 5)
 
         if (categories.isEmpty())
@@ -74,7 +74,7 @@ class DynamicsInCategoriesReportCalculator(
         applyProjectsFilter(splitConditions, "Split")
         applyConfirmationFilter(splitConditions)
         val items = ArrayList<ChartItem>()
-        val sdf = when (frequency) {
+        val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week -> //                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
                 DateFormat.getDateInstance(DateFormat.SHORT)
 
@@ -103,7 +103,7 @@ class DynamicsInCategoriesReportCalculator(
             val chartItem = DynamicsInCategoryChartItem(id = id, title = name)
             var itemStartDate = dates[0]
             while (itemStartDate < dates[1]) {
-                calendar = increaseDate(calendar.date, frequency).atTime(0, 0)
+                calendar = increaseDate(calendar.date, getFrequency()).atTime(0, 0)
                 val itemEndDate = calendar
                 var sum = database.transactionDao.sumTransactions(
                     RoomRawQuery(transactionsQuery) {

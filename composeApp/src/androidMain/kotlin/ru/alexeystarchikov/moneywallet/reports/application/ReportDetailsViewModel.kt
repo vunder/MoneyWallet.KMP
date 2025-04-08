@@ -107,7 +107,7 @@ class ReportDetailsViewModel(
         )
     val reportCurrency = _configuration
         .flatMapLatest { config -> _changes.map { config } }
-        .map { it.currencyId }
+        .map { it.getCurrencyId() }
         .distinctUntilChanged()
         .map {
             val currency = if (it.isEmpty())

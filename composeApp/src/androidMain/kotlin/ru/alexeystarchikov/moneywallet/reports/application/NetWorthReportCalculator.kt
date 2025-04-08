@@ -79,7 +79,7 @@ class NetWorthReportCalculator(
         }
         val items = ArrayList<ChartItem>()
         val total = dates[0].date.daysUntil(dates[1].date).toFloat()
-        val sdf = when (frequency) {
+        val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat(
                 "d MMMM",
                 Locale.getDefault()
@@ -90,7 +90,7 @@ class NetWorthReportCalculator(
                 SimpleDateFormat("yyyy", Locale.getDefault())
         }
         while (dates[0] < dates[1]) {
-            val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
+            val calendar = increaseDate(dates[0].date, getFrequency()).atTime(0, 0)
             //Transactions
             sum = sum.add(
                 database.transactionDao.sumTransactions(

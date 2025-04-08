@@ -56,11 +56,11 @@ abstract class ReportCalculatorBase(
         TODO("Not implemented")
     }
 
-    val frequency: ReportFrequency
-        get() = configuration.reportFrequency(ReportFrequency.Month)
+    suspend fun getFrequency(): ReportFrequency =
+        configuration.reportFrequency(ReportFrequency.Month)
 
     suspend fun getCurrency(): Currency {
-        val currencyId = configuration.currencyId
+        val currencyId = configuration.getCurrencyId()
         val currency =
             if (currencyId.isNotEmpty())
                 database.currencyDao.get(currencyId)
@@ -90,7 +90,7 @@ abstract class ReportCalculatorBase(
             .atEndOfDay()
     }
 
-    fun increaseDate(sourceDate: LocalDate, period: ReportFrequency): LocalDate {
+    suspend fun increaseDate(sourceDate: LocalDate, period: ReportFrequency): LocalDate {
         val calendar = Calendar.getInstance(Locale.getDefault()).apply {
             timeInMillis = sourceDate.atTime(0, 0)
                 .toInstant(TimeZone.currentSystemDefault())
@@ -128,7 +128,7 @@ abstract class ReportCalculatorBase(
             ReportFrequency.CustomYear -> {
                 if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
                     calendar.set(Calendar.DAY_OF_MONTH, 1)
-                val month = configuration.yearStartMonth.monthNumber - 1
+                val month = configuration.getYearStartMonth().monthNumber - 1
                 if (calendar.get(Calendar.MONTH) != month)
                     calendar.set(Calendar.MONTH, month)
                 calendar.add(Calendar.YEAR, 1)
@@ -138,8 +138,8 @@ abstract class ReportCalculatorBase(
         return LocalDate.fromEpochMilliseconds(calendar.timeInMillis)
     }
 
-    fun applyAccountsFilter(query: StringBuilder, table: String = "Transaction") {
-        val accounts = configuration.accounts
+    suspend fun applyAccountsFilter(query: StringBuilder, table: String = "Transaction") {
+        val accounts = configuration.getAccounts()
         if (!accounts.isNullOrEmpty()) {
             query
                 .append("AND (`$table`.AccountAccountID IN (")
@@ -149,28 +149,28 @@ abstract class ReportCalculatorBase(
         }
     }
 
-    fun applyReceiversFilter(query: StringBuilder, table: String = "Transaction") {
+    suspend fun applyReceiversFilter(query: StringBuilder, table: String = "Transaction") {
         applyListCondition(
             query,
-            configuration.receivers,
+            configuration.getReceivers(),
             configuration.considerEmptyReceiver(),
             "`$table`.ReceiverReceiverID"
         )
     }
 
-    fun applyCategoriesFilter(query: StringBuilder, table: String): Boolean {
+    suspend fun applyCategoriesFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
             query,
-            configuration.categories,
+            configuration.getCategories(),
             configuration.considerEmptyCategory(),
             "`$table`.CategoryCategoryID"
         )
     }
 
-    fun applyProjectsFilter(query: StringBuilder, table: String): Boolean {
+    suspend fun applyProjectsFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
             query,
-            configuration.projects,
+            configuration.getProjects(),
             configuration.considerEmptyProject(),
             "`$table`.ProjectProjectID"
         )
@@ -210,7 +210,7 @@ abstract class ReportCalculatorBase(
         return true
     }
 
-    fun applyConfirmationFilter(query: StringBuilder, table: String = "Transaction") {
+    suspend fun applyConfirmationFilter(query: StringBuilder, table: String = "Transaction") {
         val status = configuration.confirmation()
         if (status != ConfirmStatus.AnyTransaction) {
             query.append(" AND (`$table`.IsConfirmed=")
@@ -223,9 +223,9 @@ abstract class ReportCalculatorBase(
         }
     }
 
-    fun applyTagsFilter(query: StringBuilder, table: String = "Transaction") {
+    suspend fun applyTagsFilter(query: StringBuilder, table: String = "Transaction") {
         val without = configuration.withoutTags()
-        val ids = configuration.tags
+        val ids = configuration.getTags()
         if (without && ids == null)
             return
 

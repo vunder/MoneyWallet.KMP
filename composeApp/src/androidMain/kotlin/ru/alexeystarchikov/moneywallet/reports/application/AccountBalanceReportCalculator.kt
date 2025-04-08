@@ -36,7 +36,7 @@ class AccountBalanceReportCalculator(
         //Date range
         val dates = getDateRange()
         //Accounts
-        val accounts = configuration.accounts
+        val accounts = configuration.getAccounts()
             ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
         if (accounts.isEmpty())
             return ReportCalculationResult()
@@ -61,7 +61,7 @@ class AccountBalanceReportCalculator(
                 currencyRateStatement
             else
                 "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
-        val sdf = when (frequency) {
+        val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week ->
                 SimpleDateFormat("d MMMM", Locale.getDefault())
 
@@ -97,7 +97,7 @@ class AccountBalanceReportCalculator(
             }
             val total = dates[0].date.daysUntil(dates[1].date).toDouble()
             while (dates[0] < dates[1]) {
-                val calendar = increaseDate(dates[0].date, frequency).atTime(0, 0)
+                val calendar = increaseDate(dates[0].date, getFrequency()).atTime(0, 0)
                 //Transactions
                 sum = sum.add(
                     database.transactionDao.sumTransactions(
