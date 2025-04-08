@@ -22,15 +22,16 @@ import app.cash.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.toInstant
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -101,8 +102,9 @@ private fun LogItem(
         overlineContent = {
             if (data.finishDate != null) {
                 val duration = getVConfDuration(
-                    data.startDate.toDate().time,
-                    data.finishDate!!.toDate().time
+                    data.startDate.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+                    data.finishDate!!.toInstant(TimeZone.currentSystemDefault())
+                        .toEpochMilliseconds()
                 )
                 Text(text = duration)
             }

@@ -5,6 +5,8 @@ import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.os.Bundle
 import android.util.Log
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import androidx.sqlite.execSQL
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
@@ -31,18 +33,17 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
+import org.koin.core.component.get
 import org.koin.core.component.inject
 import org.koin.core.extension.coroutinesEngine
 import org.koin.core.runOnKoinStarted
 import org.koin.core.waitAllStartJobs
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.calendarModule
 import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
-import ru.alexeystarchikov.moneywallet.di.databaseModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
 import ru.alexeystarchikov.moneywallet.di.networkModule
@@ -59,7 +60,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
@@ -68,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.di.shortcutsPreferencesModule
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.di.syncDiModule
 import ru.alexeystarchikov.moneywallet.preferences.transactions.di.transactionsModule
@@ -165,12 +166,11 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     )
                 } catch (exception: java.lang.IllegalStateException) {
                     CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
-                    DatabaseHelper.DbHelper(this, "moneywallet.sqlite", null, DB_VERSION)
-                        .use { helper ->
-                            helper.writableDatabase.use { databaseHelper ->
-                                databaseHelper.execSQL("pragma user_version=0")
-                            }
-                        }
+                    val databaseFullPath =
+                        get<FileManager>().getDatabasePath("moneywallet.sqlite").toString()
+                    BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
+                        sqliteConnection.execSQL("pragma user_version=0")
+                    }
                     triggerRebirth(this, MainActivity::class.java)
                 }
                 widgetHelper.updateAllWidgets(true)

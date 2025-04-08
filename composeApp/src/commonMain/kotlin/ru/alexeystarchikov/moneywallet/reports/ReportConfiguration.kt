@@ -146,11 +146,11 @@ class ReportConfiguration(val preferences: ReportPreferences) : ReportPreference
             preferences.edit()
                 .putString(
                     DateRangeStartName,
-                    fullFormat.format(value[0].toDate())
+                    fullFormat.format(value[0])
                 )
                 .putString(
                     DateRangeEndName,
-                    fullFormat.format(value[1].toDate())
+                    fullFormat.format(value[1])
                 )
                 .apply()
         }
