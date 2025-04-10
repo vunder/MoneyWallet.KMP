@@ -33,8 +33,17 @@ dependencyResolutionManagement {
         maven {
             url = uri("https://maven.pkg.github.com/crossoid/Kotlin-Native-BigDecimal/")
             credentials {
-                val localProperties = File(rootDir, "local.properties").inputStream().use {
-                    java.util.Properties().apply { load(it) }
+                val localProperties = File(rootDir, "local.properties").let { file ->
+                    if (file.exists()) {
+                        file.inputStream().use {
+                            java.util.Properties().apply { load(it) }
+                        }
+                    } else {
+                        java.util.Properties().apply {
+                            this.setProperty("github_user", "")
+                            this.setProperty("github_token", "")
+                        }
+                    }
                 }
                 val ghUsername: String
                 val ghPassword: String
