@@ -291,6 +291,7 @@ val cloudBackupModule = module {
             get(),
             get(),
             get(),
+            get(),
             get()
         )
     }
@@ -376,6 +377,7 @@ val viewModelsModule = module {
             get(),
             get(),
             get(named("GenericCloudStorageAuthenticator")),
+            get(),
             get(),
             get(),
             get(),

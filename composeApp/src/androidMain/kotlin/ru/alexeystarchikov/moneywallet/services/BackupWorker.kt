@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
+import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
@@ -38,8 +39,10 @@ import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -51,6 +54,7 @@ import java.util.Date
 import kotlin.math.absoluteValue
 import kotlin.math.min
 import kotlin.random.Random
+import kotlin.uuid.Uuid
 
 class BackupWorker(
     context: Context,
@@ -63,7 +67,8 @@ class BackupWorker(
     private val storageProvider: CustomReportStorageProvider,
     private val cloudStorageFactory: CloudStorageFactory,
     private val preferences: DatabasePreferenceAccessor,
-    private val timeService: TimeService
+    private val timeService: TimeService,
+    private val fileManager: FileManager
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private var notificationManager: NotificationManagerCompat? = null
     private val notificationId = Random.nextInt()
@@ -123,16 +128,17 @@ class BackupWorker(
 
             // Preparing backup: get copy of the file, disable sync, shrink db, encrypt result
             val sourceFilename = inputData.getString(FILENAME)
-            file = if (sourceFilename.isNullOrBlank()) {
-                val encryptedBackup =
-                    File.createTempFile("dbBackup", ".sqlite", applicationContext.cacheDir)
+            val filePath = if (sourceFilename.isNullOrBlank()) {
+                val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
+                val encryptedBackupPath =
+                    Path(fileManager.getBackupsFolder(), "${Uuid.new()}.sqlite")
                 if (!DatabaseHelper.prepareDatabaseBackup(
                         database,
                         preferencesToBackup,
                         reportEnumerator,
                         storageProvider,
-                        applicationContext,
-                        encryptedBackup,
+                        databaseFullPath,
+                        encryptedBackupPath,
                         false
                     )
                 ) {
@@ -145,13 +151,14 @@ class BackupWorker(
                     )
                     return Result.failure(resultData)
                 }
-                encryptedBackup
+                encryptedBackupPath.toString()
             } else {
-                File(sourceFilename)
+                sourceFilename
             }
+            file = File(filePath)
 
             // Checking available space
-            val fileLength = file!!.length().toInt()
+            val fileLength = file.length().toInt()
             val quotaInfo = wrapper.getQuota()
             if (quotaInfo.remaining < fileLength) {
                 file.delete()

@@ -9,6 +9,9 @@ class FileManagerImpl(private val context: Context) : FileManager {
     override fun getExportsFolder(): Path =
         Path(File(context.filesDir, "exports").absolutePath)
 
+    override fun getBackupsFolder(): Path =
+        Path(File(context.filesDir, "backups").absolutePath)
+
     override fun getDatabasePath(name: String): Path =
         Path(context.getDatabasePath(name).absolutePath)
 }

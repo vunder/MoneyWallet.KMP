@@ -16,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.getUserVersion
 import ru.alexeystarchikov.moneywallet.dao.vacuum
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -37,10 +36,10 @@ object DatabaseHelper {
     }
 
     suspend fun checkDatabase(
-        databaseFileFullPath: String,
+        databaseFileFullPath: Path,
         databaseBuilderFactory: () -> RoomDatabase.Builder<MoneyWalletDatabaseInternal>
     ): Error {
-        SystemFileSystem.source(Path(databaseFileFullPath)).use {
+        SystemFileSystem.source(databaseFileFullPath).use {
             val header = it.buffered().readString(15)
             if (header != "SQLite format 3") {
                 return Error.NotSqlite
@@ -48,7 +47,7 @@ object DatabaseHelper {
         }
 
         var error = Error.NoError
-        BundledSQLiteDriver().open(databaseFileFullPath).use { sqliteConnection ->
+        BundledSQLiteDriver().open(databaseFileFullPath.toString()).use { sqliteConnection ->
             // Is there Android migration info
             val isAndroidDb =
                 sqliteConnection.prepare("select * from sqlite_master where name='room_master_table '")
@@ -76,28 +75,9 @@ object DatabaseHelper {
             }
             if (version == 0) {
                 // Trying to detect database version
-                try {
-                    val db = MoneyWalletDatabase(
-                        MoneyWalletDatabaseInternal.createInstance(databaseBuilderFactory())
-                    )
-                    version = db.serviceDao.getUserVersion()
-                    db.close()
-                } catch (exception: Exception) {
-                    CrashesHelper.logError(
-                        exception,
-                        mutableMapOf(
-                            "source" to "DatabaseHelper.checkDatabase.getting_version",
-                            "databaseFileFullPath" to databaseFileFullPath
-                        ),
-//                    if (File(databaseName).exists())
-//                        ErrorAttachmentLog.attachmentWithBinary(
-//                            File(databaseName).readBytes(),
-//                            databaseName,
-//                            "application/octet-stream"
-//                        )
-//                    else
-//                        null
-                    )
+                sqliteConnection.prepare("PRAGMA user_version;").use {
+                    it.step()
+                    version = it.getInt(0)
                 }
             }
             if (version > DB_VERSION)

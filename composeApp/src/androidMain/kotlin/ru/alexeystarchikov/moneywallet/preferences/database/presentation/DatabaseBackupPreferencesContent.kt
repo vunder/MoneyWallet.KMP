@@ -47,6 +47,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
+import kotlinx.io.files.Path
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -355,14 +356,15 @@ private suspend fun backupToOtherApp(
         char('-')
         second()
     }.format(currentLocalDateTime()) + ".sqlite"
-    val outfile = File(backupFolder, filename)
+    val outfile = Path(backupFolder.absolutePath, filename)
+    val databaseFullPath = Path(activity.getDatabasePath("moneywallet.sqlite").absolutePath)
     try {
         val prepared = DatabaseHelper.prepareDatabaseBackup(
             database,
             preferencesToBackup,
             reportEnumerator,
             storageProvider,
-            activity,
+            databaseFullPath,
             outfile,
             performVacuum = true
         )
@@ -381,7 +383,7 @@ private suspend fun backupToOtherApp(
     val uri = FileProvider.getUriForFile(
         activity,
         "${BuildKonfig.APPLICATION_ID}.fileProvider",
-        outfile
+        File(outfile.toString())
     )
     val shareIntent = Intent().apply {
         action = Intent.ACTION_SEND

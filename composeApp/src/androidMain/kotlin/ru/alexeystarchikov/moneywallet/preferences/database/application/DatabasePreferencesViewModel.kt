@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.RoomRawQuery
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,8 +28,8 @@ import kotlinx.datetime.format.char
 import kotlinx.io.files.SystemFileSystem
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.vacuum
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -59,7 +59,8 @@ class DatabasePreferencesViewModel(
     workDb: IWorkDatabase,
     private val platform: Platform,
     private val backupJob: BackupBackgroundJob,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    private val dbBuilderFactory: MoneyWalletInternalDatabaseBuilderFactory
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
@@ -143,7 +144,10 @@ class DatabasePreferencesViewModel(
 
     fun restoreDatabase(context: Context, path: String, onResult: (Boolean) -> Unit) =
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
-            val error = DatabaseHelper.checkDatabase(context, path)
+            val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
+            val error = DatabaseHelper.checkDatabase(
+                databaseFullPath,
+                { -> dbBuilderFactory.create("moneywallet.sqlite") })
             if (error == DatabaseHelper.Error.NoError) {
                 doDatabaseRestore(context, path)
             }
@@ -203,18 +207,16 @@ class DatabasePreferencesViewModel(
             syncPreferenceAccessor.setSyncEnabled(false)
             syncPreferenceAccessor.setSyncEnabled(false)
 
+            val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
             if (helper.allData) {
                 database.close()
-                SQLiteDatabase.deleteDatabase(context.getDatabasePath("moneywallet.sqlite"))
+                SystemFileSystem.delete(databaseFullPath)
             } else {
                 try {
-                    DatabaseHelper.DbHelper(
-                        context,
-                        context.getDatabasePath("moneywallet.sqlite").path,
-                        null,
-                        DB_VERSION
-                    )
-                        .use { it.disableSync() }
+                    BundledSQLiteDriver().open(databaseFullPath.toString())
+                        .use { sqliteConnection ->
+                            sqliteConnection.disableSync()
+                        }
                 } catch (e: Exception) {
                     CrashesHelper.logError(
                         e,
