@@ -4,14 +4,17 @@ import android.content.Context
 import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.SharedPreferencesMigration
+import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 
@@ -62,7 +65,47 @@ class CustomReportStorageProviderImpl(
 
     override fun get(name: String): DataStore<Preferences> = _cache.computeIfAbsent(name) {
         PreferenceDataStoreFactory.create(
-            migrations = listOf(SharedPreferencesMigration(context, it)),
+            migrations = listOf(
+                SharedPreferencesMigration(context, it),
+                // Migrating string with list of Uuid-string to StringSet
+                object : DataMigration<Preferences> {
+                    private val keyNames = listOf(
+                        ReportConfiguration.AccountsName,
+                        ReportConfiguration.CategoriesName,
+                        ReportConfiguration.ProjectsName,
+                        ReportConfiguration.ReceiversName,
+                        ReportConfiguration.TagsName
+                    )
+
+                    override suspend fun cleanUp() {}
+
+                    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+                        keyNames.any { key -> currentData.contains(stringPreferencesKey(key)) }
+
+                    override suspend fun migrate(currentData: Preferences): Preferences {
+                        val mutableData = currentData.toMutablePreferences()
+                        keyNames.forEach { keyName -> migrateKeyToStringSet(keyName, mutableData) }
+                        return mutableData.toPreferences()
+                    }
+
+                    private fun migrateKeyToStringSet(
+                        keyName: String,
+                        preferences: MutablePreferences
+                    ) {
+                        val stringKey = stringPreferencesKey(keyName)
+                        if (preferences.contains(stringKey)) {
+                            val stringValue = preferences[stringKey]
+                            if (stringValue != null) {
+                                val setOfStrings = stringValue
+                                    .split(",".toRegex())
+                                    .toSet()
+                                preferences[stringSetPreferencesKey(keyName)] = setOfStrings
+                            }
+                            preferences.remove(stringKey)
+                        }
+                    }
+                }
+            ),
             produceFile = { context.preferencesDataStoreFile(it) }
         )
     }

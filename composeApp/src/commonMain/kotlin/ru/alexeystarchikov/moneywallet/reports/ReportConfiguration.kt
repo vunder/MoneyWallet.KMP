@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
@@ -171,12 +172,10 @@ class ReportConfiguration(val preferences: MutablePreferences) {
         }
 
     private fun getList(name: String): List<Uuid>? {
-        if (preferences.contains(stringPreferencesKey(name))) {
-            val value = preferences[stringPreferencesKey(name)]
-            if (value.isNullOrBlank()) {
-                return emptyList()
-            }
-            return value.split(",".toRegex())
+        if (preferences.contains(stringSetPreferencesKey(name))) {
+            val value = preferences[stringSetPreferencesKey(name)]
+                ?: return emptyList()
+            return value
                 .map {
                     try {
                         it.toUUID()
@@ -191,9 +190,9 @@ class ReportConfiguration(val preferences: MutablePreferences) {
 
     private fun setList(name: String, value: List<Uuid>?) {
         if (value == null) {
-            preferences.remove(stringPreferencesKey(name))
+            preferences.remove(stringSetPreferencesKey(name))
         } else {
-            preferences[stringPreferencesKey(name)] = value.joinToString(",") { it.asString() }
+            preferences[stringSetPreferencesKey(name)] = value.map { it.asString() }.toSet()
         }
         onChange()
     }
