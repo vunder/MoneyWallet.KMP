@@ -1,27 +1,25 @@
 package ru.alexeystarchikov.moneywallet.preferences.analytics.presentation
 
-import android.app.Activity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_app_analytics_analytics
+import moneywallet.composeapp.generated.resources.prefs_app_analytics_analytics_enabled
+import moneywallet.composeapp.generated.resources.prefs_app_analytics_crashes
+import moneywallet.composeapp.generated.resources.prefs_app_analytics_crashes_enabled
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
@@ -36,7 +34,7 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
 
     Column(modifier = modifier.fillMaxSize()) {
         SettingsGroup(
-            name = stringResource(id = R.string.prefs_app_analytics_crashes),
+            name = stringResource(Res.string.prefs_app_analytics_crashes),
             icon = { Icon(Icons.Default.BugReport, null) }
         ) {
             CrashReportsComponent(
@@ -50,7 +48,7 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
         PrefsDivider()
 
         SettingsGroup(
-            name = stringResource(id = R.string.prefs_app_analytics_analytics),
+            name = stringResource(Res.string.prefs_app_analytics_analytics),
             icon = { Icon(Icons.Default.Warning, null) }
         ) {
             SendAnalyticsComponent(
@@ -71,7 +69,7 @@ fun CrashReportsComponent(
 ) {
     SettingsSwitch(
         reserveIconSpace = true,
-        name = stringResource(id = R.string.prefs_app_analytics_crashes_enabled),
+        name = stringResource(Res.string.prefs_app_analytics_crashes_enabled),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -85,7 +83,7 @@ fun SendAnalyticsComponent(
 ) {
     SettingsSwitch(
         reserveIconSpace = true,
-        name = stringResource(id = R.string.prefs_app_analytics_analytics_enabled),
+        name = stringResource(Res.string.prefs_app_analytics_analytics_enabled),
         state = value,
         enabled = enabled.value,
         onClick = { onChange(!value.value) }
