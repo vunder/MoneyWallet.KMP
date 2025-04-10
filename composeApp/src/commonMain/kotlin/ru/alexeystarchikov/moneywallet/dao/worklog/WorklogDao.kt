@@ -12,13 +12,13 @@ import kotlin.uuid.Uuid
 @Dao
 interface WorklogDao {
     @Insert
-    fun add(item: Worklog)
+    suspend fun add(item: Worklog)
 
     @Update
-    fun update(item: Worklog)
+    suspend fun update(item: Worklog)
 
     @Delete
-    fun remove(item: Worklog)
+    suspend fun remove(item: Worklog)
 
     @get:Query("SELECT * FROM Worklog")
     val all: Flow<List<Worklog>>
@@ -27,5 +27,5 @@ interface WorklogDao {
     fun get(parent: Uuid): Flow<List<Worklog>>
 
     @Query("DELETE FROM Worklog WHERE parentId=:parent")
-    fun removeChildren(parent: Uuid)
+    suspend fun removeChildren(parent: Uuid)
 }

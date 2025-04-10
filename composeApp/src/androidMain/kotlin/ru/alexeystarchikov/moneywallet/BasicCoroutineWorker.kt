@@ -75,7 +75,7 @@ abstract class BasicCoroutineWorker(
 
     protected abstract suspend fun processWork(wdb: WorkDatabase, work: Work): Result
 
-    protected fun finishWithError(
+    protected suspend fun finishWithError(
         wdb: WorkDatabase,
         work: Work,
         source: String,
@@ -108,7 +108,7 @@ abstract class BasicCoroutineWorker(
         }
     }
 
-    protected fun cancelWork(
+    protected suspend fun cancelWork(
         wdb: WorkDatabase,
         work: Work,
     ) {
@@ -116,7 +116,7 @@ abstract class BasicCoroutineWorker(
         wdb.workDao.remove(work)
     }
 
-    protected fun finishWithError(
+    protected suspend fun finishWithError(
         wdb: WorkDatabase,
         work: Work,
         source: String,
@@ -137,7 +137,7 @@ abstract class BasicCoroutineWorker(
         )
     }
 
-    protected fun finishWithSuccess(
+    protected suspend fun finishWithSuccess(
         wdb: WorkDatabase,
         work: Work,
         source: String,
