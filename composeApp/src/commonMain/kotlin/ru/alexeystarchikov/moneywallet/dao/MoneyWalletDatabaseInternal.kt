@@ -9,6 +9,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration10
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration11
@@ -163,7 +164,9 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                         if (dbVersion == 0 || dbVersion < ALL_MIGRATIONS.last().endVersion)
                             ALL_MIGRATIONS.last().doUpdateVersion(connection)
                         // TODO: Populate database
-//                        DatabasePopulator().populate(context, connection)
+                        runBlocking {
+                            DatabasePopulator().populate(connection)
+                        }
                         Triggers.createTriggers(connection)
                         Indices.createIndices(connection)
                     }
