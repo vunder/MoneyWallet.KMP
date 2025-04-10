@@ -5,6 +5,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
+import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency

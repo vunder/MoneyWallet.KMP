@@ -16,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.CategoryChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toInt
 import java.util.Arrays

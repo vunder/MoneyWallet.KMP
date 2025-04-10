@@ -41,6 +41,10 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionFilter
+import ru.alexeystarchikov.moneywallet.dao.getCountForAccount
+import ru.alexeystarchikov.moneywallet.dao.getForAccount
+import ru.alexeystarchikov.moneywallet.dao.getSumForAccount
+import ru.alexeystarchikov.moneywallet.dao.sumTransactions
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
