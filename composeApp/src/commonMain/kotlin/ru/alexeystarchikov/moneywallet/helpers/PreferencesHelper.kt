@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.parser.Parser
@@ -249,7 +250,7 @@ object PreferencesHelper {
                                     valueRoot.text().replace("Z$".toRegex(), "+0000")
 
                             ReportConfiguration.AccountsName, ReportConfiguration.CategoriesName, ReportConfiguration.ProjectsName, ReportConfiguration.ReceiversName, ReportConfiguration.TagsName -> {
-                                val set = ArrayList<String>()
+                                val set = HashSet<String>()
                                 val nodeList = valueRoot.children()
                                 var k = 0
                                 while (k < nodeList.size) {
@@ -261,7 +262,7 @@ object PreferencesHelper {
                                     }
                                     ++k
                                 }
-                                editor[stringPreferencesKey(name)] = set.joinToString(",")
+                                editor[stringSetPreferencesKey(name)] = set
                             }
 
                             ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> {
