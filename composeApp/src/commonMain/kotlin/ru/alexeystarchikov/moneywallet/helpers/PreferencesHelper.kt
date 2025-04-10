@@ -17,7 +17,6 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
-import ru.alexeystarchikov.moneywallet.reports.InMemorySharedPreferences
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
@@ -498,9 +497,8 @@ object PreferencesHelper {
         preferences: Preferences,
         builder: StringBuilder
     ) {
-        val inMemorySharedPreferences = InMemorySharedPreferences.fromPreferences(preferences)
-        val cfg = ReportConfiguration(inMemorySharedPreferences)
-        if (inMemorySharedPreferences.contains(ReportConfiguration.DateRangeName)) {
+        val cfg = ReportConfiguration(preferences.toMutablePreferences())
+        if (preferences.contains(stringPreferencesKey(ReportConfiguration.DateRangeName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.DateRangeName,
@@ -510,33 +508,29 @@ object PreferencesHelper {
                 "MoneyWallet.Reports.ReportDateRange"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.DateRangeStartName)) {
+        if (preferences.contains(stringPreferencesKey(ReportConfiguration.DateRangeStartName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.DateRangeStartName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;dateTime&gt;" +
-                        inMemorySharedPreferences.getString(
-                            ReportConfiguration.DateRangeStartName,
-                            ""
-                        ) +
+                        (preferences[stringPreferencesKey(ReportConfiguration.DateRangeStartName)]
+                            ?: "") +
                         "&lt;/dateTime&gt;",
                 "System.DateTime"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.DateRangeEndName)) {
+        if (preferences.contains(stringPreferencesKey(ReportConfiguration.DateRangeEndName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.DateRangeEndName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;&lt;dateTime&gt;" +
-                        inMemorySharedPreferences.getString(
-                            ReportConfiguration.DateRangeEndName,
-                            ""
-                        ) +
+                        (preferences[stringPreferencesKey(ReportConfiguration.DateRangeEndName)]
+                            ?: "") +
                         "&lt;/dateTime&gt;",
                 "System.DateTime"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.AccountsName)) {
+        if (preferences.contains(stringPreferencesKey(ReportConfiguration.AccountsName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.AccountsName,
@@ -544,7 +538,7 @@ object PreferencesHelper {
                 "System.Guid[]"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.CurrencyIdName)) {
+        if (preferences.contains(stringPreferencesKey(ReportConfiguration.CurrencyIdName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.CurrencyIdName,
@@ -553,7 +547,7 @@ object PreferencesHelper {
                 "System.Guid"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.ReportFrequencyName)) {
+        if (preferences.contains(intPreferencesKey(ReportConfiguration.ReportFrequencyName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.ReportFrequencyName,
@@ -564,7 +558,7 @@ object PreferencesHelper {
                 "MoneyWallet.Reports.DatePeriodType"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.YearStartMonthName)) {
+        if (preferences.contains(intPreferencesKey(ReportConfiguration.YearStartMonthName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.YearStartMonthName,
@@ -575,7 +569,7 @@ object PreferencesHelper {
                 "System.Int32"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.CategoriesName)) {
+        if (preferences.contains(stringPreferencesKey(ReportConfiguration.CategoriesName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.CategoriesName,
@@ -583,7 +577,7 @@ object PreferencesHelper {
                 "System.Guid[]"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.ReceiversName)) {
+        if (preferences.contains(stringPreferencesKey(ReportConfiguration.ReceiversName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.ReceiversName,
@@ -591,32 +585,34 @@ object PreferencesHelper {
                 "System.Guid[]"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.ProjectsName)) {
+        cfg.projects?.let { projects ->
             fillContainer(
                 builder,
                 ReportConfiguration.ProjectsName,
-                uuidList(cfg.projects),
+                uuidList(projects),
                 "System.Guid[]"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.TagsName)) {
+        cfg.tags?.let { tags ->
             fillContainer(
                 builder,
                 ReportConfiguration.TagsName,
-                uuidList(cfg.tags),
+                uuidList(tags),
                 "System.Guid[]"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.AccountIdName)) {
-            fillContainer(
-                builder,
-                ReportConfiguration.AccountIdName,
-                "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                        "&lt;guid&gt;" + cfg.accountId.asString() + "&lt;/guid&gt;",
-                "System.Guid"
-            )
+        cfg.accountId.let { accountId ->
+            if (accountId.isNotEmpty()) {
+                fillContainer(
+                    builder,
+                    ReportConfiguration.AccountIdName,
+                    "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
+                            "&lt;guid&gt;" + accountId.asString() + "&lt;/guid&gt;",
+                    "System.Guid"
+                )
+            }
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.IncludeEmptyCategoryName)) {
+        if (preferences.contains(booleanPreferencesKey(ReportConfiguration.IncludeEmptyCategoryName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.IncludeEmptyCategoryName,
@@ -625,7 +621,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.IncludeEmptyProjectName)) {
+        if (preferences.contains(booleanPreferencesKey(ReportConfiguration.IncludeEmptyProjectName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.IncludeEmptyProjectName,
@@ -634,7 +630,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.WithoutTagsName)) {
+        if (preferences.contains(booleanPreferencesKey(ReportConfiguration.WithoutTagsName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.WithoutTagsName,
@@ -643,7 +639,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.IncludeEmptyReceiverName)) {
+        if (preferences.contains(booleanPreferencesKey(ReportConfiguration.IncludeEmptyReceiverName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.IncludeEmptyReceiverName,
@@ -652,7 +648,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.ConfirmStatusName)) {
+        if (preferences.contains(intPreferencesKey(ReportConfiguration.ConfirmStatusName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.ConfirmStatusName,
@@ -663,7 +659,7 @@ object PreferencesHelper {
                 "MoneyWallet.Reports.TransactionConfirmStatus"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.IncludeSubcategoriesName)) {
+        if (preferences.contains(booleanPreferencesKey(ReportConfiguration.IncludeSubcategoriesName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.IncludeSubcategoriesName,
@@ -672,7 +668,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.SplitCategoriesName)) {
+        if (preferences.contains(booleanPreferencesKey(ReportConfiguration.SplitCategoriesName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.SplitCategoriesName,
@@ -681,7 +677,7 @@ object PreferencesHelper {
                 "System.Boolean"
             )
         }
-        if (inMemorySharedPreferences.contains(ReportConfiguration.SplitProjectsName)) {
+        if (preferences.contains(booleanPreferencesKey(ReportConfiguration.SplitProjectsName))) {
             fillContainer(
                 builder,
                 ReportConfiguration.SplitProjectsName,
