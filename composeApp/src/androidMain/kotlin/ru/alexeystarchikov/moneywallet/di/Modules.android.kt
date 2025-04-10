@@ -92,11 +92,13 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetail
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.application.SynchronizationStatusProviderImpl
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
@@ -154,6 +156,7 @@ actual val platformModule = module {
     factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
     factoryOf(::MoneyWalletInternalDatabaseBuilderFactoryImpl).bind<MoneyWalletInternalDatabaseBuilderFactory>()
     singleOf(::AppAnalyticsImpl).bind<AppAnalytics>()
+    singleOf(::SynchronizationStatusProviderImpl).bind<SynchronizationStatusProvider>()
 }
 
 val androidInternalInfrastructureModule = module {
@@ -315,7 +318,7 @@ val viewModelScopedModule = module {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 val viewModelsModule = module {
-    viewModel { MainViewModel(get(), get(), get(), get(named("GenericSync")), get()) }
+    viewModel { MainViewModel(get(), get(), get(), get(named("GenericSync")), get(), get()) }
     viewModelOf(::ScanQrCodeViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)

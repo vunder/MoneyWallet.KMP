@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
 @Stable
@@ -17,16 +18,15 @@ class MainViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     analyticsPreferenceAccessor: AnalyticsPreferenceAccessor,
     syncPreferenceAccessor: SynchronizationPreferenceAccessor,
-    authWrapper: AuthLayerWrapper,
-    private val appAnalytics: AppAnalytics
+    private val authWrapper: AuthLayerWrapper,
+    private val appAnalytics: AppAnalytics,
+    private val syncStatusProvider: SynchronizationStatusProvider
 ) : ViewModel() {
     private var sendAnalytics = false
 
     val syncEnabled = syncPreferenceAccessor.syncEnabledFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
-    val authState  = authWrapper.state
-    val authUserId = authWrapper.userId
-    val authHeader = authWrapper.authHeader
+    val authState = authWrapper.state
 
     val isRussian get() = appPreferenceAccessor.isRussian
 
@@ -34,6 +34,16 @@ class MainViewModel(
         if (sendAnalytics && screen.isNotBlank()) {
             appAnalytics.trackScreen(screen)
         }
+    }
+
+    val syncInProgress = syncStatusProvider.syncInProgress
+
+    fun launchSync(): Boolean {
+        if (syncStatusProvider.isRunning)
+            return false
+
+        syncStatusProvider.launchOnce(authWrapper.userId, authWrapper.authHeader)
+        return true
     }
 
     init {
