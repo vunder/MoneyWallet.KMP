@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.map
+package ru.alexeystarchikov.moneywallet.map.domain
 
 import kotlin.uuid.Uuid
 

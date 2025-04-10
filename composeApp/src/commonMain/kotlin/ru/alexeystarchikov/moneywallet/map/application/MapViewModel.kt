@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.map.application
 
-import android.util.Log
 import androidx.compose.runtime.Stable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
@@ -9,6 +8,7 @@ import androidx.room.RoomRawQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -27,26 +27,28 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.byUnicodePattern
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.map.TransactionInfo
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
+import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Stable
 class MapViewModel(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val locationObserver: LocationObserver,
     private val savedStateHandle: SavedStateHandle,
     preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val _locationData =
-        savedStateHandle.getStateFlow<LocationData>("location-data", LocationData.NoLocation)
+        savedStateHandle.getStateFlow("location-data", LocationData.NoLocation.convert())
     private val _canTrackLocation = savedStateHandle.getStateFlow("can-track-location", false)
     private val _requireLocation = savedStateHandle.getStateFlow("require-location", true)
     private val _dateFormatFlow = preferenceAccessor.dateFormatFlow.map { fmt ->
@@ -54,6 +56,7 @@ class MapViewModel(
     }
 
     val location = _locationData
+        .map { it.toLocationData() }
         .mapNotNull { it as? LocationData.Value }
         .map { it.lat to it.lon }
 
