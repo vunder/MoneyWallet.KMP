@@ -24,7 +24,13 @@ class DeleteTransactionsUseCase(
     private suspend fun deleteTransaction(transaction: Transaction) {
         val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
         GlobalBus.post(TransactionNotificationPair(oldTransactionNotification, null))
-        database.transactionDao.removeTransaction(transaction)
+        database.runInTransaction {
+            if (transaction.otherTransactionId != null) {
+                val otherTransaction = database.transactionDao.get(transaction.otherTransactionId!!)
+                otherTransaction?.let { database.transactionDao.remove(it) }
+            }
+            database.transactionDao.remove(transaction)
+        }
         GlobalBus.post(DataChangeNotification("Transaction", transaction))
     }
 }

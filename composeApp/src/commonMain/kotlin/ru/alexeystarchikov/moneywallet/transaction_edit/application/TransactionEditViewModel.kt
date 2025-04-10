@@ -381,7 +381,16 @@ open class TransactionEditViewModel(
                         //removing transaction when changing transfer to transaction
                         oldOtherTransaction.otherTransactionId =
                             null //preventing removal of initial transaction
-                        database.transactionDao.removeTransaction(oldOtherTransaction)
+
+                        database.runInTransaction {
+                            if (oldOtherTransaction.otherTransactionId != null) {
+                                val otherTransaction =
+                                    database.transactionDao.get(oldOtherTransaction.otherTransactionId!!)
+                                otherTransaction?.let { database.transactionDao.remove(it) }
+                            }
+                            database.transactionDao.remove(oldOtherTransaction)
+                        }
+
                         oldTransaction.otherTransactionId = null
                         database.transactionDao.update(oldTransaction)
                     }

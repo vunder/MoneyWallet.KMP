@@ -51,15 +51,6 @@ abstract class TransactionDao {
     @Update
     abstract suspend fun update(split: Split)
 
-    @androidx.room.Transaction
-    open suspend fun removeTransaction(transaction: Transaction) {
-        if (transaction.otherTransactionId != null) {
-            val otherTransaction = get(transaction.otherTransactionId!!)
-            otherTransaction?.let { remove(it) }
-        }
-        remove(transaction)
-    }
-
     @Delete
     abstract suspend fun remove(transaction: Transaction)
 
