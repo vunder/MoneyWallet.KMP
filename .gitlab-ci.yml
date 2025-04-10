@@ -53,15 +53,15 @@ before_script:
 
   # Not necessary, but just for surity
   - chmod +x ./gradlew
-  - echo 'APP_CENTER_SECRET="$APP_CENTER_SECRET"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'FnsClientSecret="$FnsClientSecret"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'GOOGLE_MAPS_API_KEY="$GOOGLE_MAPS_API_KEY"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'APP_CENTER_SECRET=$APP_CENTER_SECRET' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'FnsClientSecret=$FnsClientSecret' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'AzureHubName="$AzureHubName"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'AzureHubConnectionString="$AzureHubConnectionString"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'RELEASE_STORE_FILE="$RELEASE_STORE_FILE"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'RELEASE_STORE_PASSWORD="$RELEASE_STORE_PASSWORD"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'RELEASE_KEY_ALIAS="$RELEASE_KEY_ALIAS"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'RELEASE_KEY_PASSWORD="$RELEASE_KEY_PASSWORD"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'RELEASE_STORE_FILE=$RELEASE_STORE_FILE' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD' >> /builds/vunder/MoneyWallet.Android/gradle.properties
 
 # Basic android and gradle stuff
 # Check linting
