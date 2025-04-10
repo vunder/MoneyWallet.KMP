@@ -8,6 +8,7 @@ import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
@@ -29,10 +30,9 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
             everySuspend { getAccountInterestSchedule(any<Uuid>()) } returns ScheduledTransaction()
         }
 
-        val dbMock = mock<MoneyWalletDatabaseInternal> {
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { scheduledTransactionDao } returns scheduleDaoMock
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
         sut = GetAccountInterestInfoUseCaseImpl(databaseMock)
     }

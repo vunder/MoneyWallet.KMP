@@ -1,8 +1,10 @@
-package ru.alexeystarchikov.moneywallet.accounts
+package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.repeat
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.sequentially
 import dev.mokkery.answering.sequentiallyReturns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -13,8 +15,7 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
@@ -32,20 +33,20 @@ class CalculateInterestUseCaseImplUnitTest {
         transactionsDaoMock = mock<TransactionDao> {
             everySuspend { sumTransactions(any<RoomRawQuery>()) } returns BigDecimal.ZERO
         }
-        val dbMock = mock<MoneyWalletDatabaseInternal> {
+        val dbMock = mock<IMoneyWalletDatabase> {
             every { transactionDao } returns transactionsDaoMock
         }
 
-        sut = CalculateInterestUseCaseImpl(MoneyWalletDatabase(dbMock))
+        sut = CalculateInterestUseCaseImpl(dbMock)
     }
 
     @Test
     fun should_calculate() = runTest {
         val x = 10.0 / 365 // 100% annual rate, 10 days
-        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } sequentiallyReturns listOf(
-            BigDecimal.TEN,
-            BigDecimal.ZERO
-        )
+        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } sequentially {
+            returns(BigDecimal.TEN) // balance before
+            repeat { returns(BigDecimal.ZERO) }
+        }
 
         val result = sut.invoke(
             Uuid.new(),

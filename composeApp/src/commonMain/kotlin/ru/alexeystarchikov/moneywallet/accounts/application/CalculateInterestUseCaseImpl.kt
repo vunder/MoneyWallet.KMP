@@ -1,19 +1,19 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 class CalculateInterestUseCaseImpl(
-    private val database: MoneyWalletDatabase
+    private val database: IMoneyWalletDatabase
 ) : CalculateInterestUseCase {
     override suspend operator fun invoke(
         accountId: Uuid,

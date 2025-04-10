@@ -17,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getTransactionsDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
@@ -31,7 +31,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 @OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModel(
     private val useCases: CalendarUseCases,
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
     private val overdueCalculator: ScheduleOverdueCalculator

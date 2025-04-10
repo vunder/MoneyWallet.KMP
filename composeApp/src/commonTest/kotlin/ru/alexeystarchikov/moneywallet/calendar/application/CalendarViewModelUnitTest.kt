@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.calendar.application
 
-import io.mockk.every
-import io.mockk.mockk
+import androidx.room.RoomRawQuery
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -9,8 +12,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -27,32 +31,34 @@ class CalendarViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        useCasesMock = mockk()
-        preferenceAccessorMock = mockk {
+        useCasesMock = mock()
+        preferenceAccessorMock = mock {
             every { dateFormatFlow } returns flowOf("")
             every { timeFormat } returns ""
             every { showTimeFlow } returns flowOf(false)
             every { preserveDecimalsFlow } returns flowOf(false)
             every { transactionTemplateFieldsFlow } returns flowOf(TransactionTemplateFields.all)
         }
-        memoProcessorMock = mockk()
-        overdueCalculatorMock = mockk()
+        memoProcessorMock = mock()
+        overdueCalculatorMock = mock()
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
-            every { accountDao } returns mockk {
-                every { all } returns flowOf(emptyList())
-            }
-            every { scheduledTransactionDao } returns mockk {
+        val accountDaoMock = mock<AccountDao> {
+            every { all } returns flowOf(emptyList())
+        }
+        val accountRepoMock = AccountRepository(accountDaoMock)
+        val databaseMock = mock<IMoneyWalletDatabase> {
+            every { accountRepo } returns accountRepoMock
+            every { scheduledTransactionDao } returns mock {
                 every { getScheduleOnDate(any<LocalDateTime>()) } returns flowOf(emptyList())
             }
-            every { transactionDao } returns mockk {
-                every { getTransactionsDetails(any<LocalDateTime>()) } returns flowOf(emptyList())
+            every { transactionDao } returns mock {
+                every { getTransactionsDetailsList(any<RoomRawQuery>()) } returns flowOf(emptyList())
             }
         }
 
         sut = CalendarViewModel(
             useCasesMock,
-            MoneyWalletDatabase(dbMock),
+            databaseMock,
             preferenceAccessorMock,
             memoProcessorMock,
             overdueCalculatorMock
