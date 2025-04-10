@@ -13,6 +13,8 @@ import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManagerImpl
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactoryImpl
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
@@ -30,6 +32,7 @@ actual val platformModule = module {
     factoryOf(::BackupBackgroundJobImpl).bind<BackupBackgroundJob>()
     factoryOf(::BiometricSystemManagerImpl).bind<BiometricSystemManager>()
     factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
+    factoryOf(::MoneyWalletInternalDatabaseBuilderFactoryImpl).bind<MoneyWalletInternalDatabaseBuilderFactory>()
 }
 
 actual val databaseModule = module {
