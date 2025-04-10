@@ -1,7 +1,11 @@
 package ru.alexeystarchikov.moneywallet.calendar.useCases
 
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 
-class CalendarUseCases(database: MoneyWalletDatabase) {
-    val getMonthlyEventUseCase = GetMonthlyEventUseCase(database)
+interface CalendarUseCases {
+    val getMonthlyEventUseCase: GetMonthlyEventUseCase
+}
+
+class CalendarUseCasesImpl(database: IMoneyWalletDatabase) : CalendarUseCases {
+    override val getMonthlyEventUseCase = GetMonthlyEventUseCaseImpl(database)
 }

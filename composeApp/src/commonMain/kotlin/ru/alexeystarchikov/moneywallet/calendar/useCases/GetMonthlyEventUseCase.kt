@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.calendar.useCases
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.DateTimeUnit
@@ -9,14 +10,18 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
-class GetMonthlyEventUseCase(private val database: MoneyWalletDatabase) {
-    operator fun invoke(month: LocalDate): Flow<Map<LocalDate, ImmutableList<Int>>> {
+interface GetMonthlyEventUseCase {
+    operator fun invoke(month: LocalDate): Flow<Map<LocalDate, ImmutableList<Int>>>
+}
+
+class GetMonthlyEventUseCaseImpl(private val database: IMoneyWalletDatabase) :
+    GetMonthlyEventUseCase {
+    override operator fun invoke(month: LocalDate): Flow<Map<LocalDate, ImmutableList<Int>>> {
         val startDate = LocalDate(month.year, month.month, 1).minus(6, DateTimeUnit.DAY)
             .atTime(0, 0)
         val endDate = LocalDate(month.year, month.month, month.daysInMonth())

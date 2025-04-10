@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManagerImpl
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
+import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
@@ -298,7 +299,7 @@ val cloudBackupModule = module {
 }
 
 val calendarModule = module {
-    factoryOf(::CalendarUseCases).bind<CalendarUseCases>()
+    factoryOf(::CalendarUseCasesImpl).bind<CalendarUseCases>()
 }
 
 val viewModelScopedModule = module {
