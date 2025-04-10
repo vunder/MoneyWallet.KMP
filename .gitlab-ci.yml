@@ -88,7 +88,7 @@ releaseTests:
   interruptible: true
   stage: test
   script:
-    - ./gradlew -Pci --console=plain :app:testGoogleDebugUnitTest
+    - ./gradlew -Pci --console=plain :composeApp:testGoogleDebugUnitTest
   #    - rspec --format RspecJunitFormatter --out rspec.xml
   artifacts:
 #    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
