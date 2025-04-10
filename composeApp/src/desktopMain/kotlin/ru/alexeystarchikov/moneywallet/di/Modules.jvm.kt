@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.di
 
 import org.koin.core.module.dsl.factoryOf
+import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.appAbout.AppServices
 import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
+import ru.alexeystarchikov.moneywallet.application.AppAnalyticsImpl
 import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.application.BackupBackgroundJobImpl
 import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
@@ -19,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
@@ -33,6 +36,7 @@ actual val platformModule = module {
     factoryOf(::BiometricSystemManagerImpl).bind<BiometricSystemManager>()
     factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
     factoryOf(::MoneyWalletInternalDatabaseBuilderFactoryImpl).bind<MoneyWalletInternalDatabaseBuilderFactory>()
+    singleOf(::AppAnalyticsImpl).bind<AppAnalytics>()
 }
 
 actual val databaseModule = module {

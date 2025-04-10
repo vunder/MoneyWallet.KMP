@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.Accounts
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppServices
 import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
+import ru.alexeystarchikov.moneywallet.application.AppAnalyticsImpl
 import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.BackgroundWorkerHelperImpl
@@ -69,6 +70,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.repository.CurrencyInfoRepositoryImpl
 import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
@@ -151,6 +153,7 @@ actual val platformModule = module {
     factoryOf(::BiometricSystemManagerImpl).bind<BiometricSystemManager>()
     factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
     factoryOf(::MoneyWalletInternalDatabaseBuilderFactoryImpl).bind<MoneyWalletInternalDatabaseBuilderFactory>()
+    singleOf(::AppAnalyticsImpl).bind<AppAnalytics>()
 }
 
 val androidInternalInfrastructureModule = module {
@@ -312,7 +315,7 @@ val viewModelScopedModule = module {
 
 @OptIn(ExperimentalCoroutinesApi::class)
 val viewModelsModule = module {
-    viewModel { MainViewModel(get(), get(), get(), get(named("GenericSync"))) }
+    viewModel { MainViewModel(get(), get(), get(), get(named("GenericSync")), get()) }
     viewModelOf(::ScanQrCodeViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)

@@ -7,17 +7,18 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import sh.measure.android.Measure
 
 @Stable
 class MainViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     analyticsPreferenceAccessor: AnalyticsPreferenceAccessor,
     syncPreferenceAccessor: SynchronizationPreferenceAccessor,
-    authWrapper: AuthLayerWrapper
+    authWrapper: AuthLayerWrapper,
+    private val appAnalytics: AppAnalytics
 ) : ViewModel() {
     private var sendAnalytics = false
 
@@ -31,7 +32,7 @@ class MainViewModel(
 
     fun trackScreen(screen: String) {
         if (sendAnalytics && screen.isNotBlank()) {
-            Measure.trackScreenView(screen)
+            appAnalytics.trackScreen(screen)
         }
     }
 
