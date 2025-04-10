@@ -62,6 +62,7 @@ before_script:
   - echo 'RELEASE_STORE_PASSWORD=$RELEASE_STORE_PASSWORD' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - cat /builds/vunder/MoneyWallet.Android/gradle.properties
 
 # Basic android and gradle stuff
 # Check linting
