@@ -5,7 +5,7 @@ import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import java.io.File
 
-class FileManagerImpl(private val context: Context) : FileManager {
+class AndroidFileManager(private val context: Context) : FileManager {
     override fun getExportsFolder(): Path =
         Path(File(context.filesDir, "exports").absolutePath)
 

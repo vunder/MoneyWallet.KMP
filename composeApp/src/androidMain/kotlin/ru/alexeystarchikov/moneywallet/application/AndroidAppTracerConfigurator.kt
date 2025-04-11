@@ -7,7 +7,7 @@ import sh.measure.android.Measure
 import sh.measure.android.config.MeasureConfig
 import sh.measure.android.config.ScreenshotMaskLevel
 
-class AppTracerConfiguratorImpl(private val context: Context) : AppTracerConfigurator {
+class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConfigurator {
     override fun init(analyticReports: Boolean, crashReports: Boolean) {
         Measure.stop()
         Measure.init(

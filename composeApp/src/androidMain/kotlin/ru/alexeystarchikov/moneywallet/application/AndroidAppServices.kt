@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.appAbout
+package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
 import android.content.Intent
@@ -13,7 +13,7 @@ import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
 
-class AppServicesImpl(private val context: Context) : AppServices {
+class AndroidAppServices(private val context: Context) : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
             data = "mailto:".toUri()

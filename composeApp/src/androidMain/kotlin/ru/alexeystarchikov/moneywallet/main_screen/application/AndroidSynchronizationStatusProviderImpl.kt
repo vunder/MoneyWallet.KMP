@@ -8,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import java.util.concurrent.ExecutionException
 
-class SynchronizationStatusProviderImpl(
+class AndroidSynchronizationStatusProvider(
     private val context: Context
 ) : SynchronizationStatusProvider {
     override val syncInProgress: Flow<Boolean> =

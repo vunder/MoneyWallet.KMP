@@ -22,7 +22,7 @@ import kotlinx.io.asSink
 import kotlinx.io.asSource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.application.CryptoImpl
+import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
@@ -116,7 +116,7 @@ fun DatabaseRestorePreferencesContent() {
 private fun decode(header: ByteArray, inputStream: InputStream, outputStream: OutputStream) {
     if (String(header) != "SQLite format 3") {
         //No SQLite header - decrypting
-        CryptoImpl().decrypt(inputStream.asSource(), outputStream.asSink(), null)
+        getCrypto().decrypt(inputStream.asSource(), outputStream.asSink(), null)
     } else {
         //SQLite header - coping file "as is"
         outputStream.write(header, 0, header.size)

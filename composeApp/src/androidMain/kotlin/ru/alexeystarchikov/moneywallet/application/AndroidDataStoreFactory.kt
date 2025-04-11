@@ -8,7 +8,7 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import okio.Path.Companion.toPath
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 
-class DataStoreFactoryImpl(private val context: Context) : DataStoreFactory {
+class AndroidDataStoreFactory(private val context: Context) : DataStoreFactory {
     override fun create(storageName: String): DataStore<Preferences> {
         return PreferenceDataStoreFactory.createWithPath(
             produceFile = { context.preferencesDataStoreFile(storageName).absolutePath.toPath() }

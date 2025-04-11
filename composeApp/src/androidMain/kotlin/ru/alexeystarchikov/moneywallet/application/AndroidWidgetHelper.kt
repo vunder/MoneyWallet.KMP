@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpd
 import java.util.Date
 import kotlin.uuid.Uuid
 
-class WidgetHelperImpl(private val context: Context) : WidgetHelper {
+class AndroidWidgetHelper(private val context: Context) : WidgetHelper {
     override suspend fun updateAllWidgets(updateAccounts: Boolean) {
         // AccountBalance widgets
         AccountsListUpdateWorker.launchOnce(context)

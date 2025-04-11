@@ -9,6 +9,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.application.JVMAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMAppServices
 import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.JVMDataStoreFactory
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.JVMBiometricSystemManager
@@ -23,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.preferences.database.application.JVMFileManager
@@ -37,6 +39,7 @@ actual val platformModule = module {
     factoryOf(::JVMAppReviewLauncher).bind<AppReviewLauncher>()
     factoryOf(::JVMMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
     singleOf(::JVMAppAnalytics).bind<AppAnalytics>()
+    singleOf(::JVMCustomReportStorageProvider).bind<CustomReportStorageProvider>()
 }
 
 actual val databaseModule = module {

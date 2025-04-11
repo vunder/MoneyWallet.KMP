@@ -18,7 +18,7 @@ import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 
-class CustomReportStorageProviderImpl(
+class AndroidCustomReportStorageProvider(
     private val context: Context
 ) : CustomReportStorageProvider {
     private val _cache = mutableMapOf<String, DataStore<Preferences>>()

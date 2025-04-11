@@ -10,7 +10,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 
-actual class AppReviewLauncherImpl(
+class AppReviewLauncherImpl(
     private val storage: AppRateStorage,
     private val context: Context
 ) : AppReviewLauncher {

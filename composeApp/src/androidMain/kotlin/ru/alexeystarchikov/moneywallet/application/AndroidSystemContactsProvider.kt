@@ -4,7 +4,7 @@ import android.content.Context
 import android.provider.ContactsContract
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 
-class SystemContactsProviderImpl(
+class AndroidSystemContactsProvider(
     private val context: Context
 ) : SystemContactsProvider {
     override fun getContacts(): List<String> =

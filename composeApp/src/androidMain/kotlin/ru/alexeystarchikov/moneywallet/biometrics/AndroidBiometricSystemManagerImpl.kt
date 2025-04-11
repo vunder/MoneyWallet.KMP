@@ -17,7 +17,7 @@ import moneywallet.composeapp.generated.resources.prefs_security_enter_pin
 import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.AndroidApp
 
-actual class BiometricSystemManagerImpl(
+class AndroidBiometricSystemManager(
     private val context: Context
 ) : BiometricSystemManager, AutoCloseable {
     private val biometricManager = BiometricManager.from(context)

@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.services.BackupWorker.Companion.JOB_UNIQU
 import ru.alexeystarchikov.moneywallet.services.BackupWorker.Companion.PERIODIC_JOB_UNIQUE_NAME
 import java.util.concurrent.TimeUnit
 
-actual class BackupBackgroundJobImpl(
+class AndroidBackupBackgroundJob(
     private val context: Context
 ) : BackupBackgroundJob {
     override fun cancelAllSingle() {

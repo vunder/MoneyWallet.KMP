@@ -38,7 +38,7 @@ import kotlinx.io.asSink
 import kotlinx.io.asSource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.application.CryptoImpl
+import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
@@ -79,7 +79,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                         Log.d("db prefs", "save backup: encrypt start")
                         FileInputStream(savedFile).use { inputStream ->
                             outputFile.outputStream().use { outputStream ->
-                                CryptoImpl().encrypt(
+                                getCrypto().encrypt(
                                     inputStream.asSource(),
                                     outputStream.asSink()
                                 )

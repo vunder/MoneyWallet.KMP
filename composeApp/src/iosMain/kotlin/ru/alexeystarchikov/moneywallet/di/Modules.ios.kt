@@ -8,6 +8,7 @@ import ru.alexeystarchikov.moneywallet.application.IOSAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.IOSAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.IOSAppServices
 import ru.alexeystarchikov.moneywallet.application.IOSBackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.application.IOSCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.IOSDataStoreFactory
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.IOSBiometricSystemManager
@@ -23,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.preferences.database.application.IOSFileManager
@@ -37,6 +39,7 @@ actual val platformModule = module {
     factoryOf(::IOSAppReviewLauncher).bind<AppReviewLauncher>()
     factoryOf(::IOSMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
     singleOf(::IOSAppAnalytics).bind<AppAnalytics>()
+    singleOf(::IOSCustomReportStorageProvider).bind<CustomReportStorageProvider>()
 }
 
 actual val databaseModule = module {
