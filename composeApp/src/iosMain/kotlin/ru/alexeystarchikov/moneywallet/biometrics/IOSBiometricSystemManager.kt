@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.biometrics
 
 import kotlinx.coroutines.flow.Flow
 
-actual class BiometricSystemManagerImpl : BiometricSystemManager {
+class IOSBiometricSystemManager : BiometricSystemManager {
     override fun getAvailability(): BiometricsAvailability {
         TODO("Not yet implemented")
     }

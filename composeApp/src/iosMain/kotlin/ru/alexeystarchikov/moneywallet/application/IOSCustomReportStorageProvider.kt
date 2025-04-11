@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 
 @OptIn(ExperimentalForeignApi::class)
-class CustomReportStorageProviderImpl : CustomReportStorageProvider {
+class IOSCustomReportStorageProvider : CustomReportStorageProvider {
     private val _cache = mutableMapOf<String, DataStore<Preferences>>()
 
     override fun get(): DataStore<Preferences> =

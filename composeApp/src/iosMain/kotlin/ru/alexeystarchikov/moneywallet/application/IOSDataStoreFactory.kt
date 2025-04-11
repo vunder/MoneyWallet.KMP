@@ -12,7 +12,7 @@ import platform.Foundation.NSUserDomainMask
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 
 @OptIn(ExperimentalForeignApi::class)
-class DataStoreFactoryImpl : DataStoreFactory {
+class IOSDataStoreFactory : DataStoreFactory {
     override fun create(storageName: String): DataStore<Preferences> {
         return PreferenceDataStoreFactory.createWithPath(
             produceFile = {

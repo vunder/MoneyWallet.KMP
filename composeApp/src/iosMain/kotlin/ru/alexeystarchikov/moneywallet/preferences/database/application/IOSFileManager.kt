@@ -4,7 +4,7 @@ import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.dao.documentDirectory
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 
-class FileManagerImpl : FileManager {
+class IOSFileManager : FileManager {
     override fun getExportsFolder(): Path {
         return Path(documentDirectory(), "exports")
     }

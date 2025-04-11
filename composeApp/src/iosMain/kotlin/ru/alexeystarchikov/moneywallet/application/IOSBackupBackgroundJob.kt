@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.application
 
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 
-actual class BackupBackgroundJobImpl : BackupBackgroundJob {
+actual class IOSBackupBackgroundJob : BackupBackgroundJob {
     override fun cancelAllSingle() {
         TODO("Not yet implemented")
     }
