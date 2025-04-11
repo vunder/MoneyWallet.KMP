@@ -41,8 +41,8 @@ class ApplicationPreferencesViewModelUnitTest {
             every { budgetDao } returns budgetDaoMock
         }
 
-        platformMock = mock()
-        appServicesMock = mock()
+        platformMock = mock(MockMode.autofill)
+        appServicesMock = mock(MockMode.autofill)
 
         sut = ApplicationPreferencesViewModel(
             preferenceAccessorMock,

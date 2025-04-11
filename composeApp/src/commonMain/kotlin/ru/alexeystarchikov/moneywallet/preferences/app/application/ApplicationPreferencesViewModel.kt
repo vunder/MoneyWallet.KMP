@@ -36,7 +36,8 @@ class ApplicationPreferencesViewModel(
         appService.restartApp()
     }
 
-    val hasDynamicColorsSupport = appService.hasDynamicColors
+    val hasDynamicColorsSupport
+        get() = appService.hasDynamicColors
 
     val useDynamicColor = preferenceAccessor.useDynamicColorFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
