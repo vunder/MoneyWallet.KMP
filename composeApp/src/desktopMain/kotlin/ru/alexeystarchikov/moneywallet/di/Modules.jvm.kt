@@ -4,19 +4,19 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import ru.alexeystarchikov.moneywallet.appAbout.AppServices
-import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
-import ru.alexeystarchikov.moneywallet.application.AppAnalyticsImpl
-import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
-import ru.alexeystarchikov.moneywallet.application.BackupBackgroundJobImpl
-import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
+import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.application.JVMAppReviewLauncher
+import ru.alexeystarchikov.moneywallet.application.JVMAppServices
+import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.application.JVMDataStoreFactory
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
-import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManagerImpl
+import ru.alexeystarchikov.moneywallet.biometrics.JVMBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.JVMMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactoryImpl
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
@@ -25,18 +25,18 @@ import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
-import ru.alexeystarchikov.moneywallet.preferences.database.application.FileManagerImpl
+import ru.alexeystarchikov.moneywallet.preferences.database.application.JVMFileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 
 actual val platformModule = module {
-    factoryOf(::AppServicesImpl).bind<AppServices>()
-    factoryOf(::FileManagerImpl).bind<FileManager>()
-    factoryOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
-    factoryOf(::BackupBackgroundJobImpl).bind<BackupBackgroundJob>()
-    factoryOf(::BiometricSystemManagerImpl).bind<BiometricSystemManager>()
-    factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
-    factoryOf(::MoneyWalletInternalDatabaseBuilderFactoryImpl).bind<MoneyWalletInternalDatabaseBuilderFactory>()
-    singleOf(::AppAnalyticsImpl).bind<AppAnalytics>()
+    factoryOf(::JVMAppServices).bind<AppServices>()
+    factoryOf(::JVMFileManager).bind<FileManager>()
+    factoryOf(::JVMDataStoreFactory).bind<DataStoreFactory>()
+    factoryOf(::JVMBackupBackgroundJob).bind<BackupBackgroundJob>()
+    factoryOf(::JVMBiometricSystemManager).bind<BiometricSystemManager>()
+    factoryOf(::JVMAppReviewLauncher).bind<AppReviewLauncher>()
+    factoryOf(::JVMMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
+    singleOf(::JVMAppAnalytics).bind<AppAnalytics>()
 }
 
 actual val databaseModule = module {

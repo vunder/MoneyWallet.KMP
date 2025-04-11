@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.application
 
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 
-actual class AppReviewLauncherImpl : AppReviewLauncher {
+class JVMAppReviewLauncher : AppReviewLauncher {
     override fun launchReview() {
     }
 }

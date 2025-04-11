@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 
-class CustomReportStorageProviderImpl : CustomReportStorageProvider {
+class JVMCustomReportStorageProvider : CustomReportStorageProvider {
     private val _cache = mutableMapOf<String, DataStore<Preferences>>()
 
     override fun get(): DataStore<Preferences> =

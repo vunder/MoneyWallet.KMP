@@ -4,7 +4,7 @@ import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import java.io.File
 
-class FileManagerImpl : FileManager {
+class JVMFileManager : FileManager {
     override fun getExportsFolder(): Path {
         val userDir = File(System.getProperty("user.dir"))
         return Path(userDir.canonicalPath, "exports")

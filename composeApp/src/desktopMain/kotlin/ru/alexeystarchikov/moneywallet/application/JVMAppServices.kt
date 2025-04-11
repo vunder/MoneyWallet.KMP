@@ -1,0 +1,23 @@
+package ru.alexeystarchikov.moneywallet.application
+
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import java.awt.Desktop
+import java.net.URI
+
+class JVMAppServices : AppServices {
+    override fun launchEmail(receiver: String, subject: String, body: String) {
+        val emailUrl = "mailto:$receiver?subject=$subject&body=$body"
+        val url = URI(emailUrl)
+        Desktop.getDesktop().browse(url)
+    }
+
+    override fun openUrl(url: String) {
+        Desktop.getDesktop().browse(URI(url))
+    }
+
+    override fun getApplicationLogs(): String {
+        return "sorry, not available yet :("
+    }
+
+    override val hasDynamicColors: Boolean = false
+}
