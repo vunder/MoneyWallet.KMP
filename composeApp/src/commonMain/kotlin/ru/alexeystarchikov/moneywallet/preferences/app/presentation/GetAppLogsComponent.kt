@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -25,7 +24,7 @@ fun GetAppLogsComponent(
         )
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewGetAppLogsComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

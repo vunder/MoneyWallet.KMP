@@ -11,6 +11,7 @@ import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 
 class AppAboutViewModel(private val appServices: AppServices) : ViewModel() {
     fun sendEmail() {

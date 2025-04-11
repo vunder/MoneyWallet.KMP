@@ -33,10 +33,9 @@ import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupVie
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
-import ru.alexeystarchikov.moneywallet.appAbout.AppServices
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.appAbout.AppServicesImpl
 import ru.alexeystarchikov.moneywallet.application.AppAnalyticsImpl
-import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.application.AppTracerConfiguratorImpl
 import ru.alexeystarchikov.moneywallet.application.BackgroundWorkerHelperImpl
 import ru.alexeystarchikov.moneywallet.application.BackupBackgroundJobImpl
@@ -153,7 +152,7 @@ actual val platformModule = module {
     factoryOf(::FileManagerImpl).bind<FileManager>()
     factoryOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
     factoryOf(::BiometricSystemManagerImpl).bind<BiometricSystemManager>()
-    factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
+    factoryOf(::IOSAppReviewLauncherImpl).bind<AppReviewLauncher>()
     factoryOf(::MoneyWalletInternalDatabaseBuilderFactoryImpl).bind<MoneyWalletInternalDatabaseBuilderFactory>()
     singleOf(::AppAnalyticsImpl).bind<AppAnalytics>()
     singleOf(::SynchronizationStatusProviderImpl).bind<SynchronizationStatusProvider>()

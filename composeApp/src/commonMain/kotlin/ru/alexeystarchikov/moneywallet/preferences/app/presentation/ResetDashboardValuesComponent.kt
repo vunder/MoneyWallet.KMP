@@ -8,9 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_app_dashboard_reset
+import moneywallet.composeapp.generated.resources.prefs_app_dashboard_reset_description
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -22,13 +23,13 @@ fun ResetDashboardValuesComponent(
     if (visibility.value)
         SettingsClickable(
             icon = { Icon(Icons.Default.ClearAll, null) },
-            name = stringResource(R.string.prefs_app_dashboard_reset),
-            description = stringResource(R.string.prefs_app_dashboard_reset_description),
+            name = stringResource(Res.string.prefs_app_dashboard_reset),
+            description = stringResource(Res.string.prefs_app_dashboard_reset_description),
             onClick = onClick
         )
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewResetDashboardValuesComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

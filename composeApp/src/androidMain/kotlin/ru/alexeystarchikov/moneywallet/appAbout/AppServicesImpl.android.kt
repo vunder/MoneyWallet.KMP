@@ -2,7 +2,16 @@ package ru.alexeystarchikov.moneywallet.appAbout
 
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.Process
+import androidx.core.app.TaskStackBuilder
 import androidx.core.net.toUri
+import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.MainActivity
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import java.io.BufferedReader
+import java.io.IOException
+import java.io.InputStreamReader
 
 class AppServicesImpl(private val context: Context) : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
@@ -25,5 +34,45 @@ class AppServicesImpl(private val context: Context) : AppServices {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(browserIntent)
+    }
+
+    override fun getApplicationLogs(): String = buildString {
+        //write log to file
+        val pid = Process.myPid()
+        appendLine("Current PID=$pid").appendLine()
+        try {
+            val command = String.format("logcat -d -v threadtime *:*")
+            val process = Runtime.getRuntime().exec(command)
+
+            val reader = BufferedReader(InputStreamReader(process.inputStream))
+            var currentLine: String?
+            while ((reader.readLine().also { currentLine = it }) != null) {
+//                                if (currentLine!!.contains(pid.toString())) {
+                appendLine(currentLine)
+//                                }
+            }
+
+            //Runtime.getRuntime().exec("logcat -d -v time -f "+file.getAbsolutePath());
+        } catch (e: IOException) {
+            append(e.toString())
+        }
+
+
+        //clear the log
+        try {
+            Runtime.getRuntime().exec("logcat -c")
+        } catch (_: IOException) {
+        }
+    }
+
+    override val hasDynamicColors: Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+    override fun restartApp() {
+        // Recreating app main activity when changing theme
+        TaskStackBuilder.create(context)
+            .addNextIntent(Intent(context, MainActivity::class.java))
+            .addNextIntent((context as AndroidApp).activity!!.intent)
+            .startActivities()
     }
 }
