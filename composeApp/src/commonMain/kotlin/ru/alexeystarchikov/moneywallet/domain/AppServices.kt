@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import androidx.compose.runtime.Composable
+import kotlinx.io.RawSource
+
 interface AppServices {
     fun launchEmail(receiver: String, subject: String = "", body: String = "")
     fun openUrl(url: String)
     fun getApplicationLogs(): String
     val hasDynamicColors: Boolean
     fun restartApp()
+
+    @Composable
+    fun SelectFile(media: String, onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit)
 }

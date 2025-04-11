@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import androidx.compose.runtime.Composable
+import kotlinx.io.RawSource
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import ru.alexeystarchikov.moneywallet.domain.AppServices
@@ -20,4 +22,17 @@ class IOSAppServices : AppServices {
     }
 
     override val hasDynamicColors: Boolean = false
+
+    override fun restartApp() {
+        TODO("Not yet implemented")
+    }
+
+    @Composable
+    override fun SelectFile(
+        media: String,
+        onSelect: (RawSource) -> Unit,
+        onError: (Throwable) -> Unit
+    ) {
+        TODO("Not yet implemented")
+    }
 }

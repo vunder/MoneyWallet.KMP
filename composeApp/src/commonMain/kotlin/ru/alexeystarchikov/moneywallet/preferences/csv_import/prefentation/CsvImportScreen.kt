@@ -8,18 +8,19 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
-import kotlinx.io.asSource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
-import java.io.FileNotFoundException
 
 @Composable
 fun CsvImportScreen(
@@ -95,22 +96,24 @@ fun CsvImportScreen(
 
         when (stage) {
             CsvImportConfigurationStep.WelcomeAndFileSelect -> {
-                val localContext = LocalContext.current
                 val snackbarHostState = LocalSnackbarHostState.current
                 val coroutineScope = rememberCoroutineScope()
+                val appServices = koinInject<AppServices>()
+                var selectFile by remember { mutableStateOf(false) }
 
-                WelcomeAndFileSelectStageContent(
-                    modifier = localModifier,
-                    onUriSelected = { uri ->
-                        try {
-                            localContext.contentResolver.openInputStream(uri).use { inputStream ->
-                                viewModel.inputStream = inputStream!!.asSource()
-                            }
-                        } catch (e: Throwable) {
-                            if (e is FileNotFoundException) {
+                if (selectFile) {
+                    appServices.SelectFile(
+                        media = "text/*",
+                        onSelect = {
+                            selectFile = false
+                            viewModel.inputStream = it
+                        },
+                        onError = { e ->
+                            selectFile = false
+                            if (e::class.simpleName == "FileNotFoundException") {
                                 coroutineScope.launch {
                                     snackbarHostState.showSnackbar(
-                                        "Cannot open file from uri: $uri",
+                                        "Cannot open file",
                                         duration = SnackbarDuration.Long
                                     )
                                 }
@@ -118,7 +121,15 @@ fun CsvImportScreen(
                                 CrashesHelper.logError(e, "CsvImport.FileSelect")
                             }
                         }
-                    })
+                    )
+                }
+
+                WelcomeAndFileSelectStageContent(
+                    modifier = localModifier,
+                    onFileSelect = {
+                        selectFile = true
+                    }
+                )
             }
 
             CsvImportConfigurationStep.FileParameters ->

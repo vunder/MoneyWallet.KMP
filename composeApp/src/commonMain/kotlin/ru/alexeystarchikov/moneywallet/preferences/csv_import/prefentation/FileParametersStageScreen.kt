@@ -18,12 +18,17 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_parameters_clear_database
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_parameters_data_separator
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_parameters_data_separator_empty_error
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_parameters_does_not_have_header_description
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_parameters_have_headers_line
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -80,7 +85,7 @@ private fun FileParametersStageContent(
             Text(
                 modifier = Modifier.padding(start = 16.dp),
                 style = MaterialTheme.typography.bodyMedium,
-                text = stringResource(id = R.string.prefs_database_import_from_csv_parameters_clear_database)
+                text = stringResource(Res.string.prefs_database_import_from_csv_parameters_clear_database)
             )
         }
 
@@ -101,23 +106,23 @@ private fun FileParametersStageContent(
             Text(
                 modifier = Modifier.padding(start = 16.dp),
                 style = MaterialTheme.typography.bodyMedium,
-                text = stringResource(id = R.string.prefs_database_import_from_csv_parameters_have_headers_line)
+                text = stringResource(Res.string.prefs_database_import_from_csv_parameters_have_headers_line)
             )
         }
 
-        Text(stringResource(id = R.string.prefs_database_import_from_csv_parameters_does_not_have_header_description))
+        Text(stringResource(Res.string.prefs_database_import_from_csv_parameters_does_not_have_header_description))
 
         Spacer(modifier = Modifier.size(16.dp))
 
         TextField(
             modifier = widthModifier,
-            label = { Text(stringResource(id = R.string.prefs_database_import_from_csv_parameters_data_separator)) },
+            label = { Text(stringResource(Res.string.prefs_database_import_from_csv_parameters_data_separator)) },
             value = separator,
             onValueChange = onSeparatorChange,
             isError = separator.isEmpty(),
             supportingText = {
                 if (separator.isEmpty())
-                    Text(stringResource(id = R.string.prefs_database_import_from_csv_parameters_data_separator_empty_error))
+                    Text(stringResource(Res.string.prefs_database_import_from_csv_parameters_data_separator_empty_error))
             }
         )
 

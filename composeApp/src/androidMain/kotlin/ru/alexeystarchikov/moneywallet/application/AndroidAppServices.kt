@@ -4,8 +4,13 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Process
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.Composable
 import androidx.core.app.TaskStackBuilder
 import androidx.core.net.toUri
+import kotlinx.io.RawSource
+import kotlinx.io.asSource
 import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.domain.AppServices
@@ -74,5 +79,24 @@ class AndroidAppServices(private val context: Context) : AppServices {
             .addNextIntent(Intent(context, MainActivity::class.java))
             .addNextIntent((context as AndroidApp).activity!!.intent)
             .startActivities()
+    }
+
+    @Composable
+    override fun SelectFile(
+        media: String,
+        onSelect: (RawSource) -> Unit,
+        onError: (Throwable) -> Unit
+    ) {
+        val launcher =
+            rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri ->
+                uri?.let {
+                    try {
+                        onSelect(context.contentResolver.openInputStream(uri)!!.asSource())
+                    } catch (e: Throwable) {
+                        onError(e)
+                    }
+                }
+            }
+        launcher.launch(media)
     }
 }

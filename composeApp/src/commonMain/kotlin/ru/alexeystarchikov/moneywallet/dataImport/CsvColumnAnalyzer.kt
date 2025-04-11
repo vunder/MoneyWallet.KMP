@@ -10,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 
 class CsvColumnAnalyzer {
     fun hasHeaders(
@@ -62,7 +63,7 @@ class CsvColumnAnalyzer {
         skipFirstRow: Boolean,
         clearDatabase: Boolean,
         fields: List<FieldPositionInfo>,
-        database: MoneyWalletDatabase
+        database: IMoneyWalletDatabase
     ): Pair<List<ImportAccountInfo>, Int> {
         val result = mutableListOf<ImportAccountInfo>()
         val accountField = fields.firstOrNull { it.field == DataField.Account }

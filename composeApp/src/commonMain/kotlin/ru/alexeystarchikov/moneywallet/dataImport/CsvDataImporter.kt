@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.toBigDecimal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import kotlin.uuid.Uuid
 
 class CsvDataImporter {
@@ -25,7 +26,7 @@ class CsvDataImporter {
     private lateinit var dateFormat: DateTimeFormat<LocalDateTime>
 
     suspend fun importAccounts(
-        database: MoneyWalletDatabase,
+        database: IMoneyWalletDatabase,
         accounts: List<ImportAccountInfo>,
         job: Job
     ) {
@@ -59,7 +60,7 @@ class CsvDataImporter {
         source: RawSource,
         skipFirstLine: Boolean,
         separator: Char,
-        database: MoneyWalletDatabase,
+        database: IMoneyWalletDatabase,
         accounts: List<ImportAccountInfo>,
         fields: List<FieldPositionInfo>,
         job: Job,

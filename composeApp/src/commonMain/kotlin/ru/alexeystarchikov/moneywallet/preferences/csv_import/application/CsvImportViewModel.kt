@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.preferences.csv_import.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,7 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.io.RawSource
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
 import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
@@ -26,11 +28,10 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportCo
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgressStatus
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.time.measureTime
 
 class CsvImportViewModel(
-    private val mDatabase: MoneyWalletDatabase
+    private val mDatabase: IMoneyWalletDatabase
 ) : ViewModel() {
     override fun onCleared() {
         super.onCleared()
@@ -88,7 +89,7 @@ class CsvImportViewModel(
         } catch (e: Throwable) {
             CrashesHelper.logError(e, "CSV import - goBack")
             viewModelScope.launch {
-                _errorsFlow.emit(e.localizedMessage ?: e.message ?: e.toString())
+                _errorsFlow.emit(e.message ?: e.toString())
             }
             goForward()
         }
@@ -100,7 +101,7 @@ class CsvImportViewModel(
         } catch (e: Throwable) {
             CrashesHelper.logError(e, "CSV import - goForward")
             viewModelScope.launch {
-                _errorsFlow.emit(e.localizedMessage ?: e.message ?: e.toString())
+                _errorsFlow.emit(e.message ?: e.toString())
             }
             goBack()
         }
@@ -321,7 +322,7 @@ class CsvImportViewModel(
                 }
             } catch (e: Throwable) {
                 CrashesHelper.logError(e, "CSV import process")
-                _errorsFlow.emit(e.localizedMessage ?: e.message ?: e.toString())
+                _errorsFlow.emit(e.message ?: e.toString())
             } finally {
                 _job?.cancel()
                 _job = null

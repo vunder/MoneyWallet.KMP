@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dataImport.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -92,7 +93,7 @@ class ImportDataResolver private constructor(
     }
 
     companion object {
-        suspend fun create(database: MoneyWalletDatabase): ImportDataResolver = ImportDataResolver(
+        suspend fun create(database: IMoneyWalletDatabase): ImportDataResolver = ImportDataResolver(
             accounts = database.accountRepo.all.first(),
             categories = database.categoryRepo.all.first().toMutableList(),
             receivers = database.receiverDao.all.first().toMutableList(),

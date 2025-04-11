@@ -8,10 +8,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.DialogProperties
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_completed
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.dataImport.ImportStatistics
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.time.Duration
@@ -22,11 +25,11 @@ fun ResultDialog(result: ImportStatistics, onDismiss: () -> Unit) {
     if (showDialog) {
         AlertDialog(
             properties = DialogProperties(dismissOnClickOutside = false),
-            title = { Text(stringResource(id = R.string.prefs_database_import_from_csv_title)) },
+            title = { Text(stringResource(Res.string.prefs_database_import_from_csv_title)) },
             text = {
                 Text(
                     stringResource(
-                        id = R.string.prefs_database_import_from_csv_completed,
+                        Res.string.prefs_database_import_from_csv_completed,
                         result.duration.toString(),
                         result.accounts,
                         result.transactions,
@@ -40,7 +43,7 @@ fun ResultDialog(result: ImportStatistics, onDismiss: () -> Unit) {
                     showDialog = false
                     onDismiss()
                 }) {
-                    Text(stringResource(id = R.string.dialog_ok))
+                    Text(stringResource(Res.string.dialog_ok))
                 }
             },
             onDismissRequest = {
