@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 import java.text.DateFormat
 import java.text.DateFormatSymbols
+import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
@@ -110,6 +111,18 @@ class AndroidPlatform : Platform {
         if (digits != null)
             numberFormat.minimumFractionDigits = digits
         return numberFormat.format(value)
+    }
+
+    override fun formatNumber(
+        value: Double,
+        decimalSeparator: Char,
+        groupingSeparator: Char
+    ): String {
+        val symbols = DecimalFormatSymbols(Locale.getDefault())
+        symbols.decimalSeparator = decimalSeparator
+        symbols.groupingSeparator = groupingSeparator
+        val format = DecimalFormat(DecimalFormat().toPattern(), symbols)
+        return format.format(value)
     }
 
     @Composable

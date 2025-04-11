@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.di.synchronizationModule
 import ru.alexeystarchikov.moneywallet.di.viewModelScopedModule
 import ru.alexeystarchikov.moneywallet.di.viewModelsModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -58,7 +59,6 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper.triggerRebirth
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
@@ -171,7 +171,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
                         sqliteConnection.execSQL("pragma user_version=0")
                     }
-                    triggerRebirth(this, MainActivity::class.java)
+                    get<AppServices>().triggerRebirth()
                 }
                 widgetHelper.updateAllWidgets(true)
                 applicationPreferenceAccessor.restoreDone()

@@ -97,6 +97,19 @@ class IOSPlatform : Platform {
         return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
     }
 
+    override fun formatNumber(
+        value: Double,
+        decimalSeparator: Char,
+        groupingSeparator: Char
+    ): String {
+        val numberFormat = NSNumberFormatter().apply {
+            setNumberStyle(1u) //Decimal
+            this.decimalSeparator = decimalSeparator.toString()
+            this.groupingSeparator = groupingSeparator.toString()
+        }
+        return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
+    }
+
     @OptIn(ExperimentalComposeUiApi::class)
     @Composable
     override fun isPortrait(): Boolean {

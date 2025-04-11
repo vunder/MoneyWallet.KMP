@@ -9,11 +9,25 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_group_view_groups
+import moneywallet.composeapp.generated.resources.catalogs_categories
+import moneywallet.composeapp.generated.resources.catalogs_projects
+import moneywallet.composeapp.generated.resources.catalogs_receivers
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.prefs_database_reset
+import moneywallet.composeapp.generated.resources.prefs_database_reset_all_data
+import moneywallet.composeapp.generated.resources.prefs_database_reset_images
+import moneywallet.composeapp.generated.resources.prefs_transactions
+import moneywallet.composeapp.generated.resources.title_accounts
+import moneywallet.composeapp.generated.resources.title_activity_currencies
+import moneywallet.composeapp.generated.resources.title_budgets
+import moneywallet.composeapp.generated.resources.title_schedule
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabaseResetHelper
-import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.CheckboxRow
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -36,18 +50,18 @@ fun DatabaseResetDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(id = R.string.prefs_database_reset)) },
+        title = { Text(text = stringResource(Res.string.prefs_database_reset)) },
         text = {
             Column {
                 CheckboxRow(
-                    name = stringResource(id = R.string.prefs_database_reset_all_data),
+                    name = stringResource(Res.string.prefs_database_reset_all_data),
                     checked = deleteAllData,
                     onCheckedChange = {
                         deleteAllData = it
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.title_accounts),
+                    name = stringResource(Res.string.title_accounts),
                     checked = accountsData,
                     enabled = !deleteAllData && !currenciesData,
                     onCheckedChange = {
@@ -58,7 +72,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.account_group_view_groups),
+                    name = stringResource(Res.string.account_group_view_groups),
                     checked = true,
                     enabled = !deleteAllData && !accountsData,
                     onCheckedChange = {
@@ -66,7 +80,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.prefs_transactions),
+                    name = stringResource(Res.string.prefs_transactions),
                     checked = true,
                     enabled = !deleteAllData && !accountsData,
                     onCheckedChange = {
@@ -75,7 +89,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.prefs_database_reset_images),
+                    name = stringResource(Res.string.prefs_database_reset_images),
                     checked = true,
                     enabled = !deleteAllData && !transactionsData,
                     onCheckedChange = {
@@ -83,7 +97,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.catalogs_receivers),
+                    name = stringResource(Res.string.catalogs_receivers),
                     checked = true,
                     enabled = !deleteAllData,
                     onCheckedChange = {
@@ -92,7 +106,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.catalogs_categories),
+                    name = stringResource(Res.string.catalogs_categories),
                     checked = true,
                     enabled = !deleteAllData,
                     onCheckedChange = {
@@ -101,7 +115,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.catalogs_projects),
+                    name = stringResource(Res.string.catalogs_projects),
                     checked = true,
                     enabled = !deleteAllData,
                     onCheckedChange = {
@@ -110,7 +124,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.title_schedule),
+                    name = stringResource(Res.string.title_schedule),
                     checked = true,
                     enabled = !deleteAllData && !accountsData,
                     onCheckedChange = {
@@ -118,7 +132,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.title_budgets),
+                    name = stringResource(Res.string.title_budgets),
                     checked = true,
                     enabled = !deleteAllData && !categoriesData && !projectsData && !receiversData
                             && !accountsData,
@@ -127,7 +141,7 @@ fun DatabaseResetDialog(
                     }
                 )
                 CheckboxRow(
-                    name = stringResource(id = R.string.title_activity_currencies),
+                    name = stringResource(Res.string.title_activity_currencies),
                     checked = true,
                     enabled = !deleteAllData,
                     onCheckedChange = {
@@ -160,12 +174,12 @@ fun DatabaseResetDialog(
                     onConfirm()
                 }
             ) {
-                Text(text = stringResource(id = R.string.dialog_ok))
+                Text(text = stringResource(Res.string.dialog_ok))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.dialog_cancel))
+                Text(text = stringResource(Res.string.dialog_cancel))
             }
         }
     )

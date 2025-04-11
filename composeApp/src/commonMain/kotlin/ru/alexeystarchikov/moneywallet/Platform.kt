@@ -31,6 +31,7 @@ interface Platform {
 
     fun formatNumber(value: Float, digits: Int? = null): String
     fun formatNumber(value: Double, digits: Int? = null): String
+    fun formatNumber(value: Double, decimalSeparator: Char, groupingSeparator: Char): String
 
     @Composable
     fun isPortrait(): Boolean

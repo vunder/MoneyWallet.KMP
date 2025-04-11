@@ -59,16 +59,15 @@ import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
@@ -108,7 +107,8 @@ class SynchronizationWorker(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    private val appServices: AppServices
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -785,7 +785,7 @@ class SynchronizationWorker(
                 GlobalBus.post(SyncNotification("Budget"))
             if (clearCurrentData) {
                 appPreferenceAccessor.readyToRestore()
-                AppHelper.triggerRebirth(applicationContext, MainActivity::class.java)
+                appServices.triggerRebirth()
             }
         }
 

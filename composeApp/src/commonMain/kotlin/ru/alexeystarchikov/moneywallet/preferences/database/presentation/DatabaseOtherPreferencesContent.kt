@@ -19,36 +19,46 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.prefs_database_autorun_check_description
+import moneywallet.composeapp.generated.resources.prefs_database_autorun_check_title
+import moneywallet.composeapp.generated.resources.prefs_database_check_description
+import moneywallet.composeapp.generated.resources.prefs_database_check_not_available_without_accounts
+import moneywallet.composeapp.generated.resources.prefs_database_check_title
+import moneywallet.composeapp.generated.resources.prefs_database_reset
+import moneywallet.composeapp.generated.resources.prefs_database_reset_description
+import moneywallet.composeapp.generated.resources.prefs_database_section_other
+import moneywallet.composeapp.generated.resources.prefs_database_shrink
+import moneywallet.composeapp.generated.resources.prefs_database_shrink_complete
+import moneywallet.composeapp.generated.resources.prefs_database_shrink_description
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabaseResetHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 
 @Composable
 fun DatabaseOtherPreferencesContent() {
     val viewModel = koinViewModel<DatabasePreferencesViewModel>()
     val hasAccounts by viewModel.hasAccountsFlow.collectAsState(false)
     val autoRunDatabaseCheck = viewModel.autoRunDatabaseCheck.collectAsState()
-    val localContext = LocalContext.current
 
     SettingsGroup(
-        name = stringResource(id = R.string.prefs_database_section_other),
+        name = stringResource(Res.string.prefs_database_section_other),
         icon = { Icon(Icons.Default.DataUsage, null) }
     ) {
         RunDatabaseCheckAutomaticallyComponent(
@@ -57,14 +67,14 @@ fun DatabaseOtherPreferencesContent() {
             onChange = {
                 viewModel.setAutoRunDatabaseCheck(it)
                 if (it)
-                    DatabaseMaintenanceWorker.runPeriodically(localContext)
+                    viewModel.runMaintenancePeriodically()
                 else
-                    DatabaseMaintenanceWorker.cancelPeriodically(localContext)
+                    viewModel.cancelMaintenancePeriodically()
             }
         )
 
         RunDatabaseCheckComponent(enabled = hasAccounts) {
-            DatabaseMaintenanceWorker.runManually(localContext)
+            viewModel.runMaintenance()
         }
 
         var showShrinkResultDialog by remember { mutableStateOf(false) }
@@ -83,14 +93,14 @@ fun DatabaseOtherPreferencesContent() {
                         .align(Alignment.Center)
                 )
             ShrinkDatabaseComponent(
-                fileSize = LocalContext.current.getDatabasePath("moneywallet.sqlite").length(),
+                fileSize = viewModel.databaseFileSize(),
                 enabled = !showShrinkProgress,
                 onClick = {
                     CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
                         showShrinkProgress = true
-                        oldLength = localContext.getDatabasePath("moneywallet.sqlite").length()
+                        oldLength = viewModel.databaseFileSize()
                         viewModel.shrinkDatabase()
-                        newLength = localContext.getDatabasePath("moneywallet.sqlite").length()
+                        newLength = viewModel.databaseFileSize()
                         delay(500)
                         showShrinkProgress = false
                         showShrinkResultDialog = true
@@ -111,7 +121,7 @@ fun DatabaseOtherPreferencesContent() {
                     showDatabaseResetDialog = false
                     showResetProgress = true
                     viewModel.setResetSettings(helper.value)
-                    viewModel.resetDatabase(helper, localContext)
+                    viewModel.resetDatabase(helper)
                     showResetProgress = false
                 },
                 onDismiss = { showDatabaseResetDialog = false }
@@ -137,8 +147,13 @@ fun RunDatabaseCheckAutomaticallyComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_database_autorun_check_title),
-        description = stringResource(id = if (enabled) R.string.prefs_database_autorun_check_description else R.string.prefs_database_check_not_available_without_accounts),
+        name = stringResource(Res.string.prefs_database_autorun_check_title),
+        description = stringResource(
+            if (enabled)
+                Res.string.prefs_database_autorun_check_description
+            else
+                Res.string.prefs_database_check_not_available_without_accounts
+        ),
         enabled = enabled,
         state = value,
         onClick = { onChange(!value.value) }
@@ -148,8 +163,13 @@ fun RunDatabaseCheckAutomaticallyComponent(
 @Composable
 fun RunDatabaseCheckComponent(enabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_database_check_title),
-        description = stringResource(id = if (enabled) R.string.prefs_database_check_description else R.string.prefs_database_check_not_available_without_accounts),
+        name = stringResource(Res.string.prefs_database_check_title),
+        description = stringResource(
+            if (enabled)
+                Res.string.prefs_database_check_description
+            else
+                Res.string.prefs_database_check_not_available_without_accounts
+        ),
         enabled = enabled,
         onClick = onClick
     )
@@ -162,9 +182,9 @@ fun ShrinkDatabaseComponent(
     onClick: () -> Unit
 ) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_database_shrink),
+        name = stringResource(Res.string.prefs_database_shrink),
         description = stringResource(
-            id = R.string.prefs_database_shrink_description,
+            Res.string.prefs_database_shrink_description,
             fileSize / 1024f
         ),
         enabled = enabled,
@@ -175,8 +195,8 @@ fun ShrinkDatabaseComponent(
 @Composable
 fun ResetDatabaseComponent(onClick: () -> Unit) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_database_reset),
-        description = stringResource(id = R.string.prefs_database_reset_description),
+        name = stringResource(Res.string.prefs_database_reset),
+        description = stringResource(Res.string.prefs_database_reset_description),
         onClick = onClick
     )
 }
@@ -193,14 +213,14 @@ fun DatabaseSizeChangedDialog(
         text = {
             Text(
                 text = stringResource(
-                    id = R.string.prefs_database_shrink_complete,
+                    Res.string.prefs_database_shrink_complete,
                     (oldLength - newLength) / 1024f
                 )
             )
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.dialog_ok))
+                Text(text = stringResource(Res.string.dialog_ok))
             }
         }
     )

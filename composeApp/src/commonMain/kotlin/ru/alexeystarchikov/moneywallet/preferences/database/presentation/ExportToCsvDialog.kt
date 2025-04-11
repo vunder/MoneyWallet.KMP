@@ -27,16 +27,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.prefs_database_export
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_all_accounts
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_end_date
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_fields_order
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_start_date
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
-import ru.alexeystarchikov.moneywallet.preferences.transactions.presentation.CheckboxRow
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -59,7 +67,7 @@ fun ExportToCsvDialog(
             val endDateText by viewModel.endDate.collectAsState("")
             Column {
                 CheckboxRow(
-                    name = stringResource(id = R.string.prefs_database_export_csv_all_accounts),
+                    name = stringResource(Res.string.prefs_database_export_csv_all_accounts),
                     checked = allAccounts,
                     onCheckedChange = { viewModel.setAllAccounts(it) }
                 )
@@ -84,10 +92,10 @@ fun ExportToCsvDialog(
                     horizontalArrangement = Arrangement.SpaceAround
                 ) {
                     FilledTonalButton(onClick = { showFieldsOrderDialog = true }) {
-                        Text(text = stringResource(id = R.string.prefs_database_export_csv_fields_order))
+                        Text(text = stringResource(Res.string.prefs_database_export_csv_fields_order))
                     }
                     FilledTonalButton(onClick = { showDataFormatDialog = true }) {
-                        Text(text = stringResource(id = R.string.prefs_database_export_csv_data_format))
+                        Text(text = stringResource(Res.string.prefs_database_export_csv_data_format))
                     }
                 }
 
@@ -104,7 +112,7 @@ fun ExportToCsvDialog(
                     ) {
                         Text(
                             modifier = Modifier.padding(start = 4.dp),
-                            text = stringResource(id = R.string.prefs_database_export_csv_start_date)
+                            text = stringResource(Res.string.prefs_database_export_csv_start_date)
                         )
                         Row {
                             Icon(Icons.Default.DateRange, contentDescription = null)
@@ -120,7 +128,7 @@ fun ExportToCsvDialog(
                     ) {
                         Text(
                             modifier = Modifier.padding(start = 4.dp),
-                            text = stringResource(id = R.string.prefs_database_export_csv_end_date)
+                            text = stringResource(Res.string.prefs_database_export_csv_end_date)
                         )
                         Row {
                             Icon(Icons.Default.DateRange, contentDescription = null)
@@ -180,12 +188,12 @@ fun ExportToCsvDialog(
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
-                                    Text(stringResource(id = R.string.dialog_ok))
+                                    Text(stringResource(Res.string.dialog_ok))
                                 }
                             },
                             dismissButton = {
                                 TextButton(onClick = { requestStartDate = false }) {
-                                    Text(stringResource(id = R.string.dialog_cancel))
+                                    Text(stringResource(Res.string.dialog_cancel))
                                 }
                             }
                         ) {
@@ -213,12 +221,12 @@ fun ExportToCsvDialog(
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
-                                    Text(stringResource(id = R.string.dialog_ok))
+                                    Text(stringResource(Res.string.dialog_ok))
                                 }
                             },
                             dismissButton = {
                                 TextButton(onClick = { requestEndDate = false }) {
-                                    Text(stringResource(id = R.string.dialog_cancel))
+                                    Text(stringResource(Res.string.dialog_cancel))
                                 }
                             }
                         ) {
@@ -230,12 +238,12 @@ fun ExportToCsvDialog(
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(text = stringResource(id = R.string.prefs_database_export))
+                Text(text = stringResource(Res.string.prefs_database_export))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.dialog_cancel))
+                Text(text = stringResource(Res.string.dialog_cancel))
             }
         }
     )

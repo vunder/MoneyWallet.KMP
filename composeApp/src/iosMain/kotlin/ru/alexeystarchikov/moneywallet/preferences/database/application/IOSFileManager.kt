@@ -1,9 +1,14 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
+import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.io.files.Path
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSize
 import ru.alexeystarchikov.moneywallet.dao.documentDirectory
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 
+@OptIn(ExperimentalForeignApi::class)
 class IOSFileManager : FileManager {
     override fun getExportsFolder(): Path {
         return Path(documentDirectory(), "exports")
@@ -15,5 +20,27 @@ class IOSFileManager : FileManager {
 
     override fun getDatabasePath(name: String): Path {
         return Path(documentDirectory(), "databases", name)
+    }
+
+    override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
+        val path = Path(documentDirectory(), "Copies")
+        val nsContent =
+            NSFileManager.defaultManager().contentsOfDirectoryAtPath(path.toString(), null)
+        return (nsContent?.filterNotNull() ?: emptyList())
+            .mapNotNull { it as? String }
+            .map {
+                val fullPath = Path(path, it).toString()
+                SavedBackupModel(
+                    filename = it,
+                    fullpath = fullPath,
+                    length = getFileSize(fullPath)
+                )
+            }
+    }
+
+    override fun getFileSize(path: String): Long {
+        val attributes = NSFileManager.defaultManager().attributesOfItemAtPath(path, null)
+        val sizeFromAttributes = attributes?.get(NSFileSize) as? Long
+        return sizeFromAttributes ?: 0
     }
 }

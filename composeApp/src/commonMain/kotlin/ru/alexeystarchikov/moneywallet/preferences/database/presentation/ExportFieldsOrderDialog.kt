@@ -24,11 +24,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.AccountText
+import moneywallet.composeapp.generated.resources.AmountText
+import moneywallet.composeapp.generated.resources.CategoryText
+import moneywallet.composeapp.generated.resources.ContactText
+import moneywallet.composeapp.generated.resources.DateText
+import moneywallet.composeapp.generated.resources.IsConfirmedText
+import moneywallet.composeapp.generated.resources.MemoText
+import moneywallet.composeapp.generated.resources.NumberText
+import moneywallet.composeapp.generated.resources.ProjectText
+import moneywallet.composeapp.generated.resources.ReceiverText
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.transaction_editor_field_tags
+import moneywallet.composeapp.generated.resources.transaction_set_location
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import sh.calvin.reorderable.ReorderableItem
@@ -93,19 +107,19 @@ fun ExportFieldsOrderDialog(
                                     modifier = Modifier.padding(start = 16.dp),
                                     style = MaterialTheme.typography.bodyMedium,
                                     text = stringResource(
-                                        id = when (data[index].first) {
-                                            ExportField.Account -> R.string.AccountText
-                                            ExportField.Date -> R.string.DateText
-                                            ExportField.Number -> R.string.NumberText
-                                            ExportField.Category -> R.string.CategoryText
-                                            ExportField.Receiver -> R.string.ReceiverText
-                                            ExportField.Project -> R.string.ProjectText
-                                            ExportField.Amount -> R.string.AmountText
-                                            ExportField.Confirmation -> R.string.IsConfirmedText
-                                            ExportField.Notes -> R.string.MemoText
-                                            ExportField.Tags -> R.string.transaction_editor_field_tags
-                                            ExportField.Location -> R.string.transaction_set_location
-                                            ExportField.Contact -> R.string.ContactText
+                                        when (data[index].first) {
+                                            ExportField.Account -> Res.string.AccountText
+                                            ExportField.Date -> Res.string.DateText
+                                            ExportField.Number -> Res.string.NumberText
+                                            ExportField.Category -> Res.string.CategoryText
+                                            ExportField.Receiver -> Res.string.ReceiverText
+                                            ExportField.Project -> Res.string.ProjectText
+                                            ExportField.Amount -> Res.string.AmountText
+                                            ExportField.Confirmation -> Res.string.IsConfirmedText
+                                            ExportField.Notes -> Res.string.MemoText
+                                            ExportField.Tags -> Res.string.transaction_editor_field_tags
+                                            ExportField.Location -> Res.string.transaction_set_location
+                                            ExportField.Contact -> Res.string.ContactText
                                         }
                                     )
                                 )
@@ -124,12 +138,12 @@ fun ExportFieldsOrderDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.dialog_cancel))
+                Text(text = stringResource(Res.string.dialog_cancel))
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(data) }) {
-                Text(text = stringResource(id = R.string.dialog_ok))
+                Text(text = stringResource(Res.string.dialog_ok))
             }
         }
     )

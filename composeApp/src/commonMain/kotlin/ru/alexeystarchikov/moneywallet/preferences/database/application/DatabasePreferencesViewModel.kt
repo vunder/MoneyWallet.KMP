@@ -1,13 +1,12 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
-import android.content.Context
-import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.RoomRawQuery
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,17 +25,18 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.io.files.SystemFileSystem
-import ru.alexeystarchikov.moneywallet.MainActivity
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.vacuum
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.AppHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
@@ -48,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import java.io.File
 
 class DatabasePreferencesViewModel(
     private val dbPreferenceAccessor: DatabasePreferenceAccessor,
@@ -60,7 +59,9 @@ class DatabasePreferencesViewModel(
     private val platform: Platform,
     private val backupJob: BackupBackgroundJob,
     private val fileManager: FileManager,
-    private val dbBuilderFactory: MoneyWalletInternalDatabaseBuilderFactory
+    private val dbBuilderFactory: MoneyWalletInternalDatabaseBuilderFactory,
+    private val appServices: AppServices,
+    private val backgroundWorkerHelper: BackgroundWorkerHelper
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
@@ -142,20 +143,20 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
-    fun restoreDatabase(context: Context, path: String, onResult: (Boolean) -> Unit) =
+    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit) =
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
             val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
             val error = DatabaseHelper.checkDatabase(
                 databaseFullPath,
                 { -> dbBuilderFactory.create("moneywallet.sqlite") })
             if (error == DatabaseHelper.Error.NoError) {
-                doDatabaseRestore(context, path)
+                doDatabaseRestore(path)
             }
             dbRestoreError.update { error }
             onResult(error == DatabaseHelper.Error.NoError)
         }
 
-    private suspend fun doDatabaseRestore(context: Context, path: String) {
+    private suspend fun doDatabaseRestore(path: String) {
         syncPreferenceAccessor.setAutoSyncEnabled(false)
         syncPreferenceAccessor.setSyncEnabled(false)
         database.close()
@@ -165,34 +166,24 @@ class DatabasePreferencesViewModel(
             fileManager.getDatabasePath("moneywallet.sqlite")
         )
         appPreferenceAccessor.readyToRestore()
-        AppHelper.triggerRebirth(context, MainActivity::class.java)
+        appServices.triggerRebirth()
         SystemFileSystem.delete(fileManager.getDatabasePath(("temp.sqlite")))
     }
 
     private val _savedBackupsFlow = MutableStateFlow(persistentListOf<SavedBackupModel>())
     val savedBackups = _savedBackupsFlow.asStateFlow()
 
-    fun refreshSavedBackups(context: Context) {
-        val savedFilesDir = File(context.filesDir.path + "/Copies")
-        if (savedFilesDir.exists()) {
-            _savedBackupsFlow.update {
-                savedFilesDir.list()?.map { name ->
-                    val file = File(savedFilesDir, name)
-                    SavedBackupModel(
-                        name,
-                        file.path,
-                        file.length()
-                    )
-                }
-                    ?.toImmutableList() ?: persistentListOf()
-            }
-        } else {
-            _savedBackupsFlow.update { persistentListOf() }
+    fun refreshSavedBackups() {
+        _savedBackupsFlow.update {
+            fileManager.enumerateDatabaseCopies().toImmutableList()
         }
     }
 
     fun launchSavedBackupUpload(filename: String) =
         backupJob.launchOnce(filename, authenticator.authHeader)
+
+    fun databaseFileSize(): Long =
+        fileManager.getFileSize(fileManager.getDatabasePath("moneywallet.sqlite").toString())
 
     suspend fun shrinkDatabase() = database.serviceDao.vacuum()
 
@@ -202,7 +193,7 @@ class DatabasePreferencesViewModel(
 
     val resetSettings = dbPreferenceAccessor.resetDatabaseSettingsFlow
 
-    fun resetDatabase(helper: DatabaseResetHelper, context: Context) =
+    fun resetDatabase(helper: DatabaseResetHelper) =
         viewModelScope.launch(Dispatchers.IO) {
             syncPreferenceAccessor.setSyncEnabled(false)
             syncPreferenceAccessor.setSyncEnabled(false)
@@ -247,14 +238,7 @@ class DatabasePreferencesViewModel(
                                 sb.append("ProjectProjectID=NULL")
                             }
                             if (sb.isNotEmpty()) {
-                                database.serviceDao.exec(
-                                    RoomRawQuery(
-                                        String.format(
-                                            "Update Split SET %s",
-                                            sb.toString()
-                                        )
-                                    )
-                                )
+                                database.serviceDao.exec(RoomRawQuery("Update Split SET $sb"))
                             }
                             if (helper.receiversData) {
                                 if (sb.isNotEmpty()) {
@@ -263,12 +247,7 @@ class DatabasePreferencesViewModel(
                                 sb.append("ReceiverReceiverID=NULL")
                             }
                             database.serviceDao.exec(
-                                RoomRawQuery(
-                                    String.format(
-                                        "Update `Transaction` SET %s",
-                                        sb.toString()
-                                    )
-                                )
+                                RoomRawQuery("Update `Transaction` SET $sb")
                             )
                         }
                         if (helper.scheduleData) {
@@ -283,14 +262,7 @@ class DatabasePreferencesViewModel(
                                 sb.append("ProjectProjectID=NULL")
                             }
                             if (sb.isNotEmpty()) {
-                                database.serviceDao.exec(
-                                    RoomRawQuery(
-                                        String.format(
-                                            "Update ScheduledSplit SET %s",
-                                            sb.toString()
-                                        )
-                                    )
-                                )
+                                database.serviceDao.exec(RoomRawQuery("Update ScheduledSplit SET $sb"))
                             }
                             if (helper.receiversData) {
                                 if (sb.isNotEmpty()) {
@@ -299,12 +271,7 @@ class DatabasePreferencesViewModel(
                                 sb.append("ReceiverReceiverID=NULL")
                             }
                             database.serviceDao.exec(
-                                RoomRawQuery(
-                                    String.format(
-                                        "Update ScheduledTransaction SET %s",
-                                        sb.toString()
-                                    )
-                                )
+                                RoomRawQuery("Update ScheduledTransaction SET $sb")
                             )
                         }
                     }
@@ -358,11 +325,11 @@ class DatabasePreferencesViewModel(
                 }
             }
             appPreferenceAccessor.readyToRestore()
-            AppHelper.triggerRebirth(context, MainActivity::class.java)
+            appServices.triggerRebirth()
         }
 
     private suspend fun clearTable(tableName: String) {
-        database.serviceDao.exec(RoomRawQuery(String.format("DELETE FROM `%s`", tableName)))
+        database.serviceDao.exec(RoomRawQuery("DELETE FROM `$tableName`"))
         database.serviceDao.getSequence(tableName)?.let {
             database.serviceDao.exec(RoomRawQuery("UPDATE sqlite_sequence SET seq=0 WHERE name=?") {
                 it.bindText(1, tableName)
@@ -377,4 +344,13 @@ class DatabasePreferencesViewModel(
             )
         }
     }
+
+    fun runMaintenance() =
+        backgroundWorkerHelper.runDatabaseMaintenance()
+
+    fun runMaintenancePeriodically() =
+        backgroundWorkerHelper.runDatabaseMaintenancePeriodically()
+
+    fun cancelMaintenancePeriodically() =
+        backgroundWorkerHelper.cancelDatabaseMaintenancePeriodically()
 }

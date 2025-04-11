@@ -27,20 +27,28 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.alexeystarchikov.moneywallet.R
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format.byUnicodePattern
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.day_text
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.month_text
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_date
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_number
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_number_empty_separator
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_result
+import moneywallet.composeapp.generated.resources.year_text
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import java.text.DecimalFormat
-import java.text.DecimalFormatSymbols
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 @Composable
 fun ExportDataFormatDialog(
@@ -57,11 +65,11 @@ fun ExportDataFormatDialog(
     val sampleNumber = remember(sampleDecimalSeparator, sampleGroupSeparator) {
         if (sampleDecimalSeparator.isNotEmpty() && sampleGroupSeparator.isNotEmpty())
             try {
-                val symbols = DecimalFormatSymbols(Locale.getDefault())
-                symbols.decimalSeparator = sampleDecimalSeparator.firstOrNull() ?: Char(0)
-                symbols.groupingSeparator = sampleGroupSeparator.firstOrNull() ?: Char(0)
-                val format = DecimalFormat(DecimalFormat().toPattern(), symbols)
-                prevSampleValue = format.format(123456.789)
+                prevSampleValue = currentPlatform.formatNumber(
+                    123456.789,
+                    sampleDecimalSeparator.firstOrNull() ?: '.',
+                    sampleGroupSeparator.firstOrNull() ?: ' '
+                )
             } catch (_: Throwable) {
             }
         prevSampleValue
@@ -71,7 +79,7 @@ fun ExportDataFormatDialog(
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Text(
-                    text = stringResource(id = R.string.prefs_database_export_csv_data_format_date),
+                    text = stringResource(Res.string.prefs_database_export_csv_data_format_date),
                     style = MaterialTheme.typography.titleMedium
                 )
 
@@ -96,10 +104,11 @@ fun ExportDataFormatDialog(
                     }
                 )
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(text = stringResource(id = R.string.prefs_database_export_csv_data_format_result))
+                    Text(text = stringResource(Res.string.prefs_database_export_csv_data_format_result))
                     Text(
                         modifier = Modifier.padding(start = 8.dp),
-                        text = SimpleDateFormat(sampleFormat, Locale.getDefault()).format(Date()),
+                        text = LocalDate.Format { byUnicodePattern(sampleFormat) }
+                            .format(currentLocalDateTime().date),
                         color = customColors.colorAccent,
                         fontSize = 18.sp
                     )
@@ -108,7 +117,7 @@ fun ExportDataFormatDialog(
                 Spacer(modifier = Modifier.size(16.dp))
 
                 Text(
-                    text = stringResource(id = R.string.prefs_database_export_csv_data_format_number),
+                    text = stringResource(Res.string.prefs_database_export_csv_data_format_number),
                     style = MaterialTheme.typography.titleMedium
                 )
                 Row(
@@ -123,7 +132,7 @@ fun ExportDataFormatDialog(
                         isError = sampleDecimalSeparator.isEmpty(),
                         supportingText = {
                             if (sampleDecimalSeparator.isEmpty())
-                                Text(stringResource(R.string.prefs_database_export_csv_data_format_number_empty_separator))
+                                Text(stringResource(Res.string.prefs_database_export_csv_data_format_number_empty_separator))
                         }
                     )
                     TextField(
@@ -134,12 +143,12 @@ fun ExportDataFormatDialog(
                         isError = sampleGroupSeparator.isEmpty(),
                         supportingText = {
                             if (sampleGroupSeparator.isEmpty())
-                                Text(stringResource(R.string.prefs_database_export_csv_data_format_number_empty_separator))
+                                Text(stringResource(Res.string.prefs_database_export_csv_data_format_number_empty_separator))
                         }
                     )
                 }
                 Row(verticalAlignment = Alignment.Bottom) {
-                    Text(text = stringResource(id = R.string.prefs_database_export_csv_data_format_result))
+                    Text(text = stringResource(Res.string.prefs_database_export_csv_data_format_result))
                     Text(
                         modifier = Modifier.padding(start = 8.dp),
                         text = sampleNumber,
@@ -151,7 +160,7 @@ fun ExportDataFormatDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.dialog_cancel))
+                Text(text = stringResource(Res.string.dialog_cancel))
             }
         },
         confirmButton = {
@@ -165,7 +174,7 @@ fun ExportDataFormatDialog(
                 },
                 enabled = sampleDecimalSeparator.isNotEmpty() && sampleGroupSeparator.isNotEmpty()
             ) {
-                Text(text = stringResource(id = R.string.dialog_ok))
+                Text(text = stringResource(Res.string.dialog_ok))
             }
         }
     )
@@ -202,11 +211,11 @@ fun FormatListComponent(
                 ) {
                     Text(
                         text = stringResource(
-                            id = when (data[index]) {
-                                'd' -> R.string.day_text
-                                'M' -> R.string.month_text
-                                'y' -> R.string.year_text
-                                else -> 0
+                            when (data[index]) {
+                                'd' -> Res.string.day_text
+                                'M' -> Res.string.month_text
+                                'y' -> Res.string.year_text
+                                else -> Res.string.dialog_ok
                             }
                         )
                     )

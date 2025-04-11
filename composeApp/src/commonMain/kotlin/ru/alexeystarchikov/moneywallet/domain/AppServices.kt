@@ -9,6 +9,7 @@ interface AppServices {
     fun getApplicationLogs(): String
     val hasDynamicColors: Boolean
     fun restartApp()
+    fun triggerRebirth()
 
     @Composable
     fun SelectFile(media: String, onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit)
