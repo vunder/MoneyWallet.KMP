@@ -41,6 +41,6 @@ class JVMAppServices : AppServices {
 //        java.awt.FileDialog()
     }
 
-    override fun shareFile(fullPath: String) {
+    override fun shareFile(fullPath: String, title: String, mediaType: String) {
     }
 }

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -113,7 +114,7 @@ class AndroidAppServices(private val context: Context) : AppServices {
         launcher.launch(media)
     }
 
-    override fun shareFile(fullPath: String) {
+    override fun shareFile(fullPath: String, title: String, mediaType: String) {
         val file = File(fullPath)
         val uri = FileProvider.getUriForFile(
             context,
@@ -122,27 +123,27 @@ class AndroidAppServices(private val context: Context) : AppServices {
         )
         val shareIntent = Intent().apply {
             action = Intent.ACTION_SEND
-            type = "application/octet-stream"
+            type = mediaType.ifBlank { "application/octet-stream" }
             putExtra(
                 Intent.EXTRA_STREAM,
                 uri
             )
-            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         val chooser = Intent.createChooser(
             shareIntent,
-            context.getText(R.string.prefs_database_backup_select_target_title)
+            title
         )
-//    val resInfoList = activity.packageManager
-//        .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
-//    for (resolveInfo in resInfoList) {
-//        val packageName = resolveInfo.activityInfo.packageName
-//        activity.grantUriPermission(
-//            packageName,
-//            uri,
-//            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-//        )
-//    }
+        val resInfoList = context.packageManager
+            .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
+        for (resolveInfo in resInfoList) {
+            val packageName = resolveInfo.activityInfo.packageName
+            context.grantUriPermission(
+                packageName,
+                uri,
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        }
         context.startActivity(chooser)
     }
 }

@@ -52,6 +52,7 @@ import moneywallet.composeapp.generated.resources.prefs_database_backup_target
 import moneywallet.composeapp.generated.resources.prefs_database_section_backup
 import moneywallet.composeapp.generated.resources.prefs_sync_provider
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -391,7 +392,10 @@ private suspend fun backupToOtherApp(
         return
     }
 
-    appServices.shareFile(outfile.toString())
+    appServices.shareFile(
+        fullPath = outfile.toString(),
+        title = getString(Res.string.prefs_database_backup_select_target_title)
+    )
 }
 
 @Preview

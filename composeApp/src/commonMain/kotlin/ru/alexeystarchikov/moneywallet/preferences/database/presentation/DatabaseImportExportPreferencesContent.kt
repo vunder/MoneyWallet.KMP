@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
-import android.content.Intent
-import android.content.pm.PackageManager
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ImportExport
 import androidx.compose.material3.Icon
@@ -14,14 +12,28 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.content.FileProvider
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_error
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_progress_all
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_progress_single_account
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_select_target_title
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_summary
+import moneywallet.composeapp.generated.resources.prefs_database_export_csv_title
+import moneywallet.composeapp.generated.resources.prefs_database_export_excel_error
+import moneywallet.composeapp.generated.resources.prefs_database_export_excel_progress_all
+import moneywallet.composeapp.generated.resources.prefs_database_export_excel_progress_single_account
+import moneywallet.composeapp.generated.resources.prefs_database_export_excel_summary
+import moneywallet.composeapp.generated.resources.prefs_database_export_excel_title
+import moneywallet.composeapp.generated.resources.prefs_database_export_not_available_without_accounts
+import moneywallet.composeapp.generated.resources.prefs_database_import_export
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_summary
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
@@ -31,14 +43,11 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Prefs
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.io.File
 
 @Composable
 fun DatabaseImportExportPreferencesContent(
     onNavigateToImport: () -> Unit
 ) {
-    val localContext = LocalContext.current
-//    val coroutineScope = rememberCoroutineScope()
     val viewModel: DatabasePreferencesViewModel = koinViewModel()
     val hasAccounts by viewModel.hasAccountsFlow.collectAsState(false)
     val exportViewModel: ExportToDataViewModel = koinViewModel()
@@ -46,7 +55,7 @@ fun DatabaseImportExportPreferencesContent(
     val snackbarHostState = LocalSnackbarHostState.current
 
     SettingsGroup(
-        name = stringResource(id = R.string.prefs_database_import_export),
+        name = stringResource(Res.string.prefs_database_import_export),
         icon = { Icon(Icons.Default.ImportExport, null) }
     ) {
         ImportFromCsvComponent(
@@ -95,9 +104,9 @@ fun DatabaseImportExportPreferencesContent(
         is DataExportState.ExportingAllAccounts -> {
             val state = exportState as DataExportState.ExportingAllAccounts
             val message = stringResource(
-                id = when (state.exportType) {
-                    ExportType.CsvExport -> R.string.prefs_database_export_csv_progress_all
-                    ExportType.ExcelExport -> R.string.prefs_database_export_excel_progress_all
+                when (state.exportType) {
+                    ExportType.CsvExport -> Res.string.prefs_database_export_csv_progress_all
+                    ExportType.ExcelExport -> Res.string.prefs_database_export_excel_progress_all
                 }
             )
             LaunchedEffect(true) {
@@ -114,9 +123,9 @@ fun DatabaseImportExportPreferencesContent(
         is DataExportState.ExportingSingleAccount -> {
             val state = exportState as DataExportState.ExportingSingleAccount
             val message = stringResource(
-                id = when (state.exportType) {
-                    ExportType.CsvExport -> R.string.prefs_database_export_csv_progress_single_account
-                    ExportType.ExcelExport -> R.string.prefs_database_export_excel_progress_single_account
+                when (state.exportType) {
+                    ExportType.CsvExport -> Res.string.prefs_database_export_csv_progress_single_account
+                    ExportType.ExcelExport -> Res.string.prefs_database_export_excel_progress_single_account
                 },
                 state.accountName
             )
@@ -133,41 +142,17 @@ fun DatabaseImportExportPreferencesContent(
 
         is DataExportState.ExportCompleted -> {
             snackbarHostState.currentSnackbarData?.dismiss()
+            val appServices = koinInject<AppServices>()
             val state = exportState as DataExportState.ExportCompleted
-            val uri =
-                FileProvider.getUriForFile(
-                    localContext,
-                    "${BuildKonfig.APPLICATION_ID}.fileProvider",
-                    File(exportViewModel.getPath(state.file))
-                )
-            val shareIntent = Intent(Intent.ACTION_SEND).apply {
-                type = when (state.exportType) {
-                    ExportType.CsvExport -> "text/csv"
-                    ExportType.ExcelExport -> "application/vnd.ms-excel"
-                }
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-                putExtra(
-                    Intent.EXTRA_STREAM,
-                    uri
-                )
+            val type = when (state.exportType) {
+                ExportType.CsvExport -> "text/csv"
+                ExportType.ExcelExport -> "application/vnd.ms-excel"
             }
-            val chooser = Intent.createChooser(
-                shareIntent,
-                stringResource(id = R.string.prefs_database_export_csv_select_target_title)
-            ).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            val resInfoList = localContext.packageManager
-                .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
-            for (resolveInfo in resInfoList) {
-                val packageName = resolveInfo.activityInfo.packageName
-                localContext.grantUriPermission(
-                    packageName,
-                    uri,
-                    Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-                )
-            }
-            localContext.startActivity(chooser)
+            appServices.shareFile(
+                fullPath = state.file.toString(),
+                title = stringResource(Res.string.prefs_database_export_csv_select_target_title),
+                mediaType = type
+            )
             exportViewModel.finishExport()
         }
 
@@ -175,9 +160,9 @@ fun DatabaseImportExportPreferencesContent(
             snackbarHostState.currentSnackbarData?.dismiss()
             val state = exportState as DataExportState.ExportError
             val message = stringResource(
-                id = when (state.exportType) {
-                    ExportType.CsvExport -> R.string.prefs_database_export_csv_error
-                    ExportType.ExcelExport -> R.string.prefs_database_export_excel_error
+                when (state.exportType) {
+                    ExportType.CsvExport -> Res.string.prefs_database_export_csv_error
+                    ExportType.ExcelExport -> Res.string.prefs_database_export_excel_error
                 },
                 state.exportType
             )
@@ -200,8 +185,13 @@ fun ImportFromCsvComponent(
     onClick: () -> Unit
 ) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_database_import_from_csv_title),
-        description = stringResource(id = if (!available) R.string.prefs_database_export_not_available_without_accounts else R.string.prefs_database_import_from_csv_summary),
+        name = stringResource(Res.string.prefs_database_import_from_csv_title),
+        description = stringResource(
+            if (!available)
+                Res.string.prefs_database_export_not_available_without_accounts
+            else
+                Res.string.prefs_database_import_from_csv_summary
+        ),
         enabled = enabled && available,
         onClick = onClick
     )
@@ -214,8 +204,13 @@ fun ExportToCsvComponent(
     onClick: () -> Unit
 ) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_database_export_csv_title),
-        description = stringResource(id = if (!available) R.string.prefs_database_export_not_available_without_accounts else R.string.prefs_database_export_csv_summary),
+        name = stringResource(Res.string.prefs_database_export_csv_title),
+        description = stringResource(
+            if (!available)
+                Res.string.prefs_database_export_not_available_without_accounts
+            else
+                Res.string.prefs_database_export_csv_summary
+        ),
         enabled = enabled && available,
         onClick = onClick
     )
@@ -228,8 +223,13 @@ fun ExportToExcelComponent(
     onClick: () -> Unit
 ) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_database_export_excel_title),
-        description = stringResource(id = if (!available) R.string.prefs_database_export_not_available_without_accounts else R.string.prefs_database_export_excel_summary),
+        name = stringResource(Res.string.prefs_database_export_excel_title),
+        description = stringResource(
+            if (!available)
+                Res.string.prefs_database_export_not_available_without_accounts
+            else
+                Res.string.prefs_database_export_excel_summary
+        ),
         enabled = enabled && available,
         onClick = onClick
     )
