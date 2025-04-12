@@ -8,13 +8,16 @@ import java.io.File
 
 class AndroidFileManager(private val context: Context) : FileManager {
     override fun getExportsFolder(): Path =
-        Path(File(context.filesDir, "exports").absolutePath)
+        Path(context.filesDir.absolutePath, "exports")
 
     override fun getBackupsFolder(): Path =
-        Path(File(context.filesDir, "backups").absolutePath)
+        Path(context.filesDir.absolutePath, "backups")
 
     override fun getDatabasePath(name: String): Path =
         Path(context.getDatabasePath(name).absolutePath)
+
+    override fun getCachePath(name: String): Path =
+        Path(context.cacheDir.absolutePath, name)
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
         val savedFilesDir = File(context.filesDir.path + "/Copies")

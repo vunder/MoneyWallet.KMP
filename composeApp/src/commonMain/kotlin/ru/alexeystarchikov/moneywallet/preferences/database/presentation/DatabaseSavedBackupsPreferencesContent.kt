@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
-import android.util.Log
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
@@ -24,23 +22,39 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
-import kotlinx.io.asSink
-import kotlinx.io.asSource
+import kotlinx.io.buffered
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.dialog_no
+import moneywallet.composeapp.generated.resources.prefs_backup
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_description
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_backup_description
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_delete_message
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_delete_title
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_delete_yes
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_upload
+import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_upload_description
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -49,15 +63,12 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.io.File
-import java.io.FileInputStream
 
 @Composable
 fun DatabaseSavedBackupsPreferencesContent() {
     val viewModel: DatabasePreferencesViewModel = koinViewModel()
-    val localContext = LocalContext.current
     LaunchedEffect(true) {
-        viewModel.refreshSavedBackups(localContext)
+        viewModel.refreshSavedBackups()
     }
     val savedBackups by viewModel.savedBackups.collectAsState()
 
@@ -67,55 +78,54 @@ fun DatabaseSavedBackupsPreferencesContent() {
         var showDeleteFileDialog by remember { mutableStateOf(false) }
 
         if (showBottomSheet) {
-            val activity = LocalActivity.current!!
+            val fileManager = koinInject<FileManager>()
 
             FileBottomSheetDialog(
                 filename = selectedFile.filename,
                 onBackup = {
-                    val savedFile = File(selectedFile.fullpath)
-                    val outputFile = File(activity.cacheDir, selectedFile.filename)
+                    val savedPath = Path(selectedFile.fullpath)
+                    val outputPath = fileManager.getCachePath(selectedFile.filename)
                     // Encrypting data
                     val encrypted = try {
                         Log.d("db prefs", "save backup: encrypt start")
-                        FileInputStream(savedFile).use { inputStream ->
-                            outputFile.outputStream().use { outputStream ->
-                                getCrypto().encrypt(
-                                    inputStream.asSource(),
-                                    outputStream.asSink()
-                                )
+                        SystemFileSystem.source(savedPath).use { source ->
+                            SystemFileSystem.sink(outputPath).use { sink ->
+                                getCrypto().encrypt(source, sink)
                                 Log.d("db prefs", "save backup: encrypt finish")
                             }
                         }
-                        savedFile.delete()
+                        SystemFileSystem.delete(savedPath)
                         true
                     } catch (e: Exception) {
-                        if (outputFile.exists())
-                            outputFile.delete()
+                        if (SystemFileSystem.exists(outputPath))
+                            SystemFileSystem.delete(outputPath)
                         CrashesHelper.logError(e, "DatabaseSavedBackupsPreferencesContent.encrypt")
                         false
                     }
 
-                    if (encrypted)
+                    if (encrypted) {
                         CoroutineScope(Dispatchers.IO).launch {
                             if (viewModel.initCloudStorage()) {
-                                viewModel.launchSavedBackupUpload(outputFile.path)
+                                viewModel.launchSavedBackupUpload(outputPath.toString())
                             }
                             showBottomSheet = false
-                            viewModel.refreshSavedBackups(localContext)
+                            viewModel.refreshSavedBackups()
                         }
+                    }
                 },
                 onUpload = {
                     CoroutineScope(Dispatchers.IO).launch {
                         if (viewModel.initCloudStorage()) {
-                            val newFile = File(activity.cacheDir, selectedFile.filename)
-                            File(selectedFile.fullpath).apply {
-                                copyTo(newFile, true)
-                                delete()
+                            val newFile = fileManager.getCachePath(selectedFile.filename)
+                            SystemFileSystem.source(Path(selectedFile.fullpath)).use { source ->
+                                SystemFileSystem.sink(newFile).use { sink ->
+                                    source.buffered().transferTo(sink)
+                                }
                             }
-                            viewModel.launchSavedBackupUpload(newFile.path)
+                            viewModel.launchSavedBackupUpload(newFile.toString())
                         }
                         showBottomSheet = false
-                        viewModel.refreshSavedBackups(localContext)
+                        viewModel.refreshSavedBackups()
                     }
                 },
                 onDelete = {
@@ -130,17 +140,17 @@ fun DatabaseSavedBackupsPreferencesContent() {
                 filename = selectedFile.filename,
                 onConfirm = {
                     showDeleteFileDialog = false
-                    File(selectedFile.fullpath).delete()
-                    viewModel.refreshSavedBackups(localContext)
+                    SystemFileSystem.delete(Path(selectedFile.fullpath))
+                    viewModel.refreshSavedBackups()
                 },
                 onDismiss = { showDeleteFileDialog = false }
             )
         }
 
         SettingsGroup(
-            name = stringResource(id = R.string.prefs_database_saved_backups),
+            name = stringResource(Res.string.prefs_database_saved_backups),
             description = stringResource(
-                id = R.string.prefs_database_saved_backups_description,
+                Res.string.prefs_database_saved_backups_description,
                 savedBackups.size
             ),
             icon = { Icon(Icons.Default.FileCopy, null) }
@@ -164,7 +174,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
 fun SavedBackupComponent(name: String, size: Float, onClick: () -> Unit) {
     SettingsClickable(
         name = name,
-        description = stringResource(id = R.string.prefs_database_saved_backups_file, size),
+        description = stringResource(Res.string.prefs_database_saved_backups_file, size),
         onClick = onClick
     )
 }
@@ -208,8 +218,8 @@ fun FileBottomSheetDialog(
                 }
             },
             icon = Icons.Default.CloudUpload,
-            text = stringResource(id = R.string.prefs_backup),
-            description = stringResource(id = R.string.prefs_database_saved_backups_file_backup_description)
+            text = stringResource(Res.string.prefs_backup),
+            description = stringResource(Res.string.prefs_database_saved_backups_file_backup_description)
         )
 
         BottomSheetItem(
@@ -221,8 +231,8 @@ fun FileBottomSheetDialog(
                 }
             },
             icon = Icons.Default.CloudDownload,
-            text = stringResource(id = R.string.prefs_database_saved_backups_file_upload),
-            description = stringResource(id = R.string.prefs_database_saved_backups_file_upload_description)
+            text = stringResource(Res.string.prefs_database_saved_backups_file_upload),
+            description = stringResource(Res.string.prefs_database_saved_backups_file_upload_description)
         )
 
         BottomSheetItem(
@@ -234,7 +244,7 @@ fun FileBottomSheetDialog(
                 }
             },
             icon = Icons.Default.Delete,
-            text = stringResource(id = R.string.budget_delete)
+            text = stringResource(Res.string.budget_delete)
         )
 
         BottomSheetSystemSpacer()
@@ -249,23 +259,23 @@ fun DeleteFileDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(id = R.string.prefs_database_saved_backups_file_delete_title)) },
+        title = { Text(text = stringResource(Res.string.prefs_database_saved_backups_file_delete_title)) },
         text = {
             Text(
                 text = stringResource(
-                    id = R.string.prefs_database_saved_backups_file_delete_message,
+                    Res.string.prefs_database_saved_backups_file_delete_message,
                     filename
                 )
             )
         },
         confirmButton = {
             TextButton(onClick = onConfirm) {
-                Text(text = stringResource(id = R.string.prefs_database_saved_backups_file_delete_yes))
+                Text(text = stringResource(Res.string.prefs_database_saved_backups_file_delete_yes))
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = stringResource(id = R.string.dialog_no))
+                Text(text = stringResource(Res.string.dialog_no))
             }
         }
     )
