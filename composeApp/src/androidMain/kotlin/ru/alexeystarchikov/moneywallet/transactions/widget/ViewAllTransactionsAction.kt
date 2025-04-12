@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.transactions.widget
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.glance.GlanceId
 import androidx.glance.action.ActionParameters
 import androidx.glance.appwidget.action.ActionCallback

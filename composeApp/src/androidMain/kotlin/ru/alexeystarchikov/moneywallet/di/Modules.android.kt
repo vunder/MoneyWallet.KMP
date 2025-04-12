@@ -88,6 +88,7 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.AndroidScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
@@ -163,6 +164,7 @@ actual val platformModule = module {
     singleOf(::AndroidSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
     singleOf(::AndroidCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     factoryOf(::AndroidShortcutsProvider).bind<ShortcutsProvider>()
+    factoryOf(::AndroidScanQrCodeLauncher).bind<AndroidScanQrCodeLauncher>()
 }
 
 val androidInternalInfrastructureModule = module {

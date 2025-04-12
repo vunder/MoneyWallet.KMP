@@ -33,12 +33,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_group_view_accounts
+import moneywallet.composeapp.generated.resources.account_group_view_groups
+import moneywallet.composeapp.generated.resources.app_name
+import moneywallet.composeapp.generated.resources.calendar_view_title
+import moneywallet.composeapp.generated.resources.catalogs_activity_title
+import moneywallet.composeapp.generated.resources.ic_account_balance_wallet_black_24dp
+import moneywallet.composeapp.generated.resources.loan_calculator_title
+import moneywallet.composeapp.generated.resources.prefs_about
+import moneywallet.composeapp.generated.resources.prefs_activity_title
+import moneywallet.composeapp.generated.resources.title_accounts
+import moneywallet.composeapp.generated.resources.title_activity_currencies
+import moneywallet.composeapp.generated.resources.title_activity_reports
+import moneywallet.composeapp.generated.resources.title_budgets
+import moneywallet.composeapp.generated.resources.title_review
+import moneywallet.composeapp.generated.resources.title_schedule
+import moneywallet.composeapp.generated.resources.transactions_on_map
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -105,7 +121,7 @@ fun MainScreen(
                 selected = pagerState.currentPage == 0,
                 alwaysShowLabel = false,
                 icon = { Icon(Icons.Default.Dashboard, null) },
-                label = { Text(stringResource(id = R.string.title_review)) },
+                label = { Text(stringResource(Res.string.title_review)) },
                 onClick = {
                     coroutineScope.launch {
                         pagerState.animateScrollToPage(0)
@@ -116,7 +132,7 @@ fun MainScreen(
                 selected = pagerState.currentPage == 1,
                 alwaysShowLabel = false,
                 icon = { Icon(Icons.AutoMirrored.Default.List, null) },
-                label = { Text(stringResource(id = R.string.title_accounts)) },
+                label = { Text(stringResource(Res.string.title_accounts)) },
                 onClick = {
                     coroutineScope.launch {
                         pagerState.animateScrollToPage(1)
@@ -127,7 +143,7 @@ fun MainScreen(
                 selected = pagerState.currentPage == 2,
                 alwaysShowLabel = false,
                 icon = { Icon(Icons.Default.Schedule, null) },
-                label = { Text(stringResource(id = R.string.title_schedule)) },
+                label = { Text(stringResource(Res.string.title_schedule)) },
                 onClick = {
                     coroutineScope.launch {
                         pagerState.animateScrollToPage(2)
@@ -139,11 +155,11 @@ fun MainScreen(
                 alwaysShowLabel = false,
                 icon = {
                     Icon(
-                        painterResource(id = R.drawable.ic_account_balance_wallet_black_24dp),
+                        painterResource(Res.drawable.ic_account_balance_wallet_black_24dp),
                         null
                     )
                 },
-                label = { Text(stringResource(id = R.string.title_budgets)) },
+                label = { Text(stringResource(Res.string.title_budgets)) },
                 onClick = {
                     coroutineScope.launch {
                         pagerState.animateScrollToPage(3)
@@ -158,7 +174,7 @@ fun MainScreen(
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
-                    title = { Text(text = stringResource(id = R.string.app_name)) },
+                    title = { Text(text = stringResource(Res.string.app_name)) },
                     actions = {
                         // QR Code scan
                         if (pagerState.currentPage == 0) {
@@ -180,7 +196,12 @@ fun MainScreen(
                             }) {
                                 Icon(
                                     if (showAccounts) Icons.Default.Folder else Icons.AutoMirrored.Filled.FormatListBulleted,
-                                    stringResource(id = if (showAccounts) R.string.account_group_view_groups else R.string.account_group_view_accounts)
+                                    stringResource(
+                                        if (showAccounts)
+                                            Res.string.account_group_view_groups
+                                        else
+                                            Res.string.account_group_view_accounts
+                                    )
                                 )
                             }
                         }
@@ -192,56 +213,56 @@ fun MainScreen(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false }) {
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.title_activity_reports)) },
+                                text = { ContextMenuText(stringResource(Res.string.title_activity_reports)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate(ReportRoutes.ReportsListScreen)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.title_activity_currencies)) },
+                                text = { ContextMenuText(stringResource(Res.string.title_activity_currencies)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate("currencies")
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.prefs_activity_title)) },
+                                text = { ContextMenuText(stringResource(Res.string.prefs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate(PrefsScreen.Root.route)
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.catalogs_activity_title)) },
+                                text = { ContextMenuText(stringResource(Res.string.catalogs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate("catalogs")
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.loan_calculator_title)) },
+                                text = { ContextMenuText(stringResource(Res.string.loan_calculator_title)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate("loan-calculator")
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.calendar_view_title)) },
+                                text = { ContextMenuText(stringResource(Res.string.calendar_view_title)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate("calendar")
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.transactions_on_map)) },
+                                text = { ContextMenuText(stringResource(Res.string.transactions_on_map)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate("map-view")
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.prefs_about)) },
+                                text = { ContextMenuText(stringResource(Res.string.prefs_about)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate("about")
