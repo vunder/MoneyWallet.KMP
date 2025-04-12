@@ -70,6 +70,7 @@ human-readable = "1.11.0"
 ksoup = "0.2.2"
 bignum = "0.3.10"
 moko = "0.18.0"
+urlencoder = "1.6.0"
 
 kotlin = "2.1.10"
 kotlinx-coroutines = "1.10.1"
@@ -177,6 +178,7 @@ kotlin-bignum = { module = "com.ionspin.kotlin:bignum", version.ref = "bignum" }
 kotlin-bignum-serialization = { module = "com.ionspin.kotlin:bignum-serialization-kotlinx", version.ref = "bignum" }
 moko-permissions = { module = "dev.icerock.moko:permissions", version.ref = "moko" }
 moko-permissions-compose = { module = "dev.icerock.moko:permissions-compose", version.ref = "moko" }
+urlencoder = { module = "net.thauvin.erik.urlencoder:urlencoder-lib", version.ref = "urlencoder" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }

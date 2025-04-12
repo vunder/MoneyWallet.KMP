@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 import android.net.Uri
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen.AmountScreen
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 

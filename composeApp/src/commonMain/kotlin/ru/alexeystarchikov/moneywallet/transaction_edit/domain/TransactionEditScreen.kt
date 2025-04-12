@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
-import android.net.Uri
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
+import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
@@ -37,13 +37,13 @@ sealed class TransactionEditScreen(val route: String) {
 
         fun scanResult(qr: String) = buildString {
             append(route)
-            append("?qr=${Uri.encode(qr)}")
+            append("?qr=${UrlEncoderUtil.encode(qr)}")
         }
 
         fun atDate(date: LocalDate) = buildString {
             append(route)
             append("?atDate=")
-            append(Uri.encode(date.toString()))
+            append(UrlEncoderUtil.encode(date.toString()))
         }
 
         fun newSchedule() = buildString {
@@ -85,14 +85,14 @@ sealed class TransactionEditScreen(val route: String) {
                 if (transaction.projectId != null)
                     arguments.add("project=${transaction.projectId!!.asString()}")
                 if (!transaction.memo.isNullOrBlank())
-                    arguments.add("memo=${Uri.encode(transaction.memo)}")
+                    arguments.add("memo=${UrlEncoderUtil.encode(transaction.memo ?: "")}")
                 val amount = transaction.amount.convertToString()
                 arguments.add("amount=$amount")
                 arguments.add("account=${transaction.accountId.asString()}")
                 if (!transaction.contact.isNullOrBlank())
-                    arguments.add("contact=${Uri.encode(transaction.contact)}")
+                    arguments.add("contact=${UrlEncoderUtil.encode(transaction.contact ?: "")}")
                 if (!tags.isNullOrEmpty()) {
-                    arguments.add("tags=${Uri.encode(tags.joinToString("|"))}")
+                    arguments.add("tags=${UrlEncoderUtil.encode(tags.joinToString("|"))}")
                 }
 
                 append(arguments.joinToString("&"))
@@ -179,7 +179,7 @@ sealed class TransactionEditScreen(val route: String) {
         fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = buildString {
             append(route)
             append('/')
-            append(Uri.encode(amount.convertToString()))
+            append(UrlEncoderUtil.encode(amount.convertToString()))
             append('/')
             append(currencyDigits)
             append('/')
@@ -193,7 +193,7 @@ sealed class TransactionEditScreen(val route: String) {
         fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = buildString {
             append(route)
             append('/')
-            append(Uri.encode(amount.convertToString()))
+            append(UrlEncoderUtil.encode(amount.convertToString()))
             append('/')
             append(currencyDigits)
             append('/')
@@ -214,7 +214,7 @@ sealed class TransactionEditScreen(val route: String) {
                 else
                     append("?")
                 append("a=")
-                append(Uri.encode(amount.convertToString()))
+                append(UrlEncoderUtil.encode(amount.convertToString()))
             }
         }
 
@@ -246,10 +246,10 @@ sealed class TransactionEditScreen(val route: String) {
                 append(currencyId.asString())
             }
             append("&a=")
-            append(Uri.encode(split.amount.value.convertToString()))
+            append(UrlEncoderUtil.encode(split.amount.value.convertToString()))
             if (split.memo.isNotBlank()) {
                 append("&m=")
-                append(Uri.encode(split.memo))
+                append(UrlEncoderUtil.encode(split.memo))
             }
         }
     }
@@ -265,12 +265,12 @@ sealed class TransactionEditScreen(val route: String) {
             append('/')
             append(sourceAccountId.asString())
             append('/')
-            append(Uri.encode(amount.convertToString()))
+            append(UrlEncoderUtil.encode(amount.convertToString()))
             append('/')
             append(destAccountId.asString())
             if (result != null) {
                 append("?result=")
-                append(Uri.encode(result.convertToString()))
+                append(UrlEncoderUtil.encode(result.convertToString()))
             }
         }
     }
