@@ -12,9 +12,6 @@ sealed class PreferenceScreen {
     data object Analytics : PreferenceScreen()
     data object AppAbout : PreferenceScreen()
 
-    override fun toString(): String =
-        this.javaClass.name
-
     companion object {
         fun from(value: String): PreferenceScreen =
             when (value) {
@@ -30,6 +27,5 @@ sealed class PreferenceScreen {
                 "AppAbout" -> AppAbout
                 else -> Application
             }
-
     }
 }

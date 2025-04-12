@@ -9,7 +9,7 @@ import android.graphics.drawable.Icon
 import androidx.core.net.toUri
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.helpers.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen

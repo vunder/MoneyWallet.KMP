@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts
+package ru.alexeystarchikov.moneywallet.helpers
 
 import android.content.Context
 import android.content.Intent
@@ -11,9 +11,6 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
-import ru.alexeystarchikov.moneywallet.helpers.putUUID
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.uuid.Uuid
 

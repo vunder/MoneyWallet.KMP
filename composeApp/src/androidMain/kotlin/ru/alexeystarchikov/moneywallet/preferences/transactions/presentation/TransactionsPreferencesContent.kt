@@ -53,7 +53,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.helpers.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableMap
