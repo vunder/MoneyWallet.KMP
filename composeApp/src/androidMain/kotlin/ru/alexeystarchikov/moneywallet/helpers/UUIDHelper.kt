@@ -18,14 +18,6 @@ fun Cursor.getUUID(columnIndex: Int): Uuid? {
         UUIDTypeConverter.toUUID(value)
 }
 
-fun BaseBundle.getUUID(key: String): Uuid {
-    val value = this.getString(key)
-    return if (value.isNullOrBlank())
-        emptyGuid()
-    else
-        UUIDTypeConverter.toUUID(value)!!
-}
-
 fun Intent.putUUID(key: String, value: Uuid): Intent {
     this.putExtra(key, UUIDTypeConverter.fromUUID(value))
     return this

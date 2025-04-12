@@ -19,8 +19,6 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -30,8 +28,9 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.*
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
@@ -522,13 +521,14 @@ fun NavGraphBuilder.accountDetailsNavigation(
             .scale(account.second.digits.toLong())
             .abs()
         if (diff > BigDecimal.ONE) {
-            val localContext = LocalContext.current
+            val account_details_matching_balance =
+                stringResource(Res.string.account_details_matching_balance)
             AlertDialog(
-                title = { Text(stringResource(id = R.string.account_details_matching_balance)) },
+                title = { Text(stringResource(Res.string.account_details_matching_balance)) },
                 text = {
                     Text(
                         stringResource(
-                            id = R.string.account_details_matching_balance_create_transaction,
+                            Res.string.account_details_matching_balance_create_transaction,
                             account.second.amountToText(difference),
                             account.first.name,
                             account.second.amountToText(value)
@@ -541,26 +541,26 @@ fun NavGraphBuilder.accountDetailsNavigation(
                         accountDetailsViewModel.matchBalanceTo(
                             account.first,
                             difference,
-                            localContext.getString(R.string.account_details_matching_balance)
+                            account_details_matching_balance
                         )
                         navController.popBackStack()
                     }) {
-                        Text(stringResource(id = R.string.dialog_yes))
+                        Text(stringResource(Res.string.dialog_yes))
                     }
                 },
                 dismissButton = {
                     TextButton(onClick = { navController.popBackStack() }) {
-                        Text(stringResource(id = R.string.dialog_no))
+                        Text(stringResource(Res.string.dialog_no))
                     }
                 }
             )
         } else {
             AlertDialog(
-                title = { Text(stringResource(id = R.string.account_details_matching_balance)) },
+                title = { Text(stringResource(Res.string.account_details_matching_balance)) },
                 text = {
                     Text(
                         stringResource(
-                            id = R.string.account_details_matching_balance_nothing_to_match,
+                            Res.string.account_details_matching_balance_nothing_to_match,
                             "",
                             account.second.amountToText(value),
                             account.first.name,
@@ -571,7 +571,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                 onDismissRequest = { navController.popBackStack() },
                 confirmButton = {
                     TextButton(onClick = { navController.popBackStack() }) {
-                        Text(stringResource(id = R.string.dialog_ok))
+                        Text(stringResource(Res.string.dialog_ok))
                     }
                 }
             )
@@ -611,10 +611,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
         AlertDialog(
             properties = DialogProperties(dismissOnClickOutside = false),
-            title = { Text(stringResource(R.string.account_details_interest_setup)) },
+            title = { Text(stringResource(Res.string.account_details_interest_setup)) },
             text = {
                 Column {
-                    Text(stringResource(R.string.account_details_interest_pay_day))
+                    Text(stringResource(Res.string.account_details_interest_pay_day))
                     val listState = rememberLazyListState()
                     LaunchedEffect(Unit) {
                         val scrollIndex = when {
@@ -640,14 +640,14 @@ fun NavGraphBuilder.accountDetailsNavigation(
                             )
                         }
                     }
-                    Text(stringResource(R.string.TimeText))
+                    Text(stringResource(Res.string.TimeText))
                     TimePicker(timeState)
                 }
             },
             onDismissRequest = { navController.navigateUp() },
             dismissButton = {
                 TextButton(onClick = { navController.popBackStack() }) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
             },
             confirmButton = {
@@ -665,7 +665,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                             || (day.intValue != 0
                             && timeState.hour != hourValue
                             && timeState.minute != minuteValue)
-                ) { Text(stringResource(id = R.string.dialog_ok)) }
+                ) { Text(stringResource(Res.string.dialog_ok)) }
             }
         )
     }
