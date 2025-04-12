@@ -897,20 +897,6 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="project_delete_message">Deleting project \"%1$s\" would reset this project at all transactions and splits that contains it.</string>
     <string name="project_delete_button_yes">Delete</string>
 
-    <!-- Accounts widget -->
-    <string name="widget_accounts_label">List of accounts</string>
-    <string name="widget_accounts_title">Accounts widget config</string>
-    <string name="widget_accounts_not_more_than_tree">You cannot select more than three accounts</string>
-    <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
-
-    <!-- Report widget -->
-    <string name="widget_report_label">Reports</string>
-    <string name="widget_report_title">Report widget config</string>
-
-    <!-- Account widget -->
-    <string name="widget_account_label">Account</string>
-    <string name="widget_account_title">Account widget config</string>
-
     <!-- QR Scanner -->
     <string name="qrcode_scan">Scan</string>
     <string name="qrcode_error">Error processing qr-code</string>
@@ -1058,10 +1044,5 @@ Or you can restore all data from server</string>
 Insufficient free space on your OneDrive account (%1$.1fMb available)\n
 Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
-
-    <!-- Transactions widget -->
-    <string name="transactions_widget_title">Transactions</string>
-    <string name="transactions_widget_loading">Loading data…</string>
-    <string name="transactions_widget_see_more">Other transactions</string>
 
 </resources>

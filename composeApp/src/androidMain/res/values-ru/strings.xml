@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Money Wallet</string>
+
+    <string name="transaction_create_title">Новый платеж</string>
+
+    <!-- Accounts widget -->
+    <string name="widget_accounts_label">Список счетов</string>
+    <string name="widget_accounts_title">Параметры виджета списка счетов</string>
+    <string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
+    <string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
+
+    <!-- Report widget -->
+    <string name="widget_report_label">Отчеты</string>
+    <string name="widget_report_title">Параметры виджета отчета</string>
+
+    <!-- Account widget -->
+    <string name="widget_account_label">Счет</string>
+    <string name="widget_account_title">Параметры виджета счета</string>
+
+    <!-- Transactions widget -->
+    <string name="transactions_widget_title">Платежи</string>
+    <string name="transactions_widget_loading">Загрузка данных</string>
+    <string name="transactions_widget_see_more">Другие платежи</string>
+
+</resources>
