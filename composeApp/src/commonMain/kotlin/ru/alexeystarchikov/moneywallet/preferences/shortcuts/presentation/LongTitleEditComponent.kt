@@ -6,11 +6,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_shortcuts_edit_long_title
+import moneywallet.composeapp.generated.resources.prefs_shortcuts_edit_long_title_error
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -21,7 +21,7 @@ fun LongTitleEditComponent(
 ) {
     TextField(
         modifier = modifier,
-        label = { Text(stringResource(id = R.string.prefs_shortcuts_edit_long_title)) },
+        label = { Text(stringResource(Res.string.prefs_shortcuts_edit_long_title)) },
         value = value,
         onValueChange = onChange,
         singleLine = true,
@@ -29,12 +29,12 @@ fun LongTitleEditComponent(
         isError = value.isEmpty(),
         supportingText = {
             if (value.isEmpty())
-                Text(stringResource(id = R.string.prefs_shortcuts_edit_long_title_error))
+                Text(stringResource(Res.string.prefs_shortcuts_edit_long_title_error))
         }
     )
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewShortTitleEditComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

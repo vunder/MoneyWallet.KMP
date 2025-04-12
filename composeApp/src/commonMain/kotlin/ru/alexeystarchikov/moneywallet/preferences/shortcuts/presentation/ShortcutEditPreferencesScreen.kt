@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
-import android.Manifest
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -20,21 +19,25 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberPermissionState
-import com.google.accompanist.permissions.shouldShowRationale
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.icerock.moko.permissions.PermissionState
+import dev.icerock.moko.permissions.compose.BindEffect
+import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_permissions_contacts_request_title
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.PermissionsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.OpenAppPermissionSettingsDialog
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShortcutEditPreferencesScreen(
     modifier: Modifier = Modifier,
@@ -100,24 +103,51 @@ fun ShortcutEditPreferencesScreen(
         }
 
         var askedForContacts by rememberSaveable { mutableStateOf(false) }
-        val contactsPermission =
-            rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
+        val permissionsFactory = rememberPermissionsControllerFactory()
+        val permissionsController = remember(permissionsFactory) {
+            permissionsFactory.createPermissionsController()
+        }
+
+        BindEffect(permissionsController)
+
+        val permissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
+            PermissionsViewModel(permissionsController)
+        }
+
+        viewModel.setCanReadContacts(permissionsViewModel.state == PermissionState.Granted)
+
         var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
-        LaunchedEffect(contactsPermission) {
-            viewModel.setCanReadContacts(contactsPermission.status.isGranted)
-        }
+        var showOpenPermissionsSettingsDialog by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(askedForContacts) {
-            if (viewModel.useContacts.first() && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
-                showContactsRationalDialog = true
+            if (viewModel.useContacts.first() && askedForContacts && permissionsViewModel.state != PermissionState.Granted) {
+                if (permissionsViewModel.state == PermissionState.DeniedAlways) {
+                    showOpenPermissionsSettingsDialog = true
+                } else {
+                    showContactsRationalDialog = true
+                }
+            }
         }
+
         if (showContactsRationalDialog) {
             ContactsPermissionRationaleDialog(
                 onDismiss = { showContactsRationalDialog = false },
                 onRequest = {
                     showContactsRationalDialog = false
-                    contactsPermission.launchPermissionRequest()
+                    permissionsViewModel.provideOrRequestContactsPermission()
                 },
                 onDeny = { showContactsRationalDialog = false }
+            )
+        }
+        if (showOpenPermissionsSettingsDialog) {
+            OpenAppPermissionSettingsDialog(
+                title = stringResource(Res.string.dialog_permissions_contacts_request_title),
+                onOpen = {
+                    showOpenPermissionsSettingsDialog = false
+                    permissionsController.openAppSettings()
+                },
+                onDecline = {
+                    showOpenPermissionsSettingsDialog = false
+                }
             )
         }
 

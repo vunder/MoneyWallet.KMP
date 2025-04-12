@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
+package ru.alexeystarchikov.moneywallet.application
 
 import android.app.PendingIntent
 import android.content.Context
@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 import java.util.Calendar
 import java.util.Locale
 
-class ShortcutsProviderImpl(
+class AndroidShortcutsProvider(
     private val context: Context
 ) : ShortcutsProvider {
     override fun shortcutsSupported(): Boolean = true

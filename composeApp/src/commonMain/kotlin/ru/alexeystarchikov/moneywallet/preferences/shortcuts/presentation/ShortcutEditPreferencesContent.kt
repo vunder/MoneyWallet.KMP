@@ -17,7 +17,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -151,7 +150,7 @@ fun ShortcutEditPreferencesContent(
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewShortcutEditPreferencesContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.ViewModel
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -13,11 +14,10 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 class ShortcutsViewModel(
     private val provider: ShortcutsProvider,
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
 ) : ViewModel() {
     private val _updatesFlow = MutableStateFlow(0)
 

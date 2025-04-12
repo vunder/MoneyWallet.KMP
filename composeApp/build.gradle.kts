@@ -294,6 +294,8 @@ kotlin {
             implementation(libs.humanReadable)
             implementation(libs.kotlin.ksoup)
             implementation(libs.dotmimsync)
+            api(libs.moko.permissions)
+            api(libs.moko.permissions.compose)
 
             // Java lib for Excel files
 //            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))

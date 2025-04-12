@@ -69,6 +69,7 @@ appcenter = "5.0.6"
 human-readable = "1.11.0"
 ksoup = "0.2.2"
 bignum = "0.3.10"
+moko = "0.18.0"
 
 kotlin = "2.1.10"
 kotlinx-coroutines = "1.10.1"
@@ -174,6 +175,8 @@ humanReadable = { module = "nl.jacobras:Human-Readable", version.ref = "human-re
 kotlin-ksoup = { module = "com.fleeksoft.ksoup:ksoup", version.ref = "ksoup" }
 kotlin-bignum = { module = "com.ionspin.kotlin:bignum", version.ref = "bignum" }
 kotlin-bignum-serialization = { module = "com.ionspin.kotlin:bignum-serialization-kotlinx", version.ref = "bignum" }
+moko-permissions = { module = "dev.icerock.moko:permissions", version.ref = "moko" }
+moko-permissions-compose = { module = "dev.icerock.moko:permissions-compose", version.ref = "moko" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }

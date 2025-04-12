@@ -9,11 +9,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_shortcuts_edit_short_title
+import moneywallet.composeapp.generated.resources.prefs_shortcuts_edit_short_title_error
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -25,7 +26,7 @@ fun ShortTitleEditComponent(
     val focusManager = LocalFocusManager.current
     TextField(
         modifier = modifier,
-        label = { Text(stringResource(id = R.string.prefs_shortcuts_edit_short_title)) },
+        label = { Text(stringResource(Res.string.prefs_shortcuts_edit_short_title)) },
         value = value,
         onValueChange = onChange,
         singleLine = true,
@@ -36,12 +37,12 @@ fun ShortTitleEditComponent(
         isError = value.isEmpty(),
         supportingText = {
             if (value.isEmpty())
-                Text(stringResource(id = R.string.prefs_shortcuts_edit_short_title_error))
+                Text(stringResource(Res.string.prefs_shortcuts_edit_short_title_error))
         }
     )
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewShortTitleEditComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -49,7 +50,7 @@ private fun PreviewShortTitleEditComponent() {
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewShortTitleEditComponentError() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

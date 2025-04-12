@@ -33,23 +33,25 @@ import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupVie
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
-import ru.alexeystarchikov.moneywallet.application.AndroidAppServices
 import ru.alexeystarchikov.moneywallet.application.AndroidAppAnalytics
-import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
+import ru.alexeystarchikov.moneywallet.application.AndroidAppServices
 import ru.alexeystarchikov.moneywallet.application.AndroidAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AndroidBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.AndroidBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.AndroidCustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.application.AndroidDataStoreFactory
+import ru.alexeystarchikov.moneywallet.application.AndroidFileManager
+import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
+import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
+import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
+import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
-import ru.alexeystarchikov.moneywallet.application.AndroidDataStoreFactory
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
-import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
-import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
-import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
+import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
@@ -59,11 +61,11 @@ import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
+import ru.alexeystarchikov.moneywallet.dao.AndroidMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
-import ru.alexeystarchikov.moneywallet.dao.AndroidMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
@@ -81,6 +83,7 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
@@ -92,9 +95,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.main_screen.application.AndroidSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.application.AndroidSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
@@ -110,11 +113,10 @@ import ru.alexeystarchikov.moneywallet.preferences.confirmations.application.Con
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
-import ru.alexeystarchikov.moneywallet.application.AndroidFileManager
-import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
@@ -160,6 +162,7 @@ actual val platformModule = module {
     singleOf(::AndroidAppAnalytics).bind<AppAnalytics>()
     singleOf(::AndroidSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
     singleOf(::AndroidCustomReportStorageProvider).bind<CustomReportStorageProvider>()
+    factoryOf(::AndroidShortcutsProvider).bind<ShortcutsProvider>()
 }
 
 val androidInternalInfrastructureModule = module {

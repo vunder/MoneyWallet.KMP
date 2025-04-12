@@ -55,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -68,8 +69,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.di.shortcutsPreferencesModule
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.di.syncDiModule
 import ru.alexeystarchikov.moneywallet.preferences.transactions.di.transactionsModule
 import ru.alexeystarchikov.moneywallet.reports.di.reportsModule
@@ -137,7 +136,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 calendarModule,
                 viewModelScopedModule,
                 appRateModule,
-                shortcutsPreferencesModule,
                 syncDiModule,
                 transactionsModule,
                 reportsModule,
