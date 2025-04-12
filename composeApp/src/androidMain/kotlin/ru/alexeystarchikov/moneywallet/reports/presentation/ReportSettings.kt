@@ -23,19 +23,19 @@ import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.AccountSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ConfirmStatusSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.CurrencySelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.DatesSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.IncludeSubcategoriesSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ProjectsSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReportFrequencySelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.SplitCategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.settings.SplitProjectsSelectDialog
@@ -149,7 +149,7 @@ fun ReportSettingsScreen(
                 if (range == ReportDateRange.Custom) {
                     viewModel.setDates(
                         arrayOf(
-                            startDate.atTime(0,0),
+                            startDate.atTime(0, 0),
                             endDate.atEndOfDay()
                         )
                     )

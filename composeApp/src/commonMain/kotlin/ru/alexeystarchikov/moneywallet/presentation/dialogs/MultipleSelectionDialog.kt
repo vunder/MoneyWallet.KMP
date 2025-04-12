@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.reports.presentation.settings
+package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,10 +29,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.report_settings_check_all
+import moneywallet.composeapp.generated.resources.report_settings_uncheck_all
+import org.jetbrains.compose.resources.stringResource
 import kotlin.uuid.Uuid
 
 @Composable
@@ -57,12 +61,12 @@ fun MultipleSelectionDialog(
                         selectedItems.clear()
                         selectedItems.addAll(allItems.map { it.first })
                     }) {
-                        Text(stringResource(id = R.string.report_settings_check_all))
+                        Text(stringResource(Res.string.report_settings_check_all))
                     }
                     Button(
                         modifier = Modifier.padding(start = 8.dp),
                         onClick = { selectedItems.clear() }) {
-                        Text(stringResource(id = R.string.report_settings_uncheck_all))
+                        Text(stringResource(Res.string.report_settings_uncheck_all))
                     }
                 }
 
@@ -121,7 +125,7 @@ fun MultipleSelectionDialog(
             TextButton(
                 onClick = { onDismiss() }
             ) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
 
         },
@@ -137,7 +141,7 @@ fun MultipleSelectionDialog(
                     )
                 }
             ) {
-                Text(stringResource(id = R.string.dialog_ok))
+                Text(stringResource(Res.string.dialog_ok))
             }
         }
     )

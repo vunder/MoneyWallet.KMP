@@ -1,13 +1,11 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
-import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -15,8 +13,11 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_categories
+import moneywallet.composeapp.generated.resources.budget_projects
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -31,16 +32,15 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit.Bud
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoriesSelectDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectsSelectDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.AccountSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.CategoriesSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ProjectsSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.presentation.settings.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
-@SuppressLint("RestrictedApi")
 fun NavGraphBuilder.budgetsNavigation(
     navController: NavHostController
 ) {
@@ -196,7 +196,7 @@ fun NavGraphBuilder.budgetsNavigation(
         val selectedCategories = remember { budgetEditViewModel.getSelectedCategories() }
 
         CategoriesSelectDialog(
-            title = stringResource(id = R.string.budget_categories),
+            title = stringResource(Res.string.budget_categories),
             categories = categories,
             selected = selectedCategories,
             canHasEmptyCategory = false,
@@ -217,7 +217,7 @@ fun NavGraphBuilder.budgetsNavigation(
         val selectedProjects by budgetEditViewModel.selectedProjects.collectAsState(emptyList())
 
         ProjectsSelectDialog(
-            title = stringResource(id = R.string.budget_projects),
+            title = stringResource(Res.string.budget_projects),
             projects = projects,
             selected = selectedProjects,
             canHasEmptyProject = true,
@@ -256,7 +256,7 @@ fun NavGraphBuilder.budgetsNavigation(
         val selectedReceivers by budgetEditViewModel.selectedReceivers.collectAsState(emptyList())
 
         ReceiversSelectDialog(
-            title = stringResource(id = R.string.budget_projects),
+            title = stringResource(Res.string.budget_projects),
             receivers = receivers,
             selected = selectedReceivers,
             canHasEmptyReceiver = true,

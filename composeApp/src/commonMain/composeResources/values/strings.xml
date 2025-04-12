@@ -1045,36 +1045,4 @@ Insufficient free space on your OneDrive account (%1$.1fMb available)\n
 Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
 
-    <!-- DO NOT TRANSLATE -->
-    <string-array name="prefs_app_theme_values">
-        <item>System</item>
-        <item>Light</item>
-        <item>Dark</item>
-    </string-array>
-
-    <string-array name="prefs_app_language_values">
-        <item>System</item>
-        <item>en-US</item>
-        <item>cs-CZ</item>
-        <item>ru-RU</item>
-    </string-array>
-
-    <string-array name="prefs_app_language_names">
-        <item>System</item>
-        <item>English</item>
-        <item>Čeština</item>
-        <item>Русский</item>
-    </string-array>
-
-    <string-array name="prefs_database_backup_period_values">
-        <item>1day</item>
-        <item>3days</item>
-        <item>7days</item>
-    </string-array>
-
-    <string-array name="prefs_sync_provider_values">
-        <item>Microsoft</item>
-        <item>Yandex</item>
-    </string-array>
-
 </resources>

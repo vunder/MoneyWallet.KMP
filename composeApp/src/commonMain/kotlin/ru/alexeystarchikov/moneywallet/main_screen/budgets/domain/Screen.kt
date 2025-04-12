@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
-import android.net.Uri
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 sealed class Screen(val route: String) {
@@ -30,7 +30,7 @@ sealed class Screen(val route: String) {
         fun edit(amount: BigDecimal, precision: Int) = buildString {
             append(route)
             append('/')
-            append(Uri.encode(amount.convertToString()))
+            append(UrlEncoderUtil.encode(amount.convertToString()))
             append('/')
             append(precision)
         }

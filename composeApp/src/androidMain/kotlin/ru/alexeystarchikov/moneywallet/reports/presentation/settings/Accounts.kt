@@ -3,10 +3,8 @@ package ru.alexeystarchikov.moneywallet.reports.presentation.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
 import kotlin.uuid.Uuid
@@ -46,29 +44,3 @@ fun getReportAccountsSettingsValue(
     }
 }
 
-@Composable
-fun AccountSelectDialog(
-    allAccounts: List<Account>,
-    selectedIds: List<Uuid>?,
-    currentSettings: ReportSettings,
-    onDismiss: () -> Unit,
-    onConfirm: (List<Uuid>?) -> Unit
-) {
-    val ids = remember(allAccounts, selectedIds, currentSettings) {
-        when {
-            selectedIds != null -> selectedIds
-            currentSettings == ReportSettings.SeveralAccounts ->
-                allAccounts.filter { it.isOpen }.take(3).map { it.id }
-
-            else -> allAccounts.map { it.id }
-        }
-    }
-
-    MultipleSelectionDialog(
-        title = stringResource(R.string.report_settings_accounts),
-        allItems = allAccounts.map { Pair(it.id, it.name) },
-        selectedIds = ids,
-        onDismiss = onDismiss,
-        onConfirm = onConfirm
-    )
-}
