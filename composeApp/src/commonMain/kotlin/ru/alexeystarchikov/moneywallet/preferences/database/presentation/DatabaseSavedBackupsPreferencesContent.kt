@@ -54,7 +54,7 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable

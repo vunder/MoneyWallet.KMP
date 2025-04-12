@@ -1,8 +1,8 @@
-package ru.alexeystarchikov.moneywallet.preferences.database.application
+package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
 import kotlinx.io.files.Path
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import java.io.File
 

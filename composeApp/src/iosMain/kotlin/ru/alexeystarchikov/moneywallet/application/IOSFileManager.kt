@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.preferences.database.application
+package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.io.files.Path
@@ -6,7 +6,7 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
 import ru.alexeystarchikov.moneywallet.applicationDirectory
 import ru.alexeystarchikov.moneywallet.cacheDirectory
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 
 @OptIn(ExperimentalForeignApi::class)

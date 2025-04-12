@@ -110,8 +110,8 @@ import ru.alexeystarchikov.moneywallet.preferences.confirmations.application.Con
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
-import ru.alexeystarchikov.moneywallet.preferences.database.application.AndroidFileManager
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
+import ru.alexeystarchikov.moneywallet.application.AndroidFileManager
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel

@@ -27,8 +27,8 @@ import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
-import ru.alexeystarchikov.moneywallet.preferences.database.application.JVMFileManager
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
+import ru.alexeystarchikov.moneywallet.application.JVMFileManager
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 
 actual val platformModule = module {
     factoryOf(::JVMAppServices).bind<AppServices>()

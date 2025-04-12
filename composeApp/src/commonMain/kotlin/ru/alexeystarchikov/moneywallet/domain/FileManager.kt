@@ -1,6 +1,7 @@
-package ru.alexeystarchikov.moneywallet.preferences.database.domain
+package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.io.files.Path
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 
 interface FileManager {
     fun getExportsFolder(): Path
