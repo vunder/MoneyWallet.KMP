@@ -3,10 +3,10 @@ package ru.alexeystarchikov.moneywallet.accounts.accountWidget
 import android.graphics.Bitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.datastore.preferences.core.MutablePreferences
+import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -24,11 +24,12 @@ fun MutablePreferences.saveAccount(account: Account, currency: Currency) {
         )
     )
     if (account.hasImage()) {
-        val bitmap = decodeSampledBitmapFromResource(
-            account.image!!,
-            200,
-            200
-        )
+        val bitmap = account.image!!.toImageBitmap()
+//        val bitmap = decodeSampledBitmapFromResource(
+//            account.image!!,
+//            200,
+//            200
+//        )
         val b = bitmap.asAndroidBitmap()
         this[AccountWidget.ACCOUNT_IMAGE] = Json.encodeToString(
             bitmapToPNGByteArray(b)

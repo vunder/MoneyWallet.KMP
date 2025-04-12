@@ -9,7 +9,6 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
-import androidx.glance.LocalContext
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.action.actionRunCallback
@@ -24,11 +23,11 @@ import androidx.glance.layout.padding
 import androidx.glance.layout.size
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
+import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.models.AccountType
 
 @Composable
@@ -52,11 +51,13 @@ fun AccountsContent(
                     modifier = GlanceModifier.size(40.dp),
                     provider = if (account.imageData.isNotEmpty())
                         ImageProvider(
-                            decodeSampledBitmapFromResource(
-                                Json.decodeFromString<ByteArray>(account.imageData),
-                                80,
-                                80
-                            ).asAndroidBitmap()
+                            Json.decodeFromString<ByteArray>(account.imageData).toImageBitmap()
+                                .asAndroidBitmap()
+//                            decodeSampledBitmapFromResource(
+//                                Json.decodeFromString<ByteArray>(account.imageData),
+//                                80,
+//                                80
+//                            ).asAndroidBitmap()
                         )
                     else
                         ImageProvider(getAccountDrawableResource(account.type)),

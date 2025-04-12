@@ -63,18 +63,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.exifinterface.media.ExifInterface
+import com.preat.peekaboo.image.picker.toImageBitmap
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
-import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
@@ -372,8 +372,8 @@ private fun ImageItem(
     onLongClick: () -> Unit
 ) {
     val bitmap = when (image) {
-        is TransactionImageData.Image -> decodeSampledBitmapFromResource(image.data, 100, 100)
-        is TransactionImageData.Add -> decodeSampledBitmapFromResource(image.data, 100, 100)
+        is TransactionImageData.Image -> image.data.toImageBitmap()// decodeSampledBitmapFromResource(image.data, 100, 100)
+        is TransactionImageData.Add -> image.data.toImageBitmap()// decodeSampledBitmapFromResource(image.data, 100, 100)
         else -> return
     }
 

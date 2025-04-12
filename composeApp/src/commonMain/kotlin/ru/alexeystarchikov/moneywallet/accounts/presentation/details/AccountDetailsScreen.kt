@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.cash.paging.compose.collectAsLazyPagingItems
+import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
@@ -62,7 +63,6 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.BackHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
@@ -188,11 +188,12 @@ fun AccountDetailsScreen(
                             ) {
                                 if (account.image != null) {
                                     Image(
-                                        bitmap = decodeSampledBitmapFromResource(
-                                            account.image!!,
-                                            100,
-                                            100
-                                        ),
+                                        bitmap = account.image!!.toImageBitmap(),
+//                                        bitmap = decodeSampledBitmapFromResource(
+//                                            account.image!!,
+//                                            100,
+//                                            100
+//                                        ),
                                         modifier = Modifier.size(40.dp),
                                         contentDescription = null
                                     )

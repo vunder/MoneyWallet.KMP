@@ -16,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.DatePicker
@@ -39,12 +38,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -76,7 +75,6 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.decodeSampledBitmapFromResource
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -138,28 +136,17 @@ fun AccountEditContent(
     ) {
         Box {
             if (image.hasData()) {
-                val bitmap = decodeSampledBitmapFromResource(image.data, 100, 100)
-                if (bitmap != null) {
-                    Image(
-                        modifier = Modifier
-                            .size(132.dp)
-                            .clickable { onImageClick() }
-                            .padding(16.dp),
-                        bitmap = bitmap,
-                        contentScale = ContentScale.Fit,
-                        contentDescription = null
-                    )
-                } else {
-                    Image(
-                        modifier = Modifier
-                            .size(100.dp)
-                            .clickable { onImageClick() },
-                        imageVector = Icons.Default.BrokenImage,
-                        contentDescription = "Account's image cannot be displayed",
-                        colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.error)
-                    )
-                }
-
+//                val bitmap = decodeSampledBitmapFromResource(image.data, 100, 100)
+                val bitmap = image.data.toImageBitmap()
+                Image(
+                    modifier = Modifier
+                        .size(132.dp)
+                        .clickable { onImageClick() }
+                        .padding(16.dp),
+                    bitmap = bitmap,
+                    contentScale = ContentScale.Fit,
+                    contentDescription = null
+                )
                 FilledTonalIconButton(
                     modifier = Modifier.align(Alignment.TopEnd),
                     onClick = onClearImage

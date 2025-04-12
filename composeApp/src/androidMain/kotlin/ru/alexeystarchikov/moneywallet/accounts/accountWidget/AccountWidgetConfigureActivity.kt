@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -211,11 +212,12 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
             )
             if (account.hasImage())
                 Image(
-                    bitmap = decodeSampledBitmapFromResource(
-                        account.image!!,
-                        100,
-                        100
-                    ),
+//                    bitmap = decodeSampledBitmapFromResource(
+//                        account.image!!,
+//                        100,
+//                        100
+//                    ),
+                    bitmap = account.image!!.toImageBitmap(),
                     modifier = Modifier.size(40.dp),
                     contentDescription = null
                 )
