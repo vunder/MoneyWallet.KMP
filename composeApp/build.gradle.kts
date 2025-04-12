@@ -296,7 +296,9 @@ kotlin {
             implementation(libs.dotmimsync)
             api(libs.moko.permissions)
             api(libs.moko.permissions.compose)
-            api(libs.urlencoder)
+            implementation(libs.urlencoder)
+//            implementation(libs.peekaboo.ui)
+            implementation(libs.peekaboo.image.picker)
 
             // Java lib for Excel files
 //            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))

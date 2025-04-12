@@ -1,11 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
-import android.graphics.Bitmap
-import android.graphics.BitmapFactory
-import android.graphics.Matrix
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -22,20 +16,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.exifinterface.media.ExifInterface
+import com.preat.peekaboo.image.picker.ResizeOptions
+import com.preat.peekaboo.image.picker.SelectionMode
+import com.preat.peekaboo.image.picker.rememberImagePickerLauncher
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_create_title
+import moneywallet.composeapp.generated.resources.account_edit_initial_balance_transaction_memo
+import moneywallet.composeapp.generated.resources.account_edit_title
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import java.io.ByteArrayOutputStream
-import java.io.IOException
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -56,7 +52,16 @@ fun AccountEditScreen(
             val isNewAccount by viewModel.isNewAccount.collectAsState()
             TopAppBar(
                 colors = topAppBarColorsDefault(),
-                title = { Text(text = stringResource(id = if (isNewAccount) R.string.account_create_title else R.string.account_edit_title)) },
+                title = {
+                    Text(
+                        text = stringResource(
+                            if (isNewAccount)
+                                Res.string.account_create_title
+                            else
+                                Res.string.account_edit_title
+                        )
+                    )
+                },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
@@ -65,12 +70,12 @@ fun AccountEditScreen(
             )
         },
         floatingActionButton = {
-            val localContext = LocalContext.current
-
             AccountSaveErrorSnack(viewModel.saveError)
 
+            val account_edit_initial_balance_transaction_memo =
+                stringResource(Res.string.account_edit_initial_balance_transaction_memo)
             FloatingActionButton(onClick = {
-                viewModel.save(localContext.getString(R.string.account_edit_initial_balance_transaction_memo)) {
+                viewModel.save(account_edit_initial_balance_transaction_memo) {
                     onGoBack()
                 }
             }) {
@@ -86,39 +91,24 @@ fun AccountEditScreen(
         val imageData = remember(image) {
             ByteArrayWrapper(image)
         }
-        val localContext = LocalContext.current
-        val picker =
-            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-                if (uri == null)
-                    return@rememberLauncherForActivityResult
 
-                var bitmap: Bitmap? = null
-                var rotation = 0
-                try {
-                    var inputStream = localContext.contentResolver.openInputStream(uri)
-                    if (inputStream != null) {
-                        bitmap = BitmapFactory.decodeStream(inputStream)
-                        inputStream.close()
-                    }
-                    inputStream = localContext.contentResolver.openInputStream(uri)
-                    if (inputStream != null) {
-                        val exif = ExifInterface(inputStream)
-                        val exifRotation = exif.getAttributeInt(
-                            ExifInterface.TAG_ORIENTATION,
-                            ExifInterface.ORIENTATION_NORMAL
-                        )
-                        rotation = exifToDegrees(exifRotation)
-                        inputStream.close()
-                    }
-                } catch (e: IOException) {
-                    CrashesHelper.logError(
-                        e,
-                        "AccountEditFragment.processPictureIntent.from-stream"
-                    )
-                    rotation = 0
+        val scope = rememberCoroutineScope()
+        val resizeOptions = ResizeOptions(
+            width = 400, // Custom width
+            height = 400, // Custom height
+        )
+        val singleImagePicker = rememberImagePickerLauncher(
+            selectionMode = SelectionMode.Single,
+            scope = scope,
+            resizeOptions = resizeOptions,
+            onResult = { byteArrays ->
+                byteArrays.firstOrNull()?.let {
+                    // Process the selected images' ByteArrays.
+                    viewModel.setImage(it)
                 }
-                bitmap?.let { setAccountBitmap(it, rotation, viewModel::setImage) }
             }
+        )
+
         val balanceText by viewModel.balanceText.collectAsState()
         val isOpen by viewModel.isOpen.collectAsState()
         val considerBalance by viewModel.considerBalance.collectAsState()
@@ -139,7 +129,7 @@ fun AccountEditScreen(
                 .padding(16.dp),
             isNew = isNewAccount,
             image = imageData,
-            onImageClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+            onImageClick = { singleImagePicker.launch() },
             onClearImage = { viewModel.setImage(null) },
             type = type,
             onTypeChange = viewModel::setType,
@@ -179,58 +169,4 @@ fun AccountEditScreen(
             onDescriptionChange = viewModel::setDescription
         )
     }
-}
-
-private fun exifToDegrees(exifOrientation: Int): Int =
-    when (exifOrientation) {
-        ExifInterface.ORIENTATION_ROTATE_90 -> 90
-        ExifInterface.ORIENTATION_ROTATE_180 -> 180
-        ExifInterface.ORIENTATION_ROTATE_270 -> 270
-        else -> 0
-    }
-
-private fun setAccountBitmap(bitmap: Bitmap, rotation: Int, setter: (ByteArray) -> Unit) {
-    val IMAGE_MAX_SIZE = 400
-    var accountBitmap = bitmap
-    if (accountBitmap.width > IMAGE_MAX_SIZE || accountBitmap.height > IMAGE_MAX_SIZE) {
-        val width: Int
-        val height: Int
-        if (accountBitmap.width > accountBitmap.height) {
-            width = IMAGE_MAX_SIZE
-            height = accountBitmap.height * IMAGE_MAX_SIZE / accountBitmap.width
-        } else {
-            height = IMAGE_MAX_SIZE
-            width = accountBitmap.width * IMAGE_MAX_SIZE / accountBitmap.height
-        }
-        val resizedBitmap = getResizedBitmap(bitmap, width, height, rotation)
-        accountBitmap.recycle()
-        accountBitmap = resizedBitmap
-    }
-    val stream = ByteArrayOutputStream()
-    accountBitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
-    setter(stream.toByteArray())
-    try {
-        stream.close()
-    } catch (e: IOException) {
-        CrashesHelper.logError(e, "setAccountBitmap.close-stream")
-    }
-}
-
-private fun getResizedBitmap(bm: Bitmap, newWidth: Int, newHeight: Int, rotation: Int): Bitmap {
-    val width = bm.width
-    val height = bm.height
-    val scaleWidth = newWidth.toFloat() / width
-    val scaleHeight = newHeight.toFloat() / height
-    // CREATE A MATRIX FOR THE MANIPULATION
-    val matrix = Matrix()
-    // RESIZE THE BIT MAP
-    matrix.postScale(scaleWidth, scaleHeight)
-    if (rotation != 0) {
-        matrix.postRotate(rotation.toFloat())
-    }
-
-    // "RECREATE" THE NEW BITMAP
-    return Bitmap.createBitmap(
-        bm, 0, 0, width, height, matrix, false
-    )
 }
