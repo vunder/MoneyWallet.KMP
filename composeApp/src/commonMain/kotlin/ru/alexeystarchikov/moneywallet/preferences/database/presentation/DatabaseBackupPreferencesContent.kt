@@ -1,10 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
-import android.app.Activity
-import android.content.Intent
-import android.util.Log
-import android.widget.Toast
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +16,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -35,25 +31,36 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_backup
+import moneywallet.composeapp.generated.resources.prefs_backup_description
+import moneywallet.composeapp.generated.resources.prefs_database_backup_auto_backup
+import moneywallet.composeapp.generated.resources.prefs_database_backup_period
+import moneywallet.composeapp.generated.resources.prefs_database_backup_period_titles
+import moneywallet.composeapp.generated.resources.prefs_database_backup_select_target_title
+import moneywallet.composeapp.generated.resources.prefs_database_backup_target
+import moneywallet.composeapp.generated.resources.prefs_database_section_backup
+import moneywallet.composeapp.generated.resources.prefs_sync_provider
+import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -63,6 +70,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
@@ -73,7 +81,6 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableMap
-import java.io.File
 
 @Composable
 fun DatabaseBackupPreferencesContent() {
@@ -84,10 +91,12 @@ fun DatabaseBackupPreferencesContent() {
     var isDialogShown by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
     if (isDialogShown) {
-        val activity = LocalActivity.current!!
         val preferencesToBackup = getKoin().getAll<PreferenceBackupRestore>()
         val reportEnumerator = getKoin().get<ReportEnumerator>()
         val storageProvider = getKoin().get<CustomReportStorageProvider>()
+        val fileManager = koinInject<FileManager>()
+        val appServices = koinInject<AppServices>()
+        val snackbar = LocalSnackbarHostState.current
 
         BackupDialog(
             onDismiss = { isDialogShown = false },
@@ -98,12 +107,21 @@ fun DatabaseBackupPreferencesContent() {
                         backupToCloudStorage(viewModel)
                     } else {
                         backupToOtherApp(
-                            activity,
                             viewModel.database,
                             preferencesToBackup,
                             reportEnumerator,
-                            storageProvider
-                        )
+                            storageProvider,
+                            fileManager,
+                            appServices
+                        ) { error ->
+                            coroutineScope.launch {
+                                snackbar.showSnackbar(
+                                    message = error,
+                                    duration = SnackbarDuration.Long,
+                                    withDismissAction = true
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -111,7 +129,7 @@ fun DatabaseBackupPreferencesContent() {
     }
 
     SettingsGroup(
-        name = stringResource(id = R.string.prefs_database_section_backup),
+        name = stringResource(Res.string.prefs_database_section_backup),
         icon = { Icon(Icons.Default.CloudUpload, null) }
     ) {
         val authProvider = viewModel.authProvider.collectAsState()
@@ -173,8 +191,8 @@ fun DatabaseBackupPreferencesContent() {
 @Composable
 fun BackupComponent(onClick: () -> Unit) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_backup),
-        description = stringResource(id = R.string.prefs_backup_description),
+        name = stringResource(Res.string.prefs_backup),
+        description = stringResource(Res.string.prefs_backup_description),
         onClick = onClick
     )
 }
@@ -186,9 +204,9 @@ fun BackupDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(id = R.string.prefs_database_backup_select_target_title)) },
+        title = { Text(text = stringResource(Res.string.prefs_database_backup_select_target_title)) },
         text = {
-            val names = stringArrayResource(id = R.array.prefs_database_backup_target)
+            val names = stringArrayResource(Res.array.prefs_database_backup_target)
             var selectedItem by remember { mutableIntStateOf(-1) }
             Column {
                 Row(
@@ -253,7 +271,7 @@ fun AutoBackupComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_database_backup_auto_backup),
+        name = stringResource(Res.string.prefs_database_backup_auto_backup),
         description = if (value.value) lastFinishedWork.value else null,
         state = value,
         onClick = { onChange(!value.value) }
@@ -270,7 +288,7 @@ fun BackupProviderComponent(
     val providerValues = AuthProvider.entries.associateWith { it.name }.toImmutableMap()
     Box {
         SettingsSelector(
-            name = stringResource(id = R.string.prefs_sync_provider),
+            name = stringResource(Res.string.prefs_sync_provider),
             state = value,
             items = providerValues,
             onSave = onChange,
@@ -287,7 +305,7 @@ fun BackupProviderComponent(
             ) {
                 Icon(Icons.AutoMirrored.Filled.ExitToApp, null)
                 Spacer(Modifier.size(4.dp))
-                Text(text = stringResource(id = R.string.prefs_sync_sign_out))
+                Text(text = stringResource(Res.string.prefs_sync_sign_out))
             }
         }
     }
@@ -299,10 +317,10 @@ fun AutoBackupPeriodComponent(
     enabled: State<Boolean>,
     onChange: (DaysEnum) -> Unit
 ) {
-    val names = stringArrayResource(id = R.array.prefs_database_backup_period_titles)
+    val names = stringArrayResource(Res.array.prefs_database_backup_period_titles)
 
     SettingsSelector(
-        name = stringResource(id = R.string.prefs_database_backup_period),
+        name = stringResource(Res.string.prefs_database_backup_period),
         description = names[value.value.ordinal],
         state = value,
         enabled = enabled.value,
@@ -322,27 +340,22 @@ private suspend fun backupToCloudStorage(viewModel: DatabasePreferencesViewModel
 }
 
 private suspend fun backupToOtherApp(
-    activity: Activity,
     database: IMoneyWalletDatabase,
     preferencesToBackup: List<PreferenceBackupRestore>,
     reportEnumerator: ReportEnumerator,
-    storageProvider: CustomReportStorageProvider
+    storageProvider: CustomReportStorageProvider,
+    fileManager: FileManager,
+    appServices: AppServices,
+    onError: (String) -> Unit
 ) {
-    val backupFolder = File(activity.filesDir.path + "/backups")
-    if (!backupFolder.exists()) {
-        if (!backupFolder.mkdir()) {
-            return
-        }
-    } else {
-        val files = backupFolder.listFiles()
-        if (files != null) {
-            for (file in files) {
-                if (!file.delete()) {
-                    Log.e("DatabasePreferencesContent", "Not able to delete file " + file.name)
-                }
-            }
-        }
+    val backupFolder = fileManager.getBackupsFolder()
+    SystemFileSystem.createDirectories(backupFolder)
+
+    val files = fileManager.listFiles(backupFolder.toString())
+    for (file in files) {
+        SystemFileSystem.delete(Path(backupFolder, file), false)
     }
+
     val filename = LocalDateTime.Format {
         year()
         char('-')
@@ -356,8 +369,8 @@ private suspend fun backupToOtherApp(
         char('-')
         second()
     }.format(currentLocalDateTime()) + ".sqlite"
-    val outfile = Path(backupFolder.absolutePath, filename)
-    val databaseFullPath = Path(activity.getDatabasePath("moneywallet.sqlite").absolutePath)
+    val outfile = Path(backupFolder, filename)
+    val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
     try {
         val prepared = DatabaseHelper.prepareDatabaseBackup(
             database,
@@ -369,46 +382,16 @@ private suspend fun backupToOtherApp(
             performVacuum = true
         )
         if (!prepared) {
-            Toast.makeText(
-                activity,
-                "Error while preparing database backup for other app",
-                Toast.LENGTH_LONG
-            ).show()
+            onError("Error while preparing database backup for other app")
             return
         }
     } catch (e: Exception) {
         CrashesHelper.logError(e, "DatabasePreferenceFragment.backupToOtherApp")
+        onError(e.message ?: e.toString())
         return
     }
-    val uri = FileProvider.getUriForFile(
-        activity,
-        "${BuildKonfig.APPLICATION_ID}.fileProvider",
-        File(outfile.toString())
-    )
-    val shareIntent = Intent().apply {
-        action = Intent.ACTION_SEND
-        type = "application/octet-stream"
-        putExtra(
-            Intent.EXTRA_STREAM,
-            uri
-        )
-        flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
-    }
-    val chooser = Intent.createChooser(
-        shareIntent,
-        activity.getText(R.string.prefs_database_backup_select_target_title)
-    )
-//    val resInfoList = activity.packageManager
-//        .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
-//    for (resolveInfo in resInfoList) {
-//        val packageName = resolveInfo.activityInfo.packageName
-//        activity.grantUriPermission(
-//            packageName,
-//            uri,
-//            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
-//        )
-//    }
-    activity.startActivity(chooser)
+
+    appServices.shareFile(outfile.toString())
 }
 
 @Preview
@@ -439,7 +422,7 @@ private fun PreviewAutoBackupComponent() {
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewBackupProviderComponent_Microsoft() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -452,7 +435,7 @@ private fun PreviewBackupProviderComponent_Microsoft() {
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewBackupProviderComponent_Yandex() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

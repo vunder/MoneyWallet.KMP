@@ -9,4 +9,9 @@ interface FileManager {
     fun getCachePath(name: String): Path
     fun enumerateDatabaseCopies(): List<SavedBackupModel>
     fun getFileSize(path: String): Long
+
+    /**
+     * Returns list of filenames within the selected @param path
+     */
+    fun listFiles(path: String): List<String>
 }

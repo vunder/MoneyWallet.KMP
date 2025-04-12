@@ -8,13 +8,17 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.core.app.TaskStackBuilder
+import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import kotlinx.io.RawSource
 import kotlinx.io.asSource
 import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.R
 import java.io.BufferedReader
+import java.io.File
 import java.io.IOException
 import java.io.InputStreamReader
 
@@ -107,5 +111,38 @@ class AndroidAppServices(private val context: Context) : AppServices {
                 }
             }
         launcher.launch(media)
+    }
+
+    override fun shareFile(fullPath: String) {
+        val file = File(fullPath)
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${BuildKonfig.APPLICATION_ID}.fileProvider",
+            file
+        )
+        val shareIntent = Intent().apply {
+            action = Intent.ACTION_SEND
+            type = "application/octet-stream"
+            putExtra(
+                Intent.EXTRA_STREAM,
+                uri
+            )
+            flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+        }
+        val chooser = Intent.createChooser(
+            shareIntent,
+            context.getText(R.string.prefs_database_backup_select_target_title)
+        )
+//    val resInfoList = activity.packageManager
+//        .queryIntentActivities(chooser, PackageManager.MATCH_DEFAULT_ONLY)
+//    for (resolveInfo in resInfoList) {
+//        val packageName = resolveInfo.activityInfo.packageName
+//        activity.grantUriPermission(
+//            packageName,
+//            uri,
+//            Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+//        )
+//    }
+        context.startActivity(chooser)
     }
 }

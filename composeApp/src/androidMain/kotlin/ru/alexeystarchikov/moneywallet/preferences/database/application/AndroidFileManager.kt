@@ -37,4 +37,13 @@ class AndroidFileManager(private val context: Context) : FileManager {
 
     override fun getFileSize(path: String): Long =
         File(path).length()
+
+    override fun listFiles(path: String): List<String> {
+        val dir = File(path)
+        if (!dir.exists())
+            return emptyList()
+
+        val files = dir.listFiles() ?: return emptyList()
+        return files.map { it.name }
+    }
 }

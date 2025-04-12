@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.application
 import androidx.compose.runtime.Composable
 import kotlinx.io.RawSource
 import platform.Foundation.NSURL
+import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 
@@ -27,6 +28,10 @@ class IOSAppServices : AppServices {
         TODO("Not yet implemented")
     }
 
+    override fun triggerRebirth() {
+        TODO("Not yet implemented")
+    }
+
     @Composable
     override fun SelectFile(
         media: String,
@@ -34,5 +39,13 @@ class IOSAppServices : AppServices {
         onError: (Throwable) -> Unit
     ) {
         TODO("Not yet implemented")
+    }
+
+    override fun shareFile(fullPath: String) {
+        val fileUrl = NSURL.fileURLWithPath(fullPath)
+        val activityViewController = UIActivityViewController(listOf(fileUrl), null)
+        UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(
+            activityViewController, animated = true, completion = null
+        )
     }
 }

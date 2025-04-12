@@ -13,4 +13,6 @@ interface AppServices {
 
     @Composable
     fun SelectFile(media: String, onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit)
+
+    fun shareFile(fullPath: String)
 }

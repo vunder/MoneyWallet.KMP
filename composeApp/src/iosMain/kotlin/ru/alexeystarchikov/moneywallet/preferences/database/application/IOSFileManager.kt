@@ -29,10 +29,7 @@ class IOSFileManager : FileManager {
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
         val path = Path(applicationDirectory(), "Copies")
-        val nsContent =
-            NSFileManager.defaultManager().contentsOfDirectoryAtPath(path.toString(), null)
-        return (nsContent?.filterNotNull() ?: emptyList())
-            .mapNotNull { it as? String }
+        return listFiles(path.toString())
             .map {
                 val fullPath = Path(path, it).toString()
                 SavedBackupModel(
@@ -47,5 +44,12 @@ class IOSFileManager : FileManager {
         val attributes = NSFileManager.defaultManager().attributesOfItemAtPath(path, null)
         val sizeFromAttributes = attributes?.get(NSFileSize) as? Long
         return sizeFromAttributes ?: 0
+    }
+
+    override fun listFiles(path: String): List<String> {
+        val nsContent = NSFileManager.defaultManager().contentsOfDirectoryAtPath(path, null)
+
+        return (nsContent?.filterNotNull() ?: emptyList())
+            .mapNotNull { it as? String }
     }
 }
