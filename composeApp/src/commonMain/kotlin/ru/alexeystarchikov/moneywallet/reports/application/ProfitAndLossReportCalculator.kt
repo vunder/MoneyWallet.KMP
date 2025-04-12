@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
@@ -11,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.helpers.toInt
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -21,14 +24,13 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 class ProfitAndLossReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
+) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Year
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
@@ -54,20 +56,29 @@ class ProfitAndLossReportCalculator(
         applyProjectsFilter(splitsConditions, "Split")
         applyConfirmationFilter(splitsConditions)
         splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
-        val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
-            "(%s) / (%s)",
-            currencyRateStatement,
-            getCurrencyRateStatementForCurrency(currency.id.asString())
-        )
+        val currencyStatement =
+            if (currency.isMain)
+                currencyRateStatement
+            else
+                "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val items = ArrayList<ProfitAndLossChartItem>()
         val total = dates[0].date.daysUntil(dates[1].date).toFloat()
         val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week ->
-                SimpleDateFormat("d MMMM", Locale.getDefault())
+                LocalDateTime.Format {
+                    dayOfMonth()
+                    char(' ')
+                    monthName(MonthNames(platform.getMonthNames()))
+                }
 
-            ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
+            ReportFrequency.Month -> LocalDateTime.Format {
+                monthName(MonthNames(platform.getShortMonthNames()))
+                char(' ')
+                yearTwoDigits(2000)
+            }
+
             ReportFrequency.Year, ReportFrequency.CustomYear ->
-                SimpleDateFormat("yyyy", Locale.getDefault())
+                LocalDateTime.Format { year() }
         }
         while (dates[0] < dates[1]) {
             val calendar = increaseDate(dates[0].date, getFrequency()).atTime(0, 0)
@@ -141,7 +152,7 @@ class ProfitAndLossReportCalculator(
             if ((pCount + lCount) > 0) {
                 val totalSum = psum.add(lsum)
                 val item = ProfitAndLossChartItem(
-                    title = sdf.format(dates[0].toDate()),
+                    title = sdf.format(dates[0]),
                     date = dates[0],
                     value = totalSum,
                     valueText = currency.amountToText(totalSum),

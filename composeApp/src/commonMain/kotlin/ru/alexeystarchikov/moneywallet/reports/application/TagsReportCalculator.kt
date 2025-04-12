@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
@@ -19,8 +20,9 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 class TagsReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
+) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
             return ReportCalculationResult()
@@ -42,11 +44,11 @@ class TagsReportCalculator(
         applyCategoriesFilter(transactionsConditions, "Transaction")
         applyProjectsFilter(transactionsConditions, "Transaction")
         applyConfirmationFilter(transactionsConditions)
-        val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
-            "(%s) / (%s)",
-            currencyRateStatement,
-            getCurrencyRateStatementForCurrency(currency.id.asString())
-        )
+        val currencyStatement =
+            if (currency.isMain)
+                currencyRateStatement
+            else
+                "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val transactionsQuery =
             "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
         val transactionsCountQuery =

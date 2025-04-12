@@ -6,6 +6,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
@@ -29,8 +30,9 @@ import kotlin.uuid.Uuid
 class DailyExpensesReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
+) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.HalfYear
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {

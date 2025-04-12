@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
@@ -11,7 +12,8 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class ReportCalculatorFactoryImpl(
     private val database: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor
+    private val preferenceAccessor: TransactionPreferenceAccessor,
+    private val platform: Platform
 ) : ReportCalculatorFactory {
     override fun createCalculator(
         reportClassType: ReportClassType,
@@ -21,61 +23,71 @@ class ReportCalculatorFactoryImpl(
             ReportClassType.NetWorth -> NetWorthReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.AccountBalance -> AccountBalanceReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.ProfitAndLoss -> ProfitAndLossReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.Projects -> ProjectsReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.IncomeCategory -> IncomeCategoriesReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.ExpenseCategory -> ExpenseCategoriesReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.DynamicsInCategories -> DynamicsInCategoriesReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.DailyExpenses -> DailyExpensesReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.Receivers -> ReceiversReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             ReportClassType.Tags -> TagsReportCalculator(
                 configuration,
                 database,
-                preferenceAccessor
+                preferenceAccessor,
+                platform
             )
 
             else -> TODO("Not yet implemented")

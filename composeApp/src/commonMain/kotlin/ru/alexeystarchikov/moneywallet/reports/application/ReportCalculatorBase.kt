@@ -6,18 +6,21 @@ import androidx.paging.PagingData
 import androidx.room.RoomRawQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.Month
 import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -26,14 +29,13 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.util.Calendar
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 abstract class ReportCalculatorBase(
     protected val configuration: ReportConfiguration,
     protected val database: MoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor
+    private val preferenceAccessor: TransactionPreferenceAccessor,
+    protected val platform: Platform
 ) : ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Months3
 
@@ -56,7 +58,7 @@ abstract class ReportCalculatorBase(
         TODO("Not implemented")
     }
 
-    suspend fun getFrequency(): ReportFrequency =
+    fun getFrequency(): ReportFrequency =
         configuration.reportFrequency(ReportFrequency.Month)
 
     suspend fun getCurrency(): Currency {
@@ -90,55 +92,50 @@ abstract class ReportCalculatorBase(
             .atEndOfDay()
     }
 
-    suspend fun increaseDate(sourceDate: LocalDate, period: ReportFrequency): LocalDate {
-        val calendar = Calendar.getInstance(Locale.getDefault()).apply {
-            timeInMillis = sourceDate.atTime(0, 0)
-                .toInstant(TimeZone.currentSystemDefault())
-                .toEpochMilliseconds()
-        }
-        when (period) {
-            ReportFrequency.Day -> calendar.add(Calendar.DATE, 1)
+    fun increaseDate(sourceDate: LocalDate, period: ReportFrequency): LocalDate {
+        var calendar = sourceDate
+        calendar = when (period) {
+            ReportFrequency.Day -> calendar.plus(1, DateTimeUnit.DAY)
             ReportFrequency.Week -> {
-                val fdow = calendar.firstDayOfWeek
-                if (calendar.get(Calendar.DAY_OF_WEEK) != fdow) {
-                    val dow = calendar.get(Calendar.DAY_OF_WEEK)
-                    if (fdow == Calendar.SUNDAY) {
-                        calendar.add(Calendar.DATE, dow - 7)
-                    } else {
-                        calendar.add(Calendar.DATE, -dow + fdow)
-                    }
+                val fdow = platform.firstDayOfWeek
+                if (calendar.dayOfWeek.isoDayNumber != fdow) {
+                    val dow = calendar.dayOfWeek.isoDayNumber
+                    calendar = if (fdow > dow)
+                        calendar.minus(fdow - dow + 1, DateTimeUnit.DAY)
+                    else
+                        calendar.minus(dow - fdow, DateTimeUnit.DAY)
                 }
-                calendar.add(Calendar.DATE, 7)
+                calendar.plus(1, DateTimeUnit.WEEK)
             }
 
             ReportFrequency.Month -> {
-                if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
-                    calendar.set(Calendar.DAY_OF_MONTH, 1)
-                calendar.add(Calendar.MONTH, 1)
+                if (calendar.dayOfMonth != 1)
+                    calendar = LocalDate(calendar.year, calendar.month, 1)
+                calendar.plus(1, DateTimeUnit.MONTH)
             }
 
             ReportFrequency.Year -> {
-                if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
-                    calendar.set(Calendar.DAY_OF_MONTH, 1)
-                if (calendar.get(Calendar.MONTH) != Calendar.JANUARY)
-                    calendar.set(Calendar.MONTH, Calendar.JANUARY)
-                calendar.add(Calendar.YEAR, 1)
+                if (calendar.dayOfMonth != 1)
+                    calendar = LocalDate(calendar.year, calendar.month, 1)
+                if (calendar.month != Month.JANUARY)
+                    calendar = LocalDate(calendar.year, Month.JANUARY, 1)
+                calendar.plus(1, DateTimeUnit.YEAR)
             }
 
             ReportFrequency.CustomYear -> {
-                if (calendar.get(Calendar.DAY_OF_MONTH) != 1)
-                    calendar.set(Calendar.DAY_OF_MONTH, 1)
-                val month = configuration.yearStartMonth.monthNumber - 1
-                if (calendar.get(Calendar.MONTH) != month)
-                    calendar.set(Calendar.MONTH, month)
-                calendar.add(Calendar.YEAR, 1)
+                if (calendar.dayOfMonth != 1)
+                    calendar = LocalDate(calendar.year, calendar.month, 1)
+                val month = configuration.yearStartMonth.monthNumber
+                if (calendar.monthNumber != month)
+                    calendar = LocalDate(calendar.year, month, 1)
+                calendar.plus(1, DateTimeUnit.YEAR)
             }
         }
 
-        return LocalDate.fromEpochMilliseconds(calendar.timeInMillis)
+        return calendar
     }
 
-    suspend fun applyAccountsFilter(query: StringBuilder, table: String = "Transaction") {
+    fun applyAccountsFilter(query: StringBuilder, table: String = "Transaction") {
         val accounts = configuration.accounts
         if (!accounts.isNullOrEmpty()) {
             query
@@ -149,7 +146,7 @@ abstract class ReportCalculatorBase(
         }
     }
 
-    suspend fun applyReceiversFilter(query: StringBuilder, table: String = "Transaction") {
+    fun applyReceiversFilter(query: StringBuilder, table: String = "Transaction") {
         applyListCondition(
             query,
             configuration.receivers,
@@ -158,7 +155,7 @@ abstract class ReportCalculatorBase(
         )
     }
 
-    suspend fun applyCategoriesFilter(query: StringBuilder, table: String): Boolean {
+    fun applyCategoriesFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
             query,
             configuration.categories,
@@ -167,7 +164,7 @@ abstract class ReportCalculatorBase(
         )
     }
 
-    suspend fun applyProjectsFilter(query: StringBuilder, table: String): Boolean {
+    fun applyProjectsFilter(query: StringBuilder, table: String): Boolean {
         return applyListCondition(
             query,
             configuration.projects,
@@ -210,7 +207,7 @@ abstract class ReportCalculatorBase(
         return true
     }
 
-    suspend fun applyConfirmationFilter(query: StringBuilder, table: String = "Transaction") {
+    fun applyConfirmationFilter(query: StringBuilder, table: String = "Transaction") {
         val status = configuration.confirmation()
         if (status != ConfirmStatus.AnyTransaction) {
             query.append(" AND (`$table`.IsConfirmed=")
@@ -223,7 +220,7 @@ abstract class ReportCalculatorBase(
         }
     }
 
-    suspend fun applyTagsFilter(query: StringBuilder, table: String = "Transaction") {
+    fun applyTagsFilter(query: StringBuilder, table: String = "Transaction") {
         val without = configuration.withoutTags()
         val ids = configuration.tags
         if (without && ids == null)

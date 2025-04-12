@@ -1,15 +1,19 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
@@ -17,16 +21,14 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import java.text.SimpleDateFormat
-import java.util.Locale
 import kotlin.uuid.Uuid
 
 class NetWorthReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
+) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Year
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
@@ -80,14 +82,20 @@ class NetWorthReportCalculator(
         val items = ArrayList<ChartItem>()
         val total = dates[0].date.daysUntil(dates[1].date).toFloat()
         val sdf = when (getFrequency()) {
-            ReportFrequency.Day, ReportFrequency.Week -> SimpleDateFormat(
-                "d MMMM",
-                Locale.getDefault()
-            )
+            ReportFrequency.Day, ReportFrequency.Week -> LocalDateTime.Format {
+                dayOfMonth()
+                char(' ')
+                monthName(MonthNames(platform.getMonthNames()))
+            }
 
-            ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
+            ReportFrequency.Month -> LocalDateTime.Format {
+                monthName(MonthNames(platform.getShortMonthNames()))
+                char(' ')
+                yearTwoDigits(2000)
+            }
+
             ReportFrequency.Year, ReportFrequency.CustomYear ->
-                SimpleDateFormat("yyyy", Locale.getDefault())
+                LocalDateTime.Format { year() }
         }
         while (dates[0] < dates[1]) {
             val calendar = increaseDate(dates[0].date, getFrequency()).atTime(0, 0)
@@ -119,7 +127,7 @@ class NetWorthReportCalculator(
                     Id = Uuid.new(),
                     Date = dates[0],
                     Value = sum,
-                    Title = sdf.format(dates[0].toDate()),
+                    Title = sdf.format(dates[0]),
                     ValueText = currency.amountToText(sum),
                 )
                 items.add(item)

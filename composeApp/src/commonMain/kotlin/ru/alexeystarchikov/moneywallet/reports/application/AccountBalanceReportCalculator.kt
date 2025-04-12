@@ -1,14 +1,18 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
@@ -17,15 +21,13 @@ import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import java.text.SimpleDateFormat
-import java.util.Locale
 
 class AccountBalanceReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
+) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Year
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
@@ -63,11 +65,20 @@ class AccountBalanceReportCalculator(
                 "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week ->
-                SimpleDateFormat("d MMMM", Locale.getDefault())
+                LocalDateTime.Format {
+                    dayOfMonth()
+                    char(' ')
+                    monthName(MonthNames(platform.getMonthNames()))
+                }
 
-            ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
+            ReportFrequency.Month -> LocalDateTime.Format {
+                monthName(MonthNames(platform.getShortMonthNames()))
+                char(' ')
+                yearTwoDigits(2000)
+            }
+
             ReportFrequency.Year, ReportFrequency.CustomYear ->
-                SimpleDateFormat("yyyy", Locale.getDefault())
+                LocalDateTime.Format { year() }
         }
         val items: MutableList<AccountChartItem> = ArrayList()
         val sd = dates[0]
@@ -128,7 +139,7 @@ class AccountBalanceReportCalculator(
                 // Do not adding zero values, except chart already have some data
                 if (sum.compareTo(BigDecimal.ZERO) != 0 || chartItem.data.isNotEmpty()) {
                     val item = ChartItem(
-                        Title = sdf.format(dates[0].toDate()),
+                        Title = sdf.format(dates[0]),
                         Date = dates[0],
                         Value = sum,
                         ValueText = currency.amountToText(sum)

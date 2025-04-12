@@ -3,16 +3,21 @@ package ru.alexeystarchikov.moneywallet.reports.application
 import androidx.room.RoomRawQuery
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
@@ -21,15 +26,14 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import java.text.DateFormat
-import java.text.SimpleDateFormat
-import java.util.Locale
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 class DynamicsInCategoriesReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
+) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.HalfYear
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
@@ -50,11 +54,11 @@ class DynamicsInCategoriesReportCalculator(
         val currency = getCurrency()
         //Date range
         val dates = getDateRange()
-        val currencyStatement = if (currency.isMain) currencyRateStatement else String.format(
-            "(%s) / (%s)",
-            currencyRateStatement,
-            getCurrencyRateStatementForCurrency(currency.id.asString())
-        )
+        val currencyStatement =
+            if (currency.isMain)
+                currencyRateStatement
+            else
+                "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val transactionsConditions = StringBuilder()
         transactionsConditions.append("(`Transaction`.CategoryCategoryID IN ('%s'))")
         transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -76,27 +80,25 @@ class DynamicsInCategoriesReportCalculator(
         val items = ArrayList<ChartItem>()
         val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week -> //                sdf = new SimpleDateFormat("d MMMM", Locale.getDefault());
-                DateFormat.getDateInstance(DateFormat.SHORT)
+                LocalDateTime.Format { byUnicodePattern(platform.shortDateFormat) }
 
-            ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-            ReportFrequency.Year, ReportFrequency.CustomYear ->
-                SimpleDateFormat("yyyy", Locale.getDefault())
+            ReportFrequency.Month -> LocalDateTime.Format {
+                monthName(MonthNames(platform.getShortMonthNames()))
+                char(' ')
+                yearTwoDigits(2000)
+            }
+
+            ReportFrequency.Year, ReportFrequency.CustomYear -> LocalDateTime.Format { year() }
         }
         for (i in categories.indices) {
             val (id, name) = categories[i]
             val transactionsQuery =
                 "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${
-                    String.format(
-                        transactionsConditions.toString(),
-                        id.asString()
-                    )
+                    transactionsConditions.toString().replace("%s", id.asString())
                 }"
             val splitsQuery =
                 "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${
-                    String.format(
-                        splitConditions.toString(),
-                        id.asString()
-                    )
+                    splitConditions.toString().replace("%s", id.asString())
                 }"
             val totalDate = dates[0].date.daysUntil(dates[1].date).toFloat()
             var calendar = dates[0]
@@ -118,7 +120,7 @@ class DynamicsInCategoriesReportCalculator(
                     }
                 )
                 val item = ChartItem(
-                    Title = sdf.format(itemStartDate.toDate()),
+                    Title = sdf.format(itemStartDate),
                     Date = itemStartDate,
                     Value = sum,
                     ValueText = currency.amountToText(sum)

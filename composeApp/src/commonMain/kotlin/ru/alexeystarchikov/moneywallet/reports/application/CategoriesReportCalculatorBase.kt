@@ -1,13 +1,18 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
+import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.toInt
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -15,18 +20,14 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.CategoryChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.toInt
-import java.util.Arrays
 import kotlin.uuid.Uuid
 
 abstract class CategoriesReportCalculatorBase(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
+) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
     protected abstract suspend fun getDefaultCategories(): List<Category>
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
@@ -274,9 +275,7 @@ abstract class CategoriesReportCalculatorBase(
             list.remove(item)
             list.add(index[0]++, item)
             val level = database.categoryDao.getLevel(category.id)
-            val prefix = CharArray(5 * level)
-            Arrays.fill(prefix, ' ')
-            item.Title = String(prefix) + item.Title
+            item.Title = CharArray(level * 5) { ' ' }.concatToString() + item.Title
             val subCategories = database.categoryDao.getSubcategories(category.id)
             for (subCategory in subCategories) {
                 reorderCategory(subCategory, index, list)

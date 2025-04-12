@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
@@ -18,14 +19,14 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
-import java.util.Arrays
 import kotlin.uuid.Uuid
 
 class ProjectsReportCalculator(
     configuration: ReportConfiguration,
     database: MoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
-) : ReportCalculatorBase(configuration, database, preferenceAccessor), ReportCalculator {
+    preferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform
+) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
             return ReportCalculationResult()
@@ -265,9 +266,8 @@ class ProjectsReportCalculator(
             list.remove(item)
             list.add(index[0]++, item)
             val level = database.projectDao.getLevel(project.id)
-            val prefix = CharArray(5 * level)
-            Arrays.fill(prefix, ' ')
-            item.Title = String(prefix) + item.Title
+            val prefix = CharArray(level * 5) { ' ' }.concatToString()
+            item.Title = prefix + item.Title
             val subProjects = database.projectDao.getSubProjects(project.id)
             for (subProject in subProjects) {
                 reorderProject(subProject, index, list)
