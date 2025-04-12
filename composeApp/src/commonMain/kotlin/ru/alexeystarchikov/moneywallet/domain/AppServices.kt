@@ -15,4 +15,6 @@ interface AppServices {
     fun SelectFile(media: String, onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit)
 
     fun shareFile(fullPath: String, title: String = "", mediaType: String = "")
+
+    fun cancelNotification(notificationId: Int)
 }

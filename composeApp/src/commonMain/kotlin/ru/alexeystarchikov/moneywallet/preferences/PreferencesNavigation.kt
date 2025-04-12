@@ -6,9 +6,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.core.app.NotificationManagerCompat
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -17,8 +14,24 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_activity_title
+import moneywallet.composeapp.generated.resources.prefs_app_analytics
+import moneywallet.composeapp.generated.resources.prefs_application
+import moneywallet.composeapp.generated.resources.prefs_confirmations
+import moneywallet.composeapp.generated.resources.prefs_database
+import moneywallet.composeapp.generated.resources.prefs_security
+import moneywallet.composeapp.generated.resources.prefs_shortcuts
+import moneywallet.composeapp.generated.resources.prefs_shortcuts_create
+import moneywallet.composeapp.generated.resources.prefs_shortcuts_edit
+import moneywallet.composeapp.generated.resources.prefs_sync
+import moneywallet.composeapp.generated.resources.prefs_sync_view_sync_log
+import moneywallet.composeapp.generated.resources.prefs_transactions
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -30,14 +43,12 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation.CsvIm
 import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
-import ru.alexeystarchikov.moneywallet.preferences.presentation.NotificationsPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferenceScaffold
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesListContent
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.SecurityPreferencesScreen
-import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
@@ -61,7 +72,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
 
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_activity_title),
+                title = stringResource(Res.string.prefs_activity_title),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 val extendedPreferences by viewModel.extendedPreferences.collectAsState()
@@ -93,7 +104,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 koinViewModel<SecurityPreferencesViewModel>(viewModelStoreOwner = backStackEntry)
 
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_security),
+                title = stringResource(Res.string.prefs_security),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 SecurityPreferencesScreen(
@@ -129,7 +140,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_security),
+                title = stringResource(Res.string.prefs_security),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 val useBiometric = securityPreferencesViewModel.useBiometric.collectAsState()
@@ -166,7 +177,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         composable(route = PrefsScreen.ApplicationScreen.route) {
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_application),
+                title = stringResource(Res.string.prefs_application),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 ApplicationPreferencesContent(Modifier.padding(innerPaddings))
@@ -187,7 +198,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val scrollTo = it.arguments?.getString("scrollTo") ?: ""
 
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_transactions),
+                title = stringResource(Res.string.prefs_transactions),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 TransactionsPreferencesContent(
@@ -201,7 +212,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val shortcutsViewmodel =
                 koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_shortcuts),
+                title = stringResource(Res.string.prefs_shortcuts),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 ShortcutsPreferencesScreen(
@@ -234,10 +245,10 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             PreferenceScaffold(
                 title = stringResource(
-                    id = if (shortcutId.isNullOrBlank())
-                        R.string.prefs_shortcuts_create
+                    if (shortcutId.isNullOrBlank())
+                        Res.string.prefs_shortcuts_create
                     else
-                        R.string.prefs_shortcuts_edit
+                        Res.string.prefs_shortcuts_edit
                 ),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
@@ -398,7 +409,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         composable(route = PrefsScreen.ConfirmationsScreen.route) {
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_confirmations),
+                title = stringResource(Res.string.prefs_confirmations),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 ConfirmationsPreferencesContent(Modifier.padding(innerPaddings))
@@ -425,18 +436,17 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             )
         ) {
             val scrollTo = it.arguments?.getString("scrollTo") ?: ""
-            val notificationId = it.arguments?.getString("notificationId")?.toInt()
-            val localContext = LocalContext.current
+            val notificationId = it.arguments?.getString("notificationId")?.toIntOrNull()
 
+            val appServices = koinInject<AppServices>()
             LaunchedEffect(Unit) {
                 if (notificationId != null) {
-                    val notificationManager = NotificationManagerCompat.from(localContext)
-                    notificationManager.cancel(notificationId)
+                    appServices.cancelNotification(notificationId)
                 }
             }
 
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_database),
+                title = stringResource(Res.string.prefs_database),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 DatabasePreferencesContent(
@@ -472,8 +482,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         ) {
             val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
             val action = it.arguments?.getString("action")
-            val notificationId = it.arguments?.getString("notificationId")?.toInt()
-            val localContext = LocalContext.current
+            val notificationId = it.arguments?.getString("notificationId")?.toIntOrNull()
 
             LaunchedEffect(Unit) {
                 if (action == "ResetLicense") {
@@ -481,15 +490,15 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 }
             }
 
+            val appServices = koinInject<AppServices>()
             LaunchedEffect(Unit) {
                 if (notificationId != null) {
-                    val notificationManager = NotificationManagerCompat.from(localContext)
-                    notificationManager.cancel(notificationId)
+                    appServices.cancelNotification(notificationId)
                 }
             }
 
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_sync),
+                title = stringResource(Res.string.prefs_sync),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 SynchronizationPreferencesContent(
@@ -502,7 +511,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         composable(route = PrefsScreen.DatabaseCsvImportScreen.route) {
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_security),
+                title = stringResource(Res.string.prefs_security),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 CsvImportScreen(Modifier.padding(innerPaddings)) { navController.navigateUp() }
@@ -511,25 +520,25 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         composable(route = PrefsScreen.SynchronizationLogScreen.route) {
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_sync_view_sync_log),
+                title = stringResource(Res.string.prefs_sync_view_sync_log),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 SynchronizationLogScreen(Modifier.padding(innerPaddings))
             }
         }
 
-        composable(route = PrefsScreen.NotificationsScreen.route) {
-            PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_notifications),
-                onGoBack = { navController.navigateUp() }
-            ) { innerPaddings ->
-                NotificationsPreferencesContent(Modifier.padding(innerPaddings))
-            }
-        }
+//        composable(route = PrefsScreen.NotificationsScreen.route) {
+//            PreferenceScaffold(
+//                title = stringResource(Res.string.prefs_notifications),
+//                onGoBack = { navController.navigateUp() }
+//            ) { innerPaddings ->
+//                NotificationsPreferencesContent(Modifier.padding(innerPaddings))
+//            }
+//        }
 
         composable(route = PrefsScreen.AnalyticsScreen.route) {
             PreferenceScaffold(
-                title = stringResource(id = R.string.prefs_app_analytics),
+                title = stringResource(Res.string.prefs_app_analytics),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 AnalyticsContent(Modifier.padding(innerPaddings))

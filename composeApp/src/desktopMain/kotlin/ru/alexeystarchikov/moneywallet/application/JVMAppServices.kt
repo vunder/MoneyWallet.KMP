@@ -43,4 +43,8 @@ class JVMAppServices : AppServices {
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
     }
+
+    override fun cancelNotification(notificationId: Int) {
+        TODO("Not yet implemented")
+    }
 }

@@ -8,6 +8,7 @@ import android.os.Process
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
@@ -17,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.domain.AppServices
-import ru.alexeystarchikov.moneywallet.R
 import java.io.BufferedReader
 import java.io.File
 import java.io.IOException
@@ -145,5 +145,10 @@ class AndroidAppServices(private val context: Context) : AppServices {
             )
         }
         context.startActivity(chooser)
+    }
+
+    override fun cancelNotification(notificationId: Int) {
+        val notificationManager = NotificationManagerCompat.from(context)
+        notificationManager.cancel(notificationId)
     }
 }

@@ -48,4 +48,8 @@ class IOSAppServices : AppServices {
             activityViewController, animated = true, completion = null
         )
     }
+
+    override fun cancelNotification(notificationId: Int) {
+        TODO("Not yet implemented")
+    }
 }

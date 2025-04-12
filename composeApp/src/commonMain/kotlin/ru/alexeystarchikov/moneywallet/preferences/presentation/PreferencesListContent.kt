@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.presentation
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
@@ -19,18 +18,38 @@ import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_about
+import moneywallet.composeapp.generated.resources.prefs_app_analytics
+import moneywallet.composeapp.generated.resources.prefs_app_analytics_description
+import moneywallet.composeapp.generated.resources.prefs_app_description
+import moneywallet.composeapp.generated.resources.prefs_application
+import moneywallet.composeapp.generated.resources.prefs_confirmations
+import moneywallet.composeapp.generated.resources.prefs_confirmations_description
+import moneywallet.composeapp.generated.resources.prefs_database
+import moneywallet.composeapp.generated.resources.prefs_database_description
+import moneywallet.composeapp.generated.resources.prefs_notifications
+import moneywallet.composeapp.generated.resources.prefs_notifications_description
+import moneywallet.composeapp.generated.resources.prefs_security
+import moneywallet.composeapp.generated.resources.prefs_security_description
+import moneywallet.composeapp.generated.resources.prefs_shortcuts
+import moneywallet.composeapp.generated.resources.prefs_shortcuts_description
+import moneywallet.composeapp.generated.resources.prefs_sync
+import moneywallet.composeapp.generated.resources.prefs_sync_summary_changes
+import moneywallet.composeapp.generated.resources.prefs_sync_summary_error
+import moneywallet.composeapp.generated.resources.prefs_sync_summary_time
+import moneywallet.composeapp.generated.resources.prefs_transactions
+import moneywallet.composeapp.generated.resources.prefs_transactions_description
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.util.Calendar
-import java.util.Locale
+import ru.alexeystarchikov.moneywallet.services.TimeService
 
 @Composable
 fun PreferencesListContent(
@@ -47,82 +66,78 @@ fun PreferencesListContent(
             .verticalScroll(scrollState)
     ) {
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_security),
-            description = stringResource(id = R.string.prefs_security_description),
+            name = stringResource(Res.string.prefs_security),
+            description = stringResource(Res.string.prefs_security_description),
             icon = { Icon(Icons.Default.Security, null) }
         ) {
             onScreenClick(PreferenceScreen.Security)
         }
 
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_application),
-            description = stringResource(id = R.string.prefs_app_description),
+            name = stringResource(Res.string.prefs_application),
+            description = stringResource(Res.string.prefs_app_description),
             icon = { Icon(Icons.Default.Settings, null) }
         ) {
             onScreenClick(PreferenceScreen.Application)
         }
 
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_transactions),
-            description = stringResource(id = R.string.prefs_transactions_description),
+            name = stringResource(Res.string.prefs_transactions),
+            description = stringResource(Res.string.prefs_transactions_description),
             icon = { Icon(Icons.Default.Receipt, null) }
         ) {
             onScreenClick(PreferenceScreen.Transactions)
         }
 
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_shortcuts),
-            description = stringResource(id = R.string.prefs_shortcuts_description),
+            name = stringResource(Res.string.prefs_shortcuts),
+            description = stringResource(Res.string.prefs_shortcuts_description),
             icon = { Icon(Icons.Default.Link, null) }
         ) {
             onScreenClick(PreferenceScreen.Shortcuts)
         }
 
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_confirmations),
-            description = stringResource(id = R.string.prefs_confirmations_description),
+            name = stringResource(Res.string.prefs_confirmations),
+            description = stringResource(Res.string.prefs_confirmations_description),
             icon = { Icon(Icons.Default.Check, null) }
         ) {
             onScreenClick(PreferenceScreen.Confirmations)
         }
 
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_database),
-            description = stringResource(id = R.string.prefs_database_description),
+            name = stringResource(Res.string.prefs_database),
+            description = stringResource(Res.string.prefs_database_description),
             icon = { Icon(Icons.Default.DataUsage, null) }
         ) {
             onScreenClick(PreferenceScreen.Database)
         }
 
         val syncSummary = if (syncStatus != null) {
+            val timeService = koinInject<TimeService>()
             buildString(500) {
                 appendLine(
                     stringResource(
-                        id = R.string.prefs_sync_summary_time,
-                        DateUtils.getRelativeTimeSpanString(
-                            syncStatus.startTime.toDate().time,
-                            Calendar.getInstance(Locale.getDefault()).time.time,
-                            DateUtils.MINUTE_IN_MILLIS,
-                            DateUtils.FORMAT_ABBREV_ALL
-                        )
+                        Res.string.prefs_sync_summary_time,
+                        timeService.timeAgo(syncStatus.startTime)
                     ),
                 )
                 if (syncStatus.totalChanges > 0) {
                     appendLine(
                         stringResource(
-                            id = R.string.prefs_sync_summary_changes,
+                            Res.string.prefs_sync_summary_changes,
                             syncStatus.totalChanges
                         )
                     )
                 } else if (syncStatus.status == Status.Failure) {
-                    appendLine(stringResource(id = R.string.prefs_sync_summary_error))
+                    appendLine(stringResource(Res.string.prefs_sync_summary_error))
                 }
             }.trim()
         } else {
             null
         }
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_sync),
+            name = stringResource(Res.string.prefs_sync),
             description = syncSummary,
             icon = { Icon(Icons.Default.Sync, null) }
         ) {
@@ -131,23 +146,23 @@ fun PreferencesListContent(
 
         if (extendedPreferences)
             SettingsClickable(
-                name = stringResource(id = R.string.prefs_notifications),
-                description = stringResource(id = R.string.prefs_notifications_description),
+                name = stringResource(Res.string.prefs_notifications),
+                description = stringResource(Res.string.prefs_notifications_description),
                 icon = { Icon(Icons.Default.Notifications, null) }
             ) {
                 onScreenClick(PreferenceScreen.Notifications)
             }
 
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_app_analytics),
-            description = stringResource(id = R.string.prefs_app_analytics_description),
+            name = stringResource(Res.string.prefs_app_analytics),
+            description = stringResource(Res.string.prefs_app_analytics_description),
             icon = { Icon(Icons.Default.BugReport, null) }
         ) {
             onScreenClick(PreferenceScreen.Analytics)
         }
 
         SettingsClickable(
-            name = stringResource(id = R.string.prefs_about),
+            name = stringResource(Res.string.prefs_about),
             description = BuildKonfig.ShortVersion,
             icon = { Icon(Icons.Outlined.Info, null) }
         ) {
