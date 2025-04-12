@@ -5,10 +5,14 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_sync_auto
+import moneywallet.composeapp.generated.resources.prefs_sync_auto_period
+import moneywallet.composeapp.generated.resources.prefs_sync_auto_period_titles
+import moneywallet.composeapp.generated.resources.prefs_sync_auto_wifi_only
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
@@ -46,7 +50,7 @@ fun AutoSyncComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_sync_auto),
+        name = stringResource(Res.string.prefs_sync_auto),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -58,10 +62,10 @@ fun SyncPeriodComponent(
     enabled: State<Boolean>,
     onChange: (SyncPeriod) -> Unit
 ) {
-    val names = stringArrayResource(id = R.array.prefs_sync_auto_period_titles)
+    val names = stringArrayResource(Res.array.prefs_sync_auto_period_titles)
     val items = SyncPeriod.entries.associateWith { names[it.ordinal] }.toImmutableMap()
     SettingsSelector(
-        name = stringResource(id = R.string.prefs_sync_auto_period),
+        name = stringResource(Res.string.prefs_sync_auto_period),
         state = value,
         items = items,
         enabled = enabled.value,
@@ -76,7 +80,7 @@ fun WifiOnlyComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_sync_auto_wifi_only),
+        name = stringResource(Res.string.prefs_sync_auto_wifi_only),
         state = value,
         enabled = enabled.value,
         onClick = { onChange(!value.value) }

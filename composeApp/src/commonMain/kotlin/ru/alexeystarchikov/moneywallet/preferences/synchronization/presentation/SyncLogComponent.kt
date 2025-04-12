@@ -5,22 +5,23 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_sync_view_sync_log
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun SyncLogComponent(onClick: () -> Unit) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_sync_view_sync_log),
+        name = stringResource(Res.string.prefs_sync_view_sync_log),
         icon = { Icon(Icons.AutoMirrored.Filled.List, null) },
         onClick = onClick
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewSyncLogComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

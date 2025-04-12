@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.application
 
-import android.os.Build
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.mimetis.dotmim.sync.SyncResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -17,17 +17,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
-import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SynchronizationWorkerConfigurator
-import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
@@ -40,14 +40,15 @@ import kotlin.math.pow
 class SynchronizationPreferencesViewModel(
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
-    private val workDb: WorkDatabase,
+    private val workDb: IWorkDatabase,
     private val authWrapper: AuthLayerWrapper,
     private val licenseService: LicenseService,
-    private val syncWorkerConfigurator: SynchronizationWorkerConfigurator,
-    private val appServices: AppServices
+    private val syncStatusProvider: SynchronizationStatusProvider,
+    private val appServices: AppServices,
+    private val platform: Platform
 ) : ViewModel() {
     val latestStatusFlow =
-        workDb.workDao.lastTaskWork(SynchronizationWorker::class.simpleName ?: "")
+        workDb.workDao.lastTaskWork("SynchronizationWorker")
             .filterNotNull()
             .flatMapLatest { work -> workDb.worklogDao.get(work.id).map { work to it } }
             .map { log ->
@@ -230,27 +231,27 @@ class SynchronizationPreferencesViewModel(
             .appendLine("License validity is ${it?.validity} (id is ${it?.id})")
             .append("UserId=").appendLine(authWrapper.userId)
             .append("App ").appendLine(BuildKonfig.VERSION_NAME)
-            .append("Android ").append(Build.VERSION.RELEASE).append(" SDK")
-            .appendLine(Build.VERSION.SDK_INT)
-            .appendLine("${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildKonfig.FLAVOR} ")
+            .appendLine(platform.name)
+            .appendLine(platform.deviceName)
             .append("Flavor=").appendLine(BuildKonfig.FLAVOR)
             .appendLine("DB_VERSION=$DB_VERSION")
-//                    database.openHelper.readableDatabase.query("SELECT Date, VersionMajor, VersionMinor, AndroidVersion  FROM Version ORDER BY VersionMajor DESC, VersionMinor DESC, AndroidVersion DESC").use {cursor ->
-//                        if (cursor.moveToNext()) {
-//                            detailsBuilder
-//                                .append("Last DB update: ")
-//                                .append("Date=").append(cursor.getString(0)).append(", ")
-//                                .append("VersionMajor=").append(cursor.getInt(1)).append(", ")
-//                                .append("VersionMinor=").append(cursor.getInt(2)).append(", ")
-//                                .append("AndroidVersion=").appendLine(cursor.getInt(3))
-//                        }
-//                    }
         detailsBuilder
             .appendLine()
             .appendLine("Describe your problem...")
 
         detailsBuilder.toString()
     }.first()
+
+    val syncInProgress = syncStatusProvider.syncInProgress
+    val syncRunStatus = syncStatusProvider.syncRunStatus
+
+    fun launchSync(): Boolean {
+        if (syncStatusProvider.isRunning)
+            return false
+
+        syncStatusProvider.launchOnce(authWrapper.userId, authWrapper.authHeader)
+        return true
+    }
 
     init {
         viewModelScope.launch {
@@ -261,9 +262,9 @@ class SynchronizationPreferencesViewModel(
                 syncPreferenceAccessor.autoSyncWifiOnlyFlow
             ) { enabled, autoSync, period, wifiOnly ->
                 if (enabled && autoSync) {
-                    syncWorkerConfigurator.runPeriodically(2.0.pow(period.value), wifiOnly)
+                    syncStatusProvider.runPeriodically(2.0.pow(period.value), wifiOnly)
                 } else {
-                    syncWorkerConfigurator.cancelPeriodical()
+                    syncStatusProvider.cancelPeriodical()
                 }
             }.collect {}
         }

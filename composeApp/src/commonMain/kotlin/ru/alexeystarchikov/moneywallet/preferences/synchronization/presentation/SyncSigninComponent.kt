@@ -10,9 +10,12 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_sync_provider
+import moneywallet.composeapp.generated.resources.prefs_sync_sign_in
+import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
@@ -51,7 +54,7 @@ fun SyncProviderComponent(
 ) {
     val providerValues = AuthProvider.entries.associateWith { it.name }.toImmutableMap()
     SettingsSelector(
-        name = stringResource(id = R.string.prefs_sync_provider),
+        name = stringResource(Res.string.prefs_sync_provider),
         enabled = enabled,
         state = value,
         items = providerValues,
@@ -62,7 +65,7 @@ fun SyncProviderComponent(
 @Composable
 fun SigninComponent(enabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_sync_sign_in),
+        name = stringResource(Res.string.prefs_sync_sign_in),
         icon = { Icon(Icons.AutoMirrored.Filled.Login, null) },
         enabled = enabled,
         onClick = onClick
@@ -72,7 +75,7 @@ fun SigninComponent(enabled: Boolean, onClick: () -> Unit) {
 @Composable
 fun SignoutComponent(onClick: () -> Unit) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_sync_sign_out),
+        name = stringResource(Res.string.prefs_sync_sign_out),
         icon = { Icon(Icons.AutoMirrored.Filled.Logout, null) },
         onClick = onClick
     )

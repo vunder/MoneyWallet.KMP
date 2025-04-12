@@ -1,47 +1,57 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.util.Log
-import com.android.billingclient.api.*
+import com.android.billingclient.api.AcknowledgePurchaseParams
+import com.android.billingclient.api.BillingClient
+import com.android.billingclient.api.BillingClientStateListener
+import com.android.billingclient.api.BillingFlowParams
+import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
+import com.android.billingclient.api.Purchase
+import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryPurchasesParams
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import java.io.Closeable
 
-class SubscriptionHelper(
+class GooglePlaySubscriptionHelper(
+    private val context: Context,
     private val purchaseService: PurchaseService,
     private val licenseService: LicenseService,
     private val authWrapper: AuthLayerWrapper,
     private val scope: CoroutineScope
-) : Closeable {
+) : SubscriptionHelper, Closeable {
     private var googleBillingClient: BillingClient? = null
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
     private var errorHandler: (() -> Unit)? = null
 
-    fun setShowProgressHandler(handler: ((String) -> Unit)?) {
+    override fun setShowProgressHandler(handler: ((String) -> Unit)?) {
         this.showProgressHandler = handler
     }
 
-    fun setHideProgressHandler(handler: (() -> Unit)?) {
+    override fun setHideProgressHandler(handler: (() -> Unit)?) {
         this.hideProgressHandler = handler
     }
 
-    fun setErrorHandler(handler: (() -> Unit)?) {
+    override fun setErrorHandler(handler: (() -> Unit)?) {
         this.errorHandler = handler
     }
 
-    fun launchBilling(activity: Activity, onError: (String) -> Unit) {
+    override fun launchBilling(onError: (String) -> Unit) {
         destroyGoogleBillingClient()
-        googleBillingClient = BillingClient.newBuilder(activity)
+        googleBillingClient = BillingClient.newBuilder(context)
             .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
             .setListener { billingResult, purchases ->
                 var subscriptionPurchase: Purchase? = null
@@ -60,7 +70,7 @@ class SubscriptionHelper(
                         googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) {
                             if (it.responseCode == BillingClient.BillingResponseCode.OK)
                                 googlePayComplete(
-                                    activity,
+                                    context,
                                     subscriptionPurchase!!.orderId!!,
                                     subscriptionPurchase!!.isAutoRenewing,
                                     subscriptionPurchase!!.purchaseToken,
@@ -74,7 +84,7 @@ class SubscriptionHelper(
                         }
                     } else
                         googlePayComplete(
-                            activity,
+                            context,
                             subscriptionPurchase.orderId!!,
                             subscriptionPurchase.isAutoRenewing,
                             subscriptionPurchase.purchaseToken,
@@ -115,7 +125,7 @@ class SubscriptionHelper(
                                 googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
                                     if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
                                         googlePayComplete(
-                                            activity,
+                                            context,
                                             subscriptionPurchase!!.orderId!!,
                                             subscriptionPurchase!!.isAutoRenewing,
                                             subscriptionPurchase!!.purchaseToken,
@@ -129,7 +139,7 @@ class SubscriptionHelper(
                                 }
                             } else
                                 googlePayComplete(
-                                    activity,
+                                    context,
                                     subscriptionPurchase!!.orderId!!,
                                     subscriptionPurchase!!.isAutoRenewing,
                                     subscriptionPurchase!!.purchaseToken,
@@ -141,10 +151,10 @@ class SubscriptionHelper(
                                     subscriptionPurchase!!.developerPayload
                                 )
                         else
-                            querySkuDetails(activity)
+                            querySkuDetails()
                     }
                 } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                    onError(activity.getString(R.string.prefs_purchase_google_error))
+                    onError(context.getString(R.string.prefs_purchase_google_error))
                     destroyGoogleBillingClient()
                 } else {
                     logError("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
@@ -165,7 +175,7 @@ class SubscriptionHelper(
     fun onNewIntent(intent: Intent?) {
     }
 
-    private fun querySkuDetails(activity: Activity) {
+    private fun querySkuDetails() {
         val queryProductDetailsParams =
             QueryProductDetailsParams.newBuilder()
                 .setProductList(
@@ -190,6 +200,7 @@ class SubscriptionHelper(
                         )
                     )
                     .build()
+                val activity = (context as AndroidApp).activity!!
                 googleBillingClient?.launchBillingFlow(activity, billingFlowParams)
             } else {
                 logError("Error while getting sku details " + billingResult.debugMessage)

@@ -19,7 +19,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
@@ -45,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.SubscriptionHelper
+import ru.alexeystarchikov.moneywallet.helpers.GooglePlaySubscriptionHelper
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
@@ -61,9 +60,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import sh.measure.android.Measure
-
-val LocalSubscriptionHelper =
-    staticCompositionLocalOf<SubscriptionHelper> { error("No SubscriptionHelper provided") }
 
 class MainActivity : ComposableActivityBase() {
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
@@ -90,7 +86,7 @@ class MainActivity : ComposableActivityBase() {
 
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
-    private lateinit var subscriptionHelper: SubscriptionHelper
+    private lateinit var subscriptionHelper: GooglePlaySubscriptionHelper
     private var notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
@@ -146,7 +142,8 @@ class MainActivity : ComposableActivityBase() {
                 .show()
         }
 
-        subscriptionHelper = SubscriptionHelper(
+        subscriptionHelper = GooglePlaySubscriptionHelper(
+            context = applicationContext,
             purchaseService = purchaseService,
             licenseService = licenseService,
             authWrapper = authWrapper,

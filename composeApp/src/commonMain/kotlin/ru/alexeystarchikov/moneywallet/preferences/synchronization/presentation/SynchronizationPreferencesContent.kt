@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
-import android.app.Activity
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.rememberScrollState
@@ -18,15 +17,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.prefs_sync_data_processing
+import moneywallet.composeapp.generated.resources.prefs_sync_data_processing_message
+import moneywallet.composeapp.generated.resources.prefs_sync_license_error
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.LocalSubscriptionHelper
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
@@ -38,7 +42,6 @@ fun SynchronizationPreferencesContent(
     onLogScreen: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val localContext = LocalContext.current
     val subscriptionHelper = LocalSubscriptionHelper.current
 
     Column(
@@ -81,14 +84,14 @@ fun SynchronizationPreferencesContent(
                         snackbarHostState.currentSnackbarData?.dismiss()
                         coroutineScope.launch {
                             snackbarHostState.showSnackbar(
-                                message = localContext.getString(R.string.prefs_sync_license_error),
+                                message = getString(Res.string.prefs_sync_license_error),
                                 duration = SnackbarDuration.Indefinite,
                                 withDismissAction = true
                             )
                         }
                     }
 
-                    subscriptionHelper.launchBilling(localContext as Activity) {
+                    subscriptionHelper.launchBilling {
                         snackbarHostState.currentSnackbarData?.dismiss()
                         coroutineScope.launch {
                             snackbarHostState.showSnackbar(
@@ -141,11 +144,11 @@ fun SynchronizationPreferencesContent(
             }
             if (showDataUsage) {
                 AlertDialog(
-                    title = { Text(stringResource(id = R.string.prefs_sync_data_processing)) },
-                    text = { Text(stringResource(id = R.string.prefs_sync_data_processing_message)) },
+                    title = { Text(stringResource(Res.string.prefs_sync_data_processing)) },
+                    text = { Text(stringResource(Res.string.prefs_sync_data_processing_message)) },
                     confirmButton = {
                         TextButton(onClick = { showDataUsage = false }) {
-                            Text(stringResource(id = R.string.dialog_ok))
+                            Text(stringResource(Res.string.dialog_ok))
                         }
                     },
                     onDismissRequest = {

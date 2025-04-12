@@ -6,16 +6,23 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_sync_license_expired
+import moneywallet.composeapp.generated.resources.prefs_sync_license_free_license
+import moneywallet.composeapp.generated.resources.prefs_sync_license_invalid
+import moneywallet.composeapp.generated.resources.prefs_sync_license_no_data
+import moneywallet.composeapp.generated.resources.prefs_sync_license_not_active
+import moneywallet.composeapp.generated.resources.prefs_sync_license_not_approved
+import moneywallet.composeapp.generated.resources.prefs_sync_license_purchased_from
+import moneywallet.composeapp.generated.resources.prefs_sync_license_purchased_license
+import moneywallet.composeapp.generated.resources.prefs_sync_support_request
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.text.DateFormat
 
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
@@ -32,11 +39,11 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 //    if (showFreeMonthDialog) {
 //        AlertDialog(
 //            properties = DialogProperties(dismissOnBackPress = false),
-//            title = { Text(stringResource(id = R.string.prefs_sync_free_title)) },
-//            text = { Text(stringResource(id = R.string.prefs_sync_free_message)) },
+//            title = { Text(stringResource(Res.string.prefs_sync_free_title)) },
+//            text = { Text(stringResource(Res.string.prefs_sync_free_message)) },
 //            dismissButton = {
 //                TextButton(onClick = { showFreeMonthDialog = false }) {
-//                    Text(stringResource(id = R.string.dialog_cancel))
+//                    Text(stringResource(Res.string.dialog_cancel))
 //                }
 //            },
 //            confirmButton = {
@@ -44,7 +51,7 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 //                    showFreeMonthDialog = false
 //                    viewModel.getLicenseViaProVersion(localContext)
 //                }) {
-//                    Text(stringResource(id = R.string.prefs_sync_free_agree))
+//                    Text(stringResource(Res.string.prefs_sync_free_agree))
 //                }
 //            },
 //            onDismissRequest = { showFreeMonthDialog = false }
@@ -66,35 +73,31 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
         name = when (status) {
-            SyncLicenseStatus.NoData -> stringResource(id = R.string.prefs_sync_license_no_data)
+            SyncLicenseStatus.NoData -> stringResource(Res.string.prefs_sync_license_no_data)
             is SyncLicenseStatus.FreeSubscription -> {
-                val dateString =
-                    DateFormat.getDateInstance(DateFormat.LONG)
-                        .format(status.expirationDate.toDate())
-                stringResource(id = R.string.prefs_sync_license_free_license, dateString)
+                val dateString = status.expirationDate.toString()
+                stringResource(Res.string.prefs_sync_license_free_license, dateString)
             }
 
             is SyncLicenseStatus.Subscription -> {
-                val dateString =
-                    DateFormat.getDateInstance(DateFormat.LONG)
-                        .format(status.expirationDate.toDate())
-                stringResource(id = R.string.prefs_sync_license_purchased_license, dateString)
+                val dateString = status.expirationDate.toString()
+                stringResource(Res.string.prefs_sync_license_purchased_license, dateString)
             }
 
-            SyncLicenseStatus.InvalidNotApproved -> stringResource(id = R.string.prefs_sync_license_not_approved)
-            SyncLicenseStatus.InvalidExpired -> stringResource(id = R.string.prefs_sync_license_expired)
-            SyncLicenseStatus.InvalidInactive -> stringResource(id = R.string.prefs_sync_license_not_active)
-            SyncLicenseStatus.Invalid -> stringResource(id = R.string.prefs_sync_license_invalid)
+            SyncLicenseStatus.InvalidNotApproved -> stringResource(Res.string.prefs_sync_license_not_approved)
+            SyncLicenseStatus.InvalidExpired -> stringResource(Res.string.prefs_sync_license_expired)
+            SyncLicenseStatus.InvalidInactive -> stringResource(Res.string.prefs_sync_license_not_active)
+            SyncLicenseStatus.Invalid -> stringResource(Res.string.prefs_sync_license_invalid)
         },
         enabled = enabled,
         description = when (status) {
             is SyncLicenseStatus.FreeSubscription -> stringResource(
-                id = R.string.prefs_sync_license_purchased_from,
+                Res.string.prefs_sync_license_purchased_from,
                 status.store
             )
 
             is SyncLicenseStatus.Subscription -> stringResource(
-                id = R.string.prefs_sync_license_purchased_from,
+                Res.string.prefs_sync_license_purchased_from,
                 status.store
             )
 
@@ -108,7 +111,7 @@ fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick:
 @Composable
 fun SupportComponent(onClick: () -> Unit) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_sync_support_request),
+        name = stringResource(Res.string.prefs_sync_support_request),
         icon = {
             Icon(
                 Icons.Default.Support,

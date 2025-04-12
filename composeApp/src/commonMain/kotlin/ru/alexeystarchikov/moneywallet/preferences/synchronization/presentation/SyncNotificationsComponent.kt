@@ -8,12 +8,17 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_sync_notifications_settings
+import moneywallet.composeapp.generated.resources.prefs_sync_notifications_show_only_with_results
+import moneywallet.composeapp.generated.resources.prefs_sync_notifications_show_only_with_results_summary
+import moneywallet.composeapp.generated.resources.prefs_sync_notifications_show_results
+import moneywallet.composeapp.generated.resources.prefs_sync_notifications_show_results_summary
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -23,7 +28,7 @@ fun SyncNotificationsComponent(viewModel: SynchronizationPreferencesViewModel) {
         viewModel.showSyncNotificationsWithResultsOnly.collectAsState()
 
     SettingsGroup(
-        name = stringResource(id = R.string.prefs_sync_notifications_settings),
+        name = stringResource(Res.string.prefs_sync_notifications_settings),
         icon = { Icon(Icons.Default.Notifications, null) }
     ) {
         ShowSyncResultsComponent(
@@ -45,8 +50,8 @@ fun ShowSyncResultsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_sync_notifications_show_results),
-        description = stringResource(id = R.string.prefs_sync_notifications_show_results_summary),
+        name = stringResource(Res.string.prefs_sync_notifications_show_results),
+        description = stringResource(Res.string.prefs_sync_notifications_show_results_summary),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -59,8 +64,8 @@ fun ShowResultsOnlyComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_sync_notifications_show_only_with_results),
-        description = stringResource(id = R.string.prefs_sync_notifications_show_only_with_results_summary),
+        name = stringResource(Res.string.prefs_sync_notifications_show_only_with_results),
+        description = stringResource(Res.string.prefs_sync_notifications_show_only_with_results_summary),
         state = value,
         enabled = enabled.value,
         onClick = { onChange(!value.value) }

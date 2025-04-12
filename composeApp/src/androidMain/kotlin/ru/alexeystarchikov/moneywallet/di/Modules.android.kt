@@ -371,8 +371,9 @@ val viewModelsModule = module {
             workDb = get(),
             authWrapper = get(named("GenericSync")),
             licenseService = get(),
-            syncWorkerConfigurator = get(),
-            appServices = get()
+            syncStatusProvider = get(),
+            appServices = get(),
+            platform = get()
         )
     }
     viewModelOf(::SecurityPreferencesViewModel)

@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
-import android.text.format.DateUtils
-import androidx.compose.animation.graphics.ExperimentalAnimationGraphicsApi
-import androidx.compose.animation.graphics.res.animatedVectorResource
-import androidx.compose.animation.graphics.res.rememberAnimatedVectorPainter
-import androidx.compose.animation.graphics.vector.AnimatedImageVector
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
@@ -18,22 +19,25 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.work.WorkInfo
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.rotate
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.toDate
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_sync_button
+import moneywallet.composeapp.generated.resources.prefs_sync_button_description
+import moneywallet.composeapp.generated.resources.prefs_sync_button_progress
+import moneywallet.composeapp.generated.resources.prefs_sync_last_sync_status
+import moneywallet.composeapp.generated.resources.prefs_sync_summary_changes
+import moneywallet.composeapp.generated.resources.prefs_sync_summary_error
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
-import java.util.Calendar
-import java.util.Locale
-import java.util.concurrent.ExecutionException
-import kotlin.math.max
+import ru.alexeystarchikov.moneywallet.services.TimeService
 
 @Composable
 fun SyncStatusComponent(
@@ -42,63 +46,47 @@ fun SyncStatusComponent(
 ) {
     val lastStatus by viewModel.latestStatusFlow.collectAsState(initial = null)
     val coroutineScope = rememberCoroutineScope()
-    val localContext = LocalContext.current
 
     var running by remember { mutableStateOf(false) }
-    var runInfo by remember { mutableStateOf<WorkInfo?>(null) }
+    var runInfo by remember { mutableStateOf<SyncRunStatus?>(null) }
 
     LaunchedEffect(true) {
-        SynchronizationWorker.getWorkInfosFlow(localContext).collect {
-            runInfo = it.maxByOrNull { workInfo ->
-                max(
-                    workInfo.progress.getLong("LAST_EXECUTED_TIME", 0),
-                    workInfo.outputData.getLong("LAST_EXECUTED_TIME", 0)
-                )
-            }
-            running = it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING }
+        viewModel.syncInProgress.collect {
+            running = it
+        }
+    }
+    LaunchedEffect(true) {
+        viewModel.syncRunStatus.collect {
+            runInfo = it
         }
     }
 
     RunSyncComponent(running, runInfo) {
-        try {
-            if (running) {
-                coroutineScope.launch {
-                    snackbarHostState.showSnackbar(
-                        message = "Already running sync",
-                        duration = SnackbarDuration.Long
-                    )
-                }
-            } else {
-                SynchronizationWorker.launchOnce(
-                    localContext,
-                    userId = viewModel.userId,
-                    authHeader = viewModel.authHeader,
-                    wifiOnly = false
+        if (running) {
+            coroutineScope.launch {
+                snackbarHostState.showSnackbar(
+                    message = "Already running sync",
+                    duration = SnackbarDuration.Long
                 )
             }
-        } catch (ignored: ExecutionException) {
+        } else {
+            viewModel.launchSync()
         }
     }
 
     if (lastStatus != null) {
+        val timeService = koinInject<TimeService>()
         val summary = buildString(500) {
-            appendLine(
-                DateUtils.getRelativeTimeSpanString(
-                    lastStatus!!.startTime.toDate().time,
-                    Calendar.getInstance(Locale.getDefault()).time.time,
-                    DateUtils.MINUTE_IN_MILLIS,
-                    DateUtils.FORMAT_ABBREV_ALL
-                )
-            )
+            appendLine(timeService.timeAgo(lastStatus!!.startTime))
             if (lastStatus!!.totalChanges > 0) {
                 appendLine(
                     stringResource(
-                        id = R.string.prefs_sync_summary_changes,
+                        Res.string.prefs_sync_summary_changes,
                         lastStatus!!.totalChanges
                     )
                 )
             } else if (lastStatus!!.status == Status.Failure) {
-                appendLine(stringResource(id = R.string.prefs_sync_summary_error))
+                appendLine(stringResource(Res.string.prefs_sync_summary_error))
             }
         }.trim()
 
@@ -117,27 +105,35 @@ fun SyncStatusComponent(
     }
 }
 
-@OptIn(ExperimentalAnimationGraphicsApi::class)
 @Composable
-fun RunSyncComponent(isRunning: Boolean, runInfo: WorkInfo?, onClick: () -> Unit) {
-    val image = AnimatedImageVector.animatedVectorResource(R.drawable.ic_sync_animated)
-    val progress = runInfo?.progress?.getInt(SynchronizationWorker.PROGRESS_VALUE, -1) ?: -1
-    val progressMessage = runInfo?.progress?.getString(SynchronizationWorker.PROGRESS_MESSAGE)
+fun RunSyncComponent(isRunning: Boolean, runInfo: SyncRunStatus?, onClick: () -> Unit) {
+    val progress = runInfo?.progress ?: -1
+    val progressMessage = runInfo?.progressMessage
     val summary = when {
-        runInfo?.state?.isFinished != false || !isRunning -> stringResource(R.string.prefs_sync_button_description)
+        runInfo?.finished != false || !isRunning -> stringResource(Res.string.prefs_sync_button_description)
         !progressMessage.isNullOrEmpty() && progress >= 0 -> "$progressMessage…$progress%"
-        progress >= 0 -> "${stringResource(R.string.prefs_sync_button_progress)}$progress%"
+        progress >= 0 -> "${stringResource(Res.string.prefs_sync_button_progress)}$progress%"
         !progressMessage.isNullOrEmpty() -> progressMessage
-        else -> stringResource(R.string.prefs_sync_button_progress)
+        else -> stringResource(Res.string.prefs_sync_button_progress)
     }
 
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_sync_button),
+        name = stringResource(Res.string.prefs_sync_button),
         description = summary,
         icon = {
+            val infiniteTransition = rememberInfiniteTransition()
+            val rotation by infiniteTransition.animateFloat(
+                initialValue = 0f,
+                targetValue = (if (isRunning) 360f else 0f),
+                animationSpec = infiniteRepeatable(
+                    animation = tween(2000),
+                    repeatMode = RepeatMode.Restart
+                )
+            )
             Icon(
-                painter = rememberAnimatedVectorPainter(image, isRunning),
-                contentDescription = null
+                imageVector = Icons.Default.Sync,
+                contentDescription = stringResource(Res.string.prefs_sync_button),
+                modifier = Modifier.rotate(rotation)
             )
         },
         enabled = !isRunning,
@@ -151,7 +147,7 @@ fun LastSyncStatusComponent(
     onClick: () -> Unit
 ) {
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_sync_last_sync_status),
+        name = stringResource(Res.string.prefs_sync_last_sync_status),
         description = status,
         icon = { Icon(Icons.Outlined.Info, null) },
         onClick = onClick
