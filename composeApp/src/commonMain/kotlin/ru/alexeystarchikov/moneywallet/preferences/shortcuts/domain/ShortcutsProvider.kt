@@ -43,4 +43,7 @@ interface ShortcutsProvider {
      * Remove shortcut with @param id
      */
     fun remove(id: String)
+
+    fun installQrCodeScanShortcut()
+    fun removeQrCodeScanShortcut()
 }

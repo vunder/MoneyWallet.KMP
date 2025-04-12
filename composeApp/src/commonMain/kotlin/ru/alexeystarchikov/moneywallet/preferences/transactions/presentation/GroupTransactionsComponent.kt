@@ -6,9 +6,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_trn_group_transactions
+import moneywallet.composeapp.generated.resources.prefs_trn_group_transactions_description
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -18,8 +20,8 @@ fun GroupTransactionsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_group_transactions),
-        description = stringResource(id = R.string.prefs_trn_group_transactions_description),
+        name = stringResource(Res.string.prefs_trn_group_transactions),
+        description = stringResource(Res.string.prefs_trn_group_transactions_description),
         state = value,
         icon = Icons.Default.JoinFull,
         onClick = { onChange(!value.value) }

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.transactions.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
@@ -10,10 +11,12 @@ import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 
 class TransactionsPreferencesViewModel(
     private val preferenceAccessor: TransactionPreferenceAccessor,
-    private val appPreferenceAccessor: ApplicationPreferenceAccessor
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val shortcutsProvider: ShortcutsProvider
 ) : ViewModel() {
     val preserveDecimals = preferenceAccessor.preserveDecimalsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -149,6 +152,9 @@ class TransactionsPreferencesViewModel(
     fun setGroupTransactions(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setGroupTransactions(value)
     }
+
+    fun installQrCodeScanShortcut() = shortcutsProvider.installQrCodeScanShortcut()
+    fun removeQrCodeScanShortcut() = shortcutsProvider.removeQrCodeScanShortcut()
 
     private fun hasCredentials(login: String?, password: String?) =
         !login.isNullOrBlank() && !password.isNullOrBlank()

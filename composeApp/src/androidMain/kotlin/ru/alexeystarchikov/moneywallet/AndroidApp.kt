@@ -69,7 +69,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.preferences.transactions.di.transactionsModule
 import ru.alexeystarchikov.moneywallet.reports.di.reportsModule
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -135,7 +134,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 calendarModule,
                 viewModelScopedModule,
                 appRateModule,
-                transactionsModule,
                 reportsModule,
                 transactionEditModule,
                 networkModule

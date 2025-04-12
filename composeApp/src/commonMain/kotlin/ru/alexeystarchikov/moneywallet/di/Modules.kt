@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.di
 
 import org.koin.core.module.Module
+import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.bind
@@ -33,6 +34,8 @@ import ru.alexeystarchikov.moneywallet.getPlatform
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsUseCasesImpl
+import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
@@ -82,6 +85,7 @@ val sharedModule = module {
 
 val transactionProcessingModule = module {
     singleOf(::MemoProcessorImpl).bind<MemoProcessor>()
+    factoryOf(::TransactionsUseCasesImpl).bind<TransactionsUseCasesFactory>()
 }
 
 expect val databaseModule: Module

@@ -32,20 +32,59 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringArrayResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import moneywallet.composeapp.generated.resources.AccountText
+import moneywallet.composeapp.generated.resources.AmountText
+import moneywallet.composeapp.generated.resources.CategoryText
+import moneywallet.composeapp.generated.resources.ContactText
+import moneywallet.composeapp.generated.resources.MemoText
+import moneywallet.composeapp.generated.resources.ProjectText
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.prefs_trn_activate_category_search
+import moneywallet.composeapp.generated.resources.prefs_trn_activate_project_search
+import moneywallet.composeapp.generated.resources.prefs_trn_activate_receiver_search
+import moneywallet.composeapp.generated.resources.prefs_trn_auto_correct_amount
+import moneywallet.composeapp.generated.resources.prefs_trn_auto_correct_amount_description
+import moneywallet.composeapp.generated.resources.prefs_trn_auto_fill_all_fields
+import moneywallet.composeapp.generated.resources.prefs_trn_auto_fill_fields
+import moneywallet.composeapp.generated.resources.prefs_trn_auto_fill_transaction
+import moneywallet.composeapp.generated.resources.prefs_trn_auto_fill_transaction_summary
+import moneywallet.composeapp.generated.resources.prefs_trn_autogenerate_number
+import moneywallet.composeapp.generated.resources.prefs_trn_autogenerate_number_summary
+import moneywallet.composeapp.generated.resources.prefs_trn_default_location_usage
+import moneywallet.composeapp.generated.resources.prefs_trn_editing_category
+import moneywallet.composeapp.generated.resources.prefs_trn_fill_in_split
+import moneywallet.composeapp.generated.resources.prefs_trn_fill_in_split_description
+import moneywallet.composeapp.generated.resources.prefs_trn_preserve_decimals
+import moneywallet.composeapp.generated.resources.prefs_trn_preserve_decimals_summary
+import moneywallet.composeapp.generated.resources.prefs_trn_scan_receipt_category
+import moneywallet.composeapp.generated.resources.prefs_trn_scan_receipt_fns_login
+import moneywallet.composeapp.generated.resources.prefs_trn_scan_receipt_fns_login_description
+import moneywallet.composeapp.generated.resources.prefs_trn_scan_receipt_login
+import moneywallet.composeapp.generated.resources.prefs_trn_scan_receipt_password
+import moneywallet.composeapp.generated.resources.prefs_trn_show_scan_icon
+import moneywallet.composeapp.generated.resources.prefs_trn_use_contacts
+import moneywallet.composeapp.generated.resources.prefs_trn_view_category
+import moneywallet.composeapp.generated.resources.prefs_trn_view_date_format
+import moneywallet.composeapp.generated.resources.prefs_trn_view_date_format_titles
+import moneywallet.composeapp.generated.resources.prefs_trn_view_date_format_values
+import moneywallet.composeapp.generated.resources.prefs_trn_view_show_time
+import moneywallet.composeapp.generated.resources.prefs_trn_view_show_time_description
+import moneywallet.composeapp.generated.resources.search
+import moneywallet.composeapp.generated.resources.splits_text
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.CheckboxRow
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -53,20 +92,17 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
-import ru.alexeystarchikov.moneywallet.helpers.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ReceiptInfoServiceImpl
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
-import java.util.Locale
 
 @Composable
 fun TransactionsPreferencesContent(
     modifier: Modifier = Modifier,
     destination: String = ""
 ) {
-    val localContext = LocalContext.current
     val viewModel = koinViewModel<TransactionsPreferencesViewModel>()
     val preserveDecimals = viewModel.preserveDecimals.collectAsState()
     val showTime = viewModel.showTime.collectAsState()
@@ -110,7 +146,7 @@ fun TransactionsPreferencesContent(
 
         PrefsDivider()
 
-        SettingsGroup(name = stringResource(id = R.string.prefs_trn_view_category)) {
+        SettingsGroup(name = stringResource(Res.string.prefs_trn_view_category)) {
             ShowTimeComponent(
                 value = showTime,
                 onChange = viewModel::setShowTime
@@ -134,7 +170,7 @@ fun TransactionsPreferencesContent(
 
         PrefsDivider()
 
-        SettingsGroup(name = stringResource(id = R.string.prefs_trn_editing_category)) {
+        SettingsGroup(name = stringResource(Res.string.prefs_trn_editing_category)) {
             AutoFillTransactionComponent(
                 value = transactionAutoFill,
                 onChange = viewModel::setTransactionAutoFill
@@ -156,7 +192,7 @@ fun TransactionsPreferencesContent(
                 onChange = viewModel::setUseLocationByDefault
             )
 
-            SettingsGroup(name = stringResource(id = R.string.search)) {
+            SettingsGroup(name = stringResource(Res.string.search)) {
 
                 ActivateReceiverSearchComponent(
                     value = activateReceiverSearch,
@@ -188,16 +224,16 @@ fun TransactionsPreferencesContent(
         if (viewModel.isRussian) {
             PrefsDivider()
 
-            SettingsGroup(name = stringResource(id = R.string.prefs_trn_scan_receipt_category)) {
+            SettingsGroup(name = stringResource(Res.string.prefs_trn_scan_receipt_category)) {
                 ShowQrScanIconComponent(
                     value = showQrScanIcon,
                     onChange = {
                         viewModel.setShowQrScanIcon(it)
-                        if (Locale.getDefault().language.lowercase().contains("ru")) {
+                        if (viewModel.isRussian) {
                             if (it) {
-                                ShortcutsHelper.installQrCodeScanShortcut(localContext)
+                                viewModel.installQrCodeScanShortcut()
                             } else {
-                                ShortcutsHelper.removeQrCodeScanShortcut(localContext)
+                                viewModel.removeQrCodeScanShortcut()
                             }
                         }
                     }
@@ -216,7 +252,7 @@ fun TransactionsPreferencesContent(
                         text = { Text(fnsMessage) },
                         confirmButton = {
                             TextButton(onClick = { fnsMessage = "" }) {
-                                Text(stringResource(id = R.string.dialog_ok))
+                                Text(stringResource(Res.string.dialog_ok))
                             }
                         },
                         onDismissRequest = { fnsMessage = "" }
@@ -260,8 +296,8 @@ fun PreserveDecimalsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_preserve_decimals),
-        description = stringResource(id = R.string.prefs_trn_preserve_decimals_summary),
+        name = stringResource(Res.string.prefs_trn_preserve_decimals),
+        description = stringResource(Res.string.prefs_trn_preserve_decimals_summary),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -273,8 +309,8 @@ fun ShowTimeComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_view_show_time),
-        description = stringResource(id = R.string.prefs_trn_view_show_time_description),
+        name = stringResource(Res.string.prefs_trn_view_show_time),
+        description = stringResource(Res.string.prefs_trn_view_show_time_description),
         state = value,
         icon = Icons.Default.AccessTime,
         onClick = { onChange(!value.value) }
@@ -286,11 +322,11 @@ fun DateFormatComponent(
     value: State<String>,
     onChange: (String) -> Unit
 ) {
-    val values = stringArrayResource(id = R.array.prefs_trn_view_date_format_values)
-    val names = stringArrayResource(id = R.array.prefs_trn_view_date_format_titles)
+    val values = stringArrayResource(Res.array.prefs_trn_view_date_format_values)
+    val names = stringArrayResource(Res.array.prefs_trn_view_date_format_titles)
 
     SettingsSelector(
-        name = stringResource(id = R.string.prefs_trn_view_date_format),
+        name = stringResource(Res.string.prefs_trn_view_date_format),
         description = names[values.indexOf(value.value).coerceAtLeast(0)],
         state = value,
         icon = { Icon(Icons.Default.DateRange, null) },
@@ -308,8 +344,8 @@ fun AutoFillTransactionComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_auto_fill_transaction),
-        description = stringResource(id = R.string.prefs_trn_auto_fill_transaction_summary),
+        name = stringResource(Res.string.prefs_trn_auto_fill_transaction),
+        description = stringResource(Res.string.prefs_trn_auto_fill_transaction_summary),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -336,7 +372,7 @@ fun AutoFillingFieldsComponent(
 
         AlertDialog(
             onDismissRequest = { openDialog = false },
-            title = { Text(text = stringResource(id = R.string.prefs_trn_auto_fill_fields)) },
+            title = { Text(text = stringResource(Res.string.prefs_trn_auto_fill_fields)) },
             text = {
                 AutoFillingFieldsDialog(
                     allChecked = allChecked,
@@ -362,19 +398,19 @@ fun AutoFillingFieldsComponent(
                     helper.setSplits(splitsChecked.value)
                     onSave(helper.state)
                 }) {
-                    Text(text = stringResource(id = R.string.dialog_ok))
+                    Text(text = stringResource(Res.string.dialog_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { openDialog = false }) {
-                    Text(text = stringResource(id = R.string.dialog_cancel))
+                    Text(text = stringResource(Res.string.dialog_cancel))
                 }
             }
         )
     }
 
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_trn_auto_fill_fields),
+        name = stringResource(Res.string.prefs_trn_auto_fill_fields),
         enabled = enabled.value,
         onClick = { openDialog = true }
     )
@@ -386,8 +422,8 @@ fun AutoCorrectAmountComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_auto_correct_amount),
-        description = stringResource(id = R.string.prefs_trn_auto_correct_amount_description),
+        name = stringResource(Res.string.prefs_trn_auto_correct_amount),
+        description = stringResource(Res.string.prefs_trn_auto_correct_amount_description),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -399,7 +435,7 @@ fun UseLocationByDefaultComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_default_location_usage),
+        name = stringResource(Res.string.prefs_trn_default_location_usage),
         state = value,
         icon = Icons.Default.LocationOn,
         onClick = { onChange(!value.value) }
@@ -412,7 +448,7 @@ fun ActivateReceiverSearchComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_activate_receiver_search),
+        name = stringResource(Res.string.prefs_trn_activate_receiver_search),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -424,7 +460,7 @@ fun ActivateCategorySearchComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_activate_category_search),
+        name = stringResource(Res.string.prefs_trn_activate_category_search),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -436,7 +472,7 @@ fun ActivateProjectSearchComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_activate_project_search),
+        name = stringResource(Res.string.prefs_trn_activate_project_search),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -448,7 +484,7 @@ fun UseContactsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_use_contacts),
+        name = stringResource(Res.string.prefs_trn_use_contacts),
         state = value,
         icon = Icons.Default.Contacts,
         onClick = { onChange(!value.value) }
@@ -461,8 +497,8 @@ fun AutoGenerateTransactionNumberComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_autogenerate_number),
-        description = stringResource(id = R.string.prefs_trn_autogenerate_number_summary),
+        name = stringResource(Res.string.prefs_trn_autogenerate_number),
+        description = stringResource(Res.string.prefs_trn_autogenerate_number_summary),
         icon = Icons.Default.Numbers,
         state = value,
         onClick = { onChange(!value.value) }
@@ -475,7 +511,7 @@ fun ShowQrScanIconComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_show_scan_icon),
+        name = stringResource(Res.string.prefs_trn_show_scan_icon),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -487,8 +523,8 @@ fun FillSplitsFromReceiptComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.prefs_trn_fill_in_split),
-        description = stringResource(id = R.string.prefs_trn_fill_in_split_description),
+        name = stringResource(Res.string.prefs_trn_fill_in_split),
+        description = stringResource(Res.string.prefs_trn_fill_in_split_description),
         state = value,
         onClick = { onChange(!value.value) }
     )
@@ -510,28 +546,28 @@ fun SignInToFnsComponent(
 
         AlertDialog(
             onDismissRequest = { openDialog = false },
-            title = { Text(stringResource(R.string.prefs_trn_scan_receipt_fns_login)) },
+            title = { Text(stringResource(Res.string.prefs_trn_scan_receipt_fns_login)) },
             text = { FnsLoginDialog(loginText, passwordText) },
             confirmButton = {
                 TextButton(onClick = {
                     openDialog = false
                     onSave(loginText.value, passwordText.value)
                 }) {
-                    Text(text = stringResource(id = R.string.dialog_ok))
+                    Text(text = stringResource(Res.string.dialog_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { openDialog = false }) {
-                    Text(text = stringResource(id = R.string.dialog_cancel))
+                    Text(text = stringResource(Res.string.dialog_cancel))
                 }
             }
         )
     }
 
     SettingsClickable(
-        name = stringResource(id = R.string.prefs_trn_scan_receipt_fns_login),
+        name = stringResource(Res.string.prefs_trn_scan_receipt_fns_login),
         description = if (!signedIn.value)
-            stringResource(id = R.string.prefs_trn_scan_receipt_fns_login_description)
+            stringResource(Res.string.prefs_trn_scan_receipt_fns_login_description)
         else
             ":)",
         enabled = enabled.value,
@@ -552,48 +588,48 @@ private fun AutoFillingFieldsDialog(
 ) {
     Column {
         CheckboxRow(
-            name = stringResource(R.string.prefs_trn_auto_fill_all_fields),
+            name = stringResource(Res.string.prefs_trn_auto_fill_all_fields),
             checked = allChecked.value,
             onCheckedChange = { allChecked.value = !allChecked.value }
         )
         CheckboxRow(
-            name = stringResource(R.string.AccountText),
+            name = stringResource(Res.string.AccountText),
             checked = accountChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { accountChecked.value = !accountChecked.value }
         )
         CheckboxRow(
-            name = stringResource(R.string.AmountText),
+            name = stringResource(Res.string.AmountText),
             checked = amountChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { amountChecked.value = !amountChecked.value }
         )
         CheckboxRow(
-            name = stringResource(R.string.CategoryText),
+            name = stringResource(Res.string.CategoryText),
             checked = categoryChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { categoryChecked.value = !categoryChecked.value }
         )
         CheckboxRow(
-            name = stringResource(R.string.ProjectText),
+            name = stringResource(Res.string.ProjectText),
             checked = projectChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { projectChecked.value = !projectChecked.value }
         )
         CheckboxRow(
-            name = stringResource(R.string.ContactText),
+            name = stringResource(Res.string.ContactText),
             checked = contactChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { contactChecked.value = !contactChecked.value }
         )
         CheckboxRow(
-            name = stringResource(R.string.MemoText),
+            name = stringResource(Res.string.MemoText),
             checked = memoChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { memoChecked.value = !memoChecked.value }
         )
         CheckboxRow(
-            name = stringResource(R.string.splits_text),
+            name = stringResource(Res.string.splits_text),
             checked = splitsChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { splitsChecked.value = !splitsChecked.value }
@@ -606,13 +642,13 @@ private fun FnsLoginDialog(login: MutableState<String?>, password: MutableState<
     Column {
         TextField(
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(id = R.string.prefs_trn_scan_receipt_login)) },
+            label = { Text(stringResource(Res.string.prefs_trn_scan_receipt_login)) },
             value = login.value ?: "",
             onValueChange = { login.value = it.ifBlank { null } }
         )
         TextField(
             modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(id = R.string.prefs_trn_scan_receipt_password)) },
+            label = { Text(stringResource(Res.string.prefs_trn_scan_receipt_password)) },
             value = password.value ?: "",
             onValueChange = { password.value = it.ifBlank { null } },
             keyboardOptions = KeyboardOptions.Default.copy(

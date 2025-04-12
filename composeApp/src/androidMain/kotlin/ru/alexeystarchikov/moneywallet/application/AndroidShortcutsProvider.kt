@@ -7,9 +7,12 @@ import android.content.pm.ShortcutInfo
 import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import androidx.core.net.toUri
+import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.helpers.ShortcutsHelper
+import ru.alexeystarchikov.moneywallet.helpers.ShortcutsHelper.ID
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
@@ -182,5 +185,34 @@ class AndroidShortcutsProvider(
             .setIcon(Icon.createWithResource(context, R.drawable.ic_add_shortcut_24dp))
             .setIntent(browserIntent)
             .build()
+    }
+
+    override fun installQrCodeScanShortcut() {
+        val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+        if (shortcutManager.dynamicShortcuts.find { it.id == "qrcode_scan" } != null)
+            return
+
+        val intent = Intent(Intent.ACTION_VIEW)
+            .setPackage(BuildKonfig.APPLICATION_ID)
+            .setClass(context, MainActivity::class.java)
+        intent.data = "SCAN_QR_CODE".toUri()
+        intent.putExtra(ID, "qrcode_scan")
+        val shortcutInfo = ShortcutInfo.Builder(context, "qrcode_scan")
+            .setShortLabel(context.getString(R.string.qrcode_scan))
+            .setLongLabel(context.getString(R.string.qrcode_scan))
+            .setIcon(
+                Icon.createWithResource(
+                    context,
+                    R.drawable.qrcode_scan_shortcut_24dp
+                )
+            )
+            .setIntent(intent)
+            .build()
+        shortcutManager?.addDynamicShortcuts(listOf(shortcutInfo))
+    }
+
+    override fun removeQrCodeScanShortcut() {
+        val shortcutManager = context.getSystemService(ShortcutManager::class.java)
+        shortcutManager.removeDynamicShortcuts(listOf("qrcode_scan"))
     }
 }

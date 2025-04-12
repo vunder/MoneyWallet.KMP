@@ -1,16 +1,8 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.content.Context
 import android.content.Intent
-import android.content.pm.ShortcutInfo
-import android.content.pm.ShortcutManager
-import android.graphics.drawable.Icon
 import android.os.Bundle
-import androidx.core.net.toUri
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.MainActivity
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.uuid.Uuid
 
@@ -26,35 +18,6 @@ object ShortcutsHelper {
     private const val ACCOUNT = "extra_account"
     private const val TAGS = "extra_tags"
     private const val CONTACT = "extra_contact"
-
-    fun removeQrCodeScanShortcut(context: Context) {
-        val shortcutManager = context.getSystemService(ShortcutManager::class.java)
-        shortcutManager.removeDynamicShortcuts(listOf("qrcode_scan"))
-    }
-
-    fun installQrCodeScanShortcut(context: Context) {
-        val shortcutManager = context.getSystemService(ShortcutManager::class.java)
-        if (shortcutManager.dynamicShortcuts.find { it.id == "qrcode_scan" } != null)
-            return
-
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setPackage(BuildKonfig.APPLICATION_ID)
-            .setClass(context, MainActivity::class.java)
-        intent.data = "SCAN_QR_CODE".toUri()
-        intent.putExtra(ID, "qrcode_scan")
-        val shortcutInfo = ShortcutInfo.Builder(context, "qrcode_scan")
-            .setShortLabel(context.getString(R.string.qrcode_scan))
-            .setLongLabel(context.getString(R.string.qrcode_scan))
-            .setIcon(
-                Icon.createWithResource(
-                    context,
-                    R.drawable.qrcode_scan_shortcut_24dp
-                )
-            )
-            .setIntent(intent)
-            .build()
-        shortcutManager?.addDynamicShortcuts(listOf(shortcutInfo))
-    }
 
     fun setData(intent: Intent, transaction: Transaction, tags: List<String?>?) {
         intent
