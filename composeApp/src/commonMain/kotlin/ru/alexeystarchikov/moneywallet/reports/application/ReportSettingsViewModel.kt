@@ -20,7 +20,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -36,7 +36,7 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ReportSettingsViewModel(
-    private val database: MoneyWalletDatabase
+    private val database: IMoneyWalletDatabase
 ) : ViewModel() {
     private val _type = MutableStateFlow(ReportClassType.None)
     private val _configuration = MutableStateFlow<ReportConfiguration?>(null)
