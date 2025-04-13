@@ -9,6 +9,7 @@ import androidx.paging.map
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,6 +30,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.byUnicodePattern
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -53,7 +55,7 @@ class ReportDetailsViewModel(
     private val configLoader: ReportConfigLoader,
     private val reportEnumerator: ReportEnumerator,
     private val reportCalculatorFactory: ReportCalculatorFactory,
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val _reportType =
@@ -83,13 +85,23 @@ class ReportDetailsViewModel(
     val calculator = _calculator
 
     val reportTitle = _presenter
-        .flatMapLatest { (reportType, configName) -> reportEnumerator.getTitle(reportType, configName) }
+        .flatMapLatest { (reportType, configName) ->
+            reportEnumerator.getTitle(
+                reportType,
+                configName
+            )
+        }
         .map { it.getText() }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val reportDescription = _presenter
         .filterNotNull()
-        .flatMapLatest { (reportType, configName) -> reportEnumerator.getDescription(reportType, configName) }
+        .flatMapLatest { (reportType, configName) ->
+            reportEnumerator.getDescription(
+                reportType,
+                configName
+            )
+        }
         .map { it.getText() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
 
@@ -213,7 +225,7 @@ class ReportDetailsViewModel(
         configLoader.save(
             presenter.reportType,
             presenter.configName,
-            _configuration.replayCache.last()
+            _configuration.first()
         )
         savedStateHandle["reportType"] = ReportClassType.None
         savedStateHandle["reportType"] = presenter.reportType
@@ -221,13 +233,11 @@ class ReportDetailsViewModel(
         _changes.update { 0 }
     }
 
-    fun saveCurrentConfiguration() {
-        viewModelScope.launch {
-            val presenter = _presenter.first()
-            val config = _configuration.first()
-            configLoader.save(presenter.first, presenter.second, config)
-            _changes.update { 0 }
-        }
+    fun saveCurrentConfiguration() = viewModelScope.launch(Dispatchers.IO) {
+        val presenter = _presenter.first()
+        val config = _configuration.first()
+        configLoader.save(presenter.first, presenter.second, config)
+        _changes.update { 0 }
     }
 
     fun dataChanged() = _changes.update { it + 1 }
