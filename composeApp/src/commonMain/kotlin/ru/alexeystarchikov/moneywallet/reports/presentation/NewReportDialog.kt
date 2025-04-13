@@ -12,11 +12,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.report_settings_new_report_description
+import moneywallet.composeapp.generated.resources.report_settings_new_report_name
+import moneywallet.composeapp.generated.resources.report_settings_save_new_report
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
@@ -36,12 +41,12 @@ fun NewReportDialog(
 
     AlertDialog(
         onDismissRequest = onDismissRequest,
-        title = { Text(text = stringResource(id = R.string.report_settings_save_new_report)) },
+        title = { Text(text = stringResource(Res.string.report_settings_save_new_report)) },
         text = {
             Card {
                 Column {
                     TextField(
-                        label = { Text(text = stringResource(id = R.string.report_settings_new_report_name)) },
+                        label = { Text(text = stringResource(Res.string.report_settings_new_report_name)) },
                         value = reportName,
                         onValueChange = { reportName = it },
                         keyboardOptions = KeyboardOptions.Default.copy(
@@ -52,7 +57,7 @@ fun NewReportDialog(
                         singleLine = true
                     )
                     TextField(
-                        label = { Text(text = stringResource(id = R.string.report_settings_new_report_description)) },
+                        label = { Text(text = stringResource(Res.string.report_settings_new_report_description)) },
                         value = reportDescription,
                         onValueChange = { reportDescription = it },
                         keyboardOptions = KeyboardOptions.Default.copy(
@@ -67,7 +72,7 @@ fun NewReportDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismissRequest) {
-                Text(text = stringResource(id = R.string.dialog_cancel))
+                Text(text = stringResource(Res.string.dialog_cancel))
             }
         },
         confirmButton = {
@@ -83,7 +88,7 @@ fun NewReportDialog(
                 },
                 enabled = reportName.isNotBlank() && reportDescription.isNotBlank()
             ) {
-                Text(text = stringResource(id = R.string.dialog_ok))
+                Text(text = stringResource(Res.string.dialog_ok))
             }
         }
     )

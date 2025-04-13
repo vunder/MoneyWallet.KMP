@@ -64,7 +64,6 @@ fun ProfitAndLossBarChartView(
     }
 
     val dates = list.map { dateFormat.format(it.Date) }
-
     val data = list.map { it as ProfitAndLossChartItem }
     val min = minOf(
         data.minOf { it.profit },

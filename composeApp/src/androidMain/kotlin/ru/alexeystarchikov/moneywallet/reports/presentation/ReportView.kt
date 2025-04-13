@@ -131,7 +131,7 @@ fun ReportViewScreen(
                             modifier = viewModifier,
                             frequency = frequency,
                             list = chartItems,
-                            currency = reportCurrency
+//                            currency = reportCurrency
                         )
                     } else {
                         ReportLineChartView(
