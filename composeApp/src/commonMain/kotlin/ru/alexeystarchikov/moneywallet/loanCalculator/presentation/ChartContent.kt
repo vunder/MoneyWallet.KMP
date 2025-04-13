@@ -1,24 +1,16 @@
 package ru.alexeystarchikov.moneywallet.loanCalculator.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.toArgb
 import io.github.koalaplot.core.bar.DefaultVerticalBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
-import io.github.koalaplot.core.line.LinePlot
-import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
-import io.github.koalaplot.core.xygraph.AxisStyle
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
-import io.github.koalaplot.core.xygraph.DefaultPoint
 import io.github.koalaplot.core.xygraph.XYGraph
-import io.github.koalaplot.core.xygraph.autoScaleXRange
-import io.github.koalaplot.core.xygraph.autoScaleYRange
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
@@ -26,9 +18,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.loanCalculator.domain.LoanData
-import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -40,12 +30,12 @@ fun ChartContent(
 ) {
     val periods = entries.data.map { it.period }
     val min = minOf(
-        entries.data.minOf { it.amount },
-        entries.data.minOf { it.amountLeft }
+        entries.data.minOfOrNull { it.amount } ?: 0.0,
+        entries.data.minOfOrNull { it.amountLeft } ?: 0.0
     ).toFloat()
     val max = maxOf(
-        entries.data.maxOf { it.amount },
-        entries.data.maxOf { it.amountLeft }
+        entries.data.maxOfOrNull { it.amount } ?: 0.0,
+        entries.data.maxOfOrNull { it.amountLeft } ?: 0.0
     ).toFloat()
 
     XYGraph(

@@ -156,10 +156,10 @@ fun ReportViewScreen(
                         ReportClassType.ProfitAndLoss -> {
                             ProfitAndLossBarChartView(
                                 modifier = viewModifier,
-                                title = reportTitle,
+//                                title = reportTitle,
                                 frequency = frequency,
                                 list = chartItems,
-                                currency = reportCurrency
+//                                currency = reportCurrency
                             )
                         }
 
