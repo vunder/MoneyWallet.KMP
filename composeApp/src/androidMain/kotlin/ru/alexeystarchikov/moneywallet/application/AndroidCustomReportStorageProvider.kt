@@ -109,5 +109,9 @@ class AndroidCustomReportStorageProvider(
             produceFile = { context.preferencesDataStoreFile(it) }
         )
     }
+
+    override fun delete(name: String) {
+        context.preferencesDataStoreFile(name).delete()
+    }
     // MultiProcessDataStoreFactory
 }

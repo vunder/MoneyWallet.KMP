@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.reports.models.TextUI
 import kotlin.uuid.Uuid
 
 @Composable
@@ -74,8 +75,8 @@ fun NewReportDialog(
                 onClick = {
                     val newPresenter = ReportPresenter(
                         reportType = reportType,
-                        name = reportName,
-                        description = reportDescription,
+                        name = TextUI.StringText(reportName),
+                        description = TextUI.StringText(reportDescription),
                         configName = Uuid.new().toString()
                     )
                     onConfirm(newPresenter)

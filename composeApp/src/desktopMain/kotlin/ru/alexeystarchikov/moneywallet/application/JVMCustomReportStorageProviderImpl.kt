@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
+import java.io.File
 
 class JVMCustomReportStorageProvider : CustomReportStorageProvider {
     private val _cache = mutableMapOf<String, DataStore<Preferences>>()
@@ -59,6 +60,10 @@ class JVMCustomReportStorageProvider : CustomReportStorageProvider {
         PreferenceDataStoreFactory.createWithPath(
             produceFile = { name.toPath() }
         )
+    }
+
+    override fun delete(name: String) {
+        File(name.toPath().toString()).delete()
     }
     // MultiProcessDataStoreFactory
 }

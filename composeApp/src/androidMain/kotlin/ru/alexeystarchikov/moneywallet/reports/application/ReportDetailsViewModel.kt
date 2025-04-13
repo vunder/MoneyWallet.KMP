@@ -84,11 +84,13 @@ class ReportDetailsViewModel(
 
     val reportTitle = _presenter
         .flatMapLatest { (reportType, configName) -> reportEnumerator.getTitle(reportType, configName) }
+        .map { it.getText() }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val reportDescription = _presenter
         .filterNotNull()
         .flatMapLatest { (reportType, configName) -> reportEnumerator.getDescription(reportType, configName) }
+        .map { it.getText() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
 
     val reportType = _reportType

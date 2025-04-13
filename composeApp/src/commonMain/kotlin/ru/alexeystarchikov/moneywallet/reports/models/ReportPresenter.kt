@@ -6,9 +6,10 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 @Immutable
 data class ReportPresenter(
     val reportType: ReportClassType,
-    val name: String,
-    val description: String,
+    val name: TextUI,
+    val description: TextUI,
     val configName: String? = null
 )
 
-val EmptyReportPresenter = ReportPresenter(ReportClassType.None, "", "")
+val EmptyReportPresenter =
+    ReportPresenter(ReportClassType.None, TextUI.StringText(""), TextUI.StringText(""))

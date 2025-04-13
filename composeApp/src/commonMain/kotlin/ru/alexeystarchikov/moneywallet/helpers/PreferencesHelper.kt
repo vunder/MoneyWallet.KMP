@@ -430,8 +430,8 @@ object PreferencesHelper {
                 val reportType = customReport.reportType.name
                 val reportClass = getReportExternalClassName(reportType) ?: continue
                 val configName = customReport.configName
-                val description = customReport.description
-                val reportName = customReport.name
+                val description = customReport.description.getText()
+                val reportName = customReport.name.getText()
                 builder
                     .append("<ReportInfo>")
                     .append("<ConfigName>")

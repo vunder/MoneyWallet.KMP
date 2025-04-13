@@ -45,12 +45,13 @@ fun ReportSimpleSelector(
         Row {
             Column {
                 Text(
-                    text = selectedReport.name,
+                    text = selectedReport.name.text(),
                     style = MaterialTheme.typography.titleLarge
                 )
-                if (selectedReport.description.isNotBlank())
+                val description = selectedReport.description.text()
+                if (description.isNotBlank())
                     Text(
-                        text = selectedReport.description,
+                        text = description,
                         style = MaterialTheme.typography.bodySmall
                     )
             }
@@ -69,8 +70,8 @@ fun ReportSimpleSelector(
                 enabled = report.configName != selectedReport.configName || report.reportType != selectedReport.reportType,
                 text = {
                     ReportSimpleItem(
-                        firstLine = report.name,
-                        secondLine = report.description,
+                        firstLine = report.name.text(),
+                        secondLine = report.description.text(),
 //                        hasIcon = report.configName == selectedReport.configName && report.reportType == selectedReport.reportType
                     )
 //                        ListItem(

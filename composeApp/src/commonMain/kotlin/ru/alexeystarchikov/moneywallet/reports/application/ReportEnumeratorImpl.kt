@@ -1,76 +1,94 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import android.content.Context
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_account_balance
+import moneywallet.composeapp.generated.resources.report_account_balance_description
+import moneywallet.composeapp.generated.resources.report_daily_expenses
+import moneywallet.composeapp.generated.resources.report_daily_expenses_description
+import moneywallet.composeapp.generated.resources.report_dynamics_in_categories
+import moneywallet.composeapp.generated.resources.report_dynamics_in_categories_description
+import moneywallet.composeapp.generated.resources.report_expense_categories
+import moneywallet.composeapp.generated.resources.report_expense_categories_description
+import moneywallet.composeapp.generated.resources.report_income_categories
+import moneywallet.composeapp.generated.resources.report_income_categories_description
+import moneywallet.composeapp.generated.resources.report_net_worth
+import moneywallet.composeapp.generated.resources.report_net_worth_description
+import moneywallet.composeapp.generated.resources.report_profit_and_loss
+import moneywallet.composeapp.generated.resources.report_profit_and_loss_description
+import moneywallet.composeapp.generated.resources.report_projects
+import moneywallet.composeapp.generated.resources.report_projects_description
+import moneywallet.composeapp.generated.resources.report_receivers
+import moneywallet.composeapp.generated.resources.report_receivers_description
+import moneywallet.composeapp.generated.resources.report_tags
+import moneywallet.composeapp.generated.resources.report_tags_description
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.reports.models.TextUI
 
 class ReportEnumeratorImpl(
-    private val context: Context,
-    storageProvider: CustomReportStorageProvider
+    private val storageProvider: CustomReportStorageProvider
 ) : ReportEnumerator {
     private val _preferences = storageProvider.get()
     private val _standardReports = listOf(
         ReportPresenter(
             ReportClassType.NetWorth,
-            context.getString(R.string.report_net_worth),
-            context.getString(R.string.report_net_worth_description)
+            TextUI.ResText(Res.string.report_net_worth),
+            TextUI.ResText(Res.string.report_net_worth_description)
         ),
         ReportPresenter(
             ReportClassType.AccountBalance,
-            context.getString(R.string.report_account_balance),
-            context.getString(R.string.report_account_balance_description)
+            TextUI.ResText(Res.string.report_account_balance),
+            TextUI.ResText(Res.string.report_account_balance_description)
         ),
         ReportPresenter(
             ReportClassType.ProfitAndLoss,
-            context.getString(R.string.report_profit_and_loss),
-            context.getString(R.string.report_profit_and_loss_description)
+            TextUI.ResText(Res.string.report_profit_and_loss),
+            TextUI.ResText(Res.string.report_profit_and_loss_description)
         ),
         ReportPresenter(
             ReportClassType.Projects,
-            context.getString(R.string.report_projects),
-            context.getString(R.string.report_projects_description)
+            TextUI.ResText(Res.string.report_projects),
+            TextUI.ResText(Res.string.report_projects_description)
         ),
         ReportPresenter(
             ReportClassType.IncomeCategory,
-            context.getString(R.string.report_income_categories),
-            context.getString(R.string.report_income_categories_description)
+            TextUI.ResText(Res.string.report_income_categories),
+            TextUI.ResText(Res.string.report_income_categories_description)
         ),
         ReportPresenter(
             ReportClassType.ExpenseCategory,
-            context.getString(R.string.report_expense_categories),
-            context.getString(R.string.report_expense_categories_description)
+            TextUI.ResText(Res.string.report_expense_categories),
+            TextUI.ResText(Res.string.report_expense_categories_description)
         ),
         ReportPresenter(
             ReportClassType.DynamicsInCategories,
-            context.getString(R.string.report_dynamics_in_categories),
-            context.getString(R.string.report_dynamics_in_categories_description)
+            TextUI.ResText(Res.string.report_dynamics_in_categories),
+            TextUI.ResText(Res.string.report_dynamics_in_categories_description)
         ),
         ReportPresenter(
             ReportClassType.DailyExpenses,
-            context.getString(R.string.report_daily_expenses),
-            context.getString(R.string.report_daily_expenses_description)
+            TextUI.ResText(Res.string.report_daily_expenses),
+            TextUI.ResText(Res.string.report_daily_expenses_description)
         ),
         ReportPresenter(
             ReportClassType.Receivers,
-            context.getString(R.string.report_receivers),
-            context.getString(R.string.report_receivers_description)
+            TextUI.ResText(Res.string.report_receivers),
+            TextUI.ResText(Res.string.report_receivers_description)
         ),
         ReportPresenter(
             ReportClassType.Tags,
-            context.getString(R.string.report_tags),
-            context.getString(R.string.report_tags_description)
+            TextUI.ResText(Res.string.report_tags),
+            TextUI.ResText(Res.string.report_tags_description)
         )
     )
 
@@ -81,7 +99,14 @@ class ReportEnumeratorImpl(
             .map { data ->
                 val descriptors = getDescriptors(data)
                 val customReports = descriptors
-                    .map { ReportPresenter(it.type, it.name, it.description, it.config) }
+                    .map {
+                        ReportPresenter(
+                            it.type,
+                            TextUI.StringText(it.name),
+                            TextUI.StringText(it.description),
+                            it.config
+                        )
+                    }
 
                 return@map customReports
             }
@@ -91,8 +116,8 @@ class ReportEnumeratorImpl(
             val descriptor = ReportDescriptor(
                 type = presenter.reportType,
                 config = presenter.configName ?: "",
-                name = presenter.name,
-                description = presenter.description,
+                name = presenter.name.getText(),
+                description = presenter.description.getText(),
                 order = it.asMap().size
             )
             it[stringPreferencesKey(getRecordName(presenter))] = Json.encodeToString(descriptor)
@@ -109,16 +134,11 @@ class ReportEnumeratorImpl(
                 data[stringPreferencesKey("${it.type.name}_${it.config}")] = Json.encodeToString(it)
             }
         }
-        val pn = String.format(
-            "Report_%s_%s",
-            presenter.reportType.name,
-            presenter.configName
-        )
-        val prefsFile = context.preferencesDataStoreFile(pn)
-        prefsFile.delete()
+        val pn = "Report_${presenter.reportType.name}_${presenter.configName}"
+        storageProvider.delete(pn)
     }
 
-    override fun getTitle(reportClassType: ReportClassType, configName: String?): Flow<String> {
+    override fun getTitle(reportClassType: ReportClassType, configName: String?): Flow<TextUI> {
         val flow = if (configName.isNullOrBlank() || configName == "Default") {
             flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.name)
         } else {
@@ -126,13 +146,13 @@ class ReportEnumeratorImpl(
                 .map { it.firstOrNull { i -> i.reportType == reportClassType && i.configName == configName } }
                 .map { it?.name }
         }
-        return flow.map { it ?: "<not found>" }
+        return flow.map { it ?: TextUI.StringText("<not found>") }
     }
 
     override fun getDescription(
         reportClassType: ReportClassType,
         configName: String?
-    ): Flow<String> {
+    ): Flow<TextUI> {
         val flow = if (configName.isNullOrBlank() || configName == "Default") {
             flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.description)
         } else {
@@ -140,7 +160,7 @@ class ReportEnumeratorImpl(
                 .map { it.firstOrNull { i -> i.reportType == reportClassType && i.configName == configName } }
                 .map { it?.description }
         }
-        return flow.map { it ?: "<not found>" }
+        return flow.map { it ?: TextUI.StringText("<not found>") }
     }
 
     private fun getDescriptors(data: Preferences): List<ReportDescriptor> {

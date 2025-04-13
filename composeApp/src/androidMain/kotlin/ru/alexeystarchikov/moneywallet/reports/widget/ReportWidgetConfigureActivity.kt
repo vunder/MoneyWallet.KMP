@@ -151,7 +151,7 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                                         glanceId
                                     ) {
                                         it[ReportWidget.NAME_KEY] =
-                                            selectedReportItem!!.presenter.name
+                                            selectedReportItem!!.presenter.name.getText()
                                         if (selectedReportItem!!.presenter.configName.isNullOrBlank())
                                             it.remove(ReportWidget.CONFIG_KEY)
                                         else
@@ -199,8 +199,8 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                     }
                     items(customReports, key = { it.presenter.configName ?: "" }) {
                         ReportsListWidgetItem(
-                            name = it.presenter.name,
-                            description = it.presenter.description,
+                            name = it.presenter.name.text(),
+                            description = it.presenter.description.text(),
                             mode = viewMode,
                             selected = selectedReportItem == it,
                             onClick = {
@@ -218,8 +218,8 @@ class ReportWidgetConfigureActivity : ComposableActivityBase() {
                 }
                 items(standardReports, key = { it.presenter.reportType.name + it.presenter.configName }) {
                     ReportsListWidgetItem(
-                        name = it.presenter.name,
-                        description = it.presenter.description,
+                        name = it.presenter.name.text(),
+                        description = it.presenter.description.text(),
                         mode = viewMode,
                         selected = selectedReportItem == it,
                         onClick = {
