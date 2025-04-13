@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet.reports.presentation.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_settings_accounts_all_accounts
+import moneywallet.composeapp.generated.resources.report_settings_accounts_no_accounts
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
 import kotlin.uuid.Uuid
@@ -31,9 +33,9 @@ fun getReportAccountsSettingsValue(
     return if (accounts == null) {
         stringResource(
             if (settings == ReportSettings.Accounts)
-                R.string.report_settings_accounts_all_accounts
+                Res.string.report_settings_accounts_all_accounts
             else
-                R.string.report_settings_accounts_no_accounts
+                Res.string.report_settings_accounts_no_accounts
         )
     } else {
         var value = allAccounts.filter { accounts.contains(it.id) }.map { it.name }.take(3).joinToString(", ")

@@ -34,10 +34,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.report_settings_check_all
+import moneywallet.composeapp.generated.resources.report_settings_tags
+import moneywallet.composeapp.generated.resources.report_settings_tags_all_tags
+import moneywallet.composeapp.generated.resources.report_settings_tags_with_any_tag_only
+import moneywallet.composeapp.generated.resources.report_settings_tags_with_or_without
+import moneywallet.composeapp.generated.resources.report_settings_tags_without_tags
+import moneywallet.composeapp.generated.resources.report_settings_tags_without_tags_state
+import moneywallet.composeapp.generated.resources.report_settings_uncheck_all
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import kotlin.math.min
@@ -51,12 +61,15 @@ fun getReportTagsSettingsValue(
     val withoutTags by viewModel.withoutTags.collectAsState(initial = false)
     return if (tags == null) {
         stringResource(
-            if (withoutTags) R.string.report_settings_tags_with_or_without else R.string.report_settings_tags_with_any_tag_only
+            if (withoutTags)
+                Res.string.report_settings_tags_with_or_without
+            else
+                Res.string.report_settings_tags_with_any_tag_only
         )
     } else {
         val tagNames = ArrayList<String>()
         if (withoutTags) {
-            tagNames.add(stringResource(R.string.report_settings_tags_without_tags_state))
+            tagNames.add(stringResource(Res.string.report_settings_tags_without_tags_state))
         }
         val allTags by viewModel.allTags.collectAsState(initial = emptyList())
         tagNames.addAll(allTags.filter { tags?.contains(it.id) == true }.map { it.name })
@@ -75,9 +88,9 @@ fun getReportAtLeastOneTagSettingsValue(
 ): String {
     val tags by viewModel.tags.collectAsState(initial = null)
     return if (tags == null) {
-        stringResource(R.string.report_settings_tags_all_tags)
+        stringResource(Res.string.report_settings_tags_all_tags)
     } else {
-        val tagNames = java.util.ArrayList<String>()
+        val tagNames = ArrayList<String>()
         val allTags by viewModel.allTags.collectAsState(initial = emptyList())
         tagNames.addAll(allTags.filter { tags?.contains(it.id) == true }.map { it.name })
         val idx = min(3, tagNames.size)
@@ -111,7 +124,7 @@ fun TagsSelectionDialog(
 
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        title = { Text(stringResource(id = R.string.report_settings_tags)) },
+        title = { Text(stringResource(Res.string.report_settings_tags)) },
         text = {
             LazyColumn(modifier = Modifier.fillMaxWidth()) {
                 stickyHeader {
@@ -121,12 +134,12 @@ fun TagsSelectionDialog(
                                 selectedItems.clear()
                                 selectedItems.addAll(allItems.map { it.id })
                             }) {
-                                Text(stringResource(id = R.string.report_settings_check_all))
+                                Text(stringResource(Res.string.report_settings_check_all))
                             }
                             Button(
                                 modifier = Modifier.padding(start = 8.dp),
                                 onClick = { selectedItems.clear() }) {
-                                Text(stringResource(id = R.string.report_settings_uncheck_all))
+                                Text(stringResource(Res.string.report_settings_uncheck_all))
                             }
                         }
 
@@ -170,7 +183,7 @@ fun TagsSelectionDialog(
                                 Text(
                                     modifier = Modifier.padding(start = 16.dp),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    text = stringResource(id = R.string.report_settings_tags_without_tags)
+                                    text = stringResource(Res.string.report_settings_tags_without_tags)
                                 )
                             }
                     }
@@ -212,7 +225,7 @@ fun TagsSelectionDialog(
             TextButton(
                 onClick = { onDismiss() }
             ) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
 
         },
@@ -233,7 +246,7 @@ fun TagsSelectionDialog(
                     )
                 }
             ) {
-                Text(stringResource(id = R.string.dialog_ok))
+                Text(stringResource(Res.string.dialog_ok))
             }
         }
     )

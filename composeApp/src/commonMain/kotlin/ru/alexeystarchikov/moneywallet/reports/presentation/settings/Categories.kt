@@ -17,10 +17,21 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_settings_categories_all_expense_categories
+import moneywallet.composeapp.generated.resources.report_settings_categories_all_income_categories
+import moneywallet.composeapp.generated.resources.report_settings_categories_all_not_empty_category
+import moneywallet.composeapp.generated.resources.report_settings_categories_any_category
+import moneywallet.composeapp.generated.resources.report_settings_categories_empty_category
+import moneywallet.composeapp.generated.resources.report_settings_include_subcategories
+import moneywallet.composeapp.generated.resources.report_settings_include_subcategories_false
+import moneywallet.composeapp.generated.resources.report_settings_include_subcategories_true
+import moneywallet.composeapp.generated.resources.report_settings_split_categories
+import moneywallet.composeapp.generated.resources.report_settings_split_categories_false
+import moneywallet.composeapp.generated.resources.report_settings_split_categories_true
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 
 @Composable
@@ -32,15 +43,15 @@ fun getReportCategoriesSettingsValue(
     return if (categories == null) {
         stringResource(
             if (includeEmpty)
-                R.string.report_settings_categories_any_category
+                Res.string.report_settings_categories_any_category
             else
-                R.string.report_settings_categories_all_not_empty_category
+                Res.string.report_settings_categories_all_not_empty_category
         )
     } else {
         val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
         val categoryNames = ArrayList<String>()
         if (includeEmpty) {
-            categoryNames.add(stringResource(R.string.report_settings_categories_empty_category))
+            categoryNames.add(stringResource(Res.string.report_settings_categories_empty_category))
         }
         categoryNames.addAll(allCategories.filter { categories?.contains(it.id) == true }
             .map { it.name })
@@ -59,7 +70,7 @@ fun getReportIncomeCategoriesSettingsValue(
 ): String {
     val categories by viewModel.categories.collectAsState(initial = null)
     return if (categories == null) {
-        stringResource(R.string.report_settings_categories_all_income_categories)
+        stringResource(Res.string.report_settings_categories_all_income_categories)
     } else {
         val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
         var value = allCategories.filter { categories?.contains(it.id) == true }.map { it.name }
@@ -77,7 +88,7 @@ fun getReportExpenseCategoriesSettingsValue(
 ): String {
     val categories by viewModel.categories.collectAsState(initial = null)
     return if (categories == null) {
-        stringResource(R.string.report_settings_categories_all_expense_categories)
+        stringResource(Res.string.report_settings_categories_all_expense_categories)
     } else {
         val allCategories by viewModel.allCategories.collectAsState(initial = emptyList())
         var value = allCategories.filter { categories?.contains(it.id) == true }.map { it.name }
@@ -99,11 +110,21 @@ fun getReportSeveralCategoriesSettingsValue(
 
 @Composable
 fun getReportSplitCategoriesSettingsValue(value: State<Boolean>): String =
-    stringResource(if (value.value) R.string.report_settings_split_categories_true else R.string.report_settings_split_categories_false)
+    stringResource(
+        if (value.value)
+            Res.string.report_settings_split_categories_true
+        else
+            Res.string.report_settings_split_categories_false
+    )
 
 @Composable
 fun getReportIncludeSubcategoriesSettingsValue(value: State<Boolean>): String =
-    stringResource(if (value.value) R.string.report_settings_include_subcategories_true else R.string.report_settings_include_subcategories_false)
+    stringResource(
+        if (value.value)
+            Res.string.report_settings_include_subcategories_true
+        else
+            Res.string.report_settings_include_subcategories_false
+    )
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -116,7 +137,7 @@ fun SplitCategoriesSelectDialog(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.report_settings_split_categories)
+                    text = stringResource(Res.string.report_settings_split_categories)
                 )
                 Row(
                     modifier = Modifier
@@ -137,7 +158,7 @@ fun SplitCategoriesSelectDialog(
                     Text(
                         modifier = Modifier.padding(start = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.report_settings_split_categories_false)
+                        text = stringResource(Res.string.report_settings_split_categories_false)
                     )
                 }
                 Row(
@@ -159,7 +180,7 @@ fun SplitCategoriesSelectDialog(
                     Text(
                         modifier = Modifier.padding(start = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.report_settings_split_categories_true)
+                        text = stringResource(Res.string.report_settings_split_categories_true)
                     )
                 }
             }
@@ -178,7 +199,7 @@ fun IncludeSubcategoriesSelectDialog(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.report_settings_include_subcategories)
+                    text = stringResource(Res.string.report_settings_include_subcategories)
                 )
                 Row(
                     modifier = Modifier
@@ -199,7 +220,7 @@ fun IncludeSubcategoriesSelectDialog(
                     Text(
                         modifier = Modifier.padding(start = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.report_settings_include_subcategories_false)
+                        text = stringResource(Res.string.report_settings_include_subcategories_false)
                     )
                 }
                 Row(
@@ -221,7 +242,7 @@ fun IncludeSubcategoriesSelectDialog(
                     Text(
                         modifier = Modifier.padding(start = 16.dp),
                         style = MaterialTheme.typography.bodyMedium,
-                        text = stringResource(id = R.string.report_settings_include_subcategories_true)
+                        text = stringResource(Res.string.report_settings_include_subcategories_true)
                     )
                 }
             }

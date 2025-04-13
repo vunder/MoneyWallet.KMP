@@ -3,8 +3,11 @@ package ru.alexeystarchikov.moneywallet.reports.presentation.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_settings_receivers_all_not_empty_receiver
+import moneywallet.composeapp.generated.resources.report_settings_receivers_any_receiver
+import moneywallet.composeapp.generated.resources.report_settings_receivers_empty_receiver
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 
 @Composable
@@ -16,14 +19,14 @@ fun getReportReceiversSettingsValue(
     return if (receivers == null) {
         stringResource(
             if (includeEmpty)
-                R.string.report_settings_receivers_any_receiver
+                Res.string.report_settings_receivers_any_receiver
             else
-                R.string.report_settings_receivers_all_not_empty_receiver
+                Res.string.report_settings_receivers_all_not_empty_receiver
         )
     } else {
         val receiverNames = ArrayList<String>()
         if (includeEmpty) {
-            receiverNames.add(stringResource(R.string.report_settings_receivers_empty_receiver))
+            receiverNames.add(stringResource(Res.string.report_settings_receivers_empty_receiver))
         }
         val allReceivers by viewModel.allReceivers.collectAsState(initial = emptyList())
         receiverNames.addAll(allReceivers.filter { receivers?.contains(it.id) == true }
@@ -43,7 +46,7 @@ fun getReportAtLeastOneReceiverSettingsValue(
 ): String {
     val receivers by viewModel.receivers.collectAsState(initial = null)
     return if (receivers == null) {
-        stringResource(R.string.report_settings_receivers_all_not_empty_receiver)
+        stringResource(Res.string.report_settings_receivers_all_not_empty_receiver)
     } else {
         val allReceivers by viewModel.allReceivers.collectAsState(initial = emptyList())
         var value =

@@ -17,10 +17,14 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_settings_transaction_confirmation_status
+import moneywallet.composeapp.generated.resources.report_settings_transaction_confirmation_status_any_transaction
+import moneywallet.composeapp.generated.resources.report_settings_transaction_confirmation_status_confirmed_transactions
+import moneywallet.composeapp.generated.resources.report_settings_transaction_confirmation_status_not_confirmed_transactions
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 
@@ -28,9 +32,9 @@ import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 fun getReportConfirmStatusSettingsValue(viewModel: ReportSettingsViewModel): String {
     val status by viewModel.confirmationStatus.collectAsState(initial = ConfirmStatus.AnyTransaction)
     return when (status) {
-        ConfirmStatus.AnyTransaction -> stringResource(R.string.report_settings_transaction_confirmation_status_any_transaction)
-        ConfirmStatus.ConfirmedTransactions -> stringResource(R.string.report_settings_transaction_confirmation_status_confirmed_transactions)
-        ConfirmStatus.NotConfirmedTransactions -> stringResource(R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
+        ConfirmStatus.AnyTransaction -> stringResource(Res.string.report_settings_transaction_confirmation_status_any_transaction)
+        ConfirmStatus.ConfirmedTransactions -> stringResource(Res.string.report_settings_transaction_confirmation_status_confirmed_transactions)
+        ConfirmStatus.NotConfirmedTransactions -> stringResource(Res.string.report_settings_transaction_confirmation_status_not_confirmed_transactions)
     }
 }
 
@@ -42,9 +46,9 @@ fun ConfirmStatusSelectDialog(
 ) {
     val items = remember {
         mapOf(
-            ConfirmStatus.AnyTransaction to R.string.report_settings_transaction_confirmation_status_any_transaction,
-            ConfirmStatus.ConfirmedTransactions to R.string.report_settings_transaction_confirmation_status_confirmed_transactions,
-            ConfirmStatus.NotConfirmedTransactions to R.string.report_settings_transaction_confirmation_status_not_confirmed_transactions,
+            ConfirmStatus.AnyTransaction to Res.string.report_settings_transaction_confirmation_status_any_transaction,
+            ConfirmStatus.ConfirmedTransactions to Res.string.report_settings_transaction_confirmation_status_confirmed_transactions,
+            ConfirmStatus.NotConfirmedTransactions to Res.string.report_settings_transaction_confirmation_status_not_confirmed_transactions,
         )
     }
     BasicAlertDialog(onDismissRequest = { onSelect(null) }) {
@@ -52,7 +56,7 @@ fun ConfirmStatusSelectDialog(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
                     style = MaterialTheme.typography.headlineSmall,
-                    text = stringResource(id = R.string.report_settings_transaction_confirmation_status)
+                    text = stringResource(Res.string.report_settings_transaction_confirmation_status)
                 )
                 items.forEach { (value, stringId) ->
                     Row(
@@ -74,7 +78,7 @@ fun ConfirmStatusSelectDialog(
                         Text(
                             modifier = Modifier.padding(start = 16.dp),
                             style = MaterialTheme.typography.bodyMedium,
-                            text = stringResource(id = stringId)
+                            text = stringResource(stringId)
                         )
                     }
                 }

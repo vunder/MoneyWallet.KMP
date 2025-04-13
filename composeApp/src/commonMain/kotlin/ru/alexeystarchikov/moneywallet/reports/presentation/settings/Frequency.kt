@@ -22,13 +22,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.MonthNames
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.report_settings_dates_custom_year_month_name
+import moneywallet.composeapp.generated.resources.report_settings_report_frequency
+import moneywallet.composeapp.generated.resources.report_settings_report_frequency_custom_year
+import moneywallet.composeapp.generated.resources.report_settings_report_frequency_day
+import moneywallet.composeapp.generated.resources.report_settings_report_frequency_month
+import moneywallet.composeapp.generated.resources.report_settings_report_frequency_week
+import moneywallet.composeapp.generated.resources.report_settings_report_frequency_year
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -40,11 +49,11 @@ fun getReportFrequencySettingsValue(viewModel: ReportSettingsViewModel): String 
     val frequency by viewModel.frequency.collectAsState(initial = ReportFrequency.Month)
     return stringResource(
         when (frequency) {
-            ReportFrequency.Day -> R.string.report_settings_report_frequency_day
-            ReportFrequency.Week -> R.string.report_settings_report_frequency_week
-            ReportFrequency.Month -> R.string.report_settings_report_frequency_month
-            ReportFrequency.Year -> R.string.report_settings_report_frequency_year
-            ReportFrequency.CustomYear -> R.string.report_settings_report_frequency_custom_year
+            ReportFrequency.Day -> Res.string.report_settings_report_frequency_day
+            ReportFrequency.Week -> Res.string.report_settings_report_frequency_week
+            ReportFrequency.Month -> Res.string.report_settings_report_frequency_month
+            ReportFrequency.Year -> Res.string.report_settings_report_frequency_year
+            ReportFrequency.CustomYear -> Res.string.report_settings_report_frequency_custom_year
         }
     )
 }
@@ -61,16 +70,16 @@ fun ReportFrequencySelectDialog(
 
     val items = remember {
         mapOf(
-            ReportFrequency.Day to R.string.report_settings_report_frequency_day,
-            ReportFrequency.Week to R.string.report_settings_report_frequency_week,
-            ReportFrequency.Month to R.string.report_settings_report_frequency_month,
-            ReportFrequency.Year to R.string.report_settings_report_frequency_year,
-            ReportFrequency.CustomYear to R.string.report_settings_report_frequency_custom_year
+            ReportFrequency.Day to Res.string.report_settings_report_frequency_day,
+            ReportFrequency.Week to Res.string.report_settings_report_frequency_week,
+            ReportFrequency.Month to Res.string.report_settings_report_frequency_month,
+            ReportFrequency.Year to Res.string.report_settings_report_frequency_year,
+            ReportFrequency.CustomYear to Res.string.report_settings_report_frequency_custom_year
         )
     }
     AlertDialog(
         onDismissRequest = { onDismiss() },
-        title = { Text(text = stringResource(id = R.string.report_settings_report_frequency)) },
+        title = { Text(text = stringResource(Res.string.report_settings_report_frequency)) },
         text = {
             Column {
                 items.forEach { (value, stringId) ->
@@ -93,7 +102,7 @@ fun ReportFrequencySelectDialog(
                         Text(
                             modifier = Modifier.padding(start = 16.dp),
                             style = MaterialTheme.typography.bodyMedium,
-                            text = stringResource(id = stringId)
+                            text = stringResource(stringId)
                         )
                     }
                 }
@@ -111,7 +120,7 @@ fun ReportFrequencySelectDialog(
             TextButton(
                 onClick = { onDismiss() }
             ) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
 
         },
@@ -121,7 +130,7 @@ fun ReportFrequencySelectDialog(
                     onConfirm(selectedItemState, dateState)
                 }
             ) {
-                Text(stringResource(id = R.string.dialog_ok))
+                Text(stringResource(Res.string.dialog_ok))
             }
         }
     )
@@ -146,7 +155,7 @@ private fun MonthSelector(
         }
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = stringResource(id = R.string.report_settings_dates_custom_year_month_name),
+                text = stringResource(Res.string.report_settings_dates_custom_year_month_name),
                 style = MaterialTheme.typography.labelMedium
             )
             Text(

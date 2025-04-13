@@ -30,38 +30,46 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toInstant
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.report_settings_dates
+import moneywallet.composeapp.generated.resources.report_settings_dates_all_the_time
+import moneywallet.composeapp.generated.resources.report_settings_dates_custom
+import moneywallet.composeapp.generated.resources.report_settings_dates_half_year
+import moneywallet.composeapp.generated.resources.report_settings_dates_month1
+import moneywallet.composeapp.generated.resources.report_settings_dates_months3
+import moneywallet.composeapp.generated.resources.report_settings_dates_prev_month
+import moneywallet.composeapp.generated.resources.report_settings_dates_year
+import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
-import ru.alexeystarchikov.moneywallet.helpers.toDate
 import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
-import java.text.DateFormat
 
 @Composable
 fun getReportDatesSettingsValue(viewModel: ReportSettingsViewModel): String {
     val dateRange by viewModel.dateRange.collectAsState()
     return when (dateRange) {
-        ReportDateRange.Months1 -> stringResource(R.string.report_settings_dates_month1)
-        ReportDateRange.PrevMonth -> stringResource(R.string.report_settings_dates_prev_month)
-        ReportDateRange.Months3 -> stringResource(R.string.report_settings_dates_months3)
-        ReportDateRange.HalfYear -> stringResource(R.string.report_settings_dates_half_year)
-        ReportDateRange.Year -> stringResource(R.string.report_settings_dates_year)
-        ReportDateRange.AllTheTime -> stringResource(R.string.report_settings_dates_all_the_time)
+        ReportDateRange.Months1 -> stringResource(Res.string.report_settings_dates_month1)
+        ReportDateRange.PrevMonth -> stringResource(Res.string.report_settings_dates_prev_month)
+        ReportDateRange.Months3 -> stringResource(Res.string.report_settings_dates_months3)
+        ReportDateRange.HalfYear -> stringResource(Res.string.report_settings_dates_half_year)
+        ReportDateRange.Year -> stringResource(Res.string.report_settings_dates_year)
+        ReportDateRange.AllTheTime -> stringResource(Res.string.report_settings_dates_all_the_time)
         ReportDateRange.Custom -> {
             val dates by viewModel.dates.collectAsState()
-            val dateFormat = DateFormat.getDateInstance(DateFormat.DEFAULT)
-            String.format(
-                "%s - %s",
-                dateFormat.format(dates[0].toDate()),
-                dateFormat.format(dates[1].toDate())
-            )
+            val dateFormat =
+                LocalDateTime.Format { byUnicodePattern(currentPlatform.shortDateFormat) }
+            "${dateFormat.format(dates[0])} - ${dateFormat.format(dates[1])}"
         }
     }
 }
@@ -78,13 +86,13 @@ fun DatesSelectDialog(
     var expanded by remember { mutableStateOf(false) }
     var selectedIndex by remember(dateRange) { mutableIntStateOf(dateRange.ordinal) }
     val items = arrayOf(
-        R.string.report_settings_dates_month1,
-        R.string.report_settings_dates_prev_month,
-        R.string.report_settings_dates_months3,
-        R.string.report_settings_dates_half_year,
-        R.string.report_settings_dates_year,
-        R.string.report_settings_dates_custom,
-        R.string.report_settings_dates_all_the_time
+        Res.string.report_settings_dates_month1,
+        Res.string.report_settings_dates_prev_month,
+        Res.string.report_settings_dates_months3,
+        Res.string.report_settings_dates_half_year,
+        Res.string.report_settings_dates_year,
+        Res.string.report_settings_dates_custom,
+        Res.string.report_settings_dates_all_the_time
     )
     var requestStartDate by remember { mutableStateOf(false) }
     var requestEndDate by remember { mutableStateOf(false) }
@@ -94,7 +102,7 @@ fun DatesSelectDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(id = R.string.report_settings_dates)) },
+        title = { Text(stringResource(Res.string.report_settings_dates)) },
         text = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Box {
@@ -105,7 +113,7 @@ fun DatesSelectDialog(
                             .padding(vertical = 8.dp)
                     ) {
                         Text(
-                            text = stringResource(id = items[selectedIndex]),
+                            text = stringResource(items[selectedIndex]),
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Icon(
@@ -119,7 +127,7 @@ fun DatesSelectDialog(
                     ) {
                         items.forEachIndexed { index, id ->
                             DropdownMenuItem(
-                                text = { Text(stringResource(id = id)) },
+                                text = { Text(stringResource(id)) },
                                 onClick = {
                                     selectedIndex = index
                                     expanded = false
@@ -178,12 +186,12 @@ fun DatesSelectDialog(
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
-                                    Text(stringResource(id = R.string.dialog_ok))
+                                    Text(stringResource(Res.string.dialog_ok))
                                 }
                             },
                             dismissButton = {
                                 TextButton(onClick = { requestStartDate = false }) {
-                                    Text(stringResource(id = R.string.dialog_cancel))
+                                    Text(stringResource(Res.string.dialog_cancel))
                                 }
                             }
                         ) {
@@ -210,12 +218,12 @@ fun DatesSelectDialog(
                                     },
                                     enabled = dateState.selectedDateMillis != null
                                 ) {
-                                    Text(stringResource(id = R.string.dialog_ok))
+                                    Text(stringResource(Res.string.dialog_ok))
                                 }
                             },
                             dismissButton = {
                                 TextButton(onClick = { requestEndDate = false }) {
-                                    Text(stringResource(id = R.string.dialog_cancel))
+                                    Text(stringResource(Res.string.dialog_cancel))
                                 }
                             }
                         ) {
@@ -230,7 +238,7 @@ fun DatesSelectDialog(
                 onClick = { onDismiss() },
                 modifier = Modifier.padding(8.dp),
             ) {
-                Text(stringResource(id = R.string.dialog_cancel))
+                Text(stringResource(Res.string.dialog_cancel))
             }
 
         },
@@ -247,7 +255,7 @@ fun DatesSelectDialog(
                 },
                 modifier = Modifier.padding(8.dp),
             ) {
-                Text(stringResource(id = R.string.dialog_ok))
+                Text(stringResource(Res.string.dialog_ok))
             }
         }
     )
