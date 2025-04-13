@@ -116,7 +116,7 @@ fun ReportViewScreen(
             }
 
             Column(modifier = Modifier.fillMaxSize()) {
-                val reportTitle by viewModel.reportTitle.collectAsState()
+//                val reportTitle by viewModel.reportTitle.collectAsState()
                 val frequency by viewModel.reportFrequency.collectAsState()
                 val chartItems by viewModel.items.collectAsState()
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
@@ -178,9 +178,9 @@ fun ReportViewScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .weight(1f),
-                        reportTitle,
-                        chartItems,
-                        reportCurrency
+//                        title = reportTitle,
+                        list = chartItems,
+//                        currency = reportCurrency
                     )
                 }
 
