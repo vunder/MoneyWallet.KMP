@@ -12,20 +12,21 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_view_total_value_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @Composable
@@ -116,7 +117,7 @@ private fun TotalValueRow(modifier: Modifier, text: String) {
     ) {
         Text(
             modifier = Modifier.weight(1f),
-            text = stringResource(id = R.string.report_view_total_value_title),
+            text = stringResource(Res.string.report_view_total_value_title),
             color = MaterialTheme.colorScheme.onSurface,
             fontSize = 19.sp
         )

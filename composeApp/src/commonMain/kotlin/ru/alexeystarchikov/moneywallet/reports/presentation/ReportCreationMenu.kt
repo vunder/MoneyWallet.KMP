@@ -13,9 +13,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.PopupProperties
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_settings_replace_existing_report
+import moneywallet.composeapp.generated.resources.report_settings_save_new_report
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun ReportCreationMenu(
@@ -38,7 +40,7 @@ fun ReportCreationMenu(
             enabled = enabled,
             text = {
                 Text(
-                    text = stringResource(R.string.report_settings_save_new_report),
+                    text = stringResource(Res.string.report_settings_save_new_report),
                     style = MaterialTheme.typography.bodyLarge
                 )
             },
@@ -51,7 +53,7 @@ fun ReportCreationMenu(
             enabled = enabled,
             text = {
                 Text(
-                    text = stringResource(R.string.report_settings_replace_existing_report),
+                    text = stringResource(Res.string.report_settings_replace_existing_report),
                     style = MaterialTheme.typography.bodyLarge
                 )
             },
