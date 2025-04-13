@@ -25,7 +25,7 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.reports.models.TextUI
+import ru.alexeystarchikov.moneywallet.reports.models.UIText
 import kotlin.uuid.Uuid
 
 @Composable
@@ -80,8 +80,8 @@ fun NewReportDialog(
                 onClick = {
                     val newPresenter = ReportPresenter(
                         reportType = reportType,
-                        name = TextUI.StringText(reportName),
-                        description = TextUI.StringText(reportDescription),
+                        name = UIText.Text(reportName),
+                        description = UIText.Text(reportDescription),
                         configName = Uuid.new().toString()
                     )
                     onConfirm(newPresenter)

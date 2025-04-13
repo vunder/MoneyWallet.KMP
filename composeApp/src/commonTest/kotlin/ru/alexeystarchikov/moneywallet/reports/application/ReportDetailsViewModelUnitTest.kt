@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.reports.models.TextUI
+import ru.alexeystarchikov.moneywallet.reports.models.UIText
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -54,8 +54,8 @@ class ReportDetailsViewModelUnitTest {
         savedStateHandleMock["configName"] = "123"
         val presenter = ReportPresenter(
             reportType = ReportClassType.Receivers,
-            name = TextUI.StringText("foo"),
-            description = TextUI.StringText("goo"),
+            name = UIText.Text("foo"),
+            description = UIText.Text("goo"),
             configName = "my-cfg"
         )
 
@@ -72,8 +72,8 @@ class ReportDetailsViewModelUnitTest {
         savedStateHandleMock["configName"] = "123"
         val presenter = ReportPresenter(
             reportType = ReportClassType.Receivers,
-            name = TextUI.StringText("foo"),
-            description = TextUI.StringText("goo"),
+            name = UIText.Text("foo"),
+            description = UIText.Text("goo"),
             configName = "my-cfg"
         )
 

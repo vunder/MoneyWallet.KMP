@@ -33,7 +33,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.reports.models.TextUI
+import ru.alexeystarchikov.moneywallet.reports.models.UIText
 
 class ReportEnumeratorImpl(
     private val storageProvider: CustomReportStorageProvider
@@ -42,53 +42,53 @@ class ReportEnumeratorImpl(
     private val _standardReports = listOf(
         ReportPresenter(
             ReportClassType.NetWorth,
-            TextUI.ResText(Res.string.report_net_worth),
-            TextUI.ResText(Res.string.report_net_worth_description)
+            UIText.Resource(Res.string.report_net_worth),
+            UIText.Resource(Res.string.report_net_worth_description)
         ),
         ReportPresenter(
             ReportClassType.AccountBalance,
-            TextUI.ResText(Res.string.report_account_balance),
-            TextUI.ResText(Res.string.report_account_balance_description)
+            UIText.Resource(Res.string.report_account_balance),
+            UIText.Resource(Res.string.report_account_balance_description)
         ),
         ReportPresenter(
             ReportClassType.ProfitAndLoss,
-            TextUI.ResText(Res.string.report_profit_and_loss),
-            TextUI.ResText(Res.string.report_profit_and_loss_description)
+            UIText.Resource(Res.string.report_profit_and_loss),
+            UIText.Resource(Res.string.report_profit_and_loss_description)
         ),
         ReportPresenter(
             ReportClassType.Projects,
-            TextUI.ResText(Res.string.report_projects),
-            TextUI.ResText(Res.string.report_projects_description)
+            UIText.Resource(Res.string.report_projects),
+            UIText.Resource(Res.string.report_projects_description)
         ),
         ReportPresenter(
             ReportClassType.IncomeCategory,
-            TextUI.ResText(Res.string.report_income_categories),
-            TextUI.ResText(Res.string.report_income_categories_description)
+            UIText.Resource(Res.string.report_income_categories),
+            UIText.Resource(Res.string.report_income_categories_description)
         ),
         ReportPresenter(
             ReportClassType.ExpenseCategory,
-            TextUI.ResText(Res.string.report_expense_categories),
-            TextUI.ResText(Res.string.report_expense_categories_description)
+            UIText.Resource(Res.string.report_expense_categories),
+            UIText.Resource(Res.string.report_expense_categories_description)
         ),
         ReportPresenter(
             ReportClassType.DynamicsInCategories,
-            TextUI.ResText(Res.string.report_dynamics_in_categories),
-            TextUI.ResText(Res.string.report_dynamics_in_categories_description)
+            UIText.Resource(Res.string.report_dynamics_in_categories),
+            UIText.Resource(Res.string.report_dynamics_in_categories_description)
         ),
         ReportPresenter(
             ReportClassType.DailyExpenses,
-            TextUI.ResText(Res.string.report_daily_expenses),
-            TextUI.ResText(Res.string.report_daily_expenses_description)
+            UIText.Resource(Res.string.report_daily_expenses),
+            UIText.Resource(Res.string.report_daily_expenses_description)
         ),
         ReportPresenter(
             ReportClassType.Receivers,
-            TextUI.ResText(Res.string.report_receivers),
-            TextUI.ResText(Res.string.report_receivers_description)
+            UIText.Resource(Res.string.report_receivers),
+            UIText.Resource(Res.string.report_receivers_description)
         ),
         ReportPresenter(
             ReportClassType.Tags,
-            TextUI.ResText(Res.string.report_tags),
-            TextUI.ResText(Res.string.report_tags_description)
+            UIText.Resource(Res.string.report_tags),
+            UIText.Resource(Res.string.report_tags_description)
         )
     )
 
@@ -102,8 +102,8 @@ class ReportEnumeratorImpl(
                     .map {
                         ReportPresenter(
                             it.type,
-                            TextUI.StringText(it.name),
-                            TextUI.StringText(it.description),
+                            UIText.Text(it.name),
+                            UIText.Text(it.description),
                             it.config
                         )
                     }
@@ -138,7 +138,7 @@ class ReportEnumeratorImpl(
         storageProvider.delete(pn)
     }
 
-    override fun getTitle(reportClassType: ReportClassType, configName: String?): Flow<TextUI> {
+    override fun getTitle(reportClassType: ReportClassType, configName: String?): Flow<UIText> {
         val flow = if (configName.isNullOrBlank() || configName == "Default") {
             flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.name)
         } else {
@@ -146,13 +146,13 @@ class ReportEnumeratorImpl(
                 .map { it.firstOrNull { i -> i.reportType == reportClassType && i.configName == configName } }
                 .map { it?.name }
         }
-        return flow.map { it ?: TextUI.StringText("<not found>") }
+        return flow.map { it ?: UIText.Text("<not found>") }
     }
 
     override fun getDescription(
         reportClassType: ReportClassType,
         configName: String?
-    ): Flow<TextUI> {
+    ): Flow<UIText> {
         val flow = if (configName.isNullOrBlank() || configName == "Default") {
             flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.description)
         } else {
@@ -160,7 +160,7 @@ class ReportEnumeratorImpl(
                 .map { it.firstOrNull { i -> i.reportType == reportClassType && i.configName == configName } }
                 .map { it?.description }
         }
-        return flow.map { it ?: TextUI.StringText("<not found>") }
+        return flow.map { it ?: UIText.Text("<not found>") }
     }
 
     private fun getDescriptors(data: Preferences): List<ReportDescriptor> {
