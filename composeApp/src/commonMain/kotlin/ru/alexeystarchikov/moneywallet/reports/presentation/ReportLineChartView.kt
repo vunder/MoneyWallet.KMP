@@ -1,0 +1,116 @@
+package ru.alexeystarchikov.moneywallet.reports.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import io.github.koalaplot.core.line.LinePlot
+import io.github.koalaplot.core.style.LineStyle
+import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.xygraph.CategoryAxisModel
+import io.github.koalaplot.core.xygraph.Point
+import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.format.char
+import org.koin.compose.koinInject
+import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+
+@OptIn(ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class)
+@Composable
+fun ReportLineChartView(
+    modifier: Modifier = Modifier,
+    frequency: ReportFrequency,
+//    title: String,
+    list: ImmutableList<ChartItem>,
+//    currency: Currency
+) {
+    if (list.isEmpty())
+        return
+
+    val platform = koinInject<Platform>()
+    val dateFormat = remember(frequency) {
+        when (frequency) {
+            ReportFrequency.Day, ReportFrequency.Week ->
+                LocalDateTime.Format { byUnicodePattern(platform.shortDateFormat) }
+
+            ReportFrequency.Month -> LocalDateTime.Format {
+                monthName(MonthNames(platform.getShortMonthNames()))
+                char(' ')
+                yearTwoDigits(2000)
+            }
+
+            ReportFrequency.Year, ReportFrequency.CustomYear ->
+                LocalDateTime.Format { year() }
+        }
+    }
+
+    val min = list
+        .minOf { it.Value }
+        .toFloat()
+    val max = list
+        .maxOf { it.Value }
+        .toFloat()
+
+    XYGraph(
+        modifier = modifier,
+        xAxisModel = remember { CategoryAxisModel(list.map { it.Title }) },
+        yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
+    ) {
+        LinePlot(
+            data = list.map { Point(dateFormat.format(it.Date), it.Value.toFloat()) },
+            lineStyle = LineStyle(SolidColor(Color(107, 212, 224)))
+        )
+    }
+
+//    AndroidView(
+//        modifier = modifier,
+//        factory = { context ->
+//            com.github.mikephil.charting.charts.LineChart(context).apply {
+//                axisRight.isEnabled = false
+//                axisLeft.valueFormatter = LargeValueFormatter()
+//                val dateFormat: DateFormat = when (frequency) {
+//                    ReportFrequency.Day, ReportFrequency.Week ->
+//                        DateFormat.getDateInstance(DateFormat.SHORT)
+//
+//                    ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
+//                    ReportFrequency.Year, ReportFrequency.CustomYear ->
+//                        SimpleDateFormat("yyyy", Locale.getDefault())
+//                }
+//
+//                xAxis.valueFormatter = DateTimeValueFormatter(dateFormat)
+//                legend.isEnabled = false
+//                description.isEnabled = false
+//                animateX(500)
+//                axisLeft.textColor = textColor
+//                xAxis.textColor = textColor
+//            }
+//        },
+//        update = { lineChart ->
+//            lineChart.clear()
+//            if (list.isNotEmpty()) {
+//                val entries = list.map { Entry(it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds().toFloat(), it.Value.toFloat()) }
+//                val lineDataSet = LineDataSet(entries, title)
+//                lineDataSet.color = Color.rgb(107, 212, 224)
+//                val lineData = LineData(lineDataSet)
+////                lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? ->
+////                    currency.amountToText(
+////                        BigDecimal.valueOf(value.toDouble())
+////                    )
+////                }
+//                lineData.setValueFormatter(CurrencyValueFormatter(currency))
+//                lineData.setValueTextColor(textColor)
+//                lineChart.data = lineData
+//                lineChart.invalidate()
+//            }
+//        }
+//    )
+}

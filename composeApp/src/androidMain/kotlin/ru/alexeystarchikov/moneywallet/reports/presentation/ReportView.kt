@@ -137,9 +137,9 @@ fun ReportViewScreen(
                         ReportLineChartView(
                             modifier = viewModifier,
                             frequency = frequency,
-                            title = reportTitle,
+//                            title = reportTitle,
                             list = chartItems,
-                            currency = reportCurrency
+//                            currency = reportCurrency
                         )
                     }
                 }
@@ -166,7 +166,7 @@ fun ReportViewScreen(
                         else -> {
                             ReportBarChartView(
                                 modifier = viewModifier,
-                                title = reportTitle,
+//                                title = reportTitle,
                                 list = chartItems
                             )
                         }
