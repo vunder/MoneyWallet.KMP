@@ -22,11 +22,8 @@ class ReportConfigLoaderImpl(
         configName: String?,
         configuration: ReportConfiguration
     ) {
-        val reportKey = String.format(
-            "Report_%s_%s",
-            type.name,
-            if (configName.isNullOrBlank()) "Default" else configName
-        )
+        val cfg = configName?.ifBlank { "Default" } ?: "Default"
+        val reportKey = "Report_${type.name}_$cfg"
         val preferences = storageProvider.get(reportKey)
         preferences.edit {
             configuration.saveTo(it)
