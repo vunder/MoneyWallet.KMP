@@ -19,21 +19,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_profit_and_loss_difference
+import moneywallet.composeapp.generated.resources.report_settings_dates
+import moneywallet.composeapp.generated.resources.review_expenses
+import moneywallet.composeapp.generated.resources.review_incomes
+import moneywallet.composeapp.generated.resources.total
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import kotlin.math.max
 
 @Composable
@@ -72,22 +77,22 @@ private fun ReportTable(
             Row(modifier = Modifier.fillMaxWidth()) {
                 HeaderCell(
                     width = col1Width,
-                    header = stringResource(R.string.report_settings_dates),
+                    header = stringResource(Res.string.report_settings_dates),
                     onWidthMeasure = { col1Width = max(col1Width, it) }
                 )
                 HeaderCell(
                     width = col2Width,
-                    header = stringResource(R.string.review_incomes),
+                    header = stringResource(Res.string.review_incomes),
                     onWidthMeasure = { col2Width = max(col2Width, it) }
                 )
                 HeaderCell(
                     width = col3Width,
-                    header = stringResource(R.string.review_expenses),
+                    header = stringResource(Res.string.review_expenses),
                     onWidthMeasure = { col3Width = max(col3Width, it) }
                 )
                 HeaderCell(
                     width = col4Width,
-                    header = stringResource(R.string.report_profit_and_loss_difference),
+                    header = stringResource(Res.string.report_profit_and_loss_difference),
                     onWidthMeasure = { col4Width = max(col4Width, it) }
                 )
             }
@@ -130,7 +135,7 @@ private fun ReportTable(
             ) {
                 HeaderCell(
                     width = col1Width,
-                    header = stringResource(R.string.total),
+                    header = stringResource(Res.string.total),
                     onWidthMeasure = { col1Width = max(col1Width, it) }
                 )
                 HeaderCell(
@@ -199,7 +204,7 @@ private fun DataCell(
     )
 }
 
-@PreviewLightDark
+@Preview
 @Composable
 fun PreviewReportTable() {
     val currency = Currency(suffix = "Kč")
