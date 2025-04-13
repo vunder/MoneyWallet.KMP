@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.matcher.any
@@ -26,7 +27,7 @@ class ReportConfigLoaderImplUnitTest {
     @Test
     fun `save should get storage with 'Default' configuration name when configName is null`() =
         runTest {
-            every { storageProviderMock.get(any()) } returns mock()
+            every { storageProviderMock.get(any()) } returns mock(MockMode.autofill)
 
             sut.save(
                 ReportClassType.Tags,
@@ -40,7 +41,7 @@ class ReportConfigLoaderImplUnitTest {
     @Test
     fun `save should get storage with 'Default' configuration name when configName is empty`() =
         runTest {
-            every { storageProviderMock.get(any()) } returns mock()
+            every { storageProviderMock.get(any()) } returns mock(MockMode.autofill)
 
             sut.save(
                 ReportClassType.Tags,
