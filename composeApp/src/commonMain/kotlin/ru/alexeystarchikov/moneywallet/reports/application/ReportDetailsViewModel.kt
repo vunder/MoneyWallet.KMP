@@ -227,7 +227,6 @@ class ReportDetailsViewModel(
             presenter.configName,
             _configuration.first()
         )
-        savedStateHandle["reportType"] = ReportClassType.None
         savedStateHandle["reportType"] = presenter.reportType
         savedStateHandle["configName"] = presenter.configName
         _changes.update { 0 }

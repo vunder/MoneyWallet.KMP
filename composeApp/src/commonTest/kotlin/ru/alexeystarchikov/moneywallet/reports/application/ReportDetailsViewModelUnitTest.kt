@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.lifecycle.SavedStateHandle
+import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
@@ -16,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.reports.models.TextUI
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ReportDetailsViewModelUnitTest {
     private lateinit var savedStateHandleMock: SavedStateHandle
@@ -47,6 +49,7 @@ class ReportDetailsViewModelUnitTest {
     @Test
     fun `saveNewReport should save report to configuration loader`() = runTest {
         everySuspend { configLoaderMock.save(any(), any(), any()) } returns Unit
+        everySuspend { configLoaderMock.load(any(), any()) } returns mock(MockMode.autofill)
         savedStateHandleMock["reportType"] = ReportClassType.Receivers
         savedStateHandleMock["configName"] = "123"
         val presenter = ReportPresenter(
@@ -59,5 +62,24 @@ class ReportDetailsViewModelUnitTest {
         sut.saveNewReport(presenter).join()
 
         verifySuspend { configLoaderMock.save(ReportClassType.Receivers, "my-cfg", any()) }
+    }
+
+    @Test
+    fun `saveNewReport should set state`() = runTest {
+        everySuspend { configLoaderMock.save(any(), any(), any()) } returns Unit
+        everySuspend { configLoaderMock.load(any(), any()) } returns mock(MockMode.autofill)
+        savedStateHandleMock["reportType"] = ReportClassType.Receivers
+        savedStateHandleMock["configName"] = "123"
+        val presenter = ReportPresenter(
+            reportType = ReportClassType.Receivers,
+            name = TextUI.StringText("foo"),
+            description = TextUI.StringText("goo"),
+            configName = "my-cfg"
+        )
+
+        sut.saveNewReport(presenter).join()
+
+        assertEquals(ReportClassType.Receivers, savedStateHandleMock["reportType"])
+        assertEquals("my-cfg", savedStateHandleMock["configName"])
     }
 }

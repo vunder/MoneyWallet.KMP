@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.reports.ReportConfigurationImpl
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
@@ -498,7 +499,7 @@ object PreferencesHelper {
         preferences: Preferences,
         builder: StringBuilder
     ) {
-        val cfg = ReportConfiguration(preferences.toMutablePreferences())
+        val cfg = ReportConfigurationImpl(preferences.toMutablePreferences())
         if (preferences.contains(stringPreferencesKey(ReportConfiguration.DateRangeName))) {
             fillContainer(
                 builder,
