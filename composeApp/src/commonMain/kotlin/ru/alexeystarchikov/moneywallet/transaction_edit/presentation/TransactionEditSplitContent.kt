@@ -18,13 +18,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.EmptyText
+import moneywallet.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
@@ -33,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -73,7 +74,11 @@ fun TransactionEditSplitContent(
                         .animateItem()
                 ) {
                     Text(
-                        text = if (it.category is CategoryUiModel.Empty) stringResource(id = R.string.EmptyText) else it.category.fullName,
+                        text =
+                            if (it.category is CategoryUiModel.Empty)
+                                stringResource(Res.string.EmptyText)
+                            else
+                                it.category.fullName,
                         maxLines = 1,
                         softWrap = false,
                         fontSize = 24.sp
@@ -85,7 +90,7 @@ fun TransactionEditSplitContent(
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(end = 8.dp),
-                            text = it.project?.name ?: stringResource(id = R.string.EmptyText),
+                            text = it.project?.name ?: stringResource(Res.string.EmptyText),
                             maxLines = 1,
                             softWrap = false,
                             fontSize = 20.sp
@@ -106,7 +111,8 @@ fun TransactionEditSplitContent(
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewTransactionEditSplitContent() {
     AppTheme {

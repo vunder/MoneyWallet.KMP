@@ -6,9 +6,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_trn_scan_receipt_fns_login
 import moneywallet.composeapp.generated.resources.qrcode_error
 import moneywallet.composeapp.generated.resources.receipt_error_details
 import moneywallet.composeapp.generated.resources.receipt_error_login
@@ -16,16 +16,17 @@ import moneywallet.composeapp.generated.resources.receipt_error_ticket
 import moneywallet.composeapp.generated.resources.receipt_error_title
 import moneywallet.composeapp.generated.resources.receipt_no_data_message
 import moneywallet.composeapp.generated.resources.receipt_no_data_title
+import moneywallet.composeapp.generated.resources.receipt_no_fns_login_message
+import moneywallet.composeapp.generated.resources.receipt_no_fns_login_title
 import moneywallet.composeapp.generated.resources.receipt_not_found_message
 import moneywallet.composeapp.generated.resources.receipt_not_found_title
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptScanStatus
 
 @Composable
 fun ReceiptScanResultHandler(status: State<ReceiptScanStatus>, onNavigateToFnsLogin: () -> Unit) {
-    val localContext = LocalContext.current
     val host = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()
 
@@ -50,9 +51,9 @@ fun ReceiptScanResultHandler(status: State<ReceiptScanStatus>, onNavigateToFnsLo
             LaunchedEffect(Unit) {
                 coroutineScope.launch {
                     val snackbarResult = host.showSnackbar(
-                        message = localContext.getString(R.string.receipt_no_fns_login_title) + "\n" +
-                                localContext.getString(R.string.receipt_no_fns_login_message),
-                        actionLabel = localContext.getString(R.string.prefs_trn_scan_receipt_fns_login),
+                        message = getString(Res.string.receipt_no_fns_login_title) + "\n" +
+                                getString(Res.string.receipt_no_fns_login_message),
+                        actionLabel = getString(Res.string.prefs_trn_scan_receipt_fns_login),
                         withDismissAction = true,
                         duration = SnackbarDuration.Long
                     )
@@ -64,7 +65,7 @@ fun ReceiptScanResultHandler(status: State<ReceiptScanStatus>, onNavigateToFnsLo
         }
 
         is ReceiptScanStatus.SignInError -> show(
-            localContext.getString(R.string.receipt_error_title) + "\n" +
+            stringResource(Res.string.receipt_error_title) + "\n" +
                     stringResource(
                         Res.string.receipt_error_login,
                         value.error.getMessageComposable()
@@ -72,7 +73,7 @@ fun ReceiptScanResultHandler(status: State<ReceiptScanStatus>, onNavigateToFnsLo
         )
 
         is ReceiptScanStatus.GettingTicketError -> show(
-            localContext.getString(R.string.receipt_error_title) + "\n" +
+            stringResource(Res.string.receipt_error_title) + "\n" +
                     stringResource(
                         Res.string.receipt_error_ticket,
                         value.error.getMessageComposable()

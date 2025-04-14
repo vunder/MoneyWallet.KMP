@@ -34,22 +34,37 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_save
+import moneywallet.composeapp.generated.resources.new_item
+import moneywallet.composeapp.generated.resources.recurring_options_are_not_correct
+import moneywallet.composeapp.generated.resources.recurring_text
+import moneywallet.composeapp.generated.resources.split_sum_not_matches_transaction
+import moneywallet.composeapp.generated.resources.splits_text
+import moneywallet.composeapp.generated.resources.transaction_create_title
+import moneywallet.composeapp.generated.resources.transaction_edit_title
+import moneywallet.composeapp.generated.resources.transaction_editor_images
+import moneywallet.composeapp.generated.resources.transaction_editor_reorder_fields
+import moneywallet.composeapp.generated.resources.transaction_editor_unknown_account
+import moneywallet.composeapp.generated.resources.transaction_remove_location
+import moneywallet.composeapp.generated.resources.transaction_set_location
+import moneywallet.composeapp.generated.resources.transaction_set_location_for_existing_transaction
+import moneywallet.composeapp.generated.resources.transaction_text
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
-import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -111,7 +126,12 @@ fun TransactionEditScreen(
                 title = {
                     val editMode by viewModel.editMode.collectAsState()
                     Text(
-                        text = stringResource(id = if (editMode) R.string.transaction_edit_title else R.string.transaction_create_title),
+                        text = stringResource(
+                            if (editMode)
+                                Res.string.transaction_edit_title
+                            else
+                                Res.string.transaction_create_title
+                        ),
                         maxLines = 1,
                         softWrap = false
                     )
@@ -127,14 +147,14 @@ fun TransactionEditScreen(
                         IconButton(onClick = { onChangeLocation(viewModel.getLocationData()) }) {
                             Icon(
                                 Icons.Default.LocationOn,
-                                stringResource(id = R.string.transaction_set_location)
+                                stringResource(Res.string.transaction_set_location)
                             )
                         }
                     }
 
                     AnimatedVisibility(visible = pagerState.currentPage == 1) {
                         IconButton(onClick = onAddSplit) {
-                            Icon(Icons.Default.Add, stringResource(id = R.string.new_item))
+                            Icon(Icons.Default.Add, stringResource(Res.string.new_item))
                         }
                     }
 
@@ -164,7 +184,7 @@ fun TransactionEditScreen(
                     ) {
                         if (!hasRecurring) {
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.transaction_editor_images)) },
+                                text = { ContextMenuText(stringResource(Res.string.transaction_editor_images)) },
                                 onClick = {
                                     showDropDown = false
                                     onTransactionImages()
@@ -173,7 +193,7 @@ fun TransactionEditScreen(
                         }
                         if (canSetLocation) {
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.transaction_set_location_for_existing_transaction)) },
+                                text = { ContextMenuText(stringResource(Res.string.transaction_set_location_for_existing_transaction)) },
                                 onClick = {
                                     showDropDown = false
                                     onChangeLocation(LocationData.NoLocation)
@@ -183,7 +203,7 @@ fun TransactionEditScreen(
 
                         if (canRemoveLocation) {
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.transaction_remove_location)) },
+                                text = { ContextMenuText(stringResource(Res.string.transaction_remove_location)) },
                                 onClick = {
                                     showDropDown = false
                                     showLocationRemoveDialog.value = true
@@ -203,7 +223,7 @@ fun TransactionEditScreen(
 
                         if (pagerState.currentPage == 0) {
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(id = R.string.transaction_editor_reorder_fields)) },
+                                text = { ContextMenuText(stringResource(Res.string.transaction_editor_reorder_fields)) },
                                 onClick = {
                                     showDropDown = false
                                     showFieldsReorderDialog.value = true
@@ -216,7 +236,6 @@ fun TransactionEditScreen(
         },
         floatingActionButton = {
             val coroutineScope = rememberCoroutineScope()
-            val localContext = LocalContext.current
             val saving = remember { mutableStateOf(false) }
 
             FloatingActionButton(onClick = {
@@ -224,7 +243,7 @@ fun TransactionEditScreen(
                     if (viewModel.splitsSum.first() !is SplitSumAmount.Normal) {
                         snackbarHostState.currentSnackbarData?.dismiss()
                         snackbarHostState.showSnackbar(
-                            message = localContext.getString(R.string.split_sum_not_matches_transaction),
+                            message = getString(Res.string.split_sum_not_matches_transaction),
                             duration = SnackbarDuration.Long,
                             withDismissAction = true
                         )
@@ -232,7 +251,7 @@ fun TransactionEditScreen(
                     } else if (viewModel is ScheduledTransactionEditViewModel && !viewModel.isScheduleCorrect()) {
                         snackbarHostState.currentSnackbarData?.dismiss()
                         snackbarHostState.showSnackbar(
-                            message = localContext.getString(R.string.recurring_options_are_not_correct),
+                            message = getString(Res.string.recurring_options_are_not_correct),
                             duration = SnackbarDuration.Long,
                             withDismissAction = true
                         )
@@ -242,7 +261,7 @@ fun TransactionEditScreen(
                     } else if (viewModel.sourceAccount.first().first == Account.UNKNOWN) {
                         snackbarHostState.currentSnackbarData?.dismiss()
                         snackbarHostState.showSnackbar(
-                            message = localContext.getString(R.string.transaction_editor_unknown_account),
+                            message = getString(Res.string.transaction_editor_unknown_account),
                             duration = SnackbarDuration.Long,
                             withDismissAction = true
                         )
@@ -253,7 +272,7 @@ fun TransactionEditScreen(
                     }
                 }
             }) {
-                Icon(Icons.Default.Save, stringResource(id = R.string.dialog_save))
+                Icon(Icons.Default.Save, stringResource(Res.string.dialog_save))
             }
         }
     ) { contentPadding ->
@@ -262,7 +281,7 @@ fun TransactionEditScreen(
 
             TabRow(selectedTabIndex = pagerState.currentPage) {
                 Tab(
-                    text = { Text(stringResource(id = R.string.transaction_text)) },
+                    text = { Text(stringResource(Res.string.transaction_text)) },
                     selected = pagerState.currentPage == 0,
                     onClick = {
                         coroutineScope.launch {
@@ -271,7 +290,7 @@ fun TransactionEditScreen(
                     }
                 )
                 Tab(
-                    text = { Text(stringResource(id = R.string.splits_text)) },
+                    text = { Text(stringResource(Res.string.splits_text)) },
                     selected = pagerState.currentPage == 1,
                     onClick = {
                         coroutineScope.launch {
@@ -281,7 +300,7 @@ fun TransactionEditScreen(
                 )
                 if (hasRecurring) {
                     Tab(
-                        text = { Text(stringResource(id = R.string.recurring_text)) },
+                        text = { Text(stringResource(Res.string.recurring_text)) },
                         selected = pagerState.currentPage == 2,
                         onClick = {
                             coroutineScope.launch {

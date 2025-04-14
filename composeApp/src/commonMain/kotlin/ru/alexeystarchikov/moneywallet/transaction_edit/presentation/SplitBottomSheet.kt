@@ -9,9 +9,12 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.res.stringResource
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.budget_edit
+import moneywallet.composeapp.generated.resources.transaction_duplicate
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 
@@ -32,7 +35,7 @@ fun SplitBottomSheet(
     ) {
         BottomSheetItem(
             icon = Icons.Default.Edit,
-            text = stringResource(id = R.string.budget_edit),
+            text = stringResource(Res.string.budget_edit),
             onClick = {
                 coroutineScope.launch {
                     modalBottomSheetState.hide()
@@ -43,7 +46,7 @@ fun SplitBottomSheet(
         )
         BottomSheetItem(
             icon = Icons.Default.Delete,
-            text = stringResource(id = R.string.budget_delete),
+            text = stringResource(Res.string.budget_delete),
             onClick = {
                 coroutineScope.launch {
                     modalBottomSheetState.hide()
@@ -54,7 +57,7 @@ fun SplitBottomSheet(
         )
         BottomSheetItem(
             icon = Icons.Default.ContentCopy,
-            text = stringResource(id = R.string.transaction_duplicate),
+            text = stringResource(Res.string.transaction_duplicate),
             onClick = {
                 coroutineScope.launch {
                     modalBottomSheetState.hide()

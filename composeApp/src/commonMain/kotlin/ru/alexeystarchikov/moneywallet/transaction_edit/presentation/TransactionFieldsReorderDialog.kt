@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import android.text.format.DateFormat
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -29,11 +28,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.byUnicodePattern
+import moneywallet.composeapp.generated.resources.EmptyText
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -50,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.presentation.UseLocationComponent
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import java.util.Date
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,11 +118,11 @@ fun TransactionFieldsReorderDialog(
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text(stringResource(id = R.string.dialog_cancel))
+                        Text(stringResource(Res.string.dialog_cancel))
                     }
                     Spacer(modifier = Modifier.size(16.dp))
                     TextButton(onClick = { onConfirm(list.toList()) }) {
-                        Text(stringResource(id = R.string.dialog_ok))
+                        Text(stringResource(Res.string.dialog_ok))
                     }
                 }
             }
@@ -129,16 +132,17 @@ fun TransactionFieldsReorderDialog(
 
 @Composable
 private fun ItemContent(modifier: Modifier = Modifier, item: String) {
-    val localContext = LocalContext.current
-    val emptyText = remember { localContext.getString(R.string.EmptyText) }
+    val emptyText = stringResource(Res.string.EmptyText)
     when (item) {
         "DatePicker" -> {
             val date = remember {
                 mutableStateOf(
                     TransactionDate(
                         null,
-                        dateText = DateFormat.getDateFormat(localContext).format(Date()),
-                        timeText = DateFormat.getTimeFormat(localContext).format(Date()),
+                        dateText = LocalDateTime.Format { byUnicodePattern(currentPlatform.shortDateFormat) }
+                            .format(currentLocalDateTime()),
+                        timeText = LocalDateTime.Format { byUnicodePattern(currentPlatform.shortTimeFormat) }
+                            .format(currentLocalDateTime()),
                         currentLocalDateTime()
                     )
                 )

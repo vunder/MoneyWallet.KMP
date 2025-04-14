@@ -21,10 +21,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.currency_transfer
+import moneywallet.composeapp.generated.resources.currency_transfer_dest
+import moneywallet.composeapp.generated.resources.currency_transfer_source
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButton
@@ -52,7 +57,7 @@ fun CurrencyTransferDialogContent(
     Surface {
         Column(modifier) {
             Text(
-                text = stringResource(id = R.string.currency_transfer),
+                text = stringResource(Res.string.currency_transfer),
                 style = MaterialTheme.typography.titleLarge
             )
             Spacer(Modifier.size(8.dp))
@@ -65,9 +70,9 @@ fun CurrencyTransferDialogContent(
                         .padding(end = 8.dp),
                     horizontalAlignment = Alignment.End
                 ) {
-                    Text(stringResource(id = R.string.currency_transfer_source))
-                    Text(stringResource(id = R.string.currency_transfer_dest))
-//                    Text(stringResource(id = R.string.DateText))
+                    Text(stringResource(Res.string.currency_transfer_source))
+                    Text(stringResource(Res.string.currency_transfer_dest))
+//                    Text(stringResource(Res.string.DateText))
                 }
                 Column(
                     modifier = Modifier
@@ -158,10 +163,10 @@ fun CurrencyTransferDialogContent(
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
                 TextButton(onClick = onConfirm) {
-                    Text(stringResource(id = R.string.dialog_ok))
+                    Text(stringResource(Res.string.dialog_ok))
                 }
             }
         }

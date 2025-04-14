@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -10,8 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_no
+import moneywallet.composeapp.generated.resources.transaction_editor_cancel_changes
+import moneywallet.composeapp.generated.resources.transaction_editor_confirm_cancel
+import moneywallet.composeapp.generated.resources.transaction_editor_has_changed
+import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.BackHandler
 
 @Composable
 fun TransactionEditBackHandler(value: State<Boolean>, onBack: () -> Unit) {
@@ -19,19 +23,19 @@ fun TransactionEditBackHandler(value: State<Boolean>, onBack: () -> Unit) {
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            title = { Text(stringResource(id = R.string.transaction_editor_has_changed)) },
-            text = { Text(stringResource(id = R.string.transaction_editor_cancel_changes)) },
+            title = { Text(stringResource(Res.string.transaction_editor_has_changed)) },
+            text = { Text(stringResource(Res.string.transaction_editor_cancel_changes)) },
             confirmButton = {
                 TextButton(onClick = {
                     showDialog = false
                     onBack()
                 }) {
-                    Text(stringResource(id = R.string.transaction_editor_confirm_cancel))
+                    Text(stringResource(Res.string.transaction_editor_confirm_cancel))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDialog = false }) {
-                    Text(stringResource(id = R.string.dialog_no))
+                    Text(stringResource(Res.string.dialog_no))
                 }
             }
         )

@@ -20,11 +20,16 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.transaction_editor_images_need_to_resize_message
+import moneywallet.composeapp.generated.resources.transaction_editor_images_need_to_resize_reject
+import moneywallet.composeapp.generated.resources.transaction_editor_images_need_to_resize_resize_max
+import moneywallet.composeapp.generated.resources.transaction_editor_images_need_to_resize_resize_rec
+import moneywallet.composeapp.generated.resources.transaction_editor_images_need_to_resize_title
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -44,13 +49,13 @@ fun TransactionImageResizeDialog(
             Card {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = stringResource(id = R.string.transaction_editor_images_need_to_resize_title),
+                        text = stringResource(Res.string.transaction_editor_images_need_to_resize_title),
                         style = MaterialTheme.typography.headlineMedium
                     )
                     Spacer(Modifier.size(16.dp))
                     Text(
                         stringResource(
-                            id = R.string.transaction_editor_images_need_to_resize_message,
+                            Res.string.transaction_editor_images_need_to_resize_message,
                             currentSize.value / 1024f / 1024f,
                             IMAGE_RECOMMENDED_SIZE / 1024f,
                             IMAGE_MAX_SIZE / 1024f / 1024f
@@ -64,20 +69,20 @@ fun TransactionImageResizeDialog(
                         TextButton(onClick = onResizeBig) {
                             Text(
                                 stringResource(
-                                    id = R.string.transaction_editor_images_need_to_resize_resize_max,
+                                    Res.string.transaction_editor_images_need_to_resize_resize_max,
                                     IMAGE_MAX_SIZE / 1024f / 1024f
                                 )
                             )
                         }
 
                         TextButton(onClick = onDismiss) {
-                            Text(stringResource(id = R.string.transaction_editor_images_need_to_resize_reject))
+                            Text(stringResource(Res.string.transaction_editor_images_need_to_resize_reject))
                         }
 
                         TextButton(onClick = onResizeSmall) {
                             Text(
                                 stringResource(
-                                    id = R.string.transaction_editor_images_need_to_resize_resize_rec,
+                                    Res.string.transaction_editor_images_need_to_resize_resize_rec,
                                     IMAGE_RECOMMENDED_SIZE / 1024f
                                 )
                             )
@@ -89,7 +94,8 @@ fun TransactionImageResizeDialog(
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewTransactionImageResizeDialog() {
     AppTheme {

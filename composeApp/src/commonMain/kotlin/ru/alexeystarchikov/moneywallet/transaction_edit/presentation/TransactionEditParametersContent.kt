@@ -14,8 +14,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
@@ -198,8 +198,8 @@ fun TransactionEditParametersContent(
     }
 }
 
-
-@PreviewLightDark
+//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewTransactionEditParametersContent() {
     AppTheme {

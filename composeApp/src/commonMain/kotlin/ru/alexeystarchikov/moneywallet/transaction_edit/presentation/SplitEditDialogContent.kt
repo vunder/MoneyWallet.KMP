@@ -14,9 +14,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.edit_split_title
+import moneywallet.composeapp.generated.resources.new_split_title
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
 import ru.alexeystarchikov.moneywallet.presentation.CategoryComponent
 import ru.alexeystarchikov.moneywallet.presentation.MemoComponent
@@ -41,7 +45,12 @@ fun SplitEditDialogContent(
     Surface {
         Column(Modifier.padding(16.dp)) {
             Text(
-                text = stringResource(id = if(isNew) R.string.new_split_title else R.string.edit_split_title),
+                text = stringResource(
+                    if (isNew)
+                        Res.string.new_split_title
+                    else
+                        Res.string.edit_split_title
+                ),
                 style = MaterialTheme.typography.titleLarge
             )
 
@@ -67,11 +76,11 @@ fun SplitEditDialogContent(
                 horizontalArrangement = Arrangement.End
             ) {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
 
                 TextButton(onClick = onSave) {
-                    Text(stringResource(id = R.string.dialog_ok))
+                    Text(stringResource(Res.string.dialog_ok))
                 }
             }
         }
