@@ -24,16 +24,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.recurring_days_of_week
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import java.text.DateFormatSymbols
-import java.util.Calendar
-import java.util.Locale
 
 @Composable
 fun DaysOfWeekComponent(
@@ -43,9 +43,9 @@ fun DaysOfWeekComponent(
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
 
-    val firstDayOfWeek = remember { Calendar.getInstance(Locale.getDefault()).firstDayOfWeek }
+    val firstDayOfWeek = remember { currentPlatform.firstDayOfWeek }
     val items = remember {
-        val weekDays = DateFormatSymbols(Locale.getDefault()).weekdays
+        val weekDays = currentPlatform.getWeekNames()
         val w =
             weekDays.filterIndexed { index, _ -> index in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> index in (1 until firstDayOfWeek) }
         w.mapIndexed { i, s -> i to s }.toMap()
@@ -94,7 +94,7 @@ fun DaysOfWeekComponent(
                     dropDownMenu = false
                     onValueChange(list.sorted().toList())
                 }) {
-                    Text(stringResource(id = R.string.dialog_ok))
+                    Text(stringResource(Res.string.dialog_ok))
                 }
             }
         )
@@ -102,7 +102,7 @@ fun DaysOfWeekComponent(
 
     Column(modifier = modifier.clickable { dropDownMenu = true }) {
         Text(
-            stringResource(id = R.string.recurring_days_of_week),
+            stringResource(Res.string.recurring_days_of_week),
             color = MaterialTheme.colorScheme.onSurface
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -121,7 +121,8 @@ fun DaysOfWeekComponent(
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewDaysOfWeekComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

@@ -13,10 +13,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.recurring_execute_automatically
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -38,14 +39,15 @@ fun ExecuteAutomaticallyComponent(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(
-            text = stringResource(id = R.string.recurring_execute_automatically),
+            text = stringResource(Res.string.recurring_execute_automatically),
             color = MaterialTheme.colorScheme.onSurface
         )
         Switch(checked = v, onCheckedChange = null)
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewExecuteAutomaticallyComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

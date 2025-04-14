@@ -9,9 +9,10 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.recurring_date
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -23,7 +24,7 @@ fun RecurringStartDateComponent(
 ) {
     Column(modifier = modifier) {
         Text(
-            text = stringResource(id = R.string.recurring_date),
+            text = stringResource(Res.string.recurring_date),
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
@@ -33,7 +34,8 @@ fun RecurringStartDateComponent(
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewRecurringStartDateComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme(), useDynamicColor = true) {

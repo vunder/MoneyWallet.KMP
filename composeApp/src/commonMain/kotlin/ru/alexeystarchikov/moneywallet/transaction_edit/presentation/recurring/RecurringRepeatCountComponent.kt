@@ -11,10 +11,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.recurring_repeat_count
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -27,7 +28,7 @@ fun RecurringRepeatCountComponent(
         modifier = modifier,
         value = value.value,
         onValueChange = onValueChange,
-        label = { Text(stringResource(id = R.string.recurring_repeat_count)) },
+        label = { Text(stringResource(Res.string.recurring_repeat_count)) },
         colors = TextFieldDefaults.colors(
             focusedContainerColor = Color.Transparent,
             disabledContainerColor = Color.Transparent,
@@ -38,7 +39,8 @@ fun RecurringRepeatCountComponent(
     )
 }
 
-@PreviewLightDark
+//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewRecurringRepeatCountComponentEmpty() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -49,7 +51,7 @@ private fun PreviewRecurringRepeatCountComponentEmpty() {
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
 @Composable
 private fun PreviewRecurringRepeatCountComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
