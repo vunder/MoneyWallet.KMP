@@ -7,6 +7,7 @@ import moneywallet.composeapp.generated.resources.qrcode_error_no_date
 import moneywallet.composeapp.generated.resources.qrcode_error_no_fn
 import moneywallet.composeapp.generated.resources.qrcode_error_wrong_amount
 import moneywallet.composeapp.generated.resources.qrcode_error_wrong_data
+import moneywallet.composeapp.generated.resources.qrcode_error_wrong_sign
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 
 fun String.parseReceipt(): ReceiptInfo {
@@ -34,7 +35,7 @@ fun String.parseReceipt(): ReceiptInfo {
                     val pattern = "yyyyMMdd'T'HHmm"
                     val format = LocalDateTime.Format { byUnicodePattern(pattern) }
                     result.date = format.parseOrNull(value)
-                        ?: return ReceiptInfo.Error(Res.string.qrcode_error_no_date, this)
+                        ?: return ReceiptInfo.Error(Res.string.qrcode_error_no_date, value)
                 }
 
                 name.lowercase().compareTo("s") == 0 -> {
@@ -66,6 +67,7 @@ fun String.parseReceipt(): ReceiptInfo {
                             "parseReceipt.type_value",
                             mutableMapOf("input" to this, "n_value" to "`${value}`")
                         )
+                        return ReceiptInfo.Error(Res.string.qrcode_error_wrong_sign, value)
                     }
                 }
             }

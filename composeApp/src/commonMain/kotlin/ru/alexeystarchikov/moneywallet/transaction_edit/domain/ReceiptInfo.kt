@@ -26,7 +26,7 @@ sealed class ReceiptInfo(
         amount: Double = 0.0
     ) : ReceiptInfo(qr, fn, fd, fpd, type, date, amount)
 
-    class Error(private val errorId: StringResource, private val errorParameter: String = "") :
+    class Error(val errorId: StringResource, val errorParameter: String = "") :
         ReceiptInfo() {
         suspend fun getError(): String = getString(errorId, errorParameter)
 

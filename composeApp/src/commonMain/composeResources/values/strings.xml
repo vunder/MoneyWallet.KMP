@@ -902,6 +902,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="qrcode_error">Error processing qr-code</string>
     <string name="qrcode_error_wrong_data">Scanned code does not contain necessary information</string>
     <string name="qrcode_error_wrong_amount">Error while processing amount value (%1$s)</string>
+    <string name="qrcode_error_wrong_sign">Error while processing amount sign value (%1$s)</string>
     <string name="qrcode_error_no_date">Date value was not found in receipt info (%1$s)</string>
     <string name="qrcode_error_no_fn">FN value was not found in receipt info (%1$s)</string>
 

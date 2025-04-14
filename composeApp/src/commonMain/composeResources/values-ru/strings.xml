@@ -890,6 +890,7 @@
     <string name="qrcode_error">Ошибка обработки QR-кода</string>
     <string name="qrcode_error_wrong_data">Сканированный код не содержит информации для проверки чека</string>
     <string name="qrcode_error_wrong_amount">Ошибка обработки значения суммы чека (%1$s)</string>
+    <string name="qrcode_error_wrong_sign">Ошибка обработки значения знака суммы чека (%1$s)</string>
     <string name="qrcode_error_no_date">Значение даты не обнаружено в информации о чеке (%1$s)</string>
     <string name="qrcode_error_no_fn">Значение ФН не обнаружено в информации о чеке (%1$s)</string>
 
