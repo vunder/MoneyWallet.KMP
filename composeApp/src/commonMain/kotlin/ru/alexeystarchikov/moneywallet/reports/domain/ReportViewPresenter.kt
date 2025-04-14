@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.reports.domain
 
-sealed class ReportViewPresenter {
-    data object LineChartView : ReportViewPresenter()
-    data object BarChartView : ReportViewPresenter()
-    data object PieChartView : ReportViewPresenter()
-    data object ListItemsView : ReportViewPresenter()
+enum class ReportViewPresenter {
+    LineChartView,
+    BarChartView,
+    PieChartView,
+    ListItemsView
 }

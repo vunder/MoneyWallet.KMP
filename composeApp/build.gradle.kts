@@ -162,8 +162,6 @@ kotlin {
 
             //To combine View and Compose
             implementation(libs.androidx.compose.ui)
-//            implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
-            implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.androidx.activity.compose)
             // Android Studio Preview support
             implementation(libs.androidx.compose.ui.tooling.preview)
@@ -284,6 +282,12 @@ kotlin {
 
             // Compose
             implementation(libs.constraintlayout)
+            implementation(libs.androidx.compose.material3.adaptive.navigation)
+            implementation(libs.compose.material3.adaptive)
+            implementation(libs.compose.material3.adaptive.layout)
+            implementation(libs.compose.material3.adaptive.navigation)
+            implementation(libs.compose.material3.windowsizeclass)
+
             // Third-party
             implementation(libs.kotlin.bignum)
             implementation(libs.kotlin.bignum.serialization)

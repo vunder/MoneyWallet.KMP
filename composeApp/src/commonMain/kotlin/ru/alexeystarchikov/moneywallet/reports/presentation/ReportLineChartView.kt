@@ -62,7 +62,7 @@ fun ReportLineChartView(
 
     XYGraph(
         modifier = modifier,
-        xAxisModel = remember { CategoryAxisModel(list.map { it.Title }) },
+        xAxisModel = remember { CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
         yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
     ) {
         LinePlot(

@@ -26,27 +26,27 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
-import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.window.core.layout.WindowWidthSizeClass
+import app.cash.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.prefs_activity_title
+import moneywallet.composeapp.generated.resources.title_activity_reports
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportCreationMenu
@@ -56,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewPhoneScree
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
-import kotlin.reflect.typeOf
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
@@ -70,7 +69,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     colors = topAppBarColorsDefault(),
                     title = {
                         Text(
-                            text = stringResource(id = R.string.title_activity_reports),
+                            text = stringResource(Res.string.title_activity_reports),
                             maxLines = 1
                         )
                     },
@@ -100,7 +99,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     }
 
     composable<ReportRoutes.ReportScreen>(
-        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java)),
+//        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java)),
         deepLinks = listOf(navDeepLink {
             uriPattern = "mwapp://report-details/{reportType}?configName={configName}"
         })
@@ -160,7 +159,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     }
 
     composable<ReportRoutes.ReportTransactionsScreen>(
-        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
+//        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
     ) { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
@@ -229,7 +228,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     }
 
     composable<ReportRoutes.ReportSettingsScreen>(
-        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
+//        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
     ) { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
@@ -251,7 +250,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                         Column(Modifier.fillMaxWidth()) {
                             val reportTitle = reportDetailsViewModel.reportTitle.collectAsState()
                             Text(
-                                text = stringResource(id = R.string.prefs_activity_title),
+                                text = stringResource(Res.string.prefs_activity_title),
                                 maxLines = 1,
                                 style = MaterialTheme.typography.bodyMedium
                             )
