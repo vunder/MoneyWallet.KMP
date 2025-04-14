@@ -33,8 +33,8 @@ fun String.parseReceipt(): ReceiptInfo {
                     }
                     val pattern = "yyyyMMdd'T'HHmm"
                     val format = LocalDateTime.Format { byUnicodePattern(pattern) }
-                    result.date = format.parse(value)
-                    return ReceiptInfo.Error(Res.string.qrcode_error_no_date, this)
+                    result.date = format.parseOrNull(value)
+                        ?: return ReceiptInfo.Error(Res.string.qrcode_error_no_date, this)
                 }
 
                 name.lowercase().compareTo("s") == 0 -> {

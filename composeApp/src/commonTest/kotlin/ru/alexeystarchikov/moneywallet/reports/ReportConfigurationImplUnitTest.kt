@@ -87,4 +87,23 @@ class ReportConfigurationImplUnitTest : PreferenceAccessorImplUnitTest() {
             "End date is incorrect"
         )
     }
+
+    @Test
+    fun getDateRange() {
+        hashMapOf(
+            0 to ReportDateRange.Months1,
+            1 to ReportDateRange.PrevMonth,
+            2 to ReportDateRange.Months3,
+            3 to ReportDateRange.HalfYear,
+            4 to ReportDateRange.Year,
+            5 to ReportDateRange.Custom,
+            6 to ReportDateRange.AllTheTime
+        ).forEach { (input, expected) ->
+            preferencesMock[intPreferencesKey(ReportConfiguration.DateRangeName)] = input
+
+            val result = sut.getDateRange(expected)
+
+            assertEquals(expected, result, "for $input should be $expected")
+        }
+    }
 }
