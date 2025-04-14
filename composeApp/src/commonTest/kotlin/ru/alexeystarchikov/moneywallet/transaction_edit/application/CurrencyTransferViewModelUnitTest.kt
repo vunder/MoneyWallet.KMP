@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -55,7 +56,7 @@ class CurrencyTransferViewModelUnitTest {
     @Test
     fun `init should set source amount abs value`() = runTest {
         sut.init(
-            sourceAmount = BigDecimal.fromDouble(-16.7),
+            sourceAmount = BigDecimal.fromDouble(-16.7, DecimalMode.US_CURRENCY),
             emptyGuid(),
             emptyGuid(),
             destAmount = BigDecimal.ONE
@@ -67,7 +68,7 @@ class CurrencyTransferViewModelUnitTest {
     @Test
     fun `init should set source amount value`() = runTest {
         sut.init(
-            sourceAmount = BigDecimal.fromDouble(3.0),
+            sourceAmount = BigDecimal.fromDouble(3.0, DecimalMode.US_CURRENCY),
             emptyGuid(),
             emptyGuid(),
             destAmount = BigDecimal.ONE
@@ -79,7 +80,7 @@ class CurrencyTransferViewModelUnitTest {
     @Test
     fun `updateRate should update rate text`() = runTest {
         sut.init(
-            sourceAmount = BigDecimal.fromDouble(3.0),
+            sourceAmount = BigDecimal.fromDouble(3.0, DecimalMode.US_CURRENCY),
             emptyGuid(),
             emptyGuid(),
             destAmount = BigDecimal.ONE
