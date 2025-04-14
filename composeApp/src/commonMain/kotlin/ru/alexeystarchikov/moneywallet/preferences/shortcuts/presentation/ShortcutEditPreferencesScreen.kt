@@ -29,7 +29,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_permissions_contacts_request_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.PermissionsViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ContactsPermissionsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
@@ -111,7 +111,7 @@ fun ShortcutEditPreferencesScreen(
         BindEffect(permissionsController)
 
         val permissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
-            PermissionsViewModel(permissionsController)
+            ContactsPermissionsViewModel(permissionsController)
         }
 
         viewModel.setCanReadContacts(permissionsViewModel.state == PermissionState.Granted)

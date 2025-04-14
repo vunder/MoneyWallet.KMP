@@ -18,9 +18,9 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class PermissionsViewModelUnitTest {
+class ContactsPermissionsViewModelUnitTest {
     private lateinit var controllerMock: PermissionsController
-    private lateinit var sut: PermissionsViewModel
+    private lateinit var sut: ContactsPermissionsViewModel
 
     @BeforeTest
     fun setup() {
@@ -28,7 +28,7 @@ class PermissionsViewModelUnitTest {
             everySuspend { getPermissionState(Permission.CONTACTS) } returns PermissionState.NotDetermined
         }
 
-        sut = PermissionsViewModel(controllerMock)
+        sut = ContactsPermissionsViewModel(controllerMock)
     }
 
     @Test

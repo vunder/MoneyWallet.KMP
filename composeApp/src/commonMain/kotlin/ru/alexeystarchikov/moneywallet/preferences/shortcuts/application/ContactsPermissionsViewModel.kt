@@ -13,7 +13,7 @@ import dev.icerock.moko.permissions.PermissionsController
 import dev.icerock.moko.permissions.RequestCanceledException
 import kotlinx.coroutines.launch
 
-class PermissionsViewModel(
+class ContactsPermissionsViewModel(
     private val controller: PermissionsController
 ) : ViewModel() {
 

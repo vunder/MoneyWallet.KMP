@@ -18,7 +18,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class LocationPermissionsViewModelUnitTest {
+class LocationContactsPermissionsViewModelUnitTest {
     private lateinit var controllerMock: PermissionsController
     private lateinit var sut: LocationPermissionsViewModel
 

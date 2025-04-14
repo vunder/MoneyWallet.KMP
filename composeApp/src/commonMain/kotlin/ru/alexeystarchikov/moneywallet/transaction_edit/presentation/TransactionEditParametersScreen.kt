@@ -37,7 +37,7 @@ import moneywallet.composeapp.generated.resources.splits_reset_ask
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.PermissionsViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ContactsPermissionsViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.LocationPermissionsViewModel
@@ -116,7 +116,7 @@ fun TransactionEditParametersScreen(
 
     var askedForContacts by rememberSaveable { mutableStateOf(false) }
     val contactsPermissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
-        PermissionsViewModel(permissionsController)
+        ContactsPermissionsViewModel(permissionsController)
     }
     viewModel.setCanReadContacts(contactsPermissionsViewModel.state == PermissionState.Granted)
     var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
