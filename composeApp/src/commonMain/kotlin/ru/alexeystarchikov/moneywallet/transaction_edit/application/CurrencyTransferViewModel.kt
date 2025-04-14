@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,27 +18,25 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
-import java.text.DecimalFormat
-import java.text.NumberFormat
-import java.util.Locale
 import kotlin.math.abs
 import kotlin.uuid.Uuid
 
 class CurrencyTransferViewModel(
-    private val database: MoneyWalletDatabase,
-    private val currencyInfoRepository: CurrencyInfoRepository
+    private val database: IMoneyWalletDatabase,
+    private val currencyInfoRepository: CurrencyInfoRepository,
+    private val platform: Platform
 ) : ViewModel() {
     private var _sourceCurrencyIdFlow = MutableStateFlow(emptyGuid())
     private var _destCurrencyIdFlow = MutableStateFlow(emptyGuid())
@@ -95,14 +94,8 @@ class CurrencyTransferViewModel(
         }
         mExchangeRate = mExchangeRate!!.roundBy(digits)
         _exchangeRateTextFlow.update {
-            String.format(
-                Locale.getDefault(),
-                "%." + mDestCurrency!!.digits * 2 + "f",
-                mExchangeRate!!.toFloat()
-            ).trimEnd(
-                '0',
-                (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator
-            )
+            platform.formatNumber(mExchangeRate!!.toDouble(), mDestCurrency!!.digits * 2)
+                .trimEnd('0', platform.decimalSeparator.first())
         }
         var destinationAmount = destAmount
         if (destinationAmount == null) {
@@ -186,14 +179,8 @@ class CurrencyTransferViewModel(
             mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
             if (raiseRate) {
                 _exchangeRateTextFlow.update {
-                    String.format(
-                        Locale.getDefault(),
-                        "%." + mDestCurrency!!.digits * 2 + "f",
-                        mExchangeRate!!.toFloat()
-                    ).trimEnd(
-                        '0',
-                        (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator
-                    )
+                    platform.formatNumber(mExchangeRate!!.toDouble(), mDestCurrency!!.digits * 2)
+                        .trimEnd('0', platform.decimalSeparator.first())
                 }
             }
             var destAmount =
@@ -245,19 +232,13 @@ class CurrencyTransferViewModel(
                     destAmount.divide(mSourceAmount!!).abs()
             mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
             _exchangeRateTextFlow.update {
-                String.format(
-                    Locale.getDefault(),
-                    "%." + mDestCurrency!!.digits * 2 + "f",
-                    mExchangeRate!!.toFloat()
-                ).trimEnd(
-                    '0',
-                    (NumberFormat.getNumberInstance(Locale.getDefault()) as DecimalFormat).decimalFormatSymbols.decimalSeparator
-                )
+                platform.formatNumber(mExchangeRate!!.toDouble(), mDestCurrency!!.digits * 2)
+                    .trimEnd('0', platform.decimalSeparator.first())
             }
         }
     }
 
-    fun sourceAmountText() = _sourceAmountFlow.map { it.abs().toString() }
+    fun sourceAmountText() = _sourceAmountFlow.map { it.abs().toPlainString() }
     val sourceCurrency = _sourceCurrencyIdFlow
         .filter { it.isNotEmpty() }
         .map { database.currencyDao.get(it)!! }
