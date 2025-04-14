@@ -23,10 +23,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_view_bar
+import moneywallet.composeapp.generated.resources.report_view_line
+import moneywallet.composeapp.generated.resources.report_view_list
+import moneywallet.composeapp.generated.resources.report_view_pie
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
 import kotlin.uuid.Uuid
 
 @Composable
@@ -57,10 +62,10 @@ fun ReportViewScreen(
                         icon = {
                             Icon(
                                 Icons.AutoMirrored.Filled.ShowChart,
-                                stringResource(id = R.string.report_view_line)
+                                stringResource(Res.string.report_view_line)
                             )
                         },
-                        label = { Text(stringResource(id = R.string.report_view_line)) },
+                        label = { Text(stringResource(Res.string.report_view_line)) },
                         selected = reportViewPresenter == ReportViewPresenter.LineChartView,
                         onClick = { reportViewPresenter = ReportViewPresenter.LineChartView }
                     )
@@ -69,10 +74,10 @@ fun ReportViewScreen(
                         icon = {
                             Icon(
                                 Icons.Default.BarChart,
-                                stringResource(id = R.string.report_view_bar)
+                                stringResource(Res.string.report_view_bar)
                             )
                         },
-                        label = { Text(stringResource(id = R.string.report_view_bar)) },
+                        label = { Text(stringResource(Res.string.report_view_bar)) },
                         selected = reportViewPresenter == ReportViewPresenter.BarChartView,
                         onClick = { reportViewPresenter = ReportViewPresenter.BarChartView }
                     )
@@ -81,10 +86,10 @@ fun ReportViewScreen(
                         icon = {
                             Icon(
                                 Icons.Default.PieChart,
-                                stringResource(id = R.string.report_view_pie)
+                                stringResource(Res.string.report_view_pie)
                             )
                         },
-                        label = { Text(stringResource(id = R.string.report_view_pie)) },
+                        label = { Text(stringResource(Res.string.report_view_pie)) },
                         selected = reportViewPresenter == ReportViewPresenter.PieChartView,
                         onClick = { reportViewPresenter = ReportViewPresenter.PieChartView }
                     )
@@ -93,10 +98,10 @@ fun ReportViewScreen(
                         icon = {
                             Icon(
                                 Icons.AutoMirrored.Filled.List,
-                                stringResource(id = R.string.report_view_list)
+                                stringResource(Res.string.report_view_list)
                             )
                         },
-                        label = { Text(stringResource(id = R.string.report_view_list)) },
+                        label = { Text(stringResource(Res.string.report_view_list)) },
                         selected = reportViewPresenter == ReportViewPresenter.ListItemsView,
                         onClick = { reportViewPresenter = ReportViewPresenter.ListItemsView }
                     )

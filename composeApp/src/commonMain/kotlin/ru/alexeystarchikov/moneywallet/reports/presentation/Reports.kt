@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,8 +32,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_no
+import moneywallet.composeapp.generated.resources.receiver_delete
+import moneywallet.composeapp.generated.resources.report_delete_message
+import moneywallet.composeapp.generated.resources.report_delete_title
+import moneywallet.composeapp.generated.resources.reports_group_custom
+import moneywallet.composeapp.generated.resources.reports_group_standard
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
@@ -89,7 +95,7 @@ fun ReportsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .animateItem(),
-                    groupName = stringResource(id = R.string.reports_group_custom)
+                    groupName = stringResource(Res.string.reports_group_custom)
                 )
             }
         items(
@@ -114,7 +120,7 @@ fun ReportsScreen(
             stickyHeader {
                 ReportGroupHeader(
                     modifier = Modifier.fillMaxWidth(),
-                    groupName = stringResource(id = R.string.reports_group_standard)
+                    groupName = stringResource(Res.string.reports_group_standard)
                 )
             }
         items(
@@ -217,7 +223,7 @@ fun BottomSheet(
         val scope = rememberCoroutineScope()
         BottomSheetItem(
             icon = Icons.Default.Delete,
-            text = stringResource(id = R.string.receiver_delete),
+            text = stringResource(Res.string.receiver_delete),
             onClick = {
                     scope.launch {
                         modalBottomSheetState.hide()
@@ -238,16 +244,16 @@ fun ReportRemoveDialog(
 ) {
     AlertDialog(
         icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
-        title = { Text(stringResource(id = R.string.report_delete_title)) },
-        text = { Text(stringResource(id = R.string.report_delete_message, presenter.name)) },
+        title = { Text(stringResource(Res.string.report_delete_title)) },
+        text = { Text(stringResource(Res.string.report_delete_message, presenter.name)) },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(id = R.string.dialog_no))
+                Text(stringResource(Res.string.dialog_no))
             }
         },
         confirmButton = {
             TextButton(onClick = { onConfirm(presenter) }) {
-                Text(stringResource(id = R.string.receiver_delete))
+                Text(stringResource(Res.string.receiver_delete))
             }
         },
         onDismissRequest = onDismiss,

@@ -1,10 +1,6 @@
-package ru.alexeystarchikov.moneywallet.reports.presentation
+package ru.alexeystarchikov.moneywallet.reports.domain
 
-import android.os.Parcelable
-import kotlinx.parcelize.Parcelize
-
-@Parcelize
-sealed class ReportViewPresenter: Parcelable {
+sealed class ReportViewPresenter {
     data object LineChartView : ReportViewPresenter()
     data object BarChartView : ReportViewPresenter()
     data object PieChartView : ReportViewPresenter()

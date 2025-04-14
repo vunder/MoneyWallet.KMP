@@ -15,12 +15,30 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.atTime
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_settings_accounts
+import moneywallet.composeapp.generated.resources.report_settings_at_least_one_project
+import moneywallet.composeapp.generated.resources.report_settings_at_least_one_receiver
+import moneywallet.composeapp.generated.resources.report_settings_categories
+import moneywallet.composeapp.generated.resources.report_settings_dates
+import moneywallet.composeapp.generated.resources.report_settings_expense_categories
+import moneywallet.composeapp.generated.resources.report_settings_include_subcategories
+import moneywallet.composeapp.generated.resources.report_settings_income_categories
+import moneywallet.composeapp.generated.resources.report_settings_projects
+import moneywallet.composeapp.generated.resources.report_settings_receivers
+import moneywallet.composeapp.generated.resources.report_settings_report_currency
+import moneywallet.composeapp.generated.resources.report_settings_report_frequency
+import moneywallet.composeapp.generated.resources.report_settings_several_categories
+import moneywallet.composeapp.generated.resources.report_settings_split_categories
+import moneywallet.composeapp.generated.resources.report_settings_split_projects
+import moneywallet.composeapp.generated.resources.report_settings_tags
+import moneywallet.composeapp.generated.resources.report_settings_transaction_confirmation_status
+import moneywallet.composeapp.generated.resources.report_settings_unknown
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialog
@@ -397,25 +415,25 @@ fun ReportSettingsItem(
 @Composable
 private fun getSettingsName(settings: ReportSettings) =
     stringResource(
-        id = when (settings) {
-            ReportSettings.Dates -> R.string.report_settings_dates
-            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> R.string.report_settings_accounts
-            ReportSettings.Categories -> R.string.report_settings_categories
-            ReportSettings.Projects -> R.string.report_settings_projects
-            ReportSettings.Receivers -> R.string.report_settings_receivers
-            ReportSettings.AtLeastOneProject -> R.string.report_settings_at_least_one_project
-            ReportSettings.IncomeCategories -> R.string.report_settings_income_categories
-            ReportSettings.ExpenseCategories -> R.string.report_settings_expense_categories
-            ReportSettings.TransactionConfirmStatus -> R.string.report_settings_transaction_confirmation_status
-            ReportSettings.ReportCurrency -> R.string.report_settings_report_currency
-            ReportSettings.ReportFrequency -> R.string.report_settings_report_frequency
-            ReportSettings.AtLeastOneReceiver -> R.string.report_settings_at_least_one_receiver
-            ReportSettings.SplitCategories -> R.string.report_settings_split_categories
-            ReportSettings.SeveralCategories -> R.string.report_settings_several_categories
-            ReportSettings.IncludeSubcategories -> R.string.report_settings_include_subcategories
-            ReportSettings.SplitProjects -> R.string.report_settings_split_projects
-            ReportSettings.Tags, ReportSettings.AtLeastOneTag -> R.string.report_settings_tags
-            else -> R.string.report_settings_unknown
+        resource = when (settings) {
+            ReportSettings.Dates -> Res.string.report_settings_dates
+            ReportSettings.Accounts, ReportSettings.SeveralAccounts -> Res.string.report_settings_accounts
+            ReportSettings.Categories -> Res.string.report_settings_categories
+            ReportSettings.Projects -> Res.string.report_settings_projects
+            ReportSettings.Receivers -> Res.string.report_settings_receivers
+            ReportSettings.AtLeastOneProject -> Res.string.report_settings_at_least_one_project
+            ReportSettings.IncomeCategories -> Res.string.report_settings_income_categories
+            ReportSettings.ExpenseCategories -> Res.string.report_settings_expense_categories
+            ReportSettings.TransactionConfirmStatus -> Res.string.report_settings_transaction_confirmation_status
+            ReportSettings.ReportCurrency -> Res.string.report_settings_report_currency
+            ReportSettings.ReportFrequency -> Res.string.report_settings_report_frequency
+            ReportSettings.AtLeastOneReceiver -> Res.string.report_settings_at_least_one_receiver
+            ReportSettings.SplitCategories -> Res.string.report_settings_split_categories
+            ReportSettings.SeveralCategories -> Res.string.report_settings_several_categories
+            ReportSettings.IncludeSubcategories -> Res.string.report_settings_include_subcategories
+            ReportSettings.SplitProjects -> Res.string.report_settings_split_projects
+            ReportSettings.Tags, ReportSettings.AtLeastOneTag -> Res.string.report_settings_tags
+            else -> Res.string.report_settings_unknown
         }
     )
 
