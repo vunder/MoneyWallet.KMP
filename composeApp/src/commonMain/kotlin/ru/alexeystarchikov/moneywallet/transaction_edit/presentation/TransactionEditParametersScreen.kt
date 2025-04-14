@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import android.Manifest
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -20,27 +19,32 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberMultiplePermissionsState
-import com.google.accompanist.permissions.rememberPermissionState
-import com.google.accompanist.permissions.shouldShowRationale
+import dev.icerock.moko.permissions.PermissionState
+import dev.icerock.moko.permissions.compose.BindEffect
+import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_no
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.dialog_yes
+import moneywallet.composeapp.generated.resources.splits_reset_ask
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.PermissionsViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.transaction_edit.application.LocationPermissionsViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionEditParametersScreen(
     modifier: Modifier = Modifier,
@@ -70,19 +74,30 @@ fun TransactionEditParametersScreen(
     val fieldsOrder = viewModel.fieldsOrder.collectAsState()
 
     var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
-    val locationPermission = rememberMultiplePermissionsState(
-        permissions = listOf(
-            Manifest.permission.ACCESS_FINE_LOCATION,
-            Manifest.permission.ACCESS_COARSE_LOCATION
-        ),
-        onPermissionsResult = { viewModel.setCanTrackLocation(it.values.contains(true)) }
+    var askedForLocation by rememberSaveable { mutableStateOf(false) }
+    val permissionsFactory = rememberPermissionsControllerFactory()
+    val permissionsController = remember(permissionsFactory) {
+        permissionsFactory.createPermissionsController()
+    }
+
+    BindEffect(permissionsController)
+
+    val locationPermissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
+        LocationPermissionsViewModel(permissionsController)
+    }
+
+    viewModel.setCanTrackLocation(
+        locationPermissionsViewModel.locationState == PermissionState.Granted
+                || locationPermissionsViewModel.coarseState == PermissionState.Granted
     )
+
     LaunchedEffect(Unit) {
         viewModel.useLocationByDefault.collect { useLocationByDefault ->
             if (useLocationByDefault) {
-                if (locationPermission.permissions.all { !it.status.isGranted } && locationPermission.shouldShowRationale) {
+                if (!locationPermissionsViewModel.allGranted() && !askedForLocation) {
+                    askedForLocation = false
                     showLocationRationalDialog = true
-                } else if (locationPermission.permissions.any { it.status.isGranted })
+                } else if (locationPermissionsViewModel.anyGranted())
                     viewModel.setCanTrackLocation(true)
             }
         }
@@ -92,28 +107,30 @@ fun TransactionEditParametersScreen(
             onDismiss = { showLocationRationalDialog = false },
             onRequest = {
                 showLocationRationalDialog = false
-                locationPermission.launchMultiplePermissionRequest()
+                locationPermissionsViewModel.provideOrRequestCoarsePermission()
+                locationPermissionsViewModel.provideOrRequestLocationPermission()
             },
             onDeny = { showLocationRationalDialog = false }
         )
     }
 
     var askedForContacts by rememberSaveable { mutableStateOf(false) }
-    val contactsPermission = rememberPermissionState(permission = Manifest.permission.READ_CONTACTS)
-    var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(contactsPermission) {
-        viewModel.setCanReadContacts(contactsPermission.status.isGranted)
+    val contactsPermissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
+        PermissionsViewModel(permissionsController)
     }
+    viewModel.setCanReadContacts(contactsPermissionsViewModel.state == PermissionState.Granted)
+    var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(key1 = askedForContacts) {
-        if (viewModel.useContacts.first() && askedForContacts && !contactsPermission.status.isGranted && contactsPermission.status.shouldShowRationale)
+        if (viewModel.useContacts.first() && askedForContacts && contactsPermissionsViewModel.state != PermissionState.Granted) {
             showContactsRationalDialog = true
+        }
     }
     if (showContactsRationalDialog) {
         ContactsPermissionRationaleDialog(
             onDismiss = { showContactsRationalDialog = false },
             onRequest = {
                 showContactsRationalDialog = false
-                contactsPermission.launchPermissionRequest()
+                contactsPermissionsViewModel.provideOrRequestContactsPermission()
             },
             onDeny = { showContactsRationalDialog = false }
         )
@@ -137,12 +154,12 @@ fun TransactionEditParametersScreen(
                     },
                     enabled = dateState.selectedDateMillis != null
                 ) {
-                    Text(stringResource(id = R.string.dialog_ok))
+                    Text(stringResource(Res.string.dialog_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { requestDate = false }) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
             }
         ) {
@@ -168,12 +185,12 @@ fun TransactionEditParametersScreen(
                         viewModel.setTime(LocalTime(timeState.hour, timeState.minute))
                     }
                 ) {
-                    Text(stringResource(id = R.string.dialog_ok))
+                    Text(stringResource(Res.string.dialog_ok))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { requestTime = false }) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
             }
         )
@@ -182,19 +199,19 @@ fun TransactionEditParametersScreen(
     var actionToClearSplits by remember { mutableStateOf<(() -> Unit)?>(null) }
     if (actionToClearSplits != null) {
         AlertDialog(
-            text = { Text(stringResource(id = R.string.splits_reset_ask)) },
+            text = { Text(stringResource(Res.string.splits_reset_ask)) },
             onDismissRequest = { actionToClearSplits = null },
             confirmButton = {
                 TextButton(onClick = {
                     actionToClearSplits?.invoke()
                     actionToClearSplits = null
                 }) {
-                    Text(stringResource(id = R.string.dialog_yes))
+                    Text(stringResource(Res.string.dialog_yes))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { actionToClearSplits = null }) {
-                    Text(stringResource(id = R.string.dialog_no))
+                    Text(stringResource(Res.string.dialog_no))
                 }
             }
         )
