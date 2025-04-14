@@ -69,14 +69,12 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.reports.di.reportsModule
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.transaction_edit.di.transactionEditModule
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import java.lang.ref.WeakReference
 import java.util.Date
@@ -134,7 +132,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 calendarModule,
                 viewModelScopedModule,
                 appRateModule,
-                transactionEditModule,
                 networkModule
             )
         }

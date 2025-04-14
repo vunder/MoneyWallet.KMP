@@ -5,6 +5,7 @@ import org.koin.dsl.KoinAppDeclaration
 import ru.alexeystarchikov.moneywallet.accounts.di.accountsModule
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.reports.di.reportsModule
+import ru.alexeystarchikov.moneywallet.transaction_edit.di.transactionEditModule
 
 fun initKoin(config: KoinAppDeclaration? = null) {
     startKoin {
@@ -13,6 +14,7 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             sharedModule,
             accountsModule,
             appRateModule,
+            transactionEditModule,
             transactionProcessingModule,
             platformModule,
             databaseModule,
