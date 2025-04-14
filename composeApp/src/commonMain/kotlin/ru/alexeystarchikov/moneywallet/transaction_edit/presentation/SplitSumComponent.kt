@@ -8,9 +8,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.splits_sum_amount
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 
 @Composable
@@ -18,7 +19,7 @@ fun SplitSumComponent(value: State<SplitSumAmount>) {
     if (value.value !is SplitSumAmount.Normal)
         Row {
             Text(
-                stringResource(id = R.string.splits_sum_amount),
+                stringResource(Res.string.splits_sum_amount),
                 style = MaterialTheme.typography.bodyLarge
             )
             Spacer(Modifier.size(4.dp))

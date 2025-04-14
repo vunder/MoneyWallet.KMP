@@ -7,9 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.transaction_remove_location
+import moneywallet.composeapp.generated.resources.transaction_remove_location_message
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -20,17 +23,17 @@ fun LocationRemoveDialog(
 ) {
     if (visibleState.value) {
         AlertDialog(
-            title = {Text(stringResource(id = R.string.transaction_remove_location))},
-            text = {Text(stringResource(id = R.string.transaction_remove_location_message))},
+            title = { Text(stringResource(Res.string.transaction_remove_location)) },
+            text = { Text(stringResource(Res.string.transaction_remove_location_message)) },
             onDismissRequest = onDismiss,
             confirmButton = {
                 TextButton(onClick = onConfirm) {
-                    Text(stringResource(id = R.string.transaction_remove_location))
+                    Text(stringResource(Res.string.transaction_remove_location))
                 }
             },
             dismissButton = {
                 TextButton(onClick = onDismiss) {
-                    Text(stringResource(id = R.string.dialog_cancel))
+                    Text(stringResource(Res.string.dialog_cancel))
                 }
             }
         )

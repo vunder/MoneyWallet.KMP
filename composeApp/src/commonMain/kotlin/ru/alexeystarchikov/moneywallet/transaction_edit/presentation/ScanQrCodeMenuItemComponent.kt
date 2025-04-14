@@ -6,13 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.stringResource
-import androidx.fragment.app.FragmentActivity
-import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.qrcode_scan
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 
 @Composable
 fun ScanQrCodeMenuItemComponent(
@@ -25,17 +25,16 @@ fun ScanQrCodeMenuItemComponent(
         NoAccountsDialog { noAccountsDialog = false }
     }
 
-    val localContext = LocalContext.current
-
     if (showQrButton) {
+        val scanQrCodeLauncher = koinInject<ScanQrCodeLauncher>()
         DropdownMenuItem(
-            text = { ContextMenuText(stringResource(id = R.string.qrcode_scan)) },
+            text = { ContextMenuText(stringResource(Res.string.qrcode_scan)) },
             onClick = {
                 onClick()
                 if (hasNoAccounts)
                     noAccountsDialog = true
                 else
-                    startScanQrCode(localContext as FragmentActivity)
+                    scanQrCodeLauncher.startScanQrCode()
             }
         )
     }

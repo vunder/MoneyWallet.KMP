@@ -4,8 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.EmptyText
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.SplitText
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ProjectComponent
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ProjectData
 
@@ -16,12 +19,11 @@ fun TransactionProjectComponent(
     onClear: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val localContext = LocalContext.current
-    val pr = produceState(initialValue = localContext.getString(R.string.EmptyText), key1 = value.value) {
+    val pr = produceState(initialValue = stringResource(Res.string.EmptyText), key1 = value.value) {
         this.value = when (val project = value.value) {
             is ProjectData.Project -> project.fullName
-            is ProjectData.Splits -> localContext.getString(R.string.SplitText)
-            else -> localContext.getString(R.string.EmptyText)
+            is ProjectData.Splits -> getString(Res.string.SplitText)
+            else -> getString(Res.string.EmptyText)
         }
     }
 

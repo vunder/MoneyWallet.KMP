@@ -18,8 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -53,7 +53,8 @@ fun TimeComponent(
     }
 }
 
-@PreviewLightDark
+//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewTimeComponent() {
     AppTheme {

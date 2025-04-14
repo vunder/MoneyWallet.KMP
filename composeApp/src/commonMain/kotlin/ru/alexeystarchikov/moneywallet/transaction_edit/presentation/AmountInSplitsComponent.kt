@@ -5,15 +5,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import ru.alexeystarchikov.moneywallet.R
+import moneywallet.composeapp.generated.resources.AmountText
+import moneywallet.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun AmountInSplitsComponent(value: State<String>) {
     Column {
         Text(
-            text = stringResource(id = R.string.AmountText),
+            text = stringResource(Res.string.AmountText),
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.bodyLarge
         )
