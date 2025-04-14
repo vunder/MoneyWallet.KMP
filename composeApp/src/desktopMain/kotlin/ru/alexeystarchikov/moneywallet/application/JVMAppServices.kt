@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import kotlinx.io.RawSource
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import java.awt.Desktop
+import java.io.File
 import java.net.URI
 
 class JVMAppServices : AppServices {
@@ -15,6 +16,10 @@ class JVMAppServices : AppServices {
 
     override fun openUrl(url: String) {
         Desktop.getDesktop().browse(URI(url))
+    }
+
+    override fun openImage(path: String) {
+        Desktop.getDesktop().open(File(path))
     }
 
     override fun getApplicationLogs(): String {

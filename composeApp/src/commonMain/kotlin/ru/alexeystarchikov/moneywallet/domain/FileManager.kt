@@ -6,6 +6,7 @@ import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupMo
 interface FileManager {
     fun getExportsFolder(): Path
     fun getBackupsFolder(): Path
+    fun getImagesFolder(): Path
     fun getDatabasePath(name: String): Path
     fun getCachePath(name: String): Path
     fun enumerateDatabaseCopies(): List<SavedBackupModel>

@@ -13,6 +13,9 @@ class AndroidFileManager(private val context: Context) : FileManager {
     override fun getBackupsFolder(): Path =
         Path(context.filesDir.absolutePath, "backups")
 
+    override fun getImagesFolder(): Path =
+        Path(context.filesDir.absolutePath, "images")
+
     override fun getDatabasePath(name: String): Path =
         Path(context.getDatabasePath(name).absolutePath)
 

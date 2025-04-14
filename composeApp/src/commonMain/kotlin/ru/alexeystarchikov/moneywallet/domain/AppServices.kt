@@ -6,6 +6,7 @@ import kotlinx.io.RawSource
 interface AppServices {
     fun launchEmail(receiver: String, subject: String = "", body: String = "")
     fun openUrl(url: String)
+    fun openImage(path: String)
     fun getApplicationLogs(): String
     val hasDynamicColors: Boolean
     fun restartApp()

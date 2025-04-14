@@ -15,7 +15,11 @@ class IOSAppServices : AppServices {
     }
 
     override fun openUrl(url: String) {
-        UIApplication.sharedApplication.openURL(NSURL(fileURLWithPath = url))
+        UIApplication.sharedApplication.openURL(NSURL(url))
+    }
+
+    override fun openImage(path: String) {
+        UIApplication.sharedApplication.openURL(NSURL(path))
     }
 
     override fun getApplicationLogs(): String {

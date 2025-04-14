@@ -19,6 +19,10 @@ class IOSFileManager : FileManager {
         return Path(applicationDirectory(), "backups")
     }
 
+    override fun getImagesFolder(): Path {
+        return Path(applicationDirectory(), "images")
+    }
+
     override fun getDatabasePath(name: String): Path {
         return Path(applicationDirectory(), "databases", name)
     }

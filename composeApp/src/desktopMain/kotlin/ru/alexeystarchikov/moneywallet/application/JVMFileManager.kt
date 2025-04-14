@@ -16,6 +16,11 @@ class JVMFileManager : FileManager {
         return Path(userDir.canonicalPath, "backups")
     }
 
+    override fun getImagesFolder(): Path {
+        val userDir = File(System.getProperty("user.dir"))
+        return Path(userDir.canonicalPath, "images")
+    }
+
     override fun getDatabasePath(name: String): Path {
         val databasesDir = File(System.getProperty("user.dir"), "databases")
         return Path(databasesDir.canonicalPath, "databases", name)

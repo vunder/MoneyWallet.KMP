@@ -301,7 +301,6 @@ kotlin {
 //            api(libs.moko.permissions)
             implementation(libs.moko.permissions.compose)
             implementation(libs.urlencoder)
-//            implementation(libs.peekaboo.ui)
             implementation(libs.peekaboo.image.picker)
 
             // Java lib for Excel files

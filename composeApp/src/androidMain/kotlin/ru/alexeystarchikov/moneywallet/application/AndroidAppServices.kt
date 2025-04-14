@@ -8,6 +8,7 @@ import android.os.Process
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.core.content.FileProvider
@@ -44,6 +45,27 @@ class AndroidAppServices(private val context: Context) : AppServices {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         context.startActivity(browserIntent)
+    }
+
+    override fun openImage(path: String) {
+        val file = File(path)
+        val uri =
+            FileProvider.getUriForFile(context, "${BuildKonfig.APPLICATION_ID}.fileProvider", file)
+        val shareIntent = Intent()
+            .setAction(Intent.ACTION_VIEW)
+            .setDataAndType(uri, "image/*")
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        val resInfoList = context.packageManager
+            .queryIntentActivities(shareIntent, PackageManager.MATCH_DEFAULT_ONLY)
+        for (resolveInfo in resInfoList) {
+            val packageName = resolveInfo.activityInfo.packageName
+            context.grantUriPermission(
+                packageName,
+                uri,
+                Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
+            )
+        }
+        context.startActivity(shareIntent)
     }
 
     override fun getApplicationLogs(): String = buildString {
@@ -111,7 +133,9 @@ class AndroidAppServices(private val context: Context) : AppServices {
                     }
                 }
             }
-        launcher.launch(media)
+        LaunchedEffect(Unit) {
+            launcher.launch(media)
+        }
     }
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
