@@ -1,0 +1,90 @@
+package ru.alexeystarchikov.moneywallet.reports
+
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class ReportConfigurationImplUnitTest : PreferenceAccessorImplUnitTest() {
+    private lateinit var preferencesMock: MutablePreferences
+    private lateinit var sut: ReportConfiguration
+
+    @BeforeTest
+    fun setup() = runTest {
+        val dataStore = dataStoreFactoryMock.create("foo")
+        preferencesMock = dataStore.data.first().toMutablePreferences()
+
+        sut = ReportConfigurationImpl(preferencesMock)
+    }
+
+    @Test
+    fun isAllTheTime_true() {
+        preferencesMock[intPreferencesKey(ReportConfiguration.DateRangeName)] =
+            ReportDateRange.AllTheTime.ordinal
+
+        assertTrue(
+            sut.isAllTheTime(ReportDateRange.AllTheTime),
+            "for AllTheTime should returns True"
+        )
+    }
+
+    @Test
+    fun isAllTheTime_Months3_false() {
+        preferencesMock[intPreferencesKey(ReportConfiguration.DateRangeName)] =
+            ReportDateRange.Months3.ordinal
+
+        assertFalse(
+            sut.isAllTheTime(ReportDateRange.Months3),
+            "for Months3 should returns False"
+        )
+    }
+
+    @Test
+    fun isAllTheTime_Custom_false() {
+        preferencesMock[intPreferencesKey(ReportConfiguration.DateRangeName)] =
+            ReportDateRange.Custom.ordinal
+
+        assertFalse(
+            sut.isAllTheTime(ReportDateRange.Custom),
+            "for Custom should returns False"
+        )
+    }
+
+    @Test
+    fun dateRange_Custom() {
+        preferencesMock[intPreferencesKey(ReportConfiguration.DateRangeName)] =
+            ReportDateRange.Custom.ordinal
+
+        preferencesMock[stringPreferencesKey(ReportConfiguration.DateRangeStartName)] =
+            "2017-04-23T00:00:00"
+        preferencesMock[stringPreferencesKey(ReportConfiguration.DateRangeEndName)] =
+            "2018-02-16T23:59:59.999"
+
+        val dates = Array(2) { currentLocalDateTime() }
+        sut.getDateRange(dates, ReportDateRange.Months3)
+
+        var calendar = LocalDateTime(2017, 4, 23, 0, 0)
+        val dateFormat = LocalDateTime.Formats.ISO
+        assertEquals(
+            dateFormat.format(calendar),
+            dateFormat.format(dates[0]),
+            "Start date is incorrect"
+        )
+        calendar = LocalDateTime(2018, 2, 16, 23, 59, 59, 999_000_000)
+        assertEquals(
+            dateFormat.format(calendar),
+            dateFormat.format(dates[1]),
+            "End date is incorrect"
+        )
+    }
+}

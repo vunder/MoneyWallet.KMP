@@ -2,9 +2,9 @@ package ru.alexeystarchikov.moneywallet.reports.models
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
-import org.junit.jupiter.api.*
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import java.util.*
+import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class ReportDateRangeUnitTest {
     private val sdf = LocalDateTime.Format {
@@ -17,7 +17,6 @@ class ReportDateRangeUnitTest {
     private var calendar: LocalDateTime? = null
 
     @Test
-    @Throws(Exception::class)
     fun month1() {
         calendar = LocalDateTime(2018, 8, 23, 0, 0)
         val dates = Array(2) { currentLocalDateTime() }
@@ -26,7 +25,6 @@ class ReportDateRangeUnitTest {
     }
 
     @Test
-    @Throws(Exception::class)
     fun prevMonth() {
         calendar = LocalDateTime(2018, 8, 23, 0, 0)
         val dates = Array(2) { currentLocalDateTime() }
@@ -35,7 +33,6 @@ class ReportDateRangeUnitTest {
     }
 
     @Test
-    @Throws(Exception::class)
     fun months3() {
         calendar = LocalDateTime(2018, 8, 23, 0, 0)
         val dates = Array(2) { currentLocalDateTime() }
@@ -44,7 +41,6 @@ class ReportDateRangeUnitTest {
     }
 
     @Test
-    @Throws(Exception::class)
     fun halfYear() {
         calendar = LocalDateTime(2018, 8, 23, 0, 0)
         val dates = Array(2) { currentLocalDateTime() }
@@ -53,7 +49,6 @@ class ReportDateRangeUnitTest {
     }
 
     @Test
-    @Throws(Exception::class)
     fun year() {
         calendar = LocalDateTime(2018, 8, 23, 0, 0)
         val dates = Array(2) { currentLocalDateTime() }
@@ -66,7 +61,7 @@ class ReportDateRangeUnitTest {
         expectedEnd: String,
         dates: Array<LocalDateTime>
     ) {
-        Assertions.assertEquals(expectedStart, sdf.format(dates[0]), "Wrong start date")
-        Assertions.assertEquals(expectedEnd, sdf.format(dates[1]), "Wrong end date")
+        assertEquals(expectedStart, sdf.format(dates[0]), "Wrong start date")
+        assertEquals(expectedEnd, sdf.format(dates[1]), "Wrong end date")
     }
 }
