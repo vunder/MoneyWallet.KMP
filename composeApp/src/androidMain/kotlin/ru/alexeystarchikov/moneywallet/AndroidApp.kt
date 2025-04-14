@@ -134,7 +134,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 calendarModule,
                 viewModelScopedModule,
                 appRateModule,
-                reportsModule,
                 transactionEditModule,
                 networkModule
             )

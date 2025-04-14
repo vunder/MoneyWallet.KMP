@@ -84,7 +84,7 @@ val sharedModule = module {
 }
 
 val transactionProcessingModule = module {
-    singleOf(::MemoProcessorImpl).bind<MemoProcessor>()
+    factoryOf(::MemoProcessorImpl).bind<MemoProcessor>()
     factoryOf(::TransactionsUseCasesImpl).bind<TransactionsUseCasesFactory>()
 }
 
