@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.take
 import ru.alexeystarchikov.moneywallet.R
 
 @Composable
-fun LocationSelectionDialog(
+actual fun LocationSelectionDialog(
     modifier: Modifier = Modifier,
     lat: Double?,
     lon: Double?,

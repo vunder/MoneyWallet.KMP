@@ -5,6 +5,7 @@ import kotlinx.io.RawSource
 import platform.Foundation.NSURL
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
+import platform.UIKit.navigationController
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 
 class IOSAppServices : AppServices {
@@ -55,5 +56,12 @@ class IOSAppServices : AppServices {
 
     override fun cancelNotification(notificationId: Int) {
         TODO("Not yet implemented")
+    }
+
+    override fun onBackPressed() {
+        UIApplication.sharedApplication.keyWindow?.rootViewController?.navigationController?.let {
+            it.popViewControllerAnimated(true)
+            it.viewWillDisappear(true)
+        }
     }
 }

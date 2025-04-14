@@ -175,4 +175,8 @@ class AndroidAppServices(private val context: Context) : AppServices {
         val notificationManager = NotificationManagerCompat.from(context)
         notificationManager.cancel(notificationId)
     }
+
+    override fun onBackPressed() {
+        ((context.applicationContext as? AndroidApp)?.activity as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
+    }
 }
