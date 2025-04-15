@@ -100,7 +100,7 @@ releaseTests:
     reports:
       junit: composeApp/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
       coverage_report:
-        coverage_format: JaCoCo
+        coverage_format: jacoco
         path: composeApp/build/reports/kover/reportGoogleDebug.xml
 
 #instrumentation_tests:
