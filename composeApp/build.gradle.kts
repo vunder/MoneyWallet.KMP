@@ -203,6 +203,8 @@ kotlin {
             implementation(libs.play.services.code.scanner)
             implementation(libs.play.app.update.ktx)
             implementation(libs.play.review.ktx)
+            implementation(libs.maps.compose)
+            implementation(libs.maps.compose.util)
             //            //RuStore
 //            rustoreImplementation(libs.rustore.billingclient)
 //            rustoreImplementation(libs.rustore.review)
@@ -277,9 +279,6 @@ kotlin {
             api(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
-
-            implementation(libs.maps.compose)
-            implementation(libs.maps.compose.util)
 
             // Compose
             implementation(libs.constraintlayout)
