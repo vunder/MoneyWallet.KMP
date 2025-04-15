@@ -53,8 +53,8 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
-fun MapViewScreen(
-    modifier: Modifier = Modifier,
+actual fun MapViewScreen(
+    modifier: Modifier,
     viewModel: MapViewModel,
     onMarkerClick: (Uuid) -> Unit,
     onGoBack: () -> Unit
