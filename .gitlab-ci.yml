@@ -88,8 +88,9 @@ releaseTests:
   interruptible: true
   stage: test
   script:
-    - ./gradlew -Pci --console=plain :composeApp:testGoogleDebugUnitTest
-  #    - rspec --format RspecJunitFormatter --out rspec.xml
+#     - ./gradlew -Pci --console=plain :composeApp:testGoogleDebugUnitTest
+    - ./gradlew -Pci --console=plain :composeApp:koverXmlReportGoogleDebug
+  coverage: '/Total.*?([0-9]{1,3})%/'
   artifacts:
 #    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
     when: always
@@ -98,6 +99,8 @@ releaseTests:
     #      - app/build/test-results/
     reports:
       junit: composeApp/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
+      coverage_format: JaCoCo
+      path: composeApp/build/reports/kover/reportGoogleDebug.xml
 
 #instrumentation_tests:
 #  interruptible: true
