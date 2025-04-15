@@ -238,7 +238,7 @@ class CurrencyTransferViewModel(
         }
     }
 
-    fun sourceAmountText() = _sourceAmountFlow.map { it.abs().toPlainString() }
+    fun sourceAmountText() = _sourceAmountFlow.map { it.abs().toStringExpanded() }
     val sourceCurrency = _sourceCurrencyIdFlow
         .filter { it.isNotEmpty() }
         .map { database.currencyDao.get(it)!! }
