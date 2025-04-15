@@ -97,7 +97,7 @@ releaseTests:
     #    paths:
     #      - app/build/test-results/
     reports:
-      junit: app/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
+      junit: composeApp/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
 
 #instrumentation_tests:
 #  interruptible: true
