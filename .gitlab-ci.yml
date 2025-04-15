@@ -99,8 +99,9 @@ releaseTests:
     #      - app/build/test-results/
     reports:
       junit: composeApp/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
-      coverage_format: JaCoCo
-      path: composeApp/build/reports/kover/reportGoogleDebug.xml
+      coverage_report:
+        coverage_format: JaCoCo
+        path: composeApp/build/reports/kover/reportGoogleDebug.xml
 
 #instrumentation_tests:
 #  interruptible: true
