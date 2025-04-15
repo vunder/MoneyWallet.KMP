@@ -21,8 +21,8 @@ class LocationPermissionsViewModel(
     var coarseState by mutableStateOf(PermissionState.NotDetermined)
         private set
 
-    fun allGranted(): Boolean =
-        locationState == PermissionState.Granted && coarseState == PermissionState.Granted
+    fun allNotGranted(): Boolean =
+        locationState != PermissionState.Granted && coarseState != PermissionState.Granted
 
     fun anyGranted(): Boolean =
         locationState == PermissionState.Granted || coarseState == PermissionState.Granted

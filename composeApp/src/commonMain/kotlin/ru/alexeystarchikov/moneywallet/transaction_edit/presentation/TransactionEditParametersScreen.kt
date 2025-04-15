@@ -94,7 +94,7 @@ fun TransactionEditParametersScreen(
     LaunchedEffect(Unit) {
         viewModel.useLocationByDefault.collect { useLocationByDefault ->
             if (useLocationByDefault) {
-                if (!locationPermissionsViewModel.allGranted() && !askedForLocation) {
+                if (locationPermissionsViewModel.allNotGranted() && !askedForLocation) {
                     askedForLocation = false
                     showLocationRationalDialog = true
                 } else if (locationPermissionsViewModel.anyGranted())
@@ -107,8 +107,8 @@ fun TransactionEditParametersScreen(
             onDismiss = { showLocationRationalDialog = false },
             onRequest = {
                 showLocationRationalDialog = false
-                locationPermissionsViewModel.provideOrRequestCoarsePermission()
                 locationPermissionsViewModel.provideOrRequestLocationPermission()
+                locationPermissionsViewModel.provideOrRequestCoarsePermission()
             },
             onDeny = { showLocationRationalDialog = false }
         )
