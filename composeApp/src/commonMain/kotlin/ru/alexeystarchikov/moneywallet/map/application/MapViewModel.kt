@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
@@ -85,6 +86,7 @@ class MapViewModel(
                 it.southWest.lon
             )
         }
+        .map { it.toImmutableList() }
         .shareIn(CoroutineScope(Dispatchers.IO), SharingStarted.Lazily, 1)
 
     private fun getTransactions(

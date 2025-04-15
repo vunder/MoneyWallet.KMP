@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.map.presentation
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.DropdownMenu
@@ -33,6 +35,8 @@ import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.LocationPermissionsViewModel
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -106,6 +110,7 @@ fun TransactionsOnMapScreen(
     ) { contentPadding ->
         var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
         var askedForLocation by rememberSaveable { mutableStateOf(false) }
+        var locationEnabled by rememberSaveable { mutableStateOf(false) }
         val permissionsFactory = rememberPermissionsControllerFactory()
         val permissionsController = remember(permissionsFactory) {
             permissionsFactory.createPermissionsController()
@@ -117,10 +122,14 @@ fun TransactionsOnMapScreen(
             LocationPermissionsViewModel(permissionsController)
         }
 
-        viewModel.setCanTrackLocation(
-            locationPermissionsViewModel.locationState == PermissionState.Granted
+        LaunchedEffect(
+            locationPermissionsViewModel.locationState,
+            locationPermissionsViewModel.coarseState
+        ) {
+            locationEnabled = locationPermissionsViewModel.locationState == PermissionState.Granted
                     || locationPermissionsViewModel.coarseState == PermissionState.Granted
-        )
+            viewModel.setCanTrackLocation(locationEnabled)
+        }
 
         LaunchedEffect(Unit) {
             if (locationPermissionsViewModel.allNotGranted() && !askedForLocation) {
@@ -141,5 +150,32 @@ fun TransactionsOnMapScreen(
             )
         }
 
+        val scrolledToLocation = rememberSaveable { mutableStateOf(false) }
+        val cameraPosition = rememberSaveable { mutableStateOf<Pair<Double, Double>?>(null) }
+
+        if (!scrolledToLocation.value) {
+            LaunchedEffect(Unit) {
+                Log.d("", "LaunchedEffect to get location")
+                viewModel.location.collect {
+                    Log.d("", "got location $it")
+                    cameraPosition.value = it
+                    viewModel.gotLocation()
+                    scrolledToLocation.value = true
+                }
+            }
+        }
+
+        val mode by viewModel.mode.collectAsState()
+        val points by viewModel.data.collectAsState(initial = persistentListOf())
+
+        TransactionsOnMapContent(
+            modifier = Modifier.padding(contentPadding).fillMaxSize(),
+            myLocationEnabled = locationEnabled,
+            cameraPosition = cameraPosition,
+            mode = mode,
+            points = points,
+            onGeoBounds = viewModel::setBounds,
+            onMarkerClick = onMarkerClick
+        )
     }
 }

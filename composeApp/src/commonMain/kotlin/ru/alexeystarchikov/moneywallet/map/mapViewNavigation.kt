@@ -7,7 +7,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
-import ru.alexeystarchikov.moneywallet.map.presentation.MapViewScreen
 import ru.alexeystarchikov.moneywallet.map.presentation.TransactionsOnMapScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 
@@ -15,7 +14,6 @@ fun NavGraphBuilder.mapViewNavigation(navController: NavController) {
     composable(route = "map-view") { backStackEntry ->
         val viewModel = koinViewModel<MapViewModel>(viewModelStoreOwner = backStackEntry)
 
-//        MapViewScreen(
         TransactionsOnMapScreen(
             modifier = Modifier.fillMaxSize(),
             viewModel = viewModel,
