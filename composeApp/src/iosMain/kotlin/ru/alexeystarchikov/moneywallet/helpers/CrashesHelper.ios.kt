@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
-import io.ktor.http.content.OutgoingContent
 import ru.alexeystarchikov.moneywallet.Log
 
 actual object CrashesHelper {
@@ -32,10 +30,6 @@ actual object CrashesHelper {
 //        val content = logResponse(response, properties)
 //
         val throwable: Throwable = Exception("Request error")
-        throwable.stackTrace = Thread.currentThread().stackTrace
-            .drop(2)
-            .dropWhile { it.className == CrashesHelper::class.java.name }
-            .toTypedArray()
 //        val logs = if (content != null)
 //            content //attachments.filterNotNull().union(content)
 //        else
