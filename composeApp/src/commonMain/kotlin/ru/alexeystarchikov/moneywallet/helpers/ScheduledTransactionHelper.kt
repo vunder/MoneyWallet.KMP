@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -18,14 +18,14 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import kotlin.uuid.Uuid
 
 suspend fun ScheduledTransaction.execute(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     memoProcessor: MemoProcessor
 ): Uuid {
     return this.execute(database, memoProcessor, false)
 }
 
 suspend fun ScheduledTransaction.execute(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     memoProcessor: MemoProcessor,
     sync: Boolean = false,
     automatically: Boolean = false,
@@ -75,7 +75,7 @@ suspend fun ScheduledTransaction.execute(
 }
 
 suspend fun ScheduledTransaction.updateHistory(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     otherModel: ScheduledTransaction?,
     scheduledSplits: List<ScheduledSplit?>,
     scheduledTags: List<String>,
@@ -141,7 +141,7 @@ suspend fun ScheduledTransaction.updateHistory(
 }
 
 suspend fun ScheduledTransaction.skip(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     otherModel: ScheduledTransaction?
 ) {
     this.payedCount += 1
@@ -173,7 +173,7 @@ suspend fun ScheduledTransaction.skip(
 }
 
 suspend fun ScheduledTransaction.delete(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     otherModel: ScheduledTransaction?
 ) {
     val dao = database.scheduledTransactionDao
@@ -185,7 +185,7 @@ suspend fun ScheduledTransaction.delete(
 }
 
 private suspend fun doExecuteScheduledTransaction(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     memoProcessor: MemoProcessor,
     model: ScheduledTransaction,
     scheduledSplits: List<ScheduledSplit>,

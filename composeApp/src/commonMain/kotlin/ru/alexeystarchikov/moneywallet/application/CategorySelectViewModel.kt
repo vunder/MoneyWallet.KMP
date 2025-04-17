@@ -20,7 +20,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -34,7 +34,7 @@ import kotlin.uuid.Uuid
 
 @OptIn(FlowPreview::class)
 class CategorySelectViewModel(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
 ) : ViewModel() {

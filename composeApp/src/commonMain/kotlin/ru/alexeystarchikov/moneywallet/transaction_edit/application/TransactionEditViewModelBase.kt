@@ -27,7 +27,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -71,7 +71,7 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
 abstract class TransactionEditViewModelBase(
     protected val savedStateHandle: SavedStateHandle,
-    protected val database: MoneyWalletDatabase,
+    protected val database: IMoneyWalletDatabase,
     protected val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     protected val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val categoryUiModelFactory: CategoryUiModelFactory,

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
@@ -13,7 +14,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
@@ -30,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.ifNullOrEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -45,15 +48,12 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFac
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScheduledTransactionEditViewModel(
     savedStateHandle: SavedStateHandle,
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     locationObserver: LocationObserver,

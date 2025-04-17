@@ -1,14 +1,14 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 class DebitCardDetailsUseCase(
-    database: MoneyWalletDatabase
+    database: IMoneyWalletDatabase
 ) : DefaultAccountDetailsUseCase(database) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,

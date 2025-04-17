@@ -1,16 +1,16 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 
 object TransactionFactory {
     suspend fun fromScheduledTransaction(
         scheduledTransaction: ScheduledTransaction,
-        db: MoneyWalletDatabase?,
+        db: IMoneyWalletDatabase?,
         memoProcessor: MemoProcessor
     ): Transaction {
         val transaction = Transaction()

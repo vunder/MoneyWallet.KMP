@@ -1,20 +1,20 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 class CreditCardDetailsUseCase(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     private val timeService: TimeService
 ) : DefaultAccountDetailsUseCase(database) {
     override suspend fun mapAdditionalDetails(

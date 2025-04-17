@@ -1,25 +1,29 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 object BudgetBalanceHelper {
-    suspend fun getBudgetBalance(budget: Budget, db: MoneyWalletDatabase, date: LocalDateTime): BigDecimal {
+    suspend fun getBudgetBalance(
+        budget: Budget,
+        db: IMoneyWalletDatabase,
+        date: LocalDateTime
+    ): BigDecimal {
         val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         return getBudgetBalance(budget.id, db, helper.dateStart, helper.dateEnd)
     }
 
     suspend fun getBudgetBalance(
         budgetId: Uuid,
-        db: MoneyWalletDatabase,
+        db: IMoneyWalletDatabase,
         startDate: LocalDateTime?,
         endDate: LocalDateTime?
     ): BigDecimal {

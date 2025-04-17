@@ -1,14 +1,14 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.take
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 open class DefaultAccountDetailsUseCase(
-    protected val database: MoneyWalletDatabase
+    protected val database: IMoneyWalletDatabase
 ): AccountDetailsUseCase {
     final override suspend fun invoke(account: Account, currency: Currency): List<Pair<String, String>> {
         val result = mutableListOf<Pair<String, String>>()

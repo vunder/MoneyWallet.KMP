@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
@@ -17,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.math.abs
 
 class AccountUiModelFactoryImpl(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val accountDetailsFactory: AccountDetailsUseCaseFactory
 ) : AccountUiModelFactory {
     override suspend fun create(account: Account, currency: Currency): AccountUiModel {

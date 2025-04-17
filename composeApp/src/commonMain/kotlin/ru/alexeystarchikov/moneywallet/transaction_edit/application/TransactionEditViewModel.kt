@@ -27,7 +27,7 @@ import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
@@ -82,7 +82,7 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalCoroutinesApi::class)
 open class TransactionEditViewModel(
     savedStateHandle: SavedStateHandle,
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     locationObserver: LocationObserver,

@@ -5,7 +5,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.math.pow
 
 class DepositDetailsUseCase(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     private val timeService: TimeService
 ) : DefaultAccountDetailsUseCase(database) {
     override suspend fun mapAdditionalDetails(
