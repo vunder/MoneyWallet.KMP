@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.day_text
@@ -50,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
 fun ExportDataFormatDialog(
     dateFormat: String,

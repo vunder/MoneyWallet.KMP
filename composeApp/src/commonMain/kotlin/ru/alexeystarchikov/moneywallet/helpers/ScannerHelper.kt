@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.qrcode_error_no_date
@@ -10,6 +11,7 @@ import moneywallet.composeapp.generated.resources.qrcode_error_wrong_data
 import moneywallet.composeapp.generated.resources.qrcode_error_wrong_sign
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 fun String.parseReceipt(): ReceiptInfo {
     if (!this.contains("&"))
         return ReceiptInfo.Error(Res.string.qrcode_error_wrong_data)

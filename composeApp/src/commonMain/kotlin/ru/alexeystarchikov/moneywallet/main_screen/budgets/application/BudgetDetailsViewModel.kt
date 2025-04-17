@@ -33,6 +33,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
@@ -63,7 +64,7 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
 class BudgetDetailsViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: MoneyWalletDatabase,
@@ -201,9 +202,9 @@ class BudgetDetailsViewModel(
                             x.currency.setPreserveDecimals(preserveDecimals)
                             x
                         }
-                        .map {
+                        .map { transactionDetails ->
                             TransactionUiModel.DataUiModel.from(
-                                it,
+                                transactionDetails,
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,

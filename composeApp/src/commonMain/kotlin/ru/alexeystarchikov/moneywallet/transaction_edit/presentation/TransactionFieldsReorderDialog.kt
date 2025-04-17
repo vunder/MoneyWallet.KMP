@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import moneywallet.composeapp.generated.resources.EmptyText
 import moneywallet.composeapp.generated.resources.Res
@@ -130,6 +131,7 @@ fun TransactionFieldsReorderDialog(
     }
 }
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
 private fun ItemContent(modifier: Modifier = Modifier, item: String) {
     val emptyText = stringResource(Res.string.EmptyText)

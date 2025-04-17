@@ -12,6 +12,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
@@ -28,7 +29,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
 class CalendarViewModel(
     private val useCases: CalendarUseCases,
     private val database: IMoneyWalletDatabase,

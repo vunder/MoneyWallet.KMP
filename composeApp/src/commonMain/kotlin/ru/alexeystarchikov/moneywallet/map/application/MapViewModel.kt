@@ -26,6 +26,7 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -40,7 +41,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
 @Stable
 class MapViewModel(
     private val database: IMoneyWalletDatabase,

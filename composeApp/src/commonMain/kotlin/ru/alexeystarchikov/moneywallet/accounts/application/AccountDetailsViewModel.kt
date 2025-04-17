@@ -34,6 +34,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
@@ -71,7 +72,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.uuid.Uuid
 
-@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+@OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
 class AccountDetailsViewModel(
     private val database: IMoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,

@@ -24,9 +24,9 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -68,7 +68,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.isNotEmpty
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
 abstract class TransactionEditViewModelBase(
     protected val savedStateHandle: SavedStateHandle,
     protected val database: MoneyWalletDatabase,

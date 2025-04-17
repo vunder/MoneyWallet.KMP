@@ -35,6 +35,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toInstant
 import moneywallet.composeapp.generated.resources.Res
@@ -55,6 +56,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
 fun getReportDatesSettingsValue(viewModel: ReportSettingsViewModel): String {
     val dateRange by viewModel.dateRange.collectAsState()

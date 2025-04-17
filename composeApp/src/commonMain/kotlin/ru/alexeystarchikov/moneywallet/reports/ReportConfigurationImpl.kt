@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.*
@@ -17,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.uuid.Uuid
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfiguration {
     private var changed = false
     private val changeListeners = mutableListOf<() -> Unit>()

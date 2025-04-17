@@ -13,6 +13,7 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -26,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 class TransactionsWidgetUpdateWorker(
     context: Context,
     workerParams: WorkerParameters,

@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -62,6 +63,7 @@ fun SynchronizationLogScreen(modifier: Modifier = Modifier) {
     }
 }
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
 fun SynchronizationLogContent(
     modifier: Modifier = Modifier,

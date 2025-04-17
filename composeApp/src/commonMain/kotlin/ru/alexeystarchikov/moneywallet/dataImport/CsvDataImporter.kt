@@ -15,9 +15,11 @@ import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.toBigDecimal
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import kotlin.uuid.Uuid
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 class CsvDataImporter {
     private val defFormatterLongYear =
         LocalDateTime.Format { byUnicodePattern("dd.MM.yyyy HH:mm:ss") }
