@@ -1,9 +1,13 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import androidx.lifecycle.SavedStateHandle
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,15 +17,13 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -41,15 +43,14 @@ class SplitEditViewModelUnitTest {
     fun setup() {
         savedStateHandle = SavedStateHandle()
 
-        categoryDaoMock = mockk(relaxed = true)
-        currencyDaoMock = mockk(relaxed = true)
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        categoryDaoMock = mock(MockMode.autofill)
+        currencyDaoMock = mock(MockMode.autofill)
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { categoryDao } returns categoryDaoMock
             every { currencyDao } returns currencyDaoMock
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
-        transactionPreferenceAccessorMock = mockk<TransactionPreferenceAccessor> {
+        transactionPreferenceAccessorMock = mock<TransactionPreferenceAccessor> {
             every { autoCorrectAmountFlow } returns autoCorrectAmount
         }
 
@@ -181,7 +182,7 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `setCurrencyId should save main currency when currency is null`() = runTest {
         val id = Uuid.new()
-        coEvery { currencyDaoMock.main() } returns Currency(id = id)
+        everySuspend { currencyDaoMock.main() } returns Currency(id = id)
 
         sut.setCurrencyId(null).join()
 

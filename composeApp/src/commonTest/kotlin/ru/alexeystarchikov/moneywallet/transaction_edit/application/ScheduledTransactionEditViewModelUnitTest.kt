@@ -1,16 +1,21 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
-import org.junit.Assert.assertArrayEquals
 import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -23,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.random.Random
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -44,13 +48,13 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         super.setup()
 
         locationsFlow = MutableSharedFlow(1)
-        locationObserverMock = mockk<LocationObserver> {
+        locationObserverMock = mock<LocationObserver> {
             every { locations } returns locationsFlow
         }
 
-        coEvery { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
-        coEvery { tagDaoMock.all() } returns emptyList()
-        coEvery { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        everySuspend { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
+        everySuspend { tagDaoMock.all() } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
 
         _sut = ScheduledTransactionEditViewModel(
             savedStateHandle,
@@ -60,10 +64,10 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             locationObserverMock,
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
-            mockk<SystemContactsProvider>(),
-            mockk(relaxed = true),
-            mockk<ReceiptInfoServiceFactory>(),
-            mockk<MemoProcessor>()
+            mock<SystemContactsProvider>(),
+            mock(MockMode.autofill),
+            mock<ReceiptInfoServiceFactory>(),
+            mock<MemoProcessor>()
         )
     }
 
@@ -118,7 +122,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         sut.setScheduleType(ScheduleType.EveryDaysOfWeek)
         savedStateHandle["schedule-repeat-period"] = 1 + 2 + 64//0,1,6
 
-        assertArrayEquals(
+        assertEquals(
             arrayOf(0, 1, 6).toIntArray(),
             sut.daysOfWeek.first().toIntArray()
         )
@@ -271,7 +275,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
     @Test
     fun `Editing - should have recurring type from editing schedule`() = runTest {
-        coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
+        everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
             type = ScheduleType.EveryWeek
         )
 
@@ -282,7 +286,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
     @Test
     fun `ScheduleDuplication - should have Once recurring type when duplicating`() = runTest {
-        coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
+        everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
             type = ScheduleType.EveryWeek
         )
         savedStateHandle["duplicate"] = true
@@ -295,51 +299,51 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     @Test
     fun `ScheduleDuplication - should add a new scheduled transaction while duplication`() =
         runTest {
-            coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction()
-            coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction()
+            everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction()
+            everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction()
             savedStateHandle["duplicate"] = true
 
             sut.setId(Uuid.new())
             sut.save()
 
-            coVerify(exactly = 1) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
-            coVerify(exactly = 0) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+            verifySuspend(VerifyMode.exactly(1)) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
+            verifySuspend(VerifyMode.exactly(0)) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
         }
 
     @Test
     fun `SavingSchedule - should add to db when creating new scheduled transaction`() = runTest {
         val id = Uuid.new()
-        coEvery { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(id = id)
-        coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
+        everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(id = id)
+        everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
             id = id
         )
-        coEvery { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
+        everySuspend { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
 
-        coEvery { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) } answers {
-            (firstArg() as ScheduledTransaction).id = id
+        everySuspend { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) } calls { (x: ScheduledTransaction) ->
+            x.id = id
         }
 
         sut.setId(emptyGuid())
         sut.save()
 
-        coVerify(exactly = 1) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
-        coVerify(exactly = 0) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+        verifySuspend(VerifyMode.exactly(1)) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
+        verifySuspend(VerifyMode.exactly(0)) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
     }
 
     @Test
     fun `SavingSchedule - should update to db when creating new scheduled transaction`() = runTest {
         val id = Uuid.new()
-        coEvery { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(id = id)
-        coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
+        everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(id = id)
+        everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
             id = id
         )
-        coEvery { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
+        everySuspend { historyScheduledTransactionDaoMock.add(any<HistoryScheduledTransaction>()) } returns Unit
 
         sut.setId(id)
         sut.save()
 
-        coVerify(exactly = 0) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
-        coVerify(exactly = 1) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+        verifySuspend(VerifyMode.exactly(0)) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
+        verifySuspend(VerifyMode.exactly(1)) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
     }
 
     @Test
@@ -353,7 +357,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     @Test
     fun `AccountIdInSchedule - sourceAccount should be UNKNOWN when setting transaction with invalid account`() =
         runTest {
-            coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
+            everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
                 accountId = Uuid.new()
             )
 
@@ -366,7 +370,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     fun `AccountIdInSchedule - should mark changed when setting transaction with invalid account`() =
         runTest {
             allAccountsFlow.emit(emptyList())
-            coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
+            everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
                 accountId = Uuid.new()
             )
 
@@ -381,7 +385,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             val account =
                 Account(id = Uuid.new(), name = "Test account", balance = BigDecimal.ONE)
             allAccountsFlow.emit(listOf(account))
-            coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
+            everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns ScheduledTransaction(
                 accountId = account.id
             )
 
@@ -407,7 +411,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             )
         )
         lastUsedAccountFlow.emit(id2)
-        coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
+        everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(2000)
 
@@ -417,8 +421,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     @Test
     fun `should use first account when account is empty`() = runTest {
         val id1 = Uuid.new()
-        coEvery { accountDaoMock.firstOpenId() } returns id1
-        coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
+        everySuspend { accountDaoMock.firstOpenId() } returns id1
+        everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
         val id2 = Uuid.new()
         allAccountsFlow.emit(
             listOf(
@@ -446,7 +450,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     fun `should use unknown account when using not existing account`() = runTest {
         val id1 = Uuid.new()
         val id2 = Uuid.new()
-        coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
+        everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
         allAccountsFlow.emit(
             listOf(
                 Account(
@@ -472,7 +476,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
     @Test
     fun `should use unknown account when no accounts`() = runTest {
         allAccountsFlow.emit(emptyList())
-        coEvery { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
+        everySuspend { scheduledTransactionDaoMock.get(any<Uuid>()) } returns null
         savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)

@@ -1,15 +1,17 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -28,20 +30,20 @@ class DepositDetailsUseCaseUnitTest {
 
     @BeforeTest
     fun setup() {
-        daoMock = mockk<AccountDao>()
-        coEvery { daoMock.getBalance(any<Uuid>()) } returns BigDecimal.ZERO
+        daoMock = mock<AccountDao>()
+        everySuspend { daoMock.getBalance(any<Uuid>()) } returns BigDecimal.ZERO
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
-            coEvery { accountDao } returns daoMock
+        val dbMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
+            everySuspend { accountDao } returns daoMock
         }
 
-        timeServiceMock = mockk<TimeService> {
+        timeServiceMock = mock<TimeService> {
             every { getLocalDateTime() } returns LocalDateTime(2025, 3, 27, 12, 16)
             every { timeAgo(any<LocalDateTime>()) } returns ""
         }
 
         sut = DepositDetailsUseCase(
-            MoneyWalletDatabase(dbMock),
+            dbMock,
             timeServiceMock
         )
     }

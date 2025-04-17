@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.main_screen.schedule.application
 
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.spyk
+import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -12,8 +15,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -42,45 +44,43 @@ class ScheduledTransactionsViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        scheduleDaoMock = mockk(relaxed = true) {
+        scheduleDaoMock = mock(MockMode.autofill) {
             every { getScheduleDetails() } returns scheduleDetailsFlow
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
-            every { accountDao } returns mockk {
+        val databaseMock = mock<IMoneyWalletDatabase> {
+            every { accountDao } returns mock {
                 every { all } returns flowOf(emptyList())
             }
             every { scheduledTransactionDao } returns scheduleDaoMock
-            every { currencyRateDao } returns mockk() {
+            every { currencyRateDao } returns mock {
                 every { latestRates() } returns latestRatesFlow
             }
-            every { currencyDao } returns mockk {
+            every { currencyDao } returns mock {
                 every { observeAll() } returns flowOf(listOf(Currency.UNKNOWN.apply {
                     isMain = true
                 }))
             }
-        }
-        val databaseMock = spyk(MoneyWalletDatabase(dbMock)) {
-            coEvery { runInTransaction(any()) } coAnswers { firstArg<suspend () -> Unit>()() }
+            everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
 
-        transactionPrefsAccessorMock = mockk {
+        transactionPrefsAccessorMock = mock {
             every { preserveDecimalsFlow } returns flowOf(true)
             every { transactionTemplateFieldsFlow } returns flowOf(TransactionTemplateFields.all)
             every { dateFormatFlow } returns flowOf("dd.MM")
         }
 
-        timeServiceMock = mockk()
-        platformMock = mockk {
+        timeServiceMock = mock()
+        platformMock = mock {
             every { firstDayOfWeek } returns 1
         }
 
         sut = ScheduledTransactionsViewModel(
             databaseMock,
-            confirmationsPreferenceAccessor = mockk(relaxed = true),
+            confirmationsPreferenceAccessor = mock(MockMode.autofill),
             transactionPrefsAccessor = transactionPrefsAccessorMock,
-            memoProcessor = mockk(relaxed = true),
-            overdueCalculator = mockk(relaxed = true),
+            memoProcessor = mock(MockMode.autofill),
+            overdueCalculator = mock(MockMode.autofill),
             timeService = timeServiceMock,
             platform = platformMock
         )
@@ -92,7 +92,7 @@ class ScheduledTransactionsViewModelUnitTest {
 
         sut.delete(id).join()
 
-        coVerify { scheduleDaoMock.get(id) }
+        verifySuspend { scheduleDaoMock.get(id) }
     }
 
     @Test
@@ -104,12 +104,12 @@ class ScheduledTransactionsViewModelUnitTest {
             ScheduledSplit(),
             ScheduledSplit()
         )
-        coEvery { scheduleDaoMock.get(any<Uuid>()) } returns schedule
-        coEvery { scheduleDaoMock.getSplits(any<Uuid>()) } returns splits
+        everySuspend { scheduleDaoMock.get(any<Uuid>()) } returns schedule
+        everySuspend { scheduleDaoMock.getSplits(any<Uuid>()) } returns splits
 
         sut.delete(schedule.id)
 
-        coVerify {
+        verifySuspend {
             scheduleDaoMock.remove(schedule)
             scheduleDaoMock.removeSplits(schedule.id)
         }
@@ -121,7 +121,7 @@ class ScheduledTransactionsViewModelUnitTest {
 
         sut.skip(id).join()
 
-        coVerify { scheduleDaoMock.get(id) }
+        verifySuspend { scheduleDaoMock.get(id) }
     }
 
     @Test

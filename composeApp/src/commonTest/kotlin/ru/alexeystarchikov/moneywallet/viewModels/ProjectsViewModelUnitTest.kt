@@ -1,17 +1,17 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.matching
+import dev.mokkery.mock
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
-import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.models.Project
 import kotlin.test.BeforeTest
@@ -28,19 +28,18 @@ class ProjectsViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        projectDaoMock = mockk(relaxed = true) {
+        projectDaoMock = mock(MockMode.autofill) {
             every { getStructured() } returns structuredFlow
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
+        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { projectDao } returns projectDaoMock
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
         sut = ProjectsViewModel(
             databaseMock,
-            mockk(relaxed = true),
-            mockk(relaxed = true)
+            mock(MockMode.autofill),
+            mock(MockMode.autofill)
         )
     }
 
@@ -53,7 +52,7 @@ class ProjectsViewModelUnitTest {
             onAdded = {}
         ).join()
 
-        coVerify { projectDaoMock.add(match { it.description == null }) }
+        verifySuspend { projectDaoMock.add(matching { it.description == null }) }
     }
 
     @Test
@@ -65,7 +64,7 @@ class ProjectsViewModelUnitTest {
             onAdded = {}
         ).join()
 
-        coVerify { projectDaoMock.add(match { it.description == null }) }
+        verifySuspend { projectDaoMock.add(matching { it.description == null }) }
     }
 
     @Test
@@ -95,11 +94,14 @@ class ProjectsViewModelUnitTest {
         val project32 = Project(name = "grandchild2", project2).apply {
             id = Uuid.random()
         }
-        coEvery { projectDaoMock.get(project1.id) } returns project1
-        coEvery { projectDaoMock.get(project2.id) } returns project2
-        coEvery { projectDaoMock.get(project31.id) } returns project31
-        coEvery { projectDaoMock.get(project32.id) } returns project32
-        coEvery { projectDaoMock.getSubProjects(project2.id) } returns listOf(project31, project32)
+        everySuspend { projectDaoMock.get(project1.id) } returns project1
+        everySuspend { projectDaoMock.get(project2.id) } returns project2
+        everySuspend { projectDaoMock.get(project31.id) } returns project31
+        everySuspend { projectDaoMock.get(project32.id) } returns project32
+        everySuspend { projectDaoMock.getSubProjects(project2.id) } returns listOf(
+            project31,
+            project32
+        )
 
         sut.update(
             Project(
@@ -110,9 +112,9 @@ class ProjectsViewModelUnitTest {
             )
         ).join()
 
-        coVerify { projectDaoMock.update(match { it.id == project2.id && it.fullName == "root:new-child" && it.parentId == project1.id }) }
-        coVerify { projectDaoMock.update(match { it.id == project31.id && it.fullName == "root:new-child:grandchild1" && it.parentId == project2.id }) }
-        coVerify { projectDaoMock.update(match { it.id == project32.id && it.fullName == "root:new-child:grandchild2" && it.parentId == project2.id }) }
+        verifySuspend { projectDaoMock.update(matching { it.id == project2.id && it.fullName == "root:new-child" && it.parentId == project1.id }) }
+        verifySuspend { projectDaoMock.update(matching { it.id == project31.id && it.fullName == "root:new-child:grandchild1" && it.parentId == project2.id }) }
+        verifySuspend { projectDaoMock.update(matching { it.id == project32.id && it.fullName == "root:new-child:grandchild2" && it.parentId == project2.id }) }
     }
 
     @Test
@@ -129,16 +131,19 @@ class ProjectsViewModelUnitTest {
         val project32 = Project(name = "grandchild2", project2).apply {
             id = Uuid.random()
         }
-        coEvery { projectDaoMock.get(project1.id) } returns project1
-        coEvery { projectDaoMock.get(project2.id) } returns project2
-        coEvery { projectDaoMock.get(project31.id) } returns project31
-        coEvery { projectDaoMock.get(project32.id) } returns project32
-        coEvery { projectDaoMock.getSubProjects(project2.id) } returns listOf(project31, project32)
+        everySuspend { projectDaoMock.get(project1.id) } returns project1
+        everySuspend { projectDaoMock.get(project2.id) } returns project2
+        everySuspend { projectDaoMock.get(project31.id) } returns project31
+        everySuspend { projectDaoMock.get(project32.id) } returns project32
+        everySuspend { projectDaoMock.getSubProjects(project2.id) } returns listOf(
+            project31,
+            project32
+        )
 
         sut.delete(project2).join()
 
-        coVerify { projectDaoMock.update(match { it.id == project31.id && it.fullName == "root:grandchild1" && it.parentId == project1.id }) }
-        coVerify { projectDaoMock.update(match { it.id == project32.id && it.fullName == "root:grandchild2" && it.parentId == project1.id }) }
+        verifySuspend { projectDaoMock.update(matching { it.id == project31.id && it.fullName == "root:grandchild1" && it.parentId == project1.id }) }
+        verifySuspend { projectDaoMock.update(matching { it.id == project32.id && it.fullName == "root:grandchild2" && it.parentId == project1.id }) }
     }
 
     @Test

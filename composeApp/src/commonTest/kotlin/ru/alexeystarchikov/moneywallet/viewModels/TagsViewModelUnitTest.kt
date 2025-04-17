@@ -1,13 +1,15 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -18,15 +20,15 @@ class TagsViewModelUnitTest {
 
     @BeforeTest
     fun prepare() {
-        daoMock = mockk<TagDao> {
+        daoMock = mock<TagDao> {
             every { allFlow() } returns flowOf(emptyList())
             every { queryAll(any<String>()) } returns flowOf(emptyList())
             every { allTagsFlow } returns flowOf(emptyList())
         }
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { tagDao } returns daoMock
         }
-        sut = TagsViewModel(MoneyWalletDatabase(dbMock))
+        sut = TagsViewModel(databaseMock)
     }
 
     @Test
@@ -41,7 +43,7 @@ class TagsViewModelUnitTest {
         sut.setQuery("foo")
         sut.tags.firstOrNull()
 
-        verify(exactly = 0) { daoMock.allFlow() }
+        verify(VerifyMode.exactly(0)) { daoMock.allFlow() }
         verify { daoMock.queryAll("foo") }
     }
 

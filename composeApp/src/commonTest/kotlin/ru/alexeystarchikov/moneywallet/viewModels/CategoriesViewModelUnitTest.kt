@@ -1,17 +1,22 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.spyk
+import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matching
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
@@ -30,17 +35,15 @@ class CategoriesViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        categoryDaoMock = mockk(relaxed = true) {
+        categoryDaoMock = mock(MockMode.autofill) {
             every { getStructured() } returns structuredFlow
         }
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
+        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { categoryDao } returns categoryDaoMock
-        }
-        databaseMock = spyk(MoneyWalletDatabase(dbMock)) {
-            coEvery { runInTransaction(any()) } coAnswers { firstArg<suspend () -> Unit>()() }
+            everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
 
-        modelFactoryMock = mockk()
+        modelFactoryMock = mock()
 
         sut = CategoriesViewModel(databaseMock, modelFactoryMock)
     }
@@ -49,21 +52,21 @@ class CategoriesViewModelUnitTest {
     fun `add should add category with name`() = runTest {
         sut.add("name", "", false, null).join()
 
-        coVerify { categoryDaoMock.add(match { it.name == "name" }) }
+        verifySuspend { categoryDaoMock.add(matching { it.name == "name" }) }
     }
 
     @Test
     fun `add should add category with description`() = runTest {
         sut.add("", "foo boo", false, null).join()
 
-        coVerify { categoryDaoMock.add(match { it.description == "foo boo" }) }
+        verifySuspend { categoryDaoMock.add(matching { it.description == "foo boo" }) }
     }
 
     @Test
     fun `add should add category with null description when description is blank`() = runTest {
         sut.add("", "  ", false, null).join()
 
-        coVerify { categoryDaoMock.add(match { it.description == null }) }
+        verifySuspend { categoryDaoMock.add(matching { it.description == null }) }
     }
 
     @Test
@@ -71,7 +74,7 @@ class CategoriesViewModelUnitTest {
         listOf(true, false).forEach { isIncome ->
             sut.add("name", "", isIncome, null).join()
 
-            coVerify { categoryDaoMock.add(match { it.isIncome == isIncome }) }
+            verifySuspend { categoryDaoMock.add(matching { it.isIncome == isIncome }) }
         }
     }
 
@@ -79,26 +82,27 @@ class CategoriesViewModelUnitTest {
     fun `add should add category with fullName as name when parent is null`() = runTest {
         sut.add("goo", "", false, null).join()
 
-        coVerify { categoryDaoMock.add(match { it.fullName == "goo" }) }
+        verifySuspend { categoryDaoMock.add(matching { it.fullName == "goo" }) }
     }
 
     @Test
     fun `add should add category with fullName as name and parent's fullName`() = runTest {
-        val parent = mockk<CategoryUiModel>(relaxed = true) { every { fullName } returns "parent" }
+        val parent =
+            mock<CategoryUiModel>(MockMode.autofill) { every { fullName } returns "parent" }
 
         sut.add("name", "", false, parent).join()
 
-        coVerify { categoryDaoMock.add(match { it.fullName == "parent:name" }) }
+        verifySuspend { categoryDaoMock.add(matching { it.fullName == "parent:name" }) }
     }
 
     @Test
     fun `add should add category with parent`() = runTest {
         val parentId = Uuid.random()
-        val parent = mockk<CategoryUiModel>(relaxed = true) { every { id } returns parentId }
+        val parent = mock<CategoryUiModel>(MockMode.autofill) { every { id } returns parentId }
 
         sut.add("", "", false, parent).join()
 
-        coVerify { categoryDaoMock.add(match { it.parentId == parentId }) }
+        verifySuspend { categoryDaoMock.add(matching { it.parentId == parentId }) }
     }
 
     @Test
@@ -107,7 +111,7 @@ class CategoriesViewModelUnitTest {
 
         sut.update(Category()).join()
 
-        coVerify { databaseMock.runInTransaction(any()) }
+        verifySuspend { databaseMock.runInTransaction(any()) }
     }
 
     @Test
@@ -116,14 +120,14 @@ class CategoriesViewModelUnitTest {
 
         sut.update(Category(fullName = "1:2:3")).join()
 
-        coVerify(exactly = 1) { categoryDaoMock.update(any<Category>()) }
+        verifySuspend(VerifyMode.exactly(1)) { categoryDaoMock.update(any<Category>()) }
     }
 
     @Test
     fun `update should call update multiple times when fullName did not change`() = runTest {
         val id = Uuid.random()
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(fullName = "1"))
-        coEvery { categoryDaoMock.getSubcategories(id) } returns listOf(
+        everySuspend { categoryDaoMock.getSubcategories(id) } returns listOf(
             Category(fullName = "1"),
             Category(fullName = "1"),
             Category(fullName = "1")
@@ -131,14 +135,17 @@ class CategoriesViewModelUnitTest {
 
         sut.update(Category(id = id, fullName = "1:2:3")).join()
 
-        coVerify(exactly = 4) { categoryDaoMock.update(any<Category>()) }
+        verifySuspend(VerifyMode.exactly(4)) { categoryDaoMock.update(any<Category>()) }
     }
 
     @Test
     fun `categories should form categories with paddings according to level`() = runTest {
-        every { modelFactoryMock.from(any<Category>(), any<String>()) } answers {
-            val c = firstArg<Category>()
-            val n = secondArg<String?>()
+        every {
+            modelFactoryMock.from(
+                any<Category>(),
+                any<String?>()
+            )
+        } calls { (c: Category, n: String?) ->
             CategoryUiModel.IncomeCategoryUiModel(
                 id = c.id,
                 name = c.name,

@@ -1,9 +1,15 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,8 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -26,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -53,42 +57,45 @@ class AccountListViewModelUnitTest {
     @BeforeTest
     fun setup() {
         _all = MutableSharedFlow(replay = 1)
-        accountDaoMock = mockk<AccountDao>(relaxed = true) {
+        accountDaoMock = mock<AccountDao>(MockMode.autofill) {
             every { all } returns _all
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
+        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
-            every { currencyDao } returns mockk(relaxed = true) {
+            every { currencyDao } returns mock(MockMode.autofill) {
                 every { observeAll() } returns flowOf(listOf(Currency(isMain = true)))
             }
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
         _showAccountGroupsFlow = MutableStateFlow(false)
         _showClosedAccountsFlow = MutableStateFlow(true)
-        applicationPrefsAccessorMock = mockk<ApplicationPreferenceAccessor>(relaxed = true) {
+        applicationPrefsAccessorMock = mock<ApplicationPreferenceAccessor> {
             every { showAccountGroupsFlow } returns _showAccountGroupsFlow
             every { showClosedAccountsFlow } returns _showClosedAccountsFlow
             every { accountsOrderFlow } returns flowOf(emptyList())
         }
 
         _preserveDecimalsFlow = MutableStateFlow(false)
-        transactionPrefsAccessorMock = mockk<TransactionPreferenceAccessor> {
+        transactionPrefsAccessorMock = mock<TransactionPreferenceAccessor> {
             every { preserveDecimalsFlow } returns _preserveDecimalsFlow
         }
 
-        dashboardTotalsStorageMock = mockk<DashboardTotalsStorage>(relaxed = true)
-        widgetHelperMock = mockk(relaxed = true)
-        backgroundWorkerHelperMock = mockk(relaxed = true)
+        dashboardTotalsStorageMock = mock<DashboardTotalsStorage>()
+        widgetHelperMock = mock(MockMode.autofill)
+        backgroundWorkerHelperMock = mock(MockMode.autofill)
 
-        accountUiModelFactoryMock = mockk<AccountUiModelFactory> {
-            coEvery { create(any<Account>(), any<Currency>()) } answers {
-                val arg = firstArg<Account>()
-                val balanceValue = arg.balance ?: BigDecimal.ZERO
+        accountUiModelFactoryMock = mock<AccountUiModelFactory> {
+            everySuspend {
+                create(
+                    any<Account>(),
+                    any<Currency>()
+                )
+            } calls { (account: Account, _: Currency) ->
+                val balanceValue = account.balance ?: BigDecimal.ZERO
                 val balanceText = balanceValue.toString()
-                mockk<AccountUiModel> {
-                    every { name } returns arg.name
+                mock<AccountUiModel> {
+                    every { name } returns account.name
                     every { balance } returns AccountBalance(balanceValue, balanceText)
                 }
             }
@@ -180,7 +187,7 @@ class AccountListViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify { accountDaoMock.remove(account) }
+        verifySuspend { accountDaoMock.remove(account) }
     }
 
     @Test
@@ -189,7 +196,7 @@ class AccountListViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify { backgroundWorkerHelperMock.runDatabaseMaintenance(true) }
+        verifySuspend { backgroundWorkerHelperMock.runDatabaseMaintenance(true) }
     }
 
     @Test
@@ -198,7 +205,7 @@ class AccountListViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify { dashboardTotalsStorageMock.reset() }
+        verifySuspend { dashboardTotalsStorageMock.reset() }
     }
 
     @Test
@@ -207,7 +214,7 @@ class AccountListViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify { widgetHelperMock.updateAllWidgets(false) }
+        verifySuspend { widgetHelperMock.updateAllWidgets(false) }
     }
 
     @Test
@@ -216,7 +223,7 @@ class AccountListViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        coVerify(exactly = 0) {
+        verifySuspend(VerifyMode.exactly(0)) {
             accountDaoMock.remove(any<Account>())
             accountDaoMock.updateAccountsBalance()
             widgetHelperMock.updateAllAccountWidgets()

@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
 import androidx.lifecycle.SavedStateHandle
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -14,15 +18,13 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.BudgetDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,16 +47,15 @@ class BudgetEditViewModelUnitTest {
         savedStateHandleMock = SavedStateHandle()
 
         budgetFlow = MutableSharedFlow(1)
-        budgetDaoMock = mockk(relaxed = true) {
+        budgetDaoMock = mock(MockMode.autofill) {
             every { getLive(any<Uuid>()) } returns budgetFlow
         }
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { budgetDao } returns budgetDaoMock
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
-        transactionPrefsAccessorMock = mockk(relaxed = true)
-        platformMock = mockk(relaxed = true)
+        transactionPrefsAccessorMock = mock(MockMode.autofill)
+        platformMock = mock(MockMode.autofill)
 
         sut = BudgetEditViewModel(
             savedStateHandleMock,

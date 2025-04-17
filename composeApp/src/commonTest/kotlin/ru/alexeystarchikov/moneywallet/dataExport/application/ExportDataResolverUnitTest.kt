@@ -1,8 +1,9 @@
 package ru.alexeystarchikov.moneywallet.dataExport.application
 
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.mock
+import dev.mokkery.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -33,7 +34,7 @@ class ExportDataResolverUnitTest {
 
     @BeforeTest
     fun setup() {
-        accountDaoMock = mockk<AccountDao> {
+        accountDaoMock = mock<AccountDao> {
             every { all } returns flowOf(
                 listOf(
                     Account(id = account1Id, name = "Account1"),
@@ -42,17 +43,17 @@ class ExportDataResolverUnitTest {
                 )
             )
         }
-        projectDaoMock = mockk<ProjectDao> {
+        projectDaoMock = mock<ProjectDao> {
             every { all } returns flowOf(emptyList())
         }
-        categoryDaoMock = mockk<CategoryDao> {
+        categoryDaoMock = mock<CategoryDao> {
             every { all } returns flowOf(emptyList())
         }
-        receiverDaoMock = mockk<ReceiverDao> {
+        receiverDaoMock = mock<ReceiverDao> {
             every { all } returns flowOf(emptyList())
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        val dbMock = mock<MoneyWalletDatabaseInternal> {
             every { accountDao } returns accountDaoMock
             every { projectDao } returns projectDaoMock
             every { categoryDao } returns categoryDaoMock

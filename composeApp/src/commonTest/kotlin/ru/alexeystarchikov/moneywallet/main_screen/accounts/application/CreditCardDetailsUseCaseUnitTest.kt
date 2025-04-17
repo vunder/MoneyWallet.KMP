@@ -1,20 +1,21 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import java.text.NumberFormat
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,19 +31,19 @@ class CreditCardDetailsUseCaseUnitTest {
 
     @BeforeTest
     fun setup() {
-        daoMock = mockk<AccountDao> {
-            coEvery { getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.ZERO)
-            coEvery { getBalance(any<Uuid>()) } returns BigDecimal.ZERO
+        daoMock = mock<AccountDao> {
+            everySuspend { getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.ZERO)
+            everySuspend { getBalance(any<Uuid>()) } returns BigDecimal.ZERO
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
-            coEvery { accountDao } returns daoMock
+        val databaseMock = mock<IMoneyWalletDatabase> {
+            everySuspend { accountDao } returns daoMock
         }
 
-        timeServiceMock = mockk<TimeService>(relaxed = true)
+        timeServiceMock = mock<TimeService>(MockMode.autofill)
 
         sut = CreditCardDetailsUseCase(
-            MoneyWalletDatabase(dbMock),
+            databaseMock,
             timeServiceMock
         )
     }
@@ -78,14 +79,14 @@ class CreditCardDetailsUseCaseUnitTest {
                 any<LocalDateTime>()
             )
         } returns flowOf(BigDecimal.fromInt(-10_000))
-        coEvery {
+        everySuspend {
             daoMock.getIncomesBetween(any<Uuid>(), any<LocalDateTime>(), any<LocalDateTime>())
         } returns BigDecimal.fromInt(+5_700)
         account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=3"
 
         val details = sut(account, currency)
         assertEquals(
-            "$${NumberFormat.getInstance().format(-4300)}",
+            "$-4300",
             details.firstOrNull { it.first == "statement_debt" }?.second
         )
     }

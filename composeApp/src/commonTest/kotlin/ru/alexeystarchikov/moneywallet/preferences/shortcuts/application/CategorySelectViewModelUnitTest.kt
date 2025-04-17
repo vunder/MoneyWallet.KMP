@@ -1,14 +1,16 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -25,15 +27,14 @@ class CategorySelectViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        applicationPrefsAccessorMock = mockk(relaxed = true)
-        transactionPrefsAccessorMock = mockk(relaxed = true)
+        applicationPrefsAccessorMock = mock(MockMode.autofill)
+        transactionPrefsAccessorMock = mock(MockMode.autofill)
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
-            every { categoryDao } returns mockk {
+        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
+            every { categoryDao } returns mock {
                 every { getStructured() } returns structuredFlow
             }
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
         sut = CategorySelectViewModel(
             databaseMock,
@@ -48,8 +49,8 @@ class CategorySelectViewModelUnitTest {
 
         sut.setLastUsedCategoryId(id)
 
-        coVerify { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
-        coVerify(exactly = 0) { applicationPrefsAccessorMock.setLastUsedAccountId(id) }
+        verifySuspend { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
+        verifySuspend(VerifyMode.exactly(0)) { applicationPrefsAccessorMock.setLastUsedAccountId(id) }
     }
 
     @Test
@@ -58,8 +59,8 @@ class CategorySelectViewModelUnitTest {
 
         sut.setLastUsedTransferAccountId(id)
 
-        coVerify { applicationPrefsAccessorMock.setLastUsedTransferAccountId(id) }
-        coVerify(exactly = 0) { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
+        verifySuspend { applicationPrefsAccessorMock.setLastUsedTransferAccountId(id) }
+        verifySuspend(VerifyMode.exactly(0)) { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
     }
 
     @Test

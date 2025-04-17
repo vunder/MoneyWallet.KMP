@@ -1,9 +1,14 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.lifecycle.SavedStateHandle
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matching
+import dev.mokkery.mock
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -12,8 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -22,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -46,28 +49,27 @@ class AccountEditViewModelUnitTest {
     @BeforeTest
     fun setup() {
         accountFlow = MutableSharedFlow(1)
-        accountDaoMock = mockk(relaxed = true) {
+        accountDaoMock = mock(MockMode.autofill) {
             every { getLive(any<Uuid>()) } returns accountFlow
         }
-        transactionDaoMock = mockk(relaxed = true)
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
+        transactionDaoMock = mock(MockMode.autofill)
+        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
             every { transactionDao } returns transactionDaoMock
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
         savedStateHandlerMock = SavedStateHandle()
-        applicationPrefsAccessorMock = mockk(relaxed = true)
-        transactionPrefsAccessorMock = mockk(relaxed = true)
-        accountUiModelFactoryMock = mockk(relaxed = true)
+        applicationPrefsAccessorMock = mock(MockMode.autofill)
+        transactionPrefsAccessorMock = mock(MockMode.autofill)
+        accountUiModelFactoryMock = mock(MockMode.autofill)
 
         sut = AccountEditViewModel(
             databaseMock,
             transactionPrefsAccessorMock,
-            mockk(relaxed = true),
+            mock(MockMode.autofill),
             savedStateHandlerMock,
-            mockk(relaxed = true),
-            mockk(relaxed = true)
+            mock(MockMode.autofill),
+            mock(MockMode.autofill)
         )
     }
 
@@ -132,7 +134,10 @@ class AccountEditViewModelUnitTest {
         }
         sut.save("") { }.join()
 
-        Thread.sleep(500)
+        // Making a delay to wait for a coroutine in init section
+        withContext(Dispatchers.Default) {
+            delay(500)
+        }
 
         assertNull(error)
         d.cancel()
@@ -178,8 +183,8 @@ class AccountEditViewModelUnitTest {
 
         sut.save("") {}.join()
 
-        coVerify {
-            accountDaoMock.addAccount(match<Account> {
+        verifySuspend {
+            accountDaoMock.addAccount(matching<Account> {
                 it.image.contentEquals(listOf<Byte>(1, 2, 3).toByteArray())
             })
         }
@@ -193,7 +198,7 @@ class AccountEditViewModelUnitTest {
 
         sut.save("") {}.join()
 
-        coVerify { accountDaoMock.addAccount(match<Account> { it.description == "my account" }) }
+        verifySuspend { accountDaoMock.addAccount(matching<Account> { it.description == "my account" }) }
     }
 
     @Test
@@ -204,7 +209,7 @@ class AccountEditViewModelUnitTest {
 
             sut.save("") {}.join()
 
-            coVerify { accountDaoMock.addAccount(match<Account> { it.type == type }) }
+            verifySuspend { accountDaoMock.addAccount(matching<Account> { it.type == type }) }
         }
     }
 
@@ -215,8 +220,8 @@ class AccountEditViewModelUnitTest {
 
         sut.save("") {}.join()
 
-        coVerify {
-            transactionDaoMock.add(match<Transaction> {
+        verifySuspend {
+            transactionDaoMock.add(matching<Transaction> {
                 it.amount == BigDecimal.fromDouble(
                     123.456
                 )
@@ -231,6 +236,12 @@ class AccountEditViewModelUnitTest {
 
         sut.save("") {}.join()
 
-        coVerify { transactionDaoMock.add(match<Transaction> { it.amount == BigDecimal.fromInt(-42) }) }
+        verifySuspend {
+            transactionDaoMock.add(matching<Transaction> {
+                it.amount == BigDecimal.fromInt(
+                    -42
+                )
+            })
+        }
     }
 }

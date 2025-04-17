@@ -1,13 +1,15 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.just
-import io.mockk.mockk
-import io.mockk.runs
-import io.mockk.verify
-import io.mockk.verifyAll
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matching
+import dev.mokkery.mock
+import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.firstOrNull
@@ -39,16 +41,17 @@ class ReceiversViewModelUnitTest {
     fun setup() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
-        daoMock = mockk(relaxed = true)
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        daoMock = mock(MockMode.autofill)
+        val dbMock = mock<MoneyWalletDatabaseInternal> {
             every { receiverDao } returns daoMock
         }
 
-        preferenceAccessorMock = mockk(relaxed = true)
+        preferenceAccessorMock = mock(MockMode.autofill)
 
-        locationObserver = mockk()
-        every { locationObserver.locations } returns flowOf(null)
-        every { locationObserver setProperty "checkLastKnowLocation" value any<Boolean>() } just runs
+        locationObserver = mock {
+            every { locations } returns flowOf(null)
+            every { checkLastKnowLocation } returns false
+        }
 
         sut = ReceiversViewModel(
             MoneyWalletDatabase(dbMock),
@@ -66,7 +69,7 @@ class ReceiversViewModelUnitTest {
     fun shouldReturnAllEntitiesOnFirstQuery() = runTest {
         sut.receivers.firstOrNull()
 
-        verifyAll { daoMock.all }
+        verify { daoMock.all }
     }
 
     @Test
@@ -74,8 +77,8 @@ class ReceiversViewModelUnitTest {
         sut.setQuery("foo")
         sut.receivers.firstOrNull()
 
-        verify(exactly = 0) { daoMock.all }
-        verifyAll { daoMock.getAll("foo") }
+        verify(VerifyMode.exactly(0)) { daoMock.all }
+        verify { daoMock.getAll("foo") }
     }
 
     @Test
@@ -84,46 +87,46 @@ class ReceiversViewModelUnitTest {
         sut.setQuery("")
         sut.receivers.firstOrNull()
 
-        verifyAll { daoMock.all }
+        verify { daoMock.all }
     }
 
     @Test
     fun `update should call dao without description when description is empty`() = runTest {
         sut.update(Uuid.random(), "name", "").join()
 
-        coVerify { daoMock.update(match { it.name == "name" && it.description == null }) }
+        verifySuspend { daoMock.update(matching { it.name == "name" && it.description == null }) }
     }
 
     @Test
     fun `update should call dao without description when description is blank`() = runTest {
         sut.update(Uuid.random(), "name", "").join()
 
-        coVerify { daoMock.update(match { it.name == "name" && it.description == null }) }
+        verifySuspend { daoMock.update(matching { it.name == "name" && it.description == null }) }
     }
 
     @Test
     fun `update should call dao`() = runTest {
         sut.update(Uuid.random(), "name", "foo").join()
 
-        coVerify { daoMock.update(match { it.name == "name" && it.description == "foo" }) }
+        verifySuspend { daoMock.update(matching { it.name == "name" && it.description == "foo" }) }
     }
 
     @Test
     fun `delete not should call dao delete when no db entity`() = runTest {
-        coEvery { daoMock.get(any<Uuid>()) } returns null
+        everySuspend { daoMock.get(any<Uuid>()) } returns null
 
         sut.delete(ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "name")).join()
 
-        coVerify(exactly = 0) { daoMock.delete(any<Receiver>()) }
+        verifySuspend(VerifyMode.exactly(0)) { daoMock.delete(any<Receiver>()) }
     }
 
     @Test
     fun `delete should call dao delete with db entity`() = runTest {
         val dbEntity = Receiver()
-        coEvery { daoMock.get(any<Uuid>()) } returns dbEntity
+        everySuspend { daoMock.get(any<Uuid>()) } returns dbEntity
 
         sut.delete(ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "name")).join()
 
-        coVerify { daoMock.delete(dbEntity) }
+        verifySuspend { daoMock.delete(dbEntity) }
     }
 }

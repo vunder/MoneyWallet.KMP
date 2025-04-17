@@ -1,15 +1,18 @@
 package ru.alexeystarchikov.moneywallet.transactions.application
 
-import io.mockk.coEvery
-import io.mockk.coJustRun
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import dev.mokkery.answering.calls
+import dev.mokkery.answering.returns
+import dev.mokkery.answering.sequentiallyReturns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matching
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -25,23 +28,23 @@ class DeleteTransactionsUseCaseUnitTest {
 
     @BeforeTest
     fun setup() {
-        transactionDaoMock = mockk {
-            coEvery { getLocation(any<Uuid>()) } returns null
-            coEvery { getSplits(any<Uuid>()) } returns emptyList()
-            coJustRun { remove(any<Transaction>()) }
+        transactionDaoMock = mock {
+            everySuspend { getLocation(any<Uuid>()) } returns null
+            everySuspend { getSplits(any<Uuid>()) } returns emptyList()
+            everySuspend { remove(any<Transaction>()) } returns Unit
         }
-        accountDaoMock = mockk {
-            coEvery { get(any<Uuid>()) } returns Account()
-            coJustRun { updateAccountsBalance() }
+        accountDaoMock = mock {
+            everySuspend { get(any<Uuid>()) } returns Account()
+            everySuspend { updateAccountsBalance() } returns Unit
         }
 
-        val databaseMock = mockk<IMoneyWalletDatabase> {
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { transactionDao } returns transactionDaoMock
             every { accountDao } returns accountDaoMock
-            every { tagDao } returns mockk {
-                coEvery { getTags(any<Uuid>()) } returns emptyList()
+            every { tagDao } returns mock {
+                everySuspend { getTags(any<Uuid>()) } returns emptyList()
             }
-            coEvery { runInTransaction(any<suspend () -> Unit>()) } coAnswers { firstArg<suspend () -> Unit>().invoke() }
+            everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
 
         sut = DeleteTransactionsUseCase(databaseMock)
@@ -49,7 +52,7 @@ class DeleteTransactionsUseCaseUnitTest {
 
     @Test
     fun `invoke should not get transactions and update balance when list is empty`() {
-        coVerify(exactly = 0) {
+        verifySuspend(VerifyMode.exactly(0)) {
             transactionDaoMock.get(any<Uuid>())
             transactionDaoMock.remove(any<Transaction>())
             accountDaoMock.updateAccountsBalance()
@@ -58,11 +61,11 @@ class DeleteTransactionsUseCaseUnitTest {
 
     @Test
     fun `invoke should get transactions`() = runTest {
-        coEvery { transactionDaoMock.get(any<Uuid>()) } returns Transaction()
+        everySuspend { transactionDaoMock.get(any<Uuid>()) } returns Transaction()
 
         sut.invoke((1..4).map { Uuid.new() })
 
-        coVerify(exactly = 4) { transactionDaoMock.get(any()) }
+        verifySuspend(VerifyMode.exactly(4)) { transactionDaoMock.get(any()) }
     }
 
     @Test
@@ -73,25 +76,21 @@ class DeleteTransactionsUseCaseUnitTest {
             Transaction(),
             Transaction()
         )
-        coEvery { transactionDaoMock.get(any<Uuid>()) } returnsMany (transactions)
+        everySuspend { transactionDaoMock.get(any<Uuid>()) } sequentiallyReturns (transactions)
 
         sut.invoke((1..4).map { Uuid.new() })
 
-        coVerify(exactly = 4) {
-            transactionDaoMock.remove(match<Transaction> {
-                transactions.contains(
-                    it
-                )
-            })
+        verifySuspend(VerifyMode.exactly(4)) {
+            transactionDaoMock.remove(matching<Transaction> { transactions.contains(it) })
         }
     }
 
     @Test
     fun `invoke update account balance`() = runTest {
-        coEvery { transactionDaoMock.get(any<Uuid>()) } returns Transaction()
+        everySuspend { transactionDaoMock.get(any<Uuid>()) } returns Transaction()
 
         sut.invoke((1..4).map { Uuid.new() })
 
-        coVerify { accountDaoMock.updateAccountsBalance() }
+        verifySuspend { accountDaoMock.updateAccountsBalance() }
     }
 }

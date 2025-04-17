@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
+import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -21,13 +24,13 @@ class AccountTransactionUiModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        yearProviderMock = mockk<(LocalDateTime) -> Int>()
+        yearProviderMock = mock<(LocalDateTime) -> Int>()
         every { yearProviderMock(any<LocalDateTime>()) } returns 0
 
-        dateProviderMock = mockk<(LocalDateTime) -> String>()
+        dateProviderMock = mock<(LocalDateTime) -> String>()
         every { dateProviderMock(any<LocalDateTime>()) } returns ""
 
-        timeProviderMock = mockk<(LocalDateTime) -> String>(relaxed = true)
+        timeProviderMock = mock<(LocalDateTime) -> String>(MockMode.autofill)
         every { timeProviderMock(any<LocalDateTime>()) } returns ""
     }
 
@@ -106,7 +109,7 @@ class AccountTransactionUiModelUnitTest {
     fun `DataUiModel_from with null receiver when hasReceiver=false`() {
         val result = AccountTransactionUiModel.DataUiModel.from(
             details = TransactionDetails(
-                receiverName ="foo",
+                receiverName = "foo",
                 currencyId = Uuid.random(),
                 currency = Currency.UNKNOWN
             ),
@@ -171,7 +174,7 @@ class AccountTransactionUiModelUnitTest {
             hasTags = true
         )
 
-        assertContentEquals(listOf("1","2","3"), result.tags)
+        assertContentEquals(listOf("1", "2", "3"), result.tags)
     }
 
     @Test

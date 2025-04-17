@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils
 
-import io.mockk.clearMocks
-import io.mockk.mockk
-import io.mockk.coVerify
+import dev.mokkery.MockMode
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -24,7 +26,7 @@ class MappersUnitTest {
 
     @BeforeTest
     fun setup() {
-        memoProcessorMock = mockk(relaxed = true)
+        memoProcessorMock = mock(MockMode.autofill)
     }
 
     @Test
@@ -34,7 +36,7 @@ class MappersUnitTest {
                 ScheduleEditHistory.Execute,
                 ScheduleEditHistory.EditAndExecute
             ).forEach { editMode ->
-                clearMocks(memoProcessorMock)
+//                clearMocks(memoProcessorMock)
                 val details = ScheduleHistoryDetails(
                     HistoryScheduledTransaction(
                         editMode = editMode,
@@ -56,13 +58,13 @@ class MappersUnitTest {
 
                 details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
 
-                coVerify(exactly = 1) {
+                verifySuspend(VerifyMode.exactly(1)) {
                     memoProcessorMock.processTemplates(
                         any<String>(),
                         details.schedule.processingDate!!
                     )
                 }
-                coVerify(exactly = 0) {
+                verifySuspend(VerifyMode.exactly(0)) {
                     memoProcessorMock.processTemplates(
                         any<String>(),
                         details.schedule.nextPayDate
@@ -75,7 +77,7 @@ class MappersUnitTest {
     fun `toUiModel should process memo with nextPayDate on everything except Execute and EditAndExecute`() =
         runTest {
             (ScheduleEditHistory.entries - ScheduleEditHistory.Execute - ScheduleEditHistory.EditAndExecute).forEach { editMode ->
-                clearMocks(memoProcessorMock)
+//                clearMocks(memoProcessorMock)
                 val details = ScheduleHistoryDetails(
                     HistoryScheduledTransaction(
                         editMode = editMode,
@@ -97,13 +99,13 @@ class MappersUnitTest {
 
                 details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
 
-                coVerify(exactly = 1) {
+                verifySuspend(VerifyMode.exactly(1)) {
                     memoProcessorMock.processTemplates(
                         any<String>(),
                         details.schedule.nextPayDate
                     )
                 }
-                coVerify(exactly = 0) {
+                verifySuspend(VerifyMode.exactly(0)) {
                     memoProcessorMock.processTemplates(
                         any<String>(),
                         details.schedule.processingDate!!

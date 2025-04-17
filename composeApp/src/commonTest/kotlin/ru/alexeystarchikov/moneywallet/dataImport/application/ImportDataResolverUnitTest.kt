@@ -1,10 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dataImport.application
 
-import io.mockk.coJustRun
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -18,6 +13,14 @@ import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matching
+import dev.mokkery.mock
+import dev.mokkery.verify
+import dev.mokkery.verifySuspend
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -38,10 +41,10 @@ class ImportDataResolverUnitTest {
 
     @BeforeTest
     fun setup() {
-        accountDaoMock = mockk<AccountDao> {
+        accountDaoMock = mock<AccountDao> {
             every { all } returns flowOf(emptyList())
         }
-        categoryDaoMock = mockk<CategoryDao> {
+        categoryDaoMock = mock<CategoryDao> {
             every { all } returns flowOf(
                 listOf(
                     Category(
@@ -66,9 +69,9 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            coJustRun { add(any<Category>()) }
+            everySuspend { add(any<Category>()) } returns Unit
         }
-        receiverDaoMock = mockk {
+        receiverDaoMock = mock {
             every { all } returns flowOf(
                 listOf(
                     Receiver(
@@ -81,10 +84,10 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            coJustRun { add(any<Receiver>()) }
+            everySuspend { add(any<Receiver>()) } returns Unit
         }
 
-        projectDaoMock = mockk {
+        projectDaoMock = mock {
             every { all } returns flowOf(
                 listOf(
                     Project(
@@ -113,10 +116,10 @@ class ImportDataResolverUnitTest {
                     )
                 )
             )
-            coJustRun { add(any<Project>()) }
+            everySuspend { add(any<Project>()) } returns Unit
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        val dbMock = mock<MoneyWalletDatabaseInternal> {
             every { accountDao } returns accountDaoMock
             every { categoryDao } returns categoryDaoMock
             every { receiverDao } returns receiverDaoMock
@@ -275,7 +278,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.ONE, databaseMock)
 
-        coVerify { categoryDaoMock.add(match<Category> { it.name == "Root" && it.isIncome }) }
+        verifySuspend { categoryDaoMock.add(matching<Category> { it.name == "Root" && it.isIncome }) }
     }
 
     @Test
@@ -284,7 +287,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.ZERO, databaseMock)
 
-        coVerify { categoryDaoMock.add(match<Category> { it.name == "Root" && !it.isIncome }) }
+        verifySuspend { categoryDaoMock.add(matching<Category> { it.name == "Root" && !it.isIncome }) }
     }
 
     @Test
@@ -293,7 +296,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.TEN.negate(), databaseMock)
 
-        coVerify { categoryDaoMock.add(match<Category> { it.name == "Root" && !it.isIncome }) }
+        verifySuspend { categoryDaoMock.add(matching<Category> { it.name == "Root" && !it.isIncome }) }
     }
 
     @Test
@@ -302,7 +305,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root2:My category", BigDecimal.ONE, databaseMock)
 
-        coVerify { categoryDaoMock.add(match<Category> { it.name == "My category" && it.isIncome && it.parentId == root2Id }) }
+        verifySuspend { categoryDaoMock.add(matching<Category> { it.name == "My category" && it.isIncome && it.parentId == root2Id }) }
     }
 
     @Test
@@ -339,7 +342,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveReceiverId("foo", databaseMock)
 
-        coVerify { receiverDaoMock.add(match { it.name == "foo" }) }
+        verifySuspend { receiverDaoMock.add(matching { it.name == "foo" }) }
     }
 
     @Test
@@ -410,7 +413,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveProjectId("Root", databaseMock)
 
-        coVerify { projectDaoMock.add(match<Project> { it.name == "Root" }) }
+        verifySuspend { projectDaoMock.add(matching<Project> { it.name == "Root" }) }
     }
 
     @Test
@@ -419,6 +422,6 @@ class ImportDataResolverUnitTest {
 
         sut.resolveProjectId("Root2:My category", databaseMock)
 
-        coVerify { projectDaoMock.add(match<Project> { it.name == "My category" && it.parentId == root2Id }) }
+        verifySuspend { projectDaoMock.add(matching<Project> { it.name == "My category" && it.parentId == root2Id }) }
     }
 }

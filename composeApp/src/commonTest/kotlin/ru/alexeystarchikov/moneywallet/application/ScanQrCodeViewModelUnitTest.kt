@@ -1,15 +1,20 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.mock
+import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import kotlin.test.*
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ScanQrCodeViewModelUnitTest {
     private lateinit var appPrefsMock: ApplicationPreferenceAccessor
@@ -19,7 +24,7 @@ class ScanQrCodeViewModelUnitTest {
     @BeforeTest
     fun setup() {
         showQrScanIconFlowMock = MutableStateFlow(false)
-        appPrefsMock = mockk {
+        appPrefsMock = mock {
             every { showQrScanIconFlow } returns showQrScanIconFlowMock
             every { languageFlow } returns flowOf("")
             every { isRussian } returns false
@@ -31,7 +36,7 @@ class ScanQrCodeViewModelUnitTest {
     fun `isRussian should get value from preferences`() {
         sut.isRussian
 
-        verify(exactly = 2) { appPrefsMock.isRussian }
+        verify(VerifyMode.exactly(2)) { appPrefsMock.isRussian }
     }
 
     @Test

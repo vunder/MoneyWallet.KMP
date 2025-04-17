@@ -1,10 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dao.repositories
 
-import io.mockk.coEvery
-import io.mockk.coJustRun
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
@@ -13,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,8 +28,8 @@ class AccountRepositoryUnitTest {
 
     @BeforeTest
     fun setup() {
-        accountDaoMock = mockk<AccountDao> {
-            coJustRun { update(any<Account>()) }
+        accountDaoMock = mock<AccountDao> {
+            everySuspend { update(any<Account>()) } returns Unit
         }
 
         sut = AccountRepository(accountDaoMock)
@@ -35,7 +37,7 @@ class AccountRepositoryUnitTest {
 
     @Test
     fun allWithCurrencyAndBalance_shouldUpdateBalance() = runTest {
-        coEvery { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal.fromInt(2)
+        everySuspend { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal.fromInt(2)
         every { accountDaoMock.all } returns flowOf(
             listOf(
                 Account(name = "b1", balance = null),
@@ -46,7 +48,7 @@ class AccountRepositoryUnitTest {
 
         sut.allWithBalance.firstOrNull()
 
-        coVerify(exactly = 1) {
+        verifySuspend(VerifyMode.exactly(1)) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
@@ -67,7 +69,7 @@ class AccountRepositoryUnitTest {
         assertEquals(BigDecimal.fromInt(7), accounts[0].balance)
         assertEquals(BigDecimal.fromInt(9), accounts[1].balance)
 
-        coVerify(exactly = 0) {
+        verifySuspend(VerifyMode.exactly(0)) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
@@ -88,11 +90,11 @@ class AccountRepositoryUnitTest {
             ),
             emptyList()
         )
-        coEvery { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal.fromInt(1)
+        everySuspend { accountDaoMock.getBalance(any<Uuid>()) } returns BigDecimal.fromInt(1)
 
         sut.groupsWithDetails.first()
 
-        coVerify(exactly = 1) {
+        verifySuspend(VerifyMode.exactly(1)) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }
@@ -127,7 +129,7 @@ class AccountRepositoryUnitTest {
             groups[1].accounts[0].balance,
             "Second account has wrong balance"
         )
-        coVerify(exactly = 0) {
+        verifySuspend(VerifyMode.exactly(0)) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }

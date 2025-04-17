@@ -1,17 +1,17 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.SavedStateHandle
-import io.mockk.every
-import io.mockk.mockk
-import io.mockk.verify
-import kotlinx.coroutines.flow.MutableStateFlow
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import dev.mokkery.MockMode
+import dev.mokkery.mock
+import dev.mokkery.verify
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
-import kotlin.test.*
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 class ShortcutEditViewModelUnitTest {
@@ -20,25 +20,19 @@ class ShortcutEditViewModelUnitTest {
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var shortcutsProviderMock: ShortcutsProvider
     private lateinit var systemContactsProviderMock: SystemContactsProvider
-    private lateinit var tagsFlow: MutableStateFlow<List<String>>
     private lateinit var sut: ShortcutEditViewModel
 
     @BeforeTest
     fun setup() {
-        tagsFlow = MutableStateFlow(emptyList())
 
-        savedStateHandleMock = mockk(relaxed = true) {
-            every { getStateFlow<List<String>>("tags", emptyList()) } returns tagsFlow
-        }
+        savedStateHandleMock = SavedStateHandle()
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal>(relaxed = true) {
-        }
-        val databaseMock = MoneyWalletDatabase(dbMock)
+        val databaseMock = mock<IMoneyWalletDatabase>()
 
-        applicationPrefsAccessorMock = mockk()
-        transactionPrefsAccessorMock = mockk(relaxed = true)
-        shortcutsProviderMock = mockk()
-        systemContactsProviderMock = mockk()
+        applicationPrefsAccessorMock = mock()
+        transactionPrefsAccessorMock = mock(MockMode.autofill)
+        shortcutsProviderMock = mock()
+        systemContactsProviderMock = mock()
 
         sut = ShortcutEditViewModel(
             savedStateHandleMock,
@@ -93,13 +87,10 @@ class ShortcutEditViewModelUnitTest {
 
     @Test
     fun `addTag should append tags`() {
-        every { savedStateHandleMock.set("tags", any<List<String>>()) } answers {
-            tagsFlow.value = secondArg()
-        }
         sut.addTag("t1")
         sut.addTag("t2")
         sut.addTag("t3")
 
-        assertEquals(listOf("t1", "t2", "t3"), tagsFlow.value)
+        assertEquals(listOf("t1", "t2", "t3"), savedStateHandleMock["tags"])
     }
 }

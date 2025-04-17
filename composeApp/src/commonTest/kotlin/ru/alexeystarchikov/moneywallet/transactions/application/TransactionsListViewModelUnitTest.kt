@@ -1,15 +1,16 @@
 package ru.alexeystarchikov.moneywallet.transactions.application
 
 import androidx.lifecycle.SavedStateHandle
-import io.mockk.coJustRun
-import io.mockk.coVerify
-import io.mockk.every
-import io.mockk.mockk
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -29,30 +30,29 @@ class TransactionsListViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        applicationPrefsAccessorMock = mockk {
+        applicationPrefsAccessorMock = mock {
             every { yearlyDashboardValuesMonthFlow } returns flowOf(1)
             every { transactionOperationsFlow } returns flowOf(TransactionOperations.None)
         }
 
-        transactionPrefsAccessorMock = mockk()
+        transactionPrefsAccessorMock = mock()
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
-            every { currencyDao } returns mockk {
+        val databaseMock = mock<IMoneyWalletDatabase> {
+            every { currencyDao } returns mock {
                 every { observeAll() } returns flowOf(emptyList())
             }
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
-        useCasesFactoryMock = mockk {
-            every { getDeleteTransactionsUseCase() } returns mockk<DeleteTransactionsUseCase> {
-                coJustRun { this@mockk.invoke(any<List<Uuid>>()) }
+        useCasesFactoryMock = mock {
+            every { getDeleteTransactionsUseCase() } returns mock<DeleteTransactionsUseCase> {
+                everySuspend { this@mock.invoke(any<List<Uuid>>()) } returns Unit
             }
         }
-        widgetHelperMock = mockk {
-            coJustRun { updateAllWidgets(any<Boolean>()) }
+        widgetHelperMock = mock {
+            everySuspend { updateAllWidgets(any<Boolean>()) } returns Unit
         }
 
-        platformMock = mockk()
+        platformMock = mock()
 
         sut = TransactionsListViewModel(
             databaseMock,
@@ -69,6 +69,6 @@ class TransactionsListViewModelUnitTest {
     fun `deleteSelected should update all widgets`() = runTest {
         sut.deleteSelected()
 
-        coVerify { widgetHelperMock.updateAllWidgets(false) }
+        verifySuspend { widgetHelperMock.updateAllWidgets(false) }
     }
 }

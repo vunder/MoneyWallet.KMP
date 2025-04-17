@@ -1,20 +1,21 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
-import io.mockk.coEvery
-import io.mockk.every
-import io.mockk.mockk
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,25 +33,30 @@ class AccountUiModelFactoryImplUnitTest {
     @BeforeTest
     fun setup() {
 
-        accountDao = mockk<AccountDao> {
+        accountDao = mock<AccountDao> {
             every { hasProjection(any<Uuid>()) } returns flowOf(false)
         }
 
-        val dbMock = mockk<MoneyWalletDatabaseInternal> {
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { accountDao } returns this@AccountUiModelFactoryImplUnitTest.accountDao
 //            every { dbMock.currencyDao } returns currencyDaoMock
 //            every { dbMock.currencyRateDao } returns currencyRateDaoMock
         }
 
-        val accountDetailsUseCaseMock = mockk<AccountDetailsUseCase> {
-            coEvery { this@mockk.invoke(any<Account>(), any<Currency>()) } returns emptyList()
-        }
-        accountDetailsFactory = mockk<AccountDetailsUseCaseFactory> {
+        val accountDetailsUseCaseMock = mock<AccountDetailsUseCase>()
+        everySuspend {
+            accountDetailsUseCaseMock.invoke(
+                any<Account>(),
+                any<Currency>()
+            )
+        } returns emptyList()
+
+        accountDetailsFactory = mock<AccountDetailsUseCaseFactory> {
             every { get(any<AccountType>()) } returns accountDetailsUseCaseMock
         }
 
         sut = AccountUiModelFactoryImpl(
-            MoneyWalletDatabase(dbMock),
+            databaseMock,
             accountDetailsFactory
         )
     }
