@@ -121,7 +121,7 @@ kotlin {
         iosSimulatorArm64()
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
-            baseName = "MoneyWallet"
+            baseName = "ComposeApp"
             isStatic = true
             // Required when using NativeSQLiteDriver
             linkerOpts.add("-lsqlite3")
@@ -332,6 +332,12 @@ kotlin {
 //            implementation(compose.uiTest)
         }
         getByName("commonTest").resources.srcDirs("$projectDir/schemas")
+
+//        getByName("androidMain").dependsOn(commonMain.get())
+//        getByName("desktopMain").dependsOn(commonMain.get())
+//        getByName("iosArm64Main").dependsOn(commonMain.get())
+//        getByName("iosX64Main").dependsOn(commonMain.get())
+//        getByName("iosSimulatorArm64Main").dependsOn(commonMain.get())
     }
 }
 
