@@ -43,7 +43,9 @@ class SplitEditViewModelUnitTest {
     fun setup() {
         savedStateHandle = SavedStateHandle()
 
-        categoryDaoMock = mock(MockMode.autofill)
+        categoryDaoMock = mock {
+            every { getFlow(any()) } returns flowOf()
+        }
         currencyDaoMock = mock(MockMode.autofill)
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { categoryDao } returns categoryDaoMock

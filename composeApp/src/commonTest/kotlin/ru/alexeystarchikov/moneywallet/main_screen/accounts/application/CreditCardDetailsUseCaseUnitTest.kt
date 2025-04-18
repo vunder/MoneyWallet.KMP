@@ -86,7 +86,7 @@ class CreditCardDetailsUseCaseUnitTest {
 
         val details = sut(account, currency)
         assertEquals(
-            "$-4300",
+            "$-4,300",
             details.firstOrNull { it.first == "statement_debt" }?.second
         )
     }

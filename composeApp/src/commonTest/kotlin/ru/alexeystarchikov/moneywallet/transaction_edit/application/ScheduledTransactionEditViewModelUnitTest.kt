@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServic
 import kotlin.random.Random
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -122,7 +123,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         sut.setScheduleType(ScheduleType.EveryDaysOfWeek)
         savedStateHandle["schedule-repeat-period"] = 1 + 2 + 64//0,1,6
 
-        assertEquals(
+        assertContentEquals(
             arrayOf(0, 1, 6).toIntArray(),
             sut.daysOfWeek.first().toIntArray()
         )

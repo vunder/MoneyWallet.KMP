@@ -19,7 +19,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -63,11 +66,14 @@ class AccountListViewModelUnitTest {
             every { all } returns _all
         }
 
+        val currencyDaoMock = mock<CurrencyDao>(MockMode.autofill) {
+            every { observeAll() } returns flowOf(listOf(Currency(isMain = true)))
+        }
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
-            every { currencyDao } returns mock(MockMode.autofill) {
-                every { observeAll() } returns flowOf(listOf(Currency(isMain = true)))
-            }
+            every { accountRepo } returns AccountRepository(accountDaoMock)
+            every { currencyDao } returns currencyDaoMock
+            every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
         }
 
         _showAccountGroupsFlow = MutableStateFlow(false)
@@ -83,7 +89,9 @@ class AccountListViewModelUnitTest {
             every { preserveDecimalsFlow } returns _preserveDecimalsFlow
         }
 
-        dashboardTotalsStorageMock = mock<DashboardTotalsStorage>()
+        dashboardTotalsStorageMock = mock<DashboardTotalsStorage> {
+            everySuspend { reset() } returns Unit
+        }
         widgetHelperMock = mock(MockMode.autofill)
         backgroundWorkerHelperMock = mock(MockMode.autofill)
 

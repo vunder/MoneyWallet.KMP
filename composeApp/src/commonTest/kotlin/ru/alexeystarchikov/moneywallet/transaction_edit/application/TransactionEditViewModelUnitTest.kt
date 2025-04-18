@@ -85,7 +85,9 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             every { create() } returns receiptInfoServiceMock
         }
 
-        memoProcessorMock = mock()
+        memoProcessorMock = mock {
+            everySuspend { processTemplates(any(), any()) } returns ""
+        }
 
         runBlocking {
             fillSplitsFromReceipt.emit(false)
@@ -559,12 +561,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should set transfer account and amount from the other transaction`() {
         val id = Uuid.new()
-        everySuspend {
-            memoProcessorMock.processTemplates(
-                any<String>(),
-                any<LocalDateTime>()
-            )
-        } calls { (x: String, _: LocalDateTime) -> x }
         everySuspend { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
         everySuspend { currencyDaoMock.getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
         everySuspend {
@@ -604,12 +600,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should process memo with nextPayDate`() {
         val id = Uuid.new()
-        everySuspend {
-            memoProcessorMock.processTemplates(
-                any<String>(),
-                any<LocalDateTime>()
-            )
-        } calls { (x: String, _: LocalDateTime) -> x }
         everySuspend { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
         everySuspend { currencyDaoMock.getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
         everySuspend {
@@ -690,12 +680,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should have tags from scheduled transaction`() = runTest {
         val id = Uuid.new()
-        everySuspend {
-            memoProcessorMock.processTemplates(
-                any<String>(),
-                any<LocalDateTime>()
-            )
-        } calls { (x: String, _: LocalDateTime) -> x }
         everySuspend { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
         everySuspend { currencyDaoMock.getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
         everySuspend {

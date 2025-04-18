@@ -15,14 +15,22 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
+import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
+import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
+import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -46,22 +54,38 @@ class ScheduledTransactionsViewModelUnitTest {
     fun setup() {
         scheduleDaoMock = mock(MockMode.autofill) {
             every { getScheduleDetails() } returns scheduleDetailsFlow
+            everySuspend { remove(any<ScheduledTransaction>()) } returns Unit
+            everySuspend { remove(any<ScheduledSplit>()) } returns Unit
+            everySuspend { removeSplits(any()) } returns Unit
         }
 
+        val currencyDaoMock = mock<CurrencyDao> {
+            every { observeAll() } returns flowOf(
+                listOf(
+                    Currency.UNKNOWN.apply { isMain = true }
+                )
+            )
+        }
+        val accountDaoMock = mock<AccountDao> {
+            every { all } returns flowOf(emptyList())
+        }
         val databaseMock = mock<IMoneyWalletDatabase> {
-            every { accountDao } returns mock {
-                every { all } returns flowOf(emptyList())
-            }
+            every { accountDao } returns accountDaoMock
+            every { accountRepo } returns AccountRepository(accountDaoMock)
             every { scheduledTransactionDao } returns scheduleDaoMock
+            every { historyScheduledTransactionDao } returns mock {
+                everySuspend { add(any<HistoryScheduledTransaction>()) } returns Unit
+                everySuspend { add(any<HistoryScheduledSplit>()) } returns Unit
+            }
             every { currencyRateDao } returns mock {
                 every { latestRates() } returns latestRatesFlow
             }
-            every { currencyDao } returns mock {
-                every { observeAll() } returns flowOf(listOf(Currency.UNKNOWN.apply {
-                    isMain = true
-                }))
-            }
+            every { currencyDao } returns currencyDaoMock
+            every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
             everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
+            every { tagDao } returns mock {
+                everySuspend { getScheduledTags(any()) } returns emptyList()
+            }
         }
 
         transactionPrefsAccessorMock = mock {
@@ -75,12 +99,17 @@ class ScheduledTransactionsViewModelUnitTest {
             every { firstDayOfWeek } returns 1
         }
 
+        val scheduleOverdueCalculatorMock = mock<ScheduleOverdueCalculator> {
+            every { invoke(any(), any()) } returns ScheduleOverdue.Today
+        }
         sut = ScheduledTransactionsViewModel(
             databaseMock,
-            confirmationsPreferenceAccessor = mock(MockMode.autofill),
+            confirmationsPreferenceAccessor = mock(MockMode.autofill) {
+                every { scheduledTransactionExecutionFlow } returns flowOf()
+            },
             transactionPrefsAccessor = transactionPrefsAccessorMock,
             memoProcessor = mock(MockMode.autofill),
-            overdueCalculator = mock(MockMode.autofill),
+            overdueCalculator = scheduleOverdueCalculatorMock,
             timeService = timeServiceMock,
             platform = platformMock
         )

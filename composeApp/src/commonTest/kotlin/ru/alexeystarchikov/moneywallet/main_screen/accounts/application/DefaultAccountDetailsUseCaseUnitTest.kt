@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -52,6 +53,7 @@ class DefaultAccountDetailsUseCaseUnitTest {
 
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { currencyDao } returns currencyDaoMock
+            every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
             every { currencyRateDao } returns currencyRateDaoMock
         }
 

@@ -5,6 +5,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.matching
+import dev.mokkery.matcher.neq
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -102,6 +103,7 @@ class ProjectsViewModelUnitTest {
             project31,
             project32
         )
+        everySuspend { projectDaoMock.getSubProjects(neq(project2.id)) } returns emptyList()
 
         sut.update(
             Project(
@@ -139,6 +141,7 @@ class ProjectsViewModelUnitTest {
             project31,
             project32
         )
+        everySuspend { projectDaoMock.getSubProjects(neq(project2.id)) } returns emptyList()
 
         sut.delete(project2).join()
 

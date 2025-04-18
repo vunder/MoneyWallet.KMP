@@ -6,7 +6,11 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.logical.not
 import dev.mokkery.matcher.matching
+import dev.mokkery.matcher.neq
+import dev.mokkery.matcher.varargs.varargsAll
+import dev.mokkery.matcher.varargs.varargsAny
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
@@ -16,7 +20,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
@@ -30,7 +33,7 @@ import kotlin.uuid.Uuid
 class CategoriesViewModelUnitTest {
     private val structuredFlow = MutableSharedFlow<List<CategoryWithLevel>>(1)
     private lateinit var categoryDaoMock: CategoryDao
-    private lateinit var databaseMock: MoneyWalletDatabase
+    private lateinit var databaseMock: IMoneyWalletDatabase
     private lateinit var modelFactoryMock: CategoryUiModelFactory
     private lateinit var sut: CategoriesViewModel
 
@@ -39,7 +42,7 @@ class CategoriesViewModelUnitTest {
         categoryDaoMock = mock(MockMode.autofill) {
             every { getStructured() } returns structuredFlow
         }
-        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
+        databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { categoryDao } returns categoryDaoMock
             everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
@@ -143,6 +146,7 @@ class CategoriesViewModelUnitTest {
             Category(fullName = "1"),
             Category(fullName = "1")
         )
+        everySuspend { categoryDaoMock.getSubcategories(neq(id)) } returns emptyList()
 
         sut.update(Category(id = id, fullName = "1:2:3")).join()
 

@@ -40,7 +40,12 @@ class ReceiversViewModelUnitTest {
     fun setup() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
-        daoMock = mock(MockMode.autofill)
+        daoMock = mock {
+            every { all } returns flowOf()
+            every { getAll(any()) } returns flowOf()
+            everySuspend { update(any()) } returns Unit
+            everySuspend { delete(any()) } returns Unit
+        }
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { receiverDao } returns daoMock
         }
@@ -50,6 +55,7 @@ class ReceiversViewModelUnitTest {
         locationObserver = mock {
             every { locations } returns flowOf(null)
             every { checkLastKnowLocation } returns false
+            every { checkLastKnowLocation = true } returns Unit
         }
 
         sut = ReceiversViewModel(

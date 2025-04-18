@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
@@ -161,6 +162,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         databaseMock = mock<IMoneyWalletDatabase> {
             every { tagDao } returns tagDaoMock
             every { accountDao } returns accountDaoMock
+            every { accountRepo } returns AccountRepository(accountDaoMock)
             every { transactionDao } returns transactionDaoMock
             every { scheduledTransactionDao } returns scheduledTransactionDaoMock
             every { historyScheduledTransactionDao } returns historyScheduledTransactionDaoMock

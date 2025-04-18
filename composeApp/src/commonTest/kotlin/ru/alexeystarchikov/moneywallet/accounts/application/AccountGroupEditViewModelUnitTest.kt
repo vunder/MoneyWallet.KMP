@@ -12,6 +12,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -20,6 +21,7 @@ import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
+import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -53,9 +55,14 @@ class AccountGroupEditViewModelUnitTest {
         groupDetailsFlow = MutableSharedFlow(1)
         accountDaoMock = mock(MockMode.autofill) {
             every { getGroupDetails(any<Uuid>()) } returns groupDetailsFlow
+            every { all } returns flowOf()
         }
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
+            every { accountRepo } returns AccountRepository(accountDaoMock)
+            every { currencyRepo } returns mock {
+                every { observeAll } returns flowOf()
+            }
         }
 
         savedStateHandlerMock = SavedStateHandle()

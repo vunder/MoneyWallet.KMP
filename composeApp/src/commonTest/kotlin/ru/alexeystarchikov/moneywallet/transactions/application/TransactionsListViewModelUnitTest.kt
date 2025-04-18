@@ -10,7 +10,9 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -36,10 +38,12 @@ class TransactionsListViewModelUnitTest {
 
         transactionPrefsAccessorMock = mock()
 
+        val currencyDaoMock = mock<CurrencyDao> {
+            every { observeAll() } returns flowOf(emptyList())
+        }
         val databaseMock = mock<IMoneyWalletDatabase> {
-            every { currencyDao } returns mock {
-                every { observeAll() } returns flowOf(emptyList())
-            }
+            every { currencyDao } returns currencyDaoMock
+            every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
         }
 
         useCasesFactoryMock = mock {

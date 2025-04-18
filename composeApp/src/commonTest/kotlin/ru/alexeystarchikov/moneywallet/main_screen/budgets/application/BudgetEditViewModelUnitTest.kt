@@ -5,6 +5,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.Dispatchers
@@ -12,6 +13,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
@@ -19,6 +21,7 @@ import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
@@ -49,9 +52,32 @@ class BudgetEditViewModelUnitTest {
         budgetFlow = MutableSharedFlow(1)
         budgetDaoMock = mock(MockMode.autofill) {
             every { getLive(any<Uuid>()) } returns budgetFlow
+            everySuspend { getCategories(any()) } returns emptyList()
+            everySuspend { getProjects(any()) } returns emptyList()
+            everySuspend { getAccounts(any()) } returns emptyList()
+            everySuspend { getReceivers(any()) } returns emptyList()
+            everySuspend { getTags(any()) } returns emptyList()
         }
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { budgetDao } returns budgetDaoMock
+            every { currencyRepo } returns mock {
+                every { mainCurrency } returns MutableSharedFlow()
+            }
+            every { categoryDao } returns mock {
+                every { getStructured() } returns flowOf()
+            }
+            every { projectDao } returns mock {
+                every { getStructured() } returns flowOf()
+            }
+            every { receiverDao } returns mock {
+                every { all } returns flowOf()
+            }
+            every { accountRepo } returns AccountRepository(mock {
+                every { all } returns flowOf()
+            })
+            every { tagDao } returns mock {
+                every { allTagsFlow } returns flowOf()
+            }
         }
 
         transactionPrefsAccessorMock = mock(MockMode.autofill)

@@ -2,8 +2,11 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
 
 import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
 import dev.mokkery.mock
 import dev.mokkery.verify
+import kotlinx.coroutines.flow.flowOf
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
@@ -27,7 +30,11 @@ class ShortcutEditViewModelUnitTest {
 
         savedStateHandleMock = SavedStateHandle()
 
-        val databaseMock = mock<IMoneyWalletDatabase>()
+        val databaseMock = mock<IMoneyWalletDatabase> {
+            every { tagDao } returns mock {
+                every { allNamesFlow() } returns flowOf()
+            }
+        }
 
         applicationPrefsAccessorMock = mock()
         transactionPrefsAccessorMock = mock(MockMode.autofill)
