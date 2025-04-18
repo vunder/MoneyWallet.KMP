@@ -31,7 +31,7 @@ class ScheduleTypeUnitTest {
     }
 
     @Test
-    fun `isRepeatable should have true for all values, except Once`() {
+    fun `isRepeatable should have true for all values except Once`() {
         (ScheduleType.entries - ScheduleType.Once).forEach {
             assertTrue(it.isRepeatable())
         }

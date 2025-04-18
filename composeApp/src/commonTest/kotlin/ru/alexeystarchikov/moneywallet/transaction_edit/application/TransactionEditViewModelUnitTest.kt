@@ -181,7 +181,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         }
 
     @Test
-    fun `CanChangeLocationUnitTest - NewTransaction - canChangeLocation should be false when creating transaction, cannot track and using location data`() =
+    fun `CanChangeLocationUnitTest - NewTransaction - canChangeLocation should be false when creating transaction and cannot track and using location data`() =
         runTest {
             sut.setCanTrackLocation(false)
             sut.setUseLocation(true)
@@ -192,7 +192,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         }
 
     @Test
-    fun `CanChangeLocationUnitTest - NewTransaction - canChangeLocation should be false when creating transaction, able to track and not using location data`() =
+    fun `CanChangeLocationUnitTest - NewTransaction - canChangeLocation should be false when creating transaction and able to track and not using location data`() =
         runTest {
             sut.setCanTrackLocation(true)
             sut.setUseLocation(false)
@@ -203,7 +203,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         }
 
     @Test
-    fun `CanChangeLocationUnitTest - NewTransaction - canChangeLocation should be false when creating transaction, cannot track and not using location data`() =
+    fun `CanChangeLocationUnitTest - NewTransaction - canChangeLocation should be false when creating transaction and cannot track and not using location data`() =
         runTest {
             sut.setCanTrackLocation(false)
             sut.setUseLocation(false)
@@ -214,68 +214,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         }
 
     @Test
-    fun `CanChangeLocationUnitTest - NewTransaction - canChangeLocation should be true when creating transaction, able to track and using location data`() =
+    fun `CanChangeLocationUnitTest - NewTransaction - canChangeLocation should be true when creating transaction and able to track and using location data`() =
         runTest {
-            sut.setCanTrackLocation(true)
-            sut.setUseLocation(true)
-
-            val value = sut.canChangeLocation.first()
-
-            assertTrue(value, "canChangeLocation should be true")
-        }
-
-    @Test
-    fun `CanChangeLocationUnitTest - DuplicationTransaction - canChangeLocation should be false when duplicating transaction, cannot track and using location data`() =
-        runTest {
-            sut.setId(Uuid.new())
-            savedStateHandle["duplicate"] = true
-
-
-            sut.setCanTrackLocation(false)
-            sut.setUseLocation(true)
-
-            val value = sut.canChangeLocation.first()
-
-            assertFalse(value, "canChangeLocation should be false")
-        }
-
-    @Test
-    fun `CanChangeLocationUnitTest - DuplicationTransaction - canChangeLocation should be false when duplicating transaction, able to track and not using location data`() =
-        runTest {
-            sut.setId(Uuid.new())
-            savedStateHandle["duplicate"] = true
-
-
-            sut.setCanTrackLocation(true)
-            sut.setUseLocation(false)
-
-            val value = sut.canChangeLocation.first()
-
-            assertFalse(value, "canChangeLocation should be false")
-        }
-
-    @Test
-    fun `CanChangeLocationUnitTest - DuplicationTransaction - canChangeLocation should be false when duplicating transaction, cannot track and not using location data`() =
-        runTest {
-            sut.setId(Uuid.new())
-            savedStateHandle["duplicate"] = true
-
-
-            sut.setCanTrackLocation(false)
-            sut.setUseLocation(false)
-
-            val value = sut.canChangeLocation.first()
-
-            assertFalse(value, "canChangeLocation should be false")
-        }
-
-    @Test
-    fun `CanChangeLocationUnitTest - DuplicationTransaction - canChangeLocation should be true when duplicating transaction, able to track and using location data`() =
-        runTest {
-            sut.setId(Uuid.new())
-            savedStateHandle["duplicate"] = true
-
-
             sut.setCanTrackLocation(true)
             sut.setUseLocation(true)
 
@@ -285,7 +225,67 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         }
 
     @Test
-    fun `CanChangeLocationUnitTest - CanChangeLocationForEditingUnitTest - canChangeLocation should be false when editing transaction, cannot track`() =
+    fun `CanChangeLocationUnitTest - DuplicationTransaction - canChangeLocation should be false when duplicating transaction and cannot track and using location data`() =
+        runTest {
+            sut.setId(Uuid.new())
+            savedStateHandle["duplicate"] = true
+
+
+            sut.setCanTrackLocation(false)
+            sut.setUseLocation(true)
+
+            val value = sut.canChangeLocation.first()
+
+            assertFalse(value, "canChangeLocation should be false")
+        }
+
+    @Test
+    fun `CanChangeLocationUnitTest - DuplicationTransaction - canChangeLocation should be false when duplicating transaction and able to track and not using location data`() =
+        runTest {
+            sut.setId(Uuid.new())
+            savedStateHandle["duplicate"] = true
+
+
+            sut.setCanTrackLocation(true)
+            sut.setUseLocation(false)
+
+            val value = sut.canChangeLocation.first()
+
+            assertFalse(value, "canChangeLocation should be false")
+        }
+
+    @Test
+    fun `CanChangeLocationUnitTest - DuplicationTransaction - canChangeLocation should be false when duplicating transaction and cannot track and not using location data`() =
+        runTest {
+            sut.setId(Uuid.new())
+            savedStateHandle["duplicate"] = true
+
+
+            sut.setCanTrackLocation(false)
+            sut.setUseLocation(false)
+
+            val value = sut.canChangeLocation.first()
+
+            assertFalse(value, "canChangeLocation should be false")
+        }
+
+    @Test
+    fun `CanChangeLocationUnitTest - DuplicationTransaction - canChangeLocation should be true when duplicating transaction and able to track and using location data`() =
+        runTest {
+            sut.setId(Uuid.new())
+            savedStateHandle["duplicate"] = true
+
+
+            sut.setCanTrackLocation(true)
+            sut.setUseLocation(true)
+
+            val value = sut.canChangeLocation.first()
+
+            assertTrue(value, "canChangeLocation should be true")
+        }
+
+    @Test
+    fun `CanChangeLocationUnitTest - CanChangeLocationForEditingUnitTest - canChangeLocation should be false when editing transaction and cannot track`() =
         runTest {
             sut.setId(Uuid.new())
 
@@ -298,7 +298,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         }
 
     @Test
-    fun `CanChangeLocationUnitTest - CanChangeLocationForEditingUnitTest - canChangeLocation should be false when editing transaction, able to track and removed location`() =
+    fun `CanChangeLocationUnitTest - CanChangeLocationForEditingUnitTest - canChangeLocation should be false when editing transaction and able to track and removed location`() =
         runTest {
             sut.setId(Uuid.new())
 
@@ -312,7 +312,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         }
 
     @Test
-    fun `CanChangeLocationUnitTest - CanChangeLocationForEditingUnitTest - canChangeLocation should be true when editing transaction, able track and manual location`() =
+    fun `CanChangeLocationUnitTest - CanChangeLocationForEditingUnitTest - canChangeLocation should be true when editing transaction and able track and manual location`() =
         runTest {
             sut.setId(Uuid.new())
 

@@ -404,7 +404,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     }
 
     @Test
-    fun `PreferredCategoryId - should return current category (null) if this is a transfer`() =
+    fun `PreferredCategoryId - should return current category=null if this is a transfer`() =
         runTest {
             _sut.otherAccountId = Uuid.new()
 
@@ -455,7 +455,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
     @Test
-    fun `PreferredAccountId - should return current transfer account (null) if this is a payment to category`() =
+    fun `PreferredAccountId - should return current transfer account=null= if this is a payment to category`() =
         runTest {
             every { appPreferenceAccessorMock.lastUsedTransferAccountIdFlow } returns flowOf(
                 emptyGuid()
