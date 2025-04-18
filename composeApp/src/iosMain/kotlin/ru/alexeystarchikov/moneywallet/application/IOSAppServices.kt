@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.application
 
 import androidx.compose.runtime.Composable
 import kotlinx.io.RawSource
+import platform.Foundation.NSDictionary
 import platform.Foundation.NSURL
+import platform.Foundation.dictionary
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.navigationController
@@ -16,11 +18,19 @@ class IOSAppServices : AppServices {
     }
 
     override fun openUrl(url: String) {
-        UIApplication.sharedApplication.openURL(NSURL(fileURLWithPath = url))
+        UIApplication.sharedApplication.openURL(
+            NSURL(string = url),
+            NSDictionary.dictionary(),
+            null
+        )
     }
 
     override fun openImage(path: String) {
-        UIApplication.sharedApplication.openURL(NSURL(fileURLWithPath = path))
+        UIApplication.sharedApplication.openURL(
+            NSURL(string = path),
+            NSDictionary.dictionary(),
+            null
+        )
     }
 
     override fun getApplicationLogs(): String {
