@@ -324,10 +324,8 @@ kotlin {
         }
         commonTest.dependencies {
             implementation(libs.test.kotlin)
-            implementation(libs.test.mockk)
             implementation(libs.test.coroutines)
             implementation(libs.test.ktor.client)
-            implementation(libs.test.mokkery.gradle)
             // For ui tests
 //            @OptIn(ExperimentalComposeLibrary::class)
 //            implementation(compose.uiTest)
@@ -558,6 +556,7 @@ dependencies {
 //    androidTestImplementation(libs.ui.test.junit4.android)
 //    debugImplementation(libs.ui.test.manifest)
 
+    implementation(libs.test.mokkery.gradle)
     debugImplementation(compose.uiTooling)
     // Android
     add("kspAndroid", libs.room.compiler)
