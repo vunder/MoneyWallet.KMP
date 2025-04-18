@@ -52,8 +52,11 @@ class ScheduledTransactionsViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        scheduleDaoMock = mock(MockMode.autofill) {
+        scheduleDaoMock = mock {
+            everySuspend { get(any()) } returns null
+            everySuspend { getOther(any()) } returns null
             every { getScheduleDetails() } returns scheduleDetailsFlow
+            everySuspend { getSplits(any()) } returns emptyList()
             everySuspend { remove(any<ScheduledTransaction>()) } returns Unit
             everySuspend { remove(any<ScheduledSplit>()) } returns Unit
             everySuspend { removeSplits(any()) } returns Unit
@@ -125,7 +128,7 @@ class ScheduledTransactionsViewModelUnitTest {
     }
 
     @Test
-    fun `delete should delete schedule and splits`() {
+    fun `delete should delete schedule and splits`() = runTest {
         val schedule = ScheduledTransaction(
             id = Uuid.random()
         )
@@ -136,7 +139,7 @@ class ScheduledTransactionsViewModelUnitTest {
         everySuspend { scheduleDaoMock.get(any<Uuid>()) } returns schedule
         everySuspend { scheduleDaoMock.getSplits(any<Uuid>()) } returns splits
 
-        sut.delete(schedule.id)
+        sut.delete(schedule.id).join()
 
         verifySuspend {
             scheduleDaoMock.remove(schedule)
