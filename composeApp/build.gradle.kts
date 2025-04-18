@@ -237,6 +237,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
 
             implementation(libs.paging.android)
+            implementation(libs.androidx.compose.material3.adaptive.navigation)
         }
         commonMain.dependencies {
             // Compose
@@ -282,7 +283,6 @@ kotlin {
 
             // Compose
             implementation(libs.constraintlayout)
-            implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.compose.material3.adaptive)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation)
@@ -316,7 +316,7 @@ kotlin {
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
-//            implementation("androidx.compose.ui:ui-tooling-preview-desktop:1.7.8")
+            implementation(libs.androidx.compose.material3.adaptive.navigation)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
