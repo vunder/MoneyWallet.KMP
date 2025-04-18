@@ -298,8 +298,9 @@ kotlin {
             implementation(libs.humanReadable)
             implementation(libs.kotlin.ksoup)
             implementation(libs.dotmimsync)
-//            api(libs.moko.permissions)
             implementation(libs.moko.permissions.compose)
+            implementation(libs.moko.permissions.contacts)
+            implementation(libs.moko.permissions.location)
             implementation(libs.urlencoder)
             implementation(libs.peekaboo.image.picker)
 
