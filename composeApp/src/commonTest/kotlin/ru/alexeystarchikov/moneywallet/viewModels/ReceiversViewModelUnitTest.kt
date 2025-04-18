@@ -18,8 +18,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
@@ -42,7 +41,7 @@ class ReceiversViewModelUnitTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
         daoMock = mock(MockMode.autofill)
-        val dbMock = mock<MoneyWalletDatabaseInternal> {
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { receiverDao } returns daoMock
         }
 
@@ -54,7 +53,7 @@ class ReceiversViewModelUnitTest {
         }
 
         sut = ReceiversViewModel(
-            MoneyWalletDatabase(dbMock),
+            databaseMock,
             preferenceAccessorMock,
             locationObserver
         )

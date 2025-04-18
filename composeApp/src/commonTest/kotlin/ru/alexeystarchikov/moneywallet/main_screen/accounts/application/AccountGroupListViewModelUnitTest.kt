@@ -13,17 +13,19 @@ import kotlinx.coroutines.flow.flowOf
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import kotlin.test.BeforeTest
+import kotlin.uuid.Uuid
 
 class AccountGroupListViewModelUnitTest {
     private lateinit var accountDaoMock: AccountDao
@@ -46,12 +48,11 @@ class AccountGroupListViewModelUnitTest {
         currencyRateDaoMock = mock<CurrencyRateDao>()
         every { currencyRateDaoMock.latestRates() } returns flowOf(listOf(CurrencyRate(rate = 1.0)))
 
-        val dbMock = mock<MoneyWalletDatabaseInternal> {
+        val databaseMock = mock<IMoneyWalletDatabase> {
             every { accountDao } returns accountDaoMock
             every { currencyDao } returns currencyDaoMock
             every { currencyRateDao } returns currencyRateDaoMock
         }
-        val databaseMock = MoneyWalletDatabase(dbMock)
 
         preferenceAccessor = mock<TransactionPreferenceAccessor> {
             every { preserveDecimalsFlow } returns flowOf(false)
@@ -64,9 +65,13 @@ class AccountGroupListViewModelUnitTest {
                     any<Currency>()
                 )
             } calls { (account: Account, _: Currency) ->
-                mock<AccountUiModel> {
-                    every { balance } returns AccountBalance(account.balance ?: BigDecimal.ZERO, "")
-                }
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "",
+                    AccountType.Cash,
+                    null,
+                    AccountBalance(account.balance ?: BigDecimal.ZERO, "")
+                )
             }
         }
 

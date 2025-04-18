@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -88,7 +89,12 @@ class CategoriesViewModelUnitTest {
     @Test
     fun `add should add category with fullName as name and parent's fullName`() = runTest {
         val parent =
-            mock<CategoryUiModel>(MockMode.autofill) { every { fullName } returns "parent" }
+            CategoryUiModel.IncomeCategoryUiModel(
+                id = Uuid.new(),
+                name = "",
+                sourceName = "",
+                fullName = "parent"
+            )
 
         sut.add("name", "", false, parent).join()
 
@@ -98,7 +104,12 @@ class CategoriesViewModelUnitTest {
     @Test
     fun `add should add category with parent`() = runTest {
         val parentId = Uuid.random()
-        val parent = mock<CategoryUiModel>(MockMode.autofill) { every { id } returns parentId }
+        val parent = CategoryUiModel.IncomeCategoryUiModel(
+            id = parentId,
+            name = "",
+            sourceName = "",
+            fullName = ""
+        )
 
         sut.add("", "", false, parent).join()
 

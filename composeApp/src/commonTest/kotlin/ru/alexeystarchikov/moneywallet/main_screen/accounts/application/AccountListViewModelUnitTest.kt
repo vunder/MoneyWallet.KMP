@@ -25,11 +25,13 @@ import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -94,10 +96,13 @@ class AccountListViewModelUnitTest {
             } calls { (account: Account, _: Currency) ->
                 val balanceValue = account.balance ?: BigDecimal.ZERO
                 val balanceText = balanceValue.toString()
-                mock<AccountUiModel> {
-                    every { name } returns account.name
-                    every { balance } returns AccountBalance(balanceValue, balanceText)
-                }
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    account.name,
+                    AccountType.Cash,
+                    null,
+                    AccountBalance(balanceValue, balanceText)
+                )
             }
         }
 

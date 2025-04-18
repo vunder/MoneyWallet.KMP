@@ -8,8 +8,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -26,7 +25,7 @@ class ExportDataResolverUnitTest {
     private lateinit var projectDaoMock: ProjectDao
     private lateinit var categoryDaoMock: CategoryDao
     private lateinit var receiverDaoMock: ReceiverDao
-    private lateinit var databaseMock: MoneyWalletDatabase
+    private lateinit var databaseMock: IMoneyWalletDatabase
 
     private val account1Id = Uuid.random()
     private val account2Id = Uuid.random()
@@ -53,14 +52,12 @@ class ExportDataResolverUnitTest {
             every { all } returns flowOf(emptyList())
         }
 
-        val dbMock = mock<MoneyWalletDatabaseInternal> {
+        databaseMock = mock<IMoneyWalletDatabase> {
             every { accountDao } returns accountDaoMock
             every { projectDao } returns projectDaoMock
             every { categoryDao } returns categoryDaoMock
             every { receiverDao } returns receiverDaoMock
         }
-
-        databaseMock = MoneyWalletDatabase(dbMock)
     }
 
     @Test

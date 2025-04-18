@@ -18,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.uuid.Uuid
 
 class TransactionsListViewModelUnitTest {
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
@@ -44,9 +43,7 @@ class TransactionsListViewModelUnitTest {
         }
 
         useCasesFactoryMock = mock {
-            every { getDeleteTransactionsUseCase() } returns mock<DeleteTransactionsUseCase> {
-                everySuspend { this@mock.invoke(any<List<Uuid>>()) } returns Unit
-            }
+            every { getDeleteTransactionsUseCase() } returns DeleteTransactionsUseCase(databaseMock)
         }
         widgetHelperMock = mock {
             everySuspend { updateAllWidgets(any<Boolean>()) } returns Unit

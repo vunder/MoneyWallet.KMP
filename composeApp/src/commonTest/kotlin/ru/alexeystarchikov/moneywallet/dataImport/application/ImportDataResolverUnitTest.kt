@@ -1,17 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dataImport.application
 
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.test.runTest
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.CategoryDao
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.ProjectDao
-import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
-import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Category
-import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -21,6 +9,17 @@ import dev.mokkery.matcher.matching
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.ProjectDao
+import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.models.Receiver
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,7 +31,7 @@ class ImportDataResolverUnitTest {
     private lateinit var categoryDaoMock: CategoryDao
     private lateinit var receiverDaoMock: ReceiverDao
     private lateinit var projectDaoMock: ProjectDao
-    private lateinit var databaseMock: MoneyWalletDatabase
+    private lateinit var databaseMock: IMoneyWalletDatabase
 
     private val root1Id = Uuid.random()
     private val root2Id = Uuid.random()
@@ -119,14 +118,12 @@ class ImportDataResolverUnitTest {
             everySuspend { add(any<Project>()) } returns Unit
         }
 
-        val dbMock = mock<MoneyWalletDatabaseInternal> {
+        databaseMock = mock<IMoneyWalletDatabase> {
             every { accountDao } returns accountDaoMock
             every { categoryDao } returns categoryDaoMock
             every { receiverDao } returns receiverDaoMock
             every { projectDao } returns projectDaoMock
         }
-
-        databaseMock = MoneyWalletDatabase(dbMock)
     }
 
     @Test

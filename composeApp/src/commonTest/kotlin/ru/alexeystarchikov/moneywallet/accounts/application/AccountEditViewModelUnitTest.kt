@@ -5,6 +5,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matching
 import dev.mokkery.mock
@@ -52,10 +53,16 @@ class AccountEditViewModelUnitTest {
         accountDaoMock = mock(MockMode.autofill) {
             every { getLive(any<Uuid>()) } returns accountFlow
         }
-        transactionDaoMock = mock(MockMode.autofill)
+        transactionDaoMock = mock(MockMode.autofill) {
+            everySuspend { getSplits(any()) } returns emptyList()
+        }
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
             every { transactionDao } returns transactionDaoMock
+            every { currencyRepo } returns mock(MockMode.autofill)
+            every { tagDao } returns mock {
+                everySuspend { getTags(any()) } returns emptyList()
+            }
         }
 
         savedStateHandlerMock = SavedStateHandle()
@@ -214,7 +221,7 @@ class AccountEditViewModelUnitTest {
     }
 
     @Test
-    fun `save add transaction when balance is 123,456`() = runTest {
+    fun `save add transaction when balance is 123_456`() = runTest {
         sut.setName("123")
         sut.setBalance(BigDecimal.fromDouble(123.456))
 
