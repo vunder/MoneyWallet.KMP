@@ -30,9 +30,9 @@ inline fun <T> Iterable<T>.sumBigDecimal(selector: (T) -> BigDecimal): BigDecima
     return sum
 }
 
-inline fun BigDecimal.min(other: BigDecimal) = if (this < other) this else other
-inline fun BigDecimal.max(other: BigDecimal) = if (this > other) this else other
+fun BigDecimal.min(other: BigDecimal) = if (this < other) this else other
+fun BigDecimal.max(other: BigDecimal) = if (this > other) this else other
 
-inline fun BigDecimal.toDouble() = this.doubleValue(false)
-inline fun BigDecimal.toFloat() = this.floatValue(false)
-inline fun BigDecimal.toInt() = this.intValue(false)
+fun BigDecimal.toDouble() = this.doubleValue(false)
+fun BigDecimal.toFloat() = this.floatValue(false)
+fun BigDecimal.toInt() = this.intValue(false)
