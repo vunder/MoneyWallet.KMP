@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.dataImport.application
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -23,7 +22,7 @@ class ImportDataResolver private constructor(
     suspend fun resolveCategoryId(
         name: String?,
         amount: BigDecimal,
-        database: MoneyWalletDatabase
+        database: IMoneyWalletDatabase
     ): Uuid? {
         if (name.isNullOrBlank())
             return null
@@ -46,12 +45,12 @@ class ImportDataResolver private constructor(
         return parentId
     }
 
-    suspend fun resolveReceiverId(name: String?, database: MoneyWalletDatabase): Uuid? {
+    suspend fun resolveReceiverId(name: String?, database: IMoneyWalletDatabase): Uuid? {
         if (name.isNullOrBlank())
             return null
 
         val receiver = receivers.find { it.name.equals(name, true) } ?: run {
-            val newReceiver = Receiver(name)
+            val newReceiver = Receiver(id = Uuid.new(), name = name)
             database.receiverDao.add(newReceiver)
             receivers.add(newReceiver)
             newReceiver
@@ -59,7 +58,7 @@ class ImportDataResolver private constructor(
         return receiver.id
     }
 
-    suspend fun resolveProjectId(name: String?, database: MoneyWalletDatabase): Uuid? {
+    suspend fun resolveProjectId(name: String?, database: IMoneyWalletDatabase): Uuid? {
         if (name.isNullOrBlank())
             return null
 

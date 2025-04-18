@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataExport.application
 
 import kotlinx.coroutines.flow.first
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -42,7 +42,7 @@ class ExportDataResolver private constructor(
         )
     }
 
-    fun resolveReceiver(receiverId: Uuid?): String? =
+    fun resolveReceiver(receiverId: Uuid?): String =
         if (receiverId == null)
             ""
         else
@@ -52,7 +52,7 @@ class ExportDataResolver private constructor(
             )
 
     companion object {
-        suspend fun create(database: MoneyWalletDatabase): ExportDataResolver = ExportDataResolver(
+        suspend fun create(database: IMoneyWalletDatabase): ExportDataResolver = ExportDataResolver(
             accounts = database.accountRepo.all.first(),
             projects = database.projectRepo.all.first(),
             categories = database.categoryRepo.all.first(),

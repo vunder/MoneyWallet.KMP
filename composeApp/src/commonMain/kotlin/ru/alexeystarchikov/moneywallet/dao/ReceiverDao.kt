@@ -8,70 +8,33 @@ import androidx.room.RawQuery
 import androidx.room.RoomRawQuery
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
-import kotlin.math.PI
-import kotlin.math.cos
-import kotlin.math.pow
 import kotlin.uuid.Uuid
 
 @Dao
-abstract class ReceiverDao {
-    suspend fun add(receiver: Receiver) {
-        receiver.id = Uuid.new()
-        addReceiver(receiver)
-    }
-
+interface ReceiverDao {
     @Insert
-    protected abstract suspend fun addReceiver(receiver: Receiver)
+    suspend fun add(receiver: Receiver)
 
     @Update
-    abstract suspend fun update(receiver: Receiver)
+    suspend fun update(receiver: Receiver)
 
     @Delete
-    abstract suspend fun delete(receiver: Receiver)
+    suspend fun delete(receiver: Receiver)
 
     @Query("SELECT * FROM Receiver WHERE ReceiverID=:id")
-    abstract suspend fun get(id: Uuid?): Receiver?
+    suspend fun get(id: Uuid?): Receiver?
 
     @get:Query("SELECT * FROM Receiver ORDER BY Name")
-    abstract val all: Flow<List<Receiver>>
+    val all: Flow<List<Receiver>>
 
     @Query("SELECT * FROM Receiver ORDER BY Name")
-    abstract suspend fun all(): List<Receiver>
+    suspend fun all(): List<Receiver>
 
     @Query("SELECT * FROM Receiver WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    abstract fun getAll(query: String): Flow<List<Receiver>>
-
-    suspend fun getClosestReceivers(lat: Double, lon: Double): List<ReceiverWithLocation> {
-        val fudge = cos(lat * PI / 180).pow(2.0)
-        val query = """SELECT Receiver.*, Latitude, Longitude FROM (
-               SELECT ReceiverReceiverID, Latitude, Longitude, min(d) as min_d FROM (
-                  SELECT
-                     ((?-Latitude)*(?-Latitude)+(?-Longitude)*(?-Longitude)*?) AS d,
-                     `Transaction`.*,
-                     Latitude, Longitude
-                  FROM TransactionLocation
-                  INNER JOIN `Transaction` ON `Transaction`.TransactionID=TransactionLocation.ParentTransactionTransactionID
-                  WHERE `Transaction`.ReceiverReceiverID IS NOT NULL
-               )
-               GROUP BY ReceiverReceiverID
-               ORDER BY min_d
-               LIMIT 5
-            )
-            INNER JOIN Receiver ON Receiver.ReceiverID=ReceiverReceiverID"""
-        return getReceivers(
-            RoomRawQuery(query) {
-                it.bindDouble(1, lat)
-                it.bindDouble(2, lat)
-                it.bindDouble(3, lon)
-                it.bindDouble(4, lon)
-                it.bindDouble(5, fudge)
-            }
-        )
-    }
+    fun getAll(query: String): Flow<List<Receiver>>
 
     @RawQuery(observedEntities = [ReceiverWithLocation::class])
-    abstract suspend fun getReceivers(query: RoomRawQuery): List<ReceiverWithLocation>
+    suspend fun getReceivers(query: RoomRawQuery): List<ReceiverWithLocation>
 }
