@@ -169,7 +169,7 @@ fun TransactionEditScreen(
 
                     val canSetLocation by viewModel.canSetLocation.collectAsState()
                     val canRemoveLocation by viewModel.canRemoveLocation.collectAsState()
-                    val showQrScanIcon by scanViewModel.showQrScanIcon.collectAsState()
+                    val showQrScanIcon by scanViewModel.showQrScanIcon.collectAsState(false)
                     val showMenu =
                         !hasRecurring || canSetLocation || canRemoveLocation || showQrScanIcon || pagerState.currentPage == 0
                     var showDropDown by remember { mutableStateOf(false) }

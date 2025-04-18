@@ -6,7 +6,6 @@ import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -36,11 +35,11 @@ class ScanQrCodeViewModelUnitTest {
     fun `isRussian should get value from preferences`() {
         sut.isRussian
 
-        verify(VerifyMode.exactly(2)) { appPrefsMock.isRussian }
+        verify(VerifyMode.exactly(1)) { appPrefsMock.isRussian }
     }
 
     @Test
-    fun `showQrScanIcon should be isRussian by default (false)`() = runTest {
+    fun `showQrScanIcon should be isRussian by default with false value`() = runTest {
         every { appPrefsMock.isRussian } returns false
         showQrScanIconFlowMock.emit(true)
 
@@ -48,10 +47,10 @@ class ScanQrCodeViewModelUnitTest {
     }
 
     @Test
-    fun `showQrScanIcon should be isRussian by default (true)`() = runTest {
+    fun `showQrScanIcon should be isRussian by default with true value`() = runTest {
         every { appPrefsMock.isRussian } returns true
         showQrScanIconFlowMock.emit(true)
 
-        assertTrue { sut.showQrScanIcon.drop(1).first() }
+        assertTrue { sut.showQrScanIcon.first() }
     }
 }

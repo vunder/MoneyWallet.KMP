@@ -156,6 +156,9 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `setCategoryId should change amount from negative to positive`() = runTest {
         autoCorrectAmount.emit(true)
+        withContext(Dispatchers.Default) {
+            delay(100)
+        }
         sut.setAmount(BigDecimal.fromDouble(-14.5))
         sut.setCategoryId(null, true)
 
