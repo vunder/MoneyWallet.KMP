@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportCreationMenu
@@ -89,7 +90,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 onSelectReport = { reportPresenter ->
                     navController.navigate(
                         ReportRoutes.ReportScreen(
-                            reportPresenter.reportType,
+                            reportPresenter.reportType.name,
                             reportPresenter.configName ?: ""
                         )
                     )
@@ -99,14 +100,14 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     }
 
     composable<ReportRoutes.ReportScreen>(
-//        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java)),
         deepLinks = listOf(navDeepLink {
             uriPattern = "mwapp://report-details/{reportType}?configName={configName}"
         })
     ) { backStackEntry ->
         // Selecting report from widget
         val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
-        val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = backStackEntry)
+        val reportDetailsViewModel =
+            koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = backStackEntry)
 
         val windowInfo = currentWindowAdaptiveInfo()
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
@@ -126,7 +127,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     null
                 }
             }
-            val reportsViewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = rootEntry ?: backStackEntry)
+            val reportsViewModel =
+                koinViewModel<ReportsViewModel>(viewModelStoreOwner = rootEntry ?: backStackEntry)
 
             ReportViewTabletScreen(
                 reportsViewModel = reportsViewModel,
@@ -136,7 +138,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 },
                 onGoBack = { navController.navigateUp() }
             )
-        }else {
+        } else {
             ReportViewPhoneScreen(
                 reportViewModel = reportDetailsViewModel,
                 onReportSettings = {
@@ -158,9 +160,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         }
     }
 
-    composable<ReportRoutes.ReportTransactionsScreen>(
-//        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
-    ) { backStackEntry ->
+    composable<ReportRoutes.ReportTransactionsScreen> { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
                 navController.getBackStackEntry<ReportRoutes.ReportScreen>()
@@ -169,7 +169,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
 
-        val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
+        val reportDetailsViewModel =
+            koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
 
         backStackEntry.PassViaState<Boolean>("changed") {
             if (it)
@@ -227,9 +228,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         }
     }
 
-    composable<ReportRoutes.ReportSettingsScreen>(
-//        typeMap = mapOf(typeOf<ReportClassType>() to NavType.EnumType(ReportClassType::class.java))
-    ) { backStackEntry ->
+    composable<ReportRoutes.ReportSettingsScreen> { backStackEntry ->
         val entry = remember(backStackEntry) {
             try {
                 navController.getBackStackEntry<ReportRoutes.ReportScreen>()
@@ -238,7 +237,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             }
         }
         val args = backStackEntry.toRoute<ReportRoutes.ReportSettingsScreen>()
-        val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
+        val reportDetailsViewModel =
+            koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
 
         val newReportDialogOpened = remember { mutableStateOf(false) }
 
@@ -285,12 +285,16 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                         null
                     }
                 }
-                val reportsViewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = rootEntry ?: backStackEntry)
+                val reportsViewModel = koinViewModel<ReportsViewModel>(
+                    viewModelStoreOwner = rootEntry ?: backStackEntry
+                )
                 val sourceTitle by reportDetailsViewModel.reportTitle.collectAsState()
                 val sourceDescription by reportDetailsViewModel.reportDescription.collectAsState()
+                val reportType =
+                    remember(args.reportType) { ReportClassType.valueOf(args.reportType) }
 
                 NewReportDialog(
-                    reportType = args.reportType,
+                    reportType = reportType,
                     sourceName = sourceTitle,
                     sourceDescription = sourceDescription,
                     onDismissRequest = { newReportDialogOpened.value = false },

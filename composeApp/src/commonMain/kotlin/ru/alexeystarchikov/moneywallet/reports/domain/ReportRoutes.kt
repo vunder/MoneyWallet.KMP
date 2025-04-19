@@ -9,19 +9,19 @@ sealed class ReportRoutes {
 
     @Serializable
     data class ReportScreen(
-        val reportType: ReportClassType,
+        val reportType: String,
         val configName: String = ""
     ) : ReportRoutes()
 
     @Serializable
     data class ReportSettingsScreen(
-        val reportType: ReportClassType,
+        val reportType: String,
         val configName: String = ""
     ) : ReportRoutes()
 
     @Serializable
     data class ReportTransactionsScreen(
-        val reportType: ReportClassType,
+        val reportType: String,
         val configName: String = "",
         val item: String
     ) : ReportRoutes()
