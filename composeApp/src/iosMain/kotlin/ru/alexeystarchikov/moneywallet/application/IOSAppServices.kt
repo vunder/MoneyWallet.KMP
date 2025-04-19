@@ -5,16 +5,29 @@ import kotlinx.io.RawSource
 import platform.Foundation.NSDictionary
 import platform.Foundation.NSURL
 import platform.Foundation.dictionary
+import platform.MessageUI.MFMailComposeViewController
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.navigationController
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.Log
 
 class IOSAppServices : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
         val emailUrl = "mailto:$receiver?subject=$subject&body=$body"
-        val url = NSURL(string = emailUrl)
-        UIApplication.sharedApplication.openURL(url)
+//        val url = NSURL(string = emailUrl)
+//        UIApplication.sharedApplication.openURL(url, NSDictionary.dictionary(), null)
+        val mf = MFMailComposeViewController()
+        mf.setSubject(subject)
+        mf.setMessageBody(body, false)
+        mf.setToRecipients(listOf(receiver))
+        try {
+            UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(
+                mf, animated = true, completion = null
+            )
+        } catch (e: Throwable) {
+            Log.e("", "Error sending email", e)
+        }
     }
 
     override fun openUrl(url: String) {
