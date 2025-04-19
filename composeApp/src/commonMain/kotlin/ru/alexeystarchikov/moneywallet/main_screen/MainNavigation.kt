@@ -1,8 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
-import android.util.Log
-import androidx.activity.compose.BackHandler
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -28,13 +25,13 @@ import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
 import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -51,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnte
 import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
 import ru.alexeystarchikov.moneywallet.transactions.presentation.transactionsNavigation
@@ -95,10 +93,7 @@ fun MainNavigation(
             ) {
                 val viewModel = koinViewModel<PinAskViewModel>()
 
-                val activity = LocalActivity.current
-                BackHandler {
-                    activity?.finish()
-                }
+                PinBackHandler()
 
                 Scaffold(
                     snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
