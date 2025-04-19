@@ -15,13 +15,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -74,21 +73,21 @@ class TransactionsListViewModel(
         val yearlyMonth: Int
     )
 
-    private val _reviewTypeFlow = MutableSharedFlow<ReviewType>(1)
+    private val _reviewTypeFlow = savedStateHandle.getStateFlow<String?>("review", null)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern =
         _searchPattern.debounce(400).distinctUntilChanged().map { it.trim() }
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
     private val _forceUpdate = MutableStateFlow(0)
 
-    val reviewType = _reviewTypeFlow.asSharedFlow()
+    val reviewType = _reviewTypeFlow.filterNotNull().map { ReviewType.valueOf(it) }
     val searchText = _searchPattern
     val hasSearchText get() = _searchPattern.value.isNotEmpty()
     val searchModeFlow = _interpolatedSearchPattern.map { it.isNotEmpty() }
     val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
 
     private val commonParameters = combine(
-        _reviewTypeFlow.distinctUntilChanged(),
+        reviewType.distinctUntilChanged(),
         _interpolatedSearchPattern,
         filter,
         applicationPrefsAccessor.yearlyDashboardValuesMonthFlow
@@ -262,8 +261,7 @@ class TransactionsListViewModel(
         }
 
     fun setReviewType(value: ReviewType) = viewModelScope.launch {
-        _reviewTypeFlow.emit(value)
-        savedStateHandle["review"] = value
+        savedStateHandle["review"] = value.name
     }
 
     fun setSearchPattern(value: String) {
