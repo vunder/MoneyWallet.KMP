@@ -11,10 +11,7 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
-import platform.Foundation.NSDocumentDirectory
-import platform.Foundation.NSFileManager
-import platform.Foundation.NSURL
-import platform.Foundation.NSUserDomainMask
+import ru.alexeystarchikov.moneywallet.documentDirectory
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
@@ -60,14 +57,7 @@ class IOSCustomReportStorageProvider : CustomReportStorageProvider {
                     }
                 ),
                 produceFile = {
-                    val documentDirectory: NSURL? = NSFileManager.defaultManager.URLForDirectory(
-                        directory = NSDocumentDirectory,
-                        inDomain = NSUserDomainMask,
-                        appropriateForURL = null,
-                        create = false,
-                        error = null,
-                    )
-                    (requireNotNull(documentDirectory).path + "/${PreferencesHelper.CUSTOM_REPORTS_CONTAINER}").toPath()
+                    (documentDirectory() + "/${PreferencesHelper.CUSTOM_REPORTS_CONTAINER}.preferences_pb").toPath()
                 }
             )
         }
@@ -75,14 +65,7 @@ class IOSCustomReportStorageProvider : CustomReportStorageProvider {
     override fun get(name: String): DataStore<Preferences> = _cache.getOrPut(name) {
         PreferenceDataStoreFactory.createWithPath(
             produceFile = {
-                val documentDirectory: NSURL? = NSFileManager.defaultManager.URLForDirectory(
-                    directory = NSDocumentDirectory,
-                    inDomain = NSUserDomainMask,
-                    appropriateForURL = null,
-                    create = false,
-                    error = null,
-                )
-                (requireNotNull(documentDirectory).path + "/$name").toPath()
+                (documentDirectory() + "/$name.preferences_pb").toPath()
             }
         )
     }

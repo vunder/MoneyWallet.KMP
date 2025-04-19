@@ -6,13 +6,14 @@ import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
 import ru.alexeystarchikov.moneywallet.applicationDirectory
 import ru.alexeystarchikov.moneywallet.cacheDirectory
+import ru.alexeystarchikov.moneywallet.documentDirectory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 
 @OptIn(ExperimentalForeignApi::class)
 class IOSFileManager : FileManager {
     override fun getExportsFolder(): Path {
-        return Path(applicationDirectory(), "exports")
+        return Path(documentDirectory(), "exports")
     }
 
     override fun getBackupsFolder(): Path {
@@ -20,15 +21,15 @@ class IOSFileManager : FileManager {
     }
 
     override fun getImagesFolder(): Path {
-        return Path(applicationDirectory(), "images")
+        return Path(documentDirectory(), "images")
     }
 
     override fun getDatabasePath(name: String): Path {
-        return Path(applicationDirectory(), "databases", name)
+        return Path(documentDirectory(), name)
     }
 
     override fun getCachePath(name: String): Path {
-        return Path(cacheDirectory(), "databases", name)
+        return Path(cacheDirectory(), name)
     }
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
