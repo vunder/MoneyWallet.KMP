@@ -49,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
 import ru.alexeystarchikov.moneywallet.di.networkModule
 import ru.alexeystarchikov.moneywallet.di.synchronizationModule
 import ru.alexeystarchikov.moneywallet.di.viewModelScopedModule
-import ru.alexeystarchikov.moneywallet.di.viewModelsModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
@@ -124,7 +123,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
             workManagerFactory()
             modules(
-                viewModelsModule,
                 androidInternalInfrastructureModule,
                 mobileServicesModule,
                 synchronizationModule,

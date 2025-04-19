@@ -18,21 +18,14 @@ import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
-import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.viewModelOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.StoreCheck
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
-import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
-import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.AndroidAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.AndroidAppServices
 import ru.alexeystarchikov.moneywallet.application.AndroidAppTracerConfigurator
@@ -45,21 +38,16 @@ import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
 import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
-import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
-import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
-import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
-import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.dao.AndroidMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -90,43 +78,15 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AndroidScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
-import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.application.AndroidSynchronizationStatusProvider
-import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
-import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
-import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
-import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.app.application.ApplicationPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.application.PreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.confirmations.application.ConfirmationsPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
-import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
-import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
-import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
-import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
-import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.reports.widget.ReportUpdateWorker
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
@@ -141,19 +101,9 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocationViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
-import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
-import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
+@OptIn(ExperimentalCoroutinesApi::class)
 actual val platformModule = module {
     factoryOf(::AndroidAppServices).bind<AppServices>()
     factoryOf(::AndroidFileManager).bind<FileManager>()
@@ -166,6 +116,8 @@ actual val platformModule = module {
     singleOf(::AndroidCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     factoryOf(::AndroidShortcutsProvider).bind<ShortcutsProvider>()
     factoryOf(::AndroidScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
+
+    viewModelOf(::AccountsListWidgetViewModel)
 }
 
 val androidInternalInfrastructureModule = module {
@@ -182,6 +134,12 @@ val androidInternalInfrastructureModule = module {
     singleOf(::AndroidAppTracerConfigurator).bind<AppTracerConfigurator>()
     singleOf(::AndroidWidgetHelper).bind<WidgetHelper>()
     factoryOf(::AndroidBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
+
+    workerOf(::ScheduledTransactionsWorker)
+    workerOf(::AccountsListUpdateWorker)
+    workerOf(::DatabaseMaintenanceWorker)
+    workerOf(::ReportUpdateWorker)
+    workerOf(::TransactionsWidgetUpdateWorker)
 }
 
 val mobileServicesModule = module {
@@ -324,102 +282,6 @@ val viewModelScopedModule = module {
     singleOf(::CategoryUiModelFactoryImpl).bind<CategoryUiModelFactory>()
     singleOf(::AndroidSystemContactsProvider).bind<SystemContactsProvider>()
     singleOf(::ScheduleOverdueCalculatorImpl).bind<ScheduleOverdueCalculator>()
-}
-
-@OptIn(ExperimentalCoroutinesApi::class)
-val viewModelsModule = module {
-    viewModel { MainViewModel(get(), get(), get(), get(named("GenericSync")), get(), get()) }
-    viewModelOf(::ScanQrCodeViewModel)
-    viewModelOf(::DashboardViewModel)
-    viewModelOf(::ScheduledTransactionsViewModel)
-    viewModelOf(::ScheduledTransactionHistoryViewModel)
-    workerOf(::ScheduledTransactionsWorker)
-    viewModelOf(::ReceiversViewModel)
-    viewModelOf(::CategoriesViewModel)
-    viewModelOf(::ProjectsViewModel)
-    viewModelOf(::TagsViewModel)
-    viewModelOf(::PinAskViewModel)
-    viewModelOf(::MapViewModel)
-    viewModelOf(::AmountViewModel)
-    viewModelOf(::AccountGroupEditViewModel)
-    viewModelOf(::AppAboutViewModel)
-    // Accounts
-    viewModelOf(::AccountListViewModel)
-    viewModelOf(::AccountGroupListViewModel)
-    viewModelOf(::AccountsListWidgetViewModel)
-    viewModelOf(::AccountProjectionViewModel)
-    viewModelOf(::AccountDetailsViewModel)
-    viewModelOf(::CategorySelectViewModel)
-    viewModelOf(::AccountEditViewModel)
-    viewModelOf(::InterestRateSetupViewModel)
-    workerOf(::AccountsListUpdateWorker)
-
-    viewModelOf(::CalendarViewModel)
-
-    viewModelOf(::CurrencyListViewModel)
-    viewModelOf(::CurrencyViewModel)
-    // Transaction edit
-    viewModelOf(::TransactionEditViewModel)
-    viewModelOf(::SplitEditViewModel)
-    viewModelOf(::ScheduledTransactionEditViewModel)
-
-    viewModelOf(::CurrencyTransferViewModel)
-    viewModelOf(::CurrentLocationViewModel)
-    // Preferences
-    viewModelOf(::PreferencesViewModel)
-    viewModel {
-        SynchronizationPreferencesViewModel(
-            appPreferenceAccessor = get(),
-            syncPreferenceAccessor = get(),
-            workDb = get(),
-            authWrapper = get(named("GenericSync")),
-            licenseService = get(),
-            syncStatusProvider = get(),
-            appServices = get(),
-            platform = get()
-        )
-    }
-    viewModelOf(::SecurityPreferencesViewModel)
-    viewModelOf(::ShortcutsViewModel)
-    viewModelOf(::ShortcutEditViewModel)
-    viewModelOf(::SynchronizationLogViewModel)
-    viewModelOf(::ExportToDataViewModel)
-    viewModelOf(::ApplicationPreferencesViewModel)
-    viewModelOf(::CsvImportViewModel)
-    viewModelOf(::ConfirmationsPreferencesViewModel)
-    viewModelOf(::AnalyticsPreferencesViewModel)
-    viewModelOf(::TransactionsPreferencesViewModel)
-    viewModel {
-        DatabasePreferencesViewModel(
-            get(),
-            get(),
-            get(),
-            get(named("GenericCloudStorageAuthenticator")),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get()
-        )
-    }
-    workerOf(::DatabaseMaintenanceWorker)
-
-    viewModelOf(::LoanCalculatorViewModel)
-    // Reports
-    viewModelOf(::ReportsViewModel)
-    viewModelOf(::ReportDetailsViewModel)
-    viewModelOf(::ReportSettingsViewModel)
-    workerOf(::ReportUpdateWorker)
-    // Budgets
-    viewModelOf(::BudgetsViewModel)
-    viewModelOf(::BudgetDetailsViewModel)
-    viewModelOf(::BudgetEditViewModel)
-    // Transactions list
-    viewModelOf(::TransactionsListViewModel)
-    workerOf(::TransactionsWidgetUpdateWorker)
 }
 
 @OptIn(ExperimentalSerializationApi::class)
