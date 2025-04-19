@@ -31,7 +31,10 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.IOSFileManager
+import ru.alexeystarchikov.moneywallet.application.IOSSystemContactsProvider
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.main_screen.application.IOSSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -48,6 +51,22 @@ actual val platformModule = module {
     singleOf(::IOSAppAnalytics).bind<AppAnalytics>()
     singleOf(::IOSCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     singleOf(::IOSSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
+    singleOf(::IOSSystemContactsProvider).bind<SystemContactsProvider>()
+    single<AppTracerConfigurator> {
+        object : AppTracerConfigurator {
+            override fun init(analyticReports: Boolean, crashReports: Boolean) {
+            }
+
+            override fun stop() {
+            }
+
+            override fun setCrashReportEnabled(value: Boolean) {
+            }
+
+            override fun setAnalyticsEnabled(value: Boolean) {
+            }
+        }
+    }
 }
 
 actual val databaseModule = module {
@@ -67,23 +86,20 @@ actual val synchronizationModule = module {
     single<AuthLayerWrapper>(named("GenericSync")) {
         object : AuthLayerWrapper {
             override val state: Flow<AuthState> = flowOf(AuthState.None)
-            override val currentState: AuthState
-                get() = TODO("Not yet implemented")
-            override val authHeader: String
-                get() = TODO("Not yet implemented")
-            override val userId: String
-                get() = TODO("Not yet implemented")
+            override val currentState: AuthState = AuthState.None
+            override val authHeader: String = ""
+            override val userId: String = ""
 
             override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
-                TODO("Not yet implemented")
+                return false
             }
 
             override suspend fun initialize(): Boolean {
-                TODO("Not yet implemented")
+                return false
             }
 
             override fun signOut(): Flow<Boolean> {
-                TODO("Not yet implemented")
+                return flowOf(false)
             }
         }
     }

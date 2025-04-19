@@ -38,9 +38,7 @@ import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
 import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
-import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
@@ -67,21 +65,15 @@ import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
-import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
-import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AndroidScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountUiModelFactoryImpl
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
-import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.application.AndroidSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
@@ -116,6 +108,7 @@ actual val platformModule = module {
     singleOf(::AndroidCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     factoryOf(::AndroidShortcutsProvider).bind<ShortcutsProvider>()
     factoryOf(::AndroidScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
+    factoryOf(::AndroidSystemContactsProvider).bind<SystemContactsProvider>()
 
     viewModelOf(::AccountsListWidgetViewModel)
 }
@@ -274,14 +267,6 @@ val cloudBackupModule = module {
 
 val calendarModule = module {
     factoryOf(::CalendarUseCasesImpl).bind<CalendarUseCases>()
-}
-
-val viewModelScopedModule = module {
-    singleOf(::AccountDetailsUseCaseFactoryImpl).bind<AccountDetailsUseCaseFactory>()
-    singleOf(::AccountUiModelFactoryImpl).bind<AccountUiModelFactory>()
-    singleOf(::CategoryUiModelFactoryImpl).bind<CategoryUiModelFactory>()
-    singleOf(::AndroidSystemContactsProvider).bind<SystemContactsProvider>()
-    singleOf(::ScheduleOverdueCalculatorImpl).bind<ScheduleOverdueCalculator>()
 }
 
 @OptIn(ExperimentalSerializationApi::class)
