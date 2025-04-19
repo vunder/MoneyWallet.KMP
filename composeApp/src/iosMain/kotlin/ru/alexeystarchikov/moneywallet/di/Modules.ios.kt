@@ -10,6 +10,7 @@ import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.application.IOSAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.IOSAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.IOSAppServices
+import ru.alexeystarchikov.moneywallet.application.IOSBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.IOSBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.IOSCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.IOSDataStoreFactory
@@ -32,9 +33,12 @@ import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.IOSFileManager
 import ru.alexeystarchikov.moneywallet.application.IOSSystemContactsProvider
+import ru.alexeystarchikov.moneywallet.application.IOSWidgetHelper
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.application.IOSSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -67,6 +71,8 @@ actual val platformModule = module {
             }
         }
     }
+    factoryOf(::IOSWidgetHelper).bind<WidgetHelper>()
+    factoryOf(::IOSBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
 }
 
 actual val databaseModule = module {

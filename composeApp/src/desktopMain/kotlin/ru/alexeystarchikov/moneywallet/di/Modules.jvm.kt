@@ -8,6 +8,7 @@ import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.application.JVMAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMAppServices
+import ru.alexeystarchikov.moneywallet.application.JVMBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.JVMDataStoreFactory
@@ -28,7 +29,10 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMFileManager
+import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 
 actual val platformModule = module {
     factoryOf(::JVMAppServices).bind<AppServices>()
@@ -40,6 +44,8 @@ actual val platformModule = module {
     factoryOf(::JVMMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
     singleOf(::JVMAppAnalytics).bind<AppAnalytics>()
     singleOf(::JVMCustomReportStorageProvider).bind<CustomReportStorageProvider>()
+    factoryOf(::JVMWidgetHelper).bind<WidgetHelper>()
+    factoryOf(::JVMBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
 }
 
 actual val databaseModule = module {

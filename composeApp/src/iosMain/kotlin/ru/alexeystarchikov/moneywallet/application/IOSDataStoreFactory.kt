@@ -23,7 +23,7 @@ class IOSDataStoreFactory : DataStoreFactory {
                     create = false,
                     error = null,
                 )
-                (requireNotNull(documentDirectory).path + "/$storageName").toPath()
+                (requireNotNull(documentDirectory).path + "/$storageName.preferences_pb").toPath()
             }
         )
     }
