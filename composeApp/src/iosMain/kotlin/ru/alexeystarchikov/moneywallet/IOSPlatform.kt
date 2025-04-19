@@ -10,6 +10,7 @@ import platform.Foundation.NSNumber
 import platform.Foundation.NSNumberFormatter
 import platform.Foundation.NSTimeZone
 import platform.Foundation.countryCode
+import platform.Foundation.currentLocale
 import platform.Foundation.languageCode
 import platform.Foundation.secondsFromGMT
 import platform.UIKit.UIDevice
@@ -21,9 +22,9 @@ class IOSPlatform : Platform {
     override val platform: String = "ios"
 
     override val language: String
-        get() = NSLocale().languageCode
+        get() = NSLocale.currentLocale.languageCode
     override val country: String
-        get() = NSLocale().countryCode ?: ""
+        get() = NSLocale.currentLocale.countryCode ?: ""
 
     override fun getShortWeekNames(): List<String> {
         return NSDateFormatter().shortWeekdaySymbols.map { it.toString() }
@@ -54,14 +55,14 @@ class IOSPlatform : Platform {
 //        get() = NSDateFormatter().dateFormat
     override val shortDateFormat: String
         get() {
-            val dateFormatter = NSDateFormatter()
+            val dateFormatter = NSDateFormatter.new()!!
             dateFormatter.dateStyle = 1u //short
             dateFormatter.timeStyle = 0u //none
             return dateFormatter.dateFormat
         }
     override val shortTimeFormat: String
         get() {
-            val dateFormatter = NSDateFormatter()
+            val dateFormatter = NSDateFormatter.new()!!
             dateFormatter.dateStyle = 0u //none
             dateFormatter.timeStyle = 1u //short
             return dateFormatter.dateFormat
@@ -71,13 +72,13 @@ class IOSPlatform : Platform {
         get() = NSCalendar.currentCalendar.firstWeekday.toInt()
 
     override fun getFirstDayOfWeek(locale: String): Int {
-        val calendar = NSCalendar()
-        calendar.locale = NSLocale(locale)
-        return calendar.firstWeekday.toInt()
+        val calendar = NSCalendar.new()
+        calendar?.locale = NSLocale(locale)
+        return calendar?.firstWeekday?.toInt() ?: 1
     }
 
     override val timeZoneSeconds: Int
-        get() = NSTimeZone().secondsFromGMT.toInt()
+        get() = NSTimeZone.new()?.secondsFromGMT?.toInt() ?: 0
 
     override fun formatNumber(value: Float, digits: Int?): String {
         val numberFormat = NSNumberFormatter().apply {
@@ -89,7 +90,7 @@ class IOSPlatform : Platform {
     }
 
     override fun formatNumber(value: Double, digits: Int?): String {
-        val numberFormat = NSNumberFormatter().apply {
+        val numberFormat = NSNumberFormatter.new()!!.apply {
             setNumberStyle(1u) //Decimal
         }
         if (digits != null)
@@ -102,7 +103,7 @@ class IOSPlatform : Platform {
         decimalSeparator: Char,
         groupingSeparator: Char
     ): String {
-        val numberFormat = NSNumberFormatter().apply {
+        val numberFormat = NSNumberFormatter.new()!!.apply {
             setNumberStyle(1u) //Decimal
             this.decimalSeparator = decimalSeparator.toString()
             this.groupingSeparator = groupingSeparator.toString()
