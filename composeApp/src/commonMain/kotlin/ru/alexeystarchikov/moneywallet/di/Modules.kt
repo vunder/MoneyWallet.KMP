@@ -225,3 +225,5 @@ val viewModelsModule = module {
     // Transactions list
     viewModelOf(::TransactionsListViewModel)
 }
+
+expect val synchronizationModule: Module

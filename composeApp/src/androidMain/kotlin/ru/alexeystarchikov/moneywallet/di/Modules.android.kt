@@ -159,7 +159,7 @@ val mobileServicesModule = module {
 }
 
 @OptIn(ExperimentalSerializationApi::class)
-val synchronizationModule = module {
+actual val synchronizationModule = module {
     singleOf(::PurchaseServiceImpl).bind<PurchaseService>()
     single<LicenseService> {
         LicenseServiceImpl(

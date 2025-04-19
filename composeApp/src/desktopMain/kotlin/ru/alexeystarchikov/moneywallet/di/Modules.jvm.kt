@@ -54,3 +54,5 @@ actual val databaseModule = module {
         WorkDatabase.createInstance(getWorkDatabaseBuilder("work.sqlite"))
     }.bind<WorkDatabase>().bind<IWorkDatabase>()
 }
+
+actual val synchronizationModule = module { }

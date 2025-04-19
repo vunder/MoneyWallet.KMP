@@ -19,7 +19,8 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             platformModule,
             databaseModule,
             reportsModule,
-            viewModelsModule
+            viewModelsModule,
+            synchronizationModule
         )
     }
 }
