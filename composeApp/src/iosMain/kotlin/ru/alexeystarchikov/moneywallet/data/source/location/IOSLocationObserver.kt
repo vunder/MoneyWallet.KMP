@@ -11,14 +11,20 @@ import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 @OptIn(ExperimentalAtomicApi::class, ExperimentalForeignApi::class)
-class IOSLocationObserver(
-    override var checkLastKnowLocation: Boolean
-) : ru.alexeystarchikov.moneywallet.domain.LocationObserver {
+class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObserver {
     private val locationManager = CLLocationManager()
     private var temporaryValue = false
     private val tracking = kotlin.concurrent.atomics.AtomicBoolean(false)
     private val _locationFlow = MutableSharedFlow<Location?>(1)
     private var _subscribers = 0
+    private var _checkLastKnowLocation = false
+
+    override var checkLastKnowLocation: Boolean
+        get() = _checkLastKnowLocation
+        set(value) {
+            _checkLastKnowLocation = value
+        }
+
 
     override val locations = _locationFlow
 //        .asSharedFlow()

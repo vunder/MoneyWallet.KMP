@@ -56,7 +56,7 @@ actual val platformModule = module {
     singleOf(::IOSAppAnalytics).bind<AppAnalytics>()
     singleOf(::IOSCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     singleOf(::IOSSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
-    singleOf(::IOSSystemContactsProvider).bind<SystemContactsProvider>()
+    factoryOf(::IOSSystemContactsProvider).bind<SystemContactsProvider>()
     single<AppTracerConfigurator> {
         object : AppTracerConfigurator {
             override fun init(analyticReports: Boolean, crashReports: Boolean) {
