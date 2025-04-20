@@ -35,7 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -61,7 +63,6 @@ import moneywallet.composeapp.generated.resources.search
 import moneywallet.composeapp.generated.resources.transactions_filter_hide_total_sum
 import moneywallet.composeapp.generated.resources.transactions_filter_total_sum
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.BackHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -69,6 +70,7 @@ import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsList
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun ListBackHandler(
     viewModel: TransactionsListViewModel,

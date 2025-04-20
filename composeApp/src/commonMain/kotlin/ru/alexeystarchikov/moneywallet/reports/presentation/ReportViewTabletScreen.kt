@@ -23,19 +23,23 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.backhandler.BackHandler
 import app.cash.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.BackHandler
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class)
+@OptIn(
+    ExperimentalMaterial3Api::class, ExperimentalMaterial3AdaptiveApi::class,
+    ExperimentalComposeUiApi::class
+)
 @Composable
 fun ReportViewTabletScreen(
     reportsViewModel: ReportsViewModel,

@@ -9,8 +9,8 @@ import platform.MessageUI.MFMailComposeViewController
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.navigationController
-import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 
 class IOSAppServices : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
@@ -81,10 +81,11 @@ class IOSAppServices : AppServices {
         TODO("Not yet implemented")
     }
 
-    override fun onBackPressed() {
+    override fun onBackPressed(): Boolean =
         UIApplication.sharedApplication.keyWindow?.rootViewController?.navigationController?.let {
-            it.popViewControllerAnimated(true)
+            val poppedView = it.popViewControllerAnimated(true)
             it.viewWillDisappear(true)
-        }
-    }
+            Log.d("", "poppedView=$poppedView")
+            return poppedView != null
+        } ?: run { return false }
 }

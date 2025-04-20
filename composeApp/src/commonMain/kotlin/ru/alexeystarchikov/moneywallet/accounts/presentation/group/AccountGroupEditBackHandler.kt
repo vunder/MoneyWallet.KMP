@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.group
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
-import ru.alexeystarchikov.moneywallet.BackHandler
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.backhandler.BackHandler
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun AccountGroupEditBackHandler(
     state: State<Boolean>,

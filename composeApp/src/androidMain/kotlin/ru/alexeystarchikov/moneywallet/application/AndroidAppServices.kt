@@ -176,7 +176,14 @@ class AndroidAppServices(private val context: Context) : AppServices {
         notificationManager.cancel(notificationId)
     }
 
-    override fun onBackPressed() {
-        ((context.applicationContext as? AndroidApp)?.activity as? androidx.activity.ComponentActivity)?.onBackPressedDispatcher?.onBackPressed()
+    override fun onBackPressed(): Boolean {
+        val act =
+            ((context.applicationContext as? AndroidApp)?.activity as? androidx.activity.ComponentActivity)
+        if (act != null) {
+            act.onBackPressedDispatcher.onBackPressed()
+            return true
+        } else {
+            return false
+        }
     }
 }

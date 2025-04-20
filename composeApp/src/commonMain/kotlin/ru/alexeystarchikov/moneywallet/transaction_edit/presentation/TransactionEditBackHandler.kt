@@ -9,14 +9,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.backhandler.BackHandler
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.transaction_editor_cancel_changes
 import moneywallet.composeapp.generated.resources.transaction_editor_confirm_cancel
 import moneywallet.composeapp.generated.resources.transaction_editor_has_changed
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.BackHandler
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun TransactionEditBackHandler(value: State<Boolean>, onBack: () -> Unit) {
     var showDialog by remember { mutableStateOf(false) }

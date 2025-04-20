@@ -18,5 +18,5 @@ interface AppServices {
     fun shareFile(fullPath: String, title: String = "", mediaType: String = "")
 
     fun cancelNotification(notificationId: Int)
-    fun onBackPressed()
+    fun onBackPressed(): Boolean
 }

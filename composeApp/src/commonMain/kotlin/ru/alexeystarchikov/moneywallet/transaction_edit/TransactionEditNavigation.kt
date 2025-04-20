@@ -369,6 +369,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
             },
             onGoBack = { hadChanges, force ->
+                Log.d("", "BACK!!!! with force=$force hadChanges=$hadChanges")
                 if (force && hadChanges != null)
                     navController.previousBackStackEntry?.savedStateHandle?.set(
                         "changed",
@@ -380,8 +381,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 if (force)
                 // Force "back" to skip transaction changes back handler
                     navController.navigateUp()
-                else
-                    appServices.onBackPressed() //?: navController.navigateUp()
+                else if (!appServices.onBackPressed())
+                    navController.navigateUp()
             }
         )
     }
