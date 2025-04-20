@@ -620,7 +620,7 @@ internal class DatabasePopulator {
                     insertCurrencyRate(connection, date, 102.1, c3)
                 }
 
-                "cs" -> {
+                "cs", "cz" -> {
                     val mainId =
                         insertCurrency(
                             connection,
