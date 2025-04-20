@@ -1,7 +1,47 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import kotlinx.cinterop.ExperimentalForeignApi
+import platform.Contacts.CNContact
+import platform.Contacts.CNContactGivenNameKey
+import platform.Contacts.CNContactStore
+import platform.Contacts.CNContainer
+import platform.Contacts.predicateForContactsInContainerWithIdentifier
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 
 class IOSSystemContactsProvider : SystemContactsProvider {
-    override fun getContacts(): List<String> = emptyList()
+    @OptIn(ExperimentalForeignApi::class)
+    override fun getContacts(): List<String> {
+        val store = CNContactStore.new() ?: return emptyList()
+        val containers = try {
+            store.containersMatchingPredicate(null, null)
+        } catch (e: Throwable) {
+            Log.e("", "Error getting containers", e)
+            return emptyList()
+        } ?: return emptyList()
+        val keysToFetch = listOf(CNContactGivenNameKey)
+        val result = ArrayList<String>()
+        containers
+            .mapNotNull { it as? CNContainer }
+            .forEach { container ->
+                val predicate =
+                    CNContact.predicateForContactsInContainerWithIdentifier(container.identifier)
+                try {
+                    val contacts =
+                        store.unifiedContactsMatchingPredicate(predicate, keysToFetch, null)
+                    contacts
+                        ?.mapNotNull { it as? CNContact }
+                        ?.forEach {
+                            result.add(it.givenName)
+                        }
+                } catch (e: Throwable) {
+                    Log.e(
+                        "",
+                        "Error getting contacts on container ${container.identifier}, ${container.name}",
+                        e
+                    )
+                }
+            }
+        return result
+    }
 }
