@@ -261,25 +261,8 @@ val cloudBackupModule = module {
     }
 }
 
-val calendarModule = module {
-    factoryOf(::CalendarUseCasesImpl).bind<CalendarUseCases>()
-}
-
 @OptIn(ExperimentalSerializationApi::class)
-val networkModule = module {
-    single<Json> {
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-            allowStructuredMapKeys = true
-            coerceInputValues = true
-            useArrayPolymorphism = true
-            prettyPrint = true
-            encodeDefaults = true
-            allowTrailingComma = true
-        }
-    }
-
+actual val networkModule = module {
     single<HttpClient> {
         HttpClient(OkHttp.create()) {
             install(ContentNegotiation) {

@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -29,6 +31,8 @@ import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAcce
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
+import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
+import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
@@ -242,3 +246,25 @@ val viewModelScopedModule = module {
 }
 
 expect val synchronizationModule: Module
+
+val calendarModule = module {
+    factoryOf(::CalendarUseCasesImpl).bind<CalendarUseCases>()
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+val jsonModule = module {
+    single<Json> {
+        Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            allowStructuredMapKeys = true
+            coerceInputValues = true
+            useArrayPolymorphism = true
+            prettyPrint = true
+            encodeDefaults = true
+            allowTrailingComma = true
+        }
+    }
+}
+
+expect val networkModule: Module

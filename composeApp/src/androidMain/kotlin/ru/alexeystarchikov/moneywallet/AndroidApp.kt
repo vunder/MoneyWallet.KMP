@@ -124,9 +124,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 androidInternalInfrastructureModule,
                 mobileServicesModule,
                 cloudBackupModule,
-                calendarModule,
-                appRateModule,
-                networkModule
+                appRateModule
             )
         }
         val koin = KoinPlatform.getKoin()

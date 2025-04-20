@@ -1,17 +1,30 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.okhttp.OkHttp
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.ANDROID
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.content.OutgoingContent
+import io.ktor.serialization.kotlinx.json.json
+import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
-import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.application.JVMAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMAppServices
 import ru.alexeystarchikov.moneywallet.application.JVMBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.JVMDataStoreFactory
+import ru.alexeystarchikov.moneywallet.application.JVMFileManager
+import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.JVMBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -23,17 +36,16 @@ import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.data.source.location.JVMLocationObserver
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
-import ru.alexeystarchikov.moneywallet.application.JVMFileManager
-import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
-import ru.alexeystarchikov.moneywallet.data.source.location.JVMLocationObserver
-import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 
 actual val platformModule = module {
     factoryOf(::JVMAppServices).bind<AppServices>()
@@ -64,3 +76,21 @@ actual val databaseModule = module {
 }
 
 actual val synchronizationModule = module { }
+
+actual val networkModule = module {
+    single<HttpClient> {
+        HttpClient(OkHttp.create()) {
+            install(ContentNegotiation) {
+                json(get<Json>())
+            }
+            install(Logging) {
+                logger = Logger.ANDROID
+                level = LogLevel.ALL
+                filter {
+                    it.headers[HttpHeaders.ContentType] != ContentType.Application.OctetStream.toString() &&
+                            (it.body as? OutgoingContent.ByteArrayContent)?.contentType != ContentType.Application.OctetStream
+                }
+            }
+        }
+    }
+}

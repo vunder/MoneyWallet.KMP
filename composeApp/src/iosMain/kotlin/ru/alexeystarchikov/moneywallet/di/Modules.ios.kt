@@ -1,7 +1,20 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.darwin.Darwin
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.logging.LogLevel
+import io.ktor.client.plugins.logging.Logger
+import io.ktor.client.plugins.logging.Logging
+import io.ktor.client.plugins.logging.SIMPLE
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.content.OutgoingContent
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
@@ -108,6 +121,24 @@ actual val synchronizationModule = module {
 
             override fun signOut(): Flow<Boolean> {
                 return flowOf(false)
+            }
+        }
+    }
+}
+
+actual val networkModule = module {
+    single<HttpClient> {
+        HttpClient(Darwin.create()) {
+            install(ContentNegotiation) {
+                json(get<Json>())
+            }
+            install(Logging) {
+                logger = Logger.SIMPLE
+                level = LogLevel.ALL
+                filter {
+                    it.headers[HttpHeaders.ContentType] != ContentType.Application.OctetStream.toString() &&
+                            (it.body as? OutgoingContent.ByteArrayContent)?.contentType != ContentType.Application.OctetStream
+                }
             }
         }
     }
