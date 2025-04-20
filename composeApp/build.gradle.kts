@@ -544,13 +544,19 @@ buildkonfig {
 //            buildConfigField 'STRING', 'nullableField', 'NonNull-value', nullable: true
 //        }
 //
-//        ios {
-//            buildConfigField 'STRING', 'name', 'valueForNative'
-//        }
+        create("iosX64") {
+            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
+        }
+        create("iosArm64") {
+            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
+        }
+        create("iosSimulatorArm64") {
+            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
+        }
 
-//        getByName("desktop") {
-//            buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", getFullDesktopVersion())
-//        }
+        create("desktop") {
+            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "jvm")
+        }
     }
 }
 
