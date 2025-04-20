@@ -141,13 +141,9 @@ val mobileServicesModule = module {
             get(),
             true
         )
-    }.bind<ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver>()
-    single {
-        LocationObserverImpl(
-            get(),
-            true
-        )
-    }.bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
+    }
+        .bind<ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver>()
+        .bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
     singleOf(::ApplicationUpdateChecker).bind<AppUpdateCheck>()
 }
 

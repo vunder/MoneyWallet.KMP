@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMFileManager
 import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
+import ru.alexeystarchikov.moneywallet.data.source.location.JVMLocationObserver
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -46,6 +47,7 @@ actual val platformModule = module {
     singleOf(::JVMCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     factoryOf(::JVMWidgetHelper).bind<WidgetHelper>()
     factoryOf(::JVMBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
+    factoryOf(::JVMLocationObserver).bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
 }
 
 actual val databaseModule = module {

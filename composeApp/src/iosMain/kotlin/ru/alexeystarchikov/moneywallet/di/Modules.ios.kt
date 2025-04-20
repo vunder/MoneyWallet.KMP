@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.IOSFileManager
 import ru.alexeystarchikov.moneywallet.application.IOSSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.IOSWidgetHelper
+import ru.alexeystarchikov.moneywallet.data.source.location.IOSLocationObserver
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -73,6 +74,7 @@ actual val platformModule = module {
     }
     factoryOf(::IOSWidgetHelper).bind<WidgetHelper>()
     factoryOf(::IOSBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
+    factoryOf(::IOSLocationObserver).bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
 }
 
 actual val databaseModule = module {
