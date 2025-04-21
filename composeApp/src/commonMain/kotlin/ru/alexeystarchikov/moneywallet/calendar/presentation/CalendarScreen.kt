@@ -33,6 +33,7 @@ fun CalendarScreen(
     onAddTransaction: (LocalDate) -> Unit,
     onEditTransaction: (Uuid) -> Unit,
     onEditScheduledTransaction: (Uuid) -> Unit,
+    onGoBack: () -> Unit
 ) {
     val currentMonth = remember { YearMonth.now() }
     val startMonth = remember { YearMonth(2000, 1) } // Adjust as needed
@@ -53,7 +54,12 @@ fun CalendarScreen(
         NoAccountsDialog { openAlertDialogState = false }
 
     Scaffold(
-        topBar = { CalendarToolbar(calendarState = calendarState) },
+        topBar = {
+            CalendarToolbar(
+                calendarState = calendarState,
+                onGoBack = onGoBack
+            )
+        },
         floatingActionButton = {
             val noAccount = viewModel.noAccountsFlow.collectAsState(initial = false)
             FloatingActionButton(onClick = {

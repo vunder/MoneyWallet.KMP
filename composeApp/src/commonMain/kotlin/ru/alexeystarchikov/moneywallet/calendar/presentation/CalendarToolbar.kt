@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.calendar.presentation
 
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.CenterAlignedTopAppBar
@@ -11,6 +13,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Alignment
 import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.minusMonths
@@ -24,7 +27,10 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CalendarToolbar(calendarState: CalendarState) {
+fun CalendarToolbar(
+    calendarState: CalendarState,
+    onGoBack: () -> Unit
+) {
     val coroutineScope = rememberCoroutineScope()
 
     CenterAlignedTopAppBar(
@@ -41,36 +47,41 @@ fun CalendarToolbar(calendarState: CalendarState) {
                     format.format(it.atStartOfMonth())
                 }
             }
-            Text(
-                text = monthYearText,
-                maxLines = 1
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = {
+                    coroutineScope.launch {
+                        calendarState.animateScrollToMonth(
+                            calendarState.firstVisibleMonth.yearMonth.minusMonths(
+                                1
+                            )
+                        )
+                    }
+                }) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+                }
+
+                Text(
+                    text = monthYearText,
+                    maxLines = 1
+                )
+
+                IconButton(onClick = {
+                    coroutineScope.launch {
+                        calendarState.animateScrollToMonth(
+                            calendarState.firstVisibleMonth.yearMonth.plusMonths(
+                                1
+                            )
+                        )
+                    }
+                }) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                }
+            }
         },
         colors = topAppBarColorsDefault(),
         navigationIcon = {
-            IconButton(onClick = {
-                coroutineScope.launch {
-                    calendarState.animateScrollToMonth(
-                        calendarState.firstVisibleMonth.yearMonth.minusMonths(
-                            1
-                        )
-                    )
-                }
-            }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
-            }
-        },
-        actions = {
-            IconButton(onClick = {
-                coroutineScope.launch {
-                    calendarState.animateScrollToMonth(
-                        calendarState.firstVisibleMonth.yearMonth.plusMonths(
-                            1
-                        )
-                    )
-                }
-            }) {
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+            IconButton(onClick = onGoBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
             }
         }
     )

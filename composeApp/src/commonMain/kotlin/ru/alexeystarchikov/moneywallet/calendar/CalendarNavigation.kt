@@ -20,7 +20,8 @@ fun NavGraphBuilder.calendarNavigation(navController: NavController) {
             onEditTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.edit(it)) },
             onEditScheduledTransaction = {
                 navController.navigate(TransactionEditScreen.EditorScreen.editSchedule(it))
-            }
+            },
+            onGoBack = { navController.navigateUp() }
         )
     }
 }
