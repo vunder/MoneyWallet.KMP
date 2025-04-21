@@ -9,9 +9,7 @@ import platform.Foundation.NSLocale
 import platform.Foundation.NSNumber
 import platform.Foundation.NSNumberFormatter
 import platform.Foundation.NSTimeZone
-import platform.Foundation.countryCode
-import platform.Foundation.currentLocale
-import platform.Foundation.languageCode
+import platform.Foundation.preferredLanguages
 import platform.Foundation.secondsFromGMT
 import platform.UIKit.UIDevice
 
@@ -22,9 +20,15 @@ class IOSPlatform : Platform {
     override val platform: String = "ios"
 
     override val language: String
-        get() = NSLocale.currentLocale.languageCode
+        get() {
+            val prefLang = NSLocale.preferredLanguages[0].toString()
+            return prefLang.split('-')[0]
+        }
     override val country: String
-        get() = NSLocale.currentLocale.countryCode ?: ""
+        get() {
+            val prefLang = NSLocale.preferredLanguages[0].toString()
+            return prefLang.split('-')[1]
+        }
 
     override fun getShortWeekNames(): List<String> {
         return NSDateFormatter().shortWeekdaySymbols.map { it.toString() }

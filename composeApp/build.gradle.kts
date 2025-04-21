@@ -318,6 +318,7 @@ kotlin {
         desktopMain.dependencies {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
+            implementation(libs.ktor.client.okhttp)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
         }
         iosMain.dependencies {
