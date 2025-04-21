@@ -19,6 +19,7 @@ import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.JVMAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMAppServices
+import ru.alexeystarchikov.moneywallet.application.JVMAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.JVMBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvider
@@ -39,12 +40,15 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.source.location.JVMLocationObserver
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.JVMScanQrCodeLauncher
+import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 
 actual val platformModule = module {
@@ -60,6 +64,8 @@ actual val platformModule = module {
     factoryOf(::JVMWidgetHelper).bind<WidgetHelper>()
     factoryOf(::JVMBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
     factoryOf(::JVMLocationObserver).bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
+    factoryOf(::JVMScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
+    factoryOf(::JVMAppTracerConfigurator).bind<AppTracerConfigurator>()
 }
 
 actual val databaseModule = module {
