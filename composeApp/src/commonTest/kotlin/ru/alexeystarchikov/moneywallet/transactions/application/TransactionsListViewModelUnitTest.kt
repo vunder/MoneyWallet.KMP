@@ -17,11 +17,14 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 class TransactionsListViewModelUnitTest {
+    private lateinit var savedStateHandleMock: SavedStateHandle
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var useCasesFactoryMock: TransactionsUseCasesFactory
@@ -31,6 +34,8 @@ class TransactionsListViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
+        savedStateHandleMock = SavedStateHandle()
+
         applicationPrefsAccessorMock = mock {
             every { yearlyDashboardValuesMonthFlow } returns flowOf(1)
             every { transactionOperationsFlow } returns flowOf(TransactionOperations.None)
@@ -57,7 +62,7 @@ class TransactionsListViewModelUnitTest {
 
         sut = TransactionsListViewModel(
             databaseMock,
-            SavedStateHandle(),
+            savedStateHandleMock,
             applicationPrefsAccessorMock,
             transactionPrefsAccessorMock,
             useCasesFactoryMock,
@@ -71,5 +76,14 @@ class TransactionsListViewModelUnitTest {
         sut.deleteSelected()
 
         verifySuspend { widgetHelperMock.updateAllWidgets(false) }
+    }
+
+    @Test
+    fun `setReviewType should set review state value`() {
+        ReviewType.entries.forEach { value ->
+            sut.setReviewType(value)
+
+            assertEquals(value.name, savedStateHandleMock["review"])
+        }
     }
 }

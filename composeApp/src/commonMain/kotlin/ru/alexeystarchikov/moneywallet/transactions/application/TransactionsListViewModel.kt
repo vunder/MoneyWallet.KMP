@@ -126,7 +126,7 @@ class TransactionsListViewModel(
             if (params.reviewType.isExpense)
                 filters.add(TransactionFilter.ExpensesFilter)
             else if (params.reviewType.isIncome)
-                filters.add(TransactionFilter.ExpensesFilter)
+                filters.add(TransactionFilter.IncomesFilter)
         }
 
         if (params.filterMode != TransactionFilterModeEnum.None)
@@ -260,7 +260,7 @@ class TransactionsListViewModel(
             }
         }
 
-    fun setReviewType(value: ReviewType) = viewModelScope.launch {
+    fun setReviewType(value: ReviewType) {
         savedStateHandle["review"] = value.name
     }
 

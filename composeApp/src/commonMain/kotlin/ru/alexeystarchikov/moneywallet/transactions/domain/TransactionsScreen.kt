@@ -7,7 +7,7 @@ sealed class TransactionsScreen(val route: String) {
         fun navigate(reviewType: ReviewType) = buildString {
             append(route)
             append('/')
-            append(reviewType)
+            append(reviewType.name)
         }
     }
 
