@@ -127,19 +127,18 @@ object DatabaseHelper {
     }
 
     private fun runMigration(migration: Migration, database: SQLiteConnection): Boolean {
-        database.prepare("BEGIN TRANSACTION").use { it.step() }
+        database.execSQL("BEGIN TRANSACTION")
         return try {
             migration.migrate(database)
-            database.prepare("COMMIT TRANSACTION").use { it.step() }
+            database.execSQL("COMMIT TRANSACTION")
             true
         } catch (error: Exception) {
             val properties = mutableMapOf(
                 "migration" to "${migration.startVersion}-${migration.endVersion}"
             )
             CrashesHelper.logError(error, "runMigration", properties)
+            database.execSQL("ROLLBACK TRANSACTION")
             false
-        } finally {
-            database.prepare("ROLLBACK TRANSACTION").use { it.step() }
         }
     }
 

@@ -121,14 +121,15 @@ fun DatabaseRestorePreferencesContent() {
 }
 
 private fun decode(header: ByteArray, inputStream: Source, outputStream: Sink) {
-    if (header.contentToString() != "SQLite format 3") {
+    val charArray = header.map { Char(it.toUShort()) }.toCharArray()
+    val headerString = charArray.concatToString()
+    if (headerString == "SQLite format 3") {
+        //SQLite header - coping file "as is"
+        inputStream.buffered().transferTo(outputStream)
+        outputStream.flush()
+    } else {
         //No SQLite header - decrypting
         getCrypto().decrypt(inputStream, outputStream, null)
-    } else {
-        //SQLite header - coping file "as is"
-        outputStream.write(header)
-        inputStream.transferTo(outputStream)
-        outputStream.flush()
     }
 }
 

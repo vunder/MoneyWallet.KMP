@@ -145,10 +145,10 @@ class DatabasePreferencesViewModel(
 
     fun restoreDatabase(path: String, onResult: (Boolean) -> Unit) =
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
-            val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
+            val databaseFullPath = fileManager.getDatabasePath(path)
             val error = DatabaseHelper.checkDatabase(
                 databaseFullPath,
-                { -> dbBuilderFactory.create("moneywallet.sqlite") })
+                { -> dbBuilderFactory.create(path) })
             if (error == DatabaseHelper.Error.NoError) {
                 doDatabaseRestore(path)
             }
