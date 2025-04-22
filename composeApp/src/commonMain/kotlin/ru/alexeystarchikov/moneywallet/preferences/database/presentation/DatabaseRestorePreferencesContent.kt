@@ -39,12 +39,14 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.Progress
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
-import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
@@ -70,18 +72,30 @@ fun DatabaseRestorePreferencesContent() {
                 media = "*/*",
                 onSelect = { source ->
                     selectFile = false
-                    source.use { rawSource ->
-                        val header = rawSource.buffered().peek().readByteArray(15)
+                    source.buffered().use { rawSource ->
+                        val header = rawSource.peek().use { x -> x.readByteArray(15) }
                         if (header.isNotEmpty()) {
                             val outputPath = fileManager.getDatabasePath("temp.sqlite")
-                            SystemFileSystem.sink(outputPath).use { sink ->
-                                decode(header, rawSource.buffered(), sink.buffered())
-                            }
-                            viewModel.restoreDatabase("temp.sqlite") {
-                                restoreError = !it
+                            SystemFileSystem.sink(outputPath).buffered().use { sink ->
+                                decode(header, rawSource, sink)
+                                sink.flush()
                             }
                         } else {
                             emptyFileError = true
+                        }
+                    }
+                    if (!emptyFileError) {
+                        viewModel.restoreDatabase("temp.sqlite") {
+                            if (!it) {
+                                // Removing temp file and all its leftovers
+                                val file = fileManager.getDatabasePath("temp.sqlite")
+                                val files = fileManager.listFiles(file.parent?.toString() ?: "")
+                                    .filter { x -> x.startsWith("temp.sqlite") }
+                                files.forEach { x ->
+                                    SystemFileSystem.delete(fileManager.getDatabasePath(x))
+                                }
+                            }
+                            restoreError = !it
                         }
                     }
                 },
@@ -129,7 +143,7 @@ private fun decode(header: ByteArray, inputStream: Source, outputStream: Sink) {
         outputStream.flush()
     } else {
         //No SQLite header - decrypting
-        getCrypto().decrypt(inputStream, outputStream, null)
+        getCrypto().decrypt(inputStream, outputStream)
     }
 }
 

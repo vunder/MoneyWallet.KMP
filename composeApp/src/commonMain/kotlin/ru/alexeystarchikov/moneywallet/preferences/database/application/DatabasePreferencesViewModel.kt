@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.RoomRawQuery
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -143,18 +145,24 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
-    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit) =
-        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
+        val errorHandler = CoroutineExceptionHandler { _, err ->
+            CrashesHelper.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
+            dbRestoreError.update { DatabaseHelper.Error.NotSqlite }
+            onResult(false)
+        }
+        return viewModelScope.launch(Dispatchers.IO + SupervisorJob() + errorHandler) {
             val databaseFullPath = fileManager.getDatabasePath(path)
             val error = DatabaseHelper.checkDatabase(
                 databaseFullPath,
-                { -> dbBuilderFactory.create(path) })
+                { dbBuilderFactory.create(path) })
             if (error == DatabaseHelper.Error.NoError) {
                 doDatabaseRestore(path)
             }
             dbRestoreError.update { error }
             onResult(error == DatabaseHelper.Error.NoError)
         }
+    }
 
     private suspend fun doDatabaseRestore(path: String) {
         syncPreferenceAccessor.setAutoSyncEnabled(false)
@@ -167,7 +175,13 @@ class DatabasePreferencesViewModel(
         )
         appPreferenceAccessor.readyToRestore()
         appServices.triggerRebirth()
-        SystemFileSystem.delete(fileManager.getDatabasePath(("temp.sqlite")))
+        // Removing temp file and all its leftovers
+        val file = fileManager.getDatabasePath(path)
+        val files = fileManager.listFiles(file.parent?.toString() ?: "")
+            .filter { x -> x.startsWith(path) }
+        files.forEach { x ->
+            SystemFileSystem.delete(fileManager.getDatabasePath(x))
+        }
     }
 
     private val _savedBackupsFlow = MutableStateFlow(persistentListOf<SavedBackupModel>())

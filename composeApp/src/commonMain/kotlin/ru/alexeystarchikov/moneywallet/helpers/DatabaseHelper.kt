@@ -193,7 +193,7 @@ object DatabaseHelper {
             Log.d("db helper", "prepare: encrypt start")
             SystemFileSystem.source(Path(databaseCopyFile)).use { source ->
                 SystemFileSystem.sink(outputFilePath).use { sink ->
-                    getCrypto().encrypt(source, sink)
+                    getCrypto().encrypt(source.buffered(), sink.buffered())
                     Log.d("db helper", "prepare: encrypt finish")
                 }
             }

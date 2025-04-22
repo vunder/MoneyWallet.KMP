@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import kotlinx.io.RawSink
-import kotlinx.io.RawSource
+import kotlinx.io.InternalIoApi
+import kotlinx.io.Sink
+import kotlinx.io.Source
+import kotlinx.io.asInputStream
 import kotlinx.io.buffered
 import kotlinx.io.readByteArray
 import ru.alexeystarchikov.moneywallet.domain.Crypto
-import ru.alexeystarchikov.moneywallet.domain.Progress
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import javax.crypto.Cipher
@@ -20,7 +20,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 actual fun getCrypto(): Crypto = AndroidCrypto()
 
-@OptIn(ExperimentalEncodingApi::class)
+@OptIn(ExperimentalEncodingApi::class, InternalIoApi::class)
 class AndroidCrypto : Crypto {
     private val KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1"
     private val CIPHER_ALGORITHM = "AES/CBC/PKCS5PADDING"
@@ -72,7 +72,7 @@ class AndroidCrypto : Crypto {
 //        }
 //    }
 
-    override fun encrypt(inputStream: RawSource, outputStream: RawSink): Boolean {
+    override fun encrypt(inputStream: Source, outputStream: Sink): Boolean {
         val cipher: Cipher
         return try {
             try {
@@ -120,7 +120,7 @@ class AndroidCrypto : Crypto {
         }
     }
 
-    override fun decrypt(inputStream: RawSource, outputStream: RawSink, progress: Progress?) {
+    override fun decrypt(inputStream: Source, outputStream: Sink) {
         var cipher: Cipher? = null
         try {
             val key: SecretKey = SecretKeySpec(KEY, "AES")
@@ -130,22 +130,22 @@ class AndroidCrypto : Crypto {
             exception.printStackTrace()
         }
 
-        val ba = inputStream.buffered().readByteArray()
-        val length = ba.size
-        val cipherInputStream = CipherInputStream(ByteArrayInputStream(ba), cipher)
-        var read: Int
-        val buffer = ByteArray(1024)
-        try {
-            var written = 0f
-            progress?.onProgress(0f)
-            val s = outputStream.buffered()
-            while (cipherInputStream.read(buffer).also { read = it } > 0) {
-                s.write(buffer, 0, read)
-                written += read
-                progress?.onProgress(written / length)
+        inputStream.asInputStream().use { baStream ->
+            CipherInputStream(baStream, cipher).use { cipherInputStream ->
+                var read: Int
+                val buffer = ByteArray(1024)
+                try {
+                    var written = 0f
+                    do {
+                        read = cipherInputStream.read(buffer)
+                        outputStream.write(buffer, 0, read)
+                        written += read
+                    } while (read > 0)
+                    outputStream.flush()
+                } catch (exception: Exception) {
+                    exception.printStackTrace()
+                }
             }
-        } catch (exception: Exception) {
-            exception.printStackTrace()
         }
     }
 }

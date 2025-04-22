@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import kotlinx.io.RawSink
-import kotlinx.io.RawSource
+import kotlinx.io.Sink
+import kotlinx.io.Source
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.Progress
 
@@ -12,7 +12,7 @@ class IOSCrypto : Crypto {
         TODO("Not yet implemented")
     }
 
-    override fun encrypt(inputStream: RawSource, outputStream: RawSink): Boolean {
+    override fun encrypt(inputStream: Source, outputStream: Sink): Boolean {
         TODO("Not yet implemented")
     }
 
@@ -20,7 +20,7 @@ class IOSCrypto : Crypto {
         TODO("Not yet implemented")
     }
 
-    override fun decrypt(inputStream: RawSource, outputStream: RawSink, progress: Progress?) {
+    override fun decrypt(inputStream: Source, outputStream: Sink) {
         TODO("Not yet implemented")
     }
 }

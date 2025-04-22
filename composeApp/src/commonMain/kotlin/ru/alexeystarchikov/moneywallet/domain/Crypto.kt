@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
-import kotlinx.io.RawSink
-import kotlinx.io.RawSource
+import kotlinx.io.Sink
+import kotlinx.io.Source
 
 interface Progress {
     fun onProgress(progress: Float)
@@ -9,7 +9,7 @@ interface Progress {
 
 interface Crypto {
     fun encrypt(text: String): String
-    fun encrypt(inputStream: RawSource, outputStream: RawSink): Boolean
+    fun encrypt(inputStream: Source, outputStream: Sink): Boolean
     fun decrypt(encryptedText: String?): String
-    fun decrypt(inputStream: RawSource, outputStream: RawSink, progress: Progress?)
+    fun decrypt(inputStream: Source, outputStream: Sink)
 }

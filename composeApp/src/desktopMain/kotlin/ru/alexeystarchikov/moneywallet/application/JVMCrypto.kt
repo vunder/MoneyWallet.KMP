@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import kotlinx.io.RawSink
-import kotlinx.io.RawSource
+import kotlinx.io.Sink
+import kotlinx.io.Source
 import kotlinx.io.buffered
 import kotlinx.io.readByteArray
 import ru.alexeystarchikov.moneywallet.domain.Crypto
@@ -72,7 +72,7 @@ class JVMCrypto : Crypto {
 //        }
 //    }
 
-    override fun encrypt(inputStream: RawSource, outputStream: RawSink): Boolean {
+    override fun encrypt(inputStream: Source, outputStream: Sink): Boolean {
         val cipher: Cipher
         return try {
             try {
@@ -120,7 +120,7 @@ class JVMCrypto : Crypto {
         }
     }
 
-    override fun decrypt(inputStream: RawSource, outputStream: RawSink, progress: Progress?) {
+    override fun decrypt(inputStream: Source, outputStream: Sink) {
         var cipher: Cipher? = null
         try {
             val key: SecretKey = SecretKeySpec(KEY, "AES")
@@ -137,12 +137,10 @@ class JVMCrypto : Crypto {
         val buffer = ByteArray(1024)
         try {
             var written = 0f
-            progress?.onProgress(0f)
             val s = outputStream.buffered()
             while (cipherInputStream.read(buffer).also { read = it } > 0) {
                 s.write(buffer, 0, read)
                 written += read
-                progress?.onProgress(written / length)
             }
         } catch (exception: Exception) {
             exception.printStackTrace()

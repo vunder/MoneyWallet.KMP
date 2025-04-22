@@ -90,7 +90,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                         Log.d("db prefs", "save backup: encrypt start")
                         SystemFileSystem.source(savedPath).use { source ->
                             SystemFileSystem.sink(outputPath).use { sink ->
-                                getCrypto().encrypt(source, sink)
+                                getCrypto().encrypt(source.buffered(), sink.buffered())
                                 Log.d("db prefs", "save backup: encrypt finish")
                             }
                         }
