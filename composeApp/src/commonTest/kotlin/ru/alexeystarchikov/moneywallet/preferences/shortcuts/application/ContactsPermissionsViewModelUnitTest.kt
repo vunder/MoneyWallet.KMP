@@ -7,7 +7,6 @@ import dev.icerock.moko.permissions.PermissionState
 import dev.icerock.moko.permissions.PermissionsController
 import dev.icerock.moko.permissions.RequestCanceledException
 import dev.icerock.moko.permissions.contacts.CONTACTS
-import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.throws
 import dev.mokkery.everySuspend
@@ -25,7 +24,7 @@ class ContactsPermissionsViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        controllerMock = mock(MockMode.autofill) {
+        controllerMock = mock {
             everySuspend { getPermissionState(Permission.CONTACTS) } returns PermissionState.NotDetermined
         }
 
