@@ -303,7 +303,7 @@ kotlin {
             implementation(libs.moko.permissions.contacts)
             implementation(libs.moko.permissions.location)
             implementation(libs.urlencoder)
-            implementation(libs.peekaboo.image.picker)
+//            implementation(libs.peekaboo.image.picker)
 
             // Java lib for Excel files
 //            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))

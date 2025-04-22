@@ -15,21 +15,24 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.preat.peekaboo.image.picker.ResizeOptions
-import com.preat.peekaboo.image.picker.SelectionMode
-import com.preat.peekaboo.image.picker.rememberImagePickerLauncher
+import kotlinx.io.buffered
+import kotlinx.io.readByteArray
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_create_title
 import moneywallet.composeapp.generated.resources.account_edit_initial_balance_transaction_memo
 import moneywallet.composeapp.generated.resources.account_edit_title
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
+import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
@@ -93,21 +96,34 @@ fun AccountEditScreen(
         }
 
         val scope = rememberCoroutineScope()
-        val resizeOptions = ResizeOptions(
-            width = 400, // Custom width
-            height = 400, // Custom height
-        )
-        val singleImagePicker = rememberImagePickerLauncher(
-            selectionMode = SelectionMode.Single,
-            scope = scope,
-            resizeOptions = resizeOptions,
-            onResult = { byteArrays ->
-                byteArrays.firstOrNull()?.let {
-                    // Process the selected images' ByteArrays.
-                    viewModel.setImage(it)
+//        val resizeOptions = ResizeOptions(
+//            width = 400, // Custom width
+//            height = 400, // Custom height
+//        )
+//        val singleImagePicker = rememberImagePickerLauncher(
+//            selectionMode = SelectionMode.Single,
+//            scope = scope,
+//            resizeOptions = resizeOptions,
+//            onResult = { byteArrays ->
+//                byteArrays.firstOrNull()?.let {
+//                    // Process the selected images' ByteArrays.
+//                    viewModel.setImage(it)
+//                }
+//            }
+//        )
+        var selectImage by remember { mutableStateOf(false) }
+        if (selectImage) {
+            val appService = koinInject<AppServices>()
+            appService.SelectImage(
+                onSelect = {
+                    selectImage = false
+                    it.buffered().use { b -> viewModel.setImage(b.readByteArray()) }
+                },
+                onError = {
+                    selectImage = false
                 }
-            }
-        )
+            )
+        }
 
         val balanceText by viewModel.balanceText.collectAsState()
         val isOpen by viewModel.isOpen.collectAsState()
@@ -129,7 +145,10 @@ fun AccountEditScreen(
                 .padding(16.dp),
             isNew = isNewAccount,
             image = imageData,
-            onImageClick = { singleImagePicker.launch() },
+            onImageClick = {
+                selectImage = true
+//                singleImagePicker.launch()
+            },
             onClearImage = { viewModel.setImage(null) },
             type = type,
             onTypeChange = viewModel::setType,

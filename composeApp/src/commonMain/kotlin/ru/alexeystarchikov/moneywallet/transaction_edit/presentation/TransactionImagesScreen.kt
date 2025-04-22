@@ -38,7 +38,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,13 +47,11 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.preat.peekaboo.image.picker.ResizeOptions
-import com.preat.peekaboo.image.picker.SelectionMode
-import com.preat.peekaboo.image.picker.rememberImagePickerLauncher
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.dialog_no
@@ -96,27 +93,40 @@ fun TransactionImagesScreen(
 //    val bitmapRotation = remember { mutableIntStateOf(0) }
 //    val imageResizeDoneDialog = remember { mutableStateOf(false) }
 
-    val scope = rememberCoroutineScope()
-    val resizeOptions = ResizeOptions(
-        resizeThresholdBytes = IMAGE_MAX_SIZE.toLong()
-    )
-    val singleImagePicker = rememberImagePickerLauncher(
-        selectionMode = SelectionMode.Single,
-        scope = scope,
-        resizeOptions = resizeOptions,
-        onResult = { byteArrays ->
-            byteArrays.firstOrNull()?.let { bytes ->
-//                if (bytes.size > IMAGE_RECOMMENDED_SIZE) {
-//                    //Need to reduce size
-//                    currentImageSize.intValue = bytes.size
-//                    bitmapToResize.value = bitmap
-//                    imageResizeDialog.value = true
-//                } else {
-                viewModel.addImage(bytes)
-//                }
+//    val scope = rememberCoroutineScope()
+//    val resizeOptions = ResizeOptions(
+//        resizeThresholdBytes = IMAGE_MAX_SIZE.toLong()
+//    )
+//    val singleImagePicker = rememberImagePickerLauncher(
+//        selectionMode = SelectionMode.Single,
+//        scope = scope,
+//        resizeOptions = resizeOptions,
+//        onResult = { byteArrays ->
+//            byteArrays.firstOrNull()?.let { bytes ->
+////                if (bytes.size > IMAGE_RECOMMENDED_SIZE) {
+////                    //Need to reduce size
+////                    currentImageSize.intValue = bytes.size
+////                    bitmapToResize.value = bitmap
+////                    imageResizeDialog.value = true
+////                } else {
+//                viewModel.addImage(bytes)
+////                }
+//            }
+//        }
+//    )
+    var selectImage by remember { mutableStateOf(false) }
+    if (selectImage) {
+        val appService = koinInject<AppServices>()
+        appService.SelectImage(
+            onSelect = {
+                selectImage = false
+                it.buffered().use { b -> viewModel.addImage(b.readByteArray()) }
+            },
+            onError = {
+                selectImage = false
             }
-        }
-    )
+        )
+    }
 //    val picturePickerObserver =
 //        rememberLauncherForActivityResult(contract = ActivityResultContracts.PickVisualMedia()) { uri ->
 //            if (uri == null)
@@ -239,7 +249,8 @@ fun TransactionImagesScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                singleImagePicker.launch()
+//                singleImagePicker.launch()
+                selectImage = true
             }) {
                 Icon(Icons.Default.Image, stringResource(Res.string.new_item))
             }

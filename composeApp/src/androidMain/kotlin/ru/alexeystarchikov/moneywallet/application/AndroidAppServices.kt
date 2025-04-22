@@ -6,6 +6,7 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -135,6 +136,26 @@ class AndroidAppServices(private val context: Context) : AppServices {
             }
         LaunchedEffect(Unit) {
             launcher.launch(media)
+        }
+    }
+
+    @Composable
+    override fun SelectImage(
+        onSelect: (RawSource) -> Unit,
+        onError: (Throwable) -> Unit
+    ) {
+        val picker =
+            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+                uri?.let {
+                    try {
+                        onSelect(context.contentResolver.openInputStream(uri)!!.asSource())
+                    } catch (e: Throwable) {
+                        onError(e)
+                    }
+                }
+            }
+        LaunchedEffect(Unit) {
+            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }
 

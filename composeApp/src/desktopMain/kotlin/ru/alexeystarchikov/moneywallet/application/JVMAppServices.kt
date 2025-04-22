@@ -37,6 +37,11 @@ class JVMAppServices : AppServices {
     }
 
     @Composable
+    override fun SelectImage(onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit) {
+        TODO("Not yet implemented")
+    }
+
+    @Composable
     override fun SelectFile(
         media: String,
         onSelect: (RawSource) -> Unit,
