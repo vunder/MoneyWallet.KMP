@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
+import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
@@ -18,6 +19,9 @@ class AndroidFileManager(private val context: Context) : FileManager {
 
     override fun getDatabasePath(name: String): Path =
         Path(context.getDatabasePath(name).absolutePath)
+
+    override fun getPreferencePath(name: String): Path =
+        Path(context.preferencesDataStoreFile(name).absolutePath)
 
     override fun getCachePath(name: String): Path =
         Path(context.cacheDir.absolutePath, name)

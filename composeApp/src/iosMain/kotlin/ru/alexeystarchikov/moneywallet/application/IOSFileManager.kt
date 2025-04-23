@@ -28,6 +28,10 @@ class IOSFileManager : FileManager {
         return Path(documentDirectory(), name)
     }
 
+    override fun getPreferencePath(name: String): Path {
+        return Path(documentDirectory(), "$name.preferences_pb")
+    }
+
     override fun getCachePath(name: String): Path {
         return Path(cacheDirectory(), name)
     }

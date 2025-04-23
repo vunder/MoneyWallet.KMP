@@ -7,34 +7,38 @@ import java.io.File
 
 class JVMFileManager : FileManager {
     override fun getExportsFolder(): Path {
-        val userDir = File(System.getProperty("user.dir"))
-        return Path(userDir.canonicalPath, "exports")
+        val userDir = System.getProperty("user.dir")
+        return Path(userDir, "exports")
     }
 
     override fun getBackupsFolder(): Path {
-        val userDir = File(System.getProperty("user.dir"))
-        return Path(userDir.canonicalPath, "backups")
+        val userDir = System.getProperty("user.dir")
+        return Path(userDir, "backups")
     }
 
     override fun getImagesFolder(): Path {
-        val userDir = File(System.getProperty("user.dir"))
-        return Path(userDir.canonicalPath, "images")
+        val userDir = System.getProperty("user.dir")
+        return Path(userDir, "images")
     }
 
     override fun getDatabasePath(name: String): Path {
-        val databasesDir = File(System.getProperty("user.dir"), "databases")
-//        val databasesDir = File(System.getProperty("java.io.tmpdir"), "databases")
-        return Path(databasesDir.canonicalPath, "databases", name)
+        val userDir = System.getProperty("user.dir")
+        return Path(userDir, "databases", name)
+    }
+
+    override fun getPreferencePath(name: String): Path {
+        val userDir = System.getProperty("user.dir")
+        return Path(userDir, "datastore", "$name.preferences_pb")
     }
 
     override fun getCachePath(name: String): Path {
 //        val dir = File(System.getProperty("deployment.user.cachedir"))
-        val dir = File(System.getProperty("user.dir"))
-        return Path(dir.canonicalPath, "cache")
+        val userDir = System.getProperty("user.dir")
+        return Path(userDir, "cache")
     }
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
-        val userDir = File(System.getProperty("user.dir"))
+        val userDir = System.getProperty("user.dir")
         val savedFilesDir = File(userDir, "Copies")
         return if (savedFilesDir.exists()) {
             savedFilesDir.list()?.map { name ->
