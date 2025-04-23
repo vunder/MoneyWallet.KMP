@@ -325,13 +325,16 @@ kotlin {
             implementation(libs.ktor.client.darwin)
             implementation(libs.paging.uikit)
         }
-        commonTest.dependencies {
-            implementation(libs.test.kotlin)
-            implementation(libs.test.coroutines)
-            implementation(libs.test.ktor.client)
-            // For ui tests
+        commonTest {
+            resources.srcDirs("$projectDir/schemas")
+            dependencies {
+                implementation(libs.test.kotlin)
+                implementation(libs.test.coroutines)
+                implementation(libs.test.ktor.client)
+                // For ui tests
 //            @OptIn(ExperimentalComposeLibrary::class)
 //            implementation(compose.uiTest)
+            }
         }
         getByName("commonTest").resources.srcDirs("$projectDir/schemas")
 
