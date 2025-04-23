@@ -8,7 +8,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -16,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.math.min
@@ -27,9 +25,9 @@ fun BudgetItem(
     name: String,
     balance: String,
     percent: Float,
+    percentText: String,
     onClick: () -> Unit
 ) {
-    val percentText = remember(percent) { (percent * 100).format(2) }
     val animatedPercent by animateFloatAsState(targetValue = min(percent, 1f), label = "percent")
 
     Row(
@@ -80,6 +78,11 @@ fun BudgetItem(
 @Composable
 private fun PreviewBudgetItem() {
     AppTheme {
-        BudgetItem(name = "Some budget", balance = "$1200", percent = .34f, onClick = {})
+        BudgetItem(
+            name = "Some budget",
+            balance = "$1200",
+            percent = .34f,
+            percentText = "12.34%",
+            onClick = {})
     }
 }

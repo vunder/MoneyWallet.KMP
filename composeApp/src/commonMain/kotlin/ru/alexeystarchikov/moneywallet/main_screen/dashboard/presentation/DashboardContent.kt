@@ -274,6 +274,7 @@ fun DashboardContent(
                         name = it.name,
                         balance = it.balanceText,
                         percent = it.percent,
+                        percentText = it.percentText,
                         onClick = { onBudgetClick(it.id) }
                     )
                 }

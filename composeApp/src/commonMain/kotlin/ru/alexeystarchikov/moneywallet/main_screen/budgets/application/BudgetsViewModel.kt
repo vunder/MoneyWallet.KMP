@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
@@ -81,7 +80,7 @@ class BudgetsViewModel(
             val progress =
                 if (budget.balance != null && budget.limit.compareTo(BigDecimal.ZERO) != 0) {
                     budget.balance!!
-                        .divide(budget.limit, DecimalMode.US_CURRENCY)
+                        .divide(budget.limit)
                         .abs()
                         .toFloat()
                 } else {
@@ -92,7 +91,7 @@ class BudgetsViewModel(
                 period = text,
                 name = budget.name,
                 percent = progress,
-                percentText = (progress * 100).format(2),
+                percentText = (progress * 100).format(2) + "%",
                 limit = budget.limit,
                 limitText = currency.amountToText(budget.limit),
                 balance = budget.balance!!,
