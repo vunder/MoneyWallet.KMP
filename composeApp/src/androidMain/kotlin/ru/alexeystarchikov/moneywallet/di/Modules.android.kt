@@ -37,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
 import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
-import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
@@ -63,9 +62,7 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AndroidScanQrCodeLauncher
@@ -234,9 +231,6 @@ val cloudBackupModule = module {
         )
     }
     singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
-    singleOf(::DatabasePreferenceAccessorImpl)
-        .bind<DatabasePreferenceAccessor>()
-        .bind<PreferenceBackupRestore>()
     factoryOf(::AndroidBackupBackgroundJob).bind<BackupBackgroundJob>()
     worker {
         BackupWorker(

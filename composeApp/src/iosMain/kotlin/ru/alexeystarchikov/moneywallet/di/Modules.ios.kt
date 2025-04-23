@@ -248,6 +248,26 @@ actual val synchronizationModule = module {
             }
         }
     }
+    single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
+        object : AuthLayerWrapper {
+            override val state: Flow<AuthState> = flowOf(AuthState.None)
+            override val currentState: AuthState = AuthState.None
+            override val authHeader: String = ""
+            override val userId: String = ""
+
+            override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
+                return false
+            }
+
+            override suspend fun initialize(): Boolean {
+                return false
+            }
+
+            override fun signOut(): Flow<Boolean> {
+                return flowOf(false)
+            }
+        }
+    }
 }
 
 actual val networkModule = module {
