@@ -50,7 +50,7 @@ class ReportDetailsViewModelUnitTest {
     fun `saveNewReport should save report to configuration loader`() = runTest {
         everySuspend { configLoaderMock.save(any(), any(), any()) } returns Unit
         everySuspend { configLoaderMock.load(any(), any()) } returns mock(MockMode.autofill)
-        savedStateHandleMock["reportType"] = ReportClassType.Receivers
+        savedStateHandleMock["reportType"] = ReportClassType.Receivers.name
         savedStateHandleMock["configName"] = "123"
         val presenter = ReportPresenter(
             reportType = ReportClassType.Receivers,
@@ -68,7 +68,7 @@ class ReportDetailsViewModelUnitTest {
     fun `saveNewReport should set state`() = runTest {
         everySuspend { configLoaderMock.save(any(), any(), any()) } returns Unit
         everySuspend { configLoaderMock.load(any(), any()) } returns mock(MockMode.autofill)
-        savedStateHandleMock["reportType"] = ReportClassType.Receivers
+        savedStateHandleMock["reportType"] = ReportClassType.Receivers.name
         savedStateHandleMock["configName"] = "123"
         val presenter = ReportPresenter(
             reportType = ReportClassType.Receivers,
@@ -79,7 +79,7 @@ class ReportDetailsViewModelUnitTest {
 
         sut.saveNewReport(presenter).join()
 
-        assertEquals(ReportClassType.Receivers, savedStateHandleMock["reportType"])
+        assertEquals(ReportClassType.Receivers.name, savedStateHandleMock["reportType"])
         assertEquals("my-cfg", savedStateHandleMock["configName"])
     }
 }

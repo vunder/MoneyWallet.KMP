@@ -50,7 +50,11 @@ class DatabasePreferencesViewModelUnitTest {
             fileManager = fileManagerMock,
             dbBuilderFactory = mock(),
             appServices = mock(),
-            backgroundWorkerHelper = backgroundWorkerHelperMock
+            backgroundWorkerHelper = backgroundWorkerHelperMock,
+            customReportStorageProvider = mock(),
+            preferencesToRestore = emptyList(),
+            dashboardStorage = mock(),
+            widgetHelper = mock()
         )
     }
 
