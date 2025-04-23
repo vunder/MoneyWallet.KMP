@@ -179,7 +179,7 @@
     <string name="splits_reset_ask">Je několik rozdělení v transakci. Resetovat je?</string>
     <string name="new_split_title">Nové rozdělení</string>
     <string name="edit_split_title">Editace příjemce</string>
-    <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction\'s amount</string>
+    <string name="split_sum_not_matches_transaction">The sum of all splits does not match transaction's amount</string>
     <string name="splits_sum_amount">Split sum:</string>
     <string name="splits_above_amount">excess:</string>
     <string name="splits_not_assigned_amount">not assigned:</string>
@@ -230,7 +230,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_security_change_pin">Change PIN</string>
     <string name="prefs_security_biometrics">Fingerprints</string>
     <string name="prefs_security_biometrics_description">Use fingerprints to unlock the app</string>
-    <string name="prefs_security_biometrics_no_associations">The user hasn\'t associated any biometric credentials with their account</string>
+    <string name="prefs_security_biometrics_no_associations">The user hasn't associated any biometric credentials with their account</string>
     <string name="prefs_security_biometrics_prompt_title">Biometric login for my app</string>
     <string name="prefs_security_biometrics_prompt_subtitle">Log in using your biometric credential</string>
     <string name="prefs_security_protect_quick_input">Protect launch with shortcuts</string>
@@ -270,7 +270,7 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_shortcuts_remove_title">Remove shortcut</string>
     <string name="prefs_shortcuts_remove_message">Remove shortcut \"%1$s\"?</string>
     <string name="prefs_database">Database</string>
-    <string name="prefs_database_description">Application\'s database settings</string>
+    <string name="prefs_database_description">Application's database settings</string>
     <string name="prefs_database_reset">Reset database</string>
     <string name="prefs_database_reset_description">Delete data and create new database with sample data</string>
     <string name="prefs_database_reset_all_data">Delete all data</string>
@@ -363,7 +363,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_use_dynamic_color">Použít barvy zařízení (Dynamic Color)</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%1$s)</string>
     <string name="prefs_app_language">Language</string>
-    <string name="prefs_app_language_description">Application\'s language (%1$s)</string>
+    <string name="prefs_app_language_description">Application's language (%1$s)</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Extended preferences</string>
@@ -375,7 +375,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_dashboard_reset">Reset dashboard values</string>
     <string name="prefs_app_dashboard_reset_description">Use to recalculate all dashboard and budget values</string>
     <string name="prefs_app_dashboard_reset_completed">Operation completed</string>
-    <string name="prefs_app_balance_reset">Reset account\'s balance</string>
+    <string name="prefs_app_balance_reset">Reset account's balance</string>
     <string name="prefs_app_balance_reset_description">Use to recalculate all accounts balance values</string>
     <string name="prefs_app_balance_reset_completed">Operation completed</string>
     <string name="prefs_about">About</string>
@@ -422,7 +422,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_restore_restore_error">Error while restoring database backup (%1$s).\n
 App remains current database</string>
     <string name="prefs_restore_restore_error_input_is_empty">Input file is empty. Nothing to restore</string>
-    <string name="prefs_restore_restore_error_incompatible">Database you\'re trying to restore is possible incompatible with current app. Database version is greater than the app\'s version\n
+    <string name="prefs_restore_restore_error_incompatible">Database you're trying to restore is possible incompatible with current app. Database version is greater than the app's version\n
 Are you sure to restore this backup?</string>
     <string name="prefs_restore_incompatible">Restore anyway</string>
     <string name="prefs_restore_restore_error_not_sqlite">Selected file cannot be used to restore database</string>
@@ -444,7 +444,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_from_csv_parameters_does_not_have_header_description">In some cases first row of the CSV file may contains list of columns. For import this line is unnecessary. If the source file HAVE such row, please enable this option.</string>
     <string name="prefs_database_import_from_csv_parameters_data_separator">Column separator</string>
     <string name="prefs_database_import_from_csv_parameters_data_separator_empty_error">Column separator could not be empty</string>
-    <string name="prefs_database_import_from_csv_account_settings_message">Configure account\'s settings that present in importing file</string>
+    <string name="prefs_database_import_from_csv_account_settings_message">Configure account's settings that present in importing file</string>
     <string name="prefs_database_import_from_csv_account_settings_use_existing_account">Use existing account</string>
     <string name="prefs_database_import_from_csv_progress_importing_none">Starting import</string>
     <string name="prefs_database_import_from_csv_progress_importing_accounts">Importing accounts</string>
@@ -939,7 +939,7 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_schedule_interest_memo">Interest on the balance\n%1$.2f%%</string>
     <string name="notifications_schedule_interest_tax_memo">Srážková daň\n%1$.2f%%</string>
     <string name="notifications_schedule_interest_title">Interest on balance</string>
-    <string name="notifications_schedule_interest_message">Executed transaction with interest on account\'s balance with amount %1$s</string>
+    <string name="notifications_schedule_interest_message">Executed transaction with interest on account's balance with amount %1$s</string>
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
     <string name="notifications_schedule_reminder_expired_count">%1$d prošlé</string>
     <string name="notifications_schedule_reminder_today_count">%1$d dnes</string>

@@ -143,11 +143,11 @@ actual val platformModule = module {
             }
 
             override fun installQrCodeScanShortcut() {
-                TODO("Not yet implemented")
+//                TODO("Not yet implemented")
             }
 
             override fun removeQrCodeScanShortcut() {
-                TODO("Not yet implemented")
+//                TODO("Not yet implemented")
             }
         }
     }

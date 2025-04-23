@@ -4,7 +4,7 @@
     <string name="crash_confirmation_dialog_message">Would you like to send an anonymous report so we can fix the problem?</string>
 
     <string name="crash_confirmation_dialog_send_button">Send</string>
-    <string name="crash_confirmation_dialog_not_send_button">Don\'t Send</string>
+    <string name="crash_confirmation_dialog_not_send_button">Don't Send</string>
     <string name="crash_confirmation_dialog_always_send_button">Always Send</string>
 
     <string name="crash_before_sending">Sending Crash reports.</string>
