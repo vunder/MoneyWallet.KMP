@@ -12,6 +12,9 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.factoryOf
@@ -29,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvide
 import ru.alexeystarchikov.moneywallet.application.JVMDataStoreFactory
 import ru.alexeystarchikov.moneywallet.application.JVMFileManager
 import ru.alexeystarchikov.moneywallet.application.JVMSynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.application.JVMSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.JVMBiometricSystemManager
@@ -50,13 +54,25 @@ import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.JVMScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 
 actual val platformModule = module {
     factoryOf(::JVMAppServices).bind<AppServices>()
@@ -73,6 +89,7 @@ actual val platformModule = module {
     factoryOf(::JVMLocationObserver).bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
     factoryOf(::JVMScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
     factoryOf(::JVMAppTracerConfigurator).bind<AppTracerConfigurator>()
+    factoryOf(::JVMSystemContactsProvider).bind<SystemContactsProvider>()
 }
 
 actual val databaseModule = module {
@@ -90,6 +107,69 @@ actual val databaseModule = module {
 
 actual val synchronizationModule = module {
     singleOf(::JVMSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
+    single<PurchaseService> {
+        object : PurchaseService {
+            override suspend fun huaweiPurchase(
+                authHeader: String,
+                model: HuaweiPurchaseModel
+            ): DataResponse<HuaweiPurchaseResponse> {
+                TODO("Not yet implemented")
+            }
+
+            override suspend fun googlePurchase(
+                authHeader: String,
+                model: GooglePurchaseModel
+            ): DataResponse<GooglePurchaseResponse> {
+                TODO("Not yet implemented")
+            }
+
+            override suspend fun rustorePurchase(
+                authHeader: String,
+                model: RuStorePurchaseModel
+            ): DataResponse<RuStorePurchaseResponse> {
+                TODO("Not yet implemented")
+            }
+
+            override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> {
+                return DataResponse<LicenseStatusResponse>(false, "", null, null)
+            }
+        }
+    }
+    single<LicenseService> {
+        object : LicenseService {
+            override val licenseStatus: SharedFlow<LicenseStatusResponse?> =
+                MutableStateFlow<LicenseStatusResponse?>(null).asSharedFlow()
+            override val licenseDataStatus: SharedFlow<DataResponse<LicenseStatusResponse>> =
+                MutableStateFlow(
+                    DataResponse<LicenseStatusResponse>(
+                        false,
+                        "",
+                        null,
+                        null
+                    )
+                ).asSharedFlow()
+            override val currentStatus: LicenseCheckState = LicenseCheckState.Unknown
+            override val status: SharedFlow<LicenseCheckState> =
+                MutableStateFlow(LicenseCheckState.Unknown).asSharedFlow()
+
+            override suspend fun init() {
+                TODO("Not yet implemented")
+            }
+
+            override suspend fun refreshLicenceStatus() {
+                TODO("Not yet implemented")
+            }
+
+            override suspend fun savedLicense(): LicenseStatusResponse? {
+                TODO("Not yet implemented")
+            }
+
+            override suspend fun resetSavedLicense() {
+                TODO("Not yet implemented")
+            }
+
+        }
+    }
     single<AuthLayerWrapper>(named("GenericSync")) {
         object : AuthLayerWrapper {
             override val state: Flow<AuthState> = flowOf(AuthState.None)

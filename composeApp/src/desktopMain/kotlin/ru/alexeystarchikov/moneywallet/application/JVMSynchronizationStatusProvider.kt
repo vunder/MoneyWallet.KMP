@@ -19,6 +19,5 @@ class JVMSynchronizationStatusProvider : SynchronizationStatusProvider {
     }
 
     override fun cancelPeriodical() {
-        TODO("Not yet implemented")
     }
 }

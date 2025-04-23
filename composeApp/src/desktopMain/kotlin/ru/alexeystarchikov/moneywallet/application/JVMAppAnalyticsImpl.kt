@@ -4,6 +4,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 
 class JVMAppAnalytics : AppAnalytics {
     override fun trackScreen(name: String) {
-        TODO("Not implemented")
+//        TODO("Not implemented")
     }
 }

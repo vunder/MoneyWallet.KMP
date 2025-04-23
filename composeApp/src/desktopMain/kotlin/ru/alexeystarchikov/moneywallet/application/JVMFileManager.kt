@@ -22,8 +22,8 @@ class JVMFileManager : FileManager {
     }
 
     override fun getDatabasePath(name: String): Path {
-//        val databasesDir = File(System.getProperty("user.dir"), "databases")
-        val databasesDir = File(System.getProperty("java.io.tmpdir"), "databases")
+        val databasesDir = File(System.getProperty("user.dir"), "databases")
+//        val databasesDir = File(System.getProperty("java.io.tmpdir"), "databases")
         return Path(databasesDir.canonicalPath, "databases", name)
     }
 

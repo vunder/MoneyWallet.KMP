@@ -9,8 +9,8 @@ import java.io.File
 
 class JVMDataStoreFactory : DataStoreFactory {
     override fun create(storageName: String): DataStore<Preferences> {
-        val userDir = File(System.getProperty("user.dir"))
-        val file = File(File(userDir, "preferences"), "$storageName.preferences_pb")
+        val userDir = System.getProperty("user.dir")
+        val file = File(File(userDir, "datastore"), "$storageName.preferences_pb")
         return PreferenceDataStoreFactory.createWithPath(
             produceFile = { file.absolutePath.toPath() }
         )
