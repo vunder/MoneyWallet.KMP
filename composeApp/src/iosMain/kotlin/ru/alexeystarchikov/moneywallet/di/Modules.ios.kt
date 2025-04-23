@@ -60,6 +60,9 @@ import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.application.IOSSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseResponse
@@ -90,6 +93,64 @@ actual val platformModule = module {
     factoryOf(::IOSBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
     factoryOf(::IOSLocationObserver).bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
     factoryOf(::IOSScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
+    factory<ShortcutsProvider> {
+        object : ShortcutsProvider {
+            override fun shortcutsSupported(): Boolean {
+                TODO("Not yet implemented")
+            }
+
+            override fun pinningSupported(): Boolean {
+                TODO("Not yet implemented")
+            }
+
+            override fun getShortcuts(): List<ShortcutsInfo> {
+                TODO("Not yet implemented")
+            }
+
+            override fun getById(id: String): ShortcutsInfo? {
+                TODO("Not yet implemented")
+            }
+
+            override fun canAddMoreShortcuts(): Boolean {
+                TODO("Not yet implemented")
+            }
+
+            override fun pin(id: String) {
+                TODO("Not yet implemented")
+            }
+
+            override fun add(
+                shortText: String,
+                longText: String,
+                transaction: Transaction,
+                tags: List<String?>?
+            ): String {
+                TODO("Not yet implemented")
+            }
+
+            override fun update(
+                id: String,
+                shortText: String,
+                longText: String,
+                transaction: Transaction,
+                tags: List<String?>?
+            ) {
+                TODO("Not yet implemented")
+            }
+
+            override fun remove(id: String) {
+                TODO("Not yet implemented")
+            }
+
+            override fun installQrCodeScanShortcut() {
+                TODO("Not yet implemented")
+            }
+
+            override fun removeQrCodeScanShortcut() {
+                TODO("Not yet implemented")
+            }
+        }
+    }
 }
 
 actual val databaseModule = module {
