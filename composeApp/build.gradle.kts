@@ -127,7 +127,16 @@ kotlin {
             linkerOpts.add("-lsqlite3")
         }
     }
-
+//    listOf(
+//        macosArm64(),
+//    ).forEach { osxTarget ->
+//        osxTarget.binaries.framework {
+//            baseName = "ComposeApp"
+//            isStatic = true
+//            // Required when using NativeSQLiteDriver
+//            linkerOpts.add("-lsqlite3")
+//        }
+//    }
     jvm("desktop")
 
     sourceSets {
@@ -221,10 +230,6 @@ kotlin {
             implementation(libs.msal)
             // Yandex Auth
             implementation(libs.yandex.authsdk)
-
-            // Third-party
-            implementation(libs.mpandroidchart)
-            implementation(libs.accompanist.permissions)
 
             //AppCenter
             implementation(libs.appcenter.analytics)
@@ -336,13 +341,6 @@ kotlin {
 //            implementation(compose.uiTest)
             }
         }
-        getByName("commonTest").resources.srcDirs("$projectDir/schemas")
-
-//        getByName("androidMain").dependsOn(commonMain.get())
-//        getByName("desktopMain").dependsOn(commonMain.get())
-//        getByName("iosArm64Main").dependsOn(commonMain.get())
-//        getByName("iosX64Main").dependsOn(commonMain.get())
-//        getByName("iosSimulatorArm64Main").dependsOn(commonMain.get())
     }
 }
 
@@ -558,6 +556,10 @@ buildkonfig {
         create("iosSimulatorArm64") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
         }
+
+//        create("macosArm64") {
+//            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "osx")
+//        }
 
         create("desktop") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "jvm")

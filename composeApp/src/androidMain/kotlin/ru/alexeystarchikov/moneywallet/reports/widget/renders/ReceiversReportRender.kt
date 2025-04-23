@@ -3,21 +3,24 @@ package ru.alexeystarchikov.moneywallet.reports.widget.renders
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RectF
-import com.github.mikephil.charting.utils.ColorTemplate
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.presentation.COLORFUL_COLORS
+import ru.alexeystarchikov.moneywallet.reports.presentation.JOYFUL_COLORS
+import ru.alexeystarchikov.moneywallet.reports.presentation.LIBERTY_COLORS
+import ru.alexeystarchikov.moneywallet.reports.presentation.PASTEL_COLORS
+import ru.alexeystarchikov.moneywallet.reports.presentation.VORDIPLOM_COLORS
 import kotlin.math.min
 
 class ReceiversReportRender : PieChartRenderInterface {
     override fun renderPieChart(chartItems: List<ChartItem>, canvas: Canvas) {
         val colors = ArrayList<Int>()
-        for (c in ColorTemplate.VORDIPLOM_COLORS) colors.add(c)
-        for (c in ColorTemplate.JOYFUL_COLORS) colors.add(c)
-        for (c in ColorTemplate.COLORFUL_COLORS) colors.add(c)
-        for (c in ColorTemplate.LIBERTY_COLORS) colors.add(c)
-        for (c in ColorTemplate.PASTEL_COLORS) colors.add(c)
-        colors.add(ColorTemplate.getHoloBlue())
+        for (c in VORDIPLOM_COLORS) colors.add(c.value.toInt())
+        for (c in JOYFUL_COLORS) colors.add(c.value.toInt())
+        for (c in COLORFUL_COLORS) colors.add(c.value.toInt())
+        for (c in LIBERTY_COLORS) colors.add(c.value.toInt())
+        for (c in PASTEL_COLORS) colors.add(c.value.toInt())
         val imageWidth = canvas.width
         val imageHeight = canvas.height
         var totalSum = BigDecimal.ZERO

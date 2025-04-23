@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.reports.widget.renders
 
 import android.graphics.Canvas
 import android.graphics.Paint
-import com.github.mikephil.charting.utils.ColorTemplate
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.daysUntil
@@ -11,10 +10,11 @@ import ru.alexeystarchikov.moneywallet.helpers.min
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.presentation.JOYFUL_COLORS
 
 class AccountBalanceReportRender : LineChartRenderInterface {
     override fun renderLineChart(chartItems: List<ChartItem>, canvas: Canvas) {
-        val colors = ColorTemplate.JOYFUL_COLORS
+        val colors = JOYFUL_COLORS
         val imageWidth = canvas.width
         val imageHeight = canvas.height - 1
         var minValue = BigDecimal.fromDouble(Double.MAX_VALUE)
@@ -35,7 +35,7 @@ class AccountBalanceReportRender : LineChartRenderInterface {
         if (diff.compareTo(BigDecimal.ZERO) == 0) return
         for (i in chartItems.indices) {
             val strokePaint = Paint()
-            strokePaint.color = colors[i % colors.size]
+            strokePaint.color = colors[i % colors.size].value.toInt()
             strokePaint.style = Paint.Style.STROKE
             strokePaint.strokeWidth = 7f
             val accountChartItem = chartItems[i] as AccountChartItem?

@@ -6,7 +6,6 @@ android-compileSdk = "35"
 android-minSdk = "26"
 android-targetSdk = "35"
 
-accompanist-permissions = "0.37.2"
 activity-ktx = "1.10.1"
 android-billing-ktx = "7.1.1"
 android-maps-utils = "3.11.0"
@@ -39,7 +38,6 @@ huawei-publish = "1.4.2"
 kotlin-ksp = "2.1.20-2.0.0"
 androidx-lifecycle = "2.8.4"
 maps-compose = "6.4.4"
-mp-android-chart = "3.1.0"
 koalaplot = "0.8.0"
 msal = "5.10.0"
 navigation-compose = "2.8.0-alpha10"
@@ -92,7 +90,6 @@ kotlinx-coroutines-iossimulatorarm64 = { module = "org.jetbrains.kotlinx:kotlinx
 
 
 android-material = { module = "com.google.android.material:material", version.ref = "android-material" }
-accompanist-permissions = { module = "com.google.accompanist:accompanist-permissions", version.ref = "accompanist-permissions" }
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
 android-maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "android-maps-utils" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
@@ -122,7 +119,6 @@ kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", versi
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps-compose" }
 maps-compose-util = { module = "com.google.maps.android:maps-compose-utils", version.ref = "maps-compose" }
-mpandroidchart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mp-android-chart" }
 koalaplot-core = { group = "io.github.koalaplot", name = "koalaplot-core", version.ref = "koalaplot" }
 msal = { module = "com.microsoft.identity.client:msal", version.ref = "msal" }
 paging-multiplatform-common = { module = "app.cash.paging:paging-common", version.ref = "multiplatform-paging" }
