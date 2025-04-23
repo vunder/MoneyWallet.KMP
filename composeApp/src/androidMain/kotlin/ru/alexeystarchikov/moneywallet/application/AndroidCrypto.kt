@@ -138,8 +138,10 @@ class AndroidCrypto : Crypto {
                     var written = 0f
                     do {
                         read = cipherInputStream.read(buffer)
-                        outputStream.write(buffer, 0, read)
-                        written += read
+                        if (read > 0) {
+                            outputStream.write(buffer, 0, read)
+                            written += read
+                        }
                     } while (read > 0)
                     outputStream.flush()
                 } catch (exception: Exception) {
