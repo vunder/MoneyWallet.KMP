@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import kotlin.uuid.Uuid
 
 @Entity(
@@ -62,7 +63,11 @@ data class Currency(
         val amountValue = amount ?: BigDecimal.ZERO
         val stringAmount = StringBuilder(
             currentPlatform.formatNumber(
-                amountValue.scale(digits.toLong()).doubleValue(false),
+                try {
+                    amountValue.scale(digits.toLong()).toDouble()
+                } catch (e: Throwable) {
+                    amountValue.toDouble()
+                },
                 if (preserveDecimals) digits else null
             )
         )
