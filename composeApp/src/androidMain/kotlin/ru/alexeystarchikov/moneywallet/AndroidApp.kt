@@ -5,8 +5,6 @@ import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.os.Bundle
 import android.util.Log
-import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import androidx.sqlite.execSQL
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
@@ -33,7 +31,6 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
-import org.koin.core.component.get
 import org.koin.core.component.inject
 import org.koin.core.extension.coroutinesEngine
 import org.koin.core.runOnKoinStarted
@@ -42,24 +39,16 @@ import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
-import ru.alexeystarchikov.moneywallet.di.calendarModule
 import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
-import ru.alexeystarchikov.moneywallet.di.networkModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
-import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -130,32 +119,32 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         val koin = KoinPlatform.getKoin()
         koin.runOnKoinStarted {
             val applicationPreferenceAccessor = koin.get<ApplicationPreferenceAccessor>()
-            val database = koin.get<MoneyWalletDatabase>()
-            val customReportStorageProvider = koin.get<CustomReportStorageProvider>()
-            val dashboardStorage = koin.get<DashboardTotalsStorage>()
+//            val database = koin.get<MoneyWalletDatabase>()
+//            val customReportStorageProvider = koin.get<CustomReportStorageProvider>()
+//            val dashboardStorage = koin.get<DashboardTotalsStorage>()
 
             val readyToRestore = applicationPreferenceAccessor.isReadyToRestore()
             if (readyToRestore) {
-                database.recreate()
-                try {
-                    val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
-                    PreferencesHelper.restoreValues(
-                        customReportStorageProvider,
-                        database.optionDao.all.first(),
-                        database.idReferenceDao,
-                        preferencesToRestore,
-                        dashboardStorage
-                    )
-                } catch (exception: java.lang.IllegalStateException) {
-                    CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
-                    val databaseFullPath =
-                        get<FileManager>().getDatabasePath("moneywallet.sqlite").toString()
-                    BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
-                        sqliteConnection.execSQL("pragma user_version=0")
-                    }
-                    get<AppServices>().triggerRebirth()
-                }
-                widgetHelper.updateAllWidgets(true)
+//                database.recreate()
+//                try {
+//                    val preferencesToRestore = getKoin().getAll<PreferenceBackupRestore>()
+//                    PreferencesHelper.restoreValues(
+//                        customReportStorageProvider,
+//                        database.optionDao.all.first(),
+//                        database.idReferenceDao,
+//                        preferencesToRestore,
+//                        dashboardStorage
+//                    )
+//                } catch (exception: java.lang.IllegalStateException) {
+//                    CrashesHelper.logError(exception, "MainActivity.isReadyToRestore")
+//                    val databaseFullPath =
+//                        get<FileManager>().getDatabasePath("moneywallet.sqlite").toString()
+//                    BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
+//                        sqliteConnection.execSQL("pragma user_version=0")
+//                    }
+//                    get<AppServices>().triggerRebirth()
+//                }
+//                widgetHelper.updateAllWidgets(true)
                 applicationPreferenceAccessor.restoreDone()
             }
         }

@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -30,6 +31,8 @@ import kotlinx.io.files.SystemFileSystem
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.vacuum
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
@@ -37,14 +40,19 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
-import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
@@ -63,7 +71,11 @@ class DatabasePreferencesViewModel(
     private val fileManager: FileManager,
     private val dbBuilderFactory: MoneyWalletInternalDatabaseBuilderFactory,
     private val appServices: AppServices,
-    private val backgroundWorkerHelper: BackgroundWorkerHelper
+    private val backgroundWorkerHelper: BackgroundWorkerHelper,
+    private val customReportStorageProvider: CustomReportStorageProvider,
+    private val preferencesToRestore: List<PreferenceBackupRestore>,
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val widgetHelper: WidgetHelper
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
@@ -154,8 +166,8 @@ class DatabasePreferencesViewModel(
         return viewModelScope.launch(Dispatchers.IO + SupervisorJob() + errorHandler) {
             val databaseFullPath = fileManager.getDatabasePath(path)
             val error = DatabaseHelper.checkDatabase(
-                databaseFullPath,
-                { dbBuilderFactory.create(path) })
+                databaseFullPath
+            ) { dbBuilderFactory.create(path) }
             if (error == DatabaseHelper.Error.NoError) {
                 doDatabaseRestore(path)
             }
@@ -174,6 +186,19 @@ class DatabasePreferencesViewModel(
             fileManager.getDatabasePath("moneywallet.sqlite")
         )
         appPreferenceAccessor.readyToRestore()
+
+        val db = MoneyWalletDatabase(
+            MoneyWalletDatabaseInternal.createInstance(dbBuilderFactory.create("moneywallet.sqlite"))
+        )
+        PreferencesHelper.restoreValues(
+            customReportStorageProvider,
+            db.optionDao.all.first(),
+            db.idReferenceDao,
+            preferencesToRestore,
+            dashboardStorage
+        )
+        widgetHelper.updateAllWidgets(true)
+
         appServices.triggerRebirth()
         // Removing temp file and all its leftovers
         val file = fileManager.getDatabasePath(path)
