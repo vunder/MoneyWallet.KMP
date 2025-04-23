@@ -41,7 +41,7 @@ fun ReportViewScreen(
     onReportTransactionsClick: (Uuid) -> Unit
 ) {
     val availableViews by viewModel.availableViews.collectAsState()
-    val reportType by viewModel.reportType.collectAsState()
+    val reportType by viewModel.reportType.collectAsState(ReportClassType.None)
     var reportViewPresenter by rememberSaveable(availableViews) {
         val viewPresenter = when {
             availableViews.lineView -> ReportViewPresenter.LineChartView

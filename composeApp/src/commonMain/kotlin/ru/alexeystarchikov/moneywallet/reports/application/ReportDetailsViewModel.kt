@@ -59,12 +59,14 @@ class ReportDetailsViewModel(
     preferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val _reportType =
-        savedStateHandle.getStateFlow("reportType", ReportClassType.None)
+        savedStateHandle.getStateFlow("reportType", ReportClassType.None.name)
+            .map { ReportClassType.valueOf(it) }
     private val _reportConfig =
         savedStateHandle.getStateFlow<String?>("configName", null)
 
     private val _totalText = MutableStateFlow("")
-    private val _presenter = _reportType.filter { it != ReportClassType.None }
+    private val _presenter = _reportType
+        .filter { it != ReportClassType.None }
         .zip(_reportConfig.filterNotNull()) { type, config -> Pair(type, config) }
     private val _changes = MutableStateFlow(0)
     private val _progress = MutableStateFlow<Int?>(null)

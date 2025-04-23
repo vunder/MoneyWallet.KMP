@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import kotlin.uuid.Uuid
 
 @OptIn(
@@ -87,7 +88,7 @@ fun ReportViewTabletScreen(
         if (newReportDialogOpened.value) {
             val sourceTitle by reportViewModel.reportTitle.collectAsState()
             val sourceDescription by reportViewModel.reportDescription.collectAsState()
-            val reportType by reportViewModel.reportType.collectAsState()
+            val reportType by reportViewModel.reportType.collectAsState(ReportClassType.None)
 
             NewReportDialog(
                 reportType = reportType,
