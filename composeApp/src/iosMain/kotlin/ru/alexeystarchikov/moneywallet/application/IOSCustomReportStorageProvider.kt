@@ -6,19 +6,19 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
-import ru.alexeystarchikov.moneywallet.documentDirectory
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 
-@OptIn(ExperimentalForeignApi::class)
-class IOSCustomReportStorageProvider : CustomReportStorageProvider {
+class IOSCustomReportStorageProvider(
+    private val fileManager: FileManager
+) : CustomReportStorageProvider {
     private val _cache = mutableMapOf<String, DataStore<Preferences>>()
 
     override fun get(): DataStore<Preferences> =
@@ -57,16 +57,16 @@ class IOSCustomReportStorageProvider : CustomReportStorageProvider {
                     }
                 ),
                 produceFile = {
-                    (documentDirectory() + "/${PreferencesHelper.CUSTOM_REPORTS_CONTAINER}.preferences_pb").toPath()
+                    fileManager.getPreferencePath(PreferencesHelper.CUSTOM_REPORTS_CONTAINER)
+                        .toString()
+                        .toPath()
                 }
             )
         }
 
     override fun get(name: String): DataStore<Preferences> = _cache.getOrPut(name) {
         PreferenceDataStoreFactory.createWithPath(
-            produceFile = {
-                (documentDirectory() + "/$name.preferences_pb").toPath()
-            }
+            produceFile = { fileManager.getPreferencePath(name).toString().toPath() }
         )
     }
 

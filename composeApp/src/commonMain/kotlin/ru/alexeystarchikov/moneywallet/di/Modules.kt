@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
@@ -43,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
@@ -140,6 +142,7 @@ val sharedModule = module {
     singleOf(::StringResourceProviderImpl).bind<StringResourceProvider>()
     factory<Platform> { getPlatform() }
     factory<Crypto> { getCrypto() }
+    factoryOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
 }
 
 val transactionProcessingModule = module {

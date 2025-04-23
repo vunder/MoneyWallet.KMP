@@ -9,12 +9,15 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 import java.io.File
 
-class JVMCustomReportStorageProvider : CustomReportStorageProvider {
+class JVMCustomReportStorageProvider(
+    private val fileManager: FileManager
+) : CustomReportStorageProvider {
     private val _cache = mutableMapOf<String, DataStore<Preferences>>()
 
     override fun get(): DataStore<Preferences> =
@@ -52,13 +55,21 @@ class JVMCustomReportStorageProvider : CustomReportStorageProvider {
                             currentData.contains(intPreferencesKey("Count"))
                     }
                 ),
-                produceFile = { PreferencesHelper.CUSTOM_REPORTS_CONTAINER.toPath() }
+                produceFile = {
+                    fileManager.getPreferencePath(PreferencesHelper.CUSTOM_REPORTS_CONTAINER)
+                        .toString()
+                        .toPath()
+                }
             )
         }
 
     override fun get(name: String): DataStore<Preferences> = _cache.getOrPut(name) {
         PreferenceDataStoreFactory.createWithPath(
-            produceFile = { name.toPath() }
+            produceFile = {
+                fileManager.getPreferencePath(name)
+                    .toString()
+                    .toPath()
+            }
         )
     }
 

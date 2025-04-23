@@ -13,13 +13,16 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
+import java.io.File
 
 class AndroidCustomReportStorageProvider(
-    private val context: Context
+    private val context: Context,
+    private val fileManager: FileManager
 ) : CustomReportStorageProvider {
     private val _cache = mutableMapOf<String, DataStore<Preferences>>()
 
@@ -59,7 +62,12 @@ class AndroidCustomReportStorageProvider(
                             currentData.contains(intPreferencesKey("Count"))
                     }
                 ),
-                produceFile = { context.preferencesDataStoreFile(it) }
+                produceFile = {
+                    File(
+                        fileManager.getPreferencePath(PreferencesHelper.CUSTOM_REPORTS_CONTAINER)
+                            .toString()
+                    )
+                }
             )
         }
 
@@ -106,7 +114,7 @@ class AndroidCustomReportStorageProvider(
                     }
                 }
             ),
-            produceFile = { context.preferencesDataStoreFile(it) }
+            produceFile = { File(fileManager.getPreferencePath(name).toString()) }
         )
     }
 

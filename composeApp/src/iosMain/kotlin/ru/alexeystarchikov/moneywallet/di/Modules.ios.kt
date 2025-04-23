@@ -29,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.application.IOSAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.IOSBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.IOSBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.IOSCustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.application.IOSDataStoreFactory
 import ru.alexeystarchikov.moneywallet.application.IOSFileManager
 import ru.alexeystarchikov.moneywallet.application.IOSSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.IOSWidgetHelper
@@ -51,7 +50,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -80,7 +78,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 actual val platformModule = module {
     factoryOf(::IOSAppServices).bind<AppServices>()
     factoryOf(::IOSFileManager).bind<FileManager>()
-    factoryOf(::IOSDataStoreFactory).bind<DataStoreFactory>()
     factoryOf(::IOSBackupBackgroundJob).bind<BackupBackgroundJob>()
     factoryOf(::IOSBiometricSystemManager).bind<BiometricSystemManager>()
     factoryOf(::IOSAppReviewLauncher).bind<AppReviewLauncher>()

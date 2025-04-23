@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.application.AndroidAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AndroidBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.AndroidBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.AndroidCustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.application.AndroidDataStoreFactory
 import ru.alexeystarchikov.moneywallet.application.AndroidFileManager
 import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
@@ -41,8 +40,6 @@ import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
-import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
-import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
@@ -66,7 +63,6 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -99,7 +95,6 @@ import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpd
 actual val platformModule = module {
     factoryOf(::AndroidAppServices).bind<AppServices>()
     factoryOf(::AndroidFileManager).bind<FileManager>()
-    factoryOf(::AndroidDataStoreFactory).bind<DataStoreFactory>()
     factoryOf(::AndroidBiometricSystemManager).bind<BiometricSystemManager>()
     factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
     factoryOf(::AndroidMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()

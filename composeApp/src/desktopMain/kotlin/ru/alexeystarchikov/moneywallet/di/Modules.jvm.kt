@@ -29,7 +29,6 @@ import ru.alexeystarchikov.moneywallet.application.JVMAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.JVMBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.application.JVMDataStoreFactory
 import ru.alexeystarchikov.moneywallet.application.JVMFileManager
 import ru.alexeystarchikov.moneywallet.application.JVMSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.application.JVMSystemContactsProvider
@@ -52,7 +51,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -80,7 +78,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseSe
 actual val platformModule = module {
     factoryOf(::JVMAppServices).bind<AppServices>()
     factoryOf(::JVMFileManager).bind<FileManager>()
-    factoryOf(::JVMDataStoreFactory).bind<DataStoreFactory>()
     factoryOf(::JVMBackupBackgroundJob).bind<BackupBackgroundJob>()
     factoryOf(::JVMBiometricSystemManager).bind<BiometricSystemManager>()
     factoryOf(::JVMAppReviewLauncher).bind<AppReviewLauncher>()
