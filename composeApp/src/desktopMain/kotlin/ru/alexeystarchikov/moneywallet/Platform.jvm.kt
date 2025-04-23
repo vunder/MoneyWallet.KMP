@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.ExperimentalComposeUiApi
-import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.LocalWindowInfo
 import java.text.DateFormat
 import java.text.DateFormatSymbols
@@ -81,6 +80,8 @@ class JVMPlatform : Platform {
         get() = (SimpleDateFormat.getDateInstance(DateFormat.SHORT) as SimpleDateFormat).toPattern()
     override val shortTimeFormat: String
         get() = (SimpleDateFormat.getTimeInstance(DateFormat.SHORT) as SimpleDateFormat).toPattern()
+            .replace('h', 'H') // Replace "h" which is localized hour
+            .replace("a", "") // Get rid of "a" which is localized
 
     override val firstDayOfWeek: Int
         get() =
