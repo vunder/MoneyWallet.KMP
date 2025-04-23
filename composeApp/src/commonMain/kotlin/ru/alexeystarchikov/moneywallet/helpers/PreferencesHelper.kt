@@ -86,7 +86,7 @@ object PreferencesHelper {
             val parser = Parser.xmlParser()
             val dom: Document = Ksoup.parse(xmlString, parser = parser)
             val root = dom.root()
-            val parentNodes = root.children()
+            val parentNodes = root.getElementsByTag("ReportInfo")
             preferences.edit { prefsEditor ->
                 prefsEditor.clear()
                 var index = 0
@@ -224,7 +224,7 @@ object PreferencesHelper {
                 val dom: Document = Ksoup.parse(xmlString, parser = parser)
 
                 val root = dom.root()
-                val parentNodes = root.children()
+                val parentNodes = root.getElementsByTag("ContainerValue")
                 for (i in 0 until parentNodes.size) {
                     val containerNode = parentNodes.get(i)
                     var name: String? = null
@@ -240,7 +240,7 @@ object PreferencesHelper {
                     }
                     if (!name.isNullOrBlank() && !value.isNullOrBlank()) {
                         val valueDom: Document = Ksoup.parse(value, parser = Parser.xmlParser())
-                        val valueRoot = valueDom.root()
+                        val valueRoot = valueDom.root().child(0)
                         when (name) {
                             ReportConfiguration.DateRangeName ->
                                 editor[intPreferencesKey(name)] =
