@@ -70,7 +70,6 @@ actual val platformModule = module {
     factoryOf(::IOSMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
     singleOf(::IOSAppAnalytics).bind<AppAnalytics>()
     singleOf(::IOSCustomReportStorageProvider).bind<CustomReportStorageProvider>()
-    singleOf(::IOSSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
     factoryOf(::IOSSystemContactsProvider).bind<SystemContactsProvider>()
     factoryOf(::IOSAppTracerConfigurator).bind<AppTracerConfigurator>()
     factoryOf(::IOSWidgetHelper).bind<WidgetHelper>()
@@ -113,6 +112,7 @@ actual val synchronizationModule = module {
             }
         }
     }
+    singleOf(::IOSSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
 }
 
 actual val networkModule = module {

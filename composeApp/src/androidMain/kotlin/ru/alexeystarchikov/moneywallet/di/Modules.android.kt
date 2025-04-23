@@ -104,7 +104,6 @@ actual val platformModule = module {
     factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
     factoryOf(::AndroidMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
     singleOf(::AndroidAppAnalytics).bind<AppAnalytics>()
-    singleOf(::AndroidSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
     singleOf(::AndroidCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     factoryOf(::AndroidShortcutsProvider).bind<ShortcutsProvider>()
     factoryOf(::AndroidScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
@@ -149,6 +148,7 @@ val mobileServicesModule = module {
 
 @OptIn(ExperimentalSerializationApi::class)
 actual val synchronizationModule = module {
+    singleOf(::AndroidSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
     singleOf(::PurchaseServiceImpl).bind<PurchaseService>()
     single<LicenseService> {
         LicenseServiceImpl(

@@ -11,9 +11,12 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
+import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
@@ -25,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.JVMDataStoreFactory
 import ru.alexeystarchikov.moneywallet.application.JVMFileManager
+import ru.alexeystarchikov.moneywallet.application.JVMSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.JVMBiometricSystemManager
@@ -50,6 +54,9 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.JVMScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 
 actual val platformModule = module {
     factoryOf(::JVMAppServices).bind<AppServices>()
@@ -81,7 +88,29 @@ actual val databaseModule = module {
     }.bind<WorkDatabase>().bind<IWorkDatabase>()
 }
 
-actual val synchronizationModule = module { }
+actual val synchronizationModule = module {
+    singleOf(::JVMSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
+    single<AuthLayerWrapper>(named("GenericSync")) {
+        object : AuthLayerWrapper {
+            override val state: Flow<AuthState> = flowOf(AuthState.None)
+            override val currentState: AuthState = AuthState.None
+            override val authHeader: String = ""
+            override val userId: String = ""
+
+            override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
+                return false
+            }
+
+            override suspend fun initialize(): Boolean {
+                return false
+            }
+
+            override fun signOut(): Flow<Boolean> {
+                return flowOf(false)
+            }
+        }
+    }
+}
 
 actual val networkModule = module {
     single<HttpClient> {
