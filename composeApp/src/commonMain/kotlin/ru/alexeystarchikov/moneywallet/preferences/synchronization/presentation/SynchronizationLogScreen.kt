@@ -17,8 +17,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.paging.PagingData
-import app.cash.paging.compose.LazyPagingItems
-import app.cash.paging.compose.collectAsLazyPagingItems
+//import app.cash.paging.compose.LazyPagingItems
+//import app.cash.paging.compose.collectAsLazyPagingItems
+import ru.alexeystarchikov.moneywallet.paging.LazyPagingItems
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime

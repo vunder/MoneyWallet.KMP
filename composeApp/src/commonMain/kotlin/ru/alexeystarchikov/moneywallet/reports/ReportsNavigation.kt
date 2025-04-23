@@ -34,7 +34,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.window.core.layout.WindowWidthSizeClass
-import app.cash.paging.compose.collectAsLazyPagingItems
+//import app.cash.paging.compose.collectAsLazyPagingItems
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import moneywallet.composeapp.generated.resources.Res

@@ -13,7 +13,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import app.cash.paging.compose.collectAsLazyPagingItems
+//import app.cash.paging.compose.collectAsLazyPagingItems
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.schedule_show_history
 import org.jetbrains.compose.resources.stringResource

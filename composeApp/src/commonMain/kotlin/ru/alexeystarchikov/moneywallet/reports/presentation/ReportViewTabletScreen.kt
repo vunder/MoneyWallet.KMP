@@ -26,7 +26,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.backhandler.BackHandler
-import app.cash.paging.compose.collectAsLazyPagingItems
+//import app.cash.paging.compose.collectAsLazyPagingItems
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel

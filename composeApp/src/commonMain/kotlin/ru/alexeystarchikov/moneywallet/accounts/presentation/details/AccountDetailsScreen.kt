@@ -51,7 +51,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import app.cash.paging.compose.collectAsLazyPagingItems
+//import app.cash.paging.compose.collectAsLazyPagingItems
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
