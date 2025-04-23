@@ -50,7 +50,7 @@ fun ReportPieChartView(
     val data = ArrayList<ChartItem>()
     for (item in list) {
         if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
-                .divide(total, DecimalMode.US_CURRENCY).toFloat() > 0.01f
+                .divide(total).toFloat() > 0.01f
         )
             data.add(item)
         else
@@ -79,10 +79,7 @@ fun ReportPieChartView(
                         text =
                             if (showPercent)
                                 currentPlatform.formatNumber(
-                                    data[i].Value.divide(
-                                        total,
-                                        DecimalMode.US_CURRENCY
-                                    ).abs().toFloat() * 100
+                                    data[i].Value.divide(total).abs().toFloat() * 100
                                 ) + "%"
                             else
                                 data[i].ValueText,
