@@ -19,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import io.github.koalaplot.core.pie.DefaultSlice
 import io.github.koalaplot.core.pie.PieChart
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.util.generateHueColorPalette
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.report_view_pie_other
 import moneywallet.composeapp.generated.resources.report_view_show_percent
@@ -57,6 +59,7 @@ fun ReportPieChartView(
     if (leftValue.compareTo(BigDecimal.ZERO) != 0)
         data.add(ChartItem(Value = leftValue, Title = otherItemText))
 
+    val colors = generateHueColorPalette(data.size.coerceAtLeast(1))
 //    val colors = VORDIPLOM_COLORS +
 //            JOYFUL_COLORS +
 //            COLORFUL_COLORS +
@@ -86,9 +89,15 @@ fun ReportPieChartView(
                     Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
                 }
             },
-//            slice = {
-//                DefaultSlice(colors[it % colors.size])
-//            },
+            slice = {
+                DefaultSlice(
+                    color = colors[it % colors.size],
+                    hoverExpandFactor = 1.1f,
+                    hoverElement = {
+                        Text(data[it].ValueText)
+                    }
+                )
+            },
             holeSize = 0.58f,
 //            holeContent = {},
 //            slice = { DefaultSlice(colors[it % colors.size]) }

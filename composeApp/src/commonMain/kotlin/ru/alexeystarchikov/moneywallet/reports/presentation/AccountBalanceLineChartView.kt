@@ -1,10 +1,17 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import io.github.koalaplot.core.ChartLayout
+import io.github.koalaplot.core.Symbol
+import io.github.koalaplot.core.legend.FlowLegend
+import io.github.koalaplot.core.legend.LegendLocation
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -57,25 +64,37 @@ fun AccountBalanceLineChartView(
     val min = data.flatMap { it.data }.minOf { it.Value }.toFloat()
     val max = data.flatMap { it.data }.maxOf { it.Value }.toFloat()
 
-    val colors = generateHueColorPalette(data.firstOrNull()?.count ?: 1)// JOYFUL_COLORS
-    XYGraph(
+    val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
+    ChartLayout(
         modifier = modifier,
-        xAxisModel = remember { CategoryAxisModel(dates) },
-        yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0)
-    ) {
-        data.forEachIndexed { index, account ->
-            LinePlot(
-                account.data.map { item ->
-                    Point(
-                        dateFormat.format(item.Date),
-                        item.Value.toFloat()
-                    )
-                },
-                lineStyle = LineStyle(
-                    brush = SolidColor(colors[index % colors.size]),
-                    strokeWidth = 3.dp
-                )
+        legend = {
+            FlowLegend(
+                itemCount = data.size,
+                symbol = { Symbol(shape = RectangleShape, fillBrush = SolidColor(colors[it])) },
+                label = { Text(data[it].Title) }
             )
+        },
+        legendLocation = LegendLocation.BOTTOM
+    ) {
+        XYGraph(
+            modifier = Modifier.fillMaxSize(),
+            xAxisModel = remember { CategoryAxisModel(dates) },
+            yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0)
+        ) {
+            data.forEachIndexed { index, account ->
+                LinePlot(
+                    account.data.map { item ->
+                        Point(
+                            dateFormat.format(item.Date),
+                            item.Value.toFloat()
+                        )
+                    },
+                    lineStyle = LineStyle(
+                        brush = SolidColor(colors[index % colors.size]),
+                        strokeWidth = 3.dp
+                    )
+                )
+            }
         }
     }
 }
