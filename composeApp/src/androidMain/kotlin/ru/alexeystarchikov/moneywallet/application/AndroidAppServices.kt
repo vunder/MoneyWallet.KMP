@@ -5,17 +5,10 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
-import kotlinx.io.RawSource
-import kotlinx.io.asSource
 import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.MainActivity
@@ -116,26 +109,6 @@ class AndroidAppServices(private val context: Context) : AppServices {
         }
         context.startActivity(intent)
         Runtime.getRuntime().exit(0)
-    }
-
-    @Composable
-    override fun SelectImage(
-        onSelect: (RawSource) -> Unit,
-        onError: (Throwable) -> Unit
-    ) {
-        val picker =
-            rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-                uri?.let {
-                    try {
-                        onSelect(context.contentResolver.openInputStream(uri)!!.asSource())
-                    } catch (e: Throwable) {
-                        onError(e)
-                    }
-                }
-            }
-        LaunchedEffect(Unit) {
-            picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
-        }
     }
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {

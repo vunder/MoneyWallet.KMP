@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import androidx.compose.runtime.Composable
-import kotlinx.io.RawSource
 import platform.Foundation.NSDictionary
 import platform.Foundation.NSURL
 import platform.Foundation.dictionary
@@ -57,11 +55,6 @@ class IOSAppServices : AppServices {
     }
 
     override fun triggerRebirth() {
-        TODO("Not yet implemented")
-    }
-
-    @Composable
-    override fun SelectImage(onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit) {
         TODO("Not yet implemented")
     }
 

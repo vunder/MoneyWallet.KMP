@@ -44,11 +44,6 @@ class JVMAppServices : AppServices {
 
     override fun triggerRebirth() = restartApp()
 
-    @Composable
-    override fun SelectImage(onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit) {
-        TODO("Not yet implemented")
-    }
-
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
     }
 

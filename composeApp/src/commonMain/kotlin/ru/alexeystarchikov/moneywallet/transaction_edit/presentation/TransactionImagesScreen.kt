@@ -48,6 +48,9 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.preat.peekaboo.image.picker.toImageBitmap
+import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.source
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
@@ -114,18 +117,10 @@ fun TransactionImagesScreen(
 //            }
 //        }
 //    )
-    var selectImage by remember { mutableStateOf(false) }
-    if (selectImage) {
-        val appService = koinInject<AppServices>()
-        appService.SelectImage(
-            onSelect = {
-                selectImage = false
-                it.buffered().use { b -> viewModel.addImage(b.readByteArray()) }
-            },
-            onError = {
-                selectImage = false
-            }
-        )
+    val launcher = rememberFilePickerLauncher(type = FileKitType.Image) { pickedFile ->
+        pickedFile?.source()?.use {
+            viewModel.addImage(it.buffered().readByteArray())
+        }
     }
 //    val picturePickerObserver =
 //        rememberLauncherForActivityResult(contract = ActivityResultContracts.PickVisualMedia()) { uri ->
@@ -248,10 +243,7 @@ fun TransactionImagesScreen(
             )
         },
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-//                singleImagePicker.launch()
-                selectImage = true
-            }) {
+            FloatingActionButton(onClick = { launcher.launch() }) {
                 Icon(Icons.Default.Image, stringResource(Res.string.new_item))
             }
         }
