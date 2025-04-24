@@ -9,6 +9,7 @@ import kotlin.reflect.KClass
  * This class holds all state flows and handles event posting.
  * You can use [GlobalBus] that is just plain instance of this class or create your own implementation.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 open class FlowBus {
 
     private val flows = mutableMapOf<KClass<*>, MutableSharedFlow<*>>()

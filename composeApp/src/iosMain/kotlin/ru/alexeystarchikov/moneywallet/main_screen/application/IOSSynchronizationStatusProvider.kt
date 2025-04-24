@@ -11,14 +11,14 @@ class IOSSynchronizationStatusProvider : SynchronizationStatusProvider {
     override val isRunning: Boolean = false
 
     override fun launchOnce(authUserId: String, authHeader: String) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun cancelPeriodical() {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 }
