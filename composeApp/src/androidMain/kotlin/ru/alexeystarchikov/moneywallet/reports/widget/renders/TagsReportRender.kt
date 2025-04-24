@@ -6,6 +6,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.max
 import ru.alexeystarchikov.moneywallet.helpers.min
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.presentation.COLORFUL_COLORS
 
@@ -15,8 +16,8 @@ class TagsReportRender : BarChartRenderInterface {
         val imageWidth = canvas.width
         val imageHeight = canvas.height - 1
         val barWidth = imageWidth / chartItems.size
-        var maxValue = BigDecimal.ZERO
-        var minValue = BigDecimal.ZERO
+        var maxValue = BigDecimal.zero()
+        var minValue = BigDecimal.zero()
         for (i in chartItems.indices) {
             maxValue = maxValue.max(chartItems[i].Value)
             minValue = minValue.min(chartItems[i].Value)

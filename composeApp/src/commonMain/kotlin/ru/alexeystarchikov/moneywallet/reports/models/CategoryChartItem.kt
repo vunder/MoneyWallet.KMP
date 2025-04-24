@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.models
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 class CategoryChartItem(id: Uuid, title: String, value: BigDecimal) :
@@ -12,7 +13,7 @@ class CategoryChartItem(id: Uuid, title: String, value: BigDecimal) :
         get() = valueWithChildrenText
 
     var countWithChildren = 0
-    var valueWithChildren: BigDecimal = BigDecimal.ZERO
+    var valueWithChildren: BigDecimal = BigDecimal.zero()
     var valueWithChildrenText = ""
 
     override fun sameAs(other: ChartItem): Boolean {

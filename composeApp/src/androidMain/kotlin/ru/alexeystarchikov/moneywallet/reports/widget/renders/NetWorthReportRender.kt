@@ -3,12 +3,11 @@ package ru.alexeystarchikov.moneywallet.reports.widget.renders
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.max
 import ru.alexeystarchikov.moneywallet.helpers.min
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
-import java.math.MathContext
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
 class NetWorthReportRender : LineChartRenderInterface, BarChartRenderInterface {
     override fun renderLineChart(chartItems: List<ChartItem>, canvas: Canvas) {
@@ -22,7 +21,7 @@ class NetWorthReportRender : LineChartRenderInterface, BarChartRenderInterface {
             minValue = minValue.min(chartItems[i].Value)
         }
         val diff = maxValue.subtract(minValue)
-        if (diff.compareTo(BigDecimal.ZERO) == 0) return
+        if (diff.isZero()) return
         val strokePaint = Paint()
         strokePaint.color = Color.RED
         strokePaint.style = Paint.Style.FILL_AND_STROKE
@@ -49,7 +48,7 @@ class NetWorthReportRender : LineChartRenderInterface, BarChartRenderInterface {
             minValue = minValue.min(chartItems[i].Value)
         }
         val diff = maxValue.subtract(minValue)
-        if (diff.compareTo(BigDecimal.ZERO) == 0) return
+        if (diff.isZero()) return
         val fillPaint = Paint()
         fillPaint.color = Color.RED
         fillPaint.alpha = 150

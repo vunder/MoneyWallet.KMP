@@ -13,6 +13,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -25,7 +26,7 @@ class CreditCardDetailsUseCaseUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var timeServiceMock: TimeService
     private lateinit var sut: CreditCardDetailsUseCase
-    private val account = Account(balance = BigDecimal.ZERO)
+    private val account = Account(balance = BigDecimal.zero())
     private val currency =
         Currency(suffix = "$", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
 

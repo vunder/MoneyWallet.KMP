@@ -25,5 +25,5 @@ object BigDecimalTypeConverter {
         return if (value == null) null else BigDecimal.fromDouble(value, DECIMAL_MODE)
     }
 
-    private val DECIMAL_MODE = DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, 10)
+    val DECIMAL_MODE = DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, 10)
 }

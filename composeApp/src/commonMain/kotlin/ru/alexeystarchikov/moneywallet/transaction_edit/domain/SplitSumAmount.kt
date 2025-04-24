@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.zero
 
 /**
  * Splits sum amount
@@ -14,7 +15,7 @@ sealed class SplitSumAmount(val amount: String) {
     /**
      * Split sum exceeds the transaction's amount
      */
-    class Exceed(value: String, val extra: String, val extraValue: BigDecimal = BigDecimal.ZERO) :
+    class Exceed(value: String, val extra: String, val extraValue: BigDecimal = BigDecimal.zero()) :
         SplitSumAmount(value)
 
     /**
@@ -23,6 +24,6 @@ sealed class SplitSumAmount(val amount: String) {
     class NotAssigned(
         value: String,
         val extra: String,
-        val extraValue: BigDecimal = BigDecimal.ZERO
+        val extraValue: BigDecimal = BigDecimal.zero()
     ) : SplitSumAmount(value)
 }

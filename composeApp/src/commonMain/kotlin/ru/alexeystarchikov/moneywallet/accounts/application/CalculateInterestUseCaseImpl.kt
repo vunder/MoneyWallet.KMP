@@ -9,6 +9,7 @@ import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
 
@@ -32,7 +33,7 @@ class CalculateInterestUseCaseImpl(
 
         var nextDay = fromDate.plus(1, DateTimeUnit.DAY)
 
-        var interest = BigDecimal.ZERO
+        var interest = BigDecimal.zero()
         val sql =
             "SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date>=? AND Date<?"
         val dailyRate = BigDecimal.fromDouble(rate / 100.0 / 365.0)

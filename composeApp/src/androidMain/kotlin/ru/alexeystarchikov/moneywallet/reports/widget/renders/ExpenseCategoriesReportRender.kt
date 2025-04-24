@@ -5,6 +5,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.presentation.COLORFUL_COLORS
 import ru.alexeystarchikov.moneywallet.reports.presentation.JOYFUL_COLORS
@@ -23,7 +24,7 @@ class ExpenseCategoriesReportRender : PieChartRenderInterface {
         for (c in PASTEL_COLORS) colors.add(c.value.toInt())
         val imageWidth = canvas.width
         val imageHeight = canvas.height
-        var sum = BigDecimal.ZERO
+        var sum = BigDecimal.zero()
         for (i in chartItems.indices) {
             sum = sum.add(chartItems[i].Value.abs())
         }
@@ -37,7 +38,7 @@ class ExpenseCategoriesReportRender : PieChartRenderInterface {
         val diameter = min(imageWidth, imageHeight).toFloat()
         val left = (imageWidth - diameter) / 2f
         val top = (imageHeight - diameter) / 2f
-        var total = BigDecimal.ZERO
+        var total = BigDecimal.zero()
         for (chartItem in chartItems) {
             fillPaint.color = colors[count % colors.size]
             fillPaint.alpha = 150

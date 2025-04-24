@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -324,7 +325,7 @@ abstract class TransactionEditViewModelBase(
     fun setCategoryId(value: Uuid?) = viewModelScope.launch(Dispatchers.IO) {
         savedStateHandle["category"] = value?.asString()
         savedStateHandle["other-account"] = null
-        savedStateHandle["other-amount"] = BigDecimal.ZERO.convertToString()
+        savedStateHandle["other-amount"] = BigDecimal.zero().convertToString()
         if (_autoCorrectAmount) {
             checkAutoCorrectAmount()
         }

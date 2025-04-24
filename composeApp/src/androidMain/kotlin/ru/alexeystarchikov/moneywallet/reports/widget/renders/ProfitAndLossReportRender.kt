@@ -4,28 +4,28 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.max
 import ru.alexeystarchikov.moneywallet.helpers.min
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
-import java.math.MathContext
+import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 
 class ProfitAndLossReportRender : BarChartRenderInterface {
     override fun renderBarChart(chartItems: List<ChartItem>, canvas: Canvas) {
         val imageWidth = canvas.width
         val imageHeight = canvas.height - 1
         val barWidth = imageWidth / chartItems.size
-        var maxValue = BigDecimal.ZERO
-        var minValue = BigDecimal.ZERO
+        var maxValue = BigDecimal.zero()
+        var minValue = BigDecimal.zero()
         for (i in chartItems.indices) {
             val plItem = chartItems[i] as ProfitAndLossChartItem?
             maxValue = maxValue.max(plItem!!.Value).max(plItem.profit).max(plItem.loss)
             minValue = minValue.min(plItem.Value).min(plItem.profit).min(plItem.loss)
         }
         val diff = maxValue.subtract(minValue)
-        if (diff.compareTo(BigDecimal.ZERO) == 0) return
+        if (diff.isZero()) return
         val baseLine = maxValue.abs().divide(diff)
             .multiply(BigDecimal.fromInt(imageHeight)).toFloat()
         val profitFillPaint = Paint()

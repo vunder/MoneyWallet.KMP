@@ -9,6 +9,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 @Entity(
@@ -39,7 +40,7 @@ data class Transaction(
     var accountId: Uuid = emptyGuid(),
 
     @ColumnInfo(name = "Amount")
-    var amount: BigDecimal = BigDecimal.ZERO,
+    var amount: BigDecimal = BigDecimal.zero(),
 
     @ColumnInfo(name = "CategoryCategoryID")
     var categoryId: Uuid? = null,

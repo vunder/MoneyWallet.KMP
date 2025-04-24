@@ -53,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
@@ -379,8 +380,8 @@ class BudgetDetailsViewModel(
     ): List<StatisticsModel> {
         val periods: MutableList<StatisticsModel> = ArrayList()
         var calendar = date.date
-        var totalAmount = BigDecimal.ZERO
-        var totalDiff = BigDecimal.ZERO
+        var totalAmount = BigDecimal.zero()
+        var totalDiff = BigDecimal.zero()
         for (i in 0..2) {
             calendar = when (budget.type) {
                 BudgetType.Weekly -> calendar.minus(7, DateTimeUnit.DAY)

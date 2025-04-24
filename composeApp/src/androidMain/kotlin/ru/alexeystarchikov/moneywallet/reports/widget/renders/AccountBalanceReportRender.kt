@@ -32,7 +32,7 @@ class AccountBalanceReportRender : LineChartRenderInterface {
         }
         if (minDate == null || maxDate == null) return
         val diff = maxValue.subtract(minValue)
-        if (diff.compareTo(BigDecimal.ZERO) == 0) return
+        if (diff.isZero()) return
         for (i in chartItems.indices) {
             val strokePaint = Paint()
             strokePaint.color = colors[i % colors.size].value.toInt()

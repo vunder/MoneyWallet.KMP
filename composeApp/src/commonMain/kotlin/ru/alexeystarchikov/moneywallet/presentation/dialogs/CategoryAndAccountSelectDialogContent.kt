@@ -154,7 +154,7 @@ fun CategoryAndAccountSelectDialogContent(
                     modifier = Modifier.fillMaxWidth(),
                     name = it.name,
                     balance = it.balance.text,
-                    positiveBalance = (it.balance.value == BigDecimal.ZERO
+                    positiveBalance = (it.balance.value.isZero()
                             || it.balance.value.abs().toDouble() < 1e-6)
                             || it.balance.value > BigDecimal.ZERO,
                     onClick = { onAccountSelect(it) }

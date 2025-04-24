@@ -8,6 +8,7 @@ import androidx.room.TypeConverters
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 @Entity(
@@ -33,7 +34,7 @@ data class Budget(
     var type: BudgetType = BudgetType.Monthly,
 
     @ColumnInfo(name = "AmountLimit")
-    var limit: BigDecimal = BigDecimal.ZERO,
+    var limit: BigDecimal = BigDecimal.zero(),
 
     @ColumnInfo(name = "Balance")
     var balance: BigDecimal? = null,

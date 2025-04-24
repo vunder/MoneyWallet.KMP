@@ -13,6 +13,7 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateSta
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toInt
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -232,7 +233,7 @@ abstract class CategoriesReportCalculatorBase(
         categories: List<Category>,
         level: Int
     ): BigDecimal {
-        var result = BigDecimal.ZERO
+        var result = BigDecimal.zero()
         if (level < MAX_PARENT_LEVEL) {
             result = item.Value + categories.filter { it.parentId == item.Id }.sumBigDecimal {
                 sumSubcategories(

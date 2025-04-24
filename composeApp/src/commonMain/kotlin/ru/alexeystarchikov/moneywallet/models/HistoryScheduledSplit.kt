@@ -7,6 +7,7 @@ import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 @Entity(
@@ -31,7 +32,7 @@ data class HistoryScheduledSplit(
     var projectId: Uuid? = null,
 
     @ColumnInfo(name = "Amount")
-    var amount: BigDecimal = BigDecimal.ZERO,
+    var amount: BigDecimal = BigDecimal.zero(),
 
     @ColumnInfo(name = "Memo")
     var memo: String? = null

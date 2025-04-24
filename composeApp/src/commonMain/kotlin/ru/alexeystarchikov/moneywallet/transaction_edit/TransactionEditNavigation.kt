@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -149,7 +150,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             navArgument("amount") {
                 type = NavType.StringType
-                defaultValue = BigDecimal.ZERO.convertToString()
+                defaultValue = BigDecimal.zero().convertToString()
                 nullable = false
             },
             navArgument("shortcutId") {
@@ -338,7 +339,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                         sourceAccountId = transactionEditViewModel.accountId,
                         destAccountId = transactionEditViewModel.otherAccountId ?: emptyGuid(),
                         amount = transactionEditViewModel.amount,
-                        result = if (otherAmount == BigDecimal.ZERO) null else otherAmount
+                        result = if (otherAmount.isZero()) null else otherAmount
                     )
                 )
             },

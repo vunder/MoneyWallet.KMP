@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.Color
 import io.github.koalaplot.core.bar.GroupedVerticalBarPlot
 import io.github.koalaplot.core.bar.solidBar
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.util.generateHueColorPalette
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
@@ -30,6 +31,7 @@ fun DynamicsInCategoriesBarChartView(
         .maxOf { it.Value.abs() }
         .toFloat()
 
+//    val colors = generateHueColorPalette(data.firstOrNull()?.months?.size?.coerceAtLeast(1) ?: 1)
     val colors = listOf(
         Color(0xFFF44336),
         Color(0xFF3F51B5),
@@ -54,7 +56,7 @@ fun DynamicsInCategoriesBarChartView(
     ) {
         GroupedVerticalBarPlot {
             data[0].months.indices.forEach { index ->
-                series(solidBar(colors[index])) {
+                series(solidBar(color = colors[index])) {
                     data.forEach {
                         item(it.Title, 0f, it.months[index].Value.abs().toFloat())
                     }

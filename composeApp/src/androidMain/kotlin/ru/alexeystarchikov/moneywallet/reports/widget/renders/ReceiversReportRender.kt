@@ -5,6 +5,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.presentation.COLORFUL_COLORS
 import ru.alexeystarchikov.moneywallet.reports.presentation.JOYFUL_COLORS
@@ -23,11 +24,11 @@ class ReceiversReportRender : PieChartRenderInterface {
         for (c in PASTEL_COLORS) colors.add(c.value.toInt())
         val imageWidth = canvas.width
         val imageHeight = canvas.height
-        var totalSum = BigDecimal.ZERO
+        var totalSum = BigDecimal.zero()
         for (i in chartItems.indices) {
             totalSum = totalSum.add(chartItems[i].Value.abs())
         }
-        if (totalSum.compareTo(BigDecimal.ZERO) == 0) return
+        if (totalSum.isZero()) return
         val fillPaint = Paint()
         fillPaint.style = Paint.Style.FILL
         val strokePaint = Paint()
@@ -37,8 +38,8 @@ class ReceiversReportRender : PieChartRenderInterface {
         val diameter = min(imageWidth, imageHeight).toFloat()
         val left = (imageWidth - diameter) / 2f
         val top = (imageHeight - diameter) / 2f
-        var total = BigDecimal.ZERO
-        var leftValue = BigDecimal.ZERO
+        var total = BigDecimal.zero()
+        var leftValue = BigDecimal.zero()
         val rect = RectF(left, top, left + diameter, top + diameter)
         for (chartItem in chartItems) {
             if (chartItem.Value.abs().divide(totalSum).toFloat() <= 0.01f) {

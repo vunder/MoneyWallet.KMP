@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.dp
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -67,7 +68,7 @@ fun ReportLineChartView(
     ) {
         LinePlot(
             data = list.map { Point(dateFormat.format(it.Date), it.Value.toFloat()) },
-            lineStyle = LineStyle(SolidColor(Color(107, 212, 224)))
+            lineStyle = LineStyle(brush = SolidColor(Color(107, 212, 224)), strokeWidth = 3.dp)
         )
     }
 

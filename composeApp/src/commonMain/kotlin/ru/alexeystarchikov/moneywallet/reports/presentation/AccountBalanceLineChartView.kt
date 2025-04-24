@@ -4,9 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.unit.dp
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.util.generateHueColorPalette
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
@@ -55,7 +57,7 @@ fun AccountBalanceLineChartView(
     val min = data.flatMap { it.data }.minOf { it.Value }.toFloat()
     val max = data.flatMap { it.data }.maxOf { it.Value }.toFloat()
 
-    val colors = JOYFUL_COLORS
+    val colors = generateHueColorPalette(data.firstOrNull()?.count ?: 1)// JOYFUL_COLORS
     XYGraph(
         modifier = modifier,
         xAxisModel = remember { CategoryAxisModel(dates) },
@@ -69,54 +71,11 @@ fun AccountBalanceLineChartView(
                         item.Value.toFloat()
                     )
                 },
-                lineStyle = LineStyle(SolidColor(colors[index % colors.size]))
+                lineStyle = LineStyle(
+                    brush = SolidColor(colors[index % colors.size]),
+                    strokeWidth = 3.dp
+                )
             )
         }
     }
-
-//    AndroidView(
-//        modifier = modifier,
-//        factory = { context ->
-//            LineChart(context).apply {
-//                axisRight.isEnabled = false
-//                axisLeft.valueFormatter = LargeValueFormatter()
-////        xAxis.valueFormatter =
-////            IAxisValueFormatter { value: Float, _: AxisBase? -> dateFormat?.format(value) }
-//                xAxis.valueFormatter = DateTimeValueFormatter(dateFormat)
-//                legend.isEnabled = true
-//                description.isEnabled = false
-//                animateX(500)
-//                axisLeft.textColor = textColor
-//                xAxis.textColor = textColor
-//            }
-//        },
-//        update = { lineChart ->
-//            lineChart.clear()
-//            if (list.isNotEmpty() && list.first() is AccountChartItem) {
-//                val lineData = LineData()
-//                val colors = ColorTemplate.JOYFUL_COLORS
-//                for (i in list.indices) {
-//                    val accountChartItem = list[i] as AccountChartItem
-//                    if (accountChartItem.data.isEmpty()) continue
-//                    val accountEntries = accountChartItem.data.map {
-//                        Entry(
-//                            it.Date.toInstant(TimeZone.currentSystemDefault())
-//                                .toEpochMilliseconds()
-//                                .toFloat(),
-//                            it.Value.toFloat()
-//                        )
-//                    }
-//                    val accountDataSet = LineDataSet(accountEntries, accountChartItem.Title)
-//                    accountDataSet.color = colors[i % colors.size]
-//                    accountDataSet.setCircleColor(colors[i % colors.size])
-//                    lineData.addDataSet(accountDataSet)
-//                }
-////                lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? -> currency.amountToText(BigDecimal.valueOf(value.toDouble())) }
-//                lineData.setValueFormatter(CurrencyValueFormatter(currency))
-//                lineData.setValueTextColor(textColor)
-//                lineChart.data = lineData
-//                lineChart.invalidate()
-//            }
-//        }
-//    )
 }

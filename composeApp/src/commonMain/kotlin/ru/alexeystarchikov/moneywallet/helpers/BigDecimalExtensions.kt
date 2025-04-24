@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 
 fun BigDecimal.roundBy(decimalPoints: Int): BigDecimal = this.scale(decimalPoints.toLong())
 
@@ -23,7 +24,7 @@ fun String.convertToBigDecimal(): BigDecimal =
     Json.decodeFromString(BigDecimalArraySerializer, this)
 
 inline fun <T> Iterable<T>.sumBigDecimal(selector: (T) -> BigDecimal): BigDecimal {
-    var sum: BigDecimal = BigDecimal.ZERO
+    var sum: BigDecimal = BigDecimal.fromInt(1, BigDecimalTypeConverter.DECIMAL_MODE)
     for (element in this) {
         sum += selector(element)
     }
@@ -36,3 +37,5 @@ fun BigDecimal.max(other: BigDecimal) = if (this > other) this else other
 fun BigDecimal.toDouble() = this.doubleValue(false)
 fun BigDecimal.toFloat() = this.floatValue(false)
 fun BigDecimal.toInt() = this.intValue(false)
+
+fun BigDecimal.Companion.zero() = BigDecimal.fromInt(0, BigDecimalTypeConverter.DECIMAL_MODE)

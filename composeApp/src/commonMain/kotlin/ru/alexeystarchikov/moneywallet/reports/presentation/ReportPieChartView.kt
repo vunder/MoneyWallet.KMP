@@ -16,12 +16,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import com.ionspin.kotlin.bignum.decimal.DecimalMode
-import io.github.koalaplot.core.pie.DefaultSlice
 import io.github.koalaplot.core.pie.PieChart
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import moneywallet.composeapp.generated.resources.Res
@@ -32,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
 @OptIn(ExperimentalKoalaPlotApi::class)
@@ -46,7 +44,7 @@ fun ReportPieChartView(
     var showPercent by remember { mutableStateOf(false) }
 
     val total = list.sumBigDecimal { it.Value.abs() }
-    var leftValue = BigDecimal.ZERO
+    var leftValue = BigDecimal.zero()
     val data = ArrayList<ChartItem>()
     for (item in list) {
         if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
@@ -59,20 +57,20 @@ fun ReportPieChartView(
     if (leftValue.compareTo(BigDecimal.ZERO) != 0)
         data.add(ChartItem(Value = leftValue, Title = otherItemText))
 
-
-    val colors = VORDIPLOM_COLORS +
-            JOYFUL_COLORS +
-            COLORFUL_COLORS +
-            LIBERTY_COLORS +
-            PASTEL_COLORS +
-            Color(51, 181, 229)
+//    val colors = VORDIPLOM_COLORS +
+//            JOYFUL_COLORS +
+//            COLORFUL_COLORS +
+//            LIBERTY_COLORS +
+//            PASTEL_COLORS +
+//            Color(51, 181, 229)
 
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         PieChart(
-            values = data.map { it.Value.toFloat() },
+            modifier = Modifier.weight(1f),
+            values = data.map { it.Value.abs().toFloat() },
             label = { i ->
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
@@ -88,72 +86,13 @@ fun ReportPieChartView(
                     Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
                 }
             },
+//            slice = {
+//                DefaultSlice(colors[it % colors.size])
+//            },
             holeSize = 0.58f,
 //            holeContent = {},
 //            slice = { DefaultSlice(colors[it % colors.size]) }
         )
-
-
-//        AndroidView(
-//            modifier = Modifier
-//                .fillMaxWidth()
-//                .weight(1f),
-//            factory = { context ->
-//                PieChart(context).apply {
-//                    description.isEnabled = false
-//                    animateXY(500, 500)
-//                    holeRadius = 58f
-//                    transparentCircleRadius = 61f
-//                    setExtraOffsets(15f, 0f, 15f, 0f)
-//                    isDrawHoleEnabled = true
-//                    setEntryLabelColor(textColor)
-//                    legend.setDrawInside(false)
-//                    legend.verticalAlignment = Legend.LegendVerticalAlignment.TOP
-//                    legend.horizontalAlignment = Legend.LegendHorizontalAlignment.RIGHT
-//                    legend.orientation = Legend.LegendOrientation.VERTICAL
-//                    legend.textColor = textColor
-//                }
-//            },
-//            update = { pieChart ->
-//                pieChart.clear()
-//                if (list.isNotEmpty()) {
-//                    var total = BigDecimal.ZERO
-//                    for (item in list) {
-//                        total = total.add(item.Value.abs())
-//                    }
-//                    var leftValue = BigDecimal.ZERO
-//                    val entries: MutableList<PieEntry> = ArrayList()
-//                    for (item in list) {
-//                        if (total.compareTo(BigDecimal.ZERO) != 0 && item.Value.abs()
-//                                .divide(total).toFloat() > 0.01f
-//                        )
-//                            entries.add(PieEntry(item.Value.abs().toFloat(), item.Title))
-//                        else
-//                            leftValue = leftValue.add(item.Value.abs())
-//                    }
-//                    if (leftValue.compareTo(BigDecimal.ZERO) != 0)
-//                        entries.add(PieEntry(leftValue.toFloat(), otherItemText))
-//                    val dataSet = PieDataSet(entries, title)
-//                    val colors = ColorTemplate.VORDIPLOM_COLORS +
-//                            ColorTemplate.JOYFUL_COLORS +
-//                            ColorTemplate.COLORFUL_COLORS +
-//                            ColorTemplate.LIBERTY_COLORS +
-//                            ColorTemplate.PASTEL_COLORS +
-//                            ColorTemplate.getHoloBlue()
-//                    dataSet.colors = colors.toList()
-//                    dataSet.yValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
-//                    dataSet.xValuePosition = PieDataSet.ValuePosition.OUTSIDE_SLICE
-//                    dataSet.sliceSpace = 3f
-//                    dataSet.selectionShift = 5f
-//                    val pieData = PieData(dataSet)
-//                    pieData.setValueTextColor(textColor)
-//                    triggerPercents(showPercent, pieChart, pieData, currency)
-//                    pieChart.data = pieData
-//                    pieChart.highlightValues(null)
-//                    pieChart.invalidate()
-//                }
-//            }
-//        )
 
         Row(
             modifier = Modifier
@@ -163,7 +102,7 @@ fun ReportPieChartView(
                     onClick = { showPercent = !showPercent },
                     role = Role.Checkbox
                 )
-                .padding(start = 8.dp, bottom = 8.dp),
+                .padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Checkbox(

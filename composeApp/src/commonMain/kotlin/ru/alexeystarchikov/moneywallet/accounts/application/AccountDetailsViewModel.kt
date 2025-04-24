@@ -58,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -113,7 +114,7 @@ class AccountDetailsViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            Account(balance = BigDecimal.ZERO) to Currency.UNKNOWN
+            Account(balance = BigDecimal.zero()) to Currency.UNKNOWN
         )
 
     val accountFlow = combine(_accountFlow, _forceAccountUpdate) { account, _ -> account }

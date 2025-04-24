@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 @Stable
@@ -13,7 +14,7 @@ open class ChartItem(
     val Id: Uuid = Uuid.new(),
     val Date: LocalDateTime = currentLocalDateTime(),
     var Title: String = "",
-    var Value: BigDecimal = BigDecimal.ZERO,
+    var Value: BigDecimal = BigDecimal.zero(),
     var ValueText: String = "",
     var count: Int = 0
 ) {
