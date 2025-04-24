@@ -7,21 +7,21 @@ import kotlin.uuid.Uuid
 
 class JVMWidgetHelper : WidgetHelper {
     override suspend fun updateAllWidgets(updateAccounts: Boolean) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override suspend fun updateAllAccountWidgets() {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override suspend fun updateAccountWidgets(
         accounts: List<Account>,
         currencies: Map<Uuid, Currency>
     ) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override suspend fun updateAccountWidget(account: Account, currency: Currency) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 }

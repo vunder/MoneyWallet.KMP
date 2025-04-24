@@ -42,9 +42,7 @@ class JVMAppServices : AppServices {
         exitProcess(0)
     }
 
-    override fun triggerRebirth() {
-        TODO("Not yet implemented")
-    }
+    override fun triggerRebirth() = restartApp()
 
     @Composable
     override fun SelectImage(onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit) {

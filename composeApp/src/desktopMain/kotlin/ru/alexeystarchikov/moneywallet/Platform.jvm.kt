@@ -132,7 +132,6 @@ class JVMPlatform : Platform {
         return format.format(value)
     }
 
-    @OptIn(ExperimentalComposeUiApi::class)
     @Composable
     override fun isPortrait(): Boolean {
         val configuration = LocalWindowInfo.current
