@@ -64,7 +64,7 @@ fun ScheduleItem(
     modifier: Modifier = Modifier,
     item: ScheduleUiModel,
     onClick: () -> Unit,
-    onLingClick: () -> Unit
+    onLongClick: () -> Unit
 ) {
     val calendar = remember(item.date.value) {
         item.date.value.date
@@ -119,7 +119,7 @@ fun ScheduleItem(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .combinedClickable(onClick = onClick, onLongClick = onLingClick)
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .then(modifier)
     ) {
         Text(
@@ -127,7 +127,7 @@ fun ScheduleItem(
                 .fillMaxWidth()
                 .background(color = highlightColor)
                 .padding(horizontal = 4.dp, vertical = 1.dp),
-            text = title,
+            text = title + "1",
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
@@ -315,7 +315,7 @@ fun PreviewScheduleItemIncome() {
                 tags = listOf("123", "ABc:1")
             ),
             onClick = {},
-            onLingClick = {}
+            onLongClick = {}
         )
     }
 }
@@ -341,7 +341,7 @@ fun PreviewScheduleItemExpense() {
                 projectName = "Wife",
             ),
             onClick = {},
-            onLingClick = {}
+            onLongClick = {}
         )
     }
 }
@@ -370,7 +370,7 @@ fun PreviewScheduleItemTransfer() {
                 type = ScheduleType.Once
             ),
             onClick = {},
-            onLingClick = {}
+            onLongClick = {}
         )
     }
 }

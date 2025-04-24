@@ -246,7 +246,7 @@ fun DashboardContent(
                             .animateItem(),
                         item = it,
                         onClick = { onScheduleClick(it.id) },
-                        onLingClick = { contextMenuSchedule = it }
+                        onLongClick = { contextMenuSchedule = it }
                     )
                 }
             }
