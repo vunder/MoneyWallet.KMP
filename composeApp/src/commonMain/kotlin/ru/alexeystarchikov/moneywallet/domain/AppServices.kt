@@ -13,9 +13,6 @@ interface AppServices {
     fun triggerRebirth()
 
     @Composable
-    fun SelectFile(media: String, onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit)
-
-    @Composable
     fun SelectImage(onSelect: (RawSource) -> Unit, onError: (Throwable) -> Unit)
 
     fun shareFile(fullPath: String, title: String = "", mediaType: String = "")

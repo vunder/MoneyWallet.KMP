@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -12,9 +11,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.source
 import kotlinx.io.Sink
 import kotlinx.io.Source
 import kotlinx.io.buffered
@@ -38,13 +37,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.getCrypto
-import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.domain.Progress
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -61,60 +55,37 @@ fun DatabaseRestorePreferencesContent() {
         val viewModel: DatabasePreferencesViewModel = koinViewModel()
         var emptyFileError by remember { mutableStateOf(false) }
         var restoreError by remember { mutableStateOf(false) }
-        val snackbarHostState = LocalSnackbarHostState.current
-        val coroutineScope = rememberCoroutineScope()
-        val appServices = koinInject<AppServices>()
         val fileManager = koinInject<FileManager>()
 
-        var selectFile by remember { mutableStateOf(false) }
-        if (selectFile) {
-            appServices.SelectFile(
-                media = "*/*",
-                onSelect = { source ->
-                    selectFile = false
-                    source.buffered().use { rawSource ->
-                        val header = rawSource.peek().use { x -> x.readByteArray(15) }
-                        if (header.isNotEmpty()) {
-                            val outputPath = fileManager.getDatabasePath("temp.sqlite")
-                            SystemFileSystem.sink(outputPath).buffered().use { sink ->
-                                decode(header, rawSource, sink)
-                                sink.flush()
-                            }
-                        } else {
-                            emptyFileError = true
+        val launcher = rememberFilePickerLauncher { pickedFile ->
+            if (pickedFile != null) {
+                pickedFile.source().buffered().use { rawSource ->
+                    val header = rawSource.peek().use { x -> x.readByteArray(15) }
+                    if (header.isNotEmpty()) {
+                        val outputPath = fileManager.getDatabasePath("temp.sqlite")
+                        SystemFileSystem.sink(outputPath).buffered().use { sink ->
+                            decode(header, rawSource, sink)
+                            sink.flush()
                         }
+                    } else {
+                        emptyFileError = true
                     }
-                    if (!emptyFileError) {
-                        viewModel.restoreDatabase("temp.sqlite") {
-                            if (!it) {
-                                // Removing temp file and all its leftovers
-                                val file = fileManager.getDatabasePath("temp.sqlite")
-                                val files = fileManager.listFiles(file.parent?.toString() ?: "")
-                                    .filter { x -> x.startsWith("temp.sqlite") }
-                                files.forEach { x ->
-                                    SystemFileSystem.delete(fileManager.getDatabasePath(x))
-                                }
-                            }
-                            restoreError = !it
-                        }
-                    }
-                },
-                onError = { e ->
-                    selectFile = false
-                    if (e::class.simpleName == "FileNotFoundException")
-                        coroutineScope.launch {
-                            snackbarHostState.showSnackbar(
-                                "Cannot open file",
-                                duration = SnackbarDuration.Long
-                            )
-                        }
-                    else
-                        CrashesHelper.logError(
-                            e,
-                            "DatabaseRestorePreferences.restoreDatabaseFromIntent"
-                        )
                 }
-            )
+                if (!emptyFileError) {
+                    viewModel.restoreDatabase("temp.sqlite") {
+                        if (!it) {
+                            // Removing temp file and all its leftovers
+                            val file = fileManager.getDatabasePath("temp.sqlite")
+                            val files = fileManager.listFiles(file.parent?.toString() ?: "")
+                                .filter { x -> x.startsWith("temp.sqlite") }
+                            files.forEach { x ->
+                                SystemFileSystem.delete(fileManager.getDatabasePath(x))
+                            }
+                        }
+                        restoreError = !it
+                    }
+                }
+            }
         }
 
         if (emptyFileError) {
@@ -126,9 +97,7 @@ fun DatabaseRestorePreferencesContent() {
             RestoreErrorDialogComponent(error) { restoreError = false }
         }
         RestoreComponent(
-            onClick = {
-                selectFile = true
-            }
+            onClick = { launcher.launch() }
         )
     }
     PrefsDivider()

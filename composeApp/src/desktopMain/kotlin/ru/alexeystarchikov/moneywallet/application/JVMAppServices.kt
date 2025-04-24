@@ -49,16 +49,6 @@ class JVMAppServices : AppServices {
         TODO("Not yet implemented")
     }
 
-    @Composable
-    override fun SelectFile(
-        media: String,
-        onSelect: (RawSource) -> Unit,
-        onError: (Throwable) -> Unit
-    ) {
-//        JFileChooser().showOpenDialog()
-//        java.awt.FileDialog()
-    }
-
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
     }
 

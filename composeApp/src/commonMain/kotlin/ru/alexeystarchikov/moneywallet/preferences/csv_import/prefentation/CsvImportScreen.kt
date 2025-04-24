@@ -4,21 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import kotlinx.coroutines.launch
-import org.koin.compose.koinInject
+import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.source
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.domain.AppServices
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
 
@@ -96,39 +89,15 @@ fun CsvImportScreen(
 
         when (stage) {
             CsvImportConfigurationStep.WelcomeAndFileSelect -> {
-                val snackbarHostState = LocalSnackbarHostState.current
-                val coroutineScope = rememberCoroutineScope()
-                val appServices = koinInject<AppServices>()
-                var selectFile by remember { mutableStateOf(false) }
-
-                if (selectFile) {
-                    appServices.SelectFile(
-                        media = "text/*",
-                        onSelect = {
-                            selectFile = false
-                            viewModel.inputStream = it
-                        },
-                        onError = { e ->
-                            selectFile = false
-                            if (e::class.simpleName == "FileNotFoundException") {
-                                coroutineScope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        "Cannot open file",
-                                        duration = SnackbarDuration.Long
-                                    )
-                                }
-                            } else {
-                                CrashesHelper.logError(e, "CsvImport.FileSelect")
-                            }
-                        }
-                    )
+                val launcher = rememberFilePickerLauncher { pickedFile ->
+                    if (pickedFile != null) {
+                        viewModel.inputStream = pickedFile.source()
+                    }
                 }
 
                 WelcomeAndFileSelectStageContent(
                     modifier = localModifier,
-                    onFileSelect = {
-                        selectFile = true
-                    }
+                    onFileSelect = { launcher.launch() }
                 )
             }
 

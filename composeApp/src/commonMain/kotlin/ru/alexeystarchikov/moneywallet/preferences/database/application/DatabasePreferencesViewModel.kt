@@ -199,7 +199,6 @@ class DatabasePreferencesViewModel(
         )
         widgetHelper.updateAllWidgets(true)
 
-        appServices.triggerRebirth()
         // Removing temp file and all its leftovers
         val file = fileManager.getDatabasePath(path)
         val files = fileManager.listFiles(file.parent?.toString() ?: "")
@@ -207,6 +206,8 @@ class DatabasePreferencesViewModel(
         files.forEach { x ->
             SystemFileSystem.delete(fileManager.getDatabasePath(x))
         }
+
+        appServices.restartApp()
     }
 
     private val _savedBackupsFlow = MutableStateFlow(persistentListOf<SavedBackupModel>())
@@ -364,7 +365,7 @@ class DatabasePreferencesViewModel(
                 }
             }
             appPreferenceAccessor.readyToRestore()
-            appServices.triggerRebirth()
+            appServices.restartApp()
         }
 
     private suspend fun clearTable(tableName: String) {

@@ -119,27 +119,6 @@ class AndroidAppServices(private val context: Context) : AppServices {
     }
 
     @Composable
-    override fun SelectFile(
-        media: String,
-        onSelect: (RawSource) -> Unit,
-        onError: (Throwable) -> Unit
-    ) {
-        val launcher =
-            rememberLauncherForActivityResult(contract = ActivityResultContracts.GetContent()) { uri ->
-                uri?.let {
-                    try {
-                        onSelect(context.contentResolver.openInputStream(uri)!!.asSource())
-                    } catch (e: Throwable) {
-                        onError(e)
-                    }
-                }
-            }
-        LaunchedEffect(Unit) {
-            launcher.launch(media)
-        }
-    }
-
-    @Composable
     override fun SelectImage(
         onSelect: (RawSource) -> Unit,
         onError: (Throwable) -> Unit
