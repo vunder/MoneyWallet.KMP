@@ -30,6 +30,7 @@ import moneywallet.composeapp.generated.resources.account_type_loan
 import moneywallet.composeapp.generated.resources.account_type_other
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.accounts.presentation.getAccountTypeText
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -38,7 +39,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun AccountListItem(
     item: AccountUiModel,
@@ -63,19 +63,7 @@ fun AccountListItem(
             )
             Row {
                 Text(
-                    text = stringResource(
-                        when (item.type) {
-                            AccountType.BankAccount -> Res.string.account_type_bankaccount
-                            AccountType.Cash -> Res.string.account_type_cash
-                            AccountType.Credit -> Res.string.account_type_credit
-                            AccountType.CreditCard -> Res.string.account_type_creditcard
-                            AccountType.DebitCard -> Res.string.account_type_debitcard
-                            AccountType.Investments -> Res.string.account_type_investments
-                            AccountType.Loan -> Res.string.account_type_loan
-                            AccountType.Deposit -> Res.string.account_type_deposit
-                            AccountType.Other -> Res.string.account_type_other
-                        }
-                    ),
+                    text = getAccountTypeText(item.type),
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
