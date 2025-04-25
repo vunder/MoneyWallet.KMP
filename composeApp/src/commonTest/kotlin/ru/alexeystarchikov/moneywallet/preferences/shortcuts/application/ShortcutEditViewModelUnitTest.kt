@@ -5,16 +5,18 @@ import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
-import dev.mokkery.verify
 import kotlinx.coroutines.flow.flowOf
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.uuid.Uuid
 
 class ShortcutEditViewModelUnitTest {
@@ -27,7 +29,6 @@ class ShortcutEditViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-
         savedStateHandleMock = SavedStateHandle()
 
         val databaseMock = mock<IMoneyWalletDatabase> {
@@ -57,7 +58,7 @@ class ShortcutEditViewModelUnitTest {
 
         sut.setReceiverId(id)
 
-        verify { savedStateHandleMock["receiverId"] = id }
+        assertEquals(id.asString(), savedStateHandleMock["receiverId"])
     }
 
     @Test
@@ -66,7 +67,57 @@ class ShortcutEditViewModelUnitTest {
 
         sut.setAccountId(id)
 
-        verify { savedStateHandleMock["accountId"] = id }
+        assertEquals(id.asString(), savedStateHandleMock["accountId"])
+    }
+
+    @Test
+    fun `setCategoryId should set categoryId state`() {
+        val id = Uuid.random()
+
+        sut.setCategoryId(id)
+
+        assertEquals(id.asString(), savedStateHandleMock["categoryId"])
+    }
+
+    @Test
+    fun `setCategoryId should remove transferAccountId state`() {
+        savedStateHandleMock["transferAccountId"] = Uuid.random().asString()
+
+        sut.setCategoryId(Uuid.random())
+
+        assertFalse(savedStateHandleMock.contains("transferAccountId"))
+    }
+
+    @Test
+    fun `setCategoryId should set categoryOrAccount to category`() {
+        sut.setCategoryId(Uuid.random())
+
+        assertEquals("category", savedStateHandleMock["categoryOrAccount"])
+    }
+
+    @Test
+    fun `setTransferAccountId should set transferAccountId state`() {
+        val id = Uuid.random()
+
+        sut.setTransferAccountId(id)
+
+        assertEquals(id.asString(), savedStateHandleMock["transferAccountId"])
+    }
+
+    @Test
+    fun `setTransferAccountId should remove categoryId state`() {
+        savedStateHandleMock["categoryId"] = Uuid.random().asString()
+
+        sut.setTransferAccountId(Uuid.random())
+
+        assertFalse(savedStateHandleMock.contains("categoryId"))
+    }
+
+    @Test
+    fun `setTransferAccountId should set categoryOrAccount to account`() {
+        sut.setTransferAccountId(Uuid.random())
+
+        assertEquals("account", savedStateHandleMock["categoryOrAccount"])
     }
 
     @Test
@@ -75,21 +126,21 @@ class ShortcutEditViewModelUnitTest {
 
         sut.setProjectId(id)
 
-        verify { savedStateHandleMock["projectId"] = id }
+        assertEquals(id.asString(), savedStateHandleMock["projectId"])
     }
 
     @Test
     fun `setCanReadContacts should set can-read-contacts state`() {
         sut.setCanReadContacts(true)
 
-        verify { savedStateHandleMock["can-read-contacts"] = true }
+        assertEquals(true, savedStateHandleMock["can-read-contacts"])
     }
 
     @Test
     fun `addTag should add tags`() {
         sut.addTag("t1")
 
-        verify { savedStateHandleMock["tags"] = listOf("t1") }
+        assertContentEquals(listOf("t1"), savedStateHandleMock["tags"])
     }
 
     @Test

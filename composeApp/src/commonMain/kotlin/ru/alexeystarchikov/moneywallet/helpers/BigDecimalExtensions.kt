@@ -24,7 +24,7 @@ fun String.convertToBigDecimal(): BigDecimal =
     Json.decodeFromString(BigDecimalArraySerializer, this)
 
 inline fun <T> Iterable<T>.sumBigDecimal(selector: (T) -> BigDecimal): BigDecimal {
-    var sum: BigDecimal = BigDecimal.fromInt(1, BigDecimalTypeConverter.DECIMAL_MODE)
+    var sum: BigDecimal = BigDecimal.zero()
     for (element in this) {
         sum += selector(element)
     }
