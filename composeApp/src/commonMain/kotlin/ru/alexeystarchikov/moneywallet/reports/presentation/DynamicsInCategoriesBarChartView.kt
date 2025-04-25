@@ -75,7 +75,10 @@ fun DynamicsInCategoriesBarChartView(
             modifier = Modifier.fillMaxSize(),
             xAxisModel = remember { CategoryAxisModel(data.map { it.Title }) },
             yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0),
-            yAxisLabels = { HumanReadable.abbreviation(it) }
+            yAxisLabels = { HumanReadable.abbreviation(it) },
+            zoomEnabled = true,
+            allowIndependentZoom = true,
+            panEnabled = true
         ) {
             GroupedVerticalBarPlot {
                 data[0].months.indices.forEach { index ->

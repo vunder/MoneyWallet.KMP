@@ -11,6 +11,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.unpackFloat2
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
@@ -74,7 +75,10 @@ fun ReportLineChartView(
         modifier = modifier,
         xAxisModel = remember { CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
         yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
-        yAxisLabels = { HumanReadable.abbreviation(it) }
+        yAxisLabels = { HumanReadable.abbreviation(it) },
+        zoomEnabled = true,
+        allowIndependentZoom = true,
+        panEnabled = true
     ) {
         LinePlot(
             data = list.map { Point(dateFormat.format(it.Date), it.Value.toFloat()) },

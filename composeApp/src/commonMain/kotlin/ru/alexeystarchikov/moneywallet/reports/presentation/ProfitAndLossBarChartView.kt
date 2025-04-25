@@ -87,7 +87,10 @@ fun ProfitAndLossBarChartView(
         modifier = modifier,
         xAxisModel = remember { CategoryAxisModel(dates) },
         yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
-        yAxisLabels = { HumanReadable.abbreviation(it) }
+        yAxisLabels = { HumanReadable.abbreviation(it) },
+        zoomEnabled = true,
+        allowIndependentZoom = true,
+        panEnabled = true
     ) {
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
