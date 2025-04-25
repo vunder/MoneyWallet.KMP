@@ -1,13 +1,18 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.legend.FlowLegend
@@ -29,6 +34,7 @@ import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -39,7 +45,7 @@ fun AccountBalanceLineChartView(
     modifier: Modifier,
     frequency: ReportFrequency,
     list: ImmutableList<ChartItem>,
-//    currency: Currency
+    currency: Currency
 ) {
     if (list.isEmpty())
         return
@@ -85,7 +91,7 @@ fun AccountBalanceLineChartView(
         ) {
             data.forEachIndexed { index, account ->
                 LinePlot(
-                    account.data.map { item ->
+                    data = account.data.map { item ->
                         Point(
                             dateFormat.format(item.Date),
                             item.Value.toFloat()
@@ -94,7 +100,22 @@ fun AccountBalanceLineChartView(
                     lineStyle = LineStyle(
                         brush = SolidColor(colors[index % colors.size]),
                         strokeWidth = 3.dp
-                    )
+                    ),
+                    symbol = {
+                        Box(Modifier.drawBehind {
+                            drawCircle(
+                                color = colors[index % colors.size],
+                                radius = 10f,
+                                alpha = 0.5f
+                            )
+                        }) {
+                            Text(
+                                modifier = Modifier.padding(bottom = 30.dp),
+                                text = currency.amountToText(BigDecimal.fromFloat(it.y)),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
                 )
             }
         }

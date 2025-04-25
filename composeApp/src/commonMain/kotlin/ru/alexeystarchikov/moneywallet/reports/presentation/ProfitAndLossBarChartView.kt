@@ -1,13 +1,20 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import io.github.koalaplot.core.bar.DefaultVerticalBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
-import io.github.koalaplot.core.bar.solidBar
 import io.github.koalaplot.core.line.AreaBaseline
 import io.github.koalaplot.core.line.AreaPlot
 import io.github.koalaplot.core.style.AreaStyle
@@ -27,6 +34,7 @@ import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -42,7 +50,7 @@ fun ProfitAndLossBarChartView(
 //    title: String,
     frequency: ReportFrequency,
     list: ImmutableList<ChartItem>,
-//    currency: Currency
+    currency: Currency
 ) {
     if (list.isEmpty())
         return
@@ -83,12 +91,34 @@ fun ProfitAndLossBarChartView(
     ) {
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
-                item(date, 0f, data[dateIndex].profit.floatValue(false), solidBar(PROFIT_COLOR))
+                item(date, 0f, data[dateIndex].profit.floatValue(false)) {
+                    DefaultVerticalBar(
+                        brush = SolidColor(PROFIT_COLOR),
+                        shape = RectangleShape,
+                        hoverElement = {
+                            Text(
+                                text = data[dateIndex].profitText,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    )
+                }
             }
         }
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
-                item(date, 0f, data[dateIndex].loss.floatValue(false), solidBar(LOSS_COLOR))
+                item(date, 0f, data[dateIndex].loss.floatValue(false)) {
+                    DefaultVerticalBar(
+                        brush = SolidColor(LOSS_COLOR),
+                        shape = RectangleShape,
+                        hoverElement = {
+                            Text(
+                                text = data[dateIndex].lossText,
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    )
+                }
             }
         }
 
@@ -100,7 +130,18 @@ fun ProfitAndLossBarChartView(
                 brush = SolidColor(DIFF_COLOR),
                 alpha = 0.5f,
             ),
-            areaBaseline = AreaBaseline.ConstantLine(0f)
+            areaBaseline = AreaBaseline.ConstantLine(0f),
+            symbol = {
+                Box(Modifier.drawBehind {
+                    drawCircle(color = DIFF_COLOR, radius = 10f, alpha = 0.5f)
+                }) {
+                    Text(
+                        modifier = Modifier.padding(bottom = 30.dp),
+                        text = currency.amountToText(BigDecimal.fromFloat(it.y)),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
         )
     }
 }

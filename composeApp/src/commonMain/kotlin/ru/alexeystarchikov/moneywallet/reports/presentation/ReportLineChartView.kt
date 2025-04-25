@@ -1,11 +1,17 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -23,6 +29,7 @@ import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 
@@ -33,7 +40,7 @@ fun ReportLineChartView(
     frequency: ReportFrequency,
 //    title: String,
     list: ImmutableList<ChartItem>,
-//    currency: Currency
+    currency: Currency
 ) {
     if (list.isEmpty())
         return
@@ -62,6 +69,7 @@ fun ReportLineChartView(
         .maxOf { it.Value }
         .toFloat()
 
+    val color = Color(107, 212, 224)
     XYGraph(
         modifier = modifier,
         xAxisModel = remember { CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
@@ -70,7 +78,18 @@ fun ReportLineChartView(
     ) {
         LinePlot(
             data = list.map { Point(dateFormat.format(it.Date), it.Value.toFloat()) },
-            lineStyle = LineStyle(brush = SolidColor(Color(107, 212, 224)), strokeWidth = 3.dp)
+            lineStyle = LineStyle(brush = SolidColor(color), strokeWidth = 3.dp),
+            symbol = {
+                Box(Modifier.drawBehind {
+                    drawCircle(color = color, radius = 10f, alpha = 0.5f)
+                }) {
+                    Text(
+                        modifier = Modifier.padding(bottom = 30.dp),
+                        text = currency.amountToText(BigDecimal.fromFloat(it.y)),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                }
+            }
         )
     }
 
