@@ -18,6 +18,7 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
+import nl.jacobras.humanreadable.HumanReadable
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Platform
@@ -65,6 +66,7 @@ fun ReportLineChartView(
         modifier = modifier,
         xAxisModel = remember { CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
         yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
+        yAxisLabels = { HumanReadable.abbreviation(it) }
     ) {
         LinePlot(
             data = list.map { Point(dateFormat.format(it.Date), it.Value.toFloat()) },

@@ -25,6 +25,7 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
+import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
@@ -79,7 +80,8 @@ fun AccountBalanceLineChartView(
         XYGraph(
             modifier = Modifier.fillMaxSize(),
             xAxisModel = remember { CategoryAxisModel(dates) },
-            yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0)
+            yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
+            yAxisLabels = { HumanReadable.abbreviation(it) }
         ) {
             data.forEachIndexed { index, account ->
                 LinePlot(

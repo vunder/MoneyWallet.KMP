@@ -21,6 +21,7 @@ import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
+import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
@@ -73,7 +74,8 @@ fun DynamicsInCategoriesBarChartView(
         XYGraph(
             modifier = Modifier.fillMaxSize(),
             xAxisModel = remember { CategoryAxisModel(data.map { it.Title }) },
-            yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0)
+            yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0),
+            yAxisLabels = { HumanReadable.abbreviation(it) }
         ) {
             GroupedVerticalBarPlot {
                 data[0].months.indices.forEach { index ->
