@@ -308,7 +308,6 @@ kotlin {
             implementation(libs.moko.permissions.contacts)
             implementation(libs.moko.permissions.location)
             implementation(libs.urlencoder)
-//            implementation(libs.peekaboo.image.picker)
             implementation(libs.filekit.dialogs.compose)
 
             // Java lib for Excel files
@@ -601,6 +600,16 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "ru.alexeystarchikov.moneywallet"
             packageVersion = getFullDesktopVersion()
+
+            linux {
+                iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
+            }
+            macOS {
+                iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
+            }
+            windows {
+                iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
+            }
         }
     }
 }

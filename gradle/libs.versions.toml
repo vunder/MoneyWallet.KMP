@@ -69,7 +69,6 @@ ksoup = "0.2.2"
 bignum = "0.3.10"
 moko = "0.19.1"
 urlencoder = "1.6.0"
-peekaboo = "0.5.2"
 adaptive = "1.0.1"
 windowsizeclass = "1.7.3"
 filekit = "0.10.0-beta02"
@@ -184,7 +183,6 @@ moko-permissions-compose = { module = "dev.icerock.moko:permissions-compose", ve
 moko-permissions-contacts = { module = "dev.icerock.moko:permissions-contacts", version.ref = "moko" }
 moko-permissions-location = { module = "dev.icerock.moko:permissions-location", version.ref = "moko" }
 urlencoder = { module = "net.thauvin.erik.urlencoder:urlencoder-lib", version.ref = "urlencoder" }
-peekaboo-image-picker = { module = "io.github.onseok:peekaboo-image-picker", version.ref = "peekaboo" }
 filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose", version.ref = "filekit" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
