@@ -22,8 +22,10 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
@@ -39,8 +41,10 @@ class ShortcutEditViewModel(
     private val provider: ShortcutsProvider,
     private val contactsReader: SystemContactsProvider
 ) : ViewModel() {
-    //    private val categoryId = savedStateHandle.getStateFlow<Uuid?>("categoryId", null)
-    private val accountId = savedStateHandle.getStateFlow<Uuid?>("accountId", null)
+    //    private val categoryId = savedStateHandle.getStateFlow<String?>("categoryId", null)
+//    .map { it?.toUUID() }
+    private val accountId = savedStateHandle.getStateFlow<String?>("accountId", null)
+        .map { it?.toUUID() }
         .flatMapLatest {
             if (it != null)
                 flowOf(it)
@@ -62,7 +66,8 @@ class ShortcutEditViewModel(
         .flatMapLatest { type ->
             Log.d("", "categoryIdOrAccountId $type")
             if (type == "category") {
-                savedStateHandle.getStateFlow<Uuid?>("categoryId", null)
+                savedStateHandle.getStateFlow<String?>("categoryId", null)
+                    .map { it?.toUUID() }
                     .flatMapLatest { id ->
                         if (id != null)
                             database.categoryDao.getFlow(id).map { it?.fullName }
@@ -70,7 +75,8 @@ class ShortcutEditViewModel(
                             flowOf(null)
                     }
             } else {
-                savedStateHandle.getStateFlow<Uuid?>("transferAccountId", null)
+                savedStateHandle.getStateFlow<String?>("transferAccountId", null)
+                    .map { it?.toUUID() }
                     .flatMapLatest { id ->
                         if (id != null)
                             database.accountDao.getLive(id).map { it?.name?.let { t -> "[$t]" } }
@@ -83,7 +89,9 @@ class ShortcutEditViewModel(
         .flatMapLatest { id ->
             if (id != null)
                 database.accountDao.getLive(id).onEach {
-                    if (savedStateHandle.get<Uuid>("accountId")?.isNotEmpty() != true && it != null)
+                    if (savedStateHandle.get<String?>("accountId")?.toUUID()
+                            ?.isNotEmpty() != true && it != null
+                    )
                         savedStateHandle["accountId"] = it.id
                 }
             else
@@ -102,10 +110,12 @@ class ShortcutEditViewModel(
     ) { account, amount ->
         account.second.amountToText(amount)
     }
-    val receiverText = savedStateHandle.getStateFlow<Uuid?>("receiverId", null)
+    val receiverText = savedStateHandle.getStateFlow<String?>("receiverId", null)
+        .map { it?.toUUID() }
         .map { if (it != null) database.receiverDao.get(it) else null }
         .map { it?.name }
-    val projectText = savedStateHandle.getStateFlow<Uuid?>("projectId", null)
+    val projectText = savedStateHandle.getStateFlow<String?>("projectId", null)
+        .map { it?.toUUID() }
         .map { if (it != null) database.projectDao.get(it) else null }
         .map { it?.fullName }
     val isConfirmed get() = savedStateHandle.get<Boolean>("confirmation") ?: false
@@ -147,22 +157,22 @@ class ShortcutEditViewModel(
     fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value)
 
     fun setCategoryId(value: Uuid?) {
-        savedStateHandle.remove<Uuid?>("transferAccountId")
-        savedStateHandle["categoryId"] = value
+        savedStateHandle.remove<String?>("transferAccountId")
+        savedStateHandle["categoryId"] = value?.asString()
         savedStateHandle["categoryOrAccount"] = "category"
     }
 
     fun setTransferAccountId(value: Uuid?) {
-        savedStateHandle.remove<Uuid?>("categoryId")
-        savedStateHandle["transferAccountId"] = value
+        savedStateHandle.remove<String?>("categoryId")
+        savedStateHandle["transferAccountId"] = value?.asString()
         savedStateHandle["categoryOrAccount"] = "account"
     }
 
-    fun setReceiverId(value: Uuid?) = savedStateHandle.set("receiverId", value)
+    fun setReceiverId(value: Uuid?) = savedStateHandle.set("receiverId", value?.asString())
 
-    fun setAccountId(value: Uuid) = savedStateHandle.set("accountId", value)
+    fun setAccountId(value: Uuid) = savedStateHandle.set("accountId", value.asString())
 
-    fun setProjectId(value: Uuid?) = savedStateHandle.set("projectId", value)
+    fun setProjectId(value: Uuid?) = savedStateHandle.set("projectId", value?.asString())
 
     fun saveShortcut(
         shortText: String,
