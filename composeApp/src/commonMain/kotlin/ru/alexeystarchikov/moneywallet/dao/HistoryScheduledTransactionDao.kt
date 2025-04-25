@@ -4,6 +4,7 @@ import androidx.paging.PagingSource
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
@@ -41,6 +42,7 @@ ORDER BY ProcessingDate DESC
     """
     )
     @TypeConverters(UUIDTypeConverter::class)
+    @Transaction
     fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
 
     //4 - ScheduleEditHistory.Postpone

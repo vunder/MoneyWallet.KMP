@@ -31,7 +31,7 @@ interface ServiceDao {
     suspend fun getRateWithLatestDate(currencyId: Uuid): List<CurrencyRate>
 
     @RewriteQueriesToDropUnusedColumns
-    @Query("SELECT MIN(BudgetCategoryID) AS BudgetCategoryID, CategoryCategoryID, ParentBudgetBudgetID, COUNT(*) as cnt FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING cnt > 1")
+    @Query("SELECT MIN(BudgetCategoryID) AS BudgetCategoryID, CategoryCategoryID, ParentBudgetBudgetID FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING COUNT(1) > 1")
     suspend fun getBudgetCategoryDuplicates(): List<BudgetCategory>
 
     @Query("DELETE FROM BudgetCategory WHERE BudgetCategoryID<>:budgetCategoryId AND CategoryCategoryID=:categoryId AND ParentBudgetBudgetID=:budgetId")
