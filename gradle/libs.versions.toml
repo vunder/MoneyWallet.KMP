@@ -1,6 +1,5 @@
 [versions]
 agp = "8.7.2"
-compose-multiplatform = "1.8.0-beta02"
 # Android
 android-compileSdk = "35"
 android-minSdk = "26"
@@ -36,7 +35,6 @@ hms-maps = "6.11.2.301"
 hms-scanplus = "2.12.0.301"
 huawei-publish = "1.4.2"
 kotlin-ksp = "2.1.20-2.0.0"
-androidx-lifecycle = "2.8.4"
 maps-compose = "6.4.4"
 koalaplot = "0.8.0"
 msal = "5.10.0"
@@ -74,6 +72,8 @@ windowsizeclass = "1.7.3"
 filekit = "0.10.0-beta02"
 
 kotlin = "2.1.20"
+compose-multiplatform = "1.8.0-beta02"
+androidx-lifecycle = "2.8.4"
 kotlinx-coroutines = "1.10.1"
 
 kover = "0.9.1"

@@ -106,7 +106,7 @@ fun AccountBalanceLineChartView(
                             drawCircle(
                                 color = colors[index % colors.size],
                                 radius = 10f,
-                                alpha = 0.5f
+                                alpha = 0.4f
                             )
                         }) {
                             Text(
