@@ -1,13 +1,23 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
+import io.github.koalaplot.core.ChartLayout
+import io.github.koalaplot.core.Symbol
+import io.github.koalaplot.core.bar.DefaultVerticalBar
 import io.github.koalaplot.core.bar.GroupedVerticalBarPlot
-import io.github.koalaplot.core.bar.solidBar
+import io.github.koalaplot.core.legend.FlowLegend
+import io.github.koalaplot.core.legend.LegendLocation
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
-import io.github.koalaplot.core.util.generateHueColorPalette
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
@@ -49,16 +59,45 @@ fun DynamicsInCategoriesBarChartView(
         Color(0xFFFF9800)
     )
 
-    XYGraph(
+    ChartLayout(
         modifier = modifier,
-        xAxisModel = remember { CategoryAxisModel(data.map { it.Title }) },
-        yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0)
+        legend = {
+            FlowLegend(
+                itemCount = data[0].months.size,
+                symbol = { Symbol(shape = RectangleShape, fillBrush = SolidColor(colors[it])) },
+                label = { Text(data[0].months[it].Title) }
+            )
+        },
+        legendLocation = LegendLocation.BOTTOM
     ) {
-        GroupedVerticalBarPlot {
-            data[0].months.indices.forEach { index ->
-                series(solidBar(color = colors[index])) {
-                    data.forEach {
-                        item(it.Title, 0f, it.months[index].Value.abs().toFloat())
+        XYGraph(
+            modifier = Modifier.fillMaxSize(),
+            xAxisModel = remember { CategoryAxisModel(data.map { it.Title }) },
+            yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0)
+        ) {
+            GroupedVerticalBarPlot {
+                data[0].months.indices.forEach { index ->
+                    series {
+                        data.forEach {
+                            item(it.Title, 0f, it.months[index].Value.abs().toFloat()) {
+                                DefaultVerticalBar(
+                                    brush = SolidColor(colors[index]),
+                                    shape = RectangleShape,
+                                    hoverElement = {
+                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                            Text(
+                                                text = it.months[index].Title,
+                                                style = MaterialTheme.typography.labelMedium
+                                            )
+                                            Text(
+                                                text = it.months[index].ValueText,
+                                                style = MaterialTheme.typography.bodyMedium
+                                            )
+                                        }
+                                    }
+                                )
+                            }
+                        }
                     }
                 }
             }
