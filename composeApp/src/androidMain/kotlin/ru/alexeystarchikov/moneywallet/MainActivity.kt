@@ -1,13 +1,10 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -19,7 +16,6 @@ import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
@@ -54,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppAnalyticsDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
+import ru.alexeystarchikov.moneywallet.presentation.RequestNotificationsPermissions
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -87,8 +84,6 @@ class MainActivity : ComposableActivityBase() {
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
     private lateinit var subscriptionHelper: GooglePlaySubscriptionHelper
-    private var notificationPermission =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
     private val eventReceiver = EventsReceiver()
@@ -175,11 +170,6 @@ class MainActivity : ComposableActivityBase() {
             }
         }
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-            && !NotificationManagerCompat.from(this).areNotificationsEnabled()
-        )
-            notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
-
         CoroutineScope(Dispatchers.IO).launch {
             if (databasePreferenceAccessor.autoRunDatabaseCheckFlow.first())
                 DatabaseMaintenanceWorker.runPeriodically(this@MainActivity)
@@ -207,6 +197,8 @@ class MainActivity : ComposableActivityBase() {
 
     @Composable
     override fun ScreenContent() {
+        RequestNotificationsPermissions()
+
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
 
