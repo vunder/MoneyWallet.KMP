@@ -4,12 +4,15 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
@@ -20,7 +23,9 @@ class MainViewModel(
     syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val authWrapper: AuthLayerWrapper,
     private val appAnalytics: AppAnalytics,
-    private val syncStatusProvider: SynchronizationStatusProvider
+    private val syncStatusProvider: SynchronizationStatusProvider,
+    appRateStorage: AppRateStorage,
+    appRate: AppRate
 ) : ViewModel() {
     private var sendAnalytics = false
 
@@ -45,6 +50,10 @@ class MainViewModel(
         syncStatusProvider.launchOnce(authWrapper.userId, authWrapper.authHeader)
         return true
     }
+
+    val everAskedForTracking = analyticsPreferenceAccessor.everAskedForTracking
+
+    val shouldShowAppRateDialog = appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() }
 
     init {
         viewModelScope.launch {

@@ -1,28 +1,106 @@
 package ru.alexeystarchikov.moneywallet
 
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
+import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
+import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppAnalyticsDialog
+import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
+import ru.alexeystarchikov.moneywallet.presentation.RequestNotificationsPermissions
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+lateinit var localSubscriptionHelper: SubscriptionHelper
 
 @Composable
 @Preview
 fun App() {
     AppTheme {
+        RequestNotificationsPermissions()
+
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
 
+        val eventReceiver = remember { EventsReceiver() }
+
+        LaunchedEffect(Unit) {
+            eventReceiver.unsubscribe()
+            eventReceiver.subscribe<ShowSnackbarMessageEvent> {
+                val result = snackbarHostState.showSnackbar(
+                    message = it.message,
+                    actionLabel = it.action,
+                    duration = SnackbarDuration.Long
+                )
+                if (result == SnackbarResult.ActionPerformed)
+                    it.onAction.invoke()
+            }
+        }
+
+        val localLifecycleOwner = LocalLifecycleOwner.current
+        val mainVM = koinInject<MainViewModel>()
+        LaunchedEffect(Unit) {
+            localLifecycleOwner.lifecycleScope.launch {
+                navController.currentBackStackEntryFlow.collect {
+//                    navController.previousBackStackEntry?.let { prev ->
+//                        screenLogger.pageEnd(prev.destination.route ?: "")
+//                    }
+                    Log.d("", "main-navigation=${it.destination.route}")
+                    mainVM.trackScreen(
+                        it.destination.route?.replace(
+                            BuildKonfig.APPLICATION_ID,
+                            ""
+                        )?.trim('.') ?: ""
+                    )
+                }
+            }
+        }
+
+        val showAnalyticsDialog = remember { mutableStateOf(false) }
+        AppAnalyticsDialogWrapper(showAnalyticsDialog)
+        LaunchedEffect(Unit) {
+            mainVM.everAskedForTracking.collect {
+                if (!it && !showAnalyticsDialog.value)
+                    showAnalyticsDialog.value = true
+            }
+        }
+
+        val showAppRateDialog = remember { mutableStateOf(false) }
+        AppRateDialogWrapper(showAppRateDialog)
+        LaunchedEffect(Unit) {
+            mainVM.shouldShowAppRateDialog.collect {
+                if (it && !showAppRateDialog.value)
+                    showAppRateDialog.value = true
+            }
+        }
+
         CompositionLocalProvider(
-//            LocalSubscriptionHelper provides subscriptionHelper,
+            LocalSubscriptionHelper provides localSubscriptionHelper,
             LocalSnackbarHostState provides snackbarHostState
         ) {
 
@@ -43,5 +121,65 @@ fun App() {
                 tabChangeCallBack = {}
             )
         }
+    }
+}
+
+@Composable
+fun AppAnalyticsDialogWrapper(state: MutableState<Boolean>) {
+    if (state.value) {
+        val analyticsPreferenceAccessor = koinInject<AnalyticsPreferenceAccessor>()
+        val appTracerConfigurator = koinInject<AppTracerConfigurator>()
+
+        AppAnalyticsDialog(
+            onAgree = {
+                state.value = false
+                CoroutineScope(Dispatchers.IO).launch {
+                    analyticsPreferenceAccessor.setEverAskedForTracking(true)
+                    analyticsPreferenceAccessor.setSendAnalytics(true)
+                    analyticsPreferenceAccessor.setCrashReports(true)
+                    appTracerConfigurator.init(
+                        analyticReports = true,
+                        crashReports = true
+                    )
+                }
+            },
+            onDisagree = {
+                state.value = false
+                CoroutineScope(Dispatchers.IO).launch {
+                    analyticsPreferenceAccessor.setEverAskedForTracking(true)
+                    analyticsPreferenceAccessor.setSendAnalytics(false)
+                    analyticsPreferenceAccessor.setCrashReports(false)
+                    appTracerConfigurator.stop()
+                }
+            }
+        )
+    }
+}
+
+@Composable
+fun AppRateDialogWrapper(state: MutableState<Boolean>) {
+    if (state.value) {
+        val appReviewLauncher = koinInject<AppReviewLauncher>()
+        val appRateStorage = koinInject<AppRateStorage>()
+
+        AppRateDialog(
+            onDismiss = { state.value = false },
+            onLaunchReview = {
+                state.value = false
+                appReviewLauncher.launchReview()
+            },
+            onDeclineReview = {
+                state.value = false
+                CoroutineScope(Dispatchers.IO).launch {
+                    appRateStorage.setAgreeShowDialog(false)
+                }
+            },
+            onReviewLater = {
+                state.value = false
+                CoroutineScope(Dispatchers.IO).launch {
+                    appRateStorage.setRemindInterval()
+                }
+            }
+        )
     }
 }

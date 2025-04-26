@@ -10,6 +10,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.models.Theme
 
 fun main() {
@@ -37,6 +38,24 @@ fun main() {
 //            Theme.Light -> "light"
 //        }
 //    )
+
+    localSubscriptionHelper = object : SubscriptionHelper {
+        override fun setShowProgressHandler(handler: ((String) -> Unit)?) {
+//            TODO("Not yet implemented")
+        }
+
+        override fun setHideProgressHandler(handler: (() -> Unit)?) {
+//            TODO("Not yet implemented")
+        }
+
+        override fun setErrorHandler(handler: (() -> Unit)?) {
+//            TODO("Not yet implemented")
+        }
+
+        override fun launchBilling(onError: (String) -> Unit) {
+//            TODO("Not yet implemented")
+        }
+    }
 
     application {
         Window(

@@ -158,7 +158,18 @@ val transactionProcessingModule = module {
 expect val databaseModule: Module
 
 val viewModelsModule = module {
-    viewModel { MainViewModel(get(), get(), get(), get(named("GenericSync")), get(), get()) }
+    viewModel {
+        MainViewModel(
+            get(),
+            get(),
+            get(),
+            get(named("GenericSync")),
+            get(),
+            get(),
+            get(),
+            get()
+        )
+    }
     viewModelOf(::ScanQrCodeViewModel)
     viewModelOf(::DashboardViewModel)
     viewModelOf(::ScheduledTransactionsViewModel)

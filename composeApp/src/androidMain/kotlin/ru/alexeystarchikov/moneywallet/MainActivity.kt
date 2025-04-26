@@ -12,7 +12,6 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,7 +31,6 @@ import me.kosert.flowbus.subscribe
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
@@ -46,9 +44,6 @@ import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
-import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppAnalyticsDialog
-import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
 import ru.alexeystarchikov.moneywallet.presentation.RequestNotificationsPermissions
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
@@ -70,14 +65,12 @@ class MainActivity : ComposableActivityBase() {
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
-    private val appTracerConfigurator: AppTracerConfigurator by inject()
     private var passwordProtection = false
     private var lockInBackground = false
     private var sendAnalyticsData = false
 
     private val purchaseService: PurchaseService by inject()
     private val licenseService: LicenseService by inject()
-    private val appReviewLauncher: AppReviewLauncher by inject()
     private val appRateStorage: AppRateStorage by inject()
     private val appRate: AppRate by inject()
 
@@ -290,60 +283,6 @@ class MainActivity : ComposableActivityBase() {
                 // Going "back" when opening from the main icon and the app is already in the background
                 LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher?.onBackPressed()
             }
-        }
-    }
-
-    @Composable
-    private fun AppAnalyticsDialogWrapper(state: MutableState<Boolean>) {
-        if (state.value) {
-            AppAnalyticsDialog(
-                onAgree = {
-                    state.value = false
-                    CoroutineScope(Dispatchers.IO).launch {
-                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
-                        analyticsPreferenceAccessor.setSendAnalytics(true)
-                        analyticsPreferenceAccessor.setCrashReports(true)
-                        appTracerConfigurator.init(
-                            analyticReports = true,
-                            crashReports = true
-                        )
-                    }
-                },
-                onDisagree = {
-                    state.value = false
-                    CoroutineScope(Dispatchers.IO).launch {
-                        analyticsPreferenceAccessor.setEverAskedForTracking(true)
-                        analyticsPreferenceAccessor.setSendAnalytics(false)
-                        analyticsPreferenceAccessor.setCrashReports(false)
-                        appTracerConfigurator.stop()
-                    }
-                }
-            )
-        }
-    }
-
-    @Composable
-    private fun AppRateDialogWrapper(state: MutableState<Boolean>) {
-        if (state.value) {
-            AppRateDialog(
-                onDismiss = { state.value = false },
-                onLaunchReview = {
-                    state.value = false
-                    appReviewLauncher.launchReview()
-                },
-                onDeclineReview = {
-                    state.value = false
-                    CoroutineScope(Dispatchers.IO).launch {
-                        appRateStorage.setAgreeShowDialog(false)
-                    }
-                },
-                onReviewLater = {
-                    state.value = false
-                    CoroutineScope(Dispatchers.IO).launch {
-                        appRateStorage.setRemindInterval()
-                    }
-                }
-            )
         }
     }
 
