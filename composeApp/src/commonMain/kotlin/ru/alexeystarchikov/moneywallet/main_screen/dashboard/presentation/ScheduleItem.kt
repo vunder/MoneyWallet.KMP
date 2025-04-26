@@ -127,7 +127,7 @@ fun ScheduleItem(
                 .fillMaxWidth()
                 .background(color = highlightColor)
                 .padding(horizontal = 4.dp, vertical = 1.dp),
-            text = title + "1",
+            text = title,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.bodyMedium.copy(
                 fontSize = 14.sp,
