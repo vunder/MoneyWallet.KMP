@@ -29,7 +29,6 @@ fun main() {
 //        useDynamicColors = appPrefs.useDynamicColorFlow.first()
     }
 
-    System.setProperty("apple.awt.application.name", "Money Wallet")
 //    System.setProperty(
 //        "apple.awt.application.appearance",
 //        when (theme) {

@@ -138,6 +138,7 @@ kotlin {
 //        }
 //    }
     jvm("desktop")
+    // mingwX64() - windows
 
     sourceSets {
         val desktopMain by getting
@@ -606,6 +607,7 @@ compose.desktop {
             }
             macOS {
                 iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
+                jvmArgs("-Dapple.awt.application.name=Money Wallet")
             }
             windows {
                 iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
