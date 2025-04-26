@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentati
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pageview
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,7 +38,6 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun EditAndExecuteTemplate(
     position: TimelineNodePosition,
