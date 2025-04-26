@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.LocalWindowInfo
 import java.text.DateFormat
 import java.text.DateFormatSymbols
@@ -16,13 +15,19 @@ import java.util.TimeZone
 class JVMPlatform : Platform {
     override val name: String = "Java ${System.getProperty("java.version")}"
     override val deviceName: String = "?"
-    override val platform: String =
-        "${System.getProperty("os.name")} ${System.getProperty("os.version")} ${System.getProperty("os.arch")}\n" +
-                "java.vm.name=${System.getProperty("java.vm.name")} java.vm.version=${
-                    System.getProperty(
-                        "java.vm.version"
-                    )
-                } java.runtime.version=${System.getProperty("java.runtime.version")}"
+    override val platform: String = buildString {
+        append(System.getProperty("os.name"))
+        append(' ')
+        append(System.getProperty("os.version"))
+        append(' ')
+        append(System.getProperty("os.arch"))
+        appendLine()
+        append("java.vm.name=${System.getProperty("java.vm.name")}")
+        append(' ')
+        append("java.vm.version=${System.getProperty("java.vm.version")}")
+        append(' ')
+        append("java.runtime.version=${System.getProperty("java.runtime.version")}")
+    }
 
     override val language: String
         get() = Locale.getDefault().language
