@@ -70,6 +70,7 @@ urlencoder = "1.6.0"
 adaptive = "1.0.1"
 windowsizeclass = "1.7.3"
 filekit = "0.10.0-beta02"
+connectivity = "2.0.0"
 
 kotlin = "2.1.20"
 compose-multiplatform = "1.8.0-rc01"
@@ -184,6 +185,9 @@ moko-permissions-contacts = { module = "dev.icerock.moko:permissions-contacts", 
 moko-permissions-location = { module = "dev.icerock.moko:permissions-location", version.ref = "moko" }
 urlencoder = { module = "net.thauvin.erik.urlencoder:urlencoder-lib", version.ref = "urlencoder" }
 filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose", version.ref = "filekit" }
+connectivity-core = { module = "dev.jordond.connectivity:connectivity-core", version.ref = "connectivity" }
+connectivity-device = { module = "dev.jordond.connectivity:connectivity-device", version.ref = "connectivity" }
+connectivity-http = { module = "dev.jordond.connectivity:connectivity-http", version.ref = "connectivity" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }

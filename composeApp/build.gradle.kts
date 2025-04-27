@@ -244,6 +244,7 @@ kotlin {
 
             implementation(libs.paging.android)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
+            implementation(libs.connectivity.device)
         }
         commonMain.dependencies {
             // Compose
@@ -310,6 +311,7 @@ kotlin {
             implementation(libs.moko.permissions.location)
             implementation(libs.urlencoder)
             implementation(libs.filekit.dialogs.compose)
+            implementation(libs.connectivity.core)
 
             // Java lib for Excel files
 //            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
@@ -326,10 +328,12 @@ kotlin {
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
+            implementation(libs.connectivity.http)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
             implementation(libs.paging.uikit)
+            implementation(libs.connectivity.device)
         }
         commonTest {
             resources.srcDirs("$projectDir/schemas")

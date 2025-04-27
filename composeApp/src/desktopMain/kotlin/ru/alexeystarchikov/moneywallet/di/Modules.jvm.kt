@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -12,9 +13,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.factoryOf
@@ -22,6 +20,7 @@ import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.JVMAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMAppServices
@@ -61,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMPaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseResponse
@@ -71,8 +71,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurc
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 
 actual val platformModule = module {
@@ -148,6 +147,15 @@ actual val platformModule = module {
             }
         }
     }
+    single {
+        Connectivity {
+            pollingIntervalMs = 5000
+            onPollResult { response ->
+                Log.d("", "Poll Result: $response")
+            }
+        }
+    }.bind<Connectivity>()
+    factoryOf(::JVMPaymentService).bind<PaymentService>()
 }
 
 actual val databaseModule = module {
@@ -165,69 +173,6 @@ actual val databaseModule = module {
 
 actual val synchronizationModule = module {
     singleOf(::JVMSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
-    single<PurchaseService> {
-        object : PurchaseService {
-            override suspend fun huaweiPurchase(
-                authHeader: String,
-                model: HuaweiPurchaseModel
-            ): DataResponse<HuaweiPurchaseResponse> {
-                TODO("Not yet implemented")
-            }
-
-            override suspend fun googlePurchase(
-                authHeader: String,
-                model: GooglePurchaseModel
-            ): DataResponse<GooglePurchaseResponse> {
-                TODO("Not yet implemented")
-            }
-
-            override suspend fun rustorePurchase(
-                authHeader: String,
-                model: RuStorePurchaseModel
-            ): DataResponse<RuStorePurchaseResponse> {
-                TODO("Not yet implemented")
-            }
-
-            override suspend fun licenseStatus(authHeader: String): DataResponse<LicenseStatusResponse> {
-                return DataResponse<LicenseStatusResponse>(false, "", null, null)
-            }
-        }
-    }
-    single<LicenseService> {
-        object : LicenseService {
-            override val licenseStatus: SharedFlow<LicenseStatusResponse?> =
-                MutableStateFlow<LicenseStatusResponse?>(null).asSharedFlow()
-            override val licenseDataStatus: SharedFlow<DataResponse<LicenseStatusResponse>> =
-                MutableStateFlow(
-                    DataResponse<LicenseStatusResponse>(
-                        false,
-                        "",
-                        null,
-                        null
-                    )
-                ).asSharedFlow()
-            override val currentStatus: LicenseCheckState = LicenseCheckState.Unknown
-            override val status: SharedFlow<LicenseCheckState> =
-                MutableStateFlow(LicenseCheckState.Unknown).asSharedFlow()
-
-            override suspend fun init() {
-                TODO("Not yet implemented")
-            }
-
-            override suspend fun refreshLicenceStatus() {
-                TODO("Not yet implemented")
-            }
-
-            override suspend fun savedLicense(): LicenseStatusResponse? {
-                TODO("Not yet implemented")
-            }
-
-            override suspend fun resetSavedLicense() {
-                TODO("Not yet implemented")
-            }
-
-        }
-    }
     single<AuthLayerWrapper>(named("GenericSync")) {
         object : AuthLayerWrapper {
             override val state: Flow<AuthState> = flowOf(AuthState.None)
