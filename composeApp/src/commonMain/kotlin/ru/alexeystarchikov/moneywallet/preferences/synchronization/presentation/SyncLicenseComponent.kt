@@ -6,6 +6,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.Padding
+import kotlinx.datetime.format.char
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_sync_license_expired
 import moneywallet.composeapp.generated.resources.prefs_sync_license_free_license
@@ -18,6 +23,7 @@ import moneywallet.composeapp.generated.resources.prefs_sync_license_purchased_l
 import moneywallet.composeapp.generated.resources.prefs_sync_support_request
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
@@ -71,16 +77,25 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 
 @Composable
 fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick: () -> Unit) {
+    val format = remember {
+        LocalDateTime.Format {
+            dayOfMonth(Padding.NONE)
+            char(' ')
+            monthName(MonthNames(currentPlatform.getMonthNames()))
+            char(' ')
+            year()
+        }
+    }
     SettingsClickable(
         name = when (status) {
             SyncLicenseStatus.NoData -> stringResource(Res.string.prefs_sync_license_no_data)
             is SyncLicenseStatus.FreeSubscription -> {
-                val dateString = status.expirationDate.toString()
+                val dateString = format.format(status.expirationDate)
                 stringResource(Res.string.prefs_sync_license_free_license, dateString)
             }
 
             is SyncLicenseStatus.Subscription -> {
-                val dateString = status.expirationDate.toString()
+                val dateString = format.format(status.expirationDate)
                 stringResource(Res.string.prefs_sync_license_purchased_license, dateString)
             }
 
