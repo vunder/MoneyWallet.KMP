@@ -4,12 +4,9 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.util.Log
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import com.android.billingclient.api.AcknowledgePurchaseParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
@@ -30,6 +27,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -50,11 +48,10 @@ class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
     private val preferenceAccessor: SynchronizationPreferenceAccessor,
+    dataStoreFactory: DataStoreFactory,
     private val context: Context
 ) : LicenseService {
-    private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(
-        name = PREFS_NAME,
-    )
+    private val dataStore = dataStoreFactory.create(PREFS_NAME)
     private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>(1)
     private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>(1)
     private var _currentStatus = LicenseCheckState.Unknown
@@ -106,7 +103,7 @@ class LicenseServiceImpl(
         if (!isNetworkEnabled())
             return
 
-        val preferences = context.dataStore.data.first()
+        val preferences = dataStore.data.first()
         val lastCheck = preferences[longPreferencesKey(LICENSE_LAST_CHECK)]
 
         val calendar = Calendar.getInstance(Locale.getDefault())
@@ -121,7 +118,7 @@ class LicenseServiceImpl(
         if ((isSyncEnabled || forceCheck) && loadLicense()?.isValid != true) {
             val lastPositiveCheck = preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]
             if (lastPositiveCheck == null) {
-                context.dataStore.edit {
+                dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
                         Calendar.getInstance(Locale.getDefault()).timeInMillis
                 }
@@ -195,14 +192,14 @@ class LicenseServiceImpl(
     private suspend fun checkServerLicense() {
         val licenseData = purchaseService.licenseStatus(authWrapper.authHeader)
         _licenseDataStatus.emit(licenseData)
-        context.dataStore.edit {
+        dataStore.edit {
             it[longPreferencesKey(LICENSE_LAST_CHECK)] =
                 Calendar.getInstance(Locale.getDefault()).timeInMillis
         }
         if (licenseData.succeed) {
             saveLicense(licenseData.data!!)
             if (licenseData.data.isValid)
-                context.dataStore.edit {
+                dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
                         Calendar.getInstance(Locale.getDefault()).timeInMillis
                 }
@@ -212,7 +209,7 @@ class LicenseServiceImpl(
     }
 
     private suspend fun saveLicense(license: LicenseStatusResponse?) {
-        context.dataStore.edit {
+        dataStore.edit {
             if (license != null)
                 it[stringPreferencesKey(LICENSE_STATUS)] = json.encodeToString(license)
             else
@@ -221,7 +218,7 @@ class LicenseServiceImpl(
     }
 
     private suspend fun loadLicense(): LicenseStatusResponse? {
-        val preferences = context.dataStore.data.first()
+        val preferences = dataStore.data.first()
         val string = if (preferences.contains(stringPreferencesKey(LICENSE_STATUS)))
             preferences[stringPreferencesKey(LICENSE_STATUS)] ?: ""
         else
