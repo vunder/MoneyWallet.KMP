@@ -11,7 +11,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.paging.compose.LazyPagingItems
 import moneywallet.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -19,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
+import ru.alexeystarchikov.moneywallet.paging.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import kotlin.uuid.Uuid
