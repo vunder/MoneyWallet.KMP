@@ -168,14 +168,15 @@ actual val synchronizationModule = module {
     singleOf(::JVMSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
     single<AuthLayerWrapper>(named("GenericSync")) {
         GenericALWrapperImpl(
-            get(),
-            JVMMSALAuthLayerBase(
+            syncPreferenceAccessor = get(),
+            msalWrapper = JVMMSALAuthLayerBase(
                 name = "SyncMSALWrapper",
                 scopes = arrayOf(
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
                 ),
-                timeService = get()
+                timeService = get(),
+                dataStoreFactory = get()
             ),
 //        YALWrapperImpl(
 //            scopes = arrayOf(
@@ -222,7 +223,8 @@ actual val cloudBackupModule = module {
             JVMMSALAuthLayerBase(
                 name = "OneDriveStorageALWrapper",
                 scopes = arrayOf("files.readwrite"),
-                timeService = get()
+                timeService = get(),
+                dataStoreFactory = get()
             ),
 //            YALWrapperImpl(
 //                scopes = emptyArray(),
