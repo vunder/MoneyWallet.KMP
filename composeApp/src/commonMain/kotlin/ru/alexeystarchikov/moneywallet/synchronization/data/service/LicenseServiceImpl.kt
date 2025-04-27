@@ -1,21 +1,13 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.NetworkCapabilities
-import android.util.Log
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import com.android.billingclient.api.AcknowledgePurchaseParams
-import com.android.billingclient.api.BillingClient
-import com.android.billingclient.api.BillingClientStateListener
-import com.android.billingclient.api.BillingResult
-import com.android.billingclient.api.PendingPurchasesParams
-import com.android.billingclient.api.Purchase
-import com.android.billingclient.api.QueryPurchasesParams
+import com.kizitonwose.calendar.core.minusDays
+import dev.jordond.connectivity.Connectivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
@@ -25,38 +17,40 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.datetime.Clock
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.atTime
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
-import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
-import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
-import java.util.Calendar
-import java.util.Locale
 
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
     private val purchaseService: PurchaseService,
     private val preferenceAccessor: SynchronizationPreferenceAccessor,
     dataStoreFactory: DataStoreFactory,
-    private val context: Context
+    private val timeService: TimeService,
+    private val connectivity: Connectivity,
+    private val paymentService: PaymentService
 ) : LicenseService {
     private val dataStore = dataStoreFactory.create(PREFS_NAME)
     private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>(1)
     private val _licenseDataStatus = MutableSharedFlow<DataResponse<LicenseStatusResponse>>(1)
     private var _currentStatus = LicenseCheckState.Unknown
     private val _status = MutableSharedFlow<LicenseCheckState>(1)
-    private var googleBillingClient: BillingClient? = null
     private val json = Json {
         ignoreUnknownKeys = true
         isLenient = true
@@ -84,43 +78,36 @@ class LicenseServiceImpl(
     override suspend fun savedLicense(): LicenseStatusResponse? =
         loadLicense()
 
-    override suspend fun getGooglePurchase(productId: String): GooglePurchaseModel? {
-        val googlePurchaseChannel =
-            createGoogleBilling(productId, productId == SyncInfo.SUBSCRIPTION_ID)
-        val purchase = googlePurchaseChannel.receive()
-        googlePurchaseChannel.close()
-        destroyGoogleBillingClient()
-
-        return purchase
-    }
-
     override suspend fun resetSavedLicense() {
         saveLicense(null)
         _licenseStatus.emit(null)
     }
 
     private suspend fun doRefreshLicenseStatus(forceCheck: Boolean) {
-        if (!isNetworkEnabled())
+        if (!connectivity.status().isConnected)
             return
 
         val preferences = dataStore.data.first()
-        val lastCheck = preferences[longPreferencesKey(LICENSE_LAST_CHECK)]
+        val lastCheck = preferences[longPreferencesKey(LICENSE_LAST_CHECK)]?.let {
+            Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault())
+        }
 
-        val calendar = Calendar.getInstance(Locale.getDefault())
-        calendar.add(Calendar.DATE, -3)
-        val threeDaysAgo = calendar.timeInMillis
-
-        calendar.add(Calendar.DATE, -7)
-        val tenDaysAgo = calendar.timeInMillis
+        val today = timeService.getLocalDate()
+        val threeDaysAgo = today.minusDays(3).atTime(0, 0)
+        val tenDaysAgo = today.minusDays(10).atTime(0, 0)
 
         val isSyncEnabled = preferenceAccessor.syncEnabledFlow.first()
 
         if ((isSyncEnabled || forceCheck) && loadLicense()?.isValid != true) {
-            val lastPositiveCheck = preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]
+            val lastPositiveCheck =
+                preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]?.let {
+                    Instant.fromEpochMilliseconds(it)
+                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                }
             if (lastPositiveCheck == null) {
                 dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
-                        Calendar.getInstance(Locale.getDefault()).timeInMillis
+                        Clock.System.now().toEpochMilliseconds()
                 }
             } else {
                 if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
@@ -161,16 +148,10 @@ class LicenseServiceImpl(
                 if (license == null) {
                     //Checking local purchases
                     setCurrentStatus(LicenseCheckState.GettingLocalLicense)
-                    val googlePurchaseChannel = createGoogleBilling(SyncInfo.SUBSCRIPTION_ID, true)
-                    val purchase = googlePurchaseChannel.receive()
-                    googlePurchaseChannel.close()
-                    destroyGoogleBillingClient()
                     //Notifying about purchase
+                    val purchase = paymentService.getExistingPurchase()
                     if (purchase != null)
-                        purchaseService.googlePurchase(
-                            authWrapper.authHeader,
-                            purchase
-                        )
+                        purchaseService.purchase(authWrapper.authHeader, purchase)
                     setCurrentStatus(LicenseCheckState.RegettingServerLicense)
                     checkServerLicense()
                 }
@@ -193,15 +174,14 @@ class LicenseServiceImpl(
         val licenseData = purchaseService.licenseStatus(authWrapper.authHeader)
         _licenseDataStatus.emit(licenseData)
         dataStore.edit {
-            it[longPreferencesKey(LICENSE_LAST_CHECK)] =
-                Calendar.getInstance(Locale.getDefault()).timeInMillis
+            it[longPreferencesKey(LICENSE_LAST_CHECK)] = Clock.System.now().toEpochMilliseconds()
         }
         if (licenseData.succeed) {
             saveLicense(licenseData.data!!)
             if (licenseData.data.isValid)
                 dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
-                        Calendar.getInstance(Locale.getDefault()).timeInMillis
+                        Clock.System.now().toEpochMilliseconds()
                 }
         } else if (licenseData.statusCode == "404" || licenseData.statusCode == "NotFound") {
             saveLicense(null)
@@ -238,120 +218,7 @@ class LicenseServiceImpl(
             null
     }
 
-    private fun createGoogleBilling(
-        productId: String,
-        isSubscription: Boolean
-    ): Channel<GooglePurchaseModel?> {
-        val channel = Channel<GooglePurchaseModel?>()
-
-        destroyGoogleBillingClient()
-        googleBillingClient = BillingClient.newBuilder(context)
-            .enablePendingPurchases(
-                PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
-            )
-            .setListener { _, _ -> }
-            .build()
-        googleBillingClient?.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(billingResult: BillingResult) {
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    var subscriptionPurchase: Purchase? = null
-                    val queryParams = QueryPurchasesParams.newBuilder()
-                        .setProductType(if (isSubscription) BillingClient.ProductType.SUBS else BillingClient.ProductType.INAPP)
-                        .build()
-                    googleBillingClient?.queryPurchasesAsync(queryParams) { purchasesResult, purchasesList ->
-                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesList.isNotEmpty()) {
-                            for (p in purchasesList) {
-                                if (p.products.contains(productId)) {
-                                    subscriptionPurchase = p
-                                    break
-                                }
-                            }
-                        }
-                        if (subscriptionPurchase != null) {
-                            if (!subscriptionPurchase!!.isAcknowledged) {
-                                val acknowledgePurchaseParams =
-                                    AcknowledgePurchaseParams.newBuilder()
-                                        .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
-                                googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
-                                    if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
-                                        scope.launch {
-                                            channel.send(subscriptionPurchase?.toGooglePurchaseModel())
-                                        }
-                                }
-                            } else
-                                scope.launch {
-                                    channel.send(subscriptionPurchase?.toGooglePurchaseModel())
-                                }
-                        } else {
-                            scope.launch {
-                                channel.send(null)
-                            }
-                        }
-                    }
-                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
-                    destroyGoogleBillingClient()
-                    scope.launch {
-                        channel.send(null)
-                    }
-                } else {
-                    scope.launch {
-                        channel.send(null)
-                    }
-                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
-                }
-            }
-
-            override fun onBillingServiceDisconnected() {
-                destroyGoogleBillingClient()
-                scope.launch {
-                    channel.send(null)
-                }
-            }
-        })
-
-        return channel
-    }
-
-    private fun destroyGoogleBillingClient() {
-        googleBillingClient?.endConnection()
-        googleBillingClient = null
-    }
-
-    private fun error(message: String) {
-        Log.e(TAG, message)
-        GlobalBus.post(ShowSnackbarMessageEvent(message))
-    }
-
-    private fun isNetworkEnabled(): Boolean {
-        val connectivityManager =
-            context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-        if (connectivityManager != null) {
-            val currentNetwork = connectivityManager.activeNetwork
-            val caps = connectivityManager.getNetworkCapabilities(currentNetwork)
-                ?: return false
-            return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(
-                NetworkCapabilities.NET_CAPABILITY_VALIDATED
-            )
-        }
-        return false
-    }
-
-    private fun Purchase.toGooglePurchaseModel() =
-        GooglePurchaseModel(
-            this.orderId!!,
-            this.isAutoRenewing,
-            this.purchaseToken,
-            this.signature,
-            this.products.first(),
-            this.purchaseTime,
-            this.originalJson,
-            this.purchaseState,
-            this.developerPayload,
-            isFree = false
-        )
-
     companion object {
-        private val TAG = LicenseService::class.simpleName ?: ""
         private val PREFS_NAME = LicenseService::class.simpleName ?: ""
         const val LICENSE_STATUS = "LicenseStatus"
         const val LICENSE_LAST_CHECK = "LicenseLastCheck"

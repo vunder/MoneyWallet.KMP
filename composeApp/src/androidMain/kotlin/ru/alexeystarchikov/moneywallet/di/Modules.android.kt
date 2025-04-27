@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import dev.jordond.connectivity.AndroidConnectivity
 import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
@@ -100,7 +101,7 @@ actual val platformModule = module {
 
     viewModelOf(::AccountsListWidgetViewModel)
     single {
-        Connectivity {}
+        AndroidConnectivity()
     }.bind<Connectivity>()
     factoryOf(::GooglePaymentService).bind<PaymentService>()
 }

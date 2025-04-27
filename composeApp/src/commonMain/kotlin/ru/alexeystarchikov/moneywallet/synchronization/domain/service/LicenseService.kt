@@ -16,9 +16,4 @@ interface LicenseService {
     suspend fun refreshLicenceStatus()
     suspend fun savedLicense(): LicenseStatusResponse?
     suspend fun resetSavedLicense()
-
-    suspend fun getGooglePurchase(productId: String): GooglePurchaseModel? = null
-    suspend fun getHuaweiPurchase(productId: String): Pair<String, String>? = null
-    suspend fun getRuStorePurchase(productId: String): RuStorePurchaseModel? =
-        null
 }

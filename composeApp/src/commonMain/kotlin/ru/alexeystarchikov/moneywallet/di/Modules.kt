@@ -90,6 +90,12 @@ import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewMod
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.PurchaseServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocationViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
@@ -106,6 +112,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
 expect val platformModule: Module
 
+@OptIn(ExperimentalSerializationApi::class)
 val sharedModule = module {
     viewModelOf(::AppAboutViewModel)
     viewModelOf(::AmountViewModel)
@@ -148,6 +155,19 @@ val sharedModule = module {
     factory<Platform> { getPlatform() }
     factory<Crypto> { getCrypto() }
     factoryOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
+    singleOf(::PurchaseServiceImpl).bind<PurchaseService>()
+    singleOf(::SyncServiceImpl).bind<SyncService>()
+    single<LicenseService> {
+        LicenseServiceImpl(
+            authWrapper = get(named("GenericSync")),
+            purchaseService = get(),
+            preferenceAccessor = get(),
+            dataStoreFactory = get(),
+            timeService = get(),
+            connectivity = get(),
+            paymentService = get()
+        )
+    }
 }
 
 val transactionProcessingModule = module {

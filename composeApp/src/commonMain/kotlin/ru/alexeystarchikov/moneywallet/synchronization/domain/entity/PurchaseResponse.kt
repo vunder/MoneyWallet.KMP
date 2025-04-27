@@ -1,0 +1,13 @@
+package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
+
+import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
+import kotlin.uuid.Uuid
+
+@Serializable
+class PurchaseResponse(
+    @Serializable(with = UuidSerializer::class)
+    val id: Uuid,
+    val userId: String,
+    val store: PurchaseStore
+)

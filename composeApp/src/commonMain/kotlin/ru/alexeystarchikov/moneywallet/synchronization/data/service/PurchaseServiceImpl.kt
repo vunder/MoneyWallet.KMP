@@ -17,12 +17,21 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurch
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.PurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 
 @ExperimentalSerializationApi
 class PurchaseServiceImpl(private val client: HttpClient) : PurchaseService {
+    override suspend fun purchase(
+        authHeader: String,
+        model: Subscription
+    ): DataResponse<PurchaseResponse> {
+        TODO("Not yet implemented")
+    }
+
     override suspend fun huaweiPurchase(
         authHeader: String,
         model: HuaweiPurchaseModel

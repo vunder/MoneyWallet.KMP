@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.synchronization.domain.service
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.*
 
 interface PurchaseService {
+    suspend fun purchase(authHeader: String, model: Subscription): DataResponse<PurchaseResponse>
+
     suspend fun huaweiPurchase(authHeader: String, model: HuaweiPurchaseModel): DataResponse<HuaweiPurchaseResponse>
     suspend fun googlePurchase(authHeader: String, model: GooglePurchaseModel): DataResponse<GooglePurchaseResponse>
 
