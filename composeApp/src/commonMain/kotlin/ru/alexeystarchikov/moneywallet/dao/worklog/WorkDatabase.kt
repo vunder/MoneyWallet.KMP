@@ -31,7 +31,7 @@ abstract class WorkDatabase : IWorkDatabase, RoomDatabase() {
     abstract override val worklogDao: WorklogDao
 
     companion object {
-        fun createInstance(builder: RoomDatabase.Builder<WorkDatabase>) =
+        fun createInstance(builder: Builder<WorkDatabase>) =
             builder
                 .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
@@ -39,7 +39,7 @@ abstract class WorkDatabase : IWorkDatabase, RoomDatabase() {
     }
 }
 
-@Suppress("NO_ACTUAL_FOR_EXPECT")
+@Suppress("NO_ACTUAL_FOR_EXPECT", "EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
 expect object WorkDatabaseConstructor :
     RoomDatabaseConstructor<WorkDatabase> {
     override fun initialize(): WorkDatabase
