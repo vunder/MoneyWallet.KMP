@@ -46,7 +46,9 @@ class JVMMSALAuthLayerBase(
         val account = accounts?.firstOrNull()
         commitState(AuthState.GotAccount)
 
-        if (account == null) {
+        if (account == null && !canUseInteractiveFlow) {
+            updateState(AuthState.NeedToSignIn)
+        } else if (account == null) {
             updateState(AuthState.SigningIn)
             try {
                 val parameters = InteractiveRequestParameters
