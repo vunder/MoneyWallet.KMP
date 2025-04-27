@@ -81,7 +81,7 @@ fun BudgetEditScreen(
         val type by viewModel.type.collectAsState(initial = BudgetType.Monthly)
         val limit by viewModel.limitText.collectAsState()
         val categories by viewModel.categoriesText.collectAsState()
-        val dateRange by viewModel.dateRangeText.collectAsState()
+        val dateRange by viewModel.dateRangeText.collectAsState("")
         val projects by viewModel.projectsText.collectAsState()
         val emptyProjectsResource = stringResource(Res.string.budget_projects_empty)
         val projectsText = remember(projects) {

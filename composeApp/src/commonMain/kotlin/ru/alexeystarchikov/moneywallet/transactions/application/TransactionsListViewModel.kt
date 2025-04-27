@@ -84,7 +84,10 @@ class TransactionsListViewModel(
     val searchText = _searchPattern
     val hasSearchText get() = _searchPattern.value.isNotEmpty()
     val searchModeFlow = _interpolatedSearchPattern.map { it.isNotEmpty() }
-    val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
+    private val _filter =
+        savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None.name)
+    val filter = _filter
+        .map { TransactionFilterModeEnum.valueOf(it) }
 
     private val commonParameters = combine(
         reviewType.distinctUntilChanged(),
@@ -269,7 +272,7 @@ class TransactionsListViewModel(
     }
 
     fun setFilter(value: TransactionFilterModeEnum) {
-        savedStateHandle["filter"] = value
+        savedStateHandle["filter"] = value.name
     }
 
     fun clearFilter() {
@@ -299,7 +302,7 @@ class TransactionsListViewModel(
     }
 
     val hasFilter
-        get() = filter.value.isNotNone
+        get() = TransactionFilterModeEnum.valueOf(_filter.value).isNotNone
     val hasFilterFlow = filter.map { it.isNotNone }
 
     fun maskSelectedAsConfirmed() = viewModelScope.launch(Dispatchers.IO) {

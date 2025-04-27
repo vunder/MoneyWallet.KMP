@@ -143,7 +143,7 @@ class BudgetEditViewModel(
                     "${monthNames[dateStart - 1]} - ${monthNames[dateEnd - 1]}"
                 }
             }
-        }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+        }
 
     fun setDateRange(start: Int, end: Int) {
         savedStateHandle["date-start"] = start

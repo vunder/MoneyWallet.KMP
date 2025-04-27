@@ -66,6 +66,7 @@ import moneywallet.composeapp.generated.resources.transactions_filter_total_sum
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -247,7 +248,7 @@ fun TransactionsListScreen(
                     if (!selectionMode) {
                         // No selection
                         // Filter
-                        val filterMode by viewModel.filter.collectAsState()
+                        val filterMode by viewModel.filter.collectAsState(TransactionFilterModeEnum.None)
                         FilteringToolbarButton(filterMode, viewModel::setFilter)
 
                         // Search

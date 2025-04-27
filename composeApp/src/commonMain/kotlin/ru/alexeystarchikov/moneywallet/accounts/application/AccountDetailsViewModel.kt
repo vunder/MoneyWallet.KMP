@@ -124,7 +124,10 @@ class AccountDetailsViewModel(
     val searchText = _searchPattern
     val hasSearchText get() = _searchPattern.value.isNotEmpty()
     val searchModeFlow = _interpolatedSearchPattern.map { it.isNotEmpty() }
-    val filter = savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None)
+    private val _filter =
+        savedStateHandle.getStateFlow("filter", TransactionFilterModeEnum.None.name)
+    val filter = _filter
+        .map { TransactionFilterModeEnum.valueOf(it) }
 
     private val commonParameters = combine(
         _accountIdFlow.map { it.toUUID() }.filter { it.isNotEmpty() },
@@ -280,7 +283,7 @@ class AccountDetailsViewModel(
     }
 
     fun setFilter(value: TransactionFilterModeEnum) {
-        savedStateHandle["filter"] = value
+        savedStateHandle["filter"] = value.name
     }
 
     fun clearFilter() {
@@ -310,7 +313,7 @@ class AccountDetailsViewModel(
     }
 
     val hasFilter
-        get() = filter.value.isNotNone
+        get() = TransactionFilterModeEnum.valueOf(_filter.value).isNotNone
     val hasFilterFlow = filter.map { it.isNotNone }
 
     val transactionOperations = applicationPrefsAccessor.transactionOperationsFlow

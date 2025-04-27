@@ -68,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewMo
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
+import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -286,7 +287,7 @@ fun AccountDetailsScreen(
                     if (!selectionMode) {
                         // No selection
                         // Filter
-                        val filterMode by viewModel.filter.collectAsState()
+                        val filterMode by viewModel.filter.collectAsState(TransactionFilterModeEnum.None)
                         FilteringToolbarButton(filterMode, viewModel::setFilter)
 
                         // Search
