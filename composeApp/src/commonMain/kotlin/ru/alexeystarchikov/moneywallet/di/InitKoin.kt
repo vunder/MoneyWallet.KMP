@@ -24,6 +24,8 @@ fun initKoin(config: KoinAppDeclaration? = null) {
             viewModelsModule,
             viewModelScopedModule,
             synchronizationModule,
+            sharedCloudBackupModule,
+            cloudBackupModule,
             calendarModule,
             jsonModule,
             networkModule

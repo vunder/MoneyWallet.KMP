@@ -39,7 +39,6 @@ import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
-import ru.alexeystarchikov.moneywallet.di.cloudBackupModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
@@ -112,7 +111,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
             modules(
                 androidInternalInfrastructureModule,
                 mobileServicesModule,
-                cloudBackupModule,
                 appRateModule
             )
         }

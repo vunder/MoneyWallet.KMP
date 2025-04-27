@@ -38,6 +38,7 @@ kotlin-ksp = "2.1.20-2.0.0"
 maps-compose = "6.4.4"
 koalaplot = "0.8.0"
 msal = "5.10.0"
+msal4j = "1.20.1"
 navigation-compose = "2.8.0-alpha10"
 androidx-paging = "3.3.6"
 multiplatform-paging = "3.2.0-alpha05-0.2.3"
@@ -189,6 +190,7 @@ connectivity-core = { module = "dev.jordond.connectivity:connectivity-core", ver
 connectivity-device = { module = "dev.jordond.connectivity:connectivity-device", version.ref = "connectivity" }
 connectivity-http = { module = "dev.jordond.connectivity:connectivity-http", version.ref = "connectivity" }
 connectivity-android = { module = "dev.jordond.connectivity:connectivity-android", version.ref = "connectivity" }
+msal4j = { module = "com.microsoft.azure:msal4j", version.ref = "msal4j" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }

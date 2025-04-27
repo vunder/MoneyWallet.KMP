@@ -1,0 +1,146 @@
+package ru.alexeystarchikov.moneywallet.synchronization.data.service
+
+import com.microsoft.aad.msal4j.IAuthenticationResult
+import com.microsoft.aad.msal4j.InteractiveRequestParameters
+import com.microsoft.aad.msal4j.MsalException
+import com.microsoft.aad.msal4j.PublicClientApplication
+import com.microsoft.aad.msal4j.SilentParameters
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.Instant
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import ru.alexeystarchikov.moneywallet.services.TimeService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import java.net.URI
+
+class JVMMSALAuthLayerBase(
+    name: String,
+    scopes: Array<String>,
+    timeService: TimeService
+) : AuthLayerBase(name, scopes, timeService) {
+    private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
+    private val authority = "https://login.microsoftonline.com/$tenant"
+    private var msalApp: PublicClientApplication? = null
+    private var authenticationResult: IAuthenticationResult? = null
+
+    override val authHeader: String
+        get() = authenticationResult?.accessToken()?.let { "Bearer $it" } ?: ""
+
+    override val userId: String
+        get() = authenticationResult?.getUserId() ?: ""// Not Signed-In
+
+    override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
+        updateState(AuthState.GettingApp)
+        msalApp = PublicClientApplication.builder("30f8b66a-50e7-4c81-8090-ff3d2fd0b960")
+            .authority(authority)
+            .build()
+        commitState(AuthState.GotApp)
+        updateState(AuthState.GettingAccount)
+        val accounts = msalApp?.accounts?.join()
+        val account = accounts?.firstOrNull()
+        commitState(AuthState.GotAccount)
+
+        if (account == null) {
+            updateState(AuthState.SigningIn)
+            try {
+                val parameters = InteractiveRequestParameters
+                    .builder(URI("http://localhost"))
+                    .scopes(scopes.toSet())
+                    .build()
+
+                // Try to acquire a token interactively with the system browser. If successful, you should see
+                // the token and account information printed out to the console
+                authenticationResult = msalApp?.acquireToken(parameters)?.join()
+                commitState(AuthState.SignedIn)
+            } catch (ex: Throwable) {
+                resetState()
+            }
+        } else {
+            updateState(AuthState.GettingTokenSilently)
+
+            try {
+                val silentParameters =
+                    SilentParameters
+                        .builder(scopes.toSet(), account)
+                        .build()
+
+                // try to acquire the token silently. This call will fail because the token cache
+                // does not have any data for the user you're trying to acquire a token for
+                authenticationResult = msalApp?.acquireTokenSilently(silentParameters)?.join()
+                commitState(AuthState.SignedIn)
+            } catch (ex: Exception) {
+                if (ex.cause is MsalException) {
+                    val parameters = InteractiveRequestParameters
+                        .builder(URI("http://localhost"))
+                        .scopes(scopes.toSet())
+                        .build()
+
+                    // Try to acquire a token interactively with the system browser. If successful, you should see
+                    // the token and account information printed out to the console
+                    authenticationResult = msalApp?.acquireToken(parameters)?.join()
+                    commitState(AuthState.SignedIn)
+                } else {
+                    // Handle other exceptions accordingly
+                    resetState()
+                }
+            }
+        }
+    }
+
+    override suspend fun doSignin() {
+        doSignin(false)
+    }
+
+    override fun signOut(): Flow<Boolean> {
+        if (msalApp == null)
+            return flowOf(false)
+
+        updateState(AuthState.SigningOut)
+        val channel = Channel<Boolean>()
+        msalApp?.removeAccount(authenticationResult?.account())?.join()
+        commitState(AuthState.SignedOut)
+        return channel.consumeAsFlow()
+    }
+
+    override suspend fun getTokenExpiration(): LocalDateTime? =
+        authenticationResult?.expiresOnDate()?.time?.let { time ->
+            Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZone.currentSystemDefault())
+        }
+
+    override suspend fun onTokenExpired() {
+        authenticationResult = null
+    }
+
+    private fun MsalException.log(source: String) {
+        val properties = hashMapOf<String, String>(
+            "ComponentName" to name,
+            "source" to source,
+            "exceptionClassName" to (this::class.simpleName ?: ""),
+            "errorCode" to this.errorCode(),
+            "msg" to (this.message ?: ""),
+        )
+        if (this is com.microsoft.aad.msal4j.MsalServiceException) {
+            properties["correlationId"] = this.correlationId()
+            properties["managedIdentitySource"] = this.managedIdentitySource()
+            properties["statusMessage"] = this.statusMessage()
+            properties["claims"] = this.claims()
+        }
+        if (this is com.microsoft.aad.msal4j.MsalInteractionRequiredException) {
+            properties["reason"] = this.reason().name
+        }
+        ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError(this, properties)
+    }
+
+    private fun IAuthenticationResult.getUserId(): String {
+        val parts = this.idToken().split('.')
+        val payload = String(java.util.Base64.getDecoder().decode(parts[1]))
+        val jsonObject = Json.decodeFromString<JsonObject>(payload)
+        return jsonObject["sub"].toString()
+    }
+}

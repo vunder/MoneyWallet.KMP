@@ -41,8 +41,6 @@ import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
 import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
-import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
-import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.dao.AndroidMoneyWalletInternalDatabaseBuilderFactory
@@ -107,14 +105,6 @@ actual val platformModule = module {
 }
 
 val androidInternalInfrastructureModule = module {
-    single<AuthLayerWrapper>(named("OneDrive")) {
-        MSALWrapperImpl(
-            name = "OneDriveMSALWrapper",
-            scopes = arrayOf("files.readwrite"),
-            timeService = get(),
-            context = get()
-        )
-    }
     factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
     factoryOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::AndroidAppTracerConfigurator).bind<AppTracerConfigurator>()
@@ -200,7 +190,7 @@ actual val databaseModule = module {
     }.bind<WorkDatabase>().bind<IWorkDatabase>()
 }
 
-val cloudBackupModule = module {
+actual val cloudBackupModule = module {
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
         GenericCloudStorageALWrapperImpl(
             get(),
@@ -221,7 +211,6 @@ val cloudBackupModule = module {
             )
         )
     }
-    singleOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
     factoryOf(::AndroidBackupBackgroundJob).bind<BackupBackgroundJob>()
     worker {
         BackupWorker(

@@ -35,6 +35,8 @@ import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
@@ -121,9 +123,6 @@ val sharedModule = module {
     viewModelOf(::TagsViewModel)
 
     // Internal infrastructure
-//    single<AuthLayerWrapper>(named("OneDrive")) {
-//        MSALWrapperImpl("OneDriveMSALWrapper", arrayOf("files.readwrite"))
-//    }
 //    singleOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
 //    singleOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::TimeServiceImpl).bind<TimeService>()
@@ -289,6 +288,11 @@ val viewModelScopedModule = module {
 }
 
 expect val synchronizationModule: Module
+expect val cloudBackupModule: Module
+
+val sharedCloudBackupModule = module {
+    factoryOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
+}
 
 val calendarModule = module {
     factoryOf(::CalendarUseCasesImpl).bind<CalendarUseCases>()

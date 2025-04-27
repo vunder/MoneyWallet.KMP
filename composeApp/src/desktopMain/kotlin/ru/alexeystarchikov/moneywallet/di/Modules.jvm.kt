@@ -13,7 +13,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.Json
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
@@ -34,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.application.JVMSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.JVMBiometricSystemManager
+import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.JVMMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -60,6 +60,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMMSALAuthLayerBase
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMPaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -165,44 +167,74 @@ actual val databaseModule = module {
 actual val synchronizationModule = module {
     singleOf(::JVMSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
     single<AuthLayerWrapper>(named("GenericSync")) {
-        object : AuthLayerWrapper {
-            override val state: Flow<AuthState> = flowOf(AuthState.None)
-            override val currentState: AuthState = AuthState.None
-            override val authHeader: String = ""
-            override val userId: String = ""
+        GenericALWrapperImpl(
+            get(),
+            JVMMSALAuthLayerBase(
+                name = "SyncMSALWrapper",
+                scopes = arrayOf(
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+                ),
+                timeService = get()
+            ),
+//        YALWrapperImpl(
+//            scopes = arrayOf(
+//                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
+//                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+//            ),
+//            jwtResult = true,
+//            context = get(),
+//            dataStoreFactory = get(),
+//            client = get(),
+//            json = get(),
+//            timeService = get()
+//        )
+            yalWrapper = object : AuthLayerWrapper {
+                override val state: Flow<AuthState>
+                    get() = TODO("Not yet implemented")
+                override val currentState: AuthState
+                    get() = TODO("Not yet implemented")
+                override val authHeader: String
+                    get() = TODO("Not yet implemented")
+                override val userId: String
+                    get() = TODO("Not yet implemented")
 
-            override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
-                return false
-            }
+                override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
+                    TODO("Not yet implemented")
+                }
 
-            override suspend fun initialize(): Boolean {
-                return false
-            }
+                override suspend fun initialize(): Boolean {
+                    TODO("Not yet implemented")
+                }
 
-            override fun signOut(): Flow<Boolean> {
-                return flowOf(false)
+                override fun signOut(): Flow<Boolean> {
+                    TODO("Not yet implemented")
+                }
             }
-        }
+        )
     }
+}
+
+actual val cloudBackupModule = module {
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
-        object : AuthLayerWrapper {
-            override val state: Flow<AuthState> = flowOf(AuthState.None)
-            override val currentState: AuthState = AuthState.None
-            override val authHeader: String = ""
-            override val userId: String = ""
-
-            override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
-                return false
-            }
-
-            override suspend fun initialize(): Boolean {
-                return false
-            }
-
-            override fun signOut(): Flow<Boolean> {
-                return flowOf(false)
-            }
-        }
+        GenericCloudStorageALWrapperImpl(
+            get(),
+            JVMMSALAuthLayerBase(
+                name = "OneDriveStorageALWrapper",
+                scopes = arrayOf("files.readwrite"),
+                timeService = get()
+            ),
+//            YALWrapperImpl(
+//                scopes = emptyArray(),
+//                jwtResult = false,
+//                context = get(),
+//                dataStoreFactory = get(),
+//                client = get(),
+//                json = get(),
+//                timeService = get()
+//            )
+            get()
+        )
     }
 }
 

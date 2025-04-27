@@ -15,6 +15,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.json.Json
+import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
@@ -178,6 +179,9 @@ actual val synchronizationModule = module {
             }
         }
     }
+}
+
+actual val cloudBackupModule = module {
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
         object : AuthLayerWrapper {
             override val state: Flow<AuthState> = flowOf(AuthState.None)

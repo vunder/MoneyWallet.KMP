@@ -329,6 +329,7 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.http)
+            implementation(libs.msal4j)
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
