@@ -1,24 +1,44 @@
 package ru.alexeystarchikov.moneywallet
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.util.packFloats
+import androidx.compose.ui.util.unpackFloat1
+import androidx.compose.ui.util.unpackFloat2
 import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.ic_icon
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.models.Theme
 
+@OptIn(FlowPreview::class)
 fun main() {
     initKoin()
     val theme: Theme
     val useDynamicColors: Boolean
+    val koin = KoinPlatform.getKoin()
     runBlocking {
-        val koin = KoinPlatform.getKoin()
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
         val language = appPrefs.languageFlow.first()
         if (language != "System" && language != "Default" && language.contains('-')) {
@@ -57,9 +77,87 @@ fun main() {
         }
     }
 
+    val windowStateDataStore = koin.get<DataStoreFactory>().create("window_state")
+    val windowPlacement: WindowPlacement
+    val windowIsMinimized: Boolean
+    val windowPosition: WindowPosition
+    val windowSize: DpSize
+    runBlocking {
+        val data = windowStateDataStore.data.first()
+        windowPlacement =
+            data[stringPreferencesKey("placement")]?.let { WindowPlacement.valueOf(it) }
+                ?: WindowPlacement.Floating
+        windowIsMinimized = data[booleanPreferencesKey("isMinimized")] ?: false
+        windowPosition = data[longPreferencesKey("position")]?.let {
+            WindowPosition(
+                unpackFloat1(it).dp,
+                unpackFloat2(it).dp
+            )
+        } ?: WindowPosition.PlatformDefault
+        windowSize = data[longPreferencesKey("size")]?.let {
+            DpSize(
+                unpackFloat1(it).dp,
+                unpackFloat2(it).dp
+            )
+        } ?: DpSize(800.dp, 800.dp)
+    }
+
     application {
+        val windowState = rememberWindowState(
+            placement = windowPlacement,
+            isMinimized = windowIsMinimized,
+            position = windowPosition,
+            size = windowSize
+        )
+
+        LaunchedEffect(windowState) {
+            snapshotFlow { windowState.placement }
+                .debounce(300)
+                .collect { placement ->
+                    Log.d("", "placement=${placement}")
+                    windowStateDataStore.edit {
+                        it[stringPreferencesKey("placement")] = placement.name
+                    }
+                }
+        }
+        LaunchedEffect(windowState) {
+            snapshotFlow { windowState.isMinimized }
+                .debounce(300)
+                .collect { isMinimized ->
+                    Log.d("", "isMinimized=${isMinimized}")
+                    windowStateDataStore.edit {
+                        it[booleanPreferencesKey("isMinimized")] = isMinimized
+                    }
+                }
+        }
+        LaunchedEffect(windowState) {
+            snapshotFlow { windowState.position }
+                .debounce(300)
+                .filter { !windowState.isMinimized && windowState.placement == WindowPlacement.Floating }
+                .collect { position ->
+                    Log.d("", "position=${position}")
+                    windowStateDataStore.edit {
+                        it[longPreferencesKey("position")] =
+                            packFloats(position.x.value, position.y.value)
+                    }
+                }
+        }
+        LaunchedEffect(windowState) {
+            snapshotFlow { windowState.size }
+                .debounce(300)
+                .filter { !windowState.isMinimized && windowState.placement == WindowPlacement.Floating }
+                .collect { size ->
+                    Log.d("", "size=${size}")
+                    windowStateDataStore.edit {
+                        it[longPreferencesKey("size")] =
+                            packFloats(size.width.value, size.height.value)
+                    }
+                }
+        }
+
         Window(
             onCloseRequest = ::exitApplication,
+            state = windowState,
             title = "Money Wallet",
             icon = painterResource(Res.drawable.ic_icon)
         ) {
