@@ -222,6 +222,8 @@ class AccountEditViewModelUnitTest {
 
     @Test
     fun `save add transaction when balance is 123_456`() = runTest {
+        everySuspend { accountDaoMock.get(any()) } returns null
+        everySuspend { transactionDaoMock.getLocation(any()) } returns null
         sut.setName("123")
         sut.setBalance(BigDecimal.fromDouble(123.456))
 
@@ -238,6 +240,8 @@ class AccountEditViewModelUnitTest {
 
     @Test
     fun `save add transaction when balance is -42`() = runTest {
+        everySuspend { accountDaoMock.get(any()) } returns null
+        everySuspend { transactionDaoMock.getLocation(any()) } returns null
         sut.setName("123")
         sut.setBalance(BigDecimal.fromInt(-42))
 
