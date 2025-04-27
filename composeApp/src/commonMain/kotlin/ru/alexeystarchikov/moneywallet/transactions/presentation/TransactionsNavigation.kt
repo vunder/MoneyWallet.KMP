@@ -51,7 +51,7 @@ fun NavGraphBuilder.transactionsNavigation(
 
         val viewModel = koinViewModel<TransactionsListViewModel>()
         viewModel.setReviewType(reviewType)
-        val selectedItems by viewModel.selectedIds.collectAsState()
+        val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
 
         TransactionsListScreen(
             viewModel = viewModel,
@@ -120,7 +120,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         MarkSelectedAsConfirmedDialogContent(
             count = selectedItems.size,
@@ -136,7 +136,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner =  entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         DeleteSelectedDialogContent(
             count = selectedItems.size,
@@ -155,7 +155,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearReceiverDialogContent(
             count = selectedItems.size,
@@ -171,7 +171,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedReceiver by remember { mutableStateOf<ReceiverUiModel?>(null) }
 
@@ -210,7 +210,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
 
@@ -253,7 +253,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearProjectDialogContent(
             count = selectedItems.size,
@@ -269,7 +269,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedProject by remember { mutableStateOf<Project?>(null) }
 
@@ -308,7 +308,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearTagsDialogContent(
             count = selectedItems.size,
@@ -324,7 +324,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         val selectedTags = remember { mutableStateListOf<String>() }
 
@@ -358,7 +358,7 @@ fun NavGraphBuilder.transactionsNavigation(
         val entry =
             remember(backStackEntry) { navController.getBackStackEntry(TransactionsScreen.List.route + "/{reviewType}") }
         val transactionsViewModel = koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by transactionsViewModel.selectedIds.collectAsState()
+        val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         RemoveLocationDataDialog(
             count = selectedItems.size,

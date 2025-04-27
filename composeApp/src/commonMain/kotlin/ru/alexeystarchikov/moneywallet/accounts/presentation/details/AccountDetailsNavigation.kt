@@ -82,7 +82,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
         arguments = listOf(navArgument("accountId") { type = NavType.StringType })
     ) { backStackEntry ->
         val viewModel = koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = backStackEntry)
-        val selectedItems by viewModel.selectedIds.collectAsState()
+        val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
 
         AccountDetailsScreen(
             viewModel = viewModel,
@@ -168,7 +168,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
 
         MarkSelectedAsConfirmedDialogContent(
             count = selectedItems.size,
@@ -185,7 +185,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
 
         DeleteSelectedDialogContent(
             count = selectedItems.size,
@@ -205,7 +205,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearReceiverDialogContent(
             count = selectedItems.size,
@@ -222,7 +222,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedReceiver by remember { mutableStateOf<ReceiverUiModel?>(null) }
 
@@ -262,7 +262,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
 
@@ -306,7 +306,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearProjectDialogContent(
             count = selectedItems.size,
@@ -323,7 +323,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedProject by remember { mutableStateOf<Project?>(null) }
 
@@ -363,7 +363,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearTagsDialogContent(
             count = selectedItems.size,
@@ -380,7 +380,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         val selectedTags = remember { mutableStateListOf<String>() }
 
@@ -415,7 +415,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
-        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState()
+        val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
 
         RemoveLocationDataDialog(
             count = selectedItems.size,

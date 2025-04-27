@@ -167,7 +167,7 @@ fun AccountDetailsScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = {
-                    val selectedItems by viewModel.selectedIds.collectAsState()
+                    val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
 
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
@@ -281,7 +281,7 @@ fun AccountDetailsScreen(
                 },
                 actions = {
                     val transactionOperations by viewModel.transactionOperations.collectAsState()
-                    val selectedItems by viewModel.selectedIds.collectAsState()
+                    val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
                     val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
 
                     if (!selectionMode) {

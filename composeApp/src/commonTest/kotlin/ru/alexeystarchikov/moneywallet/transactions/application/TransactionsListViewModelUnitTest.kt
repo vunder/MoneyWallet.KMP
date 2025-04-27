@@ -18,15 +18,19 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 class TransactionsListViewModelUnitTest {
     private lateinit var savedStateHandleMock: SavedStateHandle
@@ -145,5 +149,35 @@ class TransactionsListViewModelUnitTest {
 
                 assertTrue(sut.hasFilter)
             }
+    }
+
+
+    @Test
+    fun `triggerSelected should add new item to selected_ids`() {
+        savedStateHandleMock["selected_ids"] = listOf("1", "a")
+        val id = Uuid.new()
+
+        sut.triggerSelected(id)
+
+        assertContentEquals(listOf("1", "a", id.asString()), savedStateHandleMock["selected_ids"])
+    }
+
+    @Test
+    fun `triggerSelected should remove existing item from selected_ids`() {
+        val id = Uuid.new()
+        savedStateHandleMock["selected_ids"] = listOf("1", id.asString(), "a")
+
+        sut.triggerSelected(id)
+
+        assertContentEquals(listOf("1", "a"), savedStateHandleMock["selected_ids"])
+    }
+
+    @Test
+    fun `selectedIds should return identifiers from selected_ids`() = runTest {
+        val id1 = Uuid.new()
+        val id2 = Uuid.new()
+        savedStateHandleMock["selected_ids"] = listOf(id1.asString(), id2.asString())
+
+        assertContentEquals(listOf(id1, id2), sut.selectedIds.first())
     }
 }

@@ -285,8 +285,7 @@ class TransactionsListViewModel(
 
     val selectionMode = _selectedIds.map { it.isNotEmpty() }
     val selectedIds = _selectedIds
-        .map { it.map { i -> i.toUUID() } }
-        .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+        .map { getSelectedIds(it) }
 
     fun triggerSelected(id: Uuid) {
         savedStateHandle.get<List<String>>("selected_ids")?.let { list ->
@@ -306,53 +305,56 @@ class TransactionsListViewModel(
     val hasFilterFlow = filter.map { it.isNotNone }
 
     fun maskSelectedAsConfirmed() = viewModelScope.launch(Dispatchers.IO) {
-        useCasesFactory.getConfirmTransactionsUseCase()(selectedIds.value)
+        useCasesFactory.getConfirmTransactionsUseCase()(getSelectedIds(_selectedIds.value))
         clearSelectedIds()
     }
 
+    private fun getSelectedIds(value: List<String>) = value.map { it.toUUID() }
+
     fun deleteSelected() = viewModelScope.launch {
-        useCasesFactory.getDeleteTransactionsUseCase()(selectedIds.value)
+        useCasesFactory.getDeleteTransactionsUseCase()(getSelectedIds(_selectedIds.value))
         widgetHelper.updateAllWidgets()
         clearSelectedIds()
     }
 
     fun clearReceiverForSelected() = viewModelScope.launch(Dispatchers.IO) {
-        useCasesFactory.getChangeReceiverUseCase()(null, selectedIds.value)
+        useCasesFactory.getChangeReceiverUseCase()(null, getSelectedIds(_selectedIds.value))
         clearSelectedIds()
     }
 
     fun changeReceiverForSelected(receiverId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
-        useCasesFactory.getChangeReceiverUseCase()(receiverId, selectedIds.value)
+        useCasesFactory.getChangeReceiverUseCase()(receiverId, getSelectedIds(_selectedIds.value))
         clearSelectedIds()
     }
 
     fun changeCategoryForSelected(categoryId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
-        useCasesFactory.getChangeCategoryUseCase()(categoryId, selectedIds.value)
+        useCasesFactory.getChangeCategoryUseCase()(categoryId, getSelectedIds(_selectedIds.value))
         clearSelectedIds()
     }
 
     fun clearProjectForSelected() = viewModelScope.launch(Dispatchers.IO) {
-        useCasesFactory.getChangeProjectUseCase()(null, selectedIds.value)
+        useCasesFactory.getChangeProjectUseCase()(null, getSelectedIds(_selectedIds.value))
         clearSelectedIds()
     }
 
     fun changeProjectForSelected(projectId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
-        useCasesFactory.getChangeProjectUseCase()(projectId, selectedIds.value)
+        useCasesFactory.getChangeProjectUseCase()(projectId, getSelectedIds(_selectedIds.value))
         clearSelectedIds()
     }
 
     fun clearTagsForSelected() = viewModelScope.launch(Dispatchers.IO) {
-        useCasesFactory.getChangeTagsUseCase()(emptyList(), selectedIds.value)
+        useCasesFactory.getChangeTagsUseCase()(emptyList(), getSelectedIds(_selectedIds.value))
         clearSelectedIds()
     }
 
     fun changeTagsForSelected(tags: List<String>) = viewModelScope.launch(Dispatchers.IO) {
-        useCasesFactory.getChangeTagsUseCase()(tags, selectedIds.value)
+        useCasesFactory.getChangeTagsUseCase()(tags, getSelectedIds(_selectedIds.value))
         clearSelectedIds()
     }
 
     fun removeLocationForSelected() = viewModelScope.launch(Dispatchers.IO) {
-        val hasChanged = useCasesFactory.getRemoveLocationUseCase()(selectedIds.value)
+        val hasChanged =
+            useCasesFactory.getRemoveLocationUseCase()(getSelectedIds(_selectedIds.value))
         clearSelectedIds()
         if (hasChanged)
             _forceUpdate.update { it + 1 }

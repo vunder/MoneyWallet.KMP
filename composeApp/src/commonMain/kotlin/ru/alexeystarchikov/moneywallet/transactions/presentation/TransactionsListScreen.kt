@@ -156,7 +156,7 @@ fun TransactionsListScreen(
                 colors = topAppBarColorsDefault(),
                 title = {
                     val reviewType by viewModel.reviewType.collectAsState(initial = ReviewType.Total)
-                    val selectedItems by viewModel.selectedIds.collectAsState()
+                    val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
                     val getTitleResId = when (reviewType) {
                         ReviewType.DayIncome -> Res.string.review_title_day_incomes
                         ReviewType.DayExpense -> Res.string.review_title_day_expenses
@@ -242,7 +242,7 @@ fun TransactionsListScreen(
                 },
                 actions = {
                     val transactionOperations by viewModel.transactionOperations.collectAsState()
-                    val selectedItems by viewModel.selectedIds.collectAsState()
+                    val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
                     val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
 
                     if (!selectionMode) {
