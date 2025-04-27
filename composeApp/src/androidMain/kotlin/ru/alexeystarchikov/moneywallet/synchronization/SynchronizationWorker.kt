@@ -84,7 +84,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import java.net.SocketException
 import java.net.SocketTimeoutException
@@ -100,7 +100,7 @@ class SynchronizationWorker(
     workerParams: WorkerParameters,
     private val syncService: SyncService,
     private val authWrapper: AuthLayerWrapper,
-    private val purchaseService: PurchaseService,
+    private val purchaseService: ServerLicenseService,
     private val httpClient: HttpClient,
     wdb: WorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,

@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -28,7 +28,7 @@ class SynchronizationPreferencesViewModelUnitTest {
     private lateinit var wdbMock: IWorkDatabase
     private lateinit var authWrapperMock: AuthLayerWrapper
     private lateinit var licenseServiceMock: LicenseService
-    private lateinit var purchaseServiceMock: PurchaseService
+    private lateinit var purchaseServiceMock: ServerLicenseService
     private lateinit var syncStatusProviderMock: SynchronizationStatusProvider
 
     private lateinit var sut: SynchronizationPreferencesViewModel

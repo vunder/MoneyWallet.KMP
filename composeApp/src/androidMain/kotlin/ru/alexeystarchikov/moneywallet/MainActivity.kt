@@ -50,7 +50,7 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import sh.measure.android.Measure
 
 class MainActivity : ComposableActivityBase() {
@@ -69,7 +69,7 @@ class MainActivity : ComposableActivityBase() {
     private var lockInBackground = false
     private var sendAnalyticsData = false
 
-    private val purchaseService: PurchaseService by inject()
+    private val purchaseService: ServerLicenseService by inject()
     private val licenseService: LicenseService by inject()
     private val appRateStorage: AppRateStorage by inject()
     private val appRate: AppRate by inject()

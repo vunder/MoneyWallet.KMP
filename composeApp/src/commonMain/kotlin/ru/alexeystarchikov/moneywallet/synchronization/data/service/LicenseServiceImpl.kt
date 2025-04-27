@@ -35,11 +35,11 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,
-    private val purchaseService: PurchaseService,
+    private val purchaseService: ServerLicenseService,
     private val preferenceAccessor: SynchronizationPreferenceAccessor,
     dataStoreFactory: DataStoreFactory,
     private val timeService: TimeService,

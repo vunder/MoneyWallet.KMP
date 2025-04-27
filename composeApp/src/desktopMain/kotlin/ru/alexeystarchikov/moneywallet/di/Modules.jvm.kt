@@ -61,18 +61,9 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMPaymentService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
 
 actual val platformModule = module {
     factoryOf(::JVMAppServices).bind<AppServices>()

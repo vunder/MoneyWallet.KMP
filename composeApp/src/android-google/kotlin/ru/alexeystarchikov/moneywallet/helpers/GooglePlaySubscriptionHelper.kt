@@ -22,12 +22,12 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import java.io.Closeable
 
 class GooglePlaySubscriptionHelper(
     private val context: Context,
-    private val purchaseService: PurchaseService,
+    private val purchaseService: ServerLicenseService,
     private val licenseService: LicenseService,
     private val authWrapper: AuthLayerWrapper,
     private val scope: CoroutineScope

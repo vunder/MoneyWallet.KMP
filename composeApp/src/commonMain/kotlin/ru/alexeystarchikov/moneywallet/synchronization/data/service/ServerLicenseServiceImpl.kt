@@ -21,10 +21,10 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.PurchaseRes
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 
 @ExperimentalSerializationApi
-class PurchaseServiceImpl(private val client: HttpClient) : PurchaseService {
+class ServerLicenseServiceImpl(private val client: HttpClient) : ServerLicenseService {
     override suspend fun purchase(
         authHeader: String,
         model: Subscription
@@ -79,7 +79,7 @@ class PurchaseServiceImpl(private val client: HttpClient) : PurchaseService {
         }
 
     companion object {
-        private val TAG = PurchaseServiceImpl::class.simpleName ?: ""
+        private val TAG = ServerLicenseServiceImpl::class.simpleName ?: ""
         private const val BASE_URL = "https://purchase-api.money-wallet.net/"
         //        private const val BASE_URL = "http://192.168.0.206:7000/"
         private const val HUAWEI = "${BASE_URL}purchase/huawei"

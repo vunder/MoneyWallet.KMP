@@ -91,10 +91,10 @@ import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.PurchaseServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.ServerLicenseServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrencyTransferViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocationViewModel
@@ -155,7 +155,7 @@ val sharedModule = module {
     factory<Platform> { getPlatform() }
     factory<Crypto> { getCrypto() }
     factoryOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
-    singleOf(::PurchaseServiceImpl).bind<PurchaseService>()
+    singleOf(::ServerLicenseServiceImpl).bind<ServerLicenseService>()
     singleOf(::SyncServiceImpl).bind<SyncService>()
     single<LicenseService> {
         LicenseServiceImpl(
