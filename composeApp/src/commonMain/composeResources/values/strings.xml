@@ -27,7 +27,7 @@
     </string-array>
     <string name="currency_create_title">Create currency</string>
     <string name="currency_edit_title">Edit currency</string>
-    <string name="currency_delete_title">Delete currency \"%1$s, %2$s\"</string>
+    <string name="currency_delete_title">Delete currency "%1$s, %2$s"</string>
     <string name="currency_delete_cannot_delete_main">You cannot delete currency that is currently primary</string>
     <string name="currency_delete_cannot_delete_because_accounts">Could not delete currency because of some accounts are using it (%1$s)</string>
     <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
@@ -91,12 +91,12 @@
     <string name="budget_categories_empty_title">No selected categories</string>
     <string name="budget_categories_empty_message">You should select at least on category for budget</string>
     <string name="budget_delete_title">Deleting budget</string>
-    <string name="budget_delete_message">Deleting budget \"%1$s\" will not affect any transaction within it</string>
+    <string name="budget_delete_message">Deleting budget "%1$s" will not affect any transaction within it</string>
     <string name="budget_delete_button_yes">Delete budget</string>
     <string name="budget_no_budgets">No budgets</string>
 
     <!-- Budget details -->
-    <string name="budget_details_title">Budget \"%1$s\"</string>
+    <string name="budget_details_title">Budget "%1$s"</string>
     <string name="budget_details_period">From %1$s To %2$s</string>
     <string name="budget_details_spend">Spend</string>
     <string name="budget_details_earned">Earned</string>
@@ -247,7 +247,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_confirmations_description">Enable or disable confirmations</string>
     <string name="prefs_confirmations_app_exit">Exit from app</string>
     <string name="prefs_confirmations_app_exit_description">Press "back" twice to exit from app</string>
-    <string name="prefs_confirmations_app_exit_toast">Press \"back\" again to exit</string>
+    <string name="prefs_confirmations_app_exit_toast">Press "back" again to exit</string>
     <string name="prefs_confirmations_schedule_execution">Scheduled transaction execution</string>
     <string name="prefs_confirmations_transaction_changes_cancellation">Confirm cancellation of changes in transaction</string>
     <string name="prefs_notifications">Notifications</string>
@@ -266,7 +266,7 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_shortcuts_edit_long_title">Long title</string>
     <string name="prefs_shortcuts_edit_long_title_error">Long title cannot be empty</string>
     <string name="prefs_shortcuts_remove_title">Remove shortcut</string>
-    <string name="prefs_shortcuts_remove_message">Remove shortcut \"%1$s\"?</string>
+    <string name="prefs_shortcuts_remove_message">Remove shortcut "%1$s"?</string>
     <string name="prefs_database">Database</string>
     <string name="prefs_database_description">Application's database settings</string>
     <string name="prefs_database_backup_select_target_title">Send database backup to…</string>
@@ -286,7 +286,7 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_database_saved_backups_description">There are %1$d saved database copies</string>
     <string name="prefs_database_saved_backups_file">File size is %1$.2fKb</string>
     <string name="prefs_database_saved_backups_file_upload">Upload</string>
-    <string name="prefs_database_saved_backups_file_upload_description">Upload data \"as is\"</string>
+    <string name="prefs_database_saved_backups_file_upload_description">Upload data "as is"</string>
     <string name="prefs_database_saved_backups_file_backup_description">Encrypt data and upload</string>
     <string name="prefs_database_saved_backups_file_delete_title">Delete file</string>
     <string name="prefs_database_saved_backups_file_delete_message">Delete database copy file %1$s</string>
@@ -471,7 +471,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_excel_select_target_title">Send excel file to…</string>
     <string name="prefs_database_export_excel_error">Error while exporting data to Excel. Please contact support\n%1$s</string>
     <string name="prefs_database_export_excel_progress_all">Exporting to Excel all accounts</string>
-    <string name="prefs_database_export_excel_progress_single_account">Exporting to Excel account \"%1$s\"</string>
+    <string name="prefs_database_export_excel_progress_single_account">Exporting to Excel account "%1$s"</string>
     <string name="prefs_database_export_csv_title">Export to CSV</string>
     <string name="prefs_database_export_csv_summary">Export transactions data to CSV file</string>
     <string name="prefs_database_export_csv_all_accounts">All accounts</string>
@@ -489,7 +489,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_data_format_number_wrong_separator">Wrong separator</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Empty separator</string>
     <string name="prefs_database_export_csv_progress_all">Exporting to CSV all accounts</string>
-    <string name="prefs_database_export_csv_progress_single_account">Exporting to CSV account \"%1$s\"</string>
+    <string name="prefs_database_export_csv_progress_single_account">Exporting to CSV account "%1$s"</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$.2fKb</string>
     <string name="prefs_database_shrink_in_progress">Database shrink operation is already in progress</string>
@@ -535,22 +535,22 @@ Are you sure to restore this backup?</string>
     <string name="transactions_clear_receiver_message">Clear receiver to value for %1$d transaction(s)</string>
     <string name="transactions_change_receiver">Change receiver</string>
     <string name="transactions_change_receiver_title">Changing receiver</string>
-    <string name="transactions_change_receiver_message">Change receiver to \"%1$s\" for %2$d transaction(s)</string>
+    <string name="transactions_change_receiver_message">Change receiver to "%1$s" for %2$d transaction(s)</string>
     <string name="transactions_change_category">Change category</string>
     <string name="transactions_change_category_title">Changing category</string>
-    <string name="transactions_change_category_message">Change category to \"%1$s\" for %2$d transaction(s)\nIn case transaction has splits all splits would get this category</string>
+    <string name="transactions_change_category_message">Change category to "%1$s" for %2$d transaction(s)\nIn case transaction has splits all splits would get this category</string>
     <string name="transactions_clear_project">Clear project</string>
     <string name="transactions_clear_project_title">Clearing project</string>
     <string name="transactions_clear_project_message">Clear project value for %1$d transaction(s)\nIn case transaction has splits all splits would get empty project</string>
     <string name="transactions_change_project">Change project</string>
     <string name="transactions_change_project_title">Changing project</string>
-    <string name="transactions_change_project_message">Change project to \"%1$s\" for %2$d transaction(s)\nIn case transaction has splits all splits would get this project</string>
+    <string name="transactions_change_project_message">Change project to "%1$s" for %2$d transaction(s)\nIn case transaction has splits all splits would get this project</string>
     <string name="transactions_clear_tags">Clear tags</string>
     <string name="transactions_clear_tags_title">Clearing tags</string>
     <string name="transactions_clear_tags_message">Clear all tags for %1$d transaction(s)</string>
     <string name="transactions_change_tags">Change tags</string>
     <string name="transactions_change_tags_title">Changing tags</string>
-    <string name="transactions_change_tags_message">Change tags \"%1$s\" for %2$d transaction(s)</string>
+    <string name="transactions_change_tags_message">Change tags "%1$s" for %2$d transaction(s)</string>
     <string name="transactions_remove_location_title">Removing location</string>
     <string name="transactions_remove_location_message">Remove location from %1$d selected transaction(s)</string>
     <string name="transactions_filter_total_sum">Filtered: %1$s (%2$d)</string>
@@ -576,7 +576,7 @@ Are you sure to restore this backup?</string>
     <string name="account_edit_pick_image">Select image source</string>
     <string name="account_edit_clear_image">Clear image</string>
     <string name="account_delete_title">Deleting account</string>
-    <string name="account_delete_message">Deleting account \"%1$s\" will lead to delete all transactions that depend on this account.</string>
+    <string name="account_delete_message">Deleting account "%1$s" will lead to delete all transactions that depend on this account.</string>
     <string name="account_delete_button_yes">Delete</string>
     <string name="account_no_accounts">No accounts</string>
 
@@ -593,7 +593,7 @@ Are you sure to restore this backup?</string>
     <string name="account_group_edit_add_account">Add account</string>
     <string name="account_group_edit_delete_account">Delete</string>
     <string name="account_group_delete_title">Deleting group</string>
-    <string name="account_group_delete_message">Deleting group \"%1$s\" will not affect any account within it</string>
+    <string name="account_group_delete_message">Deleting group "%1$s" will not affect any account within it</string>
     <string name="account_group_delete_button_yes">Delete group</string>
     <string name="account_group_no_items">No account groups</string>
 
@@ -752,7 +752,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="tag_menu_edit">Edit</string>
     <string name="tag_menu_delete">Delete</string>
     <string name="tag_delete_title">Deleting tag</string>
-    <string name="tag_delete_message">Deleting tag \"%1$s\" would remove this tag from all transactions that contains it</string>
+    <string name="tag_delete_message">Deleting tag "%1$s" would remove this tag from all transactions that contains it</string>
     <string name="tag_delete_button_yes">Delete</string>
 
     <!-- Loan calculator -->
@@ -884,17 +884,17 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="receiver_edit">Edit</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>
-    <string name="receiver_delete_message">Deleting receiver \"%1$s\" would reset this receiver at all transactions that contains it.</string>
+    <string name="receiver_delete_message">Deleting receiver "%1$s" would reset this receiver at all transactions that contains it.</string>
     <string name="receiver_delete_button_yes">Delete</string>
     <string name="category_edit">Edit</string>
     <string name="category_delete">Delete</string>
     <string name="category_delete_title">Deleting category</string>
-    <string name="category_delete_message">Deleting category \"%1$s\" would reset this category at all transactions and splits that contains it.</string>
+    <string name="category_delete_message">Deleting category "%1$s" would reset this category at all transactions and splits that contains it.</string>
     <string name="category_delete_button_yes">Delete</string>
     <string name="project_edit">Edit</string>
     <string name="project_delete">Delete</string>
     <string name="project_delete_title">Deleting project</string>
-    <string name="project_delete_message">Deleting project \"%1$s\" would reset this project at all transactions and splits that contains it.</string>
+    <string name="project_delete_message">Deleting project "%1$s" would reset this project at all transactions and splits that contains it.</string>
     <string name="project_delete_button_yes">Delete</string>
 
     <!-- QR Scanner -->
@@ -1026,7 +1026,7 @@ Or you can restore all data from server</string>
     <string name="notifications_db_error_channel_name">Database errors</string>
     <string name="notifications_db_error_channel_description">Errors while loading database or checking database integrity</string>
     <string name="notifications_db_error_load_title">Database load error</string>
-    <string name="notifications_db_error_load_message">There was an error while checking database integrity.\nApplication will create new clean database. You current database will be save into internal storage. You may get it from settings, \"Database\" section, \"Saved backups\" item</string>
+    <string name="notifications_db_error_load_message">There was an error while checking database integrity.\nApplication will create new clean database. You current database will be save into internal storage. You may get it from settings, "Database" section, "Saved backups" item</string>
     <string name="notifications_db_error_load_again_message">There was an error while crying to re-create database. Application was interrupted</string>
 
     <!-- Calendar view -->

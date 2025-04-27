@@ -76,12 +76,12 @@
     <string name="budget_categories_empty_title">Не выбрано категорий</string>
     <string name="budget_categories_empty_message">Необходимо выбрать хотя бы одну категорию</string>
     <string name="budget_delete_title">Удаление бюджета</string>
-    <string name="budget_delete_message">Удаление бюджета \"%1$s\" не повлияет на платежи в нем</string>
+    <string name="budget_delete_message">Удаление бюджета "%1$s" не повлияет на платежи в нем</string>
     <string name="budget_delete_button_yes">Удалить бюджет</string>
     <string name="budget_no_budgets">Нет бюджетов</string>
 
     <!-- Budget details -->
-    <string name="budget_details_title">Бюджет \"%1$s\"</string>
+    <string name="budget_details_title">Бюджет "%1$s"</string>
     <string name="budget_details_period">С %1$s По %2$s</string>
     <string name="budget_details_spend">Потрачено</string>
     <string name="budget_details_earned">Заработано</string>
@@ -111,7 +111,7 @@
     <string name="currency_iso_code">ISO-код</string>
     <string name="currency_create_title">Новая валюта</string>
     <string name="currency_edit_title">Изменить валюту</string>
-    <string name="currency_delete_title">Удалить валюту \"%1$s, %2$s\"</string>
+    <string name="currency_delete_title">Удалить валюту "%1$s, %2$s"</string>
     <string name="currency_delete_cannot_delete_main">Вы не можете удалить валюту, являющуюся основной</string>
     <string name="currency_delete_cannot_delete_because_accounts">Невозможно удалить валюту, т.к. она используется в счетах (%1$s)</string>
     <string name="currency_save_error_empty_name">Наименование валюты не может быть пустым</string>
@@ -135,8 +135,8 @@
     <string name="prefs_confirmations">Подтверждения</string>
     <string name="prefs_confirmations_description">Включение или отключение подтверждений</string>
     <string name="prefs_confirmations_app_exit">Выход из приложения</string>
-    <string name="prefs_confirmations_app_exit_description">Дважды нажать \"назад\", чтобы выйти из приложения</string>
-    <string name="prefs_confirmations_app_exit_toast">Нажмите \"назад\" еще раз, чтобы выйти</string>
+    <string name="prefs_confirmations_app_exit_description">Дважды нажать "назад", чтобы выйти из приложения</string>
+    <string name="prefs_confirmations_app_exit_toast">Нажмите "назад" еще раз, чтобы выйти</string>
     <string name="prefs_confirmations_schedule_execution">Выполнение запланированного платежа</string>
     <string name="prefs_confirmations_transaction_changes_cancellation">Подтверждать отмену изменений параметров платежа</string>
     <string name="prefs_notifications">Уведомления</string>
@@ -155,7 +155,7 @@
     <string name="prefs_shortcuts_edit_long_title">Полное наименование</string>
     <string name="prefs_shortcuts_edit_long_title_error">Полное наименование не может быть пустым</string>
     <string name="prefs_shortcuts_remove_title">Удалить ярлык</string>
-    <string name="prefs_shortcuts_remove_message">Удалить ярлык \"%1$s\"?</string>
+    <string name="prefs_shortcuts_remove_message">Удалить ярлык "%1$s"?</string>
     <string name="prefs_database_description">Операции с базой данных</string>
     <string name="prefs_security">Безопасность</string>
     <string name="prefs_security_description">Защита паролем</string>
@@ -192,7 +192,7 @@
     <string name="prefs_database_saved_backups_description">Найдено %1$d сохраненных копий базы данных</string>
     <string name="prefs_database_saved_backups_file">Размер файла %1$.2fКб</string>
     <string name="prefs_database_saved_backups_file_upload">Выгрузить</string>
-    <string name="prefs_database_saved_backups_file_upload_description">Выгрузить данные \"как есть\"</string>
+    <string name="prefs_database_saved_backups_file_upload_description">Выгрузить данные "как есть"</string>
     <string name="prefs_database_saved_backups_file_backup_description">Зашифровать данные и выгрузить файл</string>
     <string name="prefs_database_saved_backups_file_delete_title">Удалить файл</string>
     <string name="prefs_database_saved_backups_file_delete_message">Удалить файл копии базы данных %1$s</string>
@@ -464,7 +464,7 @@
     <string name="prefs_database_export_excel_select_target_title">Отправить excel файл в…</string>
     <string name="prefs_database_export_excel_error">Ошибка экспорта в Excel. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
     <string name="prefs_database_export_excel_progress_all">Экспорт в Excel всех счетов</string>
-    <string name="prefs_database_export_excel_progress_single_account">Экспорт данных в Excel из счета \"%1$s\"</string>
+    <string name="prefs_database_export_excel_progress_single_account">Экспорт данных в Excel из счета "%1$s"</string>
     <string name="prefs_database_export_csv_title">Экспорт в CSV</string>
     <string name="prefs_database_export_csv_summary">Экспортировать данные платежей в CSV файл</string>
     <string name="prefs_database_export_csv_all_accounts">Все счета</string>
@@ -482,7 +482,7 @@
     <string name="prefs_database_export_csv_data_format_number_wrong_separator">Некорректный разделитель</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Пустой разделитель</string>
     <string name="prefs_database_export_csv_progress_all">Экспорт в CSV всех счетов</string>
-    <string name="prefs_database_export_csv_progress_single_account">Экспорт данных в CSV из счета \"%1$s\"</string>
+    <string name="prefs_database_export_csv_progress_single_account">Экспорт данных в CSV из счета "%1$s"</string>
     <string name="prefs_database_section_other">Другое</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Сканирование чеков</string>
@@ -524,22 +524,22 @@
     <string name="transactions_clear_receiver_message">Сбросить значение получателя у %1$d платежей</string>
     <string name="transactions_change_receiver">Изменить получателя</string>
     <string name="transactions_change_receiver_title">Изменение получателя</string>
-    <string name="transactions_change_receiver_message">Изменить получателя на \"%1$s\" у %2$d платежей</string>
+    <string name="transactions_change_receiver_message">Изменить получателя на "%1$s" у %2$d платежей</string>
     <string name="transactions_change_category">Изменить категорию</string>
     <string name="transactions_change_category_title">Изменение категории</string>
-    <string name="transactions_change_category_message">Изменить категорию на \"%1$s\" у %2$d платежей\nВ случае если у платежа есть сплиты, эта категория будет установлена для каждого сплита</string>
+    <string name="transactions_change_category_message">Изменить категорию на "%1$s" у %2$d платежей\nВ случае если у платежа есть сплиты, эта категория будет установлена для каждого сплита</string>
     <string name="transactions_clear_project">Сбросить проект</string>
     <string name="transactions_clear_project_title">Сброс проекта</string>
     <string name="transactions_clear_project_message">Сбросить значение проекта у %1$d платежей\nВ случае если у платежа есть сплиты, этот пустрой проект будет установлен для каждого сплита</string>
     <string name="transactions_change_project">Изменить проект</string>
     <string name="transactions_change_project_title">Изменение проекта</string>
-    <string name="transactions_change_project_message">Изменить проект на \"%1$s\" у %2$d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
+    <string name="transactions_change_project_message">Изменить проект на "%1$s" у %2$d платежей\nВ случае если у платежа есть сплиты, этот проект будет установлен для каждого сплита</string>
     <string name="transactions_clear_tags">Сбросить тэги</string>
     <string name="transactions_clear_tags_title">Сброс тэгов</string>
     <string name="transactions_clear_tags_message">Сбросить все тэги у %1$d платежей</string>
     <string name="transactions_change_tags">Изменить тэги</string>
     <string name="transactions_change_tags_title">Изменение тэгов</string>
-    <string name="transactions_change_tags_message">Изменить тэги на \"%1$s\" у %2$d платежей</string>
+    <string name="transactions_change_tags_message">Изменить тэги на "%1$s" у %2$d платежей</string>
     <string name="transactions_remove_location_title">Удаление координат</string>
     <string name="transactions_remove_location_message">Удалить координаты у %1$d выбранных платежей</string>
     <string name="transactions_filter_total_sum">По фильтру: %1$s (%2$d)</string>
@@ -565,7 +565,7 @@
     <string name="account_edit_pick_image">Источник изображения</string>
     <string name="account_edit_clear_image">Сбросить картинку</string>
     <string name="account_delete_title">Удаление счета</string>
-    <string name="account_delete_message">Вместе со счетом \"%1$s\" будут удалены все платежи, принадлежащие данному счету.</string>
+    <string name="account_delete_message">Вместе со счетом "%1$s" будут удалены все платежи, принадлежащие данному счету.</string>
     <string name="account_delete_button_yes">Удалить</string>
     <string name="account_no_accounts">Нет счетов</string>
 
@@ -582,7 +582,7 @@
     <string name="account_group_edit_add_account">Добавить счет</string>
     <string name="account_group_edit_delete_account">Удалить</string>
     <string name="account_group_delete_title">Удаление группы</string>
-    <string name="account_group_delete_message">Удаление группы \"%1$s\" не повлияет на счета, находящиеся в ней</string>
+    <string name="account_group_delete_message">Удаление группы "%1$s" не повлияет на счета, находящиеся в ней</string>
     <string name="account_group_delete_button_yes">Удалить группу</string>
     <string name="account_group_no_items">Нет групп счетов</string>
 
@@ -740,7 +740,7 @@
     <string name="tag_menu_edit">Изменить</string>
     <string name="tag_menu_delete">Удалить</string>
     <string name="tag_delete_title">Удаление категории</string>
-    <string name="tag_delete_message">Удаление тэга \"%1$s\" удалит его у всех платежей, которые ссылаются на данный тэг</string>
+    <string name="tag_delete_message">Удаление тэга "%1$s" удалит его у всех платежей, которые ссылаются на данный тэг</string>
     <string name="tag_delete_button_yes">Удалить</string>
 
     <!-- Loan calculator -->
@@ -872,17 +872,17 @@
     <string name="receiver_edit">Изменить</string>
     <string name="receiver_delete">Удалить</string>
     <string name="receiver_delete_title">Удаление получателя</string>
-    <string name="receiver_delete_message">Удаление пролучателя \"%1$s\" сбросит значение получателя у всех платежей, которые ссылаются на данного получателя.</string>
+    <string name="receiver_delete_message">Удаление пролучателя "%1$s" сбросит значение получателя у всех платежей, которые ссылаются на данного получателя.</string>
     <string name="receiver_delete_button_yes">Удалить</string>
     <string name="category_edit">Изменить</string>
     <string name="category_delete">Удалить</string>
     <string name="category_delete_title">Удаление категории</string>
-    <string name="category_delete_message">Удаление категории \"%1$s\" сбросит значение категории у всех платежей и сплитов, которые ссылаются на данную категорию</string>
+    <string name="category_delete_message">Удаление категории "%1$s" сбросит значение категории у всех платежей и сплитов, которые ссылаются на данную категорию</string>
     <string name="category_delete_button_yes">Удалить</string>
     <string name="project_edit">Изменить</string>
     <string name="project_delete">Удалить</string>
     <string name="project_delete_title">Удаление проекта</string>
-    <string name="project_delete_message">Удаление проекта \"%1$s\" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
+    <string name="project_delete_message">Удаление проекта "%1$s" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
     <string name="project_delete_button_yes">Удалить</string>
 
     <!-- QR Scanner -->
