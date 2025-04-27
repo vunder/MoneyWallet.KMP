@@ -144,12 +144,12 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
         const val CHANNEL_ID = "database_errors_channel"
 
         //        @Synchronized
-        fun createInstance(builder: RoomDatabase.Builder<MoneyWalletDatabaseInternal>): MoneyWalletDatabaseInternal =
+        fun createInstance(builder: Builder<MoneyWalletDatabaseInternal>): MoneyWalletDatabaseInternal =
             builder
                 .addMigrations(*ALL_MIGRATIONS)
                 .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
-                .addCallback(object : RoomDatabase.Callback() {
+                .addCallback(object : Callback() {
                     override fun onCreate(connection: SQLiteConnection) {
                         super.onCreate(connection)
 
@@ -314,7 +314,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     }
 }
 
-@Suppress("NO_ACTUAL_FOR_EXPECT")
+@Suppress("NO_ACTUAL_FOR_EXPECT", "EXPECT_ACTUAL_CLASSIFIERS_ARE_IN_BETA_WARNING")
 expect object MoneyWalletInternalDatabaseConstructor :
     RoomDatabaseConstructor<MoneyWalletDatabaseInternal> {
     override fun initialize(): MoneyWalletDatabaseInternal
