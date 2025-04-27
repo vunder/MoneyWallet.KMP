@@ -244,7 +244,7 @@ kotlin {
 
             implementation(libs.paging.android)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
-            implementation(libs.connectivity.device)
+            implementation(libs.connectivity.android)
         }
         commonMain.dependencies {
             // Compose
