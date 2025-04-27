@@ -10,14 +10,13 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -234,10 +233,7 @@ class BudgetEditViewModelUnitTest {
         )
         budgetFlow.emit(budget)
         savedStateHandleMock["budgetId"] = Uuid.random().asString()
-
-        withContext(Dispatchers.Main) {
-            delay(100)
-        }
+        sut.dateStart.filter { it == 2 }.first()
 
         assertEquals(budget.startDate, savedStateHandleMock["date-start"])
         assertEquals(budget.endDate, savedStateHandleMock["date-end"])
@@ -248,9 +244,7 @@ class BudgetEditViewModelUnitTest {
         every { platformMock.getWeekNames() } returns (1..7).map { "w$it" }
         budgetFlow.emit(Budget(type = BudgetType.Weekly, startDate = 4, endDate = 1))
         savedStateHandleMock["budgetId"] = Uuid.random().asString()
-        withContext(Dispatchers.Main) {
-            delay(100)
-        }
+        sut.dateStart.filter { it == 4 }.first()
 
         assertEquals("w4 - w1", sut.dateRangeText.first())
     }
@@ -259,9 +253,7 @@ class BudgetEditViewModelUnitTest {
     fun `dateRangeText should have value for monthly budget`() = runTest {
         budgetFlow.emit(Budget(type = BudgetType.Monthly, startDate = 1, endDate = 21))
         savedStateHandleMock["budgetId"] = Uuid.random().asString()
-        withContext(Dispatchers.Main) {
-            delay(100)
-        }
+        sut.dateEnd.filter { it == 21 }.first()
 
         assertEquals("1 - 21", sut.dateRangeText.first())
     }
@@ -271,9 +263,7 @@ class BudgetEditViewModelUnitTest {
         every { platformMock.getMonthNames() } returns (1..12).map { "m$it" }
         budgetFlow.emit(Budget(type = BudgetType.Yearly, startDate = 4, endDate = 9))
         savedStateHandleMock["budgetId"] = Uuid.random().asString()
-        withContext(Dispatchers.Main) {
-            delay(100)
-        }
+        sut.dateStart.filter { it == 4 }.first()
 
         assertEquals("m4 - m9", sut.dateRangeText.first())
     }
