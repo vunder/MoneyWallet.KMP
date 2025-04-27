@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import androidx.constraintlayout.compose.platform.annotation.SuppressWarnings
 import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.RawQuery
 import androidx.room.RewriteQueriesToDropUnusedColumns
 import androidx.room.RoomRawQuery
+import androidx.room.RoomWarnings
 import ru.alexeystarchikov.moneywallet.models.BudgetCategory
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.models.SplitSumData
@@ -32,6 +34,7 @@ interface ServiceDao {
 
     @RewriteQueriesToDropUnusedColumns
     @Query("SELECT MIN(BudgetCategoryID) AS BudgetCategoryID, CategoryCategoryID, ParentBudgetBudgetID FROM BudgetCategory GROUP BY ParentBudgetBudgetID, CategoryCategoryID HAVING COUNT(1) > 1")
+    @SuppressWarnings(RoomWarnings.QUERY_MISMATCH)
     suspend fun getBudgetCategoryDuplicates(): List<BudgetCategory>
 
     @Query("DELETE FROM BudgetCategory WHERE BudgetCategoryID<>:budgetCategoryId AND CategoryCategoryID=:categoryId AND ParentBudgetBudgetID=:budgetId")
