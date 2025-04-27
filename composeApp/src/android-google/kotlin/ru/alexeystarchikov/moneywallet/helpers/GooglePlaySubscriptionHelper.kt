@@ -208,6 +208,99 @@ class GooglePlaySubscriptionHelper(
         }
     }
 
+//    private fun createGoogleBilling(
+//        productId: String,
+//        isSubscription: Boolean
+//    ): Channel<GooglePurchaseModel?> {
+//        val channel = Channel<GooglePurchaseModel?>()
+//
+//        destroyGoogleBillingClient()
+//        googleBillingClient = BillingClient.newBuilder(context)
+//            .enablePendingPurchases(
+//                PendingPurchasesParams.newBuilder().enableOneTimeProducts().build()
+//            )
+//            .setListener { _, _ -> }
+//            .build()
+//        googleBillingClient?.startConnection(object : BillingClientStateListener {
+//            override fun onBillingSetupFinished(billingResult: BillingResult) {
+//                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
+//                    var subscriptionPurchase: Purchase? = null
+//                    val queryParams = QueryPurchasesParams.newBuilder()
+//                        .setProductType(if (isSubscription) BillingClient.ProductType.SUBS else BillingClient.ProductType.INAPP)
+//                        .build()
+//                    googleBillingClient?.queryPurchasesAsync(queryParams) { purchasesResult, purchasesList ->
+//                        if (purchasesResult.responseCode == BillingClient.BillingResponseCode.OK && purchasesList.isNotEmpty()) {
+//                            for (p in purchasesList) {
+//                                if (p.products.contains(productId)) {
+//                                    subscriptionPurchase = p
+//                                    break
+//                                }
+//                            }
+//                        }
+//                        if (subscriptionPurchase != null) {
+//                            if (!subscriptionPurchase!!.isAcknowledged) {
+//                                val acknowledgePurchaseParams =
+//                                    AcknowledgePurchaseParams.newBuilder()
+//                                        .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
+//                                googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
+//                                    if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
+//                                        scope.launch {
+//                                            channel.send(subscriptionPurchase?.toGooglePurchaseModel())
+//                                        }
+//                                }
+//                            } else
+//                                scope.launch {
+//                                    channel.send(subscriptionPurchase?.toGooglePurchaseModel())
+//                                }
+//                        } else {
+//                            scope.launch {
+//                                channel.send(null)
+//                            }
+//                        }
+//                    }
+//                } else if (billingResult.responseCode == BillingClient.BillingResponseCode.BILLING_UNAVAILABLE) {
+//                    destroyGoogleBillingClient()
+//                    scope.launch {
+//                        channel.send(null)
+//                    }
+//                } else {
+//                    scope.launch {
+//                        channel.send(null)
+//                    }
+//                    error("purchase error ${billingResult.debugMessage} (code=${billingResult.responseCode})")
+//                }
+//            }
+//
+//            override fun onBillingServiceDisconnected() {
+//                destroyGoogleBillingClient()
+//                scope.launch {
+//                    channel.send(null)
+//                }
+//            }
+//        })
+//
+//        return channel
+//    }
+
+//    private fun error(message: String) {
+//        Log.e(TAG, message)
+//        GlobalBus.post(ShowSnackbarMessageEvent(message))
+//    }
+
+//    private fun Purchase.toGooglePurchaseModel() =
+//        GooglePurchaseModel(
+//            this.orderId!!,
+//            this.isAutoRenewing,
+//            this.purchaseToken,
+//            this.signature,
+//            this.products.first(),
+//            this.purchaseTime,
+//            this.originalJson,
+//            this.purchaseState,
+//            this.developerPayload,
+//            isFree = false
+//        )
+
     private fun googlePayComplete(
         context: Context,
         orderId: String,

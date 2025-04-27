@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -77,15 +78,11 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.GooglePaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.PurchaseServiceImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.YALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -102,6 +99,10 @@ actual val platformModule = module {
     factoryOf(::AndroidSystemContactsProvider).bind<SystemContactsProvider>()
 
     viewModelOf(::AccountsListWidgetViewModel)
+    single {
+        Connectivity {}
+    }.bind<Connectivity>()
+    factoryOf(::GooglePaymentService).bind<PaymentService>()
 }
 
 val androidInternalInfrastructureModule = module {
@@ -138,19 +139,8 @@ val mobileServicesModule = module {
     singleOf(::ApplicationUpdateChecker).bind<AppUpdateCheck>()
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 actual val synchronizationModule = module {
     singleOf(::AndroidSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
-    singleOf(::PurchaseServiceImpl).bind<PurchaseService>()
-    single<LicenseService> {
-        LicenseServiceImpl(
-            authWrapper = get(named("GenericSync")),
-            purchaseService = get(),
-            preferenceAccessor = get(),
-            context = get()
-        )
-    }
-    singleOf(::SyncServiceImpl).bind<SyncService>()
     single<AuthLayerWrapper>(named("GenericSync")) {
         GenericALWrapperImpl(
             get(),
