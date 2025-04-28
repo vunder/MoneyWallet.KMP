@@ -7,10 +7,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.packFloats
 import androidx.compose.ui.util.unpackFloat1
 import androidx.compose.ui.util.unpackFloat2
+import androidx.compose.ui.window.Notification
+import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
@@ -21,10 +24,11 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.ic_icon
 import org.jetbrains.compose.resources.painterResource
-import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -161,6 +165,24 @@ fun main() {
             title = "Money Wallet",
             icon = painterResource(Res.drawable.ic_icon)
         ) {
+            val trayState = rememberTrayState()
+
+            EventsReceiver().subscribe<NotificationEvent> {
+                trayState.sendNotification(
+                    Notification(
+                        title = it.title, message = it.message,
+                        type = when (it) {
+                            is InformationNotification -> Notification.Type.Info
+                            is WarningNotification -> Notification.Type.Warning
+                            is ErrorNotification -> Notification.Type.Warning
+                            else -> Notification.Type.None
+                        }
+                    )
+                )
+            }
+
+            Tray(icon = painterResource(Res.drawable.ic_icon), state = trayState)
+
             App()
         }
     }
