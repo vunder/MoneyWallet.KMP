@@ -20,6 +20,7 @@ import moneywallet.composeapp.generated.resources.prefs_app_analytics
 import moneywallet.composeapp.generated.resources.prefs_application
 import moneywallet.composeapp.generated.resources.prefs_confirmations
 import moneywallet.composeapp.generated.resources.prefs_database
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_title
 import moneywallet.composeapp.generated.resources.prefs_security
 import moneywallet.composeapp.generated.resources.prefs_shortcuts
 import moneywallet.composeapp.generated.resources.prefs_shortcuts_create
@@ -511,7 +512,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         composable(route = PrefsScreen.DatabaseCsvImportScreen.route) {
             PreferenceScaffold(
-                title = stringResource(Res.string.prefs_security),
+                title = stringResource(Res.string.prefs_database_import_from_csv_title),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 CsvImportScreen(Modifier.padding(innerPaddings)) { navController.navigateUp() }
