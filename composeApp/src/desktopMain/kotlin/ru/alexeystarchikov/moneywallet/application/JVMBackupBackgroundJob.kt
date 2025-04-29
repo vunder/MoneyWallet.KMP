@@ -1,10 +1,32 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import ru.alexeystarchikov.moneywallet.BackupWorker
+import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
+import ru.alexeystarchikov.moneywallet.services.TimeService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
-class JVMBackupBackgroundJob : BackupBackgroundJob {
+class JVMBackupBackgroundJob(
+    private val authenticator: AuthLayerWrapper,
+    private val wdb: WorkDatabase,
+    private val database: MoneyWalletDatabase,
+    private val preferencesToBackup: List<PreferenceBackupRestore>,
+    private val reportEnumerator: ReportEnumerator,
+    private val storageProvider: CustomReportStorageProvider,
+    private val cloudStorageFactory: CloudStorageFactory,
+    private val preferences: DatabasePreferenceAccessor,
+    private val timeService: TimeService,
+    private val fileManager: FileManager
+) : BackupBackgroundJob {
     override fun cancelAllSingle() {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun cancelPeriodically() {
@@ -12,11 +34,37 @@ class JVMBackupBackgroundJob : BackupBackgroundJob {
     }
 
     override fun launchOnce(authHeader: String) {
-        TODO("Not yet implemented")
+        BackupWorker(
+            authHeader = authHeader,
+            sourceFilename = null,
+            authenticator = authenticator,
+            wdb = wdb,
+            database = database,
+            preferencesToBackup = preferencesToBackup,
+            reportEnumerator = reportEnumerator,
+            storageProvider = storageProvider,
+            cloudStorageFactory = cloudStorageFactory,
+            preferences = preferences,
+            timeService = timeService,
+            fileManager = fileManager
+        ).start()
     }
 
     override fun launchOnce(filename: String, authHeader: String) {
-        TODO("Not yet implemented")
+        BackupWorker(
+            authHeader = authHeader,
+            sourceFilename = filename,
+            authenticator = authenticator,
+            wdb = wdb,
+            database = database,
+            preferencesToBackup = preferencesToBackup,
+            reportEnumerator = reportEnumerator,
+            storageProvider = storageProvider,
+            cloudStorageFactory = cloudStorageFactory,
+            preferences = preferences,
+            timeService = timeService,
+            fileManager = fileManager
+        )
     }
 
     override fun launchPeriodically(daysPeriod: Int) {

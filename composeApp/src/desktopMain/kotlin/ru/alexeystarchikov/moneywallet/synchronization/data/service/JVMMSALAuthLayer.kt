@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.net.URI
 
-class JVMMSALAuthLayerBase(
+class JVMMSALAuthLayer(
     name: String,
     scopes: Array<String>,
     timeService: TimeService,

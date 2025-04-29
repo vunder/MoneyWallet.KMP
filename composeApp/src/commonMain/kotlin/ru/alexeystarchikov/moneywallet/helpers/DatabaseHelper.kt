@@ -198,7 +198,7 @@ object DatabaseHelper {
                 }
             }
             SystemFileSystem.delete(Path(databaseCopyFile))
-            SystemFileSystem.delete(Path("$databaseCopyFile-journal"))
+            SystemFileSystem.delete(Path("$databaseCopyFile-journal"), false)
             Log.d("db helper", "prepare: finish")
             true
         } catch (e: Exception) {

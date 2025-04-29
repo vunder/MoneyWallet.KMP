@@ -61,8 +61,9 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMMSALAuthLayerBase
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMMSALAuthLayer
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMPaymentService
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMYALAuthLayer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
@@ -70,7 +71,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentSer
 actual val platformModule = module {
     factoryOf(::JVMAppServices).bind<AppServices>()
     factoryOf(::JVMFileManager).bind<FileManager>()
-    factoryOf(::JVMBackupBackgroundJob).bind<BackupBackgroundJob>()
     factoryOf(::JVMBiometricSystemManager).bind<BiometricSystemManager>()
     factoryOf(::JVMAppReviewLauncher).bind<AppReviewLauncher>()
     factoryOf(::JVMMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
@@ -169,7 +169,7 @@ actual val synchronizationModule = module {
     single<AuthLayerWrapper>(named("GenericSync")) {
         GenericALWrapperImpl(
             syncPreferenceAccessor = get(),
-            msalWrapper = JVMMSALAuthLayerBase(
+            msalWrapper = JVMMSALAuthLayer(
                 name = "SyncMSALWrapper",
                 scopes = arrayOf(
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
@@ -178,40 +178,17 @@ actual val synchronizationModule = module {
                 timeService = get(),
                 dataStoreFactory = get()
             ),
-//        YALWrapperImpl(
-//            scopes = arrayOf(
-//                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
-//                "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
-//            ),
-//            jwtResult = true,
-//            context = get(),
-//            dataStoreFactory = get(),
-//            client = get(),
-//            json = get(),
-//            timeService = get()
-//        )
-            yalWrapper = object : AuthLayerWrapper {
-                override val state: Flow<AuthState>
-                    get() = TODO("Not yet implemented")
-                override val currentState: AuthState
-                    get() = TODO("Not yet implemented")
-                override val authHeader: String
-                    get() = TODO("Not yet implemented")
-                override val userId: String
-                    get() = TODO("Not yet implemented")
-
-                override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
-                    TODO("Not yet implemented")
-                }
-
-                override suspend fun initialize(): Boolean {
-                    TODO("Not yet implemented")
-                }
-
-                override fun signOut(): Flow<Boolean> {
-                    TODO("Not yet implemented")
-                }
-            }
+            yalWrapper = JVMYALAuthLayer(
+                scopes = arrayOf(
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+                ),
+                jwtResult = true,
+                dataStoreFactory = get(),
+                client = get(),
+                json = get(),
+                timeService = get()
+            )
         )
     }
 }
@@ -219,23 +196,35 @@ actual val synchronizationModule = module {
 actual val cloudBackupModule = module {
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
         GenericCloudStorageALWrapperImpl(
-            get(),
-            JVMMSALAuthLayerBase(
+            preferenceAccessor = get(),
+            msalWrapper = JVMMSALAuthLayer(
                 name = "OneDriveStorageALWrapper",
                 scopes = arrayOf("files.readwrite"),
                 timeService = get(),
                 dataStoreFactory = get()
             ),
-//            YALWrapperImpl(
-//                scopes = emptyArray(),
-//                jwtResult = false,
-//                context = get(),
-//                dataStoreFactory = get(),
-//                client = get(),
-//                json = get(),
-//                timeService = get()
-//            )
-            get()
+            yalWrapper = JVMYALAuthLayer(
+                scopes = emptyArray(),
+                jwtResult = false,
+                dataStoreFactory = get(),
+                client = get(),
+                json = get(),
+                timeService = get()
+            )
+        )
+    }
+    factory<BackupBackgroundJob> {
+        JVMBackupBackgroundJob(
+            authenticator = get(named("GenericCloudStorageAuthenticator")),
+            wdb = get(),
+            database = get(),
+            preferencesToBackup = getAll(),
+            reportEnumerator = get(),
+            storageProvider = get(),
+            cloudStorageFactory = get(),
+            preferences = get(),
+            timeService = get(),
+            fileManager = get()
         )
     }
 }
