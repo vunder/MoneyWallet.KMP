@@ -26,7 +26,14 @@ class GenericALWrapperImpl(
     private lateinit var _wrapper: AuthLayerWrapper
 
     override val state: Flow<AuthState> =
-        syncPreferenceAccessor.authProviderFlow.flatMapLatest { _wrapper.state }
+        syncPreferenceAccessor.authProviderFlow.flatMapLatest {
+            val wrapper = if (it == AuthProvider.Microsoft)
+                msalWrapper
+            else
+                yalWrapper
+
+            wrapper.state
+        }
     override val currentState: AuthState
         get() = _wrapper.currentState
     override val authHeader: String

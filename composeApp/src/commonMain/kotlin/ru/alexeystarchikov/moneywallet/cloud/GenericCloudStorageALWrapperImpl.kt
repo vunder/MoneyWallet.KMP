@@ -27,7 +27,14 @@ class GenericCloudStorageALWrapperImpl(
     private lateinit var _wrapper: AuthLayerWrapper
 
     override val state: Flow<AuthState> =
-        preferenceAccessor.autoBackupAuthProviderFlow.flatMapLatest { _wrapper.state }
+        preferenceAccessor.autoBackupAuthProviderFlow.flatMapLatest {
+            val wrapper = if (it == AuthProvider.Microsoft)
+                msalWrapper
+            else
+                yalWrapper
+
+            wrapper.state
+        }
     override val currentState: AuthState
         get() = _wrapper.currentState
     override val authHeader: String
