@@ -19,22 +19,28 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.ic_icon
 import org.jetbrains.compose.resources.painterResource
+import org.koin.core.qualifier.named
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
 @OptIn(FlowPreview::class)
 fun main() {
@@ -104,6 +110,15 @@ fun main() {
                 unpackFloat2(it).dp
             )
         } ?: DpSize(800.dp, 800.dp)
+    }
+
+    val coroutineScope = CoroutineScope(Dispatchers.IO)
+    val syncPreferenceAccessor = koin.get<SynchronizationPreferenceAccessor>()
+    coroutineScope.launch {
+        if (syncPreferenceAccessor.syncEnabledFlow.first()) {
+            val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
+            authWrapper?.initialize(false)
+        }
     }
 
     application {

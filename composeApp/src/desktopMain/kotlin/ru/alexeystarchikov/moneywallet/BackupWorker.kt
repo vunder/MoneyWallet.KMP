@@ -15,6 +15,8 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
+import me.kosert.flowbus.GlobalBus
+import nl.jacobras.humanreadable.HumanReadable
 import org.jetbrains.compose.resources.Resource
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
@@ -24,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -277,6 +280,16 @@ class BackupWorker(
             file.delete()
 //            finishWithSuccess(wdb, work, "backup", fileLength.toString())
 //            return Result.success(resultData)
+            GlobalBus.post(
+                ShowSnackbarMessageEvent(
+                    "Backup was successfully completed\nUploaded ${
+                        HumanReadable.fileSize(
+                            fileLength.toLong(),
+                            2
+                        )
+                    } to \"$filename\" file"
+                )
+            )
             return
         } catch (exception: Throwable) {
             file?.delete()
