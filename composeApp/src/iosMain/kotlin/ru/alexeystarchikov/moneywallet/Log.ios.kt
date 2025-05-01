@@ -20,4 +20,8 @@ actual object Log {
     actual fun i(tag: String, message: String) {
         NSLog("INFO: [$tag] $message")
     }
+
+    actual fun w(tag: String, message: String) {
+        NSLog("WARN: [$tag] $message")
+    }
 }

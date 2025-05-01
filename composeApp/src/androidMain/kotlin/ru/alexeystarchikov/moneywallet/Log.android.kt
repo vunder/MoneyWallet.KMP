@@ -16,4 +16,8 @@ actual object Log {
     actual fun i(tag: String, message: String) {
         android.util.Log.i(tag, message)
     }
+
+    actual fun w(tag: String, message: String) {
+        android.util.Log.w(tag, message)
+    }
 }
