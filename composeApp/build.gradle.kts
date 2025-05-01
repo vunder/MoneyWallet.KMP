@@ -534,6 +534,8 @@ buildkonfig {
 
         val appCenterSecret = project.properties["APP_CENTER_SECRET"] as String
         val fnsClientSecret = project.properties["FnsClientSecret"] as String
+        val yandexClientId = project.properties["YANDEX_CLIENT_ID"] as String
+        val yandexClientSecret = project.properties["YANDEX_CLIENT_SECRET"] as String
 
         buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecret)
         buildConfigField(FieldSpec.Type.STRING, "ShortVersion", getVersionTag())
@@ -544,6 +546,9 @@ buildkonfig {
         // Google
         val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
         buildConfigField(FieldSpec.Type.STRING, "MapsApiKey", googleMapsApiKey)
+
+        buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_ID", yandexClientId)
+        buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_SECRET", yandexClientSecret)
     }
 
     targetConfigs {

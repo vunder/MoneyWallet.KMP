@@ -51,6 +51,8 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 @OptIn(ExperimentalEncodingApi::class)
 class JVMYALAuthLayer(
+    private val clientId: String,
+    private val clientSecret: String,
     scopes: Array<String>,
     private val jwtResult: Boolean = true,
     dataStoreFactory: DataStoreFactory,
@@ -187,7 +189,7 @@ class JVMYALAuthLayer(
         server.start()
 
         val url =
-            "https://oauth.yandex.ru/authorize?response_type=code&client_id=4abd8c6ecda64839a6b98469effa898b&redirect_uri=$redirectUrl"
+            "https://oauth.yandex.ru/authorize?response_type=code&client_id=$clientId&redirect_uri=$redirectUrl"
         withContext(Dispatchers.IO) {
             Desktop.getDesktop().browse(URI(url))
         }
@@ -285,9 +287,11 @@ class JVMYALAuthLayer(
         return false
     }
 
+    private fun getHeaderForBasicAuth(): String =
+        Base64.encode("$clientId:$clientSecret".encodeToByteArray())
+
     private suspend fun accessTokenRequest(code: String): HttpResponse {
-        val header =
-            Base64.encode("4abd8c6ecda64839a6b98469effa898b:c0df691ed752492f80d1bcd7e251f6ae".encodeToByteArray())
+        val header = getHeaderForBasicAuth()
         val response = client.post("https://oauth.yandex.ru/") {
             headers.append(HttpHeaders.Authorization, "Basic $header")
             contentType(ContentType.Application.FormUrlEncoded)
@@ -297,8 +301,7 @@ class JVMYALAuthLayer(
     }
 
     private suspend fun refreshTokenRequest(refreshToken: String): HttpResponse {
-        val header =
-            Base64.encode("4abd8c6ecda64839a6b98469effa898b:c0df691ed752492f80d1bcd7e251f6ae".encodeToByteArray())
+        val header = getHeaderForBasicAuth()
         val response = client.post("https://oauth.yandex.ru/") {
             headers.append(HttpHeaders.Authorization, "Basic $header")
             contentType(ContentType.Application.FormUrlEncoded)
