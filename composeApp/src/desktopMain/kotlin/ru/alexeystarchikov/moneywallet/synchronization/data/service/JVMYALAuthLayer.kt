@@ -25,7 +25,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.Clock
 import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -76,6 +75,7 @@ class JVMYALAuthLayer(
     private var jwt: String? = null
     private var userInfo: YandexUserInfo? = null
     private var oauthToken: YandexTokenResponse? = null
+    private var tokenTimestamp: Long = 0L
     private val _preferences = dataStoreFactory.create("yal_auth_storage")
 
     override val authHeader: String
@@ -231,15 +231,23 @@ class JVMYALAuthLayer(
             emit(false)
 
         updateState(AuthState.SigningOut)
+        val response = revokeTokenRequest(oauthToken!!.value)
+        if (response.status.isSuccess()) {
+            Log.d(TAG, "Token revoke result. ${response.bodyAsText()}")
+        } else {
+            Log.e(TAG, "Token revoke request error. ${response.status}. ${response.bodyAsText()}")
+        }
         onTokenExpired()
         updateState(AuthState.SignedOut)
         emit(true)
     }
 
     override suspend fun getTokenExpiration(): LocalDateTime? {
-        if (oauthToken != null) {
+        if (oauthToken == null)
+            checkToken()
+        if (oauthToken != null && tokenTimestamp > 0) {
             return Instant.fromEpochMilliseconds(
-                timeService.getTime() + oauthToken!!.expiresIn.toInt()
+                tokenTimestamp + oauthToken!!.expiresIn.toInt()
             ).toLocalDateTime(TimeZone.currentSystemDefault())
         }
         return null
@@ -253,6 +261,7 @@ class JVMYALAuthLayer(
     }
 
     private fun clearToken() {
+        tokenTimestamp = 0
         oauthToken = null
         jwt = null
         userInfo = null
@@ -276,6 +285,7 @@ class JVMYALAuthLayer(
             val tokenExpirationTime = Instant.fromEpochMilliseconds(timeStamp + token.expiresIn)
                 .toLocalDateTime(TimeZone.currentSystemDefault())
             if (currentLocalDateTime() < tokenExpirationTime) {
+                tokenTimestamp = timeStamp
                 oauthToken = token
                 if (userInfoString.isNotBlank())
                     userInfo = json.decodeFromString(userInfoString)
@@ -358,10 +368,21 @@ class JVMYALAuthLayer(
         }
     }
 
+    private suspend fun revokeTokenRequest(token: String): HttpResponse {
+        val header = getHeaderForBasicAuth()
+        val response = client.post("https://oauth.yandex.ru/revoke_token") {
+            headers.append(HttpHeaders.Authorization, "Basic $header")
+            contentType(ContentType.Application.FormUrlEncoded)
+            setBody("access_token=$token")
+        }
+        return response
+    }
+
     private suspend fun saveToken() {
+        tokenTimestamp = timeService.getTime()
         _preferences.edit {
             it[TOKEN] = json.encodeToString(oauthToken!!)
-            it[TIME_STAMP] = Clock.System.now().toEpochMilliseconds()
+            it[TIME_STAMP] = tokenTimestamp
             if (userInfo != null)
                 it[USER_INFO] = json.encodeToString(userInfo!!)
             if (!jwt.isNullOrEmpty())
