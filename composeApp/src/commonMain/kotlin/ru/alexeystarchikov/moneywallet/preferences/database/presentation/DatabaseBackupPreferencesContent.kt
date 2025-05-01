@@ -137,7 +137,7 @@ fun DatabaseBackupPreferencesContent() {
         val signedIn = viewModel.signedIn.collectAsState()
 
         LaunchedEffect(Unit) {
-            coroutineScope.launch {
+            CoroutineScope(Dispatchers.IO).launch {
                 viewModel.initCloudStorage(false)
             }
         }
