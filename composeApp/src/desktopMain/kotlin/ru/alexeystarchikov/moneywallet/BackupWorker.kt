@@ -17,7 +17,6 @@ import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
 import me.kosert.flowbus.GlobalBus
 import nl.jacobras.humanreadable.HumanReadable
-import org.jetbrains.compose.resources.Resource
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -257,6 +256,10 @@ class BackupWorker(
                     }
                     val uploadPercentage =
                         min(((position + length) * 100.0 / fileLength).toInt(), 100)
+                    Log.d(
+                        "backup",
+                        "Upload progress ${position + length}/$fileLength, $uploadPercentage%"
+                    )
                     if (uploadProgress.x.isEmpty()) {
                         position += SESSION_PART_SIZE
                     } else {
@@ -265,7 +268,6 @@ class BackupWorker(
                         }
                         position = chunks[0]
                     }
-                    Log.d("backup", "Upload progress $position/$fileLength, $uploadPercentage%")
 //                    progressNotification(position, fileLength)
 //                    setProgress(
 //                        resultDataBuilder
@@ -283,6 +285,17 @@ class BackupWorker(
             GlobalBus.post(
                 ShowSnackbarMessageEvent(
                     "Backup was successfully completed\nUploaded ${
+                        HumanReadable.fileSize(
+                            fileLength.toLong(),
+                            2
+                        )
+                    } to \"$filename\" file"
+                )
+            )
+            GlobalBus.post(
+                InformationNotification(
+                    title = "Creating database backup",
+                    message = "Backup was successfully completed\nUploaded ${
                         HumanReadable.fileSize(
                             fileLength.toLong(),
                             2

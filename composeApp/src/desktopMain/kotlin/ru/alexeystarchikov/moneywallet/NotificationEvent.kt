@@ -5,6 +5,11 @@ interface NotificationEvent {
     val message: String
 }
 
-interface InformationNotification : NotificationEvent
-interface WarningNotification : NotificationEvent
-interface ErrorNotification : NotificationEvent
+data class InformationNotification(override val title: String, override val message: String) :
+    NotificationEvent
+
+data class WarningNotification(override val title: String, override val message: String) :
+    NotificationEvent
+
+data class ErrorNotification(override val title: String, override val message: String) :
+    NotificationEvent

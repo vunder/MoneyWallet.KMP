@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -13,6 +14,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberNotification
 import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -181,17 +183,29 @@ fun main() {
             icon = painterResource(Res.drawable.ic_icon)
         ) {
             val trayState = rememberTrayState()
+            val trayEventReceiver = remember { EventsReceiver() }
 
-            EventsReceiver().subscribe<NotificationEvent> {
+            trayEventReceiver.subscribe<InformationNotification> {
                 trayState.sendNotification(
                     Notification(
                         title = it.title, message = it.message,
-                        type = when (it) {
-                            is InformationNotification -> Notification.Type.Info
-                            is WarningNotification -> Notification.Type.Warning
-                            is ErrorNotification -> Notification.Type.Warning
-                            else -> Notification.Type.None
-                        }
+                        type = Notification.Type.Info
+                    )
+                )
+            }
+            trayEventReceiver.subscribe<WarningNotification> {
+                trayState.sendNotification(
+                    Notification(
+                        title = it.title, message = it.message,
+                        type = Notification.Type.Warning
+                    )
+                )
+            }
+            trayEventReceiver.subscribe<ErrorNotification> {
+                trayState.sendNotification(
+                    Notification(
+                        title = it.title, message = it.message,
+                        type = Notification.Type.Error
                     )
                 )
             }
