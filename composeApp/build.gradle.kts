@@ -618,6 +618,12 @@ compose.desktop {
             macOS {
                 iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
+//                infoPlist {
+//                    extraKeysRawXml = """
+//                    <key>LSUIElement</key>
+//                    <true/>
+//                    """.trimIndent()
+//                }
             }
             windows {
                 iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
