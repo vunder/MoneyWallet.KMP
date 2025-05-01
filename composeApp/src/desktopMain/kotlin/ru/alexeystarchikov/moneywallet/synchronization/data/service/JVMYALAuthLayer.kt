@@ -207,7 +207,7 @@ class JVMYALAuthLayer(
             .map { it[TOKEN] ?: "" }
             .first()
         if (token.isNotEmpty()) {
-            CoroutineScope(Dispatchers.Default).launch {
+            CoroutineScope(Dispatchers.IO).launch {
                 val oldToken = json.decodeFromString<YandexTokenResponse>(token)
                 val response = refreshTokenRequest(oldToken.refreshToken)
                 if (response.status.isSuccess()) {
@@ -292,7 +292,7 @@ class JVMYALAuthLayer(
 
     private suspend fun accessTokenRequest(code: String): HttpResponse {
         val header = getHeaderForBasicAuth()
-        val response = client.post("https://oauth.yandex.ru/") {
+        val response = client.post("https://oauth.yandex.ru/token") {
             headers.append(HttpHeaders.Authorization, "Basic $header")
             contentType(ContentType.Application.FormUrlEncoded)
             setBody("grant_type=authorization_code&code=$code")
@@ -302,7 +302,7 @@ class JVMYALAuthLayer(
 
     private suspend fun refreshTokenRequest(refreshToken: String): HttpResponse {
         val header = getHeaderForBasicAuth()
-        val response = client.post("https://oauth.yandex.ru/") {
+        val response = client.post("https://oauth.yandex.ru/token") {
             headers.append(HttpHeaders.Authorization, "Basic $header")
             contentType(ContentType.Application.FormUrlEncoded)
             setBody("grant_type=refresh_token&code=$refreshToken")
