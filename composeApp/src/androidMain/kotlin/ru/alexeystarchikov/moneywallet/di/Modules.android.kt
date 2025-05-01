@@ -14,7 +14,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
@@ -230,7 +229,6 @@ actual val cloudBackupModule = module {
     }
 }
 
-@OptIn(ExperimentalSerializationApi::class)
 actual val networkModule = module {
     single<HttpClient> {
         HttpClient(OkHttp.create()) {
