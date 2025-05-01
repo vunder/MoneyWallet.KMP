@@ -12,8 +12,8 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
+import me.kosert.flowbus.GlobalBus
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
@@ -52,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.JVMScanQrCodeLauncher
@@ -66,7 +67,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMMSALAuthL
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMPaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMYALAuthLayer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 
 actual val platformModule = module {
@@ -86,27 +86,26 @@ actual val platformModule = module {
     factory<ShortcutsProvider> {
         object : ShortcutsProvider {
             override fun shortcutsSupported(): Boolean {
-                TODO("Not yet implemented")
+                return false
             }
 
             override fun pinningSupported(): Boolean {
-                TODO("Not yet implemented")
+                return false
             }
 
             override fun getShortcuts(): List<ShortcutsInfo> {
-                TODO("Not yet implemented")
+                return emptyList()
             }
 
             override fun getById(id: String): ShortcutsInfo? {
-                TODO("Not yet implemented")
+                return null
             }
 
             override fun canAddMoreShortcuts(): Boolean {
-                TODO("Not yet implemented")
+                return false
             }
 
             override fun pin(id: String) {
-                TODO("Not yet implemented")
             }
 
             override fun add(
@@ -115,7 +114,8 @@ actual val platformModule = module {
                 transaction: Transaction,
                 tags: List<String?>?
             ): String {
-                TODO("Not yet implemented")
+                GlobalBus.post(ShowSnackbarMessageEvent("Shortcuts are not available yet on desktop"))
+                return ""
             }
 
             override fun update(
@@ -125,19 +125,16 @@ actual val platformModule = module {
                 transaction: Transaction,
                 tags: List<String?>?
             ) {
-                TODO("Not yet implemented")
             }
 
             override fun remove(id: String) {
-                TODO("Not yet implemented")
             }
 
             override fun installQrCodeScanShortcut() {
-//                TODO("Not yet implemented")
+                GlobalBus.post(ShowSnackbarMessageEvent("Shortcuts are not available yet on desktop"))
             }
 
             override fun removeQrCodeScanShortcut() {
-//                TODO("Not yet implemented")
             }
         }
     }

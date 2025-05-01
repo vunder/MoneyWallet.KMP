@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.ic_icon
@@ -39,6 +40,7 @@ import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Theme
@@ -85,7 +87,7 @@ fun main() {
         }
 
         override fun launchBilling(onError: (String) -> Unit) {
-//            TODO("Not yet implemented")
+            GlobalBus.post(ShowSnackbarMessageEvent("Billing is not available yet on desktop"))
         }
     }
 

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import ru.alexeystarchikov.moneywallet.BackupWorker
+import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.JVMBackupWorker
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
@@ -9,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -26,15 +28,13 @@ class JVMBackupBackgroundJob(
     private val fileManager: FileManager
 ) : BackupBackgroundJob {
     override fun cancelAllSingle() {
-//        TODO("Not yet implemented")
     }
 
     override fun cancelPeriodically() {
-        TODO("Not yet implemented")
     }
 
     override fun launchOnce(authHeader: String) {
-        BackupWorker(
+        JVMBackupWorker(
             authHeader = authHeader,
             sourceFilename = null,
             authenticator = authenticator,
@@ -51,7 +51,7 @@ class JVMBackupBackgroundJob(
     }
 
     override fun launchOnce(filename: String, authHeader: String) {
-        BackupWorker(
+        JVMBackupWorker(
             authHeader = authHeader,
             sourceFilename = filename,
             authenticator = authenticator,
@@ -68,6 +68,6 @@ class JVMBackupBackgroundJob(
     }
 
     override fun launchPeriodically(daysPeriod: Int) {
-        TODO("Not yet implemented")
+        GlobalBus.post(ShowSnackbarMessageEvent("Periodical backup is not available yet on desktop"))
     }
 }

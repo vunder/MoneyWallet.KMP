@@ -39,7 +39,7 @@ import kotlin.math.absoluteValue
 import kotlin.math.min
 import kotlin.uuid.Uuid
 
-class BackupWorker(
+class JVMBackupWorker(
     private var authHeader: String? = null,
     private var sourceFilename: String? = null,
     private val authenticator: AuthLayerWrapper,

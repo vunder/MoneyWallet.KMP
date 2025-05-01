@@ -9,7 +9,9 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.serialization.ExperimentalSerializationApi
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
@@ -29,7 +31,8 @@ class ServerLicenseServiceImpl(private val client: HttpClient) : ServerLicenseSe
         authHeader: String,
         model: Subscription
     ): DataResponse<PurchaseResponse> {
-        TODO("Not yet implemented")
+        GlobalBus.post(ShowSnackbarMessageEvent("Purchase is not available yet"))
+        return DataResponse(false, "", "not implemented", null)
     }
 
     override suspend fun huaweiPurchase(
