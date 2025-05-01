@@ -14,7 +14,6 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberNotification
 import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -37,13 +36,16 @@ import moneywallet.composeapp.generated.resources.ic_icon
 import org.jetbrains.compose.resources.painterResource
 import org.koin.core.qualifier.named
 import org.koin.mp.KoinPlatform
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
 @OptIn(FlowPreview::class)
@@ -72,6 +74,13 @@ fun main() {
 //            Theme.Light -> "light"
 //        }
 //    )
+
+    val transactionsWatcherService = TransactionsWatcherService(
+        koin.get<IMoneyWalletDatabase>(),
+        koin.get<ApplicationPreferenceAccessor>(),
+        koin.get<DashboardTotalsStorage>(),
+        currentPlatform
+    )
 
     localSubscriptionHelper = object : SubscriptionHelper {
         override fun setShowProgressHandler(handler: ((String) -> Unit)?) {
@@ -179,7 +188,10 @@ fun main() {
         }
 
         Window(
-            onCloseRequest = ::exitApplication,
+            onCloseRequest = {
+                transactionsWatcherService.destroy()
+                exitApplication()
+            },
             state = windowState,
             title = "Money Wallet",
             icon = painterResource(Res.drawable.ic_icon)
