@@ -64,7 +64,7 @@ class JVMBackupBackgroundJob(
             preferences = preferences,
             timeService = timeService,
             fileManager = fileManager
-        )
+        ).start()
     }
 
     override fun launchPeriodically(daysPeriod: Int) {

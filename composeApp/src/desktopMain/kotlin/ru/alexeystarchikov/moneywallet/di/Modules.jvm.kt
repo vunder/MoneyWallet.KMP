@@ -163,7 +163,21 @@ actual val databaseModule = module {
 }
 
 actual val synchronizationModule = module {
-    singleOf(::JVMSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
+    single<SynchronizationStatusProvider> {
+        JVMSynchronizationStatusProvider(
+            syncService = get(),
+            authenticator = get(named("GenericCloudStorageAuthenticator")),
+            purchaseService = get(),
+            httpClient = get(),
+            wdb = get(),
+            syncPreferenceAccessor = get(),
+            appPreferenceAccessor = get(),
+            dashboardStorage = get(),
+            widgetHelper = get(),
+            fileManager = get(),
+            appServices = get()
+        )
+    }
     single<AuthLayerWrapper>(named("GenericSync")) {
         GenericALWrapperImpl(
             syncPreferenceAccessor = get(),
