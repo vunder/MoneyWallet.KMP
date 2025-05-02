@@ -179,7 +179,8 @@ class SynchronizationWorker(
         createNotificationChannel()
 
         showSyncResults = syncPreferenceAccessor.syncShowResultsFlow.first()
-        showWithResultsOnly = syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
+        showWithResultsOnly =
+            syncPreferenceAccessor.showSyncNotificationsWithResultsOnlyFlow.first()
 
         val dontShowNotifications =
             this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults

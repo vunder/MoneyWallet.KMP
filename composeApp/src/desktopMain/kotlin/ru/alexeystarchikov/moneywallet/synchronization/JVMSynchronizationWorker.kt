@@ -59,12 +59,12 @@ import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.EnumSet
+import java.util.Locale
 import kotlin.random.Random
 import kotlin.uuid.Uuid
 
 class JVMSynchronizationWorker(
-    private var userId: String = "",
-    private var authHeader: String = "",
+    private val options: SynchronizationOptions,
     private val syncService: SyncService,
     private val authWrapper: AuthLayerWrapper,
     private val purchaseService: ServerLicenseService,
@@ -152,10 +152,10 @@ class JVMSynchronizationWorker(
         createNotificationChannel()
 
         showSyncResults = syncPreferenceAccessor.syncShowResultsFlow.first()
-        showWithResultsOnly = syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
+        showWithResultsOnly =
+            syncPreferenceAccessor.showSyncNotificationsWithResultsOnlyFlow.first()
 
-//        val dontShowNotifications =
-//            this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults
+        val dontShowNotifications = options.forceHideNotifications || !showSyncResults
 //        if (!dontShowNotifications && ActivityCompat.checkSelfPermission(
 //                applicationContext,
 //                Manifest.permission.POST_NOTIFICATIONS
@@ -168,10 +168,10 @@ class JVMSynchronizationWorker(
 //                .let { notificationManager.notify(notificationId, it) }
 //        }
 
-//        var userId = this.inputData.getString(USER_ID)
-//        var authHeader = this.inputData.getString(AUTH_HEADER)
+        var userId = options.userId
+        var authHeader = options.authHeader
 
-        if (userId.isNullOrBlank() || authHeader.isNullOrBlank()) {
+        if (userId.isBlank() || authHeader.isBlank()) {
 //            updateNotification(R.string.prefs_sync_signing_in)
             try {
                 if (!authWrapper.initialize()) {
@@ -375,9 +375,8 @@ class JVMSynchronizationWorker(
             }
 
             val hasServerData = userData.data.hasAnyData()
-//            var clearCurrentData =
-//                inputData.getString(SignInHandlerActivity.SCHEDULE_SYNC) == SignInHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-            var clearCurrentData = true
+            var clearCurrentData =
+                options.syncType == SynchronizationOptions.SYNC_REPLACE_DATA_FROM_SERVER
             //No sync on client -> checking for unique primary keys
             if (scopeId == null && !clearCurrentData)// && !hasServerData)
                 try {
@@ -454,7 +453,7 @@ class JVMSynchronizationWorker(
             if (scopeId == null
                 && hasServerData
                 && !clearCurrentData
-//                && inputData.getString(SignInHandlerActivity.SCHEDULE_SYNC) == null
+                && options.syncType == SynchronizationOptions.SYNC_UNKNOWN
             ) {
                 //Takes a lot of time
                 //Options:
@@ -641,6 +640,7 @@ class JVMSynchronizationWorker(
                         "sync-progress",
                         "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
                             String.format(
+                                Locale.getDefault(),
                                 "%.2f",
                                 value.progressPercentage * 100
                             )
@@ -831,12 +831,10 @@ class JVMSynchronizationWorker(
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
-//        val dontShow =
-//            this.inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) || !showSyncResults
-//        val hideEmpty =
-//            this.inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false) || showWithResultsOnly
-//        if (dontShow || (hideEmpty && !syncResult.hasChanges)) {
-//            // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
+        val dontShow = options.forceHideNotifications || !showSyncResults
+        val hideEmpty = options.hideEmptyNotifications || showWithResultsOnly
+        if (dontShow || (hideEmpty && !syncResult.hasChanges)) {
+            // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
 //            notificationManager.cancel(notificationId)
 //        } else if (ActivityCompat.checkSelfPermission(
 //                applicationContext,
@@ -866,9 +864,9 @@ class JVMSynchronizationWorker(
 //                )
 //                .setAutoCancel(true)
 //            notificationManager.notify(notificationId, builder.build())
-//        } else {
+        } else {
 //            notificationManager.cancel(notificationId)
-//        }
+        }
         GlobalBus.post(ShowSnackbarMessageEvent(syncResult.toString()))
     }
 
