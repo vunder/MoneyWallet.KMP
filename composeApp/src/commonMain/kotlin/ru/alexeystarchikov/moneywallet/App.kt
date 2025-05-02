@@ -52,6 +52,7 @@ fun App() {
         LaunchedEffect(Unit) {
             eventReceiver.unsubscribe()
             eventReceiver.subscribe<ShowSnackbarMessageEvent> {
+                snackbarHostState.currentSnackbarData?.dismiss()
                 val result = snackbarHostState.showSnackbar(
                     message = it.message,
                     actionLabel = it.action,
