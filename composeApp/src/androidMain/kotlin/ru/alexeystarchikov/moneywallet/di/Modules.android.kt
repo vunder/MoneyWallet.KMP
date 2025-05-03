@@ -4,8 +4,6 @@ import dev.jordond.connectivity.AndroidConnectivity
 import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.okhttp.OkHttp
-import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.plugins.cookies.HttpCookies
 import io.ktor.client.plugins.logging.ANDROID
 import io.ktor.client.plugins.logging.LogLevel
 import io.ktor.client.plugins.logging.Logger
@@ -13,9 +11,7 @@ import io.ktor.client.plugins.logging.Logging
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
-import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.serialization.json.Json
 import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
 import org.koin.core.module.dsl.factoryOf
@@ -233,10 +229,7 @@ actual val cloudBackupModule = module {
 actual val networkModule = module {
     single<HttpClient> {
         HttpClient(OkHttp.create()) {
-            install(ContentNegotiation) {
-                json(get<Json>())
-            }
-            install(HttpCookies)
+            initKtor(this@single)
             install(Logging) {
                 logger = Logger.ANDROID
                 level = LogLevel.ALL
