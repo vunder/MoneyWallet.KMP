@@ -202,7 +202,8 @@ fun main() {
             trayEventReceiver.subscribe<InformationNotification> {
                 trayState.sendNotification(
                     Notification(
-                        title = it.title, message = it.message,
+                        title = it.title,
+                        message = it.message,
                         type = Notification.Type.Info
                     )
                 )
@@ -210,7 +211,8 @@ fun main() {
             trayEventReceiver.subscribe<WarningNotification> {
                 trayState.sendNotification(
                     Notification(
-                        title = it.title, message = it.message,
+                        title = it.title,
+                        message = it.message,
                         type = Notification.Type.Warning
                     )
                 )
@@ -218,7 +220,8 @@ fun main() {
             trayEventReceiver.subscribe<ErrorNotification> {
                 trayState.sendNotification(
                     Notification(
-                        title = it.title, message = it.message,
+                        title = it.title,
+                        message = it.message,
                         type = Notification.Type.Error
                     )
                 )

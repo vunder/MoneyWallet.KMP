@@ -52,14 +52,17 @@ fun App() {
         LaunchedEffect(Unit) {
             eventReceiver.unsubscribe()
             eventReceiver.subscribe<ShowSnackbarMessageEvent> {
-                snackbarHostState.currentSnackbarData?.dismiss()
-                val result = snackbarHostState.showSnackbar(
-                    message = it.message,
-                    actionLabel = it.action,
-                    duration = SnackbarDuration.Long
-                )
-                if (result == SnackbarResult.ActionPerformed)
-                    it.onAction.invoke()
+                CoroutineScope(Dispatchers.Default).launch {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    val result = snackbarHostState.showSnackbar(
+                        message = it.message,
+                        actionLabel = it.action,
+                        withDismissAction = it.canDismiss,
+                        duration = SnackbarDuration.Long
+                    )
+                    if (result == SnackbarResult.ActionPerformed)
+                        it.onAction.invoke()
+                }
             }
         }
 
