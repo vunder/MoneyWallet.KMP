@@ -12,14 +12,13 @@ data class SynchronizationOptions(
     companion object {
         fun once(
             userId: String,
-            authHeader: String,
-            wifiOnly: Boolean
+            authHeader: String
         ) = SynchronizationOptions(
             userId = userId,
             authHeader = authHeader,
             syncType = SYNC_NORMAL,
             jobType = MANUAL_SYNC,
-            wifiOnly = wifiOnly
+            wifiOnly = false
         )
 
         val SYNC_UNKNOWN = 0
