@@ -12,6 +12,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
@@ -98,8 +99,18 @@ class OneDriveApiWrapper(
 
             202 -> {
                 // Upload progress
-                val progress = response.body<UploadProgress>()
-                return UploadResult(progress.nextExpectedRanges)
+                val bodyText = response.bodyAsText()
+                try {
+                    val progress = Json.decodeFromString<UploadProgress>(bodyText)
+                    return UploadResult(progress.nextExpectedRanges)
+                } catch (ex: Throwable) {
+                    CrashesHelper.logError(
+                        ex,
+                        "uploadBytesToSession",
+                        mutableMapOf("body" to bodyText)
+                    )
+                    throw ex
+                }
             }
 
             201 -> {
