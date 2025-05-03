@@ -10,7 +10,7 @@ class IOSSynchronizationStatusProvider : SynchronizationStatusProvider {
     override val syncRunStatus: Flow<SyncRunStatus> = flowOf(SyncRunStatus(true, 0, null))
     override val isRunning: Boolean = false
 
-    override suspend fun launchOnce(authUserId: String, authHeader: String) {
+    override fun launchOnce(authUserId: String, authHeader: String) {
 //        TODO("Not yet implemented")
     }
 

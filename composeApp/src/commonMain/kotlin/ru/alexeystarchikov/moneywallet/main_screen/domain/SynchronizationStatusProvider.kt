@@ -8,7 +8,7 @@ interface SynchronizationStatusProvider {
     val syncRunStatus: Flow<SyncRunStatus>
 
     val isRunning: Boolean
-    suspend fun launchOnce(authUserId: String, authHeader: String)
+    fun launchOnce(authUserId: String, authHeader: String)
     fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean)
     fun cancelPeriodical()
 }

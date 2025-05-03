@@ -2,8 +2,11 @@ package ru.alexeystarchikov.moneywallet.application
 
 import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
@@ -39,25 +42,27 @@ class JVMSynchronizationStatusProvider(
     override val syncRunStatus: Flow<SyncRunStatus> = flowOf(SyncRunStatus(true, 0, null))
     override val isRunning: Boolean = false
 
-    override suspend fun launchOnce(authUserId: String, authHeader: String) {
-        JVMSynchronizationWorker(
-            options = SynchronizationOptions.once(
-                userId = authUserId,
-                authHeader = authHeader,
-                wifiOnly = connectivity.status().let { it.isConnected && !it.isMetered }
-            ),
-            syncService = syncService,
-            authWrapper = authenticator,
-            purchaseService = purchaseService,
-            httpClient = httpClient,
-            wdb = wdb,
-            syncPreferenceAccessor = syncPreferenceAccessor,
-            appPreferenceAccessor = appPreferenceAccessor,
-            dashboardStorage = dashboardStorage,
-            widgetHelper = widgetHelper,
-            fileManager = fileManager,
-            appServices = appServices
-        ).start()
+    override fun launchOnce(authUserId: String, authHeader: String) {
+        CoroutineScope(Dispatchers.IO).launch {
+            JVMSynchronizationWorker(
+                options = SynchronizationOptions.once(
+                    userId = authUserId,
+                    authHeader = authHeader,
+                    wifiOnly = connectivity.status().let { it.isConnected && !it.isMetered }
+                ),
+                syncService = syncService,
+                authWrapper = authenticator,
+                purchaseService = purchaseService,
+                httpClient = httpClient,
+                wdb = wdb,
+                syncPreferenceAccessor = syncPreferenceAccessor,
+                appPreferenceAccessor = appPreferenceAccessor,
+                dashboardStorage = dashboardStorage,
+                widgetHelper = widgetHelper,
+                fileManager = fileManager,
+                appServices = appServices
+            ).start()
+        }
     }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) {

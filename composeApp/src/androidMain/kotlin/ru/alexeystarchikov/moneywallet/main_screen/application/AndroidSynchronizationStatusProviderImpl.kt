@@ -46,7 +46,7 @@ class AndroidSynchronizationStatusProvider(
             return info.any { it.state == WorkInfo.State.RUNNING }
         }
 
-    override suspend fun launchOnce(authUserId: String, authHeader: String) =
+    override fun launchOnce(authUserId: String, authHeader: String) =
         try {
             SynchronizationWorker.launchOnce(
                 context,
