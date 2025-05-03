@@ -62,7 +62,7 @@ fun OptionsSection(
             var formattedString = field.text
 
             formattedString.trimValue().toDoubleOrNull()?.let {
-                formattedString = formatPercent(it)
+                formattedString = formatAmount(it)
             }
 
             //setting text after format to EditText

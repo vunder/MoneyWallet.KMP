@@ -26,6 +26,7 @@ import moneywallet.composeapp.generated.resources.loan_calculator_months_count
 import moneywallet.composeapp.generated.resources.loan_calculator_yearly_percent
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -89,39 +90,98 @@ fun OptionsContent(
 
         Spacer(modifier = Modifier.padding(4.dp))
 
+        if (currentPlatform.isPortrait()) {
+            horizontalLoanResults(
+                modifier = Modifier.fillMaxWidth(),
+                paymentText = paymentText,
+                priceText = priceText
+            )
+        } else {
+            verticalLoanResults(
+                modifier = Modifier.fillMaxWidth(),
+                paymentText = paymentText,
+                priceText = priceText
+            )
+        }
+    }
+}
+
+@Composable
+fun horizontalLoanResults(
+    modifier: Modifier = Modifier,
+    paymentText: String,
+    priceText: String
+) {
+    Row(modifier = modifier) {
         Row(
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    modifier = Modifier.padding(start = 16.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    text = stringResource(Res.string.loan_calculator_monthly_payment)
-                )
-                Text(
-                    modifier = Modifier.padding(start = 4.dp),
-                    text = paymentText,
-                    maxLines = 1
-                )
-            }
-            Row(
-                modifier = Modifier.weight(1f),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    modifier = Modifier.padding(start = 16.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    text = stringResource(Res.string.loan_calculator_loan_price)
-                )
-                Text(
-                    modifier = Modifier.padding(start = 4.dp),
-                    text = priceText,
-                    maxLines = 1
-                )
-            }
+            Text(
+                modifier = Modifier.padding(start = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                text = stringResource(Res.string.loan_calculator_monthly_payment)
+            )
+            Text(
+                modifier = Modifier.padding(start = 4.dp),
+                text = paymentText,
+                maxLines = 1
+            )
+        }
+        Row(
+            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier.padding(start = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                text = stringResource(Res.string.loan_calculator_loan_price)
+            )
+            Text(
+                modifier = Modifier.padding(start = 4.dp),
+                text = priceText,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+@Composable
+fun verticalLoanResults(
+    modifier: Modifier = Modifier,
+    paymentText: String,
+    priceText: String
+) {
+    Column(modifier = modifier) {
+        Row(
+//            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier.padding(start = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                text = stringResource(Res.string.loan_calculator_monthly_payment)
+            )
+            Text(
+                modifier = Modifier.padding(start = 4.dp),
+                text = paymentText,
+                maxLines = 1
+            )
+        }
+        Row(
+//            modifier = Modifier.weight(1f),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                modifier = Modifier.padding(start = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                text = stringResource(Res.string.loan_calculator_loan_price)
+            )
+            Text(
+                modifier = Modifier.padding(start = 4.dp),
+                text = priceText,
+                maxLines = 1
+            )
         }
     }
 }
