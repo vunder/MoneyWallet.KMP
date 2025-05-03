@@ -176,7 +176,8 @@ actual val synchronizationModule = module {
             dashboardStorage = get(),
             widgetHelper = get(),
             fileManager = get(),
-            appServices = get()
+            appServices = get(),
+            connectivity = get()
         )
     }
     single<AuthLayerWrapper>(named("GenericSync")) {

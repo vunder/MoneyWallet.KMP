@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.InformationNotification
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
@@ -867,7 +868,13 @@ class JVMSynchronizationWorker(
         } else {
 //            notificationManager.cancel(notificationId)
         }
-        GlobalBus.post(ShowSnackbarMessageEvent(syncResult.toString()))
+        GlobalBus.post(ShowSnackbarMessageEvent(message = syncResult.toString(), canDismiss = true))
+        GlobalBus.post(
+            InformationNotification(
+                title = "Synchronizing database",
+                message = "Synchronization successfully complete\n$syncResult"
+            )
+        )
     }
 
     private fun authErrorNotification() {
