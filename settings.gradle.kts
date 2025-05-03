@@ -58,6 +58,7 @@ dependencyResolutionManagement {
                 password = ghPassword
             }
         }
+        mavenLocal()
     }
 }
 

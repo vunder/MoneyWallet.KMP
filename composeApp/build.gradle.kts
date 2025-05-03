@@ -620,9 +620,9 @@ compose.desktop {
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
 //                infoPlist {
 //                    extraKeysRawXml = """
-//                    <key>LSUIElement</key>
-//                    <true/>
-//                    """.trimIndent()
+//                        <key>LSUIElement</key>
+//                        <true/>
+//                        """.trimIndent()
 //                }
             }
             windows {

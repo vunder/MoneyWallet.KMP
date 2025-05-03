@@ -3,17 +3,23 @@ package ru.alexeystarchikov.moneywallet
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.packFloats
 import androidx.compose.ui.util.unpackFloat1
 import androidx.compose.ui.util.unpackFloat2
+import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberNotification
 import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -135,6 +141,56 @@ fun main() {
     }
 
     application {
+        val trayState = rememberTrayState()
+        val notification = rememberNotification("Notification", "Message from MyApp!")
+
+        Tray(
+            icon = painterResource(Res.drawable.ic_icon),
+            state = trayState,
+            menu = {
+                Item(
+                    "Foo",
+                    onClick = {
+                        trayState.sendNotification(notification)
+                    }
+                )
+                Item(
+                    "Exit",
+                    onClick = ::exitApplication
+                )
+            }
+        )
+
+        val trayEventReceiver = remember { EventsReceiver() }
+
+        trayEventReceiver.subscribe<InformationNotification> {
+            trayState.sendNotification(
+                Notification(
+                    title = it.title,
+                    message = it.message,
+                    type = Notification.Type.Info
+                )
+            )
+        }
+        trayEventReceiver.subscribe<WarningNotification> {
+            trayState.sendNotification(
+                Notification(
+                    title = it.title,
+                    message = it.message,
+                    type = Notification.Type.Warning
+                )
+            )
+        }
+        trayEventReceiver.subscribe<ErrorNotification> {
+            trayState.sendNotification(
+                Notification(
+                    title = it.title,
+                    message = it.message,
+                    type = Notification.Type.Error
+                )
+            )
+        }
+
         val windowState = rememberWindowState(
             placement = windowPlacement,
             isMinimized = windowIsMinimized,
@@ -186,7 +242,6 @@ fun main() {
                     }
                 }
         }
-
         Window(
             onCloseRequest = {
                 transactionsWatcherService.destroy()
@@ -196,40 +251,23 @@ fun main() {
             title = "Money Wallet",
             icon = painterResource(Res.drawable.ic_icon)
         ) {
-            val trayState = rememberTrayState()
-            val trayEventReceiver = remember { EventsReceiver() }
-
-            trayEventReceiver.subscribe<InformationNotification> {
-                trayState.sendNotification(
-                    Notification(
-                        title = it.title,
-                        message = it.message,
-                        type = Notification.Type.Info
-                    )
-                )
+            MenuBar {
+                Menu("Foo") {
+                    Item("Test") {
+                        trayState.sendNotification(notification)
+                    }
+                }
             }
-            trayEventReceiver.subscribe<WarningNotification> {
-                trayState.sendNotification(
-                    Notification(
-                        title = it.title,
-                        message = it.message,
-                        type = Notification.Type.Warning
-                    )
-                )
-            }
-            trayEventReceiver.subscribe<ErrorNotification> {
-                trayState.sendNotification(
-                    Notification(
-                        title = it.title,
-                        message = it.message,
-                        type = Notification.Type.Error
-                    )
-                )
-            }
-
-            Tray(icon = painterResource(Res.drawable.ic_icon), state = trayState)
 
             App()
         }
+    }
+}
+
+object TrayIcon : Painter() {
+    override val intrinsicSize = Size(256f, 256f)
+
+    override fun DrawScope.onDraw() {
+        drawOval(Color(0xFFFFA500))
     }
 }
