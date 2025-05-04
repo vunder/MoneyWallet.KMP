@@ -47,7 +47,7 @@ class MainViewModel(
         if (syncStatusProvider.isRunning)
             return false
 
-        syncStatusProvider.launchOnce(authWrapper.userId, authWrapper.authHeader)
+        syncStatusProvider.manualLaunch(authWrapper.userId, authWrapper.authHeader)
         return true
     }
 

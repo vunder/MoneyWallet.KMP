@@ -4,29 +4,15 @@ import android.app.Activity
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.os.Bundle
-import android.util.Log
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.analytics.Analytics
 import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import me.kosert.flowbus.EventsReceiver
-import me.kosert.flowbus.subscribe
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
@@ -36,7 +22,6 @@ import org.koin.core.extension.coroutinesEngine
 import org.koin.core.runOnKoinStarted
 import org.koin.core.waitAllStartJobs
 import org.koin.mp.KoinPlatform
-import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
@@ -49,34 +34,18 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
-import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import java.lang.ref.WeakReference
-import java.util.Date
-import kotlin.time.Duration.Companion.seconds
-import kotlin.uuid.Uuid
 
 class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
-
     private var mActivity: WeakReference<Activity?>? = null
     private var mTransactionsWatcherService: TransactionsWatcherService? = null
     private var activitiesRunning = 0
-    private val mSyncFlow = MutableSharedFlow<Long>()
-    private val transactionChangeFlow = MutableSharedFlow<Long>()
-    private val changedAccounts = mutableSetOf<Uuid>()
-    private var job4Sync: Job? = null
-    private var job4Changes: Job? = null
-    private val mEventsReceiver = EventsReceiver()
 
     private val mDatabase: MoneyWalletDatabase by inject()
 
@@ -84,13 +53,13 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
     private val appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
     private val trnPreferenceAccessor: TransactionPreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
+    private val syncStatusProvider: SynchronizationStatusProvider by inject()
 
     private val dashboardTotalsStorage: DashboardTotalsStorage by inject()
     private val appTracerConfigurator: AppTracerConfigurator by inject()
 
     private val widgetHelper: WidgetHelper by inject()
 
-    private var autoSyncWifiOnly = false
 
 //    override fun onKoinStartup(): KoinAppDeclaration = {
 //        androidContext(this@App)
@@ -219,8 +188,12 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 TransactionsWatcherService(
                     mDatabase,
                     appPreferenceAccessor,
+                    syncPreferenceAccessor,
+                    trnPreferenceAccessor,
                     dashboardTotalsStorage,
-                    currentPlatform
+                    currentPlatform,
+                    widgetHelper,
+                    syncStatusProvider
                 )
         }
         if (runReviewCheck) {
@@ -272,79 +245,8 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         }
     }
 
-    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
     private fun subscribe() {
-        job4Sync = CoroutineScope(Dispatchers.IO).launch {
-            combine(
-                syncPreferenceAccessor.autoSyncEnabledFlow,
-                syncPreferenceAccessor.syncEnabledFlow
-            ) { p1, p2 -> p1 && p2 }
-                .filter { it }
-                .flatMapLatest { mSyncFlow.debounce(10.seconds) }
-                .collect { onTransactionNotification() }
-        }
-        CoroutineScope(Dispatchers.IO).launch {
-            syncPreferenceAccessor.autoSyncWifiOnlyFlow.collect { autoSyncWifiOnly = it }
-        }
-        job4Changes = CoroutineScope(Dispatchers.IO).launch {
-            transactionChangeFlow
-                .debounce(1.seconds)
-                .collect { onAccountUpdated() }
-        }
 
-        mEventsReceiver
-            .subscribe<TransactionNotificationPair> {
-                mSyncFlow.emit(Date().time)
-                val oldSize = changedAccounts.size
-                if (it.first?.Transaction?.Amount != it.second?.Transaction?.Amount) {
-                    it.first?.Transaction?.Account?.id?.let { x -> changedAccounts.add(x) }
-                    it.second?.Transaction?.Account?.id?.let { x -> changedAccounts.add(x) }
-                }
-                if (it.first?.OtherTransaction?.Amount != it.second?.OtherTransaction?.Amount) {
-                    it.first?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
-                    it.second?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
-                }
-                if (it.first?.Transaction?.Account?.id != it.second?.Transaction?.Account?.id) {
-                    it.first?.Transaction?.Account?.id?.let { x -> changedAccounts.add(x) }
-                    it.second?.Transaction?.Account?.id?.let { x -> changedAccounts.add(x) }
-                }
-                if (it.first?.OtherTransaction?.Account?.id != it.second?.OtherTransaction?.Account?.id) {
-                    it.first?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
-                    it.second?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
-                }
-                if (oldSize != changedAccounts.size) {
-                    Log.d("app", "pushing transactionChangeFlow")
-                    transactionChangeFlow.emit(Date().time)
-                }
-            }
-        mEventsReceiver
-            .subscribe<DataChangeNotification> {
-                mDatabase.notifyTableChange(it.dataTable)
-                mSyncFlow.emit(Date().time)
-                if (it.dataTable == "Account") {
-                    val account = it.model as Account
-                    if (account.id.isEmpty() && account.currencyId.isEmpty()) {
-                        widgetHelper.updateAllAccountWidgets()
-                    } else {
-                        mDatabase.currencyRepo.observeAll
-                            .map { x -> x.firstOrNull { c -> c.id == account.currencyId } }
-                            .flatMapLatest { trnPreferenceAccessor.preserveDecimalsFlow.map { x -> it to x } }
-                            .map { x ->
-                                x.first?.setPreserveDecimals(x.second)
-                                x.first
-                            }
-                            .take(1)
-                            .filterNotNull()
-                            .collect { currency -> widgetHelper.updateAccountWidget(account, currency) }
-                    }
-                } else if (it.dataTable == "Transaction") {
-                    TransactionsWidgetUpdateWorker.launchOnce(this)
-                }
-            }
-        mEventsReceiver
-            .subscribe<SyncNotification> {
-                mDatabase.notifyTableChange(it.tableName)
-            }
 
 //        mEventsReceiver
 //            .subscribe<UpdateAllWidgetsNotification> {
@@ -357,44 +259,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 //            }
     }
 
-    private fun unsubscribe(fullUnsubscribe: Boolean = true) {
-        job4Sync?.cancel()
-        job4Sync = null
-        if (fullUnsubscribe) {
-            job4Changes?.cancel()
-            job4Changes = null
-            mEventsReceiver.unsubscribe()
-        }
-    }
-
-    private fun onTransactionNotification() {
-        // Do not keep sync notification
-        SynchronizationWorker.launchOnce(
-            this,
-            forceHideNotification = true,
-            autoLaunch = true,
-            wifiOnly = autoSyncWifiOnly
-        )
-    }
-
-    private fun onAccountUpdated() {
-        Log.d("app", "onAccountUpdated $changedAccounts")
-        val tempSet = changedAccounts.toSet()
-        changedAccounts.clear()
-        CoroutineScope(Dispatchers.IO).launch {
-            val accounts = mDatabase.accountRepo.allWithBalance.first()
-                .filter { tempSet.contains(it.id) }
-            val currencies = combine(
-                mDatabase.currencyRepo.observeAll,
-                trnPreferenceAccessor.preserveDecimalsFlow
-            ) { list, preserveDecimals ->
-                list
-                    .onEach { it.setPreserveDecimals(preserveDecimals) }
-                    .associateBy { it.id }
-            }.first()
-            widgetHelper.updateAccountWidgets(accounts, currencies)
-        }
-        //AccountBalance widgets
-        AccountsListUpdateWorker.launchOnce(this)
+    private fun unsubscribe() {
+        mTransactionsWatcherService?.destroy()
     }
 }

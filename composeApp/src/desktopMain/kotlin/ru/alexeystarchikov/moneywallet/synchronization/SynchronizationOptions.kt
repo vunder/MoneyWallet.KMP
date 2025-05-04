@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.synchronization
 
-data class SynchronizationOptions(
+data class SynchronizationOptions internal constructor(
     val userId: String = "",
     val authHeader: String = "",
     val syncType: Int,
@@ -10,7 +10,7 @@ data class SynchronizationOptions(
     val wifiOnly: Boolean
 ) {
     companion object {
-        fun once(
+        fun manual(
             userId: String,
             authHeader: String
         ) = SynchronizationOptions(
@@ -19,6 +19,19 @@ data class SynchronizationOptions(
             syncType = SYNC_NORMAL,
             jobType = MANUAL_SYNC,
             wifiOnly = false
+        )
+
+        fun auto(
+            userId: String,
+            authHeader: String,
+            wifiOnly: Boolean
+        ) = SynchronizationOptions(
+            userId = userId,
+            authHeader = authHeader,
+            syncType = SYNC_NORMAL,
+            jobType = AUTO_SYNC,
+            forceHideNotifications = true,
+            wifiOnly = wifiOnly
         )
 
         val SYNC_UNKNOWN = 0

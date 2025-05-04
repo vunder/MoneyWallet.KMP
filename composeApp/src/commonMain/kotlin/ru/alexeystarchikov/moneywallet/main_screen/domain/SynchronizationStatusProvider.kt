@@ -8,7 +8,17 @@ interface SynchronizationStatusProvider {
     val syncRunStatus: Flow<SyncRunStatus>
 
     val isRunning: Boolean
-    fun launchOnce(authUserId: String, authHeader: String)
+
+    /**
+     * User manually press "sync" button
+     */
+    fun manualLaunch(authUserId: String, authHeader: String)
+
+    /**
+     * Run sync when autosync is on and there were changes
+     * Do not keep sync notification
+     */
+    fun singleAutoLaunch(wifiOnly: Boolean)
     fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean)
     fun cancelPeriodical()
 }

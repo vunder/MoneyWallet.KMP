@@ -3,10 +3,6 @@ package ru.alexeystarchikov.moneywallet
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.packFloats
@@ -49,7 +45,10 @@ import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -84,8 +83,12 @@ fun main() {
     val transactionsWatcherService = TransactionsWatcherService(
         koin.get<IMoneyWalletDatabase>(),
         koin.get<ApplicationPreferenceAccessor>(),
+        koin.get<SynchronizationPreferenceAccessor>(),
+        koin.get<TransactionPreferenceAccessor>(),
         koin.get<DashboardTotalsStorage>(),
-        currentPlatform
+        currentPlatform,
+        koin.get<WidgetHelper>(),
+        koin.get<SynchronizationStatusProvider>()
     )
 
     localSubscriptionHelper = object : SubscriptionHelper {
@@ -152,6 +155,12 @@ fun main() {
                     "Foo",
                     onClick = {
                         trayState.sendNotification(notification)
+                        GlobalBus.post(
+                            InformationNotification(
+                                title = "tray",
+                                message = "foo"
+                            )
+                        )
                     }
                 )
                 Item(
@@ -164,6 +173,13 @@ fun main() {
         val trayEventReceiver = remember { EventsReceiver() }
 
         trayEventReceiver.subscribe<InformationNotification> {
+//            val tray = SystemTray.getSystemTray()
+//            val image = Toolkit.getDefaultToolkit().createImage("ic_icon.webp")
+//            val trayIcon = TrayIcon(image, "Desktop Notification")
+//            tray.add(trayIcon)
+//            trayIcon.displayMessage(it.title, it.message, TrayIcon.MessageType.INFO)
+
+            Log.d("MAIN", "InformationNotification. Title=${it.title} Message=${it.message}")
             trayState.sendNotification(
                 Notification(
                     title = it.title,
@@ -173,6 +189,7 @@ fun main() {
             )
         }
         trayEventReceiver.subscribe<WarningNotification> {
+            Log.d("MAIN", "WarningNotification. Title=${it.title} Message=${it.message}")
             trayState.sendNotification(
                 Notification(
                     title = it.title,
@@ -182,6 +199,7 @@ fun main() {
             )
         }
         trayEventReceiver.subscribe<ErrorNotification> {
+            Log.d("MAIN", "ErrorNotification. Title=${it.title} Message=${it.message}")
             trayState.sendNotification(
                 Notification(
                     title = it.title,
@@ -253,21 +271,19 @@ fun main() {
         ) {
             MenuBar {
                 Menu("Foo") {
-                    Item("Test") {
+                    Item(text = "Test", icon = painterResource(Res.drawable.ic_icon)) {
                         trayState.sendNotification(notification)
+                        GlobalBus.post(
+                            InformationNotification(
+                                title = "menu",
+                                message = "foo"
+                            )
+                        )
                     }
                 }
             }
 
             App()
         }
-    }
-}
-
-object TrayIcon : Painter() {
-    override val intrinsicSize = Size(256f, 256f)
-
-    override fun DrawScope.onDraw() {
-        drawOval(Color(0xFFFFA500))
     }
 }

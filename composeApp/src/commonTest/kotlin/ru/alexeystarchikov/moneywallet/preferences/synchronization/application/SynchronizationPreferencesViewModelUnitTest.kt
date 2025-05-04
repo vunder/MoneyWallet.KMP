@@ -102,19 +102,19 @@ class SynchronizationPreferencesViewModelUnitTest {
         val result = sut.launchSync()
 
         assertFalse(result)
-        verify(VerifyMode.exactly(0)) { syncStatusProviderMock.launchOnce(any(), any()) }
+        verify(VerifyMode.exactly(0)) { syncStatusProviderMock.manualLaunch(any(), any()) }
     }
 
     @Test
     fun `launchSync should launch sync when not running`() {
         every { syncStatusProviderMock.isRunning } returns false
-        every { syncStatusProviderMock.launchOnce(any(), any()) } returns Unit
+        every { syncStatusProviderMock.manualLaunch(any(), any()) } returns Unit
         every { authWrapperMock.authHeader } returns "header"
         every { authWrapperMock.userId } returns "user"
 
         val result = sut.launchSync()
 
         assertTrue(result)
-        verify { syncStatusProviderMock.launchOnce("user", "header") }
+        verify { syncStatusProviderMock.manualLaunch("user", "header") }
     }
 }

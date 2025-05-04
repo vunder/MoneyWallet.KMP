@@ -46,7 +46,7 @@ class AndroidSynchronizationStatusProvider(
             return info.any { it.state == WorkInfo.State.RUNNING }
         }
 
-    override fun launchOnce(authUserId: String, authHeader: String) =
+    override fun manualLaunch(authUserId: String, authHeader: String) {
         try {
             SynchronizationWorker.launchOnce(
                 context,
@@ -56,6 +56,19 @@ class AndroidSynchronizationStatusProvider(
             )
         } catch (ignored: ExecutionException) {
         }
+    }
+
+    override fun singleAutoLaunch(wifiOnly: Boolean) {
+        try {
+            SynchronizationWorker.launchOnce(
+                context,
+                forceHideNotification = true,
+                autoLaunch = true,
+                wifiOnly = wifiOnly
+            )
+        } catch (ignored: ExecutionException) {
+        }
+    }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) =
         SynchronizationWorker.launchPeriodically(

@@ -99,4 +99,12 @@ class AndroidWidgetHelper(private val context: Context) : WidgetHelper {
             }
         }
     }
+
+    override suspend fun updateAccountsListWidget() {
+        AccountsListUpdateWorker.launchOnce(context)
+    }
+
+    override suspend fun updateTransactionsWidget() {
+        TransactionsWidgetUpdateWorker.launchOnce(context)
+    }
 }

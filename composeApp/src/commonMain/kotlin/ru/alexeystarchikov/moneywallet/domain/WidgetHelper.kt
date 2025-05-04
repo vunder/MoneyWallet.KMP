@@ -9,4 +9,6 @@ interface WidgetHelper {
     suspend fun updateAllAccountWidgets()
     suspend fun updateAccountWidgets(accounts: List<Account>, currencies: Map<Uuid, Currency>)
     suspend fun updateAccountWidget(account: Account, currency: Currency)
+    suspend fun updateAccountsListWidget()
+    suspend fun updateTransactionsWidget()
 }

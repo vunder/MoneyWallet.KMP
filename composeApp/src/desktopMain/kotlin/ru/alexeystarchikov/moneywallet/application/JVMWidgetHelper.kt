@@ -24,4 +24,12 @@ class JVMWidgetHelper : WidgetHelper {
     override suspend fun updateAccountWidget(account: Account, currency: Currency) {
 //        TODO("Not yet implemented")
     }
+
+    override suspend fun updateAccountsListWidget() {
+//        TODO("Not yet implemented")
+    }
+
+    override suspend fun updateTransactionsWidget() {
+//        TODO("Not yet implemented")
+    }
 }
