@@ -190,7 +190,6 @@ class JVMSynchronizationWorker(
                             }
                     }
                     val s1 = CoroutineScope(Dispatchers.IO + Job()).launch {
-                        delay(10_000)
                         s.cancelAndJoin()
                     }
                     val state = msalChannel.receiveCatching()
