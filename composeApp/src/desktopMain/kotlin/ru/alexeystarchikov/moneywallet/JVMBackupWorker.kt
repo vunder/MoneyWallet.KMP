@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
@@ -54,7 +55,7 @@ class JVMBackupWorker(
     private val fileManager: FileManager
 ) : Thread() {
     override fun run() {
-        CoroutineScope(Dispatchers.IO).launch {
+        runBlocking {
             processWork(wdb, Work())
         }
     }

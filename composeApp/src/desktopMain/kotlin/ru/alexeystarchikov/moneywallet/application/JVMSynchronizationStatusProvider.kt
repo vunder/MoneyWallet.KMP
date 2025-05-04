@@ -4,10 +4,19 @@ import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -24,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class JVMSynchronizationStatusProvider(
     private val syncService: SyncService,
     private val authenticator: AuthLayerWrapper,
@@ -38,12 +48,40 @@ class JVMSynchronizationStatusProvider(
     private val appServices: AppServices,
     private val connectivity: Connectivity,
 ) : SynchronizationStatusProvider {
-    override val syncInProgress: Flow<Boolean> = flowOf(false)
+    private fun infiniteLoop() = flow {
+        while (true) {
+            Log.d("", "iteration")
+            delay(1000)
+            emit(Unit)
+        }
+    }
+
+    private val currentThread = MutableStateFlow<Thread?>(null)
+
+    override val syncInProgress: Flow<Boolean> = currentThread
+        .flatMapLatest { thread ->
+            if (thread == null)
+                flowOf(null)
+            else
+                infiniteLoop()
+                    .map { thread }
+                    .onEach {
+                        if (it.state == Thread.State.TERMINATED)
+                            currentThread.update { null }
+                    }
+        }
+        .onEach {
+            Log.d(
+                "",
+                "Thread: State=${it?.state} isAlive=${it?.isAlive} isDaemon=${it?.isDaemon} isInterrupted=${it?.isInterrupted}"
+            )
+        }
+        .map { it?.isAlive == true }
+    override val isRunning: Boolean = currentThread.value?.isAlive == true
     override val syncRunStatus: Flow<SyncRunStatus> = flowOf(SyncRunStatus(true, 0, null))
-    override val isRunning: Boolean = false
 
     override fun manualLaunch(authUserId: String, authHeader: String) {
-        JVMSynchronizationWorker(
+        val thread = JVMSynchronizationWorker(
             options = SynchronizationOptions.manual(
                 userId = authUserId,
                 authHeader = authHeader
@@ -59,7 +97,9 @@ class JVMSynchronizationStatusProvider(
             widgetHelper = widgetHelper,
             fileManager = fileManager,
             appServices = appServices
-        ).start()
+        )
+        currentThread.update { thread }
+        thread.start()
     }
 
     override fun singleAutoLaunch(wifiOnly: Boolean) {
@@ -67,7 +107,7 @@ class JVMSynchronizationStatusProvider(
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!wifiOnly || !status.isMetered)) {
-                JVMSynchronizationWorker(
+                val thread = JVMSynchronizationWorker(
                     options = SynchronizationOptions.auto(
                         userId = "",
                         authHeader = "",
@@ -84,7 +124,9 @@ class JVMSynchronizationStatusProvider(
                     widgetHelper = widgetHelper,
                     fileManager = fileManager,
                     appServices = appServices
-                ).start()
+                )
+                currentThread.update { thread }
+                thread.start()
             }
         }
     }

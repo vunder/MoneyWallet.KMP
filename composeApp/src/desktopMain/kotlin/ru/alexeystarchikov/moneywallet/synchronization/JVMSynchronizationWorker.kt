@@ -30,8 +30,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
+import okhttp3.internal.wait
 import ru.alexeystarchikov.moneywallet.InformationNotification
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
@@ -84,7 +86,7 @@ class JVMSynchronizationWorker(
     private var showWithResultsOnly = false
 
     override fun run() {
-        CoroutineScope(Dispatchers.IO).launch {
+        runBlocking {
             processWork(wdb, Work())
         }
     }
@@ -293,6 +295,7 @@ class JVMSynchronizationWorker(
             return
         }
 
+        delay(5000)
         val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite").toString()
         BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
             val syncSetup = sqliteConnection.fillSyncSetup()
