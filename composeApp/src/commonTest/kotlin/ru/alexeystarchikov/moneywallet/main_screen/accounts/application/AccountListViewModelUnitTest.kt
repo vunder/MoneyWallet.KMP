@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -102,7 +103,7 @@ class AccountListViewModelUnitTest {
                     any<Currency>()
                 )
             } calls { (account: Account, _: Currency) ->
-                val balanceValue = account.balance ?: BigDecimal.ZERO
+                val balanceValue = account.balance ?: BigDecimal.zero()
                 val balanceText = balanceValue.toString()
                 AccountUiModel.GenericAccountUiModel(
                     Uuid.new(),

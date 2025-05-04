@@ -7,6 +7,7 @@ import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -27,7 +28,7 @@ class AccountUiModelFactoryImpl(
         val hasInterest = account.type == AccountType.BankAccount && abs(interestRate) > 1e-6
         val useCase = accountDetailsFactory.get(account.type)
         val details = useCase(account, currency)
-        val balance = account.balance ?: BigDecimal.ZERO
+        val balance = account.balance ?: BigDecimal.zero()
 
         return when (account.type) {
             AccountType.CreditCard -> {
@@ -38,14 +39,14 @@ class AccountUiModelFactoryImpl(
                 )
                 val hasCreditLimit = creditLimit.abs().toDouble() > 1e-6
                 val available =
-                    (account.balance ?: BigDecimal.ZERO).subtract(creditLimit)
+                    (account.balance ?: BigDecimal.zero()).subtract(creditLimit)
 
                 AccountUiModel.CreditCardAccountUiModel(
                     id = account.id,
                     name = account.name,
                     image = account.image,
                     balance = AccountBalance(
-                        account.balance ?: BigDecimal.ZERO,
+                        account.balance ?: BigDecimal.zero(),
                         currency.amountToText(account.balance)
                     ),
                     available = if (hasCreditLimit)
@@ -108,7 +109,7 @@ class AccountUiModelFactoryImpl(
                     name = account.name,
                     image = account.image,
                     balance = AccountBalance(
-                        account.balance ?: BigDecimal.ZERO,
+                        account.balance ?: BigDecimal.zero(),
                         currency.amountToText(account.balance)
                     ),
                     isOpen = account.isOpen,
@@ -131,7 +132,7 @@ class AccountUiModelFactoryImpl(
                 type = account.type,
                 image = account.image,
                 balance = AccountBalance(
-                    account.balance ?: BigDecimal.ZERO,
+                    account.balance ?: BigDecimal.zero(),
                     currency.amountToText(account.balance)
                 ),
                 isOpen = account.isOpen,

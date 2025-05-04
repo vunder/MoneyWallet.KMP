@@ -56,6 +56,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Theme
@@ -237,7 +238,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                     text = account.name
                 )
                 Text(
-                    text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
+                    text = currency.amountToText(account.balance ?: BigDecimal.zero())
                 )
             }
         }

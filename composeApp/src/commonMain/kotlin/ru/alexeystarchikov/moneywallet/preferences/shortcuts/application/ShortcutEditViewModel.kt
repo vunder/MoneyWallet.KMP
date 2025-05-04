@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
@@ -152,7 +153,7 @@ class ShortcutEditViewModel(
     }
 
     val amount: BigDecimal
-        get() = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.ZERO
+        get() = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.zero()
 
     fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value)
 
@@ -182,7 +183,7 @@ class ShortcutEditViewModel(
     ) {
         val transaction = Transaction().apply {
             accountId = savedStateHandle["accountId"] ?: emptyGuid()
-            amount = savedStateHandle["amount"] ?: BigDecimal.ZERO
+            amount = savedStateHandle["amount"] ?: BigDecimal.zero()
             categoryId = savedStateHandle["categoryId"]
             projectId = savedStateHandle["projectId"]
             receiverId = savedStateHandle["receiverId"]

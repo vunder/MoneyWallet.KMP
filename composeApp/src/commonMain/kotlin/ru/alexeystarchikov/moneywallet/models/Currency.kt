@@ -9,6 +9,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 @Entity(
@@ -60,7 +61,7 @@ data class Currency(
     )
 
     fun amountToText(amount: BigDecimal?, addSuffix: Boolean = true): String {
-        val amountValue = amount ?: BigDecimal.ZERO
+        val amountValue = amount ?: BigDecimal.zero()
         val stringAmount = StringBuilder(
             currentPlatform.formatNumber(
                 try {

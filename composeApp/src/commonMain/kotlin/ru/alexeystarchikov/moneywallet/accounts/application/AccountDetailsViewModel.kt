@@ -201,7 +201,7 @@ class AccountDetailsViewModel(
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
             val accountData = _accountFlow.first()
-            var balance = accountData.first.balance ?: BigDecimal.ZERO
+            var balance = accountData.first.balance ?: BigDecimal.zero()
             val groupTransactions = transactionPrefsAccessor.groupTransactionsFlow.first()
 
             return@map if (groupTransactions)

@@ -626,7 +626,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             val amount = backStackEntry.arguments?.getString("amount")?.convertToBigDecimal()
-                ?: BigDecimal.ZERO
+                ?: BigDecimal.zero()
             val currencyDigits = backStackEntry.arguments?.getInt("currencyDigits") ?: 2
             val isNegative = backStackEntry.arguments?.getBoolean("isNegative") ?: true
 
@@ -698,7 +698,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         val projectId = backStackEntry.arguments?.getString("project")?.toUUID()
         val currencyId = backStackEntry.arguments?.getString("currency")?.toUUID()
         val amount =
-            backStackEntry.arguments?.getString("amount")?.convertToBigDecimal() ?: BigDecimal.ZERO
+            backStackEntry.arguments?.getString("amount")?.convertToBigDecimal()
+                ?: BigDecimal.zero()
         val memoValue = backStackEntry.arguments?.getString("memo") ?: ""
 
         val splitEditViewModel =
@@ -872,7 +873,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             val amount = backStackEntry.arguments?.getString("amount")?.convertToBigDecimal()
-                ?: BigDecimal.ZERO
+                ?: BigDecimal.zero()
             val currencyDigits = backStackEntry.arguments?.getInt("currencyDigits") ?: 2
             val isNegative = backStackEntry.arguments?.getBoolean("isNegative") ?: true
 

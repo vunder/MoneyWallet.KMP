@@ -9,13 +9,14 @@ import com.ionspin.kotlin.bignum.integer.BigInteger
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.zero
 
 class AmountViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val decimalMode = DecimalMode(30, RoundingMode.ROUND_HALF_TO_EVEN)
     private val _currentNumber = savedStateHandle.getStateFlow("current-number", "")
-    val currentNumber = _currentNumber.map { it.convertToBigDecimal().toPlainString() }
+    val currentNumber = _currentNumber.map { it.convertToBigDecimal().toStringExpanded() }
 
     val history = savedStateHandle.getStateFlow("history", "")
 
@@ -71,7 +72,7 @@ class AmountViewModel(
         setNegative(isNegative || amount < BigDecimal.ZERO)
         setCurrentNumber(amount)
         val fraction: Int
-        if (amount.compareTo(BigDecimal.ZERO) != 0) {
+        if (!amount.isZero()) {
             val digits = amount.numberOfDecimalDigits().toInt()
             setDigits(digits)
             fraction = digits - amount.exponent.toInt() - 1
@@ -88,7 +89,7 @@ class AmountViewModel(
 
     fun inputNumber(digit: String) {
         if (isNewInput()) {
-            setCurrentNumber(BigDecimal.ZERO)
+            setCurrentNumber(BigDecimal.zero())
             setDigits(0)
             setDecimalPoints(0, false)
             setHasDecimalSeparator(false)
@@ -137,7 +138,7 @@ class AmountViewModel(
         setHasDecimalSeparator(true)
         if ( /*!StringUtils.isEmpty(mOperation) &&*/isNewInput()) {
             setNewInput(false)
-            setCurrentNumber(BigDecimal.ZERO)
+            setCurrentNumber(BigDecimal.zero())
             if (getHistory().isNotEmpty()) {
                 setNegative(false)
             }
@@ -191,7 +192,7 @@ class AmountViewModel(
     //"Equals" operation
     fun equals() {
         if (calculate()) {
-            setCurrentNumber(getAmount() ?: BigDecimal.ZERO)
+            setCurrentNumber(getAmount() ?: BigDecimal.zero())
             setAmount(null)
             setDigits(getCurrentNumber().significand.toString().length)
             val fraction = getCurrentNumber().exponent.toInt()
@@ -211,7 +212,7 @@ class AmountViewModel(
     //"Clear" operation
     fun reset() {
         setAmount(null)
-        setCurrentNumber(BigDecimal.ZERO)
+        setCurrentNumber(BigDecimal.zero())
         setDigits(0)
         setDecimalPoints(0, false)
         setHasDecimalSeparator(false)
@@ -240,7 +241,7 @@ class AmountViewModel(
                 getCurrentNumber()
             setHistory(getHistory() + num.toPlainString())
         }
-        setCurrentNumber(getAmount() ?: BigDecimal.ZERO)
+        setCurrentNumber(getAmount() ?: BigDecimal.zero())
         setHistory(getHistory() + " $value ")
         setOperation(value)
         setNewInput(true)
@@ -250,13 +251,13 @@ class AmountViewModel(
         if (getOperation().isBlank())
             return false
 
-        var amount = getAmount() ?: BigDecimal.ZERO
+        var amount = getAmount() ?: BigDecimal.zero()
         when (getOperation()) {
             "+" -> amount = amount.add(getCurrentNumber())
             "-" -> amount = amount.subtract(getCurrentNumber())
             "×" -> amount = amount.multiply(getCurrentNumber())
             "÷" -> {
-                if (getCurrentNumber().compareTo(BigDecimal.ZERO) == 0) {
+                if (getCurrentNumber().isZero()) {
                     return false
                 }
                 amount = amount.divide(getCurrentNumber(), decimalMode)

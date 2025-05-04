@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -440,7 +441,7 @@ class ScheduledTransactionEditViewModel(
                 } ?: emptyGuid()
                     ).asString()
         }
-        savedStateHandle["amount"] = (transaction?.amount ?: BigDecimal.ZERO).convertToString()
+        savedStateHandle["amount"] = (transaction?.amount ?: BigDecimal.zero()).convertToString()
         savedStateHandle["category"] = transaction?.categoryId?.asString()
         if (transaction?.otherTransactionId != null) {
             database.scheduledTransactionDao.getOther(transaction.id)?.let { other ->

@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Currency
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 class AccountsListUpdateWorker(
@@ -51,7 +52,7 @@ class AccountsListUpdateWorker(
                                             ?: "",
                                         balance = (currencies[new.currencyId]
                                             ?: Currency.UNKNOWN).amountToText(
-                                            new.balance ?: BigDecimal.ZERO
+                                            new.balance ?: BigDecimal.zero()
                                         )
                                     )
                                 } ?: old

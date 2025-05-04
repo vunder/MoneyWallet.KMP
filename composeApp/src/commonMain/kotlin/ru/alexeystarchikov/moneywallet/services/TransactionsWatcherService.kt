@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -124,7 +125,7 @@ class TransactionsWatcherService(
         ) {
             return
         }
-        var amount = transaction.Amount ?: BigDecimal.ZERO
+        var amount = transaction.Amount ?: BigDecimal.zero()
         val currency =
             database.currencyDao.getForAccount(transaction.Account!!.id) ?: Currency.UNKNOWN
         if (!currency.isMain) {

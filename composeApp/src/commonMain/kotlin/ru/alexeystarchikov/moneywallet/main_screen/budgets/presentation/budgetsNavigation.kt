@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
@@ -148,7 +149,8 @@ fun NavGraphBuilder.budgetsNavigation(
         )
     ) { backStackEntry ->
         val amount =
-            backStackEntry.arguments?.getString("amount")?.convertToBigDecimal() ?: BigDecimal.ZERO
+            backStackEntry.arguments?.getString("amount")?.convertToBigDecimal()
+                ?: BigDecimal.zero()
         val precision = backStackEntry.arguments?.getInt("precision") ?: 2
 
         val amountViewModel = koinViewModel<AmountViewModel>()

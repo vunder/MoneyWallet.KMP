@@ -4,6 +4,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 
@@ -26,7 +27,7 @@ class DebitCardDetailsUseCase(
             result.add("debit_card_overdraft" to currency.amountToText(overdraft))
             result.add(
                 "debit_card_available_balance" to currency.amountToText(
-                    (account.balance ?: BigDecimal.ZERO) + overdraft
+                    (account.balance ?: BigDecimal.zero()) + overdraft
                 )
             )
         }

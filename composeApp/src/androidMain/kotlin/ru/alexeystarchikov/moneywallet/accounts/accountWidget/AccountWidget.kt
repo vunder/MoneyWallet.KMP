@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -169,7 +170,7 @@ class AccountWidget : GlanceAppWidget() {
                 WidgetText(
                     modifier = GlanceModifier.padding(top = 2.dp),
                     fontSize = 15.sp,
-                    text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
+                    text = currency.amountToText(account.balance ?: BigDecimal.zero())
                 )
             }
             Box(
@@ -209,7 +210,7 @@ class AccountWidget : GlanceAppWidget() {
                 WidgetText(
                     modifier = GlanceModifier.padding(top = 4.dp),
                     fontSize = 16.sp,
-                    text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
+                    text = currency.amountToText(account.balance ?: BigDecimal.zero())
                 )
             }
             Box(
@@ -247,7 +248,7 @@ class AccountWidget : GlanceAppWidget() {
                     )
                     WidgetText(
                         fontSize = 18.sp,
-                        text = currency.amountToText(account.balance ?: BigDecimal.ZERO)
+                        text = currency.amountToText(account.balance ?: BigDecimal.zero())
                     )
                 }
             }

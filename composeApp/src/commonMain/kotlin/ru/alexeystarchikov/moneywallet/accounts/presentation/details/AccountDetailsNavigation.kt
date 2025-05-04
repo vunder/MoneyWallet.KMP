@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUUID
 import ru.alexeystarchikov.moneywallet.helpers.stripTrailingZeros
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -479,7 +480,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                 val nv = BigDecimal.fromBigIntegerWithExponent(bi, exponent)
                     .stripTrailingZeros()
                 nv
-            } ?: BigDecimal.ZERO
+            } ?: BigDecimal.zero()
             amountViewModel.setup(
                 amountValue,
                 account.second.digits,
@@ -511,7 +512,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             }
         )
     ) {
-        val value = it.arguments?.getString("amount")?.convertToBigDecimal() ?: BigDecimal.ZERO
+        val value = it.arguments?.getString("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val account by accountDetailsViewModel.accountRaw.collectAsState()

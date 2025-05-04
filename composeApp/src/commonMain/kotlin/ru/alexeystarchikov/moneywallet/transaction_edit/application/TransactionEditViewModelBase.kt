@@ -285,7 +285,7 @@ abstract class TransactionEditViewModelBase(
     }
 
     var amount: BigDecimal
-        get() = savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.ZERO
+        get() = savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
         set(value) {
             savedStateHandle["amount"] = value.convertToString()
             changed()
@@ -304,7 +304,7 @@ abstract class TransactionEditViewModelBase(
 
     val otherAmount: BigDecimal
         get() = savedStateHandle.get<String>("other-amount")?.convertToBigDecimal()
-            ?: BigDecimal.ZERO
+            ?: BigDecimal.zero()
 
     val accountId: Uuid
         get() = savedStateHandle.get<String>("account")?.toUUID() ?: emptyGuid()

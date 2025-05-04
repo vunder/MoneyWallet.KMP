@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -681,7 +682,8 @@ ${item.name}"""
             transactionPreferenceAccessor.useLocationByDefaultFlow.first()
 
         if (transaction != null) {
-            savedStateHandle["amount"] = (transaction?.amount ?: BigDecimal.ZERO).convertToString()
+            savedStateHandle["amount"] =
+                (transaction?.amount ?: BigDecimal.zero()).convertToString()
             if (transaction?.otherTransactionId != null) {
                 database.transactionDao.get(transaction.otherTransactionId!!)?.let {
                     savedStateHandle["other-amount"] = it.amount.convertToString()

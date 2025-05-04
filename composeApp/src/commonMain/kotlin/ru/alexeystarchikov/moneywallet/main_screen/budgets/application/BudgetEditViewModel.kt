@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetEditError
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetAccount
@@ -85,7 +86,8 @@ class BudgetEditViewModel(
         }
     }
 
-    fun getLimit() = savedStateHandle.get<String>("limit")?.convertToBigDecimal() ?: BigDecimal.ZERO
+    fun getLimit() =
+        savedStateHandle.get<String>("limit")?.convertToBigDecimal() ?: BigDecimal.zero()
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value.convertToString())
     val limitText = combine(
         database.currencyRepo.mainCurrency.flatMapLatest { currency ->

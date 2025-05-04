@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -70,7 +71,7 @@ class AccountGroupListViewModelUnitTest {
                     "",
                     AccountType.Cash,
                     null,
-                    AccountBalance(account.balance ?: BigDecimal.ZERO, "")
+                    AccountBalance(account.balance ?: BigDecimal.zero(), "")
                 )
             }
         }
