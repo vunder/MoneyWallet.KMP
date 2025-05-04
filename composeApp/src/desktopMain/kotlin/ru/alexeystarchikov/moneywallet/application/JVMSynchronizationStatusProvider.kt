@@ -51,8 +51,8 @@ class JVMSynchronizationStatusProvider(
     private fun infiniteLoop() = flow {
         while (true) {
             Log.d("", "iteration")
-            delay(1000)
             emit(Unit)
+            delay(1000)
         }
     }
 
