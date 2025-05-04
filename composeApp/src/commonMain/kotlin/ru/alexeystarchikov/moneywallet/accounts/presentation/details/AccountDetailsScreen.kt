@@ -305,7 +305,7 @@ fun AccountDetailsScreen(
                             onProjection = { onProjection(account.id) },
                             onSetupInterest = {
                                 viewModel.getInterestInfo(account.id) { info ->
-                                    onSetupInterest(account.id, info.first, info.second, info.third)
+                                    onSetupInterest(account.id, info.day, info.hour, info.minute)
                                 }
                             },
                             onEdit = { onEdit(account.id) },

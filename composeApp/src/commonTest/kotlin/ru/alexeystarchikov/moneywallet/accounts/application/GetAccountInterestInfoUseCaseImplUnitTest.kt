@@ -9,8 +9,6 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -53,9 +51,9 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
         val result = sut.invoke(emptyGuid())
 
-        assertNull(result.first)
-        assertNull(result.second)
-        assertNull(result.third)
+        assertNull(result.day)
+        assertNull(result.hour)
+        assertNull(result.minute)
     }
 
     @Test
@@ -67,9 +65,9 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
         val result = sut.invoke(emptyGuid())
 
-        assertEquals(17, result.first)
-        assertEquals(18, result.second)
-        assertEquals(19, result.third)
+        assertEquals(17, result.day)
+        assertEquals(18, result.hour)
+        assertEquals(19, result.minute)
     }
 
     @Test
@@ -78,7 +76,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
         val result = sut(Uuid.random())
 
-        assertNull(result.first)
+        assertNull(result.day)
     }
 
     @Test
@@ -89,7 +87,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
         val result = sut(Uuid.random())
 
-        assertNull(result.first)
+        assertNull(result.day)
     }
 
     @Test
@@ -100,7 +98,7 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
         val result = sut(Uuid.random())
 
-        assertNull(result.first)
+        assertNull(result.day)
     }
 
     @Test
@@ -112,8 +110,8 @@ class GetAccountInterestInfoUseCaseImplUnitTest {
 
         val result = sut(Uuid.random())
 
-        assertEquals(17, result.first)
-        assertEquals(9, result.second)
-        assertEquals(24, result.third)
+        assertEquals(17, result.day)
+        assertEquals(9, result.hour)
+        assertEquals(24, result.minute)
     }
 }

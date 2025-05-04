@@ -38,6 +38,7 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountInterestParameters
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -409,7 +410,7 @@ class AccountDetailsViewModel(
             GlobalBus.post(TransactionNotificationPair(null, newTransactionNotification))
         }
 
-    fun getInterestInfo(accountId: Uuid, onResult: (Triple<Int?, Int?, Int?>) -> Unit) =
+    fun getInterestInfo(accountId: Uuid, onResult: (AccountInterestParameters) -> Unit) =
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
             onResult(getAccountInterestInfoUseCase(accountId))
         }
