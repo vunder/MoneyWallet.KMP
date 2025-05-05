@@ -6,7 +6,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Process
 import androidx.core.app.NotificationManagerCompat
-import androidx.core.app.TaskStackBuilder
 import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import ru.alexeystarchikov.moneywallet.AndroidApp
@@ -95,20 +94,17 @@ class AndroidAppServices(private val context: Context) : AppServices {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     override fun restartApp() {
-        // Recreating app main activity when changing theme
-        TaskStackBuilder.create(context)
-            .addNextIntent(Intent(context, MainActivity::class.java))
-            .addNextIntent((context as AndroidApp).activity!!.intent)
-            .startActivities()
-    }
-
-    override fun triggerRebirth() {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         }
         context.startActivity(intent)
         Runtime.getRuntime().exit(0)
+        // Recreating app main activity when changing theme
+//        TaskStackBuilder.create(context)
+//            .addNextIntent(Intent(context, MainActivity::class.java))
+//            .addNextIntent((context as AndroidApp).activity!!.intent)
+//            .startActivities()
     }
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {

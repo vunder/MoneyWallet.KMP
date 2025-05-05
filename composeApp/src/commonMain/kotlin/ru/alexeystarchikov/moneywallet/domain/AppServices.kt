@@ -7,7 +7,6 @@ interface AppServices {
     fun getApplicationLogs(): String
     val hasDynamicColors: Boolean
     fun restartApp()
-    fun triggerRebirth()
 
     fun shareFile(fullPath: String, title: String = "", mediaType: String = "")
 

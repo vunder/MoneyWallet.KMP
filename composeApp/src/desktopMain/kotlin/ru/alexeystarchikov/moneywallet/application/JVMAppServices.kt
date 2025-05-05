@@ -47,8 +47,6 @@ class JVMAppServices : AppServices {
         exitProcess(0)
     }
 
-    override fun triggerRebirth() = restartApp()
-
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
         CoroutineScope(Dispatchers.Main).launch {
             FileKit.openFileSaver(Path(fullPath).name)?.let { file ->

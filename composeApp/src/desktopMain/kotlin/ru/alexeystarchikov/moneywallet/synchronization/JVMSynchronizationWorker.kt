@@ -770,7 +770,7 @@ class JVMSynchronizationWorker(
                 GlobalBus.post(SyncNotification("Budget"))
             if (clearCurrentData) {
                 appPreferenceAccessor.readyToRestore()
-                appServices.triggerRebirth()
+                appServices.restartApp()
             }
         }
 

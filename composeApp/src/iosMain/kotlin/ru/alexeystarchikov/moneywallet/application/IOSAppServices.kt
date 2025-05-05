@@ -55,10 +55,6 @@ class IOSAppServices : AppServices {
 //        TODO("Not yet implemented")
     }
 
-    override fun triggerRebirth() {
-//        TODO("Not yet implemented")
-    }
-
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
         val fileUrl = NSURL.fileURLWithPath(fullPath)
         val activityViewController = UIActivityViewController(listOf(fileUrl), null)
