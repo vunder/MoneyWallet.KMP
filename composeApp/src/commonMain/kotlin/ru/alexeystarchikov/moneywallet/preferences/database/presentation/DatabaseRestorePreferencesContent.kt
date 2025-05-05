@@ -12,6 +12,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import io.github.vinceglb.filekit.dialogs.FileKitMode
+import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.source
 import kotlinx.io.Sink
@@ -57,7 +59,10 @@ fun DatabaseRestorePreferencesContent() {
         var restoreError by remember { mutableStateOf(false) }
         val fileManager = koinInject<FileManager>()
 
-        val launcher = rememberFilePickerLauncher { pickedFile ->
+        val launcher = rememberFilePickerLauncher(
+            type = FileKitType.File(extension = "sqlite"),
+            mode = FileKitMode.Single
+        ) { pickedFile ->
             if (pickedFile != null) {
                 pickedFile.source().buffered().use { rawSource ->
                     val header = rawSource.peek().use { x -> x.readByteArray(15) }
