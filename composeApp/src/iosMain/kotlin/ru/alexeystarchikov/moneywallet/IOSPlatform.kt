@@ -22,12 +22,12 @@ class IOSPlatform : Platform {
     override val language: String
         get() {
             val prefLang = NSLocale.preferredLanguages[0].toString()
-            return prefLang.split('-')[0]
+            return prefLang.split('-').firstOrNull() ?: prefLang
         }
     override val country: String
         get() {
             val prefLang = NSLocale.preferredLanguages[0].toString()
-            return prefLang.split('-')[1]
+            return prefLang.split('-').drop(1).firstOrNull() ?: prefLang
         }
 
     override fun getShortWeekNames(): List<String> {

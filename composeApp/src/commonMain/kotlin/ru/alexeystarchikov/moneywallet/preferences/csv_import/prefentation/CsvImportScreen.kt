@@ -9,6 +9,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import io.github.vinceglb.filekit.dialogs.FileKitMode
+import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.source
 import org.koin.compose.viewmodel.koinViewModel
@@ -89,7 +91,10 @@ fun CsvImportScreen(
 
         when (stage) {
             CsvImportConfigurationStep.WelcomeAndFileSelect -> {
-                val launcher = rememberFilePickerLauncher { pickedFile ->
+                val launcher = rememberFilePickerLauncher(
+                    type = FileKitType.File(extension = "csv"),
+                    mode = FileKitMode.Single
+                ) { pickedFile ->
                     if (pickedFile != null) {
                         viewModel.inputStream = pickedFile.source()
                     }
