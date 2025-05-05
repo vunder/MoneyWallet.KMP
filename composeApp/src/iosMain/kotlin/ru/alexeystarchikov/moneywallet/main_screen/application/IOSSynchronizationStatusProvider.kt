@@ -10,7 +10,11 @@ class IOSSynchronizationStatusProvider : SynchronizationStatusProvider {
     override val syncRunStatus: Flow<SyncRunStatus> = flowOf(SyncRunStatus(true, 0, null))
     override val isRunning: Boolean = false
 
-    override fun launchOnce(authUserId: String, authHeader: String) {
+    override fun manualLaunch(authUserId: String, authHeader: String) {
+//        TODO("Not yet implemented")
+    }
+
+    override fun singleAutoLaunch(wifiOnly: Boolean) {
 //        TODO("Not yet implemented")
     }
 
