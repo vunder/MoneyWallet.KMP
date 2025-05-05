@@ -82,4 +82,32 @@ class CalculateInterestUseCaseImplUnitTest {
                     x * (10 + 10) // 3 day
         assertEquals(expected, result.toDouble(), 1e-6)
     }
+
+    @Test
+    fun `should calculate interest`() = runTest {
+        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } sequentially {
+            sequentially {
+                returns(BigDecimal.fromDouble(347661.5)) // balance
+                returns(BigDecimal.fromDouble(0.0)) // 1 day
+                returns(BigDecimal.fromDouble(0.0)) // 2 day
+                returns(BigDecimal.fromDouble(0.0)) // 3 day
+                returns(BigDecimal.fromDouble(0.0))
+                returns(BigDecimal.fromDouble(0.0))
+                returns(BigDecimal.fromDouble(0.0))
+                returns(BigDecimal.fromDouble(0.0)) // 7 day
+                returns(BigDecimal.fromDouble(10000.0)) // 8 day
+            }
+            repeat { returns(BigDecimal.fromDouble(0.0)) }
+        }
+
+        val result = sut.invoke(
+            Uuid.new(),
+            4.0,
+            LocalDate(2025, 4, 30),
+            LocalDate(2025, 5, 30)
+        )
+
+        println("interest=${result.toPlainString()}")
+        assertEquals(1144.09, result.toDouble(), 1e-2)
+    }
 }
