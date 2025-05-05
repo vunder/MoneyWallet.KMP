@@ -75,11 +75,11 @@ actual object CrashesHelper {
 //            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
 //        }
 //
-//        Log.e("CrashesHelper", "Logging error")
-//        Log.e(
-//            "CrashesHelper",
-//            properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
-//        Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
+        Log.e("CrashesHelper", "Logging error")
+        Log.e(
+            "CrashesHelper",
+            properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
+        Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
 //        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
 //        Measure.trackHandledException(throwable)
 //        Measure.trackEvent(

@@ -45,17 +45,18 @@ class IOSAppServices : AppServices {
     }
 
     override fun getApplicationLogs(): String {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
+        return ""
     }
 
     override val hasDynamicColors: Boolean = false
 
     override fun restartApp() {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun triggerRebirth() {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
@@ -67,7 +68,7 @@ class IOSAppServices : AppServices {
     }
 
     override fun cancelNotification(notificationId: Int) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun onBackPressed(): Boolean =
