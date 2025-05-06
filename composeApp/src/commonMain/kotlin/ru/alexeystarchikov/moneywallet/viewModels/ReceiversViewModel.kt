@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -93,6 +94,7 @@ class ReceiversViewModel(
     fun add(name: String, description: String = "", onAdded: (Receiver) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
             val receiver = Receiver(
+                id = Uuid.new(),
                 name = name,
                 description = description.ifBlank { null }
             )

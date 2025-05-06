@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -133,5 +134,14 @@ class ReceiversViewModelUnitTest {
         sut.delete(ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "name")).join()
 
         verifySuspend { daoMock.delete(dbEntity) }
+    }
+
+    @Test
+    fun `add should call Dao with entity that has identifier`() = runTest {
+        everySuspend { daoMock.add(any()) } returns Unit
+
+        sut.add("name", "desc") {}.join()
+
+        verifySuspend { daoMock.add(matching { it.name == "name" && it.description == "desc" && it.id.isNotEmpty() }) }
     }
 }
