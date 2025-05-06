@@ -484,7 +484,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             categories,
             onConfirm = { name, description, income, parent ->
                 categoriesViewModel.add(name, description, income, parent) { category ->
-                    entry.savedStateHandle["category"] = category.id
+                    entry.savedStateHandle["category"] = category.id.asString()
                     navController.popBackStack(
                         TransactionEditScreen.EditorScreen.routeTemplate,
                         false
@@ -536,7 +536,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             "", "", null, extendedProjects,
             onConfirm = { name, description, parent ->
                 projectsViewModel.add(name, description, parent) { project ->
-                    entry.savedStateHandle["project"] = project.id
+                    entry.savedStateHandle["project"] = project.id.asString()
                     navController.popBackStack(
                         TransactionEditScreen.EditorScreen.routeTemplate,
                         false
@@ -597,7 +597,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             "", "",
             onConfirm = { name, description ->
                 receiversViewModel.add(name, description) { receiver ->
-                    entry.savedStateHandle["receiver"] = receiver.id
+                    entry.savedStateHandle["receiver"] = receiver.id.asString()
                     navController.popBackStack(
                         TransactionEditScreen.EditorScreen.routeTemplate,
                         false
