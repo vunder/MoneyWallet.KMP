@@ -292,7 +292,7 @@ private fun EqualsButton(onClick: () -> Unit) {
         onClick = onClick,
         colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
     ) {
-        ButtonText("\u002D", color = MaterialTheme.colorScheme.onPrimary)
+        ButtonText("\u003D", color = MaterialTheme.colorScheme.onPrimary)
     }
 }
 
