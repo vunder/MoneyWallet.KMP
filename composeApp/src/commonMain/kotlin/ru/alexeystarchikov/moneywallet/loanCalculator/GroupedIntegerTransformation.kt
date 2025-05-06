@@ -4,6 +4,9 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 
+/**
+ *  1000000 => 1 000 000
+ */
 object GroupedIntegerTransformation : VisualTransformation {
     override fun filter(text: AnnotatedString): TransformedText {
         var output = ""

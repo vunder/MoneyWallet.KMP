@@ -11,6 +11,7 @@ import androidx.compose.ui.text.input.TextFieldValue
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.loan_calculator_amount
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.loanCalculator.GroupedIntegerTransformation
 
 @Composable
 fun LoanAmountField(
@@ -27,6 +28,7 @@ fun LoanAmountField(
             keyboardType = KeyboardType.Decimal,
             imeAction = ImeAction.Next
         ),
-        singleLine = true
+        singleLine = true,
+        visualTransformation = GroupedIntegerTransformation
     )
 }
