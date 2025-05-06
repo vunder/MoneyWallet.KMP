@@ -36,7 +36,7 @@ class JVMMSALAuthLayer(
         get() = authenticationResult?.accessToken()?.let { "Bearer $it" } ?: ""
 
     override val userId: String
-        get() = authenticationResult?.getUserId() ?: ""// Not Signed-In
+        get() = authenticationResult?.getUserId()?.trim('"') ?: ""// Not Signed-In
 
     override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
         updateState(AuthState.GettingApp)
