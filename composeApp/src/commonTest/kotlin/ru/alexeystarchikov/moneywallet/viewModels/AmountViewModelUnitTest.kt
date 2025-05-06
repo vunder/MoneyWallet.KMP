@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.SavedStateHandle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toInt
 import kotlin.test.BeforeTest
@@ -501,5 +503,30 @@ class AmountViewModelUnitTest {
         sut.equals()
 
         assertEquals(BigDecimal.fromInt(12).divide(BigDecimal.TEN), sut.getCurrentNumber())
+    }
+
+    @Test
+    fun `should input decimal number between 0-1 when starting with separator`() = runTest {
+        sut.setup(BigDecimal.fromInt(0), 2, false)
+
+        sut.separator()
+        sut.inputNumber("1")
+        sut.inputNumber("2")
+        sut.inputNumber("3")
+
+        assertEquals("0.123", sut.currentNumber.first())
+    }
+
+    @Test
+    fun `should input decimal number between 0-1 when starting with zero`() = runTest {
+        sut.setup(BigDecimal.fromInt(0), 2, false)
+
+        sut.inputNumber("0")
+        sut.separator()
+        sut.inputNumber("3")
+        sut.inputNumber("2")
+        sut.inputNumber("1")
+
+        assertEquals("0.321", sut.currentNumber.first())
     }
 }

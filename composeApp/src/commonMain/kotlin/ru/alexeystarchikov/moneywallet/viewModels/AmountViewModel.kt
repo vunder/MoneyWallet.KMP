@@ -6,17 +6,26 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import com.ionspin.kotlin.bignum.integer.BigInteger
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.format
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.zero
+import kotlin.math.absoluteValue
 
 class AmountViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val decimalMode = DecimalMode(30, RoundingMode.ROUND_HALF_TO_EVEN)
     private val _currentNumber = savedStateHandle.getStateFlow("current-number", "")
-    val currentNumber = _currentNumber.map { it.convertToBigDecimal().toStringExpanded() }
+    val currentNumber = combine(
+        _currentNumber,
+        savedStateHandle.getStateFlow("decimal-points", 0)
+    ) { number, precision ->
+        number.convertToBigDecimal().toDouble().format(precision)
+    }
 
     val history = savedStateHandle.getStateFlow("history", "")
 
@@ -117,9 +126,9 @@ class AmountViewModel(
             val fraction = getDecimalPoints() + 1
             var exponent = digits - fraction.toLong()
             if (!isGreaterThenOne())
-                exponent = -exponent
+                exponent = -exponent.absoluteValue
             current = BigDecimal.fromBigIntegerWithExponent(
-                current.toBigInteger(),
+                current.significand,
                 exponent
             )
             setDecimalPoints(fraction, current.abs() > BigDecimal.ONE)
@@ -161,7 +170,7 @@ class AmountViewModel(
             if (fraction > 0) {
                 var exponent = digits - 1 - (fraction--).toLong()
                 if (!isGreaterThenOne())
-                    exponent = -exponent
+                    exponent = -exponent.absoluteValue
                 current = BigDecimal.fromBigIntegerWithExponent(
                     current.significand.divide(BigInteger.TEN),
                     exponent
@@ -239,6 +248,7 @@ class AmountViewModel(
                 getCurrentNumber().scale(getDecimalPoints().toLong())
             else
                 getCurrentNumber()
+//            setHistory(getHistory() + num.toDouble().format(getDecimalPoints()))
             setHistory(getHistory() + num.toPlainString())
         }
         setCurrentNumber(getAmount() ?: BigDecimal.zero())
