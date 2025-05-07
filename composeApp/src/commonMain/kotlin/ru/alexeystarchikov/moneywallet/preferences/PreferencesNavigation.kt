@@ -14,6 +14,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import androidx.savedstate.read
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_activity_title
 import moneywallet.composeapp.generated.resources.prefs_app_analytics
@@ -33,7 +34,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.AppServices
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
@@ -139,7 +140,9 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     viewModelStoreOwner = securityScreenEntry ?: backStackEntry
                 )
 
-            val mode = PinEnterMode.valueOf(backStackEntry.arguments?.getString("mode") ?: "")
+            val mode =
+                PinEnterMode.valueOf(backStackEntry.arguments?.read { getStringOrNull("mode") }
+                    ?: "")
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_security),
                 onGoBack = { navController.navigateUp() }
@@ -196,7 +199,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 nullable = true
             })
         ) {
-            val scrollTo = it.arguments?.getString("scrollTo") ?: ""
+            val scrollTo = it.arguments?.read { getStringOrNull("scrollTo") } ?: ""
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_transactions),
@@ -237,7 +240,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 nullable = true
             })
         ) { backStackEntry ->
-            val shortcutId = backStackEntry.arguments?.getString("shortcutId")
+            val shortcutId = backStackEntry.arguments?.read { getStringOrNull("shortcutId") }
             val shortcutEditViewModel: ShortcutEditViewModel =
                 koinViewModel(viewModelStoreOwner = backStackEntry)
             shortcutEditViewModel.setShortcutId(shortcutId)
@@ -315,7 +318,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
             val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
             val selectedId =
-                remember { backStackEntry.arguments?.getString("categoryId")?.toUUID() }
+                remember { backStackEntry.arguments?.read { getUuidOrNull("categoryId") } }
 
             CategoryAndAccountSelectDialogContent(
                 topCategories = topCategories,
@@ -341,7 +344,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
             val selectedId =
-                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
+                remember { backStackEntry.arguments?.read { getUuidOrNull("receiverId") } }
             val receivers by receiversViewModel.receivers.collectAsState()
             val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
 
@@ -364,7 +367,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 nullable = true
             })
         ) { backStackEntry ->
-            val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID()
+            val accountId = backStackEntry.arguments?.read { getUuidOrNull("accountId") }
 
             val accountListViewModel = koinViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
@@ -392,7 +395,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
             val selectedId =
-                remember { backStackEntry.arguments?.getString("receiverId")?.toUUID() }
+                remember { backStackEntry.arguments?.read { getUuidOrNull("receiverId") } }
             val projects by projectsViewModel.projectsTree.collectAsState()
             val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
 
@@ -436,8 +439,9 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 }
             )
         ) {
-            val scrollTo = it.arguments?.getString("scrollTo") ?: ""
-            val notificationId = it.arguments?.getString("notificationId")?.toIntOrNull()
+            val scrollTo = it.arguments?.read { getStringOrNull("scrollTo") } ?: ""
+            val notificationId =
+                it.arguments?.read { getStringOrNull("notificationId")?.toIntOrNull() }
 
             val appServices = koinInject<AppServices>()
             LaunchedEffect(Unit) {
@@ -482,8 +486,9 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             )
         ) {
             val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
-            val action = it.arguments?.getString("action")
-            val notificationId = it.arguments?.getString("notificationId")?.toIntOrNull()
+            val action = it.arguments?.read { getStringOrNull("action") }
+            val notificationId =
+                it.arguments?.read { getStringOrNull("notificationId")?.toIntOrNull() }
 
             LaunchedEffect(Unit) {
                 if (action == "ResetLicense") {
