@@ -152,8 +152,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             navArgument("amount") {
                 type = NavType.StringType
-                defaultValue = BigDecimal.zero().convertToString()
-                nullable = false
+                nullable = true
             },
             navArgument("shortcutId") {
                 type = NavType.StringType
