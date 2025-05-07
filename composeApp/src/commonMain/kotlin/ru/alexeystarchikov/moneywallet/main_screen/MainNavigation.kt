@@ -20,6 +20,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import androidx.savedstate.read
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -146,7 +147,7 @@ fun MainNavigation(
                 val accountGroupsVM = koinViewModel<AccountGroupListViewModel>()
                 val initialTab = if (!backStackEntry.savedStateHandle.contains(("foo"))) {
                     backStackEntry.savedStateHandle["foo"] = true
-                    backStackEntry.arguments?.getString("tab") ?: ""
+                    backStackEntry.arguments?.read { getStringOrNull("tab") } ?: ""
                 } else
                     ""
 
