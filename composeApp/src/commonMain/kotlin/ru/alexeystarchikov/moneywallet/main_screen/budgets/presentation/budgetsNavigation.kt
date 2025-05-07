@@ -12,6 +12,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
+import androidx.savedstate.read
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_categories
@@ -20,8 +21,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
@@ -113,8 +114,8 @@ fun NavGraphBuilder.budgetsNavigation(
             navArgument("budgetName") { type = NavType.StringType },
         )
     ) { backStackEntry ->
-        val budgetId = backStackEntry.arguments?.getString("budgetId")?.toUUID()
-        val budgetName = backStackEntry.arguments?.getString("budgetName")
+        val budgetId = backStackEntry.arguments?.read { getUuidOrNull("budgetId") }
+        val budgetName = backStackEntry.arguments?.read { getStringOrNull("budgetName") }
         if (budgetId == null || budgetId.isEmpty()) {
             CrashesHelper.logError(
                 Throwable("budgetId is null or empty, $budgetName"),
@@ -149,9 +150,9 @@ fun NavGraphBuilder.budgetsNavigation(
         )
     ) { backStackEntry ->
         val amount =
-            backStackEntry.arguments?.getString("amount")?.convertToBigDecimal()
+            backStackEntry.arguments?.read { getStringOrNull("amount")?.convertToBigDecimal() }
                 ?: BigDecimal.zero()
-        val precision = backStackEntry.arguments?.getInt("precision") ?: 2
+        val precision = backStackEntry.arguments?.read { getIntOrNull("precision") } ?: 2
 
         val amountViewModel = koinViewModel<AmountViewModel>()
         val budgetEditViewModel =
