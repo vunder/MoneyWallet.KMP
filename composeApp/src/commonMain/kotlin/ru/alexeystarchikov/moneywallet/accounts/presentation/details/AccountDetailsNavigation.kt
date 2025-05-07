@@ -27,8 +27,19 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import androidx.savedstate.read
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import moneywallet.composeapp.generated.resources.*
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.TimeText
+import moneywallet.composeapp.generated.resources.account_details_interest_pay_day
+import moneywallet.composeapp.generated.resources.account_details_interest_setup
+import moneywallet.composeapp.generated.resources.account_details_matching_balance
+import moneywallet.composeapp.generated.resources.account_details_matching_balance_create_transaction
+import moneywallet.composeapp.generated.resources.account_details_matching_balance_nothing_to_match
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_no
+import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.dialog_yes
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
@@ -40,9 +51,8 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.helpers.stripTrailingZeros
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -439,8 +449,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
             }
         )
     ) { backStackEntry ->
-        val accountId = backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
-        val accountName = backStackEntry.arguments?.getString("name") ?: ""
+        val accountId =
+            backStackEntry.arguments?.read { getUuidOrNull("accountId") } ?: emptyGuid()
+        val accountName = backStackEntry.arguments?.read { getStringOrNull("name") } ?: ""
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
@@ -512,7 +523,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
             }
         )
     ) {
-        val value = it.arguments?.getString("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
+        val value =
+            it.arguments?.read { getStringOrNull("amount")?.convertToBigDecimal() }
+                ?: BigDecimal.zero()
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val account by accountDetailsViewModel.accountRaw.collectAsState()
@@ -597,10 +610,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
             }
         )
     ) { backStackEntry ->
-        val accountId = backStackEntry.arguments?.getUUID("accountId") ?: emptyGuid()
-        val dayValue = backStackEntry.arguments?.getInt("day") ?: 0
-        val hourValue = backStackEntry.arguments?.getInt("hour") ?: 23
-        val minuteValue = backStackEntry.arguments?.getInt("minute") ?: 59
+        val accountId = backStackEntry.arguments?.read { getUuidOrNull("accountId") } ?: emptyGuid()
+        val dayValue = backStackEntry.arguments?.read { getIntOrNull("day") } ?: 0
+        val hourValue = backStackEntry.arguments?.read { getIntOrNull("hour") } ?: 23
+        val minuteValue = backStackEntry.arguments?.read { getIntOrNull("minute") } ?: 59
 
         val viewModel =
             koinViewModel<InterestRateSetupViewModel>(viewModelStoreOwner = backStackEntry)

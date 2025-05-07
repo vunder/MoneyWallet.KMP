@@ -26,6 +26,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import androidx.savedstate.read
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
@@ -41,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.details.accountDeta
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScreen
 import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditScreen
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -58,7 +60,7 @@ fun NavGraphBuilder.accountsNavigation(
         arguments = listOf(navArgument("accountId") { type = NavType.StringType })
     ) { backStackEntry ->
         val accountId = remember(backStackEntry) {
-            backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
+            backStackEntry.arguments?.read { getUuidOrNull("accountId") } ?: emptyGuid()
         }
         val viewModel = koinViewModel<AccountEditViewModel>(viewModelStoreOwner = backStackEntry)
         viewModel.setId(accountId)
@@ -123,7 +125,7 @@ fun NavGraphBuilder.accountsNavigation(
         arguments = listOf(navArgument("accountGroupId") { type = NavType.StringType })
     ) { backStackEntry ->
         val accountGroupId = remember(backStackEntry) {
-            backStackEntry.arguments?.getString("accountGroupId")?.toUUID() ?: emptyGuid()
+            backStackEntry.arguments?.read { getUuidOrNull("accountGroupId") } ?: emptyGuid()
         }
         val viewModel =
             koinViewModel<AccountGroupEditViewModel>(viewModelStoreOwner = backStackEntry)
@@ -145,7 +147,7 @@ fun NavGraphBuilder.accountsNavigation(
         arguments = listOf(navArgument("accountId") { type = NavType.StringType })
     ) { backStackEntry ->
         val accountId = remember(backStackEntry) {
-            backStackEntry.arguments?.getString("accountId")?.toUUID() ?: emptyGuid()
+            backStackEntry.arguments?.read { getUuidOrNull("accountId") } ?: emptyGuid()
         }
         val viewModel =
             koinViewModel<AccountProjectionViewModel>(viewModelStoreOwner = backStackEntry)
