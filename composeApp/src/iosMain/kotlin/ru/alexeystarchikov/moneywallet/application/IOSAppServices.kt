@@ -52,7 +52,7 @@ class IOSAppServices : AppServices {
     override val hasDynamicColors: Boolean = false
 
     override fun restartApp() {
-//        TODO("Not yet implemented")
+        restartIOSApplicationFunction()
     }
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
@@ -75,3 +75,5 @@ class IOSAppServices : AppServices {
             return poppedView != null
         } ?: run { return false }
 }
+
+lateinit var restartIOSApplicationFunction: () -> Unit
