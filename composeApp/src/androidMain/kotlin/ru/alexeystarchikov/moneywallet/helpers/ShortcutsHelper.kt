@@ -38,15 +38,15 @@ object ShortcutsHelper {
     fun hasData(bundle: Bundle?): Boolean = bundle?.getBoolean(HAS_INFO, false) == true
 
     fun getCategoryId(bundle: Bundle): Uuid? =
-        if (bundle.containsKey(CATEGORY)) bundle.getUUID(CATEGORY) else null
+        if (bundle.containsKey(CATEGORY)) bundle.getUuid(CATEGORY) else null
 
     fun getReceiverId(bundle: Bundle): Uuid? =
-        if (bundle.containsKey(RECEIVER)) bundle.getUUID(RECEIVER) else null
+        if (bundle.containsKey(RECEIVER)) bundle.getUuid(RECEIVER) else null
 
     fun getProjectId(bundle: Bundle): Uuid? =
-        if (bundle.containsKey(PROJECT)) bundle.getUUID(PROJECT) else null
+        if (bundle.containsKey(PROJECT)) bundle.getUuid(PROJECT) else null
 
-    fun getAccountId(bundle: Bundle): Uuid = bundle.getUUID(ACCOUNT)
+    fun getAccountId(bundle: Bundle): Uuid = bundle.getUuid(ACCOUNT)
 
     fun getConfirmed(bundle: Bundle): Boolean = bundle.getBoolean(CONFIRM, false)
 

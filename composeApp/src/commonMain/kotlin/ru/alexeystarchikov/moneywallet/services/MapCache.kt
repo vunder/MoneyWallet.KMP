@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import java.util.*
+import kotlinx.datetime.LocalDateTime
 
 class MapCache<Value : Any> : Cache<String, Value> {
-    private val map = mutableMapOf<String, Pair<Date?, Value?>>()
+    private val map = mutableMapOf<String, Pair<LocalDateTime?, Value?>>()
 
     override suspend fun get(key: String): Value? =
             map[key]?.let {
@@ -13,7 +13,7 @@ class MapCache<Value : Any> : Cache<String, Value> {
                 null
             }
 
-    override suspend fun set(key: String, value: Value, expirationDate: Date?) {
+    override suspend fun set(key: String, value: Value, expirationDate: LocalDateTime?) {
         map[key] = Pair(expirationDate, value)
     }
 }

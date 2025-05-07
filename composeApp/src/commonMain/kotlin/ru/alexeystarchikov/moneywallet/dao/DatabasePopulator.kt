@@ -28,7 +28,7 @@ import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.getUuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -958,7 +958,7 @@ internal class DatabasePopulator {
         connection.prepare("SELECT CurrencyID FROM Currency WHERE ROWID=? LIMIT 1").use { cursor ->
             cursor.bindText(1, rowId)
             return if (cursor.step())
-                cursor.getUUID(0)!!
+                cursor.getUuid(0)!!
             else
                 emptyGuid()
         }
@@ -984,7 +984,7 @@ internal class DatabasePopulator {
         var id = emptyGuid()
         connection.prepare("SELECT CurrencyID FROM Currency WHERE IsMain=1").use { cursor ->
             if (cursor.step())
-                id = cursor.getUUID(0)!!
+                id = cursor.getUuid(0)!!
         }
         if (id.isEmpty()) {
             id = insertCurrency(connection, "US dollar", "USD", "$", prefix = true, main = true)

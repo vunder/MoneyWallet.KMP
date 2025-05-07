@@ -1,11 +1,16 @@
 package ru.alexeystarchikov.moneywallet.services.currency
 
-import android.annotation.SuppressLint
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
+import io.ktor.client.network.sockets.ConnectTimeoutException
+import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.request.get
 import io.ktor.http.appendPathSegments
 import io.ktor.http.isSuccess
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.toInstant
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -15,29 +20,20 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import java.net.ConnectException
-import java.net.SocketTimeoutException
-import java.net.UnknownHostException
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.TimeZone
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import kotlin.coroutines.cancellation.CancellationException
 
 class ExchangeRateService(private val client: HttpClient) {
-    object DateSerializer : KSerializer<Date> {
+    object DateSerializer : KSerializer<LocalDateTime> {
         private const val dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
-
-        private val gmtTimeZone = TimeZone.getTimeZone("GMT")
-
-        @SuppressLint("SimpleDateFormat")
-        private val simpleDateFormat = SimpleDateFormat(dateFormat).apply { timeZone = gmtTimeZone }
+        private val shortFormat = LocalDateTime.Format { byUnicodePattern(dateFormat) }
 
         override val descriptor = PrimitiveSerialDescriptor("Date", PrimitiveKind.STRING)
-        override fun serialize(encoder: Encoder, value: Date) =
-            encoder.encodeString(simpleDateFormat.format(value))
+        override fun serialize(encoder: Encoder, value: LocalDateTime) =
+            encoder.encodeString(shortFormat.format(value))
 
-        override fun deserialize(decoder: Decoder): Date =
-            simpleDateFormat.parse(decoder.decodeString()) ?: Date()
+        override fun deserialize(decoder: Decoder): LocalDateTime =
+            shortFormat.parse(decoder.decodeString())
     }
 
     @Serializable
@@ -50,7 +46,7 @@ class ExchangeRateService(private val client: HttpClient) {
         val rate: Double = 0.0,
         @SerialName("dateTime")
         @Serializable(DateSerializer::class)
-        val date: Date = Date()
+        val date: LocalDateTime = currentLocalDateTime()
     )
 
     suspend fun get(source: String, dest: String): CurrencyRateInfo? {
@@ -69,9 +65,9 @@ class ExchangeRateService(private val client: HttpClient) {
                 response.body<ApiResult>()
             }
         } catch (error: Exception) {
-            if (error !is CancellationException && error !is UnknownHostException
+            if (error !is CancellationException
                 && error !is SocketTimeoutException
-                && error !is ConnectException
+                && error !is ConnectTimeoutException
             )
                 CrashesHelper.logError(error, "ExchangeRateService.get")
             null
@@ -84,7 +80,8 @@ class ExchangeRateService(private val client: HttpClient) {
             code = apiResult.mainCode,
             mainCode = apiResult.code,
             rate = apiResult.rate,
-            updateTime = apiResult.date.time
+            updateTime = apiResult.date.toInstant(TimeZone.currentSystemDefault())
+                .toEpochMilliseconds()
         )
     }
 }

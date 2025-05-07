@@ -6,7 +6,7 @@ import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.getUuid
 import ru.alexeystarchikov.moneywallet.models.Option
 
 /**
@@ -455,7 +455,7 @@ object Migration12 {
                 while (it.step())
                     items.add(
                         Option(
-                            it.getUUID(0)!!,
+                            it.getUuid(0)!!,
                             it.getText(1),
                             it.getText(2)
                         )
@@ -565,7 +565,7 @@ object Migration12 {
                 it.bindText(1, table)
                 it.bindText(2, id)
                 if (it.step())
-                    it.getUUID(0)?.asString()
+                    it.getUuid(0)?.asString()
                 else
                     null
             }

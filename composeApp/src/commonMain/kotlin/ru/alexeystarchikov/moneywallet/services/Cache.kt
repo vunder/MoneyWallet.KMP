@@ -3,16 +3,16 @@ package ru.alexeystarchikov.moneywallet.services
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
-import java.util.*
+import kotlinx.datetime.LocalDateTime
 
 interface Cache<Key, Value> {
     suspend fun get(key: Key): Value?
-    suspend fun set(key: Key, value: Value, expirationDate: Date? = null)
+    suspend fun set(key: Key, value: Value, expirationDate: LocalDateTime? = null)
 
     /**
      * dateFunc defines expiration date for current cache when there is cache-missing and getting values from the internal cache
      */
-    fun compose(b: Cache<Key, Value>, dateFunc: (() -> Date)? = null): Cache<Key, Value> =
+    fun compose(b: Cache<Key, Value>, dateFunc: (() -> LocalDateTime)? = null): Cache<Key, Value> =
             object : Cache<Key, Value> {
                 override suspend fun get(key: Key): Value? {
                     return this@Cache.get(key) ?: let {
@@ -22,7 +22,7 @@ interface Cache<Key, Value> {
                     }
                 }
 
-                override suspend fun set(key: Key, value: Value, expirationDate: Date?) {
+                override suspend fun set(key: Key, value: Value, expirationDate: LocalDateTime?) {
                     this@Cache.set(key, value, expirationDate)
                     b.set(key, value, expirationDate)
 //                    listOf(this@Cache.setAsync(key, value, expirationDate),
@@ -49,7 +49,8 @@ interface Cache<Key, Value> {
                     return f.await()
                 }
 
-                override suspend fun set(key: Key, value: Value, expirationDate: Date?) = this@Cache.set(key, value, expirationDate)
+                override suspend fun set(key: Key, value: Value, expirationDate: LocalDateTime?) =
+                    this@Cache.set(key, value, expirationDate)
             }
 
     fun <MappedValue : Any> valueTransform(transform: (Value) -> MappedValue, inverseTransform: (MappedValue) -> Value): Cache<Key, MappedValue> {
@@ -58,7 +59,7 @@ interface Cache<Key, Value> {
                 return this@Cache.get(key)?.let(transform)
             }
 
-            override suspend fun set(key: Key, value: MappedValue, expirationDate: Date?) {
+            override suspend fun set(key: Key, value: MappedValue, expirationDate: LocalDateTime?) {
                 return this@Cache.set(key, inverseTransform(value), expirationDate)
             }
         }

@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import androidx.sqlite.SQLiteConnection
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.getUUID
+import ru.alexeystarchikov.moneywallet.helpers.getUuid
 import kotlin.uuid.Uuid
 
 /**
@@ -26,7 +26,7 @@ object Migration18 {
             val ids = ArrayList<Uuid>()
             connection.prepare(sql).use { cursor ->
                 while (cursor.step())
-                    cursor.getUUID(0)?.let { ids.add(it) }
+                    cursor.getUuid(0)?.let { ids.add(it) }
             }
 //            Log.d("", "ids=${ids.size}: ${ids.joinToString(", ") { it.asString() }}")
 
@@ -36,7 +36,7 @@ object Migration18 {
                     .use { cursor ->
                         cursor.bindText(1, id.asString())
                         if (cursor.step() && cursor.getInt(1) > 6)
-                            cursor.getUUID(0)?.let { items2Remove.add(it) }
+                            cursor.getUuid(0)?.let { items2Remove.add(it) }
                     }
             }
 //            Log.d("", "items2Remove=${items2Remove.size}: ${items2Remove.joinToString(", ")}")

@@ -5,7 +5,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.serializer
 import kotlin.reflect.typeOf
 
-internal class JSONSerializer<Value : Any>(private val serializer: KSerializer<Value>) : TwoWayTransform<String, Value> {
+internal class JSONSerializer<Value : Any>(private val serializer: KSerializer<Value>) :
+    TwoWayTransform<String, Value> {
     @Suppress("EXPERIMENTAL_API_USAGE")
     private val json = Json
 

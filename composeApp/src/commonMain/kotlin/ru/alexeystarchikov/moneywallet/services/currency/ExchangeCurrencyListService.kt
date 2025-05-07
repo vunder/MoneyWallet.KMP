@@ -4,11 +4,11 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.http.isSuccess
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.Cache
-import java.util.Date
 
 class ExchangeCurrencyListService(
     private val client: HttpClient
@@ -30,5 +30,10 @@ class ExchangeCurrencyListService(
         return response.body<CurrenciesList>().currencies
     }
 
-    override suspend fun set(key: String, value: List<CurrencyInfo>, expirationDate: Date?) {}
+    override suspend fun set(
+        key: String,
+        value: List<CurrencyInfo>,
+        expirationDate: LocalDateTime?
+    ) {
+    }
 }

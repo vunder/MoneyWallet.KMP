@@ -6,6 +6,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
 import androidx.navigation.navigation
+import androidx.savedstate.read
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
@@ -13,12 +14,13 @@ import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyEditScree
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 
 fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
     navigation(route = "currencies", startDestination = Screen.CurrenciesScreen.route) {
         composable(route = Screen.CurrenciesScreen.route) { backStackEntry ->
-            val viewModel = koinViewModel<CurrencyListViewModel>(viewModelStoreOwner = backStackEntry)
+            val viewModel =
+                koinViewModel<CurrencyListViewModel>(viewModelStoreOwner = backStackEntry)
 
             CurrencyListScreen(
                 viewModel = viewModel,
@@ -40,7 +42,7 @@ fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
             )
         ) { backStackEntry ->
             val currencyId =
-                backStackEntry.arguments?.getString("currencyId")?.toUUID() ?: emptyGuid()
+                backStackEntry.arguments?.read { getUuidOrNull("currencyId") } ?: emptyGuid()
             val currencyViewModel = koinViewModel<CurrencyViewModel>()
             currencyViewModel.setCurrencyId(currencyId)
 
