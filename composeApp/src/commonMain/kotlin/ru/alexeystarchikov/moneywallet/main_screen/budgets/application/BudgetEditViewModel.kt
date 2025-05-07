@@ -58,7 +58,8 @@ class BudgetEditViewModel(
 ) : ViewModel() {
     private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid().asString())
 
-    val isNewBudget = _budgetIdFlow.map { it.isEmpty() }
+    val isNewBudget = _budgetIdFlow
+        .map { it.toUUID().isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     val name = savedStateHandle.getStateFlow("name", "")
