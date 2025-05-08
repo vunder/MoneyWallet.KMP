@@ -22,21 +22,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import dev.icerock.moko.permissions.PermissionState
-import dev.icerock.moko.permissions.compose.BindEffect
-import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.*
+import moneywallet.composeapp.generated.resources.ic_map_heatmap_24
+import moneywallet.composeapp.generated.resources.ic_map_markers_black_24dp
+import moneywallet.composeapp.generated.resources.transactions_on_map
+import moneywallet.composeapp.generated.resources.transactions_on_map_heatmap
+import moneywallet.composeapp.generated.resources.transactions_on_map_markers
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.LocationPermissionsViewModel
-import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.persistentListOf
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -111,31 +114,18 @@ fun TransactionsOnMapScreen(
         var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
         var askedForLocation by rememberSaveable { mutableStateOf(false) }
         var locationEnabled by rememberSaveable { mutableStateOf(false) }
-        val permissionsFactory = rememberPermissionsControllerFactory()
-        val permissionsController = remember(permissionsFactory) {
-            permissionsFactory.createPermissionsController()
-        }
+        val permissionsController = koinInject<PermissionsController>()
 
-        BindEffect(permissionsController)
-
-        val locationPermissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
-            LocationPermissionsViewModel(permissionsController)
-        }
-
-        LaunchedEffect(
-            locationPermissionsViewModel.locationState,
-            locationPermissionsViewModel.coarseState
-        ) {
-            locationEnabled = locationPermissionsViewModel.locationState == PermissionState.Granted
-                    || locationPermissionsViewModel.coarseState == PermissionState.Granted
+        LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
+            locationEnabled = permissionsController.hasLocationPermission()
             viewModel.setCanTrackLocation(locationEnabled)
         }
 
         LaunchedEffect(Unit) {
-            if (locationPermissionsViewModel.allNotGranted() && !askedForLocation) {
+            if (!permissionsController.hasLocationPermission() && !askedForLocation) {
                 askedForLocation = false
                 showLocationRationalDialog = true
-            } else if (locationPermissionsViewModel.anyGranted())
+            } else if (permissionsController.hasLocationPermission())
                 viewModel.setCanTrackLocation(true)
         }
         if (showLocationRationalDialog) {
@@ -143,8 +133,10 @@ fun TransactionsOnMapScreen(
                 onDismiss = { showLocationRationalDialog = false },
                 onRequest = {
                     showLocationRationalDialog = false
-                    locationPermissionsViewModel.provideOrRequestLocationPermission()
-                    locationPermissionsViewModel.provideOrRequestCoarsePermission()
+                    permissionsController.requestLocationPermission(
+                        granted = { viewModel.setCanTrackLocation(true) },
+                        declined = { viewModel.setCanTrackLocation(false) }
+                    )
                 },
                 onDeny = { showLocationRationalDialog = false }
             )
