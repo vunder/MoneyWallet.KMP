@@ -20,9 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import dev.icerock.moko.permissions.PermissionState
-import dev.icerock.moko.permissions.compose.BindEffect
-import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -35,12 +33,12 @@ import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.dialog_yes
 import moneywallet.composeapp.generated.resources.splits_reset_ask
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ContactsPermissionsViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.LocationPermissionsViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 
@@ -73,31 +71,21 @@ fun TransactionEditParametersScreen(
     val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
     val fieldsOrder = viewModel.fieldsOrder.collectAsState()
 
-    var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
+    val permissionsController = koinInject<PermissionsController>()
+
+    LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
+        viewModel.setCanTrackLocation(permissionsController.hasLocationPermission())
+    }
+
     var askedForLocation by rememberSaveable { mutableStateOf(false) }
-    val permissionsFactory = rememberPermissionsControllerFactory()
-    val permissionsController = remember(permissionsFactory) {
-        permissionsFactory.createPermissionsController()
-    }
-
-    BindEffect(permissionsController)
-
-    val locationPermissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
-        LocationPermissionsViewModel(permissionsController)
-    }
-
-    viewModel.setCanTrackLocation(
-        locationPermissionsViewModel.locationState == PermissionState.Granted
-                || locationPermissionsViewModel.coarseState == PermissionState.Granted
-    )
-
+    var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         viewModel.useLocationByDefault.collect { useLocationByDefault ->
             if (useLocationByDefault) {
-                if (locationPermissionsViewModel.allNotGranted() && !askedForLocation) {
-                    askedForLocation = false
+                if (!permissionsController.hasLocationPermission() && !askedForLocation) {
+                    askedForLocation = true
                     showLocationRationalDialog = true
-                } else if (locationPermissionsViewModel.anyGranted())
+                } else if (permissionsController.hasLocationPermission())
                     viewModel.setCanTrackLocation(true)
             }
         }
@@ -107,22 +95,29 @@ fun TransactionEditParametersScreen(
             onDismiss = { showLocationRationalDialog = false },
             onRequest = {
                 showLocationRationalDialog = false
-                locationPermissionsViewModel.provideOrRequestLocationPermission()
-                locationPermissionsViewModel.provideOrRequestCoarsePermission()
+                permissionsController.requestLocationPermission(
+                    granted = { viewModel.setCanTrackLocation(true) },
+                    declined = { viewModel.setCanTrackLocation(false) }
+                )
             },
             onDeny = { showLocationRationalDialog = false }
         )
     }
 
-    var askedForContacts by rememberSaveable { mutableStateOf(false) }
-    val contactsPermissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
-        ContactsPermissionsViewModel(permissionsController)
+    LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
+        viewModel.setCanReadContacts(permissionsController.hasContactsPermission())
     }
-    viewModel.setCanReadContacts(contactsPermissionsViewModel.state == PermissionState.Granted)
+    var askedForContacts by rememberSaveable { mutableStateOf(false) }
     var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(key1 = askedForContacts) {
-        if (viewModel.useContacts.first() && askedForContacts && contactsPermissionsViewModel.state != PermissionState.Granted) {
-            showContactsRationalDialog = true
+    LaunchedEffect(askedForContacts) {
+        if (viewModel.useContacts.first() && askedForContacts && !permissionsController.hasContactsPermission()) {
+            permissionsController.requestContactsPermission(
+                granted = { viewModel.setCanReadContacts(true) },
+                declined = { showRational ->
+                    viewModel.setCanReadContacts(false)
+                    showContactsRationalDialog = showRational
+                }
+            )
         }
     }
     if (showContactsRationalDialog) {
@@ -130,7 +125,10 @@ fun TransactionEditParametersScreen(
             onDismiss = { showContactsRationalDialog = false },
             onRequest = {
                 showContactsRationalDialog = false
-                contactsPermissionsViewModel.provideOrRequestContactsPermission()
+                permissionsController.requestContactsPermission(
+                    granted = { viewModel.setCanReadContacts(true) },
+                    declined = { viewModel.setCanReadContacts(false) }
+                )
             },
             onDeny = { showContactsRationalDialog = false }
         )
