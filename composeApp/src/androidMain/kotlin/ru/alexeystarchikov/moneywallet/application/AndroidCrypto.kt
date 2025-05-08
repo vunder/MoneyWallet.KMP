@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import kotlinx.io.InternalIoApi
 import kotlinx.io.Sink
 import kotlinx.io.Source
 import kotlinx.io.asInputStream
@@ -20,7 +19,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 
 actual fun getCrypto(): Crypto = AndroidCrypto()
 
-@OptIn(ExperimentalEncodingApi::class, InternalIoApi::class)
+@OptIn(ExperimentalEncodingApi::class)
 class AndroidCrypto : Crypto {
     private val KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1"
     private val CIPHER_ALGORITHM = "AES/CBC/PKCS5PADDING"

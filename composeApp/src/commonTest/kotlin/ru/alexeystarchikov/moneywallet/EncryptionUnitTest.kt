@@ -6,7 +6,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class EncryptionUnitTest { //    @Test
+class EncryptionUnitTest {
     private lateinit var crypto: Crypto
 
     @BeforeTest

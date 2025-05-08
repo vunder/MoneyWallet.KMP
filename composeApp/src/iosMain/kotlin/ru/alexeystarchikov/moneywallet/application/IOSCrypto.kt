@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.application
 import kotlinx.io.Sink
 import kotlinx.io.Source
 import ru.alexeystarchikov.moneywallet.domain.Crypto
-import ru.alexeystarchikov.moneywallet.domain.Progress
 
 actual fun getCrypto(): Crypto = IOSCrypto()
 
