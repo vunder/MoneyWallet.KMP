@@ -19,22 +19,17 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import dev.icerock.moko.permissions.PermissionState
-import dev.icerock.moko.permissions.compose.BindEffect
-import dev.icerock.moko.permissions.compose.rememberPermissionsControllerFactory
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.dialog_permissions_contacts_request_title
-import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ContactsPermissionsViewModel
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.OpenAppPermissionSettingsDialog
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import kotlin.uuid.Uuid
 
@@ -103,29 +98,22 @@ fun ShortcutEditPreferencesScreen(
             }
         }
 
+        val permissionsController = koinInject<PermissionsController>()
+        LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
+            viewModel.setCanReadContacts(permissionsController.hasContactsPermission())
+        }
+
         var askedForContacts by rememberSaveable { mutableStateOf(false) }
-        val permissionsFactory = rememberPermissionsControllerFactory()
-        val permissionsController = remember(permissionsFactory) {
-            permissionsFactory.createPermissionsController()
-        }
-
-        BindEffect(permissionsController)
-
-        val permissionsViewModel = androidx.lifecycle.viewmodel.compose.viewModel {
-            ContactsPermissionsViewModel(permissionsController)
-        }
-
-        viewModel.setCanReadContacts(permissionsViewModel.state == PermissionState.Granted)
-
         var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
-        var showOpenPermissionsSettingsDialog by rememberSaveable { mutableStateOf(false) }
         LaunchedEffect(askedForContacts) {
-            if (viewModel.useContacts.first() && askedForContacts && permissionsViewModel.state != PermissionState.Granted) {
-                if (permissionsViewModel.state == PermissionState.DeniedAlways) {
-                    showOpenPermissionsSettingsDialog = true
-                } else {
-                    showContactsRationalDialog = true
-                }
+            if (viewModel.useContacts.first() && askedForContacts && !permissionsController.hasContactsPermission()) {
+                permissionsController.requestContactsPermission(
+                    granted = { viewModel.setCanReadContacts(true) },
+                    declined = { showRational ->
+                        viewModel.setCanReadContacts(false)
+                        showContactsRationalDialog = showRational
+                    }
+                )
             }
         }
 
@@ -134,21 +122,12 @@ fun ShortcutEditPreferencesScreen(
                 onDismiss = { showContactsRationalDialog = false },
                 onRequest = {
                     showContactsRationalDialog = false
-                    permissionsViewModel.provideOrRequestContactsPermission()
+                    permissionsController.requestContactsPermission(
+                        granted = { viewModel.setCanReadContacts(true) },
+                        declined = { viewModel.setCanReadContacts(false) }
+                    )
                 },
                 onDeny = { showContactsRationalDialog = false }
-            )
-        }
-        if (showOpenPermissionsSettingsDialog) {
-            OpenAppPermissionSettingsDialog(
-                title = stringResource(Res.string.dialog_permissions_contacts_request_title),
-                onOpen = {
-                    showOpenPermissionsSettingsDialog = false
-                    permissionsController.openAppSettings()
-                },
-                onDecline = {
-                    showOpenPermissionsSettingsDialog = false
-                }
             )
         }
 
