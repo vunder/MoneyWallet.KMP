@@ -6,7 +6,6 @@ import platform.Foundation.dictionary
 import platform.MessageUI.MFMailComposeViewController
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
-import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.navigationController
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.AppServices
@@ -75,11 +74,6 @@ class IOSAppServices : AppServices {
             Log.d("", "poppedView=$poppedView")
             return poppedView != null
         } ?: run { return false }
-
-    override fun openAppPermissionsSettings() {
-        val settingsUrl: NSURL = NSURL.URLWithString(UIApplicationOpenSettingsURLString)!!
-        UIApplication.sharedApplication.openURL(settingsUrl, mapOf<Any?, Any>(), null)
-    }
 }
 
 lateinit var restartIOSApplicationFunction: () -> Unit

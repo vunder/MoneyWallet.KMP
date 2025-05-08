@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -48,6 +49,7 @@ import moneywallet.composeapp.generated.resources.ProjectText
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.dialog_permissions_contacts_request_title
 import moneywallet.composeapp.generated.resources.prefs_trn_activate_category_search
 import moneywallet.composeapp.generated.resources.prefs_trn_activate_project_search
 import moneywallet.composeapp.generated.resources.prefs_trn_activate_receiver_search
@@ -85,6 +87,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.CheckboxRow
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -93,6 +96,8 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.OpenAppPermissionSettingsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ReceiptInfoServiceImpl
@@ -126,6 +131,47 @@ fun TransactionsPreferencesContent(
 
     val scrollState = rememberScrollState()
     var fnsLoginItemPosition by remember { mutableFloatStateOf(0f) }
+    val permissionsController = koinInject<PermissionsController>()
+
+    var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
+    var showOpenPermissionsSettingsDialog by rememberSaveable { mutableStateOf(false) }
+    if (showContactsRationalDialog) {
+        ContactsPermissionRationaleDialog(
+            onDismiss = { showContactsRationalDialog = false },
+            onRequest = {
+                showContactsRationalDialog = false
+                permissionsController.requestContactsPermission(
+                    granted = { viewModel.setUseContacts(true) },
+                    declined = {
+                        viewModel.setUseContacts(false)
+                        if (it)
+                            showOpenPermissionsSettingsDialog = true
+                    }
+                )
+            },
+            onDeny = { showContactsRationalDialog = false }
+        )
+    }
+
+    if (showOpenPermissionsSettingsDialog) {
+        OpenAppPermissionSettingsDialog(
+            title = stringResource(Res.string.dialog_permissions_contacts_request_title),
+            onOpen = {
+                showOpenPermissionsSettingsDialog = false
+                permissionsController.openAppSettings()
+            },
+            onDecline = {
+                showOpenPermissionsSettingsDialog = false
+                viewModel.setUseContacts(false)
+            }
+        )
+    }
+
+    var rationalShowed by rememberSaveable { mutableStateOf(false) }
+    if (useContacts.value && !permissionsController.hasContactsPermission() && !rationalShowed) {
+        showContactsRationalDialog = true
+        rationalShowed = true
+    }
 
     LaunchedEffect(Unit) {
         if (destination == "fns_login_key") {
@@ -212,7 +258,17 @@ fun TransactionsPreferencesContent(
 
             UseContactsComponent(
                 value = useContacts,
-                onChange = viewModel::setUseContacts
+                onChange = {
+                    if (it) {
+                        if (permissionsController.hasContactsPermission()) {
+                            viewModel.setUseContacts(true)
+                        } else {
+                            showOpenPermissionsSettingsDialog = true
+                        }
+                    } else {
+                        viewModel.setUseContacts(false)
+                    }
+                }
             )
 
             AutoGenerateTransactionNumberComponent(

@@ -2,8 +2,11 @@ package ru.alexeystarchikov.moneywallet.application
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import androidx.activity.result.ActivityResultRegistryOwner
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
@@ -16,6 +19,15 @@ import kotlin.uuid.Uuid
 class AndroidPermissionsController(
     private val context: Context
 ) : PermissionsController {
+    override fun openAppSettings() {
+        val intent = Intent().apply {
+            action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+            data = Uri.fromParts("package", context.packageName, null)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
+        }
+        context.startActivity(intent)
+    }
+
     override fun requestNotificationsPermissions() {
         val app = context.applicationContext as AndroidApp
         val activityResultRegistryOwner = app.activity as ActivityResultRegistryOwner

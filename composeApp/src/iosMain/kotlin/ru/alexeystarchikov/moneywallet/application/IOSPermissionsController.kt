@@ -7,6 +7,9 @@ import platform.Contacts.CNAuthorizationStatusNotDetermined
 import platform.Contacts.CNAuthorizationStatusRestricted
 import platform.Contacts.CNContactStore
 import platform.Contacts.CNEntityType
+import platform.Foundation.NSURL
+import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionCarPlay
@@ -17,6 +20,11 @@ import ru.alexeystarchikov.moneywallet.domain.PermissionState
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 
 class IOSPermissionsController : PermissionsController {
+    override fun openAppSettings() {
+        val settingsUrl: NSURL = NSURL.URLWithString(UIApplicationOpenSettingsURLString)!!
+        UIApplication.sharedApplication.openURL(settingsUrl, mapOf<Any?, Any>(), null)
+    }
+
     override fun requestNotificationsPermissions() {
         UNUserNotificationCenter.currentNotificationCenter()
             .getNotificationSettingsWithCompletionHandler { status ->

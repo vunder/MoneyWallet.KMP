@@ -4,6 +4,10 @@ import ru.alexeystarchikov.moneywallet.domain.PermissionState
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 
 class JVMPermissionsController : PermissionsController {
+    override fun openAppSettings() {
+//        TODO("Not yet implemented")
+    }
+
     override fun requestNotificationsPermissions() {
 //        TODO("Not yet implemented")
     }

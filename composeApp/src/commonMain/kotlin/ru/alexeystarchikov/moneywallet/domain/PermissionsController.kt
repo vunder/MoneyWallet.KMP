@@ -27,6 +27,8 @@ enum class PermissionState {
 }
 
 interface PermissionsController {
+    fun openAppSettings()
+
     fun requestNotificationsPermissions()
 
     fun hasContactsPermission(): Boolean
