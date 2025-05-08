@@ -29,11 +29,13 @@ import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.koin.android.ext.android.inject
+import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -45,7 +47,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
-import ru.alexeystarchikov.moneywallet.presentation.RequestNotificationsPermissions
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -190,7 +191,7 @@ class MainActivity : ComposableActivityBase() {
 
     @Composable
     override fun ScreenContent() {
-        RequestNotificationsPermissions()
+        koinInject<PermissionsController>().requestNotificationsPermissions()
 
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
