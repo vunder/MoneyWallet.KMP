@@ -72,4 +72,46 @@ class AndroidPermissionsController(
 
         launcher.launch(Manifest.permission.READ_CONTACTS)
     }
+
+    override fun hasLocationPermission(): Boolean =
+        listOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ).any {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        }
+
+    override fun requestLocationPermission(
+        granted: () -> Unit,
+        declined: (showRational: Boolean) -> Unit
+    ) {
+        val app = context.applicationContext as AndroidApp
+        val activityResultRegistryOwner = app.activity as ActivityResultRegistryOwner
+        val launcher = activityResultRegistryOwner.activityResultRegistry.register(
+            Uuid.random().toString(),
+            ActivityResultContracts.RequestMultiplePermissions()
+        ) { permissions ->
+            if (permissions.any { it.value })
+                granted()
+            else
+                declined(
+                    permissions.any {
+                        ActivityCompat.shouldShowRequestPermissionRationale(
+                            app.activity!!,
+                            it.key
+                        )
+                    }
+                )
+        }
+
+        launcher.launch(
+            arrayOf(
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION
+            )
+        )
+    }
 }

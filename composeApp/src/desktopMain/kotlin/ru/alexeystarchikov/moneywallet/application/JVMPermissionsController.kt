@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import ru.alexeystarchikov.moneywallet.domain.PermissionState
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 
 class JVMPermissionsController : PermissionsController {
@@ -15,6 +14,15 @@ class JVMPermissionsController : PermissionsController {
     override fun hasContactsPermission(): Boolean = false
 
     override fun requestContactsPermission(
+        granted: () -> Unit,
+        declined: (showRational: Boolean) -> Unit
+    ) {
+        declined(false)
+    }
+
+    override fun hasLocationPermission(): Boolean = false
+
+    override fun requestLocationPermission(
         granted: () -> Unit,
         declined: (showRational: Boolean) -> Unit
     ) {

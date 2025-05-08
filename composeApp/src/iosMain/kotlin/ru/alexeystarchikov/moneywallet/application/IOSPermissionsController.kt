@@ -7,6 +7,14 @@ import platform.Contacts.CNAuthorizationStatusNotDetermined
 import platform.Contacts.CNAuthorizationStatusRestricted
 import platform.Contacts.CNContactStore
 import platform.Contacts.CNEntityType
+import platform.CoreLocation.CLAuthorizationStatus
+import platform.CoreLocation.CLLocationManager
+import platform.CoreLocation.CLLocationManagerDelegateProtocol
+import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
+import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
+import platform.CoreLocation.kCLAuthorizationStatusDenied
+import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
+import platform.CoreLocation.kCLAuthorizationStatusRestricted
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
@@ -16,10 +24,12 @@ import platform.UserNotifications.UNAuthorizationOptionCarPlay
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNAuthorizationStatusNotDetermined
 import platform.UserNotifications.UNUserNotificationCenter
+import platform.darwin.NSObject
 import ru.alexeystarchikov.moneywallet.domain.PermissionState
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 
-class IOSPermissionsController : PermissionsController {
+class IOSPermissionsController : NSObject(), PermissionsController,
+    CLLocationManagerDelegateProtocol {
     override fun openAppSettings() {
         val settingsUrl: NSURL = NSURL.URLWithString(UIApplicationOpenSettingsURLString)!!
         UIApplication.sharedApplication.openURL(settingsUrl, mapOf<Any?, Any>(), null)
@@ -81,6 +91,54 @@ class IOSPermissionsController : PermissionsController {
             CNAuthorizationStatusDenied -> PermissionState.DeniedAlways
             else -> PermissionState.NotDetermined
         }
+    }
+
+    override fun hasLocationPermission(): Boolean {
+        val status: CLAuthorizationStatus = CLLocationManager.authorizationStatus()
+        return when (status) {
+            kCLAuthorizationStatusAuthorizedAlways,
+            kCLAuthorizationStatusAuthorizedWhenInUse -> true
+
+            kCLAuthorizationStatusNotDetermined -> false
+            kCLAuthorizationStatusDenied,
+            kCLAuthorizationStatusRestricted -> false
+
+            else -> error("unknown location authorization status $status")
+        }
+    }
+
+    override fun requestLocationPermission(
+        granted: () -> Unit,
+        declined: (showRational: Boolean) -> Unit
+    ) {
+        val locationManager = CLLocationManager()
+        locationManager.delegate = this
+        grantedCallback = granted
+        declinedCallback = declined
+        locationManager.requestWhenInUseAuthorization()
+    }
+
+    private var grantedCallback: (() -> Unit)? = null
+    private var declinedCallback: ((showRational: Boolean) -> Unit)? = null
+
+    override fun locationManager(
+        manager: CLLocationManager,
+        didChangeAuthorizationStatus: CLAuthorizationStatus
+    ) {
+        manager.delegate = null
+        when (didChangeAuthorizationStatus) {
+            kCLAuthorizationStatusAuthorizedAlways,
+            kCLAuthorizationStatusAuthorizedWhenInUse -> grantedCallback?.invoke()
+
+            kCLAuthorizationStatusNotDetermined -> declinedCallback?.invoke(true)
+
+            kCLAuthorizationStatusDenied,
+            kCLAuthorizationStatusRestricted -> declinedCallback?.invoke(false)
+
+            else -> error("unknown location authorization status $didChangeAuthorizationStatus")
+        }
+        grantedCallback = null
+        declinedCallback = null
     }
 }
 
