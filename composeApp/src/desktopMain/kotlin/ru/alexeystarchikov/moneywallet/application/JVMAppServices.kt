@@ -63,4 +63,8 @@ class JVMAppServices : AppServices {
 //        TODO("Not yet implemented")
         return false
     }
+
+    override fun openAppPermissionsSettings() {
+//        TODO("Not yet implemented")
+    }
 }

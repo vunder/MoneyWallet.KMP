@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.application.JVMBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.JVMFileManager
+import ru.alexeystarchikov.moneywallet.application.JVMPermissionsController
 import ru.alexeystarchikov.moneywallet.application.JVMSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.application.JVMSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
@@ -49,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -144,6 +146,7 @@ actual val platformModule = module {
         }
     }.bind<Connectivity>()
     factoryOf(::JVMPaymentService).bind<PaymentService>()
+    factoryOf(::JVMPermissionsController).bind<PermissionsController>()
 }
 
 actual val databaseModule = module {

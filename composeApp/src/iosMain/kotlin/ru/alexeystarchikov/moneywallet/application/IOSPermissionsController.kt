@@ -1,0 +1,79 @@
+package ru.alexeystarchikov.moneywallet.application
+
+import platform.Contacts.CNAuthorizationStatus
+import platform.Contacts.CNAuthorizationStatusAuthorized
+import platform.Contacts.CNAuthorizationStatusDenied
+import platform.Contacts.CNAuthorizationStatusNotDetermined
+import platform.Contacts.CNAuthorizationStatusRestricted
+import platform.Contacts.CNContactStore
+import platform.Contacts.CNEntityType
+import platform.UserNotifications.UNAuthorizationOptionAlert
+import platform.UserNotifications.UNAuthorizationOptionBadge
+import platform.UserNotifications.UNAuthorizationOptionCarPlay
+import platform.UserNotifications.UNAuthorizationOptionSound
+import platform.UserNotifications.UNAuthorizationStatusNotDetermined
+import platform.UserNotifications.UNUserNotificationCenter
+import ru.alexeystarchikov.moneywallet.domain.PermissionState
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+
+class IOSPermissionsController : PermissionsController {
+    override fun requestNotificationsPermissions() {
+        UNUserNotificationCenter.currentNotificationCenter()
+            .getNotificationSettingsWithCompletionHandler { status ->
+                val statusResult = status?.authorizationStatus ?: UNAuthorizationStatusNotDetermined
+                if (statusResult == UNAuthorizationStatusNotDetermined) {
+                    UNUserNotificationCenter.currentNotificationCenter()
+                        .requestAuthorizationWithOptions(
+                            UNAuthorizationOptionSound
+                                .or(UNAuthorizationOptionAlert)
+                                .or(UNAuthorizationOptionBadge)
+                                .or(UNAuthorizationOptionCarPlay)
+                        ) { _, _ -> }
+                }
+            }
+    }
+
+    override fun hasContactsPermission(): Boolean {
+        val status =
+            CNContactStore.authorizationStatusForEntityType(CNEntityType.CNEntityTypeContacts)
+        return provideLocationPermission(status) == PermissionState.Granted
+    }
+
+    override fun requestContactsPermission(
+        granted: () -> Unit,
+        declined: (showRational: Boolean) -> Unit
+    ) {
+        val status =
+            CNContactStore.authorizationStatusForEntityType(CNEntityType.CNEntityTypeContacts)
+        when (status) {
+            CNAuthorizationStatusAuthorized -> granted()
+
+            CNAuthorizationStatusNotDetermined -> {
+                CNContactStore().requestAccessForEntityType(CNEntityType.CNEntityTypeContacts) { _, _ ->
+                    if (hasContactsPermission())
+                        granted()
+                    else
+                        declined(false)
+                }
+            }
+
+            CNAuthorizationStatusRestricted -> declined(false)
+            CNAuthorizationStatusDenied -> declined(true)
+        }
+    }
+
+    private fun provideLocationPermission(status: CNAuthorizationStatus): PermissionState {
+        return when (status) {
+            CNAuthorizationStatusAuthorized,
+            CNAuthorizationStatusLimited -> PermissionState.Granted
+
+            CNAuthorizationStatusNotDetermined -> PermissionState.NotDetermined
+
+            CNAuthorizationStatusRestricted -> PermissionState.Denied
+            CNAuthorizationStatusDenied -> PermissionState.DeniedAlways
+            else -> PermissionState.NotDetermined
+        }
+    }
+}
+
+private const val CNAuthorizationStatusLimited: Long = 4

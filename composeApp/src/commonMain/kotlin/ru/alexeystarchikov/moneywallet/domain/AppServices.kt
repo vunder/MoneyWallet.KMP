@@ -12,4 +12,6 @@ interface AppServices {
 
     fun cancelNotification(notificationId: Int)
     fun onBackPressed(): Boolean
+
+    fun openAppPermissionsSettings()
 }

@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.application.AndroidBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.AndroidBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.AndroidCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidFileManager
+import ru.alexeystarchikov.moneywallet.application.AndroidPermissionsController
 import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
@@ -57,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AndroidScanQrCodeLauncher
@@ -96,6 +98,7 @@ actual val platformModule = module {
         AndroidConnectivity()
     }.bind<Connectivity>()
     factoryOf(::GooglePaymentService).bind<PaymentService>()
+    factoryOf(::AndroidPermissionsController).bind<PermissionsController>()
 }
 
 val androidInternalInfrastructureModule = module {

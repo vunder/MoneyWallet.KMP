@@ -1,0 +1,63 @@
+package ru.alexeystarchikov.moneywallet.application
+
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+import kotlin.uuid.Uuid
+
+class AndroidPermissionsController(
+    private val context: Context
+) : PermissionsController {
+    override fun requestNotificationsPermissions() {
+        val app = context.applicationContext as AndroidApp
+        val activityResultRegistryOwner = app.activity as ActivityResultRegistryOwner
+        val launcher = activityResultRegistryOwner.activityResultRegistry.register(
+            Uuid.random().toString(),
+            ActivityResultContracts.RequestPermission()
+        ) {
+
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+            && !NotificationManagerCompat.from(context).areNotificationsEnabled()
+        )
+            launcher.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
+
+    override fun hasContactsPermission(): Boolean =
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+
+    override fun requestContactsPermission(
+        granted: () -> Unit,
+        declined: (showRational: Boolean) -> Unit
+    ) {
+        val app = context.applicationContext as AndroidApp
+        val activityResultRegistryOwner = app.activity as ActivityResultRegistryOwner
+        val launcher = activityResultRegistryOwner.activityResultRegistry.register(
+            Uuid.random().toString(),
+            ActivityResultContracts.RequestPermission()
+        ) { success ->
+            if (success)
+                granted()
+            else
+                declined(
+                    ActivityCompat.shouldShowRequestPermissionRationale(
+                        app.activity!!,
+                        Manifest.permission.READ_CONTACTS
+                    )
+                )
+        }
+
+        launcher.launch(Manifest.permission.READ_CONTACTS)
+    }
+}

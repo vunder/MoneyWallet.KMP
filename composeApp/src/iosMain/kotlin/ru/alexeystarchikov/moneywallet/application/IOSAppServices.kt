@@ -6,13 +6,14 @@ import platform.Foundation.dictionary
 import platform.MessageUI.MFMailComposeViewController
 import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
+import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UIKit.navigationController
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 
 class IOSAppServices : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
-        val emailUrl = "mailto:$receiver?subject=$subject&body=$body"
+//        val emailUrl = "mailto:$receiver?subject=$subject&body=$body"
 //        val url = NSURL(string = emailUrl)
 //        UIApplication.sharedApplication.openURL(url, NSDictionary.dictionary(), null)
         val mf = MFMailComposeViewController()
@@ -74,6 +75,11 @@ class IOSAppServices : AppServices {
             Log.d("", "poppedView=$poppedView")
             return poppedView != null
         } ?: run { return false }
+
+    override fun openAppPermissionsSettings() {
+        val settingsUrl: NSURL = NSURL.URLWithString(UIApplicationOpenSettingsURLString)!!
+        UIApplication.sharedApplication.openURL(settingsUrl, mapOf<Any?, Any>(), null)
+    }
 }
 
 lateinit var restartIOSApplicationFunction: () -> Unit
