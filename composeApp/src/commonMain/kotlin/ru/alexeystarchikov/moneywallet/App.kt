@@ -25,6 +25,7 @@ import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
@@ -33,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppAnalyticsDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
-import ru.alexeystarchikov.moneywallet.presentation.RequestNotificationsPermissions
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 lateinit var localSubscriptionHelper: SubscriptionHelper
@@ -42,7 +42,7 @@ lateinit var localSubscriptionHelper: SubscriptionHelper
 @Preview
 fun App() {
     AppTheme {
-        RequestNotificationsPermissions()
+        koinInject<PermissionsController>().requestNotificationsPermissions()
 
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }

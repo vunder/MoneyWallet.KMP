@@ -50,6 +50,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.dialog_permissions_contacts_request_title
+import moneywallet.composeapp.generated.resources.dialog_permissions_location_request_title
 import moneywallet.composeapp.generated.resources.prefs_trn_activate_category_search
 import moneywallet.composeapp.generated.resources.prefs_trn_activate_project_search
 import moneywallet.composeapp.generated.resources.prefs_trn_activate_receiver_search
@@ -97,6 +98,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.OpenAppPermissionSettingsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableMap
@@ -133,8 +135,48 @@ fun TransactionsPreferencesContent(
     var fnsLoginItemPosition by remember { mutableFloatStateOf(0f) }
     val permissionsController = koinInject<PermissionsController>()
 
+    var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
+    var showOpenLocationPermissionsSettingsDialog by rememberSaveable { mutableStateOf(false) }
+    if (showLocationRationalDialog) {
+        LocationPermissionRationaleDialog(
+            onDismiss = { showLocationRationalDialog = false },
+            onRequest = {
+                showLocationRationalDialog = false
+                permissionsController.requestLocationPermission(
+                    granted = { viewModel.setUseLocationByDefault(true) },
+                    declined = {
+                        viewModel.setUseLocationByDefault(false)
+                        if (it)
+                            showOpenLocationPermissionsSettingsDialog = true
+                    }
+                )
+            },
+            onDeny = { showLocationRationalDialog = false }
+        )
+    }
+
+    if (showOpenLocationPermissionsSettingsDialog) {
+        OpenAppPermissionSettingsDialog(
+            title = stringResource(Res.string.dialog_permissions_location_request_title),
+            onOpen = {
+                showOpenLocationPermissionsSettingsDialog = false
+                permissionsController.openAppSettings()
+            },
+            onDecline = {
+                showOpenLocationPermissionsSettingsDialog = false
+                viewModel.setUseLocationByDefault(false)
+            }
+        )
+    }
+
+    var locationRationalShowed by rememberSaveable { mutableStateOf(false) }
+    if (useLocationByDefault.value && !permissionsController.hasLocationPermission() && !locationRationalShowed) {
+        showLocationRationalDialog = true
+        locationRationalShowed = true
+    }
+
     var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
-    var showOpenPermissionsSettingsDialog by rememberSaveable { mutableStateOf(false) }
+    var showOpenContactsPermissionsSettingsDialog by rememberSaveable { mutableStateOf(false) }
     if (showContactsRationalDialog) {
         ContactsPermissionRationaleDialog(
             onDismiss = { showContactsRationalDialog = false },
@@ -145,7 +187,7 @@ fun TransactionsPreferencesContent(
                     declined = {
                         viewModel.setUseContacts(false)
                         if (it)
-                            showOpenPermissionsSettingsDialog = true
+                            showOpenContactsPermissionsSettingsDialog = true
                     }
                 )
             },
@@ -153,24 +195,24 @@ fun TransactionsPreferencesContent(
         )
     }
 
-    if (showOpenPermissionsSettingsDialog) {
+    if (showOpenContactsPermissionsSettingsDialog) {
         OpenAppPermissionSettingsDialog(
             title = stringResource(Res.string.dialog_permissions_contacts_request_title),
             onOpen = {
-                showOpenPermissionsSettingsDialog = false
+                showOpenContactsPermissionsSettingsDialog = false
                 permissionsController.openAppSettings()
             },
             onDecline = {
-                showOpenPermissionsSettingsDialog = false
+                showOpenContactsPermissionsSettingsDialog = false
                 viewModel.setUseContacts(false)
             }
         )
     }
 
-    var rationalShowed by rememberSaveable { mutableStateOf(false) }
-    if (useContacts.value && !permissionsController.hasContactsPermission() && !rationalShowed) {
+    var contactsRationalShowed by rememberSaveable { mutableStateOf(false) }
+    if (useContacts.value && !permissionsController.hasContactsPermission() && !contactsRationalShowed) {
         showContactsRationalDialog = true
-        rationalShowed = true
+        contactsRationalShowed = true
     }
 
     LaunchedEffect(Unit) {
@@ -235,7 +277,17 @@ fun TransactionsPreferencesContent(
 
             UseLocationByDefaultComponent(
                 value = useLocationByDefault,
-                onChange = viewModel::setUseLocationByDefault
+                onChange = {
+                    if (it) {
+                        if (permissionsController.hasLocationPermission()) {
+                            viewModel.setUseLocationByDefault(true)
+                        } else {
+                            showOpenLocationPermissionsSettingsDialog = true
+                        }
+                    } else {
+                        viewModel.setUseLocationByDefault(false)
+                    }
+                }
             )
 
             SettingsGroup(name = stringResource(Res.string.search)) {
@@ -263,7 +315,7 @@ fun TransactionsPreferencesContent(
                         if (permissionsController.hasContactsPermission()) {
                             viewModel.setUseContacts(true)
                         } else {
-                            showOpenPermissionsSettingsDialog = true
+                            showOpenContactsPermissionsSettingsDialog = true
                         }
                     } else {
                         viewModel.setUseContacts(false)
