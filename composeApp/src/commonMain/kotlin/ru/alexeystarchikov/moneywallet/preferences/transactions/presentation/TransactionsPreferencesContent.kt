@@ -170,9 +170,11 @@ fun TransactionsPreferencesContent(
     }
 
     var locationRationalShowed by rememberSaveable { mutableStateOf(false) }
-    if (useLocationByDefault.value && !permissionsController.hasLocationPermission() && !locationRationalShowed) {
-        showLocationRationalDialog = true
-        locationRationalShowed = true
+    LaunchedEffect(useLocationByDefault.value) {
+        if (useLocationByDefault.value && !permissionsController.hasLocationPermission() && !locationRationalShowed) {
+            showLocationRationalDialog = true
+            locationRationalShowed = true
+        }
     }
 
     var showContactsRationalDialog by rememberSaveable { mutableStateOf(false) }
@@ -210,9 +212,11 @@ fun TransactionsPreferencesContent(
     }
 
     var contactsRationalShowed by rememberSaveable { mutableStateOf(false) }
-    if (useContacts.value && !permissionsController.hasContactsPermission() && !contactsRationalShowed) {
-        showContactsRationalDialog = true
-        contactsRationalShowed = true
+    LaunchedEffect(useContacts.value) {
+        if (useContacts.value && !permissionsController.hasContactsPermission() && !contactsRationalShowed) {
+            showContactsRationalDialog = true
+            contactsRationalShowed = true
+        }
     }
 
     LaunchedEffect(Unit) {

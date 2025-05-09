@@ -36,6 +36,7 @@ interface PermissionsController {
     fun requestContactsPermission(granted: () -> Unit, declined: (showRational: Boolean) -> Unit)
 
     fun hasLocationPermission(): Boolean
+    fun isLocationPermissionAlwaysDenied(): Boolean
 
     fun requestLocationPermission(granted: () -> Unit, declined: (showRational: Boolean) -> Unit)
 }

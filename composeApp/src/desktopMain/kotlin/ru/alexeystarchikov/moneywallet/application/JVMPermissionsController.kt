@@ -21,6 +21,7 @@ class JVMPermissionsController : PermissionsController {
     }
 
     override fun hasLocationPermission(): Boolean = false
+    override fun isLocationPermissionAlwaysDenied(): Boolean = true
 
     override fun requestLocationPermission(
         granted: () -> Unit,

@@ -104,6 +104,11 @@ class IOSPermissionsController : PermissionsController {
         }
     }
 
+    override fun isLocationPermissionAlwaysDenied(): Boolean {
+        val status: CLAuthorizationStatus = CLLocationManager.authorizationStatus()
+        return status == kCLAuthorizationStatusDenied || status == kCLAuthorizationStatusRestricted
+    }
+
     private val locationManagerDelegate = LocationManagerDelegate()
     private val locationManager = CLLocationManager().apply {
         delegate = locationManagerDelegate

@@ -84,6 +84,32 @@ class AndroidPermissionsController(
             ) == PackageManager.PERMISSION_GRANTED
         }
 
+    override fun isLocationPermissionAlwaysDenied(): Boolean {
+        val app = context.applicationContext as AndroidApp
+
+        val allDenied = listOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ).all {
+            ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_DENIED
+        }
+
+        val anyRational = listOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ).any {
+            ActivityCompat.shouldShowRequestPermissionRationale(
+                app.activity!!,
+                it
+            )
+        }
+
+        return allDenied && anyRational
+    }
+
     override fun requestLocationPermission(
         granted: () -> Unit,
         declined: (showRational: Boolean) -> Unit

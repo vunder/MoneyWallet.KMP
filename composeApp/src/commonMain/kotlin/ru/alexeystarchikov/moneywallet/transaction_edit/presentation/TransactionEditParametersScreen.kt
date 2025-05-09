@@ -82,7 +82,10 @@ fun TransactionEditParametersScreen(
     LaunchedEffect(Unit) {
         viewModel.useLocationByDefault.collect { useLocationByDefault ->
             if (useLocationByDefault) {
-                if (!permissionsController.hasLocationPermission() && !askedForLocation) {
+                if (permissionsController.isLocationPermissionAlwaysDenied()) {
+                    viewModel.setCanTrackLocation(false)
+                    askedForLocation = true
+                } else if (!permissionsController.hasLocationPermission() && !askedForLocation) {
                     askedForLocation = true
                     showLocationRationalDialog = true
                 } else if (permissionsController.hasLocationPermission())
