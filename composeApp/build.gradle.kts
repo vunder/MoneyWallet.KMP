@@ -608,6 +608,8 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "ru.alexeystarchikov.moneywallet"
             packageVersion = getFullDesktopVersion()
+            copyright = "Copyright © 2018-2025"
+            vendor = "Aleksei Starchikov"
 
             linux {
                 iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
@@ -615,6 +617,7 @@ compose.desktop {
             macOS {
                 iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
+                dockName = "Money Wallet"
 //                infoPlist {
 //                    extraKeysRawXml = """
 //                        <key>LSUIElement</key>
