@@ -99,6 +99,7 @@ fun AccountGroupsContentScreen(
             groups.forEach { group ->
                 stickyHeader {
                     GroupHeader(
+                        modifier = Modifier.animateItem(),
                         name = group.name,
                         balance = group.balance.text,
                         onEditClick = { onEditClick(group.id) },
@@ -108,8 +109,8 @@ fun AccountGroupsContentScreen(
                 items(items = group.accounts, key = { "${group.id}_${it.id}" }) {
                     AccountItemComponent(
                         modifier = Modifier
-                            .padding(16.dp)
-                            .animateItem(),
+                            .animateItem()
+                            .padding(16.dp),
                         item = it,
                         onClick = { onAccountClick(it) },
                         onLongClick = {

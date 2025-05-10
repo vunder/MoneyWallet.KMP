@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -13,10 +12,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun ScheduleHeaderItem(name: String, balance: String) {
+fun ScheduleHeaderItem(modifier: Modifier, name: String, balance: String) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .background(MaterialTheme.colorScheme.primary)
             .padding(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally

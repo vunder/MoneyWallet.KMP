@@ -24,13 +24,14 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun GroupHeader(
+    modifier: Modifier = Modifier,
     name: String,
     balance: String,
     onEditClick: () -> Unit,
     onDeleteClick: () -> Unit,
 ) {
     Row(
-        modifier = Modifier.background(MaterialTheme.colorScheme.primary).padding(4.dp),
+        modifier = modifier.background(MaterialTheme.colorScheme.primary).padding(4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onClick = onEditClick) {

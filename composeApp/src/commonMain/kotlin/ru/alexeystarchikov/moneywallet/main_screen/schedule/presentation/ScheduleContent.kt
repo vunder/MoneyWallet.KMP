@@ -275,12 +275,16 @@ fun ScheduleContent(
                         is ScheduleGroup.NextMonthGroup -> stringResource(Res.string.schedule_group_next_month)
                         is ScheduleGroup.LaterGroup -> stringResource(Res.string.schedule_group_later)
                     }
-                    ScheduleHeaderItem(name, group.balance)
+                    ScheduleHeaderItem(
+                        modifier = Modifier.animateItem().fillMaxWidth(),
+                        name = name,
+                        balance = group.balance
+                    )
                 }
 
                 items(items = group.items, key = { it.id }) {
                     ScheduledTransactionListItem(
-                        modifier = Modifier.padding(horizontal = 8.dp),
+                        modifier = Modifier.animateItem().padding(horizontal = 8.dp),
                         item = it,
                         onClick = { onEditSchedule(it.id) },
                         onLongClick = { contextMenuSchedule = it }
