@@ -70,7 +70,7 @@ abstract class AuthLayerBase(
         // Updating current state
         states.add(0, value)
         while (states.size > 2)
-            states.removeAt(0)
+            states.removeLast()
         _currentState = value
         _state.update { _currentState }
     }

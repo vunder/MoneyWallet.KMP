@@ -81,6 +81,7 @@ fun main() {
 //        }
 //    )
 
+    val syncPreferenceAccessor = koin.get<SynchronizationPreferenceAccessor>()
     val transactionsWatcherService = TransactionsWatcherService(
         koin.get<IMoneyWalletDatabase>(),
         koin.get<ApplicationPreferenceAccessor>(),
@@ -135,12 +136,15 @@ fun main() {
         } ?: DpSize(800.dp, 800.dp)
     }
 
-    val coroutineScope = CoroutineScope(Dispatchers.IO)
-    val syncPreferenceAccessor = koin.get<SynchronizationPreferenceAccessor>()
-    coroutineScope.launch {
+    CoroutineScope(Dispatchers.IO).launch {
         if (syncPreferenceAccessor.syncEnabledFlow.first()) {
             val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
-            authWrapper?.initialize(false)
+            if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
+                koin.get<SynchronizationStatusProvider>().manualLaunch(
+                    authUserId = authWrapper.userId,
+                    authHeader = authWrapper.authHeader
+                )
+            }
         }
     }
 
