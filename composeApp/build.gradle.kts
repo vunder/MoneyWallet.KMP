@@ -618,12 +618,33 @@ compose.desktop {
                 iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
                 dockName = "Money Wallet"
-//                infoPlist {
-//                    extraKeysRawXml = """
-//                        <key>LSUIElement</key>
-//                        <true/>
-//                        """.trimIndent()
-//                }
+                infoPlist {
+                    extraKeysRawXml = """
+                        <key>LSUIElement</key>
+                        <true/>
+                        <key>CFBundleURLTypes</key>
+                        <array>
+                            <dict>
+                                <key>CFBundleURLSchemes</key>
+                                <array>
+                                    <string>mwapp</string>
+                                </array>
+                            </dict>
+                        </array>
+                        <key>NSContactsUsageDescription</key>
+                        <string>So the user can select payment contact&apos;s name from the existing address book</string>
+                        <key>NSLocationWhenInUseUsageDescription</key>
+                        <string>So the user can add information at what place the payment was made</string>
+                        <key>NSLocationUsageDescription</key>
+                        <string>So the user can add information at what place the payment was made</string>
+                        <key>NSFaceIDUsageDescription</key>
+                        <string>So the user can restrict access to the app</string>
+                        <key>CFBundleShortVersionString</key>
+                        <string>${getFullDesktopVersion()}</string>
+                        <key>CFBundleVersion</key>
+                        <string>${getVersionCode()}</string>
+                        """.trimIndent()
+                }
             }
             windows {
                 iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
