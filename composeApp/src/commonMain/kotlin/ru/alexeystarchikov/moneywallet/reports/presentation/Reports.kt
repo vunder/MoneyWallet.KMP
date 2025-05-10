@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
@@ -46,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReportsScreen(
     modifier: Modifier = Modifier,
@@ -155,7 +153,6 @@ fun ReportGroupHeader(modifier: Modifier = Modifier, groupName: String) {
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReportItem(
     modifier: Modifier = Modifier,

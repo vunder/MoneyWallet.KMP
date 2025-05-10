@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -23,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProjectionContent(
     modifier: Modifier = Modifier,

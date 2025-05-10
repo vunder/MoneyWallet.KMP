@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,7 +35,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDateTime
-import moneywallet.composeapp.generated.resources.*
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_delete
+import moneywallet.composeapp.generated.resources.budget_edit
+import moneywallet.composeapp.generated.resources.recurring_no_items
+import moneywallet.composeapp.generated.resources.schedule_edit_and_execute
+import moneywallet.composeapp.generated.resources.schedule_execute
+import moneywallet.composeapp.generated.resources.schedule_group_expired
+import moneywallet.composeapp.generated.resources.schedule_group_later
+import moneywallet.composeapp.generated.resources.schedule_group_month
+import moneywallet.composeapp.generated.resources.schedule_group_next_month
+import moneywallet.composeapp.generated.resources.schedule_group_week
+import moneywallet.composeapp.generated.resources.schedule_postpone
+import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_message
+import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_title
+import moneywallet.composeapp.generated.resources.schedule_show_history
+import moneywallet.composeapp.generated.resources.schedule_skip
+import moneywallet.composeapp.generated.resources.transaction_duplicate
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -53,7 +68,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListI
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,

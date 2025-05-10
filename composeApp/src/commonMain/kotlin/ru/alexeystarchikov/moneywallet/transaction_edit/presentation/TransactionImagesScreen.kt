@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
@@ -366,7 +365,6 @@ private fun viewImage(
     appServices.openImage(filePath.toString())
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ImageItem(
     image: TransactionImageData,

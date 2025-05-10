@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -45,7 +44,6 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReceiversSelectDialog(
     title: String,

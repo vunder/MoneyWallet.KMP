@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ReceiversCatalogContent(
     modifier: Modifier = Modifier,

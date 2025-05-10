@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -20,7 +19,6 @@ import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Project
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProjectsCatalogContent(
     modifier: Modifier = Modifier,

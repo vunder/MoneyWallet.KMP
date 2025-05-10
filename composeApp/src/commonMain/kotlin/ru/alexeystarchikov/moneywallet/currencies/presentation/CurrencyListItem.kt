@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CurrencyListItem(item: CurrencyModel, onLongClick: (CurrencyModel) -> Unit) {
     var width by remember { mutableFloatStateOf(0f) }

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,7 +28,7 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImp
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
-@OptIn(ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSettingsStageScreen(
     viewModel: CsvImportViewModel,

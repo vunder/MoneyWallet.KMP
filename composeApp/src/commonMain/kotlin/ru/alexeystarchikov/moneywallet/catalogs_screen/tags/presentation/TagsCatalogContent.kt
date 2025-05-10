@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.tags.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +25,6 @@ import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.ImmutableMap
 import ru.alexeystarchikov.moneywallet.models.Tag
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TagsCatalogContent(
     modifier: Modifier = Modifier,

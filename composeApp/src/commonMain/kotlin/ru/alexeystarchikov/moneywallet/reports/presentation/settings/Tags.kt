@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation.settings
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -102,7 +101,6 @@ fun getReportAtLeastOneTagSettingsValue(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TagsSelectionDialog(
     allItems: List<Tag>,
