@@ -145,7 +145,7 @@ fun TransactionItem(
                 var linesCount = 0
                 //Category or transfer
                 val paymentSourceText = getSourceString(item)
-                if (paymentSourceText.isNotBlank())
+                if (paymentSourceText.isNotBlank()) {
                     ++linesCount
                     Text(
                         modifier = GlanceModifier.wrapContentWidth(),
@@ -156,6 +156,7 @@ fun TransactionItem(
                             color = GlanceTheme.colors.onSurface
                         )
                     )
+                }
                 val paymentDestText = getDestString(item)
                 if (paymentDestText.isNotBlank())
                     ++linesCount
