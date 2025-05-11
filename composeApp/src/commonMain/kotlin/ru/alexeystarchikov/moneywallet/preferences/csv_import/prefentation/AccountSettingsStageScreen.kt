@@ -1,12 +1,15 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -63,8 +66,9 @@ fun AccountSettingsStageScreen(
     LazyColumn(modifier = modifier.padding(16.dp)) {
         stickyHeader {
             Text(
+                modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface),
                 text = stringResource(Res.string.prefs_database_import_from_csv_account_settings_message),
-                fontSize = 18.sp
+                style = MaterialTheme.typography.titleMedium
             )
         }
 
