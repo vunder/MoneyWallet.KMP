@@ -1,24 +1,39 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
 import androidx.collection.mutableObjectListOf
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import de.halfbit.csv.Csv
+import io.ktor.utils.io.readText
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.io.RawSource
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import kotlinx.io.Source
+import kotlinx.io.buffered
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 
 class CsvColumnAnalyzer {
     fun hasHeaders(
-        source: RawSource,
+        source: Source,
         separator: String
     ): Boolean {
         val fields = mutableObjectListOf<DataField>()
         var headersSize = 0
+
+        val csv = Csv.parserCsvText(source.peek().readText())
+        headersSize = csv.header.size
+        csv.header.forEach { value ->
+            val field = try {
+                DataField.valueOf(value)
+            } catch (ex: Throwable) {
+                DataField.Ignore
+            }
+            fields.add(field)
+        }
 //        csvReader { delimiter = separator.first() }.open(inputStream) {
 //            val headers = readNext()!!
 //            headersSize = headers.size
@@ -35,10 +50,25 @@ class CsvColumnAnalyzer {
     }
 
     fun analyzeColumns(
-        source: RawSource,
+        source: Source,
         separator: String
     ): List<FieldPositionInfo> {
         val result = mutableListOf<FieldPositionInfo>()
+
+        val csv = Csv.parserCsvText(source.readText())
+        for ((index, value) in csv.header.withIndex()) {
+            val field = try {
+                val fld = DataField.valueOf(value)
+                if (result.find { it.field == fld } == null)
+                    fld
+                else
+                    DataField.Ignore
+            } catch (ex: Throwable) {
+                DataField.Ignore
+            }
+            result.add(FieldPositionInfo(index, field, value))
+        }
+
 //        csvReader { delimiter = separator.first() }.open(inputStream) {
 //            val headers = readNext()!!
 //            for ((index, value) in headers.withIndex()) {
@@ -58,7 +88,7 @@ class CsvColumnAnalyzer {
     }
 
     suspend fun analyzeAccounts(
-        source: RawSource,
+        source: Source,
         separator: String,
         skipFirstRow: Boolean,
         clearDatabase: Boolean,
@@ -82,6 +112,43 @@ class CsvColumnAnalyzer {
         val dbAccounts = database.accountDao.all()
         val dbFirstAccount = database.accountDao.first()
         val dbCurrencies = database.currencyRepo.observeAll.first()
+
+        val csv = Csv.parserCsvText(source.readText())
+        csv.data.forEach { line ->
+            ++rowsCount
+
+            // Processing account
+            val sourceAccount = line[accountField.position]
+            val currency = currencyField?.let {
+                val pattern = line[it.position]
+                dbCurrencies.firstOrNull { c ->
+                    c.isoCode.equals(pattern, true)
+                            || c.name.equals(pattern, true)
+                }
+            } ?: run { mainCurrency }
+            processAccount(
+                dbAccounts,
+                dbFirstAccount,
+                sourceAccount,
+                currency,
+                clearDatabase,
+                hasAccounts,
+                result
+            )
+            //Adding account from transfer
+            val category = line[categoryField.position]
+            val transferMatch = regex.find(category)
+            if (transferMatch != null)
+                processAccount(
+                    dbAccounts,
+                    dbFirstAccount,
+                    if (transferMatch.groupValues.size > 1) transferMatch.groupValues[1] else "",
+                    mainCurrency,
+                    clearDatabase,
+                    hasAccounts,
+                    result
+                )
+        }
 
 //        csvReader { delimiter = separator.first() }.open(inputStream) {
 //            if (skipFirstRow) {
@@ -158,7 +225,7 @@ class CsvColumnAnalyzer {
                 currency = currency,
                 description = "",
                 isOpen = true,
-                startBalance = BigDecimal.ZERO,
+                startBalance = BigDecimal.zero(),
                 startBalanceDate = currentLocalDateTime()
             )
         )

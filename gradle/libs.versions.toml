@@ -72,6 +72,7 @@ windowsizeclass = "1.8.0"
 filekit = "0.10.0-beta03"
 connectivity = "2.0.0"
 cryptography-kotlin = "0.4.0"
+csv = "0.17"
 
 kotlin = "2.1.20"
 compose-multiplatform = "1.8.0"
@@ -191,6 +192,7 @@ msal4j = { module = "com.microsoft.azure:msal4j", version.ref = "msal4j" }
 cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography-kotlin" }
 cryptography-jdk = { module = "dev.whyoleg.cryptography:cryptography-provider-jdk", version.ref = "cryptography-kotlin" }
 cryptography-apple = { module = "dev.whyoleg.cryptography:cryptography-provider-apple", version.ref = "cryptography-kotlin" }
+csv = { module = "de.halfbit:csv", version.ref = "csv" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,8 +21,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.*
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_details_description
+import moneywallet.composeapp.generated.resources.account_edit_initial_balance
+import moneywallet.composeapp.generated.resources.account_edit_name
+import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_account_settings_use_existing_account
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -36,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun ImportAccountListItem(
+    modifier: Modifier = Modifier,
     sourceName: String,
     currencies: ImmutableList<Currency>,
     accounts: ImmutableList<Account>,
@@ -56,13 +61,13 @@ fun ImportAccountListItem(
     onAccountChange: (Account) -> Unit
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .animateContentSize()
+        modifier = modifier
     ) {
         Text(
+            modifier = Modifier.fillMaxWidth(),
             text = sourceName,
-            style = MaterialTheme.typography.titleLarge
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center
         )
 
         Spacer(modifier = Modifier.size(8.dp))

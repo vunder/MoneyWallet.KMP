@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.io.RawSource
+import kotlinx.io.Source
+import kotlinx.io.buffered
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
@@ -57,7 +59,7 @@ class CsvImportViewModel(
     private val _resultsFlow = MutableStateFlow<ImportStatistics?>(null)
     private val _errorsFlow = MutableStateFlow("")
 
-    private var _inputSource: RawSource? = null
+    private var _inputSource: Source? = null
     private var _totalRows: Int = 0
     private var _job: Job? = null
 
@@ -133,7 +135,7 @@ class CsvImportViewModel(
     var inputStream: RawSource?
         get() = _inputSource
         set(value) {
-            _inputSource = value
+            _inputSource = value?.buffered()
             _skipSetted = false
             goForward()
         }
@@ -253,7 +255,7 @@ class CsvImportViewModel(
         if (_separatorFlow.value.isNotBlank()) {
             viewModelScope.launch {
                 val hasHeaders = CsvColumnAnalyzer().hasHeaders(
-                    _inputSource!!,
+                    _inputSource!!.peek(),
                     _separatorFlow.value
                 )
                 _skipFirstRowFlow.emit(hasHeaders)
@@ -266,7 +268,7 @@ class CsvImportViewModel(
         if (_separatorFlow.value.isNotBlank()) {
             viewModelScope.launch {
                 val fields = CsvColumnAnalyzer().analyzeColumns(
-                    _inputSource!!,
+                    _inputSource!!.peek(),
                     _separatorFlow.value
                 )
                 _fieldsMappingFlow.emit(fields.toImmutableList())
@@ -279,7 +281,7 @@ class CsvImportViewModel(
         if (_separatorFlow.value.isNotBlank()) {
             viewModelScope.launch {
                 val result = CsvColumnAnalyzer().analyzeAccounts(
-                    _inputSource!!,
+                    _inputSource!!.peek(),
                     _separatorFlow.value,
                     _skipFirstRowFlow.value,
                     _clearDatabaseFlow.value,

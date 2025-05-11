@@ -53,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -666,7 +667,9 @@ abstract class TransactionEditViewModelBase(
         val splits = splits.value
         val sum = splits.sumBigDecimal { i -> i.amount.value }
         val extra = amount.subtract(sum)
-        val portion = extra.divide(splits.size.toBigDecimal()).scale(currency.digits.toLong())
+        val portion =
+            extra.divide(splits.size.toBigDecimal(decimalMode = BigDecimalTypeConverter.DECIMAL_MODE))
+                .scale(currency.digits.toLong())
 
         var splitSum = BigDecimal.ZERO
         for (i in 0..<(splits.size - 1)) {
