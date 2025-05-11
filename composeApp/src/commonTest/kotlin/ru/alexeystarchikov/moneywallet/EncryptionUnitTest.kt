@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
+import ru.alexeystarchikov.moneywallet.application.CryptoImpl
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import kotlin.test.BeforeTest
@@ -11,7 +12,8 @@ class EncryptionUnitTest {
 
     @BeforeTest
     fun setup() {
-        crypto = getCrypto()
+//        crypto = getCrypto()
+        crypto = CryptoImpl()
     }
 
     @Test
