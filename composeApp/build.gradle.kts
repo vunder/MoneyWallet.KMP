@@ -311,6 +311,7 @@ kotlin {
             implementation(libs.filekit.dialogs.compose)
             implementation(libs.connectivity.core)
             implementation(libs.cryptography.core)
+            implementation(libs.csv)
 
             // Java lib for Excel files
 //            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
@@ -628,6 +629,8 @@ compose.desktop {
                 dockName = "Money Wallet"
                 infoPlist {
                     extraKeysRawXml = """
+                        <key>CFBundleDisplayName</key>
+                        <string>Money Wallet</string>
                         <key>LSUIElement</key>
                         <true/>
                         <key>CFBundleURLTypes</key>

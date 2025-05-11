@@ -2,25 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>CFBundleURLTypes</key>
-	<array>
-		<dict>
-			<key>CFBundleURLSchemes</key>
-			<array>
-				<string>mwapp</string>
-			</array>
-		</dict>
-	</array>
-	<key>NSContactsUsageDescription</key>
-	<string>So the user can select payment contact&apos;s name from the existing address book</string>
-	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>So the user can add information at what place the payment was made</string>
-	<key>NSLocationUsageDescription</key>
-	<string>So the user can add information at what place the payment was made</string>
-	<key>NSFaceIDUsageDescription</key>
-	<string>So the user can restrict access to the app</string>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Money Wallet</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -33,12 +20,29 @@
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
 	<string>1.0</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>mwapp</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>GOOGLE_MAPS_KEY</key>
+	<string>$(GOOGLE_MAPS_KEY)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
-	<key>CADisableMinimumFrameDurationOnPhone</key>
-	<true/>
+	<key>NSContactsUsageDescription</key>
+	<string>So the user can select payment contact's name from the existing address book</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>So the user can restrict access to the app</string>
+	<key>NSLocationUsageDescription</key>
+	<string>So the user can add information at what place the payment was made</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>So the user can add information at what place the payment was made</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
@@ -63,7 +67,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-	<key>GOOGLE_MAPS_KEY</key>
-  <string>$(GOOGLE_MAPS_KEY)</string>
 </dict>
 </plist>

@@ -2,5 +2,4 @@
 
 TEAM_ID=
 BUNDLE_ID=ru.alexeystarchikov.moneywallet
-APP_NAME = Money
-Wallet
+APP_NAME = MoneyWallet
