@@ -46,7 +46,7 @@ class IOSCrypto : Crypto {
         val provider = CryptographyProvider.Default
         val aesCbc = provider.get(AES.CBC)
         val key = aesCbc.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, KEY)
-        val utf8DecryptedData = key.cipher().encryptWithIv(SALT, Base64.decode(encryptedText))
+        val utf8DecryptedData = key.cipher().decryptWithIv(SALT, Base64.decode(encryptedText))
         return@runBlocking utf8DecryptedData.decodeToString()
     }
 
