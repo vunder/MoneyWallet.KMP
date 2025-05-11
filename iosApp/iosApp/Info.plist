@@ -63,5 +63,7 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>GOOGLE_MAPS_KEY</key>
+  <string>$(GOOGLE_MAPS_KEY)</string>
 </dict>
 </plist>

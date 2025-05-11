@@ -5,7 +5,7 @@ import ComposeApp
 @main
 struct iOSApp: App {
     init() {
-        GMSServices.provideAPIKey("AIzaSyBFfaSgRiRmfe63BpYEZv2AjKLprYeGOF4")
+        GMSServices.provideAPIKey(Bundle.main.infoDictionary?["GOOGLE_MAPS_KEY"] as? String ?? "")
         IOSAppServicesKt.restartIOSApplicationFunction = {
           restartIOSApplication()
         }

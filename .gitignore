@@ -19,3 +19,4 @@ app/.classpath
 .idea
 .kotlin
 .run
+**/Secrets.xcconfig

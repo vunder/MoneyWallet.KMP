@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.LocalWindowInfo
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateFormatter
@@ -24,6 +23,7 @@ class IOSPlatform : Platform {
             val prefLang = NSLocale.preferredLanguages[0].toString()
             return prefLang.split('-').firstOrNull() ?: prefLang
         }
+
     override val country: String
         get() {
             val prefLang = NSLocale.preferredLanguages[0].toString()
@@ -31,25 +31,37 @@ class IOSPlatform : Platform {
         }
 
     override fun getShortWeekNames(): List<String> {
-        return NSDateFormatter().shortWeekdaySymbols.map { it.toString() }
+        return NSDateFormatter()
+            .apply { setLocale(NSLocale(language)) }
+            .shortWeekdaySymbols
+            .map { it.toString() }
     }
 
     override fun getWeekNames(): List<String> {
-        return NSDateFormatter().weekdaySymbols.map { it.toString() }
+        return NSDateFormatter()
+            .apply { setLocale(NSLocale(language)) }
+            .weekdaySymbols
+            .map { it.toString() }
     }
 
     override fun getShortMonthNames(): List<String> {
-        return NSDateFormatter().shortMonthSymbols.map { it.toString() }
+        return NSDateFormatter()
+            .apply { setLocale(NSLocale(language)) }
+            .shortMonthSymbols
+            .map { it.toString() }
     }
 
     override fun getMonthNames(): List<String> {
-        return NSDateFormatter().monthSymbols.map { it.toString() }
+        return NSDateFormatter()
+            .apply { setLocale(NSLocale(language)) }
+            .standaloneMonthSymbols()
+            .map { it.toString() }
     }
 
     override val decimalSeparator: String
-        get() = NSNumberFormatter().decimalSeparator
+        get() = NSNumberFormatter().apply { setLocale(NSLocale(language)) }.decimalSeparator
     override val groupingSeparator: String
-        get() = NSNumberFormatter().groupingSeparator
+        get() = NSNumberFormatter().apply { setLocale(NSLocale(language)) }.groupingSeparator
 
     //    override val dateFormat: String
 //        get() = NSDateFormatter().apply {
@@ -60,20 +72,29 @@ class IOSPlatform : Platform {
     override val shortDateFormat: String
         get() {
             val dateFormatter = NSDateFormatter.new()!!
+            dateFormatter.setLocale(NSLocale(language))
             dateFormatter.dateStyle = 1u //short
             dateFormatter.timeStyle = 0u //none
             return dateFormatter.dateFormat
         }
+
     override val shortTimeFormat: String
         get() {
             val dateFormatter = NSDateFormatter.new()!!
+            dateFormatter.setLocale(NSLocale(language))
             dateFormatter.dateStyle = 0u //none
             dateFormatter.timeStyle = 1u //short
             return dateFormatter.dateFormat
         }
 
     override val firstDayOfWeek: Int
-        get() = NSCalendar.currentCalendar.firstWeekday.toInt()
+        get() = NSCalendar.new()
+            ?.apply {
+                setLocale(NSLocale(language))
+                Log.d("", "fdow!")
+            }
+            ?.firstWeekday
+            ?.toInt() ?: 1
 
     override fun getFirstDayOfWeek(locale: String): Int {
         val calendar = NSCalendar.new()
@@ -86,6 +107,7 @@ class IOSPlatform : Platform {
 
     override fun formatNumber(value: Float, digits: Int?): String {
         val numberFormat = NSNumberFormatter().apply {
+            setLocale(NSLocale(language))
             setNumberStyle(1u) //Decimal
         }
         if (digits != null)
@@ -95,6 +117,7 @@ class IOSPlatform : Platform {
 
     override fun formatNumber(value: Double, digits: Int?): String {
         val numberFormat = NSNumberFormatter.new()!!.apply {
+            setLocale(NSLocale(language))
             setNumberStyle(1u) //Decimal
         }
         if (digits != null)
@@ -108,6 +131,7 @@ class IOSPlatform : Platform {
         groupingSeparator: Char
     ): String {
         val numberFormat = NSNumberFormatter.new()!!.apply {
+            setLocale(NSLocale(language))
             setNumberStyle(1u) //Decimal
             this.decimalSeparator = decimalSeparator.toString()
             this.groupingSeparator = groupingSeparator.toString()
@@ -115,7 +139,6 @@ class IOSPlatform : Platform {
         return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
     }
 
-    @OptIn(ExperimentalComposeUiApi::class)
     @Composable
     override fun isPortrait(): Boolean {
         val configuration = LocalWindowInfo.current
