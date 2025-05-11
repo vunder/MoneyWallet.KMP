@@ -17,7 +17,7 @@ build-konfig = "0.17.1"
 constraintlayout-compose-multiplatform = "0.5.1"
 core-ktx = "1.16.0"
 datastore-preferences = "1.1.6"
-dotmimsync = "1.1.0-kmp.alpha3"
+dotmimsync = "1.1.0-kmp.beta1"
 exifinterface = "1.4.0"
 glance = "1.1.1"
 android-material = "1.12.0"
@@ -188,6 +188,8 @@ connectivity-device = { module = "dev.jordond.connectivity:connectivity-device",
 connectivity-http = { module = "dev.jordond.connectivity:connectivity-http", version.ref = "connectivity" }
 connectivity-android = { module = "dev.jordond.connectivity:connectivity-android", version.ref = "connectivity" }
 msal4j = { module = "com.microsoft.azure:msal4j", version.ref = "msal4j" }
+cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography-kotlin" }
+cryptography-jdk = { module = "dev.whyoleg.cryptography:cryptography-provider-jdk", version.ref = "cryptography-kotlin" }
 cryptography-apple = { module = "dev.whyoleg.cryptography:cryptography-provider-apple", version.ref = "cryptography-kotlin" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }

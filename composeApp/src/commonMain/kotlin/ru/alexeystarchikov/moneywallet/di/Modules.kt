@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.CryptoImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
@@ -31,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImp
 import ru.alexeystarchikov.moneywallet.application.StringResourceProviderImpl
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
-import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
@@ -154,7 +154,7 @@ val sharedModule = module {
 //    singleOf(::BackgroundWorkerHelperImpl).bind<BackgroundWorkerHelper>()
     singleOf(::StringResourceProviderImpl).bind<StringResourceProvider>()
     factory<Platform> { getPlatform() }
-    factory<Crypto> { getCrypto() }
+    factoryOf(::CryptoImpl).bind<Crypto>()
     factoryOf(::DataStoreFactoryImpl).bind<DataStoreFactory>()
     singleOf(::ServerLicenseServiceImpl).bind<ServerLicenseService>()
     singleOf(::SyncServiceImpl).bind<SyncService>()

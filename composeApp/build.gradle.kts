@@ -245,6 +245,7 @@ kotlin {
             implementation(libs.paging.android)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.android)
+            implementation(libs.cryptography.jdk)
         }
         commonMain.dependencies {
             // Compose
@@ -309,6 +310,7 @@ kotlin {
             implementation(libs.urlencoder)
             implementation(libs.filekit.dialogs.compose)
             implementation(libs.connectivity.core)
+            implementation(libs.cryptography.core)
 
             // Java lib for Excel files
 //            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
@@ -327,6 +329,7 @@ kotlin {
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.http)
             implementation(libs.msal4j)
+            implementation(libs.cryptography.jdk)
         }
         appleMain.dependencies {
             implementation(libs.cryptography.apple)
