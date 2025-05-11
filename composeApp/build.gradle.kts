@@ -328,6 +328,11 @@ kotlin {
             implementation(libs.connectivity.http)
             implementation(libs.msal4j)
         }
+        appleMain.dependencies {
+            implementation(libs.cryptography.apple)
+            // or openssl3 provider with better algorithms coverage and other native targets support
+            // implementation("dev.whyoleg.cryptography:cryptography-provider-openssl3-prebuilt:0.4.0")
+        }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
             implementation(libs.paging.uikit)

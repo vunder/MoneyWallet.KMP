@@ -71,6 +71,7 @@ adaptive = "1.1.0"
 windowsizeclass = "1.8.0"
 filekit = "0.10.0-beta03"
 connectivity = "2.0.0"
+cryptography-kotlin = "0.4.0"
 
 kotlin = "2.1.20"
 compose-multiplatform = "1.8.0"
@@ -187,6 +188,7 @@ connectivity-device = { module = "dev.jordond.connectivity:connectivity-device",
 connectivity-http = { module = "dev.jordond.connectivity:connectivity-http", version.ref = "connectivity" }
 connectivity-android = { module = "dev.jordond.connectivity:connectivity-android", version.ref = "connectivity" }
 msal4j = { module = "com.microsoft.azure:msal4j", version.ref = "msal4j" }
+cryptography-apple = { module = "dev.whyoleg.cryptography:cryptography-provider-apple", version.ref = "cryptography-kotlin" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
