@@ -1,23 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
-import androidx.collection.mutableObjectListOf
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.map
-import androidx.room.RoomRawQuery
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.take
 import kotlinx.datetime.LocalDateTime
-import kotlinx.io.RawSink
+import kotlinx.io.Sink
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dataExport.domain.ExportModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.Split
 import kotlin.uuid.Uuid
 
 class ExcelDataExporter(
@@ -32,7 +20,7 @@ class ExcelDataExporter(
     override suspend fun exportAllAccounts(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
-        sink: RawSink,
+        sink: Sink,
         job: Job
     ) {
         try {
@@ -90,7 +78,7 @@ class ExcelDataExporter(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
         accountId: Uuid,
-        sink: RawSink,
+        sink: Sink,
         job: Job
     ) {
         try {

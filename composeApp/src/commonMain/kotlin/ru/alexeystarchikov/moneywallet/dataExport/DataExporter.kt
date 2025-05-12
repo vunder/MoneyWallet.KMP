@@ -2,14 +2,14 @@ package ru.alexeystarchikov.moneywallet.dataExport
 
 import kotlinx.coroutines.Job
 import kotlinx.datetime.LocalDateTime
-import kotlinx.io.RawSink
+import kotlinx.io.Sink
 import kotlin.uuid.Uuid
 
 interface DataExporter {
     suspend fun exportAllAccounts(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
-        sink: RawSink,
+        sink: Sink,
         job: Job
     )
 
@@ -17,7 +17,7 @@ interface DataExporter {
         startDate: LocalDateTime,
         endDate: LocalDateTime,
         accountId: Uuid,
-        sink: RawSink,
+        sink: Sink,
         job: Job
     )
 }

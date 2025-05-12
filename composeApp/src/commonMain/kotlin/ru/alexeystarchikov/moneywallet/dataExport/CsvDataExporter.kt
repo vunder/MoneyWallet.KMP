@@ -1,43 +1,46 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
-import androidx.paging.Pager
-import androidx.paging.PagingConfig
-import androidx.paging.map
-import androidx.room.RoomRawQuery
+import de.halfbit.csv.buildCsv
+import io.ktor.http.headers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
-import kotlinx.io.RawSink
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dataExport.application.ExportDataResolver
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.io.Sink
+import kotlinx.io.writeString
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsSqlQuery
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.getUuid
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
 
+@OptIn(FormatStringsInDatetimeFormats::class)
 class CsvDataExporter(
     private val fieldsOrder: Map<ExportField, Boolean>,
     private val dateFormat: String,
     private val decimalSeparator: String,
     private val groupSeparator: String,
-    private val database: MoneyWalletDatabase
+    private val database: IMoneyWalletDatabase
 ) : DataExporter {
     private val accountNames: MutableMap<Uuid, String?> = HashMap()
     private val categoryNames: MutableMap<Uuid, String?> = HashMap()
     private val projectNames: MutableMap<Uuid, String?> = HashMap()
     private val receiverNames: MutableMap<Uuid, String?> = HashMap()
+    private val sdf = LocalDateTime.Format { byUnicodePattern(dateFormat) }
 
     override suspend fun exportAllAccounts(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
-        sink: RawSink,
+        sink: Sink,
         job: Job
     ) {
         exportTransactions(
             sink,
-            "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS HasTags, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+            createTransactionsDetailsSqlQuery(
+                "SELECT `Transaction`.TransactionID FROM `Transaction` WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?)"
+            ),
             DateTypeConverter.toString(startDate),
             DateTypeConverter.toString(endDate),
             null,
@@ -49,12 +52,14 @@ class CsvDataExporter(
         startDate: LocalDateTime,
         endDate: LocalDateTime,
         accountId: Uuid,
-        sink: RawSink,
+        sink: Sink,
         job: Job
     ) {
         exportTransactions(
             sink,
-            "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+            createTransactionsDetailsSqlQuery(
+                "SELECT `Transaction`.TransactionID FROM `Transaction` WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.AccountAccountID=?)"
+            ),
             DateTypeConverter.toString(startDate),
             DateTypeConverter.toString(endDate),
             accountId.asString(),
@@ -63,7 +68,7 @@ class CsvDataExporter(
     }
 
     private suspend fun exportTransactions(
-        sink: RawSink,
+        sink: Sink,
         sqlQuery: String,
         dateStart: String,
         dateEnd: String,
@@ -91,40 +96,199 @@ class CsvDataExporter(
 //        csvWriter().open(outputStream) {
 //            writeRow(fieldsOrder.filter { it.value }.map { it.key.toString() })
 //        }
-
-        val config = PagingConfig(
-            enablePlaceholders = false,
-            prefetchDistance = 50,
-            pageSize = 25,
-            initialLoadSize = 50,
-            maxSize = 200 // Must be at least pageSize + 2*prefetchDist
-        )
-        Pager(
-            config = config,
-            pagingSourceFactory = {
-                database.transactionDao.getExportTransactions(RoomRawQuery(sqlQuery) {
-                    it.bindText(1, dateStart)
-                    it.bindText(2, dateEnd)
-                    if (accountId != null)
-                        it.bindText(3, accountId)
-                })
-            }
-        )
-            .flow
-            .take(1)
-            .map {
-                it.map { pagedData ->
+        val csvHeaders = buildCsv {
+            headers {
+                row {
+                    fieldsOrder.filter { it.value }.forEach { value(it.key.toString()) }
                 }
             }
-            .onCompletion { }
-            .first()
-
+        }
+        sink.writeString(csvHeaders.toCsvText(escapeWhitespaces = true))
 
         val row = mutableMapOf<String, String?>()
         fieldsOrder.filter { it.value }.forEach {
             row[it.key.toString()] = null
         }
-        val dataResolver = ExportDataResolver.create(database)
+
+        database.statement(sqlQuery) {
+            val stmt = this
+            stmt.bindText(1, dateStart)
+            stmt.bindText(2, dateEnd)
+            if (accountId != null)
+                stmt.bindText(3, accountId)
+
+            val stmtColumns = stmt.getColumnNames().mapIndexed { index, s -> s to index }.toMap()
+            while (job.isActive && stmt.step()) {
+                //
+                for (field in fieldsOrder.keys) {
+                    val visibility = fieldsOrder[field]
+                    if (visibility == null || !visibility) {
+                        continue
+                    }
+
+                    when (field) {
+                        ExportField.Account -> {
+                            val colIndex =
+                                stmtColumns["AccountName"] ?: throw Throwable("No account name")
+                            row[field.toString()] = stmt.getText(colIndex)
+                        }
+
+                        ExportField.Date -> {
+                            val dateText =
+                                stmt.getText(stmtColumns["Date"] ?: throw Throwable("No date"))
+                            row[field.toString()] = sdf.format(DateTypeConverter.toDate(dateText))
+                        }
+
+                        ExportField.Number -> {
+                            val colIndex = stmtColumns["Number"] ?: throw Throwable("No number")
+                            if (!stmt.isNull(colIndex))
+                                row[field.toString()] = stmt.getText(colIndex)
+                        }
+
+                        ExportField.Category -> {
+                            var colIndex = stmtColumns["OtherAccountName"]
+                                ?: throw Throwable("No other account name")
+                            if (!stmt.isNull(colIndex)) {
+                                row[field.toString()] =
+                                    "[" + stmt.getText(colIndex) + "]"
+                            } else {
+                                colIndex = stmtColumns["CategoryName"]
+                                    ?: throw Throwable("No category name")
+                                if (!stmt.isNull(colIndex))
+                                    row[field.toString()] = stmt.getText(colIndex)
+                            }
+                        }
+
+                        ExportField.Receiver -> {
+                            val colIndex =
+                                stmtColumns["ReceiverName"] ?: throw Throwable("No receiver name")
+                            if (!stmt.isNull(colIndex))
+                                row[field.toString()] = stmt.getText(colIndex)
+                        }
+
+                        ExportField.Project -> {
+                            val colIndex =
+                                stmtColumns["ProjectName"] ?: throw Throwable("No project name")
+                            if (!stmt.isNull(colIndex))
+                                row[field.toString()] = stmt.getText(colIndex)
+                        }
+
+                        ExportField.Amount -> {
+                            val colIndex = stmtColumns["Amount"] ?: throw Throwable("No amount")
+                            row[field.toString()] = stmt.getDouble(colIndex).toString()
+//                                decimalFormat.format(item.transaction.amount)
+                        }
+
+                        ExportField.Confirmation -> {
+                            val isConfirmed =
+                                stmt.getBoolean(
+                                    stmtColumns["IsConfirmed"] ?: throw Throwable("No confirmation")
+                                )
+                            if (isConfirmed)
+                                row[field.toString()] = "X"
+                        }
+
+                        ExportField.Notes -> {
+                            val colIndex = stmtColumns["Memo"] ?: throw Throwable("No memo")
+                            if (!stmt.isNull(colIndex))
+                                row[field.toString()] = stmt.getText(colIndex)
+                        }
+
+                        ExportField.Contact -> {
+                            val colIndex = stmtColumns["Contact"] ?: throw Throwable("No contact")
+                            if (!stmt.isNull(colIndex))
+                                row[field.toString()] = stmt.getText(colIndex)
+                        }
+
+                        ExportField.Tags -> {
+                            val colIndex = stmtColumns["Tags"] ?: throw Throwable("No tags")
+                            if (!stmt.isNull(colIndex))
+                                row[field.toString()] = stmt.getText(colIndex)
+                        }
+
+                        ExportField.Location -> {
+                            var colIndex =
+                                stmtColumns["HasLocation"] ?: throw Throwable("No location")
+                            if (stmt.getBoolean(colIndex)) {
+                                runBlocking {
+                                    colIndex = stmtColumns["TransactionID"]
+                                        ?: throw Throwable("No transaction id")
+                                    database.transactionDao.getLocation(stmt.getUuid(colIndex)!!)
+                                        ?.let { location ->
+                                            row[field.toString()] =
+                                                "${location.latitude};${location.longitude};${location.accuracy}"
+                                        }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                val csvRow = buildCsv {
+                    row {
+                        row.values.forEach { x -> value(x ?: "") }
+                    }
+                }
+                sink.writeString(csvRow.toCsvText(escapeWhitespaces = true))
+
+                row.forEach { row[it.key] = null }
+
+//                if (cursor.getInt(cursor.getColumnIndexOrThrow("HasSplits")) > 0) {
+//                    val transactionId =
+//                        cursor.getString(cursor.getColumnIndexOrThrow("TransactionID"))
+//                    database.query(
+//                        "SELECT * FROM Split WHERE ParentTransactionTransactionID=?",
+//                        arrayOf(transactionId)
+//                    ).use { splitCursor ->
+//                        while (splitCursor.moveToNext()) {
+//                            for (field in fieldsOrder.keys) {
+//                                val visibility = fieldsOrder[field]
+//                                if (visibility == null || !visibility) {
+//                                    continue
+//                                }
+//
+//                                when (field) {
+//                                    ExportField.Category -> {
+//                                        val colIndex =
+//                                            splitCursor.getColumnIndex("CategoryCategoryID")
+//                                        val categoryId = splitCursor.getUUID(colIndex)
+//                                        row[field.toString()] = resolveCategory(
+//                                            categoryId,
+//                                            null
+//                                        )
+//                                    }
+//
+//                                    ExportField.Project -> {
+//                                        val colIndex =
+//                                            splitCursor.getColumnIndex("ProjectProjectID")
+//                                        if (!splitCursor.isNull(colIndex))
+//                                            row[field.toString()] =
+//                                                resolveProject(splitCursor.getUUID(colIndex))
+//                                    }
+//
+//                                    ExportField.Amount -> row[field.toString()] =
+//                                        decimalFormat.format(
+//                                            splitCursor.getDouble(
+//                                                splitCursor.getColumnIndexOrThrow("Amount")
+//                                            )
+//                                        )
+//
+//                                    ExportField.Notes -> row[field.toString()] =
+//                                        splitCursor.getStringOrNull(
+//                                            splitCursor.getColumnIndexOrThrow("Memo")
+//                                        )
+//
+//                                    else -> {}
+//                                }
+//                            }
+//                            writeRow(row.values.toList())
+//                            row.forEach { row[it.key] = null }
+//                        }
+//                    }
+//                }
+                //
+            }
+        }
 
         //TODO: Fix CSV export
 

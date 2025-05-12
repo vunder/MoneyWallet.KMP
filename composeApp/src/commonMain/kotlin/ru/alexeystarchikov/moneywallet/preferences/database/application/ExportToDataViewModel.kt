@@ -26,6 +26,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
+import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemPathSeparator
@@ -131,7 +132,7 @@ class ExportToDataViewModel(
         "startDate",
         localDateFormat.format(currentLocalDateTime().date)
     )
-    val startDateValue = localDateFormat.parse(startDate.value)
+    val startDateValue get() = localDateFormat.parse(startDate.value)
     fun setStartDate(value: LocalDate) =
         savedStateHandle.set("startDate", localDateFormat.format(value))
 
@@ -139,7 +140,7 @@ class ExportToDataViewModel(
         "endDate",
         localDateFormat.format(currentLocalDateTime().date)
     )
-    val endDateValue = localDateFormat.parse(endDate.value)
+    val endDateValue get() = localDateFormat.parse(endDate.value)
     fun setEndDate(value: LocalDate) =
         savedStateHandle.set("endDate", localDateFormat.format(value))
 
@@ -247,21 +248,24 @@ class ExportToDataViewModel(
                 SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
                     val sDate = startDateValue
                     val eDate = endDateValue
-                    if (allAccounts)
-                        exporter.exportAllAccounts(
-                            sDate.atTime(0, 0),
-                            eDate.atEndOfDay(),
-                            sink,
-                            job
-                        )
-                    else
-                        exporter.exportSingleAccount(
-                            sDate.atTime(0, 0),
-                            eDate.atEndOfDay(),
-                            account.id,
-                            sink,
-                            job
-                        )
+                    sink.buffered().use { bSink ->
+                        if (allAccounts)
+                            exporter.exportAllAccounts(
+                                sDate.atTime(0, 0),
+                                eDate.atEndOfDay(),
+                                bSink,
+                                job
+                            )
+                        else
+                            exporter.exportSingleAccount(
+                                sDate.atTime(0, 0),
+                                eDate.atEndOfDay(),
+                                account.id,
+                                bSink,
+                                job
+                            )
+                        bSink.flush()
+                    }
                 }
 
                 if (job.isActive) {
@@ -364,7 +368,7 @@ class ExportToDataViewModel(
                         exporter.exportAllAccounts(
                             sDate.atTime(0, 0),
                             eDate.atEndOfDay(),
-                            sink,
+                            sink.buffered(),
                             job
                         )
                     else
@@ -372,7 +376,7 @@ class ExportToDataViewModel(
                             sDate.atTime(0, 0),
                             eDate.atEndOfDay(),
                             account.id,
-                            sink,
+                            sink.buffered(),
                             job
                         )
                 }
