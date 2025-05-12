@@ -101,15 +101,19 @@ class AndroidPlatform : Platform {
 
     override fun formatNumber(value: Float, digits: Int?): String {
         val numberFormat = NumberFormat.getInstance()
-        if (digits != null)
-            numberFormat.minimumFractionDigits = digits
+        if (digits != null) {
+            numberFormat.minimumFractionDigits = 0
+            numberFormat.maximumFractionDigits = digits
+        }
         return numberFormat.format(value)
     }
 
     override fun formatNumber(value: Double, digits: Int?): String {
         val numberFormat = NumberFormat.getInstance()
-        if (digits != null)
-            numberFormat.minimumFractionDigits = digits
+        if (digits != null) {
+            numberFormat.minimumFractionDigits = 0
+            numberFormat.maximumFractionDigits = digits
+        }
         return numberFormat.format(value)
     }
 
