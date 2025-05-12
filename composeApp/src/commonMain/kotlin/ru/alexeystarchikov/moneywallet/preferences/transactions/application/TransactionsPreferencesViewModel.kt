@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -16,7 +17,8 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsPro
 class TransactionsPreferencesViewModel(
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val shortcutsProvider: ShortcutsProvider
+    private val shortcutsProvider: ShortcutsProvider,
+    private val platform: Platform
 ) : ViewModel() {
     val preserveDecimals = preferenceAccessor.preserveDecimalsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -103,7 +105,7 @@ class TransactionsPreferencesViewModel(
     }
 
     val isRussian
-        get() = preferenceAccessor.isRussian
+        get() = preferenceAccessor.isRussian && platform.country.equals("Russia", ignoreCase = true)
 
     val showQrScanIcon = appPreferenceAccessor.showQrScanIconFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
