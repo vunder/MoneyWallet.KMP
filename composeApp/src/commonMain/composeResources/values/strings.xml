@@ -160,7 +160,7 @@
     <string name="ReceiverText">Receiver</string>
     <string name="clear_receiver">Clear receiver</string>
     <string name="receiver_distance_meters">%1$dm</string>
-    <string name="receiver_distance_kilometers">%1$.1fkm</string>
+    <string name="receiver_distance_kilometers">%1$skm</string>
     <string name="ProjectText">Project</string>
     <string name="clear_project">Clear project</string>
     <string name="AccountText">Account</string>

@@ -39,6 +39,7 @@ import moneywallet.composeapp.generated.resources.receiver_distance_meters
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -175,7 +176,10 @@ private fun DistancedReceiverListItem(
         Text(
             text = when (item) {
                 is ReceiverUiModel.KmDistancedReceiverUiModel ->
-                    stringResource(Res.string.receiver_distance_kilometers, item.value)
+                    stringResource(
+                        Res.string.receiver_distance_kilometers,
+                        currentPlatform.formatNumber(item.value, 1)
+                    )
 
                 is ReceiverUiModel.MDistancedReceiverUiModel ->
                     stringResource(Res.string.receiver_distance_meters, item.value)

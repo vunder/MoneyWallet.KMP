@@ -299,7 +299,7 @@
     <string name="ReceiverText">Получатель</string>
     <string name="clear_receiver">Очистить получателя</string>
     <string name="receiver_distance_meters">%1$dм</string>
-    <string name="receiver_distance_kilometers">%1$.1fкм</string>
+    <string name="receiver_distance_kilometers">%1$sкм</string>
     <string name="ProjectText">Проект</string>
     <string name="clear_project">Сбросить проект</string>
     <string name="AccountText">Счет</string>
