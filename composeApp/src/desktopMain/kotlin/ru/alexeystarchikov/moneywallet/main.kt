@@ -140,10 +140,10 @@ fun main() {
         if (syncPreferenceAccessor.syncEnabledFlow.first()) {
             val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
             if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
-                koin.get<SynchronizationStatusProvider>().manualLaunch(
-                    authUserId = authWrapper.userId,
-                    authHeader = authWrapper.authHeader
-                )
+//                koin.get<SynchronizationStatusProvider>().manualLaunch(
+//                    authUserId = authWrapper.userId,
+//                    authHeader = authWrapper.authHeader
+//                )
             }
         }
     }

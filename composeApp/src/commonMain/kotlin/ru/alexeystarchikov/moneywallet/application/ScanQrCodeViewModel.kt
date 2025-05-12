@@ -3,15 +3,18 @@ package ru.alexeystarchikov.moneywallet.application
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 
 class ScanQrCodeViewModel(
-    private val applicationPreferenceAccessor: ApplicationPreferenceAccessor
+    applicationPreferenceAccessor: ApplicationPreferenceAccessor,
+    platform: Platform
 ) : ViewModel() {
     val showQrScanIcon = combine(
         applicationPreferenceAccessor.showQrScanIconFlow,
-        applicationPreferenceAccessor.languageFlow.map { applicationPreferenceAccessor.isRussian }
+        applicationPreferenceAccessor.languageFlow.map {
+            platform.country.equals("Russia", ignoreCase = true)
+                    && applicationPreferenceAccessor.isRussian
+        }
     ) { show, lang -> show && lang }
-
-    val isRussian get() = applicationPreferenceAccessor.isRussian
 }
