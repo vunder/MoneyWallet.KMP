@@ -85,9 +85,9 @@ class MoneyWalletDatabase(
     }
 
     override suspend fun notifyTableChange(tableName: String) {
-        mDatabaseInternal.useReaderConnection { x ->
-            x.usePrepared("", { it.step() })
-        }
+//        mDatabaseInternal.useWriterConnection { x ->
+//            x.usePrepared("", { it.step() })
+//        }
         mDatabaseInternal.invalidationTracker.refresh(tableName)
     }
 
