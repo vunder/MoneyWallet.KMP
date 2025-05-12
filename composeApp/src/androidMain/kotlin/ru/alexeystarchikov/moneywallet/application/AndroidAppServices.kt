@@ -137,7 +137,7 @@ class AndroidAppServices(private val context: Context) : AppServices {
                 Intent.FLAG_GRANT_WRITE_URI_PERMISSION or Intent.FLAG_GRANT_READ_URI_PERMISSION
             )
         }
-        context.startActivity(chooser)
+        (context.applicationContext as AndroidApp).activity?.startActivity(chooser)
     }
 
     override fun cancelNotification(notificationId: Int) {
