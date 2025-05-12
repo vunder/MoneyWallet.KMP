@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.currencies.application
 
-import androidx.compose.runtime.Stable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -11,7 +10,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -22,7 +20,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -48,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.max
 import kotlin.uuid.Uuid
 
-@Stable
 class CurrencyListViewModel(
     private val database: MoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository,
@@ -91,8 +87,8 @@ class CurrencyListViewModel(
             .toImmutableList()
     }.stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    private val _rateUpdateEventFlow = MutableStateFlow<RateUpdateEvent>(RateUpdateEvent.None)
-    val rateUpdateEvent = _rateUpdateEventFlow.asStateFlow()
+    private val _rateUpdateEventFlow = MutableSharedFlow<RateUpdateEvent>(0)
+    val rateUpdateEvent = _rateUpdateEventFlow.asSharedFlow()
 
     private val _currenciesUpdateEventFlow = MutableSharedFlow<RateUpdateEvent>(0)
     val currenciesUpdateEventFlow = _currenciesUpdateEventFlow.asSharedFlow()
@@ -102,7 +98,7 @@ class CurrencyListViewModel(
     suspend fun getAccountsWithCurrency(currencyId: Uuid) =
         database.accountDao.getAccountsWithCurrency(currencyId).map { it.name }
 
-    fun refreshCurrencyRate(currency: CurrencyModel) = viewModelScope.launch {
+    fun refreshCurrencyRate(currency: CurrencyModel) = viewModelScope.launch(Dispatchers.IO) {
         val main = database.currencyRepo.mainCurrency.first()
         val latestRates = database.currencyRateDao.latestRates().first()
         currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
@@ -113,12 +109,12 @@ class CurrencyListViewModel(
                         "CurrencyListViewModel.currency_item_menu_refresh_rate"
                     )
                 }
-                _rateUpdateEventFlow.update { RateUpdateEvent.Error(error.message ?: "") }
+                _rateUpdateEventFlow.emit(RateUpdateEvent.Error(error.message ?: ""))
             }
-            .onStart { _rateUpdateEventFlow.update { RateUpdateEvent.GettingValue } }
+            .onStart { _rateUpdateEventFlow.emit(RateUpdateEvent.GettingValue) }
             .collect { rateInfo ->
                 if (rateInfo == null || rateInfo.code.isBlank()) {
-                    _rateUpdateEventFlow.update { RateUpdateEvent.NotFound(currency.isoCode) }
+                    _rateUpdateEventFlow.emit(RateUpdateEvent.NotFound(currency.isoCode))
                 } else {
                     val currentCalendar =
                         LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
@@ -135,8 +131,10 @@ class CurrencyListViewModel(
                         )
                         database.currencyRateDao.add(rate)
                         GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
-                        _rateUpdateEventFlow.update { RateUpdateEvent.Updated() }
+                        _rateUpdateEventFlow.emit(RateUpdateEvent.Updated())
                         dashboardStorage.reset()
+                    } else {
+                        _rateUpdateEventFlow.emit(RateUpdateEvent.None)
                     }
                 }
             }

@@ -3,8 +3,10 @@ package ru.alexeystarchikov.moneywallet.currencies.presentation
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.State
-import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.currency_refreshing_rate
 import org.jetbrains.compose.resources.getString
@@ -13,20 +15,23 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 
 @Composable
-fun CurrencyRateUpdateEventHandler(eventState: State<RateUpdateEvent>) {
+fun CurrencyRateUpdateEventHandler(events: Flow<RateUpdateEvent>) {
     val snackbarHostState = LocalSnackbarHostState.current
 
     LaunchedEffect(Unit) {
-        snapshotFlow { eventState.value }
+        events
             .collect { rateUpdateEvent ->
-                Log.d("", "eventState=${rateUpdateEvent}")
+                Log.d("", "CurrencyRateUpdateEventHandler eventState=${rateUpdateEvent}")
+                snackbarHostState.currentSnackbarData?.dismiss()
 
                 when (rateUpdateEvent) {
                     is RateUpdateEvent.GettingValue -> {
-                        snackbarHostState.showSnackbar(
-                            message = getString(Res.string.currency_refreshing_rate),
-                            duration = SnackbarDuration.Indefinite
-                        )
+                        CoroutineScope(Dispatchers.Default).launch {
+                            snackbarHostState.showSnackbar(
+                                message = getString(Res.string.currency_refreshing_rate),
+                                duration = SnackbarDuration.Indefinite
+                            )
+                        }
                     }
 
                     is RateUpdateEvent.Error -> {
@@ -41,9 +46,7 @@ fun CurrencyRateUpdateEventHandler(eventState: State<RateUpdateEvent>) {
                         )
                     }
 
-                    else -> {
-                        snackbarHostState.currentSnackbarData?.dismiss()
-                    }
+                    else -> {}
                 }
             }
     }

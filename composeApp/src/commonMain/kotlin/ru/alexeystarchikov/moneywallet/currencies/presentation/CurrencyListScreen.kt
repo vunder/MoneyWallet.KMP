@@ -65,8 +65,7 @@ fun CurrencyListScreen(
             }
         }
     ) { innerPaddings ->
-        val rateUpdateEvent = viewModel.rateUpdateEvent.collectAsState()
-        CurrencyRateUpdateEventHandler(rateUpdateEvent)
+        CurrencyRateUpdateEventHandler(viewModel.rateUpdateEvent)
 
         CurrenciesRateUpdateEventHandler(viewModel.currenciesUpdateEventFlow)
 
@@ -76,7 +75,7 @@ fun CurrencyListScreen(
                 .padding(innerPaddings)
                 .fillMaxSize(),
             currencies = currencies,
-            getUsage = { viewModel.getAccountsWithCurrency(it) },
+            getUsage = viewModel::getAccountsWithCurrency,
             onCurrencyEdit = onCurrencyEdit,
             onRefreshCurrencyRate = viewModel::refreshCurrencyRate,
             onSetAsPrimary = viewModel::setAsPrimary,

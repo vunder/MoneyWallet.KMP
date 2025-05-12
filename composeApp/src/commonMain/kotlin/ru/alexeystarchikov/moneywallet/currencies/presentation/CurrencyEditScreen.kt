@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.currency_create_title
 import moneywallet.composeapp.generated.resources.currency_edit_title
@@ -49,11 +52,12 @@ fun CurrencyEditScreen(
             snackbarHostState.currentSnackbarData?.dismiss()
             when (it) {
                 is RateUpdateEvent.GettingValue -> {
-                    val text = getString(Res.string.currency_refreshing_rate)
-                    snackbarHostState.showSnackbar(
-                        message = text,
-                        duration = SnackbarDuration.Indefinite
-                    )
+                    CoroutineScope(Dispatchers.Default).launch {
+                        snackbarHostState.showSnackbar(
+                            message = getString(Res.string.currency_refreshing_rate),
+                            duration = SnackbarDuration.Indefinite
+                        )
+                    }
                 }
 
                 is RateUpdateEvent.Updated -> snackbarHostState.currentSnackbarData?.dismiss()
