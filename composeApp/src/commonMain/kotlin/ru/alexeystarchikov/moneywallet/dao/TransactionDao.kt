@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionWithLocation
-import ru.alexeystarchikov.moneywallet.dataExport.domain.ExportModel
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
@@ -143,9 +142,6 @@ interface TransactionDao {
 
     @RawQuery(observedEntities = [TransactionDetails::class])
     fun getTransactionsDetailsList(query: RoomRawQuery): Flow<List<TransactionDetails>>
-
-    @RawQuery(observedEntities = [ExportModel::class])
-    fun getExportTransactions(query: RoomRawQuery): PagingSource<Int, ExportModel>
 
     @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     suspend fun getImages(transactionId: Uuid): List<TransactionImage>

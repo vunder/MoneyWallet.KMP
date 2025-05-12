@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import androidx.sqlite.SQLiteStatement
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.BudgetRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CategoryRepository
@@ -30,4 +31,5 @@ interface IMoneyWalletDatabase {
     suspend fun runInTransaction(body: suspend () -> Unit)
     suspend fun notifyTableChange(tableName: String)
     fun close()
+    suspend fun statement(sql: String, block: SQLiteStatement.() -> Unit)
 }

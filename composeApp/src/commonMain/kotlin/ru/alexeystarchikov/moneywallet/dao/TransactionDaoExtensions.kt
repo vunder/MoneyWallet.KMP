@@ -14,10 +14,9 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import kotlin.uuid.Uuid
 
-fun TransactionDao.createTransactionsDetailsQuery(
-    sqlBody: String,
-    parameters: SqlParameters
-): RoomRawQuery = RoomRawQuery(
+fun createTransactionsDetailsSqlQuery(
+    sqlBody: String
+) =
     """
     WITH
         TrdIds AS (SELECT DISTINCT TransactionID FROM ($sqlBody)),
@@ -48,7 +47,11 @@ fun TransactionDao.createTransactionsDetailsQuery(
     LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
     ORDER BY t.Date DESC
             """
-) {
+
+fun TransactionDao.createTransactionsDetailsQuery(
+    sqlBody: String,
+    parameters: SqlParameters
+): RoomRawQuery = RoomRawQuery(createTransactionsDetailsSqlQuery(sqlBody)) {
     parameters.bind(it)
 }
 

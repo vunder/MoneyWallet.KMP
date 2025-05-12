@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room.immediateTransaction
+import androidx.room.useReaderConnection
 import androidx.room.useWriterConnection
+import androidx.sqlite.SQLiteStatement
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.BudgetRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CategoryRepository
@@ -83,6 +85,19 @@ class MoneyWalletDatabase(
     }
 
     override suspend fun notifyTableChange(tableName: String) {
+        mDatabaseInternal.useReaderConnection { x ->
+            x.immediateTransaction {
+                usePrepared("", { it.step() })
+            }
+        }
         mDatabaseInternal.invalidationTracker.refresh(tableName)
     }
+
+    override suspend fun statement(sql: String, block: SQLiteStatement.() -> Unit) =
+        mDatabaseInternal.useWriterConnection { transactor ->
+            transactor.immediateTransaction {
+                usePrepared(sql, block)
+            }
+        }
+
 }
