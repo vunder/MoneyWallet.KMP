@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import kotlin.uuid.Uuid
 
@@ -69,7 +70,7 @@ fun CurrencyListScreen(
 
         CurrenciesRateUpdateEventHandler(viewModel.currenciesUpdateEventFlow)
 
-        val currencies = viewModel.currencies.collectAsState()
+        val currencies = viewModel.currencies.collectAsState(initial = persistentListOf())
         CurrenciesListContent(
             modifier = Modifier
                 .padding(innerPaddings)
