@@ -4,6 +4,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import kotlin.math.pow
 
 fun BigDecimal.roundBy(decimalPoints: Int): BigDecimal = this.scale(decimalPoints.toLong())
 
@@ -21,7 +22,14 @@ fun BigDecimal.stripTrailingZeros(): BigDecimal {
 fun BigDecimal.convertToString() = Json.encodeToString(BigDecimalArraySerializer, this)
 
 fun String.convertToBigDecimal(): BigDecimal =
-    Json.decodeFromString(BigDecimalArraySerializer, this)
+    if (this.contains('|')) {
+        val items = this.split('|')
+        val num = items[0].toDoubleOrNull() ?: 0.0
+        val scale = items[1].toIntOrNull() ?: 1
+        BigDecimal.fromDouble(num * 10.0.pow(-scale), BigDecimalTypeConverter.DECIMAL_MODE)
+    } else {
+        Json.decodeFromString(BigDecimalArraySerializer, this)
+    }
 
 inline fun <T> Iterable<T>.sumBigDecimal(selector: (T) -> BigDecimal): BigDecimal {
     var sum: BigDecimal = BigDecimal.zero()
