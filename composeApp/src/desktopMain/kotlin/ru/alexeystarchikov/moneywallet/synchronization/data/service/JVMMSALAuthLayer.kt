@@ -63,7 +63,10 @@ class JVMMSALAuthLayer(
                 // Try to acquire a token interactively with the system browser. If successful, you should see
                 // the token and account information printed out to the console
                 authenticationResult = msalApp?.acquireToken(parameters)?.join()
-                commitState(AuthState.SignedIn)
+                if (authenticationResult != null)
+                    commitState(AuthState.SignedIn)
+                else
+                    resetState()
             } catch (ex: Throwable) {
                 resetState()
             }
@@ -79,7 +82,10 @@ class JVMMSALAuthLayer(
                 // try to acquire the token silently. This call will fail because the token cache
                 // does not have any data for the user you're trying to acquire a token for
                 authenticationResult = msalApp?.acquireTokenSilently(silentParameters)?.join()
-                commitState(AuthState.SignedIn)
+                if (authenticationResult != null)
+                    commitState(AuthState.SignedIn)
+                else
+                    resetState()
             } catch (ex: Exception) {
                 if (ex.cause is MsalException) {
                     val parameters = InteractiveRequestParameters
@@ -90,7 +96,10 @@ class JVMMSALAuthLayer(
                     // Try to acquire a token interactively with the system browser. If successful, you should see
                     // the token and account information printed out to the console
                     authenticationResult = msalApp?.acquireToken(parameters)?.join()
-                    commitState(AuthState.SignedIn)
+                    if (authenticationResult != null)
+                        commitState(AuthState.SignedIn)
+                    else
+                        resetState()
                 } else {
                     // Handle other exceptions accordingly
                     resetState()
