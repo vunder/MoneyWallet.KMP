@@ -109,6 +109,7 @@ class CsvDataExporter(
         fieldsOrder.filter { it.value }.forEach {
             row[it.key.toString()] = null
         }
+        val dataResolver = ExportDataResolver.create(database)
 
         database.statement(sqlQuery) {
             val stmt = this
@@ -212,7 +213,7 @@ class CsvDataExporter(
                             if (stmt.getBoolean(colIndex)) {
                                 runBlocking {
                                     colIndex = stmtColumns["TransactionID"]
-                                        ?: throw Throwable("No transaction id")
+                                        ?: throw Throwable("No transaction id for location")
                                     database.transactionDao.getLocation(stmt.getUuid(colIndex)!!)
                                         ?.let { location ->
                                             row[field.toString()] =
@@ -233,59 +234,68 @@ class CsvDataExporter(
 
                 row.forEach { row[it.key] = null }
 
-//                if (cursor.getInt(cursor.getColumnIndexOrThrow("HasSplits")) > 0) {
-//                    val transactionId =
-//                        cursor.getString(cursor.getColumnIndexOrThrow("TransactionID"))
-//                    database.query(
-//                        "SELECT * FROM Split WHERE ParentTransactionTransactionID=?",
-//                        arrayOf(transactionId)
-//                    ).use { splitCursor ->
-//                        while (splitCursor.moveToNext()) {
-//                            for (field in fieldsOrder.keys) {
-//                                val visibility = fieldsOrder[field]
-//                                if (visibility == null || !visibility) {
-//                                    continue
-//                                }
-//
-//                                when (field) {
-//                                    ExportField.Category -> {
-//                                        val colIndex =
-//                                            splitCursor.getColumnIndex("CategoryCategoryID")
-//                                        val categoryId = splitCursor.getUUID(colIndex)
-//                                        row[field.toString()] = resolveCategory(
-//                                            categoryId,
-//                                            null
-//                                        )
-//                                    }
-//
-//                                    ExportField.Project -> {
-//                                        val colIndex =
-//                                            splitCursor.getColumnIndex("ProjectProjectID")
-//                                        if (!splitCursor.isNull(colIndex))
+                if (!stmt.getBoolean(
+                        stmtColumns["HasSplits"] ?: throw Throwable("no splits column")
+                    )
+                )
+                    continue
+
+                val transactionId =
+                    stmt.getUuid(
+                        stmtColumns["TransactionID"]
+                            ?: throw Throwable("No transaction id for splits")
+                    )!!
+
+                runBlocking {
+                    database.transactionDao.getSplits(transactionId).forEach { split ->
+                        for (field in fieldsOrder.keys) {
+                            val visibility = fieldsOrder[field]
+                            if (visibility == null || !visibility) {
+                                continue
+                            }
+
+                            when (field) {
+                                ExportField.Category -> {
+                                    row[field.toString()] =
+                                        dataResolver.resolveCategory(split.categoryId)
+                                }
+
+                                ExportField.Project -> {
+                                    row[field.toString()] =
+                                        dataResolver.resolveProject(split.projectId)
+                                }
+
+                                ExportField.Amount -> {
+                                    row[field.toString()] = split.amount.toPlainString()
+//                                decimalFormat.format(item.transaction.amount)
 //                                            row[field.toString()] =
-//                                                resolveProject(splitCursor.getUUID(colIndex))
-//                                    }
-//
-//                                    ExportField.Amount -> row[field.toString()] =
-//                                        decimalFormat.format(
-//                                            splitCursor.getDouble(
-//                                                splitCursor.getColumnIndexOrThrow("Amount")
-//                                            )
-//                                        )
-//
-//                                    ExportField.Notes -> row[field.toString()] =
-//                                        splitCursor.getStringOrNull(
-//                                            splitCursor.getColumnIndexOrThrow("Memo")
-//                                        )
-//
-//                                    else -> {}
-//                                }
-//                            }
-//                            writeRow(row.values.toList())
-//                            row.forEach { row[it.key] = null }
-//                        }
-//                    }
-//                }
+//                                                decimalFormat.format(
+//                                                    splitCursor.getDouble(
+//                                                        splitCursor.getColumnIndexOrThrow("Amount")
+//                                                    )
+//                                                )
+                                }
+
+                                ExportField.Notes -> {
+                                    row[field.toString()] = split.memo
+//                                            row[field.toString()] =
+//                                                splitCursor.getStringOrNull(
+//                                                    splitCursor.getColumnIndexOrThrow("Memo")
+//                                                )
+                                }
+
+                                else -> {}
+                            }
+                        }
+                        val csvSplitRow = buildCsv {
+                            row {
+                                row.values.forEach { x -> value(x ?: "") }
+                            }
+                        }
+                        sink.writeString(csvSplitRow.toCsvText(escapeWhitespaces = true))
+                        row.forEach { row[it.key] = null }
+                    }
+                }
                 //
             }
         }
