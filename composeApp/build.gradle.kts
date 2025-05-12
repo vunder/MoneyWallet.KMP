@@ -407,7 +407,7 @@ android {
         buildConfig = true
     }
     signingConfigs {
-        create("release") {
+        all {
             storeFile = file(project.properties["RELEASE_STORE_FILE"] as String)
             storePassword = project.properties["RELEASE_STORE_PASSWORD"] as String
             keyAlias = project.properties["RELEASE_KEY_ALIAS"] as String
@@ -484,11 +484,17 @@ android {
             resValue("string", "full_version", getFullVersion())
             resValue("string", "short_version", getVersionTag())
             resValue("string", "app_copyright", "Copyright © 2018-2025")
+
+            proguardFiles(
+                getDefaultProguardFile("proguard-android.txt"),
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
 
-//        getByName("debug") {
-//            isDebuggable = true
-//        }
+        getByName("debug") {
+            isDebuggable = true
+        }
         getByName("release") {
             isMinifyEnabled = false
             isShrinkResources = false
