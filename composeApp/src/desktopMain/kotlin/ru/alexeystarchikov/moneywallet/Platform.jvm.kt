@@ -113,15 +113,19 @@ class JVMPlatform : Platform {
 
     override fun formatNumber(value: Float, digits: Int?): String {
         val numberFormat = NumberFormat.getInstance()
-        if (digits != null)
+        if (digits != null) {
             numberFormat.minimumFractionDigits = digits
+            numberFormat.maximumFractionDigits = digits
+        }
         return numberFormat.format(value)
     }
 
     override fun formatNumber(value: Double, digits: Int?): String {
         val numberFormat = NumberFormat.getInstance()
-        if (digits != null)
+        if (digits != null) {
             numberFormat.minimumFractionDigits = digits
+            numberFormat.maximumFractionDigits = digits
+        }
         return numberFormat.format(value)
     }
 
