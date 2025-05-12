@@ -95,9 +95,6 @@ class MoneyWalletDatabase(
 
     override suspend fun statement(sql: String, block: SQLiteStatement.() -> Unit) =
         mDatabaseInternal.useWriterConnection { transactor ->
-            transactor.immediateTransaction {
-                usePrepared(sql, block)
-            }
+            transactor.usePrepared(sql, block)
         }
-
 }

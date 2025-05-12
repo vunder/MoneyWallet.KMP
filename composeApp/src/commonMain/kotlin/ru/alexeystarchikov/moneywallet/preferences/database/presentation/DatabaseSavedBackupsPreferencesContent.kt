@@ -52,6 +52,7 @@ import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.getCrypto
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -151,7 +152,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
             name = stringResource(Res.string.prefs_database_saved_backups),
             description = stringResource(
                 Res.string.prefs_database_saved_backups_description,
-                savedBackups.size
+                savedBackups.size.toString()
             ),
             icon = { Icon(Icons.Default.FileCopy, null) }
         ) {
@@ -174,7 +175,10 @@ fun DatabaseSavedBackupsPreferencesContent() {
 fun SavedBackupComponent(name: String, size: Float, onClick: () -> Unit) {
     SettingsClickable(
         name = name,
-        description = stringResource(Res.string.prefs_database_saved_backups_file, size),
+        description = stringResource(
+            Res.string.prefs_database_saved_backups_file,
+            currentPlatform.formatNumber(size, 2)
+        ),
         onClick = onClick
     )
 }

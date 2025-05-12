@@ -34,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
-import ru.alexeystarchikov.moneywallet.dao.vacuum
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -92,7 +91,7 @@ class DatabasePreferencesViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, AuthProvider.Microsoft)
     val signedIn = authenticator.state
         .onEach {
-            Log.d("", "sign-in state=$it")
+            Log.d("", "Cloud backup sign-in state=$it")
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
@@ -225,7 +224,8 @@ class DatabasePreferencesViewModel(
     fun databaseFileSize(): Long =
         fileManager.getFileSize(fileManager.getDatabasePath("moneywallet.sqlite").toString())
 
-    suspend fun shrinkDatabase() = database.serviceDao.vacuum()
+    //    suspend fun shrinkDatabase() = database.serviceDao.vacuum()
+    suspend fun shrinkDatabase() = database.statement("VACUUM") { step() }
 
     fun setResetSettings(value: String?) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setResetDatabaseSettings(value)
@@ -361,7 +361,8 @@ class DatabasePreferencesViewModel(
                     if (helper.transactionsData || helper.budgetsData) {
                         database.serviceDao.exec(RoomRawQuery("UPDATE Budget SET Balance=NULL,BalanceLastUpdate=NULL;"))
                     }
-                    database.serviceDao.vacuum()
+//                    database.serviceDao.vacuum()
+                    database.statement("VACUUM") { step() }
                 }
             }
             appPreferenceAccessor.readyToRestore()

@@ -44,6 +44,7 @@ import moneywallet.composeapp.generated.resources.prefs_database_shrink_descript
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabaseResetHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -185,7 +186,7 @@ fun ShrinkDatabaseComponent(
         name = stringResource(Res.string.prefs_database_shrink),
         description = stringResource(
             Res.string.prefs_database_shrink_description,
-            fileSize / 1024f
+            currentPlatform.formatNumber(fileSize / 1024f, 2)
         ),
         enabled = enabled,
         onClick = onClick
@@ -214,7 +215,7 @@ fun DatabaseSizeChangedDialog(
             Text(
                 text = stringResource(
                     Res.string.prefs_database_shrink_complete,
-                    (oldLength - newLength) / 1024f
+                    currentPlatform.formatNumber((oldLength - newLength) / 1024f, 2)
                 )
             )
         },

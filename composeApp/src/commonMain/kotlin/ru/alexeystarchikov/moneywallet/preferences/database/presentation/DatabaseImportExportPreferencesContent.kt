@@ -92,11 +92,11 @@ fun DatabaseImportExportPreferencesContent(
                 onDismiss = { showExcelExportDialog = false }
             )
         }
-        ExportToExcelComponent(
-            enabled = exportState.isNotInProgress(),
-            available = hasAccounts,
-            onClick = { showExcelExportDialog = true }
-        )
+//        ExportToExcelComponent(
+//            enabled = exportState.isNotInProgress(),
+//            available = hasAccounts,
+//            onClick = { showExcelExportDialog = true }
+//        )
     }
     PrefsDivider()
 

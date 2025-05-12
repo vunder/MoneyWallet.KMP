@@ -16,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.vacuum
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
@@ -161,7 +160,8 @@ object DatabaseHelper {
         )
         if (performVacuum) {
             Log.d("db helper", "prepare: vacuum")
-            database.serviceDao.vacuum()
+//            database.serviceDao.vacuum()
+            database.statement("VACUUM") { step() }
         }
 
         Log.d("db helper", "prepare: file copy start")

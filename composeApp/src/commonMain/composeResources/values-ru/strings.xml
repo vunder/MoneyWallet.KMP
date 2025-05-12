@@ -189,8 +189,8 @@
     </string-array>
     <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
     <string name="prefs_database_saved_backups">Копии базы данных</string>
-    <string name="prefs_database_saved_backups_description">Найдено %1$d сохраненных копий базы данных</string>
-    <string name="prefs_database_saved_backups_file">Размер файла %1$.2fКб</string>
+    <string name="prefs_database_saved_backups_description">Найдено %1$s сохраненных копий базы данных</string>
+    <string name="prefs_database_saved_backups_file">Размер файла %1$sКб</string>
     <string name="prefs_database_saved_backups_file_upload">Выгрузить</string>
     <string name="prefs_database_saved_backups_file_upload_description">Выгрузить данные "как есть"</string>
     <string name="prefs_database_saved_backups_file_backup_description">Зашифровать данные и выгрузить файл</string>
@@ -198,9 +198,9 @@
     <string name="prefs_database_saved_backups_file_delete_message">Удалить файл копии базы данных %1$s</string>
     <string name="prefs_database_saved_backups_file_delete_yes">Удалить файл</string>
     <string name="prefs_database_shrink">Сжать данные</string>
-    <string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы даных\nТекущий размер базы данных %1$.2fКб</string>
+    <string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы данных Текущий размер базы данных %1$sКб</string>
     <string name="prefs_database_shrink_in_progress">Очистка и сжатие базы данных уже запущено</string>
-    <string name="prefs_database_shrink_complete">Размер файла уменьшен на %1$.2fKb</string>
+    <string name="prefs_database_shrink_complete">Размер файла уменьшен на %1$sKb</string>
     <string name="prefs_database_reset">Сбросить данные</string>
     <string name="prefs_database_reset_description">Удалить данные и создать новую базу</string>
     <string name="prefs_database_reset_all_data">Удалить все данные</string>

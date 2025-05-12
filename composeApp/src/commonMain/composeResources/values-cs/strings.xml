@@ -294,8 +294,8 @@ You cannot control any notification preferences from here</string>
     </string-array>
     <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
     <string name="prefs_database_saved_backups">Saved backups</string>
-    <string name="prefs_database_saved_backups_description">Existuje %1$d uložených kopií databáze</string>
-    <string name="prefs_database_saved_backups_file">Velikost souboru je %1$.2fKb</string>
+    <string name="prefs_database_saved_backups_description">Existuje %1$s uložených kopií databáze</string>
+    <string name="prefs_database_saved_backups_file">Velikost souboru je %1$sKb</string>
     <string name="prefs_database_saved_backups_file_upload">Upload</string>
     <string name="prefs_database_saved_backups_file_upload_description">Upload data "as is"</string>
     <string name="prefs_database_saved_backups_file_backup_description">Encrypt data and upload</string>
@@ -481,9 +481,9 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_progress_single_account">Exporting to CSV account "%1$s"</string>
     <string name="prefs_database_section_other">Other</string>
     <string name="prefs_database_shrink">Shrink database</string>
-    <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$.2fKb</string>
+    <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$sKb</string>
     <string name="prefs_database_shrink_in_progress">Database shrink operation is already in progress</string>
-    <string name="prefs_database_shrink_complete">File size reduced by %1$.2fKb</string>
+    <string name="prefs_database_shrink_complete">File size reduced by %1$sKb</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
     <string name="prefs_trn_show_scan_icon">Show QR-code scan icon</string>

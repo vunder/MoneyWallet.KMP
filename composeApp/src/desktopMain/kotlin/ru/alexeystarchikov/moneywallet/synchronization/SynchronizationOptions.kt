@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.synchronization
 
+@ConsistentCopyVisibility
 data class SynchronizationOptions internal constructor(
     val userId: String = "",
     val authHeader: String = "",
