@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CategoryRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.ProjectRepository
+import ru.alexeystarchikov.moneywallet.dataExport.ExportDataResolver
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Project
