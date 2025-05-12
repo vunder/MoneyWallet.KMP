@@ -104,8 +104,9 @@ class TransactionsPreferencesViewModel(
         preferenceAccessor.setGenerateTransactionNumber(value)
     }
 
-    val isRussian
-        get() = preferenceAccessor.isRussian && platform.country.equals("Russia", ignoreCase = true)
+    val isRussian: Boolean
+        get() = appPreferenceAccessor.isRussian
+                && platform.country.equals("Russia", ignoreCase = true)
 
     val showQrScanIcon = appPreferenceAccessor.showQrScanIconFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
@@ -144,9 +145,10 @@ class TransactionsPreferencesViewModel(
     val transactionTemplateFields = preferenceAccessor.transactionTemplateFieldsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, TransactionTemplateFields.all)
 
-    fun setTransactionTemplateFields(value: TransactionTemplateFields) = viewModelScope.launch(Dispatchers.IO) {
-        preferenceAccessor.setTransactionTemplateFields(value)
-    }
+    fun setTransactionTemplateFields(value: TransactionTemplateFields) =
+        viewModelScope.launch(Dispatchers.IO) {
+            preferenceAccessor.setTransactionTemplateFields(value)
+        }
 
     val groupTransactions = preferenceAccessor.groupTransactionsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)

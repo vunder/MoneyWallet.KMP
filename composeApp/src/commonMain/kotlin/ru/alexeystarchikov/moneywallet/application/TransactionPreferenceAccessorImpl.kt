@@ -278,9 +278,6 @@ class TransactionPreferenceAccessorImpl(
         }
     }
 
-    override val isRussian: Boolean
-        get() = platform.language == "ru" || platform.country == "ru"
-
     override suspend fun setPreserveDecimals(value: Boolean) {
         _preferences.edit { it[PRESERVE_DECIMALS] = value }
     }

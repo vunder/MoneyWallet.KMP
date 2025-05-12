@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.application
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
-import dev.mokkery.answering.returns
-import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -14,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.models.Option
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
@@ -97,29 +94,6 @@ class TransactionPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
             17,
             dataStoreMock.data.first()[intPreferencesKey("transaction_template_fields")]
         )
-    }
-
-    @Test
-    fun `isRussian should be true for 'ru' language`() = runTest {
-        every { platformMock.language } returns "ru"
-
-        assertTrue(sut.isRussian)
-    }
-
-    @Test
-    fun `isRussian should be true for 'ru' country`() = runTest {
-        every { platformMock.country } returns "ru"
-        every { platformMock.language } returns "1"
-
-        assertTrue(sut.isRussian)
-    }
-
-    @Test
-    fun `isRussian should be false`() = runTest {
-        every { platformMock.language } returns "1"
-        every { platformMock.country } returns "2"
-
-        assertFalse(sut.isRussian)
     }
 
     @Test

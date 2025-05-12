@@ -9,17 +9,21 @@ import dev.mokkery.verify
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class TransactionsPreferencesViewModelUnitTest {
     private lateinit var preferenceAccessorMock: TransactionPreferenceAccessor
     private lateinit var appPreferenceAccessorMock: ApplicationPreferenceAccessor
     private lateinit var shortcutsProviderMock: ShortcutsProvider
+    private lateinit var platformMock: Platform
 
     private lateinit var sut: TransactionsPreferencesViewModel
 
@@ -38,7 +42,6 @@ class TransactionsPreferencesViewModelUnitTest {
             every { activateProjectSearchFlow } returns flowOf()
             every { useContactsFlow } returns flowOf()
             every { generateTransactionNumberFlow } returns flowOf()
-            every { isRussian } returns false
             every { fillSplitsFromReceiptFlow } returns flowOf()
             every { fnsLoginFlow } returns flowOf()
             every { fnsPasswordFlow } returns flowOf()
@@ -52,11 +55,13 @@ class TransactionsPreferencesViewModelUnitTest {
             every { installQrCodeScanShortcut() } returns Unit
             every { removeQrCodeScanShortcut() } returns Unit
         }
+        platformMock = mock()
 
         sut = TransactionsPreferencesViewModel(
             preferenceAccessorMock,
             appPreferenceAccessorMock,
-            shortcutsProviderMock
+            shortcutsProviderMock,
+            platformMock
         )
     }
 
@@ -250,5 +255,37 @@ class TransactionsPreferencesViewModelUnitTest {
         sut.removeQrCodeScanShortcut()
 
         verify { shortcutsProviderMock.removeQrCodeScanShortcut() }
+    }
+
+    @Test
+    fun `isRussian should be true when prefs is russian and country is Russia`() {
+        every { appPreferenceAccessorMock.isRussian } returns true
+        every { platformMock.country } returns "Russia"
+
+        assertTrue(sut.isRussian)
+    }
+
+    @Test
+    fun `isRussian should be true when prefs is russian and country is russia`() {
+        every { appPreferenceAccessorMock.isRussian } returns true
+        every { platformMock.country } returns "russia"
+
+        assertTrue(sut.isRussian)
+    }
+
+    @Test
+    fun `isRussian should be false when prefs is not russian and country is Russia`() {
+        every { appPreferenceAccessorMock.isRussian } returns false
+        every { platformMock.country } returns "Russia"
+
+        assertFalse(sut.isRussian)
+    }
+
+    @Test
+    fun `isRussian should be false when prefs is russian and country is not Russia`() {
+        every { appPreferenceAccessorMock.isRussian } returns true
+        every { platformMock.country } returns "Foo"
+
+        assertFalse(sut.isRussian)
     }
 }

@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.domain
 import kotlinx.coroutines.flow.Flow
 
 interface TransactionPreferenceAccessor : PreferenceBackupRestore {
-    val isRussian: Boolean
-
     suspend fun setPreserveDecimals(value: Boolean)
     val preserveDecimalsFlow: Flow<Boolean>
 
