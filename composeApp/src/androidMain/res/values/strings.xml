@@ -56,6 +56,7 @@ You cannot control any notification preferences from here</string>
 
     <string name="qrcode_scan">Scan</string>
 
+    <!-- Backup notifications -->
     <string name="notifications_backup_channel_name">Database backup</string>
     <string name="notifications_backup_channel_description">Automatic database backup notifications</string>
     <string name="notifications_backup_title">Creating database backup</string>
@@ -78,6 +79,7 @@ You cannot control any notification preferences from here</string>
 Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_backup_quota_control">Sign in</string>
 
+    <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Schedule execution</string>
     <string name="notifications_schedule_execution_channel_description">Scheduled transactions automatic execution</string>
     <string name="notifications_schedule_execution_title">Executed scheduled transaction</string>
@@ -98,6 +100,7 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_schedule_reminder_day_after_tomorrow">The day after tomorrow</string>
     <string name="notifications_schedule_reminder_days_later">%1$d days later</string>
 
+    <!-- Database check notifications -->
     <string name="notifications_database_check_channel_name">Database check</string>
     <string name="notifications_database_check_channel_description">Database integrity notifications</string>
     <string name="notifications_database_check_splits_title">Splits sum error</string>
@@ -120,6 +123,7 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_database_check_no_error">No error found</string>
     <string name="notifications_database_check_running_reindex">Found error in database indices. Running recovery operation</string>
 
+    <!-- Sync notifications -->
     <string name="notifications_sync_channel_name">Database synchronization</string>
     <string name="notifications_sync_channel_description">Database synchronization notifications</string>
     <string name="notifications_sync_important_channel_name">Synchronization notifications</string>
@@ -154,10 +158,11 @@ Or you can restore all data from server</string>
     <string name="notifications_sync_data_normal_sync">Process sync</string>
     <string name="notifications_sync_data_replace_data_from_server">Restore from server</string>
 
+    <!-- Database error notifications -->
     <string name="notifications_db_error_channel_name">Database errors</string>
     <string name="notifications_db_error_channel_description">Errors while loading database or checking database integrity</string>
     <string name="notifications_db_error_load_title">Database load error</string>
-    <string name="notifications_db_error_load_message">There was an error while checking database integrity.\nApplication will create new clean database. You current database will be save into internal storage. You may get it from settings, \"Database\" section, \"Saved backups\" item</string>
+    <string name="notifications_db_error_load_message">There was an error while checking database integrity.\nApplication will create new clean database. You current database will be save into internal storage. You may get it from settings, "Database" section, "Saved backups" item</string>
     <string name="notifications_db_error_load_again_message">There was an error while crying to re-create database. Application was interrupted</string>
 
     <string name="onedrive_insufficient_space_title">Not enough free space</string>
