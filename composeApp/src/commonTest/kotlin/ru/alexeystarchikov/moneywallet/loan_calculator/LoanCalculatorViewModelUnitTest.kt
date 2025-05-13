@@ -64,7 +64,7 @@ class LoanCalculatorViewModelUnitTest {
     fun calculation() = runTest {
         every { timeService.getLocalDate() } returns LocalDate(2025, 3, 27)
 
-        viewModel.setLoadAmount(10000.0)
+        viewModel.setLoadAmount(10000)
         viewModel.setMonths(100)
         viewModel.setYearlyPercent(10.0)
 
