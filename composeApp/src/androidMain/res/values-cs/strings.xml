@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Money Wallet</string>
 
+    <string name="prefs_transactions">Transakce</string>
+
     <string name="transaction_create_title">Vytvořit rozpis</string>
 
     <!-- Accounts widget -->

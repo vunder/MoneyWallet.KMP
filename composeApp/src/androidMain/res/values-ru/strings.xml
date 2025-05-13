@@ -1,6 +1,8 @@
 <resources>
     <string name="app_name">Money Wallet</string>
 
+    <string name="prefs_transactions">Платежи</string>
+
     <string name="transaction_create_title">Новый платеж</string>
 
     <!-- Accounts widget -->
