@@ -14,6 +14,7 @@ import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
 import androidx.glance.Image
 import androidx.glance.ImageProvider
+import androidx.glance.LocalContext
 import androidx.glance.LocalSize
 import androidx.glance.action.actionParametersOf
 import androidx.glance.action.clickable
@@ -39,7 +40,6 @@ import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
-import ru.alexeystarchikov.moneywallet.accounts.presentation.getAccountTypeText
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -153,10 +153,11 @@ class AccountWidget : GlanceAppWidget() {
                 modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
+                val localContext = LocalContext.current
                 WidgetText(
                     modifier = GlanceModifier.padding(top = (-3).dp),
                     fontSize = 10.sp,
-                    text = getAccountTypeText(account.type)
+                    text = localContext.getAccountTypeText(account.type)
                 )
                 Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
                     AccountImage(account, 30)
@@ -188,6 +189,7 @@ class AccountWidget : GlanceAppWidget() {
             modifier = commonWidgetModifier(account),
             contentAlignment = Alignment.CenterStart
         ) {
+            val localContext = LocalContext.current
             Column(
                 modifier = GlanceModifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Vertical.CenterVertically
@@ -199,7 +201,7 @@ class AccountWidget : GlanceAppWidget() {
                     ) {
                         WidgetText(
                             fontSize = 10.sp,
-                            text = getAccountTypeText(account.type)
+                            text = localContext.getAccountTypeText(account.type)
                         )
                         WidgetText(
                             fontSize = 14.sp,
@@ -231,6 +233,7 @@ class AccountWidget : GlanceAppWidget() {
             Row(
                 verticalAlignment = Alignment.Vertical.CenterVertically
             ) {
+                val localContext = LocalContext.current
                 AccountImage(account, 64)
                 Column(
                     modifier = GlanceModifier.wrapContentWidth().padding(start = 8.dp),
@@ -244,7 +247,7 @@ class AccountWidget : GlanceAppWidget() {
                     )
                     WidgetText(
                         fontSize = 10.sp,
-                        text = getAccountTypeText(account.type)
+                        text = localContext.getAccountTypeText(account.type)
                     )
                     WidgetText(
                         fontSize = 18.sp,
@@ -299,6 +302,21 @@ class AccountWidget : GlanceAppWidget() {
             colorFilter = ColorFilter.tint(getTextColor())
         )
     }
+
+    private fun Context.getAccountTypeText(type: AccountType): String =
+        this.getString(
+            when (type) {
+                AccountType.BankAccount -> R.string.account_type_bankaccount
+                AccountType.Cash -> R.string.account_type_cash
+                AccountType.Credit -> R.string.account_type_credit
+                AccountType.CreditCard -> R.string.account_type_creditcard
+                AccountType.DebitCard -> R.string.account_type_debitcard
+                AccountType.Investments -> R.string.account_type_investments
+                AccountType.Loan -> R.string.account_type_loan
+                AccountType.Deposit -> R.string.account_type_deposit
+                AccountType.Other -> R.string.account_type_other
+            }
+        )
 
     private fun getAccountDrawableResource(type: AccountType): Int {
         return when (type) {

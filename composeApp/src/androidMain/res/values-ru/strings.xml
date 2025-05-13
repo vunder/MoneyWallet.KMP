@@ -1,6 +1,30 @@
 <resources>
     <string name="app_name">Money Wallet</string>
 
+    <string name="transfer_source">из [%1$s]</string>
+    <string name="transfer_dest">в [%1$s]</string>
+
+    <string name="has_splits_text">&lt;Разделенный&gt;</string>
+    <string name="transfer_from_debt_to_account_positive">Возврат долга</string>
+    <string name="transfer_from_debt_to_account_negative">Заняли в долг</string>
+    <string name="transfer_from_account_to_debt_positive">Возврат долга</string>
+    <string name="transfer_from_account_to_debt_negative">Дали в долг</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Отмена</string>
+    <string name="dialog_save">Сохранить</string>
+    <string name="dialog_ignore">Пропустить</string>
+
+    <string name="account_type_loan">Заем/Одалживание</string>
+    <string name="account_type_deposit">Депозит</string>
+    <string name="account_type_other">Другое</string>
+    <string name="account_type_investments">Инвестиции</string>
+    <string name="account_type_debitcard">Дебетовая карта</string>
+    <string name="account_type_creditcard">Кредитная карта</string>
+    <string name="account_type_credit">Кредит</string>
+    <string name="account_type_cash">Наличные</string>
+    <string name="account_type_bankaccount">Банковский счет</string>
+
     <string name="prefs_transactions">Платежи</string>
 
     <string name="transaction_create_title">Новый платеж</string>

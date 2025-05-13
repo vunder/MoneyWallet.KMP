@@ -1,6 +1,30 @@
 <resources>
     <string name="app_name">Money Wallet</string>
 
+    <string name="transfer_source">from [%1$s]</string>
+    <string name="transfer_dest">to [%1$s]</string>
+
+    <string name="has_splits_text">&lt;Rozdělit&gt;</string>
+    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
+    <string name="transfer_from_debt_to_account_negative">Debt borrow</string>
+    <string name="transfer_from_account_to_debt_positive">Debt borrow</string>
+    <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_save">Ulož</string>
+    <string name="dialog_ignore">Ignore</string>
+
+    <string name="account_type_bankaccount">Bankovní účet</string>
+    <string name="account_type_cash">Hotovost</string>
+    <string name="account_type_credit">Bankovní půjčka</string>
+    <string name="account_type_creditcard">Kreditní karta</string>
+    <string name="account_type_debitcard">Debetní karta</string>
+    <string name="account_type_investments">Investments</string>
+    <string name="account_type_loan">Půjčka</string>
+    <string name="account_type_deposit">Termínovaný vklad</string>
+    <string name="account_type_other">Další</string>
+
     <string name="prefs_transactions">Transakce</string>
 
     <string name="transaction_create_title">Vytvořit rozpis</string>

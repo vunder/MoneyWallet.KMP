@@ -15,6 +15,16 @@
     <string name="dialog_save">Save</string>
     <string name="dialog_ignore">Ignore</string>
 
+    <string name="account_type_bankaccount">Bank account</string>
+    <string name="account_type_cash">Cash</string>
+    <string name="account_type_credit">Bank loan</string>
+    <string name="account_type_creditcard">Credit card</string>
+    <string name="account_type_debitcard">Debit card</string>
+    <string name="account_type_investments">Investments</string>
+    <string name="account_type_loan">Loan</string>
+    <string name="account_type_deposit">Deposit</string>
+    <string name="account_type_other">Other</string>
+
     <string name="prefs_transactions">Transactions</string>
 
     <string name="prefs_confirmations_app_exit_toast">Press \"back\" again to exit</string>
