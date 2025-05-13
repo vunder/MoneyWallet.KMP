@@ -722,8 +722,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.savedStateHandle["foo"] = true
         }
 
-        backStackEntry.PassViaState<BigDecimal>("amount") {
-            splitEditViewModel.setAmount(it)
+        backStackEntry.PassViaState<String>("amount") {
+            splitEditViewModel.setAmount(it.convertToBigDecimal())
         }
 
         val entry = remember(backStackEntry) {
