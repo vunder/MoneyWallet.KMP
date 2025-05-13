@@ -46,7 +46,7 @@ class LoanCalculatorViewModel(
     val price = _priceFlow.asStateFlow()
     val chartData = _chartFlow.asStateFlow()
 
-    fun setLoadAmount(value: Double) {
+    fun setLoadAmount(value: Int) {
         savedStateHandle["amount"] = value
         calculate()
     }
@@ -61,7 +61,7 @@ class LoanCalculatorViewModel(
         calculate()
     }
 
-    fun getAmount() = savedStateHandle.get<Double>("amount") ?: 0.0
+    fun getAmount() = savedStateHandle.get<Int>("amount") ?: 0
     fun getMonths() = savedStateHandle.get<Int>("months") ?: 0
     fun getPercent() = savedStateHandle.get<Double>("percent") ?: 0.0
 
@@ -72,7 +72,7 @@ class LoanCalculatorViewModel(
 
         val months = getMonths()
         val percent = getPercent()
-        val amount = getAmount()
+        val amount = getAmount().toDouble()
 
         if (months > 0 && percent > 0) {
             val percentPerMonth = percent / 100.0 / 12.0
@@ -97,7 +97,7 @@ class LoanCalculatorViewModel(
     }
 
     init {
-        setLoadAmount(1_000_000.0)
+        setLoadAmount(1_000_000)
         setMonths(200)
         setYearlyPercent(5.0)
     }

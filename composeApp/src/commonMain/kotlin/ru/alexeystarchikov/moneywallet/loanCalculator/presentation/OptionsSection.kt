@@ -23,7 +23,7 @@ fun OptionsSection(
         mutableStateOf(
             TextFieldValue(
                 if (viewModel.getAmount() > 1e-6)
-                    formatAmount(viewModel.getAmount())
+                    viewModel.getAmount().toString()
                 else
                     ""
             )
@@ -61,8 +61,8 @@ fun OptionsSection(
         { field ->
             var formattedString = field.text
 
-            formattedString.trimValue().toDoubleOrNull()?.let {
-                formattedString = formatAmount(it)
+            formattedString.trimValue().toIntOrNull()?.let {
+                formattedString = it.toString()
             }
 
             //setting text after format to EditText
@@ -77,7 +77,7 @@ fun OptionsSection(
             )
 
             if (formattedString.isNotEmpty()) {
-                formattedString.trimValue().toDoubleOrNull()?.let {
+                formattedString.trimValue().toIntOrNull()?.let {
                     viewModel.setLoadAmount(it)
                 }
             }

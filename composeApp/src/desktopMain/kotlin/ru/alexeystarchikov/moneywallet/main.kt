@@ -22,6 +22,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import dev.jordond.connectivity.Connectivity
 import io.github.vinceglb.filekit.FileKit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -137,7 +138,9 @@ fun main() {
     }
 
     CoroutineScope(Dispatchers.IO).launch {
-        if (syncPreferenceAccessor.syncEnabledFlow.first()) {
+        if (koin.get<Connectivity>()
+                .status().isConnected && syncPreferenceAccessor.syncEnabledFlow.first()
+        ) {
             val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
             if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
 //                koin.get<SynchronizationStatusProvider>().manualLaunch(
