@@ -126,7 +126,7 @@ fun TransactionItem(
                 )
             }
             //Number
-            if (!item.number.isNullOrBlank())
+            if (!item.number.isNullOrBlank()) {
                 Text(
                     text = item.number.trim(),
                     style = TextStyle(
@@ -134,6 +134,7 @@ fun TransactionItem(
                         color = GlanceTheme.colors.onSurface
                     )
                 )
+            }
         }
 
         if (viewMode >= ViewMode.Medium) {
@@ -158,7 +159,7 @@ fun TransactionItem(
                     )
                 }
                 val paymentDestText = getDestString(item)
-                if (paymentDestText.isNotBlank())
+                if (paymentDestText.isNotBlank()) {
                     ++linesCount
                     Text(
                         modifier = GlanceModifier.wrapContentWidth(),
@@ -169,6 +170,7 @@ fun TransactionItem(
                             color = GlanceTheme.colors.onSurface
                         )
                     )
+                }
                 //Receiver
                 if (!item.receiverName.isNullOrBlank()) {
                     ++linesCount
@@ -184,7 +186,7 @@ fun TransactionItem(
                     )
                 }
                 //Project
-                if (!item.projectName.isNullOrBlank())
+                if (!item.projectName.isNullOrBlank()) {
                     Text(
                         modifier = GlanceModifier.wrapContentWidth(),
                         text = item.projectName,
@@ -194,6 +196,7 @@ fun TransactionItem(
                             color = GlanceTheme.colors.onSurface
                         )
                     )
+                }
                 //Memo
                 val memoText = item.memo ?: ""
                 if (memoText.isNotBlank()) {
