@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import androidx.core.bundle.Bundle
 import androidx.savedstate.SavedStateReader
 import androidx.sqlite.SQLiteStatement
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
@@ -38,15 +37,7 @@ fun SQLiteStatement.getUuid(columnIndex: Int): Uuid? {
         UUIDTypeConverter.toUUID(value)
 }
 
-fun Bundle.getUuid(key: String): Uuid {
-    val value = this.getString(key)
-    return if (value.isNullOrBlank())
-        emptyGuid()
-    else
-        UUIDTypeConverter.toUUID(value)!!
-}
-
-fun SavedStateReader.getUuid(key: String): Uuid {
+fun SavedStateReader.getUuidOrEmpty(key: String): Uuid {
     val value = getStringOrNull(key)
     return if (value.isNullOrBlank())
         emptyGuid()

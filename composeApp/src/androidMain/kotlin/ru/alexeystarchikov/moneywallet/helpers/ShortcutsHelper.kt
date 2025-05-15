@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 object ShortcutsHelper {
@@ -58,4 +59,12 @@ object ShortcutsHelper {
     fun getTags(bundle: Bundle): List<String>? = bundle.getStringArray(TAGS)?.toList()
 
     fun getContact(bundle: Bundle): String? = bundle.getString(CONTACT, null)
+}
+
+private fun Bundle.getUuid(key: String): Uuid {
+    val value = this.getString(key)
+    return if (value.isNullOrBlank())
+        emptyGuid()
+    else
+        UUIDTypeConverter.toUUID(value)!!
 }

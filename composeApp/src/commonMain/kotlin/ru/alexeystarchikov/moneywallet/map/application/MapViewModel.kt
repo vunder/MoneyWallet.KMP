@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -79,6 +80,7 @@ class MapViewModel(
     val mode = mViewMode.asStateFlow()
     val data = mBoundariesFlow
         .distinctUntilChanged()
+        .onEach { Log.d("", "mBoundariesFlow=$it") }
         .flatMapLatest {
             getTransactions(
                 it.northEast.lat,
