@@ -23,6 +23,8 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -107,7 +109,8 @@ class ShortcutEditViewModel(
         }
     val amountText = combine(
         account,
-        savedStateHandle.getStateFlow("amount", BigDecimal.ZERO)
+        savedStateHandle.getStateFlow<String>("amount", BigDecimal.zero().convertToString())
+            .map { it.convertToBigDecimal() }
     ) { account, amount ->
         account.second.amountToText(amount)
     }
@@ -153,9 +156,9 @@ class ShortcutEditViewModel(
     }
 
     val amount: BigDecimal
-        get() = savedStateHandle.get<BigDecimal>("amount") ?: BigDecimal.zero()
+        get() = savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
 
-    fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value)
+    fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value.convertToString())
 
     fun setCategoryId(value: Uuid?) {
         savedStateHandle.remove<String?>("transferAccountId")
@@ -183,7 +186,8 @@ class ShortcutEditViewModel(
     ) {
         val transaction = Transaction().apply {
             accountId = savedStateHandle["accountId"] ?: emptyGuid()
-            amount = savedStateHandle["amount"] ?: BigDecimal.zero()
+            amount =
+                savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
             categoryId = savedStateHandle["categoryId"]
             projectId = savedStateHandle["projectId"]
             receiverId = savedStateHandle["receiverId"]
