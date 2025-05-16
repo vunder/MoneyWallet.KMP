@@ -7,7 +7,6 @@ android-targetSdk = "35"
 
 activity-ktx = "1.10.1"
 android-billing-ktx = "7.1.1"
-android-maps-utils = "3.13.0"
 biometric = "1.1.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
