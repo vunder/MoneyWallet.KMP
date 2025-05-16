@@ -63,6 +63,7 @@ class SynchronizationPreferencesViewModelUnitTest {
         }
         purchaseServiceMock = mock()
         syncStatusProviderMock = mock {
+            every { workName } returns ""
             every { syncInProgress } returns flowOf()
             every { syncRunStatus } returns flowOf()
         }
