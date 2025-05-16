@@ -107,7 +107,7 @@ class DatabasePreferencesViewModel(
     }
 
     val lastFinishedWorkFlow =
-        workDb.workDao.lastTaskWork("BackupWorker")//BackupWorker::class.java.name)
+        workDb.workDao.lastTaskWork("ru.alexeystarchikov.moneywallet.services.BackupWorker")//BackupWorker::class.java.name)
             .map { lastFinishedWork ->
                 lastFinishedWork?.let {
                     LocalDateTime.Format {
