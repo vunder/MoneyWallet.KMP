@@ -29,8 +29,8 @@ class AndroidPermissionsController(
     }
 
     override fun requestNotificationsPermissions() {
-        val app = context.applicationContext as AndroidApp
-        val activityResultRegistryOwner = app.activity as ActivityResultRegistryOwner
+        val app = context.applicationContext as? AndroidApp
+        val activityResultRegistryOwner = app?.activity as? ActivityResultRegistryOwner ?: return
         val launcher = activityResultRegistryOwner.activityResultRegistry.register(
             Uuid.random().toString(),
             ActivityResultContracts.RequestPermission()

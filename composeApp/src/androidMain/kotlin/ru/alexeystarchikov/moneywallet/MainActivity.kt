@@ -191,7 +191,10 @@ class MainActivity : ComposableActivityBase() {
 
     @Composable
     override fun ScreenContent() {
-        koinInject<PermissionsController>().requestNotificationsPermissions()
+        val permissionsController = koinInject<PermissionsController>()
+        LaunchedEffect(Unit) {
+            permissionsController.requestNotificationsPermissions()
+        }
 
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
