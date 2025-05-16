@@ -9,7 +9,7 @@ import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
-import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -25,7 +25,7 @@ import kotlin.uuid.Uuid
 abstract class BasicCoroutineWorker(
     context: Context,
     workerParams: WorkerParameters,
-    private val wdb: WorkDatabase
+    private val wdb: IWorkDatabase
 ) : CoroutineWorker(context, workerParams) {
 
     protected val resultData: Data
@@ -73,10 +73,10 @@ abstract class BasicCoroutineWorker(
 
     protected open suspend fun canDoWork(lastWork: Work?): Boolean = true
 
-    protected abstract suspend fun processWork(wdb: WorkDatabase, work: Work): Result
+    protected abstract suspend fun processWork(wdb: IWorkDatabase, work: Work): Result
 
     protected suspend fun finishWithError(
-        wdb: WorkDatabase,
+        wdb: IWorkDatabase,
         work: Work,
         source: String,
         exception: Throwable
@@ -109,7 +109,7 @@ abstract class BasicCoroutineWorker(
     }
 
     protected suspend fun cancelWork(
-        wdb: WorkDatabase,
+        wdb: IWorkDatabase,
         work: Work,
     ) {
         wdb.worklogDao.removeChildren(work.id)
@@ -117,7 +117,7 @@ abstract class BasicCoroutineWorker(
     }
 
     protected suspend fun finishWithError(
-        wdb: WorkDatabase,
+        wdb: IWorkDatabase,
         work: Work,
         source: String,
         explanation: String
@@ -138,7 +138,7 @@ abstract class BasicCoroutineWorker(
     }
 
     protected suspend fun finishWithSuccess(
-        wdb: WorkDatabase,
+        wdb: IWorkDatabase,
         work: Work,
         source: String,
         explanation: String

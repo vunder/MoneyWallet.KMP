@@ -33,16 +33,16 @@ import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
-import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -60,7 +60,7 @@ class BackupWorker(
     context: Context,
     workerParams: WorkerParameters,
     private val authenticator: AuthLayerWrapper,
-    wdb: WorkDatabase,
+    wdb: IWorkDatabase,
     private val database: MoneyWalletDatabase,
     private val preferencesToBackup: List<PreferenceBackupRestore>,
     private val reportEnumerator: ReportEnumerator,
@@ -82,7 +82,7 @@ class BackupWorker(
             LaunchType.Unknown
     }
 
-    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
+    override suspend fun processWork(wdb: IWorkDatabase, work: Work): Result {
 //        if (database.openHelper.readableDatabase.inTransaction())
 //            return Result.retry()
 

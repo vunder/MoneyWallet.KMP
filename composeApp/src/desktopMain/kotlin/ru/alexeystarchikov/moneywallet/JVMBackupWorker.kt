@@ -21,7 +21,7 @@ import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -44,7 +44,7 @@ class JVMBackupWorker(
     private var authHeader: String? = null,
     private var sourceFilename: String? = null,
     private val authenticator: AuthLayerWrapper,
-    private val wdb: WorkDatabase,
+    private val wdb: IWorkDatabase,
     private val database: MoneyWalletDatabase,
     private val preferencesToBackup: List<PreferenceBackupRestore>,
     private val reportEnumerator: ReportEnumerator,
@@ -60,7 +60,7 @@ class JVMBackupWorker(
         }
     }
 
-    suspend fun processWork(wdb: WorkDatabase, work: Work) {
+    suspend fun processWork(wdb: IWorkDatabase, work: Work) {
 //        if (database.openHelper.readableDatabase.inTransaction())
 //            return Result.retry()
 

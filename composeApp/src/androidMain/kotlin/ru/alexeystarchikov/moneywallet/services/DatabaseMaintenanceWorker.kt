@@ -39,7 +39,7 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.integrityCheck
 import ru.alexeystarchikov.moneywallet.dao.quickCheck
 import ru.alexeystarchikov.moneywallet.dao.reindex
-import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -64,7 +64,7 @@ import kotlin.uuid.Uuid
 class DatabaseMaintenanceWorker(
     context: Context,
     workerParams: WorkerParameters,
-    wdb: WorkDatabase,
+    wdb: IWorkDatabase,
     private val moneyWalletDatabase: MoneyWalletDatabase,
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper
@@ -93,7 +93,7 @@ class DatabaseMaintenanceWorker(
         ) LaunchType.Manual else LaunchType.Periodical
     }
 
-    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
+    override suspend fun processWork(wdb: IWorkDatabase, work: Work): Result {
         //Creating notification
         createNotificationChannel()
         var hasError = false
@@ -150,7 +150,7 @@ class DatabaseMaintenanceWorker(
         notificationManager.createNotificationChannel(channel)
     }
 
-    private suspend fun integrityCheck(wdb: WorkDatabase, work: Work) {
+    private suspend fun integrityCheck(wdb: IWorkDatabase, work: Work) {
         var checkResult = moneyWalletDatabase.serviceDao.integrityCheck()
         if (checkResult.lowercase() != "ok") {
             wdb.worklogDao.add(

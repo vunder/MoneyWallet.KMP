@@ -13,7 +13,7 @@
 //import kotlin.uuid.Uuid
 //
 //abstract class BasicBackgroundWorker(
-//    private val wdb: WorkDatabase
+//    private val wdb: IWorkDatabase
 //):Thread() {
 //    protected val resultData: Data
 //        get() = resultDataBuilder
@@ -57,10 +57,10 @@
 //
 //    protected open suspend fun canDoWork(lastWork: Work?): Boolean = true
 //
-//    protected abstract suspend fun processWork(wdb: WorkDatabase, work: Work): Result
+//    protected abstract suspend fun processWork(wdb: IWorkDatabase, work: Work): Result
 //
 //    protected suspend fun finishWithError(
-//        wdb: WorkDatabase,
+//        wdb: IWorkDatabase,
 //        work: Work,
 //        source: String,
 //        exception: Throwable
@@ -93,7 +93,7 @@
 //    }
 //
 //    protected suspend fun cancelWork(
-//        wdb: WorkDatabase,
+//        wdb: IWorkDatabase,
 //        work: Work,
 //    ) {
 //        wdb.worklogDao.removeChildren(work.id)
@@ -101,7 +101,7 @@
 //    }
 //
 //    protected suspend fun finishWithError(
-//        wdb: WorkDatabase,
+//        wdb: IWorkDatabase,
 //        work: Work,
 //        source: String,
 //        explanation: String
@@ -122,7 +122,7 @@
 //    }
 //
 //    protected suspend fun finishWithSuccess(
-//        wdb: WorkDatabase,
+//        wdb: IWorkDatabase,
 //        work: Work,
 //        source: String,
 //        explanation: String

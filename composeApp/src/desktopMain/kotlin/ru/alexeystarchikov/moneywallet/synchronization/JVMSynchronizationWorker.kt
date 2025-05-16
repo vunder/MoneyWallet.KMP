@@ -33,12 +33,11 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
-import okhttp3.internal.wait
 import ru.alexeystarchikov.moneywallet.InformationNotification
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
-import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -72,7 +71,7 @@ class JVMSynchronizationWorker(
     private val authWrapper: AuthLayerWrapper,
     private val purchaseService: ServerLicenseService,
     private val httpClient: HttpClient,
-    private val wdb: WorkDatabase,
+    private val wdb: IWorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
@@ -146,7 +145,7 @@ class JVMSynchronizationWorker(
 //            else -> LaunchType.Unknown
 //        }
 
-    suspend fun processWork(wdb: WorkDatabase, work: Work) {
+    suspend fun processWork(wdb: IWorkDatabase, work: Work) {
         val timestamp = utcNow()
 
 //        setProgress(resultData)

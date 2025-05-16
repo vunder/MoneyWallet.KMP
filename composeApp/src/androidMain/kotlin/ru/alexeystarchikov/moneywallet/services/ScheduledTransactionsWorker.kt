@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ExecutionException
@@ -60,7 +61,7 @@ import kotlin.uuid.Uuid
 class ScheduledTransactionsWorker(
     context: Context,
     workerParams: WorkerParameters,
-    wdb: WorkDatabase,
+    wdb: IWorkDatabase,
     private val database: MoneyWalletDatabase,
     private val calculateInterestUseCase: CalculateInterestUseCase,
     private val memoProcessor: MemoProcessor
@@ -82,7 +83,7 @@ class ScheduledTransactionsWorker(
 
     override fun getLaunchType(): LaunchType = LaunchType.Periodical
 
-    override suspend fun processWork(wdb: WorkDatabase, work: Work): Result {
+    override suspend fun processWork(wdb: IWorkDatabase, work: Work): Result {
         setProgress(resultData)
         createNotificationChannel()
         processAutoExecution(database)

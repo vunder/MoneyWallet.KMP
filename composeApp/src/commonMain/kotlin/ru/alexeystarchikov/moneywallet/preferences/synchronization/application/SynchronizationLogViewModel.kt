@@ -7,11 +7,11 @@ import com.mimetis.dotmim.sync.SyncResult
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import kotlin.uuid.Uuid
 
 class SynchronizationLogViewModel(
-    private val database: WorkDatabase
+    private val database: IWorkDatabase
 ) : ViewModel() {
     val log = PagingConfig(
         enablePlaceholders = false,
