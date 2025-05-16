@@ -47,35 +47,34 @@ class SynchronizationPreferencesViewModel(
     private val appServices: AppServices,
     private val platform: Platform
 ) : ViewModel() {
-    val latestStatusFlow =
-        workDb.workDao.lastTaskWork("SynchronizationWorker")
-            .filterNotNull()
-            .flatMapLatest { work -> workDb.worklogDao.get(work.id).map { work to it } }
-            .map { log ->
-                val syncResultLog =
-                    log.second.firstOrNull { x -> x.name == "SyncResult.finish" }
-                val syncResultString = syncResultLog?.value
+    val latestStatusFlow = workDb.workDao.lastTaskWork(syncStatusProvider.workName)
+        .filterNotNull()
+        .flatMapLatest { work -> workDb.worklogDao.get(work.id).map { work to it } }
+        .map { log ->
+            val syncResultLog =
+                log.second.firstOrNull { x -> x.name == "SyncResult.finish" }
+            val syncResultString = syncResultLog?.value
 
-                val summary: String
-                val totalChanges = if (!syncResultString.isNullOrBlank()) {
-                    val syncResult =
-                        Json.decodeFromString<SyncResult>(syncResultString)
-                    summary = syncResult.toString()
-                    (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
-                            (syncResult.changesAppliedOnServer?.totalAppliedChanges
-                                ?: 0)
-                } else {
-                    summary = ""
-                    0
-                }
-
-                SyncStatus(
-                    log.first.startDate,
-                    log.first.status,
-                    totalChanges,
-                    summary
-                )
+            val summary: String
+            val totalChanges = if (!syncResultString.isNullOrBlank()) {
+                val syncResult =
+                    Json.decodeFromString<SyncResult>(syncResultString)
+                summary = syncResult.toString()
+                (syncResult.changesAppliedOnClient?.totalAppliedChanges ?: 0) +
+                        (syncResult.changesAppliedOnServer?.totalAppliedChanges
+                            ?: 0)
+            } else {
+                summary = ""
+                0
             }
+
+            SyncStatus(
+                log.first.startDate,
+                log.first.status,
+                totalChanges,
+                summary
+            )
+        }
 
     val authProvider = syncPreferenceAccessor.authProviderFlow
         .stateIn(

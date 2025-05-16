@@ -8,10 +8,12 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import kotlin.uuid.Uuid
 
 class SynchronizationLogViewModel(
-    private val database: IWorkDatabase
+    private val database: IWorkDatabase,
+    syncStatusProvider: SynchronizationStatusProvider
 ) : ViewModel() {
     val log = PagingConfig(
         enablePlaceholders = false,
@@ -23,9 +25,7 @@ class SynchronizationLogViewModel(
         Pager(
             config = config,
             pagingSourceFactory = {
-                database.workDao.getWorkLog(
-                    "SynchronizationWorker"//SynchronizationWorker::class.simpleName ?: ""
-                )
+                database.workDao.getWorkLog(syncStatusProvider.workName)
             }).flow
     }
 

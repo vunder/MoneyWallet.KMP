@@ -6,6 +6,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
 
 class IOSSynchronizationStatusProvider : SynchronizationStatusProvider {
+    override val workName: String = "SynchronizationWorker"
     override val syncInProgress: Flow<Boolean> = flowOf(false)
     override val syncRunStatus: Flow<SyncRunStatus> = flowOf(SyncRunStatus(true, 0, null))
     override val isRunning: Boolean = false

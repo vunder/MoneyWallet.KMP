@@ -13,6 +13,8 @@ import kotlin.math.max
 class AndroidSynchronizationStatusProvider(
     private val context: Context
 ) : SynchronizationStatusProvider {
+    override val workName: String = SynchronizationWorker::class.simpleName ?: ""
+
     override val syncInProgress: Flow<Boolean> =
         SynchronizationWorker.getWorkInfosFlow(context)
             .map { it.any { workInfo -> workInfo.state == WorkInfo.State.RUNNING } }

@@ -4,6 +4,7 @@ import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
 
 interface SynchronizationStatusProvider {
+    val workName: String
     val syncInProgress: Flow<Boolean>
     val syncRunStatus: Flow<SyncRunStatus>
 
