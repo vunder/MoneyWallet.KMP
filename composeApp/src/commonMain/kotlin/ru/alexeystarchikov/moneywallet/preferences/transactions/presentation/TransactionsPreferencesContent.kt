@@ -382,17 +382,16 @@ fun TransactionsPreferencesContent(
                     password = fnsPassword,
                     onSave = { l, p ->
                         coroutineScope.launch {
-                            val loginResult = ReceiptInfoServiceImpl(httpClient).login(l ?: "", p ?: "")
-                            withContext(Dispatchers.Main) {
-                                if (loginResult is NetworkResult.Error) {
-                                    val messageBuilder = StringBuilder(100)
-                                        .appendLine("Ошибка входа в сервис")
-                                        .append(loginResult.getMessage())
-                                    fnsMessage = messageBuilder.toString()
-                                } else {
-                                    viewModel.setFnsLogin(l)
-                                    viewModel.setFnsPassword(p)
-                                }
+                            val loginResult =
+                                ReceiptInfoServiceImpl(httpClient).login(l ?: "", p ?: "")
+                            if (loginResult is NetworkResult.Error) {
+                                val messageBuilder = StringBuilder(100)
+                                    .appendLine("Ошибка входа в сервис")
+                                    .append(loginResult.getMessage())
+                                fnsMessage = messageBuilder.toString()
+                            } else {
+                                viewModel.setFnsLogin(l)
+                                viewModel.setFnsPassword(p)
                             }
                         }
                     }

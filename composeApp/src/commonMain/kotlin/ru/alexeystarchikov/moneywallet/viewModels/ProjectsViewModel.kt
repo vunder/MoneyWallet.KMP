@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
@@ -59,7 +60,9 @@ class ProjectsViewModel(
             project.description = description.trim().ifBlank { null }
             database.projectDao.add(project)
             GlobalBus.post(DataChangeNotification("Project", project))
-            onAdded(project)
+            withContext(Dispatchers.Main) {
+                onAdded(project)
+            }
         }
 
     fun update(project: Project) = viewModelScope.launch(Dispatchers.IO) {

@@ -30,7 +30,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import org.koin.compose.koinInject
@@ -999,14 +998,12 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDestAmountChange = viewModel::updateAmount,
             onConfirm = {
                 transactionEditViewModel.confirmTransfer(viewModel.destAmount().value) { hadChanges ->
-                    withContext(Dispatchers.Main) {
-                        val stack = navController.currentBackStack.value
-                        if (stack.size > 1)
-                            stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
-                        // Popping current and transaction edit
-                        navController.popBackStack()
-                        navController.popBackStack()
-                    }
+                    val stack = navController.currentBackStack.value
+                    if (stack.size > 1)
+                        stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
+                    // Popping current and transaction edit
+                    navController.popBackStack()
+                    navController.popBackStack()
                 }
             },
             onDismiss = { navController.navigateUp() }

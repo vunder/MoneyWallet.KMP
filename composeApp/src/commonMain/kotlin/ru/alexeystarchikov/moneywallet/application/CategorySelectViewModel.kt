@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
@@ -151,6 +152,8 @@ class CategorySelectViewModel(
         )
         database.categoryDao.add(category)
         GlobalBus.post(DataChangeNotification("Category", category))
-        onSave(category)
+        withContext(Dispatchers.Main) {
+            onSave(category)
+        }
     }
 }

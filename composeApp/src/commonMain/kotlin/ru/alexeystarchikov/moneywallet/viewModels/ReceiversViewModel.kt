@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
@@ -100,7 +101,9 @@ class ReceiversViewModel(
             )
             database.receiverDao.add(receiver)
             GlobalBus.post(DataChangeNotification("Receiver", receiver))
-            onAdded(receiver)
+            withContext(Dispatchers.Main) {
+                onAdded(receiver)
+            }
         }
 
     suspend fun getReceiver(id: Uuid) = database.receiverDao.get(id)

@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -363,10 +364,13 @@ open class TransactionEditViewModel(
         return changed
     }
 
-    fun confirmTransfer(destAmount: BigDecimal, onSave: suspend (changed: Boolean) -> Unit) =
+    fun confirmTransfer(destAmount: BigDecimal, onSave: (changed: Boolean) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
             savedStateHandle["other-amount"] = destAmount.convertToString()
-            onSave(save())
+            val saveResult = save()
+            withContext(Dispatchers.Main) {
+                onSave(saveResult)
+            }
         }
 
     private suspend fun saveTransaction(id: Uuid): Uuid {
