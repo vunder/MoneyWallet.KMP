@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
 import kotlin.math.abs
@@ -71,7 +72,10 @@ class CurrencyTransferViewModel(
         destAmount: BigDecimal?
     ) = viewModelScope.launch(Dispatchers.IO) {
         _sourceAmountFlow.update { sourceAmount }
-        mSourceAmount = sourceAmount
+        mSourceAmount = BigDecimal.fromBigDecimal(
+            sourceAmount,
+            BigDecimalTypeConverter.DECIMAL_MODE
+        )
         val sourceCurrency = database.currencyDao.getForAccount(sourceAccountId) ?: return@launch
         mDestCurrency = database.currencyDao.getForAccount(destAccountId)
         _sourceCurrencyIdFlow.update { sourceCurrency.id }
@@ -102,7 +106,10 @@ class CurrencyTransferViewModel(
             destinationAmount =
                 if (mRevertRate)
                     if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0)
-                        mSourceAmount!!.divide(mExchangeRate!!)
+                        mSourceAmount!!.divide(
+                            mExchangeRate!!,
+                            BigDecimalTypeConverter.DECIMAL_MODE
+                        )
                     else
                         mSourceAmount
                 else
@@ -186,7 +193,10 @@ class CurrencyTransferViewModel(
             var destAmount =
                 if (mRevertRate)
                     if (mExchangeRate!!.compareTo(BigDecimal.ZERO) != 0)
-                        mSourceAmount!!.divide(mExchangeRate!!)
+                        mSourceAmount!!.divide(
+                            mExchangeRate!!,
+                            BigDecimalTypeConverter.DECIMAL_MODE
+                        )
                     else
                         mSourceAmount
                 else
@@ -225,11 +235,11 @@ class CurrencyTransferViewModel(
             mExchangeRate =
                 if (mRevertRate)
                     if (destAmount.compareTo(BigDecimal.ZERO) != 0)
-                        mSourceAmount!!.divide(destAmount)
+                        mSourceAmount!!.divide(destAmount, BigDecimalTypeConverter.DECIMAL_MODE)
                     else
                         mSourceAmount
                 else
-                    destAmount.divide(mSourceAmount!!).abs()
+                    destAmount.divide(mSourceAmount!!, BigDecimalTypeConverter.DECIMAL_MODE).abs()
             mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
             _exchangeRateTextFlow.update {
                 platform.formatNumber(mExchangeRate!!.toDouble(), mDestCurrency!!.digits * 2)

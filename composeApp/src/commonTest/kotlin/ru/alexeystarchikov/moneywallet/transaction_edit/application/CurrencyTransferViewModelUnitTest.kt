@@ -4,6 +4,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.sequentially
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
@@ -15,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -89,5 +91,70 @@ class CurrencyTransferViewModelUnitTest {
         sut.updateRate("2")
 
         assertEquals("2", sut.rateText().first())
+    }
+
+    @Test
+    fun `init should calculate destAmount if no source destAmount when source currency is main`() =
+        runTest {
+            everySuspend { currencyDaoMock.getForAccount(any()) } sequentially {
+                returns(Currency(digits = 2, isMain = true))
+                returns(Currency(digits = 2, isMain = false))
+            }
+            everySuspend { currencyRateDaoMock.getRateForCurrency(any()) } sequentially {
+                returns(1.0)
+                returns(2.5)
+            }
+
+            sut.init(
+                sourceAmount = BigDecimal.fromDouble(-10.0),
+                sourceAccountId = emptyGuid(),
+                destAccountId = emptyGuid(),
+                destAmount = null
+            ).join()
+
+            assertEquals(-4.0, sut.destAmount().first().toDouble(), 1e-2)
+        }
+
+    @Test
+    fun `init should calculate destAmount if no source destAmount when dest currency as main`() =
+        runTest {
+            everySuspend { currencyDaoMock.getForAccount(any()) } sequentially {
+                returns(Currency(digits = 2, isMain = false))
+                returns(Currency(digits = 2, isMain = true))
+            }
+            everySuspend { currencyRateDaoMock.getRateForCurrency(any()) } sequentially {
+                returns(3.5)
+                returns(1.0)
+            }
+
+            sut.init(
+                sourceAmount = BigDecimal.fromDouble(-10.0),
+                sourceAccountId = emptyGuid(),
+                destAccountId = emptyGuid(),
+                destAmount = null
+            ).join()
+
+            assertEquals(-35.0, sut.destAmount().first().toDouble(), 1e-2)
+        }
+
+    @Test
+    fun `init should calculate have same destAmount as source destAmount`() = runTest {
+        everySuspend { currencyDaoMock.getForAccount(any()) } sequentially {
+            returns(Currency(digits = 2, isMain = true))
+            returns(Currency(digits = 2, isMain = false))
+        }
+        everySuspend { currencyRateDaoMock.getRateForCurrency(any()) } sequentially {
+            returns(1.0)
+            returns(3.5)
+        }
+
+        sut.init(
+            sourceAmount = BigDecimal.fromDouble(-10.0),
+            sourceAccountId = emptyGuid(),
+            destAccountId = emptyGuid(),
+            destAmount = BigDecimal.fromDouble(11.0)
+        ).join()
+
+        assertEquals(11.0, sut.destAmount().first().toDouble(), 1e-2)
     }
 }

@@ -273,16 +273,30 @@ abstract class TransactionEditViewModelBaseUnitTest {
             assertEquals(BigDecimal.TEN.negate(), _sut.amount)
         }
 
+//    @Test
+//    fun `OtherAmount - should set other-amount to transaction amount when changing category to transfer`() {
+//        val value = BigDecimal.fromDouble(45.76)
+//        _sut.amount = value
+//        _sut.otherAccountId = Uuid.new()
+//
+//        assertEquals(
+//            value,
+//            savedStateHandle.get<String>("other-amount")?.convertToBigDecimal(),
+//            "should set other amount"
+//        )
+//    }
+
     @Test
-    fun `OtherAmount - should set other-amount to transaction amount when changing category to transfer`() {
+    fun `OtherAmount - should set other-amount to null when changing category to transfer`() {
+        savedStateHandle["other-amount"] = BigDecimal.TEN.convertToString()
         val value = BigDecimal.fromDouble(45.76)
         _sut.amount = value
+
         _sut.otherAccountId = Uuid.new()
 
-        assertEquals(
-            value,
-            savedStateHandle.get<String>("other-amount")?.convertToBigDecimal(),
-            "should set other amount"
+        assertNull(
+            savedStateHandle.get<String>("other-amount"),
+            "should set other amount to null"
         )
     }
 

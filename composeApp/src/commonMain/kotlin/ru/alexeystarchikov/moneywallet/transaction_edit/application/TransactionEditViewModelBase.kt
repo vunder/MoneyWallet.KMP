@@ -361,7 +361,8 @@ abstract class TransactionEditViewModelBase(
         set(value) {
             savedStateHandle["other-account"] = value?.asString()
             savedStateHandle["category"] = null
-            savedStateHandle["other-amount"] = amount.convertToString()
+//            savedStateHandle["other-amount"] = amount.convertToString()
+            savedStateHandle["other-amount"] = null
             clearSplits()
             changed()
         }
