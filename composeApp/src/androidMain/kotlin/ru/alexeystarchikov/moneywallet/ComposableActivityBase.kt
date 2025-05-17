@@ -37,9 +37,7 @@ abstract class ComposableActivityBase : FragmentActivity() {
 
         setContent {
             AppTheme(AppThemeHelper.isDarkTheme(theme), useDynamicColors) {
-                KoinContext {
-                    ScreenContent()
-                }
+                ScreenContent()
             }
         }
 
