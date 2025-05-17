@@ -364,6 +364,7 @@ android {
         applicationId = "ru.alexeystarchikov.moneywallet"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
+        compileSdk = libs.versions.android.compileSdk.get().toInt()
         versionCode = getVersionCode()
         versionName = getFullVersion()
         addManifestPlaceholders(
@@ -618,7 +619,7 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "ru.alexeystarchikov.moneywallet"
+            packageName = "Money Wallet"
             packageVersion = getFullDesktopVersion()
             copyright = "Copyright © 2018-2025"
             vendor = "Aleksei Starchikov"
