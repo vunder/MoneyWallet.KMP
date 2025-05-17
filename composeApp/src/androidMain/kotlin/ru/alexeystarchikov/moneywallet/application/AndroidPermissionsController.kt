@@ -102,7 +102,7 @@ class AndroidPermissionsController(
             Manifest.permission.ACCESS_COARSE_LOCATION
         ).any {
             ActivityCompat.shouldShowRequestPermissionRationale(
-                app.activity!!,
+                app.activity ?: return allDenied,
                 it
             )
         }
