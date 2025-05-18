@@ -12,6 +12,7 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -44,13 +45,15 @@ fun AccountsListScreen(
             state = lazyListState
         ) {
             items(items = accounts, key = { it.id }) {
+                val clickHandler = remember(it.id) { { onClick(it) } }
+                val longClickHandler = remember(it.id) { { onLongClick(it) } }
                 AccountItemComponent(
                     modifier = Modifier
                         .padding(16.dp)
                         .animateItem(),
                     item = it,
-                    onClick = { onClick(it) },
-                    onLongClick = { onLongClick(it) }
+                    onClick = clickHandler,
+                    onLongClick = longClickHandler
                 )
             }
         }

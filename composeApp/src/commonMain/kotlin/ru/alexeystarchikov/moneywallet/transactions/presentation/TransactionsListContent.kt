@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -83,16 +84,19 @@ fun TransactionsListContent(
                             text = item.text
                         )
 
-                    is TransactionUiModel.DataUiModel ->
+                    is TransactionUiModel.DataUiModel -> {
+                        val clickHandler = remember(item.id) { { onItemClick(item.id) } }
+                        val longClickHandler = remember(item.id) { { onItemLongClick(item.id) } }
                         TransactionListItem(
                             item = item,
-                            onClick = { onItemClick(item.id) },
-                            onLongClick = { onItemLongClick(item.id) },
+                            onClick = clickHandler,
+                            onLongClick = longClickHandler,
                             modifier = Modifier
                                 .animateItem()
                                 .padding(horizontal = 10.dp),
                             isSelected = selectedItems.contains(item.id)
                         )
+                    }
 
                     else ->
                         Text(

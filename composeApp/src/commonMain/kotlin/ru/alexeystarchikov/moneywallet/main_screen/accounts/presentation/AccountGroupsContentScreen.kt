@@ -97,25 +97,31 @@ fun AccountGroupsContentScreen(
 
             groups.forEach { group ->
                 stickyHeader {
+                    val editHandler = remember(group.id) { { onEditClick(group.id) } }
+                    val deleteHandler = remember(group.id) { { onDeleteClick(group) } }
                     GroupHeader(
                         modifier = Modifier.animateItem(),
                         name = group.name,
                         balance = group.balance.text,
-                        onEditClick = { onEditClick(group.id) },
-                        onDeleteClick = { onDeleteClick(group) }
+                        onEditClick = editHandler,
+                        onDeleteClick = deleteHandler
                     )
                 }
                 items(items = group.accounts, key = { "${group.id}_${it.id}" }) {
+                    val clickHandler = remember(it.id) { { onAccountClick(it) } }
+                    val longClickHandler = remember(it.id) {
+                        {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            onAccountLongClick(it)
+                        }
+                    }
                     AccountItemComponent(
                         modifier = Modifier
                             .animateItem()
                             .padding(16.dp),
                         item = it,
-                        onClick = { onAccountClick(it) },
-                        onLongClick = {
-                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onAccountLongClick(it)
-                        }
+                        onClick = clickHandler,
+                        onLongClick = longClickHandler
                     )
                 }
             }
