@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentati
 
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 //import app.cash.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.paging.LazyPagingItems
@@ -22,6 +23,7 @@ fun ScheduledTransactionsHistoryContent(
             key = { data[it]?.id ?: Uuid.new() }
         ) {
             val item = data[it]!!
+            val clickHandler = remember(item.id) { { onEditTransactionClick(item.id) } }
             var prevItem = if (it < (data.itemCount - 1)) data[it + 1] else null
             if (prevItem != null && item.editMode.requireHistory()) {
                 var index = it + 1
@@ -70,14 +72,14 @@ fun ScheduledTransactionsHistoryContent(
                     position = position,
                     item = item,
                     prevItem = prevItem,
-                    viewTransactionClick = { onEditTransactionClick(item.id) }
+                    viewTransactionClick = clickHandler
                 )
 
                 ScheduleEditHistory.EditAndExecute -> EditAndExecuteTemplate(
                     position = position,
                     item = item,
                     prevItem = prevItem,
-                    viewTransactionClick = { onEditTransactionClick(item.id) }
+                    viewTransactionClick = clickHandler
                 )
 
                 ScheduleEditHistory.NothingToExecute -> NothingToExecuteTemplate(
@@ -89,7 +91,7 @@ fun ScheduledTransactionsHistoryContent(
                     position = position,
                     item = item,
                     prevItem = prevItem,
-                    viewTransactionClick = { onEditTransactionClick(item.id) }
+                    viewTransactionClick = clickHandler
                 )
 
                 ScheduleEditHistory.NothingToExecuteAutomatically -> NothingToExecuteAutomaticallyTemplate(
