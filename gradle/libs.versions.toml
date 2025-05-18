@@ -93,7 +93,6 @@ kotlinx-coroutines-iossimulatorarm64 = { module = "org.jetbrains.kotlinx:kotlinx
 
 android-material = { module = "com.google.android.material:material", version.ref = "android-material" }
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
-android-maps-utils = { module = "com.google.maps.android:android-maps-utils", version.ref = "android-maps-utils" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
