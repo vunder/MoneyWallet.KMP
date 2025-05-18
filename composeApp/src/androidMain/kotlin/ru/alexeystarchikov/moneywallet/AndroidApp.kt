@@ -71,7 +71,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
         initKoin {
             // Log Koin into Android logger
-            androidLogger()
+//            androidLogger()
             // Reference Android context
             androidContext(this@AndroidApp)
             coroutinesEngine(Dispatchers.IO)
