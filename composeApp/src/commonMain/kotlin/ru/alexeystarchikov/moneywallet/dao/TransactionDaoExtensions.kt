@@ -218,10 +218,14 @@ private fun TransactionDao.getReviewBasicQuery(
 }
 
 suspend fun TransactionDao.sumTransactions(ids: Iterable<Uuid>): BigDecimal {
-    val query =
-        "SELECT total(`Transaction`.Amount * ($currencyRateStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE `Transaction`.TransactionID IN (${
-            ids.joinToString(",") { "'${it.asString()}'" }
-        })"
+    val idString = ids.joinToString(",") { "'${it.asString()}'" }
+    val query = """
+        SELECT
+            total(`Transaction`.Amount * ($currencyRateStatement))
+        FROM `Transaction`
+        JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID
+        WHERE `Transaction`.TransactionID IN (${idString})
+    """
     return sumTransactions(RoomRawQuery(query))
 }
 
