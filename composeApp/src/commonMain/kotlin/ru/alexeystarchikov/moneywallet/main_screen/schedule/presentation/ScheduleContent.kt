@@ -298,11 +298,13 @@ fun ScheduleContent(
                 }
 
                 items(items = group.items, key = { it.id }) {
+                    val clickHandler = remember(it.id) { { onEditSchedule(it.id) } }
+                    val longClickHandler = remember(it.id) { { contextMenuSchedule = it } }
                     ScheduledTransactionListItem(
                         modifier = Modifier.animateItem().padding(horizontal = 8.dp),
                         item = it,
-                        onClick = { onEditSchedule(it.id) },
-                        onLongClick = { contextMenuSchedule = it }
+                        onClick = clickHandler,
+                        onLongClick = longClickHandler
                     )
                 }
             }
@@ -316,7 +318,7 @@ private fun PreviewScheduleContentScreen() {
     AppTheme {
         ScheduleContent(
             schedules = persistentListOf(),
-            hasNoAccounts = remember{ mutableStateOf(false) },
+            hasNoAccounts = remember { mutableStateOf(false) },
             onAddSchedule = {},
             onEditSchedule = {},
             onEditAndExecuteSchedule = {},
