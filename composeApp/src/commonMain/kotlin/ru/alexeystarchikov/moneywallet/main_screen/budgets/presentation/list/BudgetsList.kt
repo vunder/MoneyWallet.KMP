@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -30,10 +31,12 @@ fun BudgetsList(
             item { NoBudgetsText() }
 
         items(items = budgets, key = { it.id }) { item ->
+            val clickHandler = remember(item.id) { { onItemClick(item) } }
+            val longClickHandler = remember(item.id) { { onItemLongClick(item) } }
             BudgetItem(
                 budget = item,
-                onClick = onItemClick,
-                onLongClick = onItemLongClick,
+                onClick = clickHandler,
+                onLongClick = longClickHandler,
                 modifier = Modifier
                     .background(MaterialTheme.colorScheme.surface)
                     .animateItem()

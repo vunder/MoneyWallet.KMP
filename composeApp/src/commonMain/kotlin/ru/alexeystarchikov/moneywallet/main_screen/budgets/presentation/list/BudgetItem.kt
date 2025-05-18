@@ -23,16 +23,16 @@ import kotlin.uuid.Uuid
 @Composable
 fun BudgetItem(
     budget: BudgetUiModel,
-    onClick: (BudgetUiModel) -> Unit,
-    onLongClick: (BudgetUiModel) -> Unit,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
             .combinedClickable(
-                onClick = { onClick(budget) },
-                onLongClick = { onLongClick(budget) }
+                onClick = onClick,
+                onLongClick = onLongClick
             )
             .padding(16.dp),
     ) {
