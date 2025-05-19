@@ -205,6 +205,12 @@ class SynchronizationWorker(
                 if (!authWrapper.initialize()) {
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + Job()).launch {
+                        authWrapper.currentState.let { state ->
+                            if (state.isDeterministic()) {
+                                msalChannel.send(state)
+                                this.cancel()
+                            }
+                        }
                         authWrapper.state
                             .filter {
                                 it.isDeterministic()

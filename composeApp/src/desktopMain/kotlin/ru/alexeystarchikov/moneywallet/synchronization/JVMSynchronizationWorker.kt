@@ -22,13 +22,14 @@ import io.ktor.client.HttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
@@ -178,8 +179,15 @@ class JVMSynchronizationWorker(
             try {
                 if (!authWrapper.initialize()) {
                     val msalChannel = Channel<AuthState>()
-                    val s = CoroutineScope(Dispatchers.IO + Job()).launch {
+                    val s = CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+                        authWrapper.currentState.let { state ->
+                            if (state.isDeterministic()) {
+                                msalChannel.send(state)
+                                this.cancel()
+                            }
+                        }
                         authWrapper.state
+                            .onEach { Log.d("", "authWrapper.state $it") }
                             .filter {
                                 it.isDeterministic()
                             }
@@ -188,7 +196,8 @@ class JVMSynchronizationWorker(
                                 this.cancel()
                             }
                     }
-                    val s1 = CoroutineScope(Dispatchers.IO + Job()).launch {
+                    val s1 = CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+                        delay(10_000)
                         s.cancelAndJoin()
                     }
                     val state = msalChannel.receiveCatching()
