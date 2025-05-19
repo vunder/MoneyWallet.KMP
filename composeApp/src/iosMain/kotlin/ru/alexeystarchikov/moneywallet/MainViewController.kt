@@ -11,7 +11,6 @@ import me.kosert.flowbus.GlobalBus
 import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
 import platform.Foundation.NSUserDefaults
-import platform.UIKit.UIViewController
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
@@ -19,14 +18,11 @@ import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
-fun MainViewController(
-    mapUIViewController: () -> UIViewController
-) = ComposeUIViewController(
+fun MainViewController() = ComposeUIViewController(
     configure = {
         initKoin()
     }
 ) {
-    mapViewController = mapUIViewController
     val appPrefs = koinInject<ApplicationPreferenceAccessor>()
     runBlocking {
         val language = appPrefs.languageFlow.first()
@@ -62,5 +58,3 @@ fun MainViewController(
 
     App()
 }
-
-lateinit var mapViewController: () -> UIViewController

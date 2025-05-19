@@ -1,11 +1,10 @@
 import SwiftUI
-import GoogleMaps
 import ComposeApp
 
 @main
 struct iOSApp: App {
     init() {
-        GMSServices.provideAPIKey(Bundle.main.infoDictionary?["GOOGLE_MAPS_KEY"] as? String ?? "")
+//         GMSServices.provideAPIKey(Bundle.main.infoDictionary?["GOOGLE_MAPS_KEY"] as? String ?? "")
         IOSAppServicesKt.restartIOSApplicationFunction = {
           restartIOSApplication()
         }

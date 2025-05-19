@@ -19,6 +19,7 @@ plugins {
 //    id("androidx.navigation.safeargs")
     alias(libs.plugins.room)
     alias(libs.plugins.buildKonfig)
+    alias(libs.plugins.spmForKmp)
 
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
@@ -125,6 +126,11 @@ kotlin {
             isStatic = true
             // Required when using NativeSQLiteDriver
             linkerOpts.add("-lsqlite3")
+        }
+        iosTarget.compilations {
+            val main by getting {
+                cinterops.create("cinterop")
+            }
         }
     }
 //    listOf(
@@ -350,6 +356,24 @@ kotlin {
 //            @OptIn(ExperimentalComposeLibrary::class)
 //            implementation(compose.uiTest)
             }
+        }
+    }
+}
+
+swiftPackageConfig {
+    create("cinterop") {
+        minIos = "15.0"
+        dependency {
+//            remotePackageVersion(
+//                url = URI("https://github.com/googlemaps/ios-maps-sdk"),
+//                products = {
+//                    add(
+//                        ProductName(name = "GoogleMapsTarget", alias = "GoogleMaps"),
+//                        exportToKotlin = true
+//                    )
+//                },
+//                version = "9.3.0"
+//            )
         }
     }
 }

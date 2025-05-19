@@ -72,6 +72,7 @@ filekit = "0.10.0-beta04"
 connectivity = "2.0.2"
 cryptography-kotlin = "0.4.0"
 csv = "0.17"
+spmForKmp = "0.8.2"
 
 kotlin = "2.1.21"
 compose-multiplatform = "1.8.0"
@@ -225,3 +226,4 @@ sh-measure-android-gradle = { id = "sh.measure.android.gradle", version.ref = "m
 room = { id = "androidx.room", version.ref = "room" }
 test-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 test-mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
+spmForKmp = { id = "io.github.frankois944.spmForKmp", version.ref = "spmForKmp" }
