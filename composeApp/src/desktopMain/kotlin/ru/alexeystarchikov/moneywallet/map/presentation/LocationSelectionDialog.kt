@@ -25,9 +25,8 @@ import kotlinx.coroutines.flow.take
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
-import moneywallet.composeapp.generated.resources.ic_icon
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.jxmapviewer.JXMapKit
 import org.jxmapviewer.JXMapViewer
 import org.jxmapviewer.OSMTileFactoryInfo
 import org.jxmapviewer.cache.FileBasedLocalCache
@@ -58,7 +57,7 @@ actual fun LocationSelectionDialog(
 ) {
     Icons.Default.LocationOn
     val map = remember {
-        JXMapViewer().apply {
+        JXMapKit().apply {
             val info: TileFactoryInfo = OSMTileFactoryInfo()
             val tileFactory = DefaultTileFactory(info)
             val cacheDir =
@@ -70,23 +69,25 @@ actual fun LocationSelectionDialog(
             tileFactory.setThreadPoolSize(8)
 
             addressLocation = GeoPosition(lat ?: 0.0, lon ?: 0.0)
-            zoom = if (lat != null && lon != null)
-                1
-            else
-                17
+            setZoom(
+                if (lat != null && lon != null)
+                    1
+                else
+                    17
+            )
 
-            val mia = PanMouseInputListener(this)
+            val mia = PanMouseInputListener(this.mainMap)
             addMouseListener(mia)
             addMouseMotionListener(mia)
-            addMouseListener(CenterMapListener(this))
-            addMouseWheelListener(ZoomMouseWheelListenerCursor(this))
-            addKeyListener(PanKeyListener(this))
+            addMouseListener(CenterMapListener(this.mainMap))
+            addMouseWheelListener(ZoomMouseWheelListenerCursor(this.mainMap))
+            addKeyListener(PanKeyListener(this.mainMap))
         }
     }
     LaunchedEffect(Unit) {
         locationsFlow.filterNotNull().take(1).collect {
             map.addressLocation = GeoPosition(it.latitude, it.longitude)
-            map.zoom = 1
+            map.setZoom(1)
         }
     }
 
@@ -109,7 +110,7 @@ actual fun LocationSelectionDialog(
                 modifier = Modifier.fillMaxWidth().weight(1f),
                 factory = {
                     map.apply {
-                        addMouseListener(object : MouseListener {
+                        mainMap.addMouseListener(object : MouseListener {
                             override fun mouseClicked(e: MouseEvent?) {
                                 if (e == null)
                                     return
@@ -152,7 +153,7 @@ actual fun LocationSelectionDialog(
                             waypoints = setOf(marker)
                             setRenderer(LocationSelectWaypointRenderer())
                         }
-                        setOverlayPainter(waypointPainter)
+                        mainMap.setOverlayPainter(waypointPainter)
                     }
                 }
             )
