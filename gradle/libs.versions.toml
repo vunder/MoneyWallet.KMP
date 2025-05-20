@@ -73,6 +73,7 @@ connectivity = "2.0.2"
 cryptography-kotlin = "0.4.0"
 csv = "0.17"
 spmForKmp = "0.8.2"
+jxmapviewer2 = "2.8"
 
 kotlin = "2.1.21"
 compose-multiplatform = "1.8.0"
@@ -192,6 +193,7 @@ cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", ver
 cryptography-jdk = { module = "dev.whyoleg.cryptography:cryptography-provider-jdk", version.ref = "cryptography-kotlin" }
 cryptography-apple = { module = "dev.whyoleg.cryptography:cryptography-provider-apple", version.ref = "cryptography-kotlin" }
 csv = { module = "de.halfbit:csv", version.ref = "csv" }
+jxmapviewer2 = { module = "org.jxmapviewer:jxmapviewer2", version.ref = "jxmapviewer2" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }

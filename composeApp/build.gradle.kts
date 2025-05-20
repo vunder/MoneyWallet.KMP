@@ -335,6 +335,7 @@ kotlin {
             implementation(libs.connectivity.http)
             implementation(libs.msal4j)
             implementation(libs.cryptography.jdk)
+            implementation(libs.jxmapviewer2)
         }
         appleMain.dependencies {
             implementation(libs.cryptography.apple)
