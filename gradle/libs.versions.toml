@@ -15,7 +15,7 @@ compose-investigator = "1.5.11-0.2.1"
 build-konfig = "0.17.1"
 constraintlayout-compose-multiplatform = "0.5.1"
 core-ktx = "1.16.0"
-datastore-preferences = "1.1.6"
+datastore-preferences = "1.1.7"
 dotmimsync = "1.1.0-kmp.beta1"
 exifinterface = "1.4.0"
 glance = "1.1.1"
@@ -81,7 +81,7 @@ androidx-lifecycle = "2.8.4"
 kotlinx-coroutines = "1.10.2"
 
 kover = "0.9.1"
-ui-test = "1.8.1"
+ui-test = "1.8.2"
 mokkery = "2.7.2"
 
 [libraries]
