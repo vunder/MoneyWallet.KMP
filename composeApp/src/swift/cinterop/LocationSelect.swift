@@ -15,7 +15,7 @@ import Foundation
         isZoomEnabled = true
         isPitchEnabled = true
         showsUserLocation = true
-        showsUserTrackingButton = true
+//         showsUserTrackingButton = true
 
         let tapGesture = UITapGestureRecognizer(target: self, action: #selector(handleTap))
         addGestureRecognizer(tapGesture)
