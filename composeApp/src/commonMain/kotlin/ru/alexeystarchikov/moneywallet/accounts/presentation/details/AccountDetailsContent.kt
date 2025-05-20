@@ -36,11 +36,8 @@ fun AccountDetailsContent(
     modifier: Modifier,
     listState: LazyListState
 ) {
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         AnimatedVisibility(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(top = 55.dp),
             visible = transactions.itemCount == 0 && transactions.loadState.refresh != LoadState.Loading,
             enter = fadeIn(),
             exit = fadeOut()
@@ -55,7 +52,7 @@ fun AccountDetailsContent(
             )
         }
 
-        LazyColumn(modifier = modifier, state = listState) {
+        LazyColumn(state = listState) {
             items(
                 count = transactions.itemCount,
                 key = {
