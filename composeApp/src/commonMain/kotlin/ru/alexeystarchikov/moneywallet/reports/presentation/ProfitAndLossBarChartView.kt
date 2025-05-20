@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import kotlin.math.absoluteValue
 
 private val LOSS_COLOR = Color(0xFF, 0, 0, 0xCF)
 private val PROFIT_COLOR = Color(0, 0x80, 0, 0xCF)
@@ -87,7 +88,13 @@ fun ProfitAndLossBarChartView(
         modifier = modifier,
         xAxisModel = remember { CategoryAxisModel(dates) },
         yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
-        yAxisLabels = { HumanReadable.abbreviation(it) },
+        yAxisLabels = {
+            val text = HumanReadable.abbreviation(it.absoluteValue)
+            if (it < 0)
+                "-$text"
+            else
+                text
+        },
         zoomEnabled = true,
         allowIndependentZoom = true,
         panEnabled = true
