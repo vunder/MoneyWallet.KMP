@@ -91,7 +91,9 @@ actual fun LocationSelectionDialog(
     Surface(modifier = modifier) {
         Column {
             GoogleMap(
-                modifier = modifier.weight(1f),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
                 uiSettings = uiSettings,
                 properties = properties,
                 cameraPositionState = cameraPositionState,
