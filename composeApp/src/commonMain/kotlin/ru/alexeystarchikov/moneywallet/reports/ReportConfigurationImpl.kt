@@ -65,6 +65,10 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
                     preferences[stringPreferencesKey(key.name)] = value
                 }
 
+                value is Set<*> -> {
+                    preferences[stringSetPreferencesKey(key.name)] = value as Set<String>
+                }
+
                 value != null -> {
                     Log.e(
                         "",
