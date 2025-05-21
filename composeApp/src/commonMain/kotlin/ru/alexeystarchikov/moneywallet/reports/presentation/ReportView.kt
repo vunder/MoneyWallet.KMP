@@ -138,7 +138,7 @@ fun ReportViewScreen(
                             list = chartItems,
                             currency = reportCurrency
                         )
-                    } else {
+                    } else if (reportType != ReportClassType.None) {
                         ReportLineChartView(
                             modifier = viewModifier,
                             frequency = frequency,

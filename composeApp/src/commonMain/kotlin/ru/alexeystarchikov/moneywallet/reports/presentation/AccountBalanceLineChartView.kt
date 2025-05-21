@@ -25,11 +25,16 @@ import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
+import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
+import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -52,8 +57,15 @@ fun AccountBalanceLineChartView(
 
     val dateFormat = remember {
         when (frequency) {
-            ReportFrequency.Day, ReportFrequency.Week -> LocalDateTime.Format {
-                byUnicodePattern(currentPlatform.shortDateFormat)
+            ReportFrequency.Day, ReportFrequency.Week -> {
+                if (list.first().Date.year == list.last().Date.year)
+                    LocalDateTime.Format {
+                        dayOfMonth()
+                        char('.')
+                        monthNumber()
+                    }
+                else
+                    LocalDateTime.Format { byUnicodePattern(currentPlatform.shortDateFormat) }
             }
 
             ReportFrequency.Month -> LocalDateTime.Format {
@@ -67,7 +79,9 @@ fun AccountBalanceLineChartView(
     }
 
     val data = list.map { it as AccountChartItem }
-    val dates = data.maxBy { it.data.size }.data.map { dateFormat.format(it.Date) }
+    val dates = data.maxBy { it.data.size }.data.map {
+        it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+    }// .map { dateFormat.format(it.Date) }
     val min = data.flatMap { it.data }.minOf { it.Value }.toFloat()
     val max = data.flatMap { it.data }.maxOf { it.Value }.toFloat()
 
@@ -85,8 +99,21 @@ fun AccountBalanceLineChartView(
     ) {
         XYGraph(
             modifier = Modifier.fillMaxSize(),
-            xAxisModel = remember { CategoryAxisModel(dates) },
-            yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
+            xAxisModel = rememberLongLinearAxisModel(dates.first()..dates.last()),//remember { CategoryAxisModel(dates) },
+            yAxisModel = rememberFloatLinearAxisModel(
+                if (min == max)
+                    min..(min + 1)
+                else
+                    min..max,
+                minorTickCount = 0
+            ),
+            xAxisLabels = {
+                dateFormat.format(
+                    Instant.fromEpochMilliseconds(it)
+                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                )
+            },
+            xAxisTitle = "",
             yAxisLabels = { HumanReadable.abbreviation(it) },
             zoomEnabled = true,
             allowIndependentZoom = true,
@@ -96,7 +123,8 @@ fun AccountBalanceLineChartView(
                 LinePlot(
                     data = account.data.map { item ->
                         Point(
-                            dateFormat.format(item.Date),
+                            item.Date.toInstant(TimeZone.currentSystemDefault())
+                                .toEpochMilliseconds(),
                             item.Value.toFloat()
                         )
                     },

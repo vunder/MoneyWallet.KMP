@@ -87,7 +87,13 @@ fun ProfitAndLossBarChartView(
     XYGraph(
         modifier = modifier,
         xAxisModel = remember { CategoryAxisModel(dates) },
-        yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
+        yAxisModel = rememberFloatLinearAxisModel(
+            if (min == max)
+                min..(min + 1)
+            else
+                min..max,
+            minorTickCount = 0
+        ),
         yAxisLabels = {
             val text = HumanReadable.abbreviation(it.absoluteValue)
             if (it < 0)

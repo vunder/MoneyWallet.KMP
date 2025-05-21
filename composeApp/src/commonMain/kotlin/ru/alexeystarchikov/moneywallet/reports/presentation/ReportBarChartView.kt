@@ -34,7 +34,13 @@ fun ReportBarChartView(
     XYGraph(
         modifier = modifier,
         xAxisModel = remember { CategoryAxisModel(list.map { it.Title }) },
-        yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
+        yAxisModel = rememberFloatLinearAxisModel(
+            if (min == max)
+                min..(min + 1)
+            else
+                min..max,
+            minorTickCount = 0
+        ),
         yAxisTitle = "Population (Millions)"
     ) {
         VerticalBarPlot(

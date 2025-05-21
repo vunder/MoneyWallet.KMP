@@ -41,7 +41,12 @@ fun ChartContent(
     XYGraph(
         modifier = modifier,
         xAxisModel = remember(entries.size) { CategoryAxisModel(periods) },
-        yAxisModel = rememberFloatLinearAxisModel(min..max),
+        yAxisModel = rememberFloatLinearAxisModel(
+            if (min == max)
+                min..(min + 1)
+            else
+                min..max
+        ),
         xAxisTitle = null,
         yAxisTitle = null,
         xAxisLabels = { "" },

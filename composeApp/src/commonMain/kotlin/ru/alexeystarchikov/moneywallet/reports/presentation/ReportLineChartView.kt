@@ -16,15 +16,22 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.xygraph.AxisStyle
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
+import io.github.koalaplot.core.xygraph.LongLinearAxisModel
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
+import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
+import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -49,8 +56,16 @@ fun ReportLineChartView(
     val platform = koinInject<Platform>()
     val dateFormat = remember(frequency) {
         when (frequency) {
-            ReportFrequency.Day, ReportFrequency.Week ->
-                LocalDateTime.Format { byUnicodePattern(platform.shortDateFormat) }
+            ReportFrequency.Day, ReportFrequency.Week -> {
+                if (list.first().Date.year == list.last().Date.year)
+                    LocalDateTime.Format {
+                        dayOfMonth()
+                        char('.')
+                        monthNumber()
+                    }
+                else
+                    LocalDateTime.Format { byUnicodePattern(platform.shortDateFormat) }
+            }
 
             ReportFrequency.Month -> LocalDateTime.Format {
                 monthName(MonthNames(platform.getShortMonthNames()))
@@ -63,6 +78,8 @@ fun ReportLineChartView(
         }
     }
 
+    val dates =
+        list.map { it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds() }
     val min = list
         .minOf { it.Value }
         .toFloat()
@@ -72,16 +89,33 @@ fun ReportLineChartView(
 
     val color = Color(107, 212, 224)
     XYGraph(
+        xAxisModel = rememberLongLinearAxisModel(dates.first()..dates.last()),// CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
+        yAxisModel = rememberFloatLinearAxisModel(
+            if (min == max)
+                min..(min + 1)
+            else
+                min..max,
+            minorTickCount = 0
+        ),
         modifier = modifier,
-        xAxisModel = remember { CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
-        yAxisModel = rememberFloatLinearAxisModel(min..max, minorTickCount = 0),
+        xAxisLabels = {
+            dateFormat.format(
+                Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault())
+            )
+        },
+        xAxisTitle = "",
         yAxisLabels = { HumanReadable.abbreviation(it) },
+        panEnabled = true,
         zoomEnabled = true,
         allowIndependentZoom = true,
-        panEnabled = true
     ) {
         LinePlot(
-            data = list.map { Point(dateFormat.format(it.Date), it.Value.toFloat()) },
+            data = list.map {
+                Point(
+                    it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+                    it.Value.toFloat()
+                )
+            },
             lineStyle = LineStyle(brush = SolidColor(color), strokeWidth = 3.dp),
             symbol = {
                 Box(Modifier.drawBehind {
