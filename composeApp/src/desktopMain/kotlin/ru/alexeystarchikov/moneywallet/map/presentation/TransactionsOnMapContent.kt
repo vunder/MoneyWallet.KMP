@@ -5,7 +5,10 @@ import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
@@ -85,11 +88,13 @@ actual fun TransactionsOnMapContent(
         }
     }
 
-    LaunchedEffect(mode, points, map.mainMap.zoom) {
+    var zm by remember { mutableStateOf(map.mainMap.zoom) }
+
+    LaunchedEffect(mode, points, zm) {
         waypointPainter.waypoints = emptySet()
         if (mode == MapMode.Markers && points.isNotEmpty()) {
             // calculating clusters
-            Log.d("", "clustering points=${points.size} zoom=${map.mainMap.zoom}")
+            Log.d("", "clustering points=${points.size} zoom=${zm}")
             val tmpPoints = points.toMutableList()
             val res = mutableSetOf<LocationSelectWaypoint>()
             while (tmpPoints.isNotEmpty()) {
@@ -97,16 +102,28 @@ actual fun TransactionsOnMapContent(
                 val wp = LocationSelectWaypoint(false, p.lat, p.lon)
                 res.add(wp)
                 tmpPoints.remove(p)
+                val wp_px = map.mainMap.tileFactory.geoToPixel(wp.position, zm)
                 val iter = tmpPoints.iterator()
                 while (iter.hasNext()) {
                     val neighbour = iter.next()
-                    val distance = getDistanceInMeters(
-                        p.lat,
-                        p.lon,
-                        neighbour.lat,
-                        neighbour.lon
+//                    val distance = getDistanceInMeters(
+//                        p.lat,
+//                        p.lon,
+//                        neighbour.lat,
+//                        neighbour.lon
+//                    )
+//                    if (distance < 100 && zm > 2) {
+//                        wp.isTemp = true
+//                        iter.remove()
+//                    }
+                    val px = map.mainMap.tileFactory.geoToPixel(
+                        GeoPosition(
+                            neighbour.lat,
+                            neighbour.lon
+                        ), zm
                     )
-                    if (distance < 100 && map.mainMap.zoom > 2) {
+                    val distance = wp_px.distance(px)
+                    if (distance < 10 && zm > 2) {
                         wp.isTemp = true
                         iter.remove()
                     }
@@ -134,6 +151,7 @@ actual fun TransactionsOnMapContent(
                             mainMap,
                             onGeoBounds
                         )
+                        zm = mainMap.zoom
                     }
                     mainMap.setOverlayPainter(waypointPainter)
                 }
