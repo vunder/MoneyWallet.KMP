@@ -112,7 +112,7 @@ actual fun TransactionsOnMapContent(
 //                        pointNeighbour.lat,
 //                        pointNeighbour.lon
 //                    )
-//                    if (distanceInMeters < 100 && zm > 2) {
+//                    if (distanceInMeters < 100 && zm > 1) {
 //                        waypoint.isTemp = true
 //                        iterator.remove()
 //                    }
@@ -121,7 +121,7 @@ actual fun TransactionsOnMapContent(
                         zoomState
                     )
                     val distanceInPixels = basePointXY.distance(pointNeighbourXY)
-                    if (distanceInPixels < 10 && zoomState > 2) {
+                    if (distanceInPixels < 10 && zoomState > 1) {
                         waypoint.isTemp = true
                         iterator.remove()
                     }
