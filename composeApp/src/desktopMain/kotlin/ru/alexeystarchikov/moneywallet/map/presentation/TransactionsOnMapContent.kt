@@ -88,50 +88,48 @@ actual fun TransactionsOnMapContent(
         }
     }
 
-    var zm by remember { mutableStateOf(map.mainMap.zoom) }
+    var zoomState by remember { mutableStateOf(map.mainMap.zoom) }
 
-    LaunchedEffect(mode, points, zm) {
+    LaunchedEffect(mode, points, zoomState) {
         waypointPainter.waypoints = emptySet()
         if (mode == MapMode.Markers && points.isNotEmpty()) {
             // calculating clusters
-            Log.d("", "clustering points=${points.size} zoom=${zm}")
+            Log.d("", "clustering points=${points.size} zoom=${zoomState}")
             val tmpPoints = points.toMutableList()
-            val res = mutableSetOf<LocationSelectWaypoint>()
+            val waypoints = mutableSetOf<LocationSelectWaypoint>()
             while (tmpPoints.isNotEmpty()) {
-                val p = tmpPoints.first()
-                val wp = LocationSelectWaypoint(false, p.lat, p.lon)
-                res.add(wp)
-                tmpPoints.remove(p)
-                val wp_px = map.mainMap.tileFactory.geoToPixel(wp.position, zm)
-                val iter = tmpPoints.iterator()
-                while (iter.hasNext()) {
-                    val neighbour = iter.next()
-//                    val distance = getDistanceInMeters(
-//                        p.lat,
-//                        p.lon,
-//                        neighbour.lat,
-//                        neighbour.lon
+                val basePoint = tmpPoints.first()
+                val waypoint = LocationSelectWaypoint(false, basePoint.lat, basePoint.lon)
+                waypoints.add(waypoint)
+                tmpPoints.remove(basePoint)
+                val basePointXY = map.mainMap.tileFactory.geoToPixel(waypoint.position, zoomState)
+                val iterator = tmpPoints.iterator()
+                while (iterator.hasNext()) {
+                    val pointNeighbour = iterator.next()
+//                    val distanceInMeters = getDistanceInMeters(
+//                        basePoint.lat,
+//                        basePoint.lon,
+//                        pointNeighbour.lat,
+//                        pointNeighbour.lon
 //                    )
-//                    if (distance < 100 && zm > 2) {
-//                        wp.isTemp = true
-//                        iter.remove()
+//                    if (distanceInMeters < 100 && zm > 2) {
+//                        waypoint.isTemp = true
+//                        iterator.remove()
 //                    }
-                    val px = map.mainMap.tileFactory.geoToPixel(
-                        GeoPosition(
-                            neighbour.lat,
-                            neighbour.lon
-                        ), zm
+                    val pointNeighbourXY = map.mainMap.tileFactory.geoToPixel(
+                        GeoPosition(pointNeighbour.lat, pointNeighbour.lon),
+                        zoomState
                     )
-                    val distance = wp_px.distance(px)
-                    if (distance < 10 && zm > 2) {
-                        wp.isTemp = true
-                        iter.remove()
+                    val distanceInPixels = basePointXY.distance(pointNeighbourXY)
+                    if (distanceInPixels < 10 && zoomState > 2) {
+                        waypoint.isTemp = true
+                        iterator.remove()
                     }
                 }
             }
-            Log.d("", "points after clustering: ${res.size}")
-            waypointPainter.waypoints = res
-//            map.mainMap.updateUI()
+            Log.d("", "points after clustering: ${waypoints.size}")
+            waypointPainter.waypoints = waypoints
+            map.mainMap.updateUI()
         }
     }
 
@@ -151,7 +149,7 @@ actual fun TransactionsOnMapContent(
                             mainMap,
                             onGeoBounds
                         )
-                        zm = mainMap.zoom
+                        zoomState = mainMap.zoom
                     }
                     mainMap.setOverlayPainter(waypointPainter)
                 }
