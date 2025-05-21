@@ -644,16 +644,20 @@ compose.desktop {
 
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            includeAllModules = true
             packageName = "Money Wallet"
             packageVersion = getFullDesktopVersion()
             copyright = "Copyright © 2018-2025"
             vendor = "Aleksei Starchikov"
 
+            appResourcesRootDir.set(project.layout.projectDirectory.dir("resources"))
+
             linux {
-                iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
+                iconFile.set(File("resources/ic_icon.webp"))
             }
             macOS {
-                iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
+                packageBuildVersion = getVersionCode().toString()
+                iconFile.set(File("resources/icon.webp"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
                 dockName = "Money Wallet"
                 infoPlist {
@@ -685,7 +689,7 @@ compose.desktop {
                 }
             }
             windows {
-                iconFile.set(File("src/commonMain/composeResources/drawable/ic_icon.webp"))
+                iconFile.set(File("resources/icon.webp"))
             }
         }
     }
