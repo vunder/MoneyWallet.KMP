@@ -28,6 +28,11 @@ import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
 import java.awt.geom.Point2D
 import java.io.File
+import kotlin.math.PI
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 import kotlin.uuid.Uuid
 
 @Composable
@@ -80,6 +85,39 @@ actual fun TransactionsOnMapContent(
         }
     }
 
+    LaunchedEffect(mode, points, map.mainMap.zoom) {
+        waypointPainter.waypoints = emptySet()
+        if (mode == MapMode.Markers && points.isNotEmpty()) {
+            // calculating clusters
+            Log.d("", "clustering points=${points.size} zoom=${map.mainMap.zoom}")
+            val tmpPoints = points.toMutableList()
+            val res = mutableSetOf<LocationSelectWaypoint>()
+            while (tmpPoints.isNotEmpty()) {
+                val p = tmpPoints.first()
+                val wp = LocationSelectWaypoint(false, p.lat, p.lon)
+                res.add(wp)
+                tmpPoints.remove(p)
+                val iter = tmpPoints.iterator()
+                while (iter.hasNext()) {
+                    val neighbour = iter.next()
+                    val distance = getDistanceInMeters(
+                        p.lat,
+                        p.lon,
+                        neighbour.lat,
+                        neighbour.lon
+                    )
+                    if (distance < 100 && map.mainMap.zoom > 2) {
+                        wp.isTemp = true
+                        iter.remove()
+                    }
+                }
+            }
+            Log.d("", "points after clustering: ${res.size}")
+            waypointPainter.waypoints = res
+//            map.mainMap.updateUI()
+        }
+    }
+
     Surface(modifier = modifier) {
         SwingPanel(
             modifier = Modifier.fillMaxSize(),
@@ -102,9 +140,9 @@ actual fun TransactionsOnMapContent(
             },
             update = {
                 Log.d("", "update points=${points.size}")
-                waypointPainter.waypoints = points
-                    .map { x -> LocationSelectWaypoint(false, x.lat, x.lon, true) }
-                    .toSet()
+//                waypointPainter.waypoints = points
+//                    .map { x -> LocationSelectWaypoint(false, x.lat, x.lon, true) }
+//                    .toSet()
             }
         )
     }
@@ -131,4 +169,22 @@ private fun onViewportChange(
             ne.longitude
         )
     )
+}
+
+private fun getDistanceInMeters(
+    lat1: Double,
+    lon1: Double,
+    lat2: Double,
+    lon2: Double
+): Double {
+    val r = 6371e3 // metres
+    val f1 = lat1 * PI / 180.0 // φ, λ in radians
+    val f2 = lat2 * PI / 180.0
+    val df = (lat2 - lat1) * PI / 180.0
+    val dl = (lon2 - lon1) * PI / 180.0
+    val a = sin(df / 2) * sin(df / 2) +
+            cos(f1) * cos(f2) *
+            sin(dl / 2) * sin(dl / 2)
+    val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+    return r * c // in metres
 }
