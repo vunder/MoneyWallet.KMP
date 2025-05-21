@@ -8,6 +8,7 @@ import androidx.room.RoomRawQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
@@ -42,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
 
-@OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
+@OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class, FlowPreview::class)
 @Stable
 class MapViewModel(
     private val database: IMoneyWalletDatabase,
@@ -79,6 +81,7 @@ class MapViewModel(
 
     val mode = mViewMode.asStateFlow()
     val data = mBoundariesFlow
+        .debounce(300)
         .distinctUntilChanged()
         .onEach { Log.d("", "mBoundariesFlow=$it") }
         .flatMapLatest {
