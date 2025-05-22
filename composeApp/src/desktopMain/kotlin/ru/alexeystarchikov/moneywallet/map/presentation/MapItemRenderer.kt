@@ -5,7 +5,6 @@ import org.jxmapviewer.viewer.WaypointRenderer
 import java.awt.Color
 import java.awt.Font
 import java.awt.Graphics2D
-import java.awt.Polygon
 import kotlin.math.max
 
 class MapItemRenderer : WaypointRenderer<MapItem> {
@@ -33,11 +32,7 @@ class MapItemRenderer : WaypointRenderer<MapItem> {
                 )
             } else if (waypoint is MapItem.LocationSelect) {
                 graphics.color = waypoint.color
-                graphics.fillPolygon(Polygon().apply {
-                    addPoint(point.x.toInt(), point.y.toInt())
-                    addPoint(point.x.toInt() + 10, point.y.toInt() - 20)
-                    addPoint(point.x.toInt() - 10, point.y.toInt() - 20)
-                })
+                graphics.fillPolygon(getPolygon(point))
 //            val ba = ByteArrayInputStream(
 //            getDrawableResourceBytes(getSystemResourceEnvironment(), Res.drawable.ic_icon)
 //            )

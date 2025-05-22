@@ -230,7 +230,7 @@ fun main() {
             snapshotFlow { windowState.placement }
                 .debounce(300)
                 .collect { placement ->
-                    Log.d("", "placement=${placement}")
+                    Log.d("MainWindow", "placement=${placement}")
                     windowStateDataStore.edit {
                         it[stringPreferencesKey("placement")] = placement.name
                     }
@@ -240,7 +240,7 @@ fun main() {
             snapshotFlow { windowState.isMinimized }
                 .debounce(300)
                 .collect { isMinimized ->
-                    Log.d("", "isMinimized=${isMinimized}")
+                    Log.d("MainWindow", "isMinimized=${isMinimized}")
                     windowStateDataStore.edit {
                         it[booleanPreferencesKey("isMinimized")] = isMinimized
                     }
@@ -251,7 +251,7 @@ fun main() {
                 .debounce(300)
                 .filter { !windowState.isMinimized && windowState.placement == WindowPlacement.Floating }
                 .collect { position ->
-                    Log.d("", "position=${position}")
+                    Log.d("MainWindow", "position=${position}")
                     windowStateDataStore.edit {
                         it[longPreferencesKey("position")] =
                             packFloats(position.x.value, position.y.value)
@@ -263,7 +263,7 @@ fun main() {
                 .debounce(300)
                 .filter { !windowState.isMinimized && windowState.placement == WindowPlacement.Floating }
                 .collect { size ->
-                    Log.d("", "size=${size}")
+                    Log.d("MainWindow", "size=${size}")
                     windowStateDataStore.edit {
                         it[longPreferencesKey("size")] =
                             packFloats(size.width.value, size.height.value)

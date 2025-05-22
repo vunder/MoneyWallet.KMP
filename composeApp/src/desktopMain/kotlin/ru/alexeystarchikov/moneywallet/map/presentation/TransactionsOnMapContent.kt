@@ -29,8 +29,10 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
+import java.awt.Polygon
 import java.awt.geom.Point2D
 import java.io.File
+import javax.swing.JToolTip
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -84,20 +86,7 @@ actual fun TransactionsOnMapContent(
         }
     }
 
-    val waypointPainter = remember {
-        WaypointPainter<MapItem>().apply {
-            setRenderer(MapItemRenderer())
-        }
-    }
-
     var zoomState by remember { mutableStateOf(map.mainMap.zoom) }
-
-    LaunchedEffect(mode, points, zoomState) {
-        if (mode == MapMode.Markers) {
-            waypointPainter.waypoints = map.mainMap.getMapItemsFromPoints(points)
-            map.mainMap.updateUI()
-        }
-    }
 
     Surface(modifier = modifier) {
         SwingPanel(
@@ -117,14 +106,38 @@ actual fun TransactionsOnMapContent(
                         )
                         zoomState = mainMap.zoom
                     }
-                    mainMap.setOverlayPainter(waypointPainter)
+                    val tooltip = JToolTip().apply {
+                        tipText = "foo"
+                        component = mainMap
+                    }
+                    mainMap.add(tooltip)
+                    val mouseMoveAdapter = MouseMoveAdapter(tooltip)
+                    mainMap.addMouseMotionListener(mouseMoveAdapter)
+                    mainMap.setOverlayPainter(WaypointPainter<MapItem>().apply {
+                        setRenderer(MapItemRenderer())
+                    })
                 }
             },
-            update = {
+            update = { map ->
                 Log.d("", "update points=${points.size}")
-//                waypointPainter.waypoints = points
-//                    .map { x -> LocationSelectWaypoint(false, x.lat, x.lon, true) }
-//                    .toSet()
+                if (mode == MapMode.Markers) {
+                    (map.mainMap.overlayPainter as? WaypointPainter<MapItem>)?.let { waypointPainter ->
+                        val waypoints = map.mainMap.getMapItemsFromPoints(points)
+                        waypointPainter.waypoints = waypoints
+                        val locationPoints = waypoints.filterIsInstance<MapItem.LocationSelect>()
+                        map.mainMap.mouseMotionListeners
+                            .filterIsInstance<MouseMoveAdapter>()
+                            .forEach {
+                                it.topLeft.setLocation(
+                                    map.mainMap.viewportBounds.x,
+                                    map.mainMap.viewportBounds.y
+                                )
+                                it.points =
+                                    locationPoints.map { p -> getPolygon(map.mainMap, p.position) }
+                            }
+                    }
+                    map.mainMap.updateUI()
+                }
             }
         )
     }
@@ -230,3 +243,15 @@ private fun JXMapViewer.getMapItemsFromPoints(points: List<TransactionInfo>): Se
 
     return waypoints
 }
+
+fun getPolygon(map: JXMapViewer, position: GeoPosition): Polygon {
+    val point = map.tileFactory.geoToPixel(position, map.zoom)
+    return getPolygon(point)
+}
+
+fun getPolygon(point: Point2D): Polygon =
+    Polygon().apply {
+        addPoint(point.x.toInt(), point.y.toInt())
+        addPoint(point.x.toInt() + 10, point.y.toInt() - 20)
+        addPoint(point.x.toInt() - 10, point.y.toInt() - 20)
+    }
