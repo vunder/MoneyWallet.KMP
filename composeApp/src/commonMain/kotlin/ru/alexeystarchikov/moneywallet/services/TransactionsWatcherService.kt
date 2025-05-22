@@ -143,8 +143,8 @@ class TransactionsWatcherService(
             val reviewHelper = DashboardHelper(_yearMonth)
             if (!isTransfer) {
                 //Day
-                if (transaction.Date!! > reviewHelper.dayStart!!
-                    && transaction.Date!! < reviewHelper.dayEnd!!
+                if (transaction.Date!! > reviewHelper.dayStart
+                    && transaction.Date!! < reviewHelper.dayEnd
                 ) {
                     if (positiveAmount) {
                         accessor.updateDailyIncome {
@@ -157,8 +157,8 @@ class TransactionsWatcherService(
                     }
                 }
                 //Week
-                if (transaction.Date!! > reviewHelper.weekStart!!
-                    && transaction.Date!! < reviewHelper.weekEnd!!
+                if (transaction.Date!! > reviewHelper.weekStart
+                    && transaction.Date!! < reviewHelper.weekEnd
                 ) {
                     if (positiveAmount) {
                         accessor.updateWeeklyIncome {
@@ -171,8 +171,8 @@ class TransactionsWatcherService(
                     }
                 }
                 //Month
-                if (transaction.Date!! > reviewHelper.monthStart!!
-                    && transaction.Date!! < reviewHelper.monthEnd!!
+                if (transaction.Date!! > reviewHelper.monthStart
+                    && transaction.Date!! < reviewHelper.monthEnd
                 ) {
                     if (positiveAmount) {
                         accessor.updateMonthlyIncome {
@@ -185,8 +185,8 @@ class TransactionsWatcherService(
                     }
                 }
                 //Year
-                if (transaction.Date!! > reviewHelper.yearStart!!
-                    && transaction.Date!! < reviewHelper.yearEnd!!
+                if (transaction.Date!! > reviewHelper.yearStart
+                    && transaction.Date!! < reviewHelper.yearEnd
                 ) {
                     if (positiveAmount) {
                         accessor.updateYearlyIncome {

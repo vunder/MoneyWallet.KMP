@@ -167,14 +167,14 @@ class DashboardViewModel(
             val calendar = LocalDateTime.fromEpochMilliseconds(accessor.lastUpdateDate)
             val reviewHelper = DashboardHelper(month)
             if (forceUpdate
-                || calendar < reviewHelper.dayStart!!
-                || calendar > reviewHelper.dayEnd!!
-                || calendar < reviewHelper.weekStart!!
-                || calendar > reviewHelper.weekEnd!!
-                || calendar < reviewHelper.monthStart!!
-                || calendar > reviewHelper.monthEnd!!
-                || calendar < reviewHelper.yearStart!!
-                || calendar > reviewHelper.yearEnd!!
+                || calendar < reviewHelper.dayStart
+                || calendar > reviewHelper.dayEnd
+                || calendar < reviewHelper.weekStart
+                || calendar > reviewHelper.weekEnd
+                || calendar < reviewHelper.monthStart
+                || calendar > reviewHelper.monthEnd
+                || calendar < reviewHelper.yearStart
+                || calendar > reviewHelper.yearEnd
             ) {
                 val incomesQuery = StringBuilder()
                     .append("SELECT total(\"Transaction\".Amount * (")
@@ -185,8 +185,8 @@ class DashboardViewModel(
                     .append(SQLQueryHelper.currencyRateStatement)
                     .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)")
                 if (forceUpdate
-                    || calendar < reviewHelper.dayStart!!
-                    || calendar > reviewHelper.dayEnd!!
+                    || calendar < reviewHelper.dayStart
+                    || calendar > reviewHelper.dayEnd
                 ) {
                     val dailyIncomeValue = database.transactionDao.sumTransactions(
                         RoomRawQuery(incomesQuery.toString()) {
@@ -205,8 +205,8 @@ class DashboardViewModel(
                     accessor.updateDailyExpense { dailyExpenseValue }
                 }
                 if (forceUpdate
-                    || calendar < reviewHelper.weekStart!!
-                    || calendar > reviewHelper.weekEnd!!
+                    || calendar < reviewHelper.weekStart
+                    || calendar > reviewHelper.weekEnd
                 ) {
                     val weeklyIncomeValue = database.transactionDao.sumTransactions(
                         RoomRawQuery(incomesQuery.toString()) {
@@ -225,8 +225,8 @@ class DashboardViewModel(
                     accessor.updateWeeklyExpense { weeklyExpenseValue }
                 }
                 if (forceUpdate
-                    || calendar < reviewHelper.monthStart!!
-                    || calendar > reviewHelper.monthEnd!!
+                    || calendar < reviewHelper.monthStart
+                    || calendar > reviewHelper.monthEnd
                 ) {
                     val monthlyIncomeValue = database.transactionDao.sumTransactions(
                         RoomRawQuery(incomesQuery.toString()) {
@@ -245,8 +245,8 @@ class DashboardViewModel(
                     accessor.updateMonthlyExpense { monthlyExpenseValue }
                 }
                 if (forceUpdate
-                    || calendar < reviewHelper.yearStart!!
-                    || calendar > reviewHelper.yearEnd!!
+                    || calendar < reviewHelper.yearStart
+                    || calendar > reviewHelper.yearEnd
                 ) {
                     val yearlyIncomeValue = database.transactionDao.sumTransactions(
                         RoomRawQuery(incomesQuery.toString()) {

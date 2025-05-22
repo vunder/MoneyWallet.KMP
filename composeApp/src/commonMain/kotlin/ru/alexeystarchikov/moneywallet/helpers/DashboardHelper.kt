@@ -10,21 +10,21 @@ import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.currentPlatform
 
 class DashboardHelper(locale: String, date: LocalDateTime, startMonth: Int) {
-    var dayStart: LocalDateTime? = null
+    lateinit var dayStart: LocalDateTime
         private set
-    var dayEnd: LocalDateTime? = null
+    lateinit var dayEnd: LocalDateTime
         private set
-    var weekStart: LocalDateTime? = null
+    lateinit var weekStart: LocalDateTime
         private set
-    var weekEnd: LocalDateTime? = null
+    lateinit var weekEnd: LocalDateTime
         private set
-    var monthStart: LocalDateTime? = null
+    lateinit var monthStart: LocalDateTime
         private set
-    var monthEnd: LocalDateTime? = null
+    lateinit var monthEnd: LocalDateTime
         private set
-    var yearStart: LocalDateTime? = null
+    lateinit var yearStart: LocalDateTime
         private set
-    var yearEnd: LocalDateTime? = null
+    lateinit var yearEnd: LocalDateTime
         private set
 
     constructor(startMonth: Int) : this(
