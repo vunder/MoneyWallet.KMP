@@ -33,11 +33,6 @@ import java.awt.Polygon
 import java.awt.geom.Point2D
 import java.io.File
 import javax.swing.JToolTip
-import kotlin.math.PI
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
 import kotlin.uuid.Uuid
 
 @Composable
@@ -93,97 +88,95 @@ actual fun TransactionsOnMapContent(
     var centerPositionState by rememberSaveable { mutableStateOf(mapKit.mainMap.centerPosition) }
     var zoomState by rememberSaveable { mutableStateOf(mapKit.mainMap.zoom) }
 
-//    Surface(modifier = modifier) {
-        SwingPanel(
-            modifier = modifier.fillMaxSize(),
-            factory = {
-                mapKit.apply {
-                    if (cameraMoved) {
-                        Log.d("", "restore center=$centerPositionState zoom=$zoomState")
-                        mapKit.addressLocation = centerPositionState
-                        mapKit.setZoom(zoomState)
-                    }
+    SwingPanel(
+        modifier = modifier.fillMaxSize(),
+        factory = {
+            mapKit.apply {
+                if (cameraMoved) {
+                    Log.d("", "restore center=$centerPositionState zoom=$zoomState")
+                    mapKit.addressLocation = centerPositionState
+                    mapKit.setZoom(zoomState)
+                }
 
-                    val tooltip = JToolTip().apply {
-                        component = mainMap
-                        isVisible = false
-                    }
-                    mainMap.add(tooltip)
+                val tooltip = JToolTip().apply {
+                    component = mainMap
+                    isVisible = false
+                }
+                mainMap.add(tooltip)
 
-                    mainMap.addPropertyChangeListener("center") {
-                        onViewportChange(
-                            mainMap,
-                            onGeoBounds
-                        )
-                        centerPositionState = mainMap.centerPosition
-                    }
-                    mainMap.addPropertyChangeListener("zoom") {
-                        onViewportChange(
-                            mainMap,
-                            onGeoBounds
-                        )
-                        zoomState = mainMap.zoom
-                    }
-
-                    val mouseMoveAdapter = MouseMoveAdapter(tooltip)
-                    mainMap.addMouseMotionListener(mouseMoveAdapter)
-                    mainMap.setOverlayPainter(WaypointPainter<MapItem>().apply {
-                        setRenderer(MapItemRenderer())
-                    })
-                    mainMap.addMouseListener(
-                        MouseClickAdapter(
-                            onClick = {
-                                tooltip.isVisible = false
-                                Log.d("", "saved center=$centerPositionState zoom=$zoomState")
-                                onMarkerClick(it)
-                            }
-                        )
+                mainMap.addPropertyChangeListener("center") {
+                    onViewportChange(
+                        mainMap,
+                        onGeoBounds
                     )
+                    centerPositionState = mainMap.centerPosition
                 }
-            },
-            update = { map ->
-                Log.d("", "update points=${points.size}")
-                if (mode == MapMode.Markers) {
-                    (map.mainMap.overlayPainter as? WaypointPainter<MapItem>)?.let { waypointPainter ->
-                        val waypoints = map.mainMap.getMapItemsFromPoints(points)
-                        waypointPainter.waypoints = waypoints
-                        val locationPoints = waypoints.filterIsInstance<MapItem.LocationSelect>()
-                        map.mainMap.mouseMotionListeners
-                            .filterIsInstance<MouseMoveAdapter>()
-                            .forEach {
-                                it.topLeft.setLocation(
-                                    map.mainMap.viewportBounds.x,
-                                    map.mainMap.viewportBounds.y
-                                )
-                                it.points =
-                                    locationPoints.map { p ->
-                                        getPolygon(
-                                            map.mainMap,
-                                            p.position
-                                        ) to p.label
-                                    }
-                            }
-                        map.mainMap.mouseListeners
-                            .filterIsInstance<MouseClickAdapter>()
-                            .forEach {
-                                it.topLeft.setLocation(
-                                    map.mainMap.viewportBounds.x,
-                                    map.mainMap.viewportBounds.y
-                                )
-                                it.points =
-                                    locationPoints.map { p ->
-                                        getPolygon(
-                                            map.mainMap,
-                                            p.position
-                                        ) to p.id
-                                    }
-                            }
-                    }
-                    map.mainMap.updateUI()
+                mainMap.addPropertyChangeListener("zoom") {
+                    onViewportChange(
+                        mainMap,
+                        onGeoBounds
+                    )
+                    zoomState = mainMap.zoom
                 }
+
+                val mouseMoveAdapter = MouseMoveAdapter(tooltip)
+                mainMap.addMouseMotionListener(mouseMoveAdapter)
+                mainMap.setOverlayPainter(WaypointPainter<MapItem>().apply {
+                    setRenderer(MapItemRenderer())
+                })
+                mainMap.addMouseListener(
+                    MouseClickAdapter(
+                        onClick = {
+                            tooltip.isVisible = false
+                            Log.d("", "saved center=$centerPositionState zoom=$zoomState")
+                            onMarkerClick(it)
+                        }
+                    )
+                )
             }
-        )
-//    }
+        },
+        update = { map ->
+            Log.d("", "update points=${points.size}")
+            if (mode == MapMode.Markers) {
+                (map.mainMap.overlayPainter as? WaypointPainter<MapItem>)?.let { waypointPainter ->
+                    val waypoints = map.mainMap.getMapItemsFromPoints(points)
+                    waypointPainter.waypoints = waypoints
+                    val locationPoints = waypoints.filterIsInstance<MapItem.LocationSelect>()
+                    map.mainMap.mouseMotionListeners
+                        .filterIsInstance<MouseMoveAdapter>()
+                        .forEach {
+                            it.topLeft.setLocation(
+                                map.mainMap.viewportBounds.x,
+                                map.mainMap.viewportBounds.y
+                            )
+                            it.points =
+                                locationPoints.map { p ->
+                                    getPolygon(
+                                        map.mainMap,
+                                        p.position
+                                    ) to p.label
+                                }
+                        }
+                    map.mainMap.mouseListeners
+                        .filterIsInstance<MouseClickAdapter>()
+                        .forEach {
+                            it.topLeft.setLocation(
+                                map.mainMap.viewportBounds.x,
+                                map.mainMap.viewportBounds.y
+                            )
+                            it.points =
+                                locationPoints.map { p ->
+                                    getPolygon(
+                                        map.mainMap,
+                                        p.position
+                                    ) to p.id
+                                }
+                        }
+                }
+                map.mainMap.updateUI()
+            }
+        }
+    )
 }
 
 private fun onViewportChange(
@@ -210,23 +203,23 @@ private fun onViewportChange(
     )
 }
 
-private fun getDistanceInMeters(
-    lat1: Double,
-    lon1: Double,
-    lat2: Double,
-    lon2: Double
-): Double {
-    val r = 6371e3 // metres
-    val f1 = lat1 * PI / 180.0 // φ, λ in radians
-    val f2 = lat2 * PI / 180.0
-    val df = (lat2 - lat1) * PI / 180.0
-    val dl = (lon2 - lon1) * PI / 180.0
-    val a = sin(df / 2) * sin(df / 2) +
-            cos(f1) * cos(f2) *
-            sin(dl / 2) * sin(dl / 2)
-    val c = 2 * atan2(sqrt(a), sqrt(1 - a))
-    return r * c // in metres
-}
+//private fun getDistanceInMeters(
+//    lat1: Double,
+//    lon1: Double,
+//    lat2: Double,
+//    lon2: Double
+//): Double {
+//    val r = 6371e3 // metres
+//    val f1 = lat1 * PI / 180.0 // φ, λ in radians
+//    val f2 = lat2 * PI / 180.0
+//    val df = (lat2 - lat1) * PI / 180.0
+//    val dl = (lon2 - lon1) * PI / 180.0
+//    val a = sin(df / 2) * sin(df / 2) +
+//            cos(f1) * cos(f2) *
+//            sin(dl / 2) * sin(dl / 2)
+//    val c = 2 * atan2(sqrt(a), sqrt(1 - a))
+//    return r * c // in metres
+//}
 
 private const val MinZoomLevel = 1
 private const val PointsGroupingRadius = 40//14 - 20, 10 - 30, 4 - 40
