@@ -6,6 +6,7 @@ import java.awt.Color
 import java.awt.Font
 import java.awt.Graphics2D
 import java.awt.Polygon
+import kotlin.math.max
 
 class MapItemRenderer : WaypointRenderer<MapItem> {
     override fun paintWaypoint(parentGraphics: Graphics2D, map: JXMapViewer, waypoint: MapItem) {
@@ -13,9 +14,7 @@ class MapItemRenderer : WaypointRenderer<MapItem> {
         try {
             val point = map.tileFactory.geoToPixel(waypoint.position, map.zoom)
             if (waypoint is MapItem.Cluster) {
-                graphics.color = waypoint.color
-                graphics.fillOval(point.x.toInt() - 13, point.y.toInt() - 13, 26, 26)
-                // Text
+                // Cluster label
                 val label = waypoint.count.toString()
                 graphics.font = graphics.font.deriveFont(Font.BOLD, graphics.font.size + 4f)
                 val metrics = graphics.fontMetrics
@@ -23,6 +22,15 @@ class MapItemRenderer : WaypointRenderer<MapItem> {
                 val th: Int = metrics.ascent
                 graphics.color = Color.black
                 graphics.drawString(label, point.x.toInt() - tw / 2, point.y.toInt() + th / 2 - 1)
+                // Cluster circle
+                val diameter = max(tw, th) + 6
+                graphics.color = waypoint.color
+                graphics.fillOval(
+                    point.x.toInt() - diameter / 2,
+                    point.y.toInt() - diameter / 2,
+                    diameter,
+                    diameter
+                )
             } else if (waypoint is MapItem.LocationSelect) {
                 graphics.color = waypoint.color
                 graphics.fillPolygon(Polygon().apply {
