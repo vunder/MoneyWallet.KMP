@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.map.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -51,7 +50,7 @@ actual fun TransactionsOnMapContent(
     onGeoBounds: (GeoBounds) -> Unit,
     onMarkerClick: (Uuid) -> Unit
 ) {
-    val map = remember {
+    val mapKit = remember {
         JXMapKit().apply {
             val info: TileFactoryInfo = OSMTileFactoryInfo()
             val tileFactory = DefaultTileFactory(info)
@@ -79,30 +78,30 @@ actual fun TransactionsOnMapContent(
         cameraFlow.collect {
             if (!cameraMoved) {
                 if (it != null) {
-                    map.addressLocation = GeoPosition(it.first, it.second)
-                    map.setZoom(1)
+                    mapKit.addressLocation = GeoPosition(it.first, it.second)
+                    mapKit.setZoom(1)
                 } else {
 //                map.setZoom(10)
-                    map.addressLocation = GeoPosition(48.308888618124726, 15.719890594482422)
-                    map.setZoom(14)
+                    mapKit.addressLocation = GeoPosition(48.308888618124726, 15.719890594482422)
+                    mapKit.setZoom(14)
                 }
                 cameraMoved = true
             }
         }
     }
 
-    var centerPositionState by rememberSaveable { mutableStateOf(map.mainMap.centerPosition) }
-    var zoomState by rememberSaveable { mutableStateOf(map.mainMap.zoom) }
+    var centerPositionState by rememberSaveable { mutableStateOf(mapKit.mainMap.centerPosition) }
+    var zoomState by rememberSaveable { mutableStateOf(mapKit.mainMap.zoom) }
 
-    Surface(modifier = modifier) {
+//    Surface(modifier = modifier) {
         SwingPanel(
-            modifier = Modifier.fillMaxSize(),
+            modifier = modifier.fillMaxSize(),
             factory = {
-                map.apply {
+                mapKit.apply {
                     if (cameraMoved) {
                         Log.d("", "restore center=$centerPositionState zoom=$zoomState")
-                        map.addressLocation = centerPositionState
-                        map.setZoom(zoomState)
+                        mapKit.addressLocation = centerPositionState
+                        mapKit.setZoom(zoomState)
                     }
 
                     val tooltip = JToolTip().apply {
@@ -184,7 +183,7 @@ actual fun TransactionsOnMapContent(
                 }
             }
         )
-    }
+//    }
 }
 
 private fun onViewportChange(
