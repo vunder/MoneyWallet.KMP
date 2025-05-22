@@ -534,6 +534,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_18
         targetCompatibility = JavaVersion.VERSION_18
+        isCoreLibraryDesugaringEnabled = true
     }
     composeCompiler {
         if (project.findProperty("composeCompilerReports") == "true") {
@@ -618,6 +619,8 @@ buildkonfig {
 //val rustoreImplementation by configurations
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
+
     // For ui tests
 //    androidTestImplementation(libs.ui.test.junit4.android)
 //    debugImplementation(libs.ui.test.manifest)
