@@ -8,6 +8,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -72,32 +73,50 @@ actual fun TransactionsOnMapContent(
         }
     }
 
+    var cameraMoved by rememberSaveable { mutableStateOf(false) }
     val cameraFlow = snapshotFlow { cameraPosition.value }
     LaunchedEffect(Unit) {
         cameraFlow.collect {
-            if (it != null) {
-                map.addressLocation = GeoPosition(it.first, it.second)
-                map.setZoom(1)
-            } else {
+            if (!cameraMoved) {
+                if (it != null) {
+                    map.addressLocation = GeoPosition(it.first, it.second)
+                    map.setZoom(1)
+                } else {
 //                map.setZoom(10)
-                map.addressLocation = GeoPosition(48.308888618124726, 15.719890594482422)
-                map.setZoom(14)
+                    map.addressLocation = GeoPosition(48.308888618124726, 15.719890594482422)
+                    map.setZoom(14)
+                }
+                cameraMoved = true
             }
         }
     }
 
-    var zoomState by remember { mutableStateOf(map.mainMap.zoom) }
+    var centerPositionState by rememberSaveable { mutableStateOf(map.mainMap.centerPosition) }
+    var zoomState by rememberSaveable { mutableStateOf(map.mainMap.zoom) }
 
     Surface(modifier = modifier) {
         SwingPanel(
             modifier = Modifier.fillMaxSize(),
             factory = {
                 map.apply {
+                    if (cameraMoved) {
+                        Log.d("", "restore center=$centerPositionState zoom=$zoomState")
+                        map.addressLocation = centerPositionState
+                        map.setZoom(zoomState)
+                    }
+
+                    val tooltip = JToolTip().apply {
+                        component = mainMap
+                        isVisible = false
+                    }
+                    mainMap.add(tooltip)
+
                     mainMap.addPropertyChangeListener("center") {
                         onViewportChange(
                             mainMap,
                             onGeoBounds
                         )
+                        centerPositionState = mainMap.centerPosition
                     }
                     mainMap.addPropertyChangeListener("zoom") {
                         onViewportChange(
@@ -106,11 +125,7 @@ actual fun TransactionsOnMapContent(
                         )
                         zoomState = mainMap.zoom
                     }
-                    val tooltip = JToolTip().apply {
-                        tipText = "foo"
-                        component = mainMap
-                    }
-                    mainMap.add(tooltip)
+
                     val mouseMoveAdapter = MouseMoveAdapter(tooltip)
                     mainMap.addMouseMotionListener(mouseMoveAdapter)
                     mainMap.setOverlayPainter(WaypointPainter<MapItem>().apply {
@@ -142,7 +157,27 @@ actual fun TransactionsOnMapContent(
                                     map.mainMap.viewportBounds.y
                                 )
                                 it.points =
-                                    locationPoints.map { p -> getPolygon(map.mainMap, p.position) }
+                                    locationPoints.map { p ->
+                                        getPolygon(
+                                            map.mainMap,
+                                            p.position
+                                        ) to p.label
+                                    }
+                            }
+                        map.mainMap.mouseListeners
+                            .filterIsInstance<MouseClickAdapter>()
+                            .forEach {
+                                it.topLeft.setLocation(
+                                    map.mainMap.viewportBounds.x,
+                                    map.mainMap.viewportBounds.y
+                                )
+                                it.points =
+                                    locationPoints.map { p ->
+                                        getPolygon(
+                                            map.mainMap,
+                                            p.position
+                                        ) to p.id
+                                    }
                             }
                     }
                     map.mainMap.updateUI()
@@ -242,7 +277,12 @@ private fun JXMapViewer.getMapItemsFromPoints(points: List<TransactionInfo>): Se
             )
             waypoints.add(cluster)
         } else {
-            val waypoint = MapItem.LocationSelect(basePoint.lat, basePoint.lon)
+            val waypoint = MapItem.LocationSelect(
+                basePoint.id,
+                basePoint.lat,
+                basePoint.lon,
+                "${basePoint.date}: ${basePoint.amount}"
+            )
             waypoints.add(waypoint)
         }
     }
