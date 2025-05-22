@@ -77,14 +77,16 @@ actual fun TransactionsOnMapContent(
                 map.addressLocation = GeoPosition(it.first, it.second)
                 map.setZoom(1)
             } else {
-                map.setZoom(10)
+//                map.setZoom(10)
+                map.addressLocation = GeoPosition(48.308888618124726, 15.719890594482422)
+                map.setZoom(14)
             }
         }
     }
 
     val waypointPainter = remember {
-        WaypointPainter<LocationSelectWaypoint>().apply {
-            setRenderer(LocationSelectWaypointRenderer())
+        WaypointPainter<MapItem>().apply {
+            setRenderer(MapItemRenderer())
         }
     }
 
@@ -96,13 +98,15 @@ actual fun TransactionsOnMapContent(
             // calculating clusters
             Log.d("", "clustering points=${points.size} zoom=${zoomState}")
             val tmpPoints = points.toMutableList()
-            val waypoints = mutableSetOf<LocationSelectWaypoint>()
+            val waypoints = mutableSetOf<MapItem>()
             while (tmpPoints.isNotEmpty()) {
                 val basePoint = tmpPoints.first()
-                val waypoint = LocationSelectWaypoint(false, basePoint.lat, basePoint.lon)
-                waypoints.add(waypoint)
+                var clusterCounter = 1
                 tmpPoints.remove(basePoint)
-                val basePointXY = map.mainMap.tileFactory.geoToPixel(waypoint.position, zoomState)
+                val basePointXY = map.mainMap.tileFactory.geoToPixel(
+                    GeoPosition(basePoint.lat, basePoint.lon),
+                    zoomState
+                )
                 val iterator = tmpPoints.iterator()
                 while (iterator.hasNext()) {
                     val pointNeighbour = iterator.next()
@@ -122,12 +126,26 @@ actual fun TransactionsOnMapContent(
                     )
                     val distanceInPixels = basePointXY.distance(pointNeighbourXY)
                     if (distanceInPixels < 10 && zoomState > 1) {
-                        waypoint.isTemp = true
+                        ++clusterCounter
                         iterator.remove()
                     }
                 }
+
+                if (clusterCounter > 1) {
+                    val cluster = MapItem.Cluster(
+                        basePoint.lat,
+                        basePoint.lon,
+                        clusterCounter
+                    )
+                    waypoints.add(cluster)
+                } else {
+                    val waypoint = MapItem.LocationSelect(basePoint.lat, basePoint.lon)
+                    waypoints.add(waypoint)
+                }
             }
-            Log.d("", "points after clustering: ${waypoints.size}")
+            val pCount = waypoints.count { it is MapItem.LocationSelect }
+            val cCount = waypoints.count { it is MapItem.Cluster }
+            Log.d("", "points after clustering: $pCount, clusters: $cCount")
             waypointPainter.waypoints = waypoints
             map.mainMap.updateUI()
         }
@@ -168,6 +186,7 @@ private fun onViewportChange(
     map: JXMapViewer,
     callback: (GeoBounds) -> Unit
 ) {
+    Log.d("Map Viewport", "center=${map.centerPosition} zoom=${map.zoom}")
     val vp = map.viewportBounds
     val sw = map.tileFactory.pixelToGeo(
         Point2D.Float(vp.x.toFloat(), vp.y.toFloat() + vp.height),
