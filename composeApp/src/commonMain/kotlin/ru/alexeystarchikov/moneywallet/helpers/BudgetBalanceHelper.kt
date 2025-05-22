@@ -24,8 +24,8 @@ object BudgetBalanceHelper {
     suspend fun getBudgetBalance(
         budgetId: Uuid,
         db: IMoneyWalletDatabase,
-        startDate: LocalDateTime?,
-        endDate: LocalDateTime?
+        startDate: LocalDateTime,
+        endDate: LocalDateTime
     ): BigDecimal {
         val budgetAccounts = db.budgetDao.getAccounts(budgetId)
         val budgetCategories = db.budgetDao.getCategories(budgetId)

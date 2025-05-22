@@ -12,6 +12,7 @@ import kotlinx.io.writeString
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsSqlQuery
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.getUuid
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
@@ -137,7 +138,9 @@ class CsvDataExporter(
                         ExportField.Date -> {
                             val dateText =
                                 stmt.getText(stmtColumns["Date"] ?: throw Throwable("No date"))
-                            row[field.toString()] = sdf.format(DateTypeConverter.toDate(dateText))
+                            row[field.toString()] = sdf.format(
+                                DateTypeConverter.toDate(dateText) ?: currentLocalDateTime()
+                            )
                         }
 
                         ExportField.Number -> {

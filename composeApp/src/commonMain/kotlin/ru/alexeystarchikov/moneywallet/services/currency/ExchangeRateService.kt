@@ -9,6 +9,7 @@ import io.ktor.http.appendPathSegments
 import io.ktor.http.isSuccess
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toInstant
 import kotlinx.serialization.KSerializer
@@ -24,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import kotlin.coroutines.cancellation.CancellationException
 
 class ExchangeRateService(private val client: HttpClient) {
+    @OptIn(FormatStringsInDatetimeFormats::class)
     object DateSerializer : KSerializer<LocalDateTime> {
         private const val dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
         private val shortFormat = LocalDateTime.Format { byUnicodePattern(dateFormat) }

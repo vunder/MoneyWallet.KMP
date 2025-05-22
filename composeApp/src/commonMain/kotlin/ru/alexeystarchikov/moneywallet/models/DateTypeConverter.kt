@@ -26,9 +26,9 @@ object DateTypeConverter {
     }
 
     @TypeConverter
-    fun toDate(value: String?): LocalDateTime {
+    fun toDate(value: String?): LocalDateTime? {
         return try {
-            if (value.isNullOrBlank()) currentLocalDateTime() else LocalDateTime.parse(value, FMT)//.replace("T", ""))
+            if (value.isNullOrBlank()) null else LocalDateTime.parse(value, FMT)//.replace("T", ""))
         } catch (e: Throwable) {
             val hexValue = (value ?: "")
                 .encodeToByteArray()
@@ -51,8 +51,12 @@ object DateTypeConverter {
         }
     }
 
+    fun toString(value: LocalDateTime): String {
+        return value.format(FMT)
+    }
+
     @TypeConverter
-    fun toString(value: LocalDateTime?): String {
-        return value?.format(FMT) ?: ""
+    fun toNullableString(value: LocalDateTime?): String? {
+        return value?.format(FMT)
     }
 }
