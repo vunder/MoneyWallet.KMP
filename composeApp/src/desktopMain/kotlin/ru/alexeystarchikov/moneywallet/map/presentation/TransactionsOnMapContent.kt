@@ -116,6 +116,15 @@ actual fun TransactionsOnMapContent(
                     mainMap.setOverlayPainter(WaypointPainter<MapItem>().apply {
                         setRenderer(MapItemRenderer())
                     })
+                    mainMap.addMouseListener(
+                        MouseClickAdapter(
+                            onClick = {
+                                tooltip.isVisible = false
+                                Log.d("", "saved center=$centerPositionState zoom=$zoomState")
+                                onMarkerClick(it)
+                            }
+                        )
+                    )
                 }
             },
             update = { map ->
