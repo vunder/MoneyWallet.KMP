@@ -668,7 +668,7 @@ compose.desktop {
                         <key>CFBundleDisplayName</key>
                         <string>Money Wallet</string>
                         <key>LSUIElement</key>
-                        <true/>
+                        <string>true</string>
                         <key>CFBundleURLTypes</key>
                         <array>
                             <dict>
