@@ -29,11 +29,14 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
+import java.awt.Point
 import java.awt.Polygon
+import java.awt.Rectangle
 import java.awt.geom.Point2D
 import java.io.File
 import javax.swing.JToolTip
 import kotlin.uuid.Uuid
+
 
 @Composable
 actual fun TransactionsOnMapContent(
@@ -88,6 +91,16 @@ actual fun TransactionsOnMapContent(
     var centerPositionState by rememberSaveable { mutableStateOf(mapKit.mainMap.centerPosition) }
     var zoomState by rememberSaveable { mutableStateOf(mapKit.mainMap.zoom) }
 
+    if (mode == MapMode.Markers) {
+        Log.d("", "setting Markers overlay")
+        mapKit.mainMap.setOverlayPainter(WaypointPainter<MapItem>().apply {
+            setRenderer(MapItemRenderer())
+        })
+    } else {
+        Log.d("", "setting Heatmap overlay")
+        mapKit.mainMap.setOverlayPainter(WaypointPainter<HeatItem>())
+    }
+
     SwingPanel(
         modifier = modifier.fillMaxSize(),
         factory = {
@@ -121,9 +134,6 @@ actual fun TransactionsOnMapContent(
 
                 val mouseMoveAdapter = MouseMoveAdapter(tooltip)
                 mainMap.addMouseMotionListener(mouseMoveAdapter)
-                mainMap.setOverlayPainter(WaypointPainter<MapItem>().apply {
-                    setRenderer(MapItemRenderer())
-                })
                 mainMap.addMouseListener(
                     MouseClickAdapter(
                         onClick = {
@@ -173,10 +183,64 @@ actual fun TransactionsOnMapContent(
                                 }
                         }
                 }
-                map.mainMap.updateUI()
+            } else {
+                val view = map.mainMap.viewportBounds
+
+                //the highest value in our collection of stuff
+                var maxHeat = 0
+
+                //a temp container of all grid cells and their hit count (which turns into a color on render)
+                //the lower the cell size the more cells and items in the map.
+                val heatmap = HashMap<Rectangle, Int>()
+
+                //populate the cells
+                var x = view.x
+                while (x <= view.x + view.width) {
+                    var y = view.y
+                    while (y <= view.y + view.height) {
+                        heatmap[Rectangle(x, y, HeatMapSize, HeatMapSize)] = 0
+                        y += HeatMapSize
+                    }
+                    x += HeatMapSize
+                }
+
+                //generate the map, put the items in each cell
+                for (point in points) {
+                    val heatValue = increment(
+                        map.mainMap.tileFactory.geoToPixel(
+                            GeoPosition(point.lat, point.lon),
+                            map.mainMap.zoom
+                        ).let { Point(it.x.toInt(), it.y.toInt()) },
+                        heatmap
+                    )
+                    if (heatValue > maxHeat)
+                        maxHeat = heatValue
+                }
+
+                (map.mainMap.overlayPainter as? WaypointPainter<HeatItem>)?.let { waypointPainter ->
+                    waypointPainter.setRenderer(HeatItemRenderer(maxHeat))
+                    waypointPainter.waypoints = heatmap
+                        .filter { it.value > 0 }
+                        .map { HeatItem(it.key, it.value) }
+                        .toSet()
+                }
             }
+            map.mainMap.updateUI()
         }
     )
+}
+
+private fun increment(point: Point, heatMap: MutableMap<Rectangle, Int>): Int {
+    val iterator = heatMap.entries.iterator()
+    while (iterator.hasNext()) {
+        val next = iterator.next()
+        if (next.key.contains(point)) {
+            val newVal = next.value + 1
+            heatMap[next.key] = newVal
+            return newVal
+        }
+    }
+    return 0
 }
 
 private fun onViewportChange(
@@ -223,6 +287,7 @@ private fun onViewportChange(
 
 private const val MinZoomLevel = 1
 private const val PointsGroupingRadius = 40//14 - 20, 10 - 30, 4 - 40
+private const val HeatMapSize = 20
 
 private fun JXMapViewer.getMapItemsFromPoints(points: List<TransactionInfo>): Set<MapItem> {
     // calculating clusters
