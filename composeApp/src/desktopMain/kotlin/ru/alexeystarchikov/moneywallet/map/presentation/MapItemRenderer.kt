@@ -23,7 +23,7 @@ class MapItemRenderer : WaypointRenderer<MapItem> {
                 graphics.drawString(label, point.x.toInt() - tw / 2, point.y.toInt() + th / 2 - 1)
                 // Cluster circle
                 val diameter = max(tw, th) + 6
-                graphics.color = waypoint.color
+                graphics.color = Color(255, 0, 0, 102) // 102 == 40% from 255 (alpha=0.6)
                 graphics.fillOval(
                     point.x.toInt() - diameter / 2,
                     point.y.toInt() - diameter / 2,
@@ -31,7 +31,7 @@ class MapItemRenderer : WaypointRenderer<MapItem> {
                     diameter
                 )
             } else if (waypoint is MapItem.LocationSelect) {
-                graphics.color = waypoint.color
+                graphics.color = Color(255, 0, 0)
                 graphics.fillPolygon(getPolygon(point))
 //            val ba = ByteArrayInputStream(
 //            getDrawableResourceBytes(getSystemResourceEnvironment(), Res.drawable.ic_icon)
