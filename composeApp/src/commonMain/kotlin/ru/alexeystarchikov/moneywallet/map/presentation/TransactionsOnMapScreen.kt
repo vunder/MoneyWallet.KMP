@@ -4,9 +4,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -18,7 +17,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -64,48 +62,24 @@ fun TransactionsOnMapScreen(
                 },
                 actions = {
                     val mode by viewModel.mode.collectAsState()
-                    var menu by remember { mutableStateOf(false) }
 
-                    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    painterResource(Res.drawable.ic_map_markers_black_24dp),
-                                    stringResource(Res.string.transactions_on_map_markers)
-                                )
-                            },
-                            text = { Text(stringResource(Res.string.transactions_on_map_markers)) },
-                            onClick = {
-                                menu = false
-                                viewModel.viewMarkers()
-                            }
-                        )
-                        DropdownMenuItem(
-                            leadingIcon = {
-                                Icon(
-                                    painterResource(Res.drawable.ic_map_heatmap_24),
-                                    stringResource(Res.string.transactions_on_map_heatmap)
-                                )
-                            },
-                            text = { Text(stringResource(Res.string.transactions_on_map_heatmap)) },
-                            onClick = {
-                                menu = false
-                                viewModel.viewHeatmap()
-                            }
+                    FilledIconToggleButton(
+                        checked = mode == MapMode.Markers,
+                        onCheckedChange = { viewModel.viewMarkers() }
+                    ) {
+                        Icon(
+                            painterResource(Res.drawable.ic_map_markers_black_24dp),
+                            stringResource(Res.string.transactions_on_map_markers)
                         )
                     }
-                    IconButton(onClick = { menu = true }) {
-                        if (mode == MapMode.Markers) {
-                            Icon(
-                                painterResource(Res.drawable.ic_map_markers_black_24dp),
-                                stringResource(Res.string.transactions_on_map_markers)
-                            )
-                        } else {
-                            Icon(
-                                painterResource(Res.drawable.ic_map_heatmap_24),
-                                stringResource(Res.string.transactions_on_map_heatmap)
-                            )
-                        }
+                    FilledIconToggleButton(
+                        checked = mode == MapMode.Heatmap,
+                        onCheckedChange = { viewModel.viewHeatmap() }
+                    ) {
+                        Icon(
+                            painterResource(Res.drawable.ic_map_heatmap_24),
+                            stringResource(Res.string.transactions_on_map_heatmap)
+                        )
                     }
                 }
             )
