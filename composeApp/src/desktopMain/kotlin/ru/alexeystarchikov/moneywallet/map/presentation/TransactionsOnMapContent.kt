@@ -91,14 +91,8 @@ actual fun TransactionsOnMapContent(
     var centerPositionState by rememberSaveable { mutableStateOf(mapKit.mainMap.centerPosition) }
     var zoomState by rememberSaveable { mutableStateOf(mapKit.mainMap.zoom) }
 
-    if (mode == MapMode.Markers) {
-        Log.d("", "setting Markers overlay")
-        mapKit.mainMap.setOverlayPainter(WaypointPainter<MapItem>().apply {
-            setRenderer(MapItemRenderer())
-        })
-    } else {
-        Log.d("", "setting Heatmap overlay")
-        mapKit.mainMap.setOverlayPainter(WaypointPainter<HeatItem>())
+    val waypointPainter = remember {
+        WaypointPainter<MapItem>().apply { setRenderer(MapItemRenderer()) }
     }
 
     SwingPanel(
@@ -143,87 +137,49 @@ actual fun TransactionsOnMapContent(
                         }
                     )
                 )
+
+                mainMap.setOverlayPainter(waypointPainter)
             }
         },
         update = { map ->
             Log.d("", "update points=${points.size}")
             if (mode == MapMode.Markers) {
-                (map.mainMap.overlayPainter as? WaypointPainter<MapItem>)?.let { waypointPainter ->
-                    val waypoints = map.mainMap.getMapItemsFromPoints(points)
-                    waypointPainter.waypoints = waypoints
-                    val locationPoints = waypoints.filterIsInstance<MapItem.LocationSelect>()
-                    map.mainMap.mouseMotionListeners
-                        .filterIsInstance<MouseMoveAdapter>()
-                        .forEach {
-                            it.topLeft.setLocation(
-                                map.mainMap.viewportBounds.x,
-                                map.mainMap.viewportBounds.y
-                            )
-                            it.points =
-                                locationPoints.map { p ->
-                                    getPolygon(
-                                        map.mainMap,
-                                        p.position
-                                    ) to p.label
-                                }
-                        }
-                    map.mainMap.mouseListeners
-                        .filterIsInstance<MouseClickAdapter>()
-                        .forEach {
-                            it.topLeft.setLocation(
-                                map.mainMap.viewportBounds.x,
-                                map.mainMap.viewportBounds.y
-                            )
-                            it.points =
-                                locationPoints.map { p ->
-                                    getPolygon(
-                                        map.mainMap,
-                                        p.position
-                                    ) to p.id
-                                }
-                        }
-                }
-            } else {
-                val view = map.mainMap.viewportBounds
-
-                //the highest value in our collection of stuff
-                var maxHeat = 0
-
-                //a temp container of all grid cells and their hit count (which turns into a color on render)
-                //the lower the cell size the more cells and items in the map.
-                val heatmap = HashMap<Rectangle, Int>()
-
-                //populate the cells
-                var x = view.x
-                while (x <= view.x + view.width) {
-                    var y = view.y
-                    while (y <= view.y + view.height) {
-                        heatmap[Rectangle(x, y, HeatMapSize, HeatMapSize)] = 0
-                        y += HeatMapSize
+                val waypoints = map.mainMap.getMapItemsFromPoints(points)
+                waypointPainter.waypoints = waypoints
+                val locationPoints = waypoints.filterIsInstance<MapItem.LocationSelect>()
+                map.mainMap.mouseMotionListeners
+                    .filterIsInstance<MouseMoveAdapter>()
+                    .forEach {
+                        it.topLeft.setLocation(
+                            map.mainMap.viewportBounds.x,
+                            map.mainMap.viewportBounds.y
+                        )
+                        it.points =
+                            locationPoints.map { p ->
+                                getPolygon(
+                                    map.mainMap,
+                                    p.position
+                                ) to p.label
+                            }
                     }
-                    x += HeatMapSize
-                }
-
-                //generate the map, put the items in each cell
-                for (point in points) {
-                    val heatValue = increment(
-                        map.mainMap.tileFactory.geoToPixel(
-                            GeoPosition(point.lat, point.lon),
-                            map.mainMap.zoom
-                        ).let { Point(it.x.toInt(), it.y.toInt()) },
-                        heatmap
-                    )
-                    if (heatValue > maxHeat)
-                        maxHeat = heatValue
-                }
-
-                (map.mainMap.overlayPainter as? WaypointPainter<HeatItem>)?.let { waypointPainter ->
-                    waypointPainter.setRenderer(HeatItemRenderer(maxHeat))
-                    waypointPainter.waypoints = heatmap
-                        .filter { it.value > 0 }
-                        .map { HeatItem(it.key, it.value) }
-                        .toSet()
-                }
+                map.mainMap.mouseListeners
+                    .filterIsInstance<MouseClickAdapter>()
+                    .forEach {
+                        it.topLeft.setLocation(
+                            map.mainMap.viewportBounds.x,
+                            map.mainMap.viewportBounds.y
+                        )
+                        it.points =
+                            locationPoints.map { p ->
+                                getPolygon(
+                                    map.mainMap,
+                                    p.position
+                                ) to p.id
+                            }
+                    }
+            } else {
+                val waypoints = map.mainMap.getHeatmapFromPoints(points)
+                waypointPainter.waypoints = waypoints
             }
             map.mainMap.updateUI()
         }
@@ -361,3 +317,43 @@ fun getPolygon(point: Point2D): Polygon =
         addPoint(point.x.toInt() + 10, point.y.toInt() - 20)
         addPoint(point.x.toInt() - 10, point.y.toInt() - 20)
     }
+
+private fun JXMapViewer.getHeatmapFromPoints(points: List<TransactionInfo>): Set<MapItem.Heat> {
+    val view = viewportBounds
+
+    //the highest value in our collection of stuff
+    var maxHeat = 0.0
+
+    //a temp container of all grid cells and their hit count (which turns into a color on render)
+    //the lower the cell size the more cells and items in the map.
+    val heatmap = HashMap<Rectangle, Int>()
+
+    //populate the cells
+    var x = view.x
+    while (x <= view.x + view.width) {
+        var y = view.y
+        while (y <= view.y + view.height) {
+            heatmap[Rectangle(x, y, HeatMapSize, HeatMapSize)] = 0
+            y += HeatMapSize
+        }
+        x += HeatMapSize
+    }
+
+    //generate the map, put the items in each cell
+    for (point in points) {
+        val heatValue = increment(
+            tileFactory.geoToPixel(
+                GeoPosition(point.lat, point.lon),
+                zoom
+            ).let { Point(it.x.toInt(), it.y.toInt()) },
+            heatmap
+        )
+        if (heatValue > maxHeat)
+            maxHeat = heatValue.toDouble()
+    }
+
+    return heatmap
+        .filter { it.value > 0 }
+        .map { MapItem.Heat(it.key, it.value / maxHeat) }
+        .toSet()
+}

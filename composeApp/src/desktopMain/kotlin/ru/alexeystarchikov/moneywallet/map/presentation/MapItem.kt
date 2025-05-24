@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.map.presentation
 
 import org.jxmapviewer.viewer.DefaultWaypoint
+import java.awt.Rectangle
 import kotlin.uuid.Uuid
 
 sealed class MapItem(
@@ -19,4 +20,9 @@ sealed class MapItem(
         lon: Double,
         val count: Int,
     ) : MapItem(lat, lon)
+
+    class Heat(
+        val rect: Rectangle,
+        val heat: Double
+    ) : MapItem(0.0, 0.0)
 }
