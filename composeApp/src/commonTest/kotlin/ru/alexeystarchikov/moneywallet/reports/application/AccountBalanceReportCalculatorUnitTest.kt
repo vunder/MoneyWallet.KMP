@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -21,7 +22,8 @@ import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
-import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilder
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.test.BeforeTest
@@ -31,6 +33,7 @@ import kotlin.uuid.Uuid
 
 class AccountBalanceReportCalculatorUnitTest {
     private lateinit var configurationMock: ReportConfiguration
+    private lateinit var queryBuilderFactoryMock: ReportQueryConditionBuilderFactory
     private lateinit var transactionDaoMock: TransactionDao
     private lateinit var accountDaoMock: AccountDao
     private lateinit var currencyDaoMock: CurrencyDao
@@ -42,6 +45,19 @@ class AccountBalanceReportCalculatorUnitTest {
     @BeforeTest
     fun setup() {
         configurationMock = mock()
+        val builderMock = mock<ReportQueryConditionBuilder> {
+            every { applyCategoriesFilter(any()) } calls { this@mock }
+            every { applyReceiversFilter(any()) } calls { this@mock }
+            every { applyProjectsFilter(any()) } calls { this@mock }
+            every { applyConfirmationFilter(any()) } calls { this@mock }
+            every { applyTagsFilter(any()) } calls { this@mock }
+            every { hasCategories() } returns false
+            every { hasProjects() } returns false
+            every { build() } returns ""
+        }
+        queryBuilderFactoryMock = mock {
+            every { create(any()) } returns builderMock
+        }
         transactionDaoMock = mock()
         accountDaoMock = mock()
         currencyDaoMock = mock {
@@ -59,6 +75,7 @@ class AccountBalanceReportCalculatorUnitTest {
 
         sut = AccountBalanceReportCalculator(
             configurationMock,
+            queryBuilderFactoryMock,
             databaseMock,
             preferenceAccessorMock,
             platformMock
@@ -99,15 +116,6 @@ class AccountBalanceReportCalculatorUnitTest {
             every { configurationMock.getDateRange(any()) } returns ReportDateRange.Months1
             every { configurationMock.isAllTheTime(any()) } returns false
             every { configurationMock.getDateRange(any(), any()) } returns Unit
-            every { configurationMock.receivers } returns emptyList()
-            every { configurationMock.considerEmptyReceiver() } returns false
-            every { configurationMock.categories } returns emptyList()
-            every { configurationMock.considerEmptyCategory() } returns false
-            every { configurationMock.projects } returns emptyList()
-            every { configurationMock.considerEmptyProject() } returns false
-            every { configurationMock.confirmation() } returns ConfirmStatus.AnyTransaction
-            every { configurationMock.withoutTags() } returns true
-            every { configurationMock.tags } returns emptyList()
             every { configurationMock.reportFrequency(any()) } returns ReportFrequency.Month
             every { platformMock.getShortMonthNames() } returns (1..12).map { it.toString() }
             everySuspend { accountDaoMock.get(any()) } returns Account.UNKNOWN
@@ -132,15 +140,6 @@ class AccountBalanceReportCalculatorUnitTest {
         every { configurationMock.getDateRange(any()) } returns ReportDateRange.Months1
         every { configurationMock.isAllTheTime(any()) } returns false
         every { configurationMock.getDateRange(any(), any()) } returns Unit
-        every { configurationMock.receivers } returns emptyList()
-        every { configurationMock.considerEmptyReceiver() } returns false
-        every { configurationMock.categories } returns emptyList()
-        every { configurationMock.considerEmptyCategory() } returns false
-        every { configurationMock.projects } returns emptyList()
-        every { configurationMock.considerEmptyProject() } returns false
-        every { configurationMock.confirmation() } returns ConfirmStatus.AnyTransaction
-        every { configurationMock.withoutTags() } returns true
-        every { configurationMock.tags } returns emptyList()
         every { configurationMock.reportFrequency(any()) } returns ReportFrequency.Month
         every { platformMock.getShortMonthNames() } returns (1..12).map { it.toString() }
         everySuspend { accountDaoMock.get(any()) } returns Account.UNKNOWN

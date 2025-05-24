@@ -9,8 +9,10 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 
 class ReportCalculatorFactoryImpl(
+    private val queryConditionBuilderFactory: ReportQueryConditionBuilderFactory,
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val platform: Platform
@@ -29,6 +31,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.AccountBalance -> AccountBalanceReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform

@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
@@ -24,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 
 class AccountBalanceReportCalculator(
     configuration: ReportConfiguration,
+    private val reportQueryConditionBuilderFactory: ReportQueryConditionBuilderFactory,
     database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
@@ -42,22 +44,24 @@ class AccountBalanceReportCalculator(
             ?: database.accountDao.getAccountIdsByUsageRating(dates[0], dates[1]).take(3)
         if (accounts.isEmpty())
             return ReportCalculationResult.EMPTY
-        //Currency
-        val transactionsConditions = StringBuilder()
-        val splitsConditions = StringBuilder()
-        applyReceiversFilter(transactionsConditions)
-        val hasCategories = applyCategoriesFilter(transactionsConditions, "Transaction")
-        val hasProjects = applyProjectsFilter(transactionsConditions, "Transaction")
-        applyConfirmationFilter(transactionsConditions)
-        applyTagsFilter(transactionsConditions)
-        if (hasCategories || hasProjects) {
-            transactionsConditions.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
-                .append("\n")
-            applyReceiversFilter(splitsConditions)
-            applyCategoriesFilter(splitsConditions, "Split")
-            applyProjectsFilter(splitsConditions, "Split")
-            applyConfirmationFilter(splitsConditions)
+
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .applyReceiversFilter("Transaction")
+            .applyCategoriesFilter("Transaction")
+            .applyProjectsFilter("Transaction")
+            .applyConfirmationFilter()
+            .applyTagsFilter()
+        val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+        if (transactionsQueryBuilder.hasCategories() || transactionsQueryBuilder.hasProjects()) {
+            transactionsQueryBuilder.append("AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)\n")
+            splitsQueryBuilder
+                .applyReceiversFilter()
+                .applyCategoriesFilter("Split")
+                .applyProjectsFilter("Split")
+                .applyConfirmationFilter()
         }
+        val transactionsConditions = transactionsQueryBuilder.build()
+        val splitsConditions = splitsQueryBuilder.build()
         val currencyStatement =
             if (currency.isMain)
                 currencyRateStatement
@@ -94,7 +98,7 @@ class AccountBalanceReportCalculator(
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                 }
             )
-            if (hasCategories || hasProjects) {
+            if (splitsConditions.isNotBlank()) {
                 sum = sum.add(
                     database.transactionDao.sumTransactions(
                         RoomRawQuery(
@@ -122,7 +126,7 @@ class AccountBalanceReportCalculator(
                     )
                 )
                 //Splits
-                if (hasCategories || hasProjects) {
+                if (splitsConditions.isNotBlank()) {
                     sum = sum.add(
                         database.transactionDao.sumTransactions(
                             RoomRawQuery(
