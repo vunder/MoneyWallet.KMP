@@ -147,6 +147,13 @@ actual fun TransactionsOnMapContent(
                 val waypoints = map.mainMap.getMapItemsFromPoints(points)
                 waypointPainter.waypoints = waypoints
                 val locationPoints = waypoints.filterIsInstance<MapItem.LocationSelect>()
+                val mouseMapItems = locationPoints.map { p ->
+                    MapMouseItem(
+                        polygon = getPolygon(map.mainMap, p.position),
+                        id = p.id,
+                        label = p.label
+                    )
+                }
                 map.mainMap.mouseMotionListeners
                     .filterIsInstance<MouseMoveAdapter>()
                     .forEach {
@@ -154,13 +161,7 @@ actual fun TransactionsOnMapContent(
                             map.mainMap.viewportBounds.x,
                             map.mainMap.viewportBounds.y
                         )
-                        it.points =
-                            locationPoints.map { p ->
-                                getPolygon(
-                                    map.mainMap,
-                                    p.position
-                                ) to p.label
-                            }
+                        it.points = mouseMapItems
                     }
                 map.mainMap.mouseListeners
                     .filterIsInstance<MouseClickAdapter>()
@@ -169,13 +170,7 @@ actual fun TransactionsOnMapContent(
                             map.mainMap.viewportBounds.x,
                             map.mainMap.viewportBounds.y
                         )
-                        it.points =
-                            locationPoints.map { p ->
-                                getPolygon(
-                                    map.mainMap,
-                                    p.position
-                                ) to p.id
-                            }
+                        it.points = mouseMapItems
                     }
             } else {
                 val waypoints = map.mainMap.getHeatmapFromPoints(points)
