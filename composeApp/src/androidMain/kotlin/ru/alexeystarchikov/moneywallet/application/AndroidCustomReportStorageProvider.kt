@@ -77,6 +77,8 @@ class AndroidCustomReportStorageProvider(
                 SharedPreferencesMigration(context, it),
                 // Migrating string with list of Uuid-string to StringSet
                 object : DataMigration<Preferences> {
+                    private val versionKey = intPreferencesKey("internal_version")
+
                     private val keyNames = listOf(
                         ReportConfiguration.AccountsName,
                         ReportConfiguration.CategoriesName,
@@ -88,11 +90,19 @@ class AndroidCustomReportStorageProvider(
                     override suspend fun cleanUp() {}
 
                     override suspend fun shouldMigrate(currentData: Preferences): Boolean =
-                        keyNames.any { key -> currentData.contains(stringPreferencesKey(key)) }
+                        (currentData[versionKey] ?: 0) < 1
+                                && keyNames.any { key ->
+                            currentData.contains(
+                                stringPreferencesKey(
+                                    key
+                                )
+                            )
+                        }
 
                     override suspend fun migrate(currentData: Preferences): Preferences {
                         val mutableData = currentData.toMutablePreferences()
                         keyNames.forEach { keyName -> migrateKeyToStringSet(keyName, mutableData) }
+                        mutableData[versionKey] = 2
                         return mutableData.toPreferences()
                     }
 
@@ -101,7 +111,9 @@ class AndroidCustomReportStorageProvider(
                         preferences: MutablePreferences
                     ) {
                         val stringKey = stringPreferencesKey(keyName)
-                        if (preferences.contains(stringKey)) {
+                        if (preferences.contains(stringKey)
+                            && preferences.asMap()[stringKey] is String
+                        ) {
                             val stringValue = preferences[stringKey]
                             if (stringValue != null) {
                                 val setOfStrings = stringValue
