@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
@@ -27,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 
 class ProfitAndLossReportCalculator(
     configuration: ReportConfiguration,
+    private val reportQueryConditionBuilderFactory: ReportQueryConditionBuilderFactory,
     database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
@@ -40,22 +42,22 @@ class ProfitAndLossReportCalculator(
         val currency = getCurrency()
         //Date range
         val dates = getDateRange()
-        val transactionsConditions = StringBuilder()
-        applyAccountsFilter(transactionsConditions)
-        applyReceiversFilter(transactionsConditions)
-        applyCategoriesFilter(transactionsConditions, "Transaction")
-        applyProjectsFilter(transactionsConditions, "Transaction")
-        applyConfirmationFilter(transactionsConditions)
-        applyTagsFilter(transactionsConditions)
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
-        transactionsConditions.append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
-        val splitsConditions = StringBuilder()
-        applyAccountsFilter(splitsConditions)
-        applyReceiversFilter(splitsConditions)
-        applyCategoriesFilter(splitsConditions, "Split")
-        applyProjectsFilter(splitsConditions, "Split")
-        applyConfirmationFilter(splitsConditions)
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyCategoriesFilter("Transaction")
+            .applyProjectsFilter("Transaction")
+            .applyConfirmationFilter()
+            .applyTagsFilter()
+            .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+            .append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyCategoriesFilter("Split")
+            .applyProjectsFilter("Split")
+            .applyConfirmationFilter()
+            .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         val currencyStatement =
             if (currency.isMain)
                 currencyRateStatement
@@ -85,7 +87,7 @@ class ProfitAndLossReportCalculator(
             //Profit
             var psum = database.transactionDao.sumTransactions(
                 RoomRawQuery(
-                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) $transactionsConditions"
+                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) ${transactionsQueryBuilder.build()}"
                 ) {
                     it.bindText(1, DateTypeConverter.toString(dates[0]))
                     it.bindText(2, DateTypeConverter.toString(calendar))
@@ -93,7 +95,7 @@ class ProfitAndLossReportCalculator(
             )
             var pCount = database.transactionDao.sumTransactions(
                 RoomRawQuery(
-                    "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) $transactionsConditions"
+                    "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount>0) ${transactionsQueryBuilder.build()}"
                 ) {
                     it.bindText(1, DateTypeConverter.toString(dates[0]))
                     it.bindText(2, DateTypeConverter.toString(calendar))
@@ -101,7 +103,7 @@ class ProfitAndLossReportCalculator(
             ).toInt()
             psum += database.transactionDao.sumTransactions(
                 RoomRawQuery(
-                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) $splitsConditions"
+                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) ${splitsQueryBuilder.build()}"
                 ) {
                     it.bindText(1, DateTypeConverter.toString(dates[0]))
                     it.bindText(2, DateTypeConverter.toString(calendar))
@@ -109,7 +111,7 @@ class ProfitAndLossReportCalculator(
             )
             pCount += database.transactionDao.sumTransactions(
                 RoomRawQuery(
-                    "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) $splitsConditions"
+                    "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount>0) ${splitsQueryBuilder.build()}"
                 ) {
                     it.bindText(1, DateTypeConverter.toString(dates[0]))
                     it.bindText(2, DateTypeConverter.toString(calendar))
@@ -118,7 +120,7 @@ class ProfitAndLossReportCalculator(
             //Loss
             var lsum = database.transactionDao.sumTransactions(
                 RoomRawQuery(
-                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) $transactionsConditions"
+                    "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) ${transactionsQueryBuilder.build()}"
                 ) {
                     it.bindText(1, DateTypeConverter.toString(dates[0]))
                     it.bindText(2, DateTypeConverter.toString(calendar))
@@ -126,7 +128,7 @@ class ProfitAndLossReportCalculator(
             )
             var lCount = database.transactionDao.sumTransactions(
                 RoomRawQuery(
-                    "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) $transactionsConditions"
+                    "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.Amount<0) ${transactionsQueryBuilder.build()}"
                 ) {
                     it.bindText(1, DateTypeConverter.toString(dates[0]))
                     it.bindText(2, DateTypeConverter.toString(calendar))
@@ -134,7 +136,7 @@ class ProfitAndLossReportCalculator(
             ).toInt()
             lsum += database.transactionDao.sumTransactions(
                 RoomRawQuery(
-                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) $splitsConditions"
+                    "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) ${splitsQueryBuilder.build()}"
                 ) {
                     it.bindText(1, DateTypeConverter.toString(dates[0]))
                     it.bindText(2, DateTypeConverter.toString(calendar))
@@ -142,7 +144,7 @@ class ProfitAndLossReportCalculator(
             )
             lCount += database.transactionDao.sumTransactions(
                 RoomRawQuery(
-                    "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) $splitsConditions"
+                    "SELECT COUNT(Split.Amount) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Split.Amount<0) ${splitsQueryBuilder.build()}"
                 ) {
                     it.bindText(1, DateTypeConverter.toString(dates[0]))
                     it.bindText(2, DateTypeConverter.toString(calendar))
@@ -174,27 +176,27 @@ class ProfitAndLossReportCalculator(
     }
 
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
-        val transactionsConditions = StringBuilder()
-        applyAccountsFilter(transactionsConditions)
-        applyReceiversFilter(transactionsConditions)
-        applyCategoriesFilter(transactionsConditions, "Transaction")
-        applyProjectsFilter(transactionsConditions, "Transaction")
-        applyConfirmationFilter(transactionsConditions)
-        applyTagsFilter(transactionsConditions)
-        transactionsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
-        val splitsConditions = StringBuilder()
-        applyAccountsFilter(splitsConditions)
-        applyReceiversFilter(splitsConditions)
-        applyCategoriesFilter(splitsConditions, "Split")
-        applyProjectsFilter(splitsConditions, "Split")
-        applyConfirmationFilter(splitsConditions)
-        splitsConditions.append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyCategoriesFilter("Transaction")
+            .applyProjectsFilter("Transaction")
+            .applyConfirmationFilter()
+            .applyTagsFilter()
+            .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyCategoriesFilter("Split")
+            .applyProjectsFilter("Split")
+            .applyConfirmationFilter()
+            .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
         val startDate = chartItem.Date
         val endDate = increaseDate(chartItem.Date.date, getFrequency()).atTime(0, 0)
         val transactionsQuery =
-            "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) $transactionsConditions"
+            "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) ${transactionsQueryBuilder.build()}"
         val splitsQuery =
-            "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) $splitsConditions"
+            "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) ${splitsQueryBuilder.build()}"
 
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",

@@ -15,10 +15,12 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
 class TagsReportCalculator(
     configuration: ReportConfiguration,
+    private val reportQueryConditionBuilderFactory: ReportQueryConditionBuilderFactory,
     database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
@@ -37,22 +39,23 @@ class TagsReportCalculator(
             .toMutableList()
         //Date range
         val dates = getDateRange()
-        val transactionsConditions = StringBuilder("(TagTransaction.TagId=?)")
-        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
-        applyAccountsFilter(transactionsConditions)
-        applyReceiversFilter(transactionsConditions)
-        applyCategoriesFilter(transactionsConditions, "Transaction")
-        applyProjectsFilter(transactionsConditions, "Transaction")
-        applyConfirmationFilter(transactionsConditions)
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .append("(TagTransaction.TagId=?)")
+            .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyCategoriesFilter("Transaction")
+            .applyProjectsFilter("Transaction")
+            .applyConfirmationFilter()
         val currencyStatement =
             if (currency.isMain)
                 currencyRateStatement
             else
                 "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val transactionsQuery =
-            "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
+            "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE ${transactionsQueryBuilder.build()}"
         val transactionsCountQuery =
-            "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE $transactionsConditions"
+            "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE ${transactionsQueryBuilder.build()}"
         val items = ArrayList<ChartItem>()
         for (i in tags.indices) {
             val tag = tags[i]
@@ -100,18 +103,19 @@ class TagsReportCalculator(
     }
 
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
-        val transactionsConditions = StringBuilder("(TagTransaction.TagId=?)")
-        transactionsConditions.append(" AND (`t`.Date>=?) AND (`t`.Date<?)")
-        applyAccountsFilter(transactionsConditions, "t")
-        applyReceiversFilter(transactionsConditions, "t")
-        applyCategoriesFilter(transactionsConditions, "t")
-        applyProjectsFilter(transactionsConditions, "t")
-        applyConfirmationFilter(transactionsConditions, "t")
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .append("(TagTransaction.TagId=?)")
+            .append(" AND (`t`.Date>=?) AND (`t`.Date<?)")
+            .applyAccountsFilter("t")
+            .applyReceiversFilter("t")
+            .applyCategoriesFilter("t")
+            .applyProjectsFilter("t")
+            .applyConfirmationFilter("t")
 
         val dates = getDateRange()
 
         return database.transactionDao.createTransactionsDetailsQuery(
-            "SELECT t.TransactionID FROM `Transaction` t JOIN TagTransaction ON TagTransaction.TransactionId=t.TransactionID WHERE $transactionsConditions",
+            "SELECT t.TransactionID FROM `Transaction` t JOIN TagTransaction ON TagTransaction.TransactionId=t.TransactionID WHERE ${transactionsQueryBuilder.build()}",
             SqlParameters().apply {
                 add(chartItem.Id.asString())
                 add(DateTypeConverter.toString(dates[0]))

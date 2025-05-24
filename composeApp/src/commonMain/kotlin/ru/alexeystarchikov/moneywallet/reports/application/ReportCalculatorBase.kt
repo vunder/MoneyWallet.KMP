@@ -18,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -26,10 +25,8 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
-import kotlin.uuid.Uuid
 
 abstract class ReportCalculatorBase(
     protected val configuration: ReportConfiguration,
@@ -133,141 +130,6 @@ abstract class ReportCalculatorBase(
         }
 
         return calendar
-    }
-
-    fun applyAccountsFilter(query: StringBuilder, table: String = "Transaction") {
-        val accounts = configuration.accounts
-        if (!accounts.isNullOrEmpty()) {
-            query
-                .append("AND (`$table`.AccountAccountID IN (")
-                .append(accounts.joinToString(",") { "'${it.asString()}'" })
-                .append("))")
-                .append("\n")
-        }
-    }
-
-    fun applyReceiversFilter(query: StringBuilder, table: String = "Transaction") {
-        applyListCondition(
-            query,
-            configuration.receivers,
-            configuration.considerEmptyReceiver(),
-            "`$table`.ReceiverReceiverID"
-        )
-    }
-
-    fun applyCategoriesFilter(query: StringBuilder, table: String): Boolean {
-        return applyListCondition(
-            query,
-            configuration.categories,
-            configuration.considerEmptyCategory(),
-            "`$table`.CategoryCategoryID"
-        )
-    }
-
-    fun applyProjectsFilter(query: StringBuilder, table: String): Boolean {
-        return applyListCondition(
-            query,
-            configuration.projects,
-            configuration.considerEmptyProject(),
-            "`$table`.ProjectProjectID"
-        )
-    }
-
-    private fun applyListCondition(
-        query: StringBuilder,
-        ids: List<Uuid>?,
-        includeEmpty: Boolean,
-        field: String
-    ): Boolean {
-        if (includeEmpty && ids.isNullOrEmpty()) {
-            return false
-        }
-        query.append(" AND (")
-        if (!ids.isNullOrEmpty()) {
-            query
-                .append("(")
-                .append(field)
-                .append(" IN (")
-                .append(ids.joinToString(",") { "'${it.asString()}'" })
-                .append("))")
-            if (includeEmpty) {
-                query
-                    .append(" OR (")
-                    .append(field)
-                    .append(" IS NULL)")
-            }
-        } else {
-//            if (includeEmpty) {
-//                query.append("(").append(field).append(" IS NULL)");
-//            } else {
-            query.append("(NOT ").append(field).append(" IS NULL)")
-            //            }
-        }
-        query.append(")\n")
-        return true
-    }
-
-    fun applyConfirmationFilter(query: StringBuilder, table: String = "Transaction") {
-        val status = configuration.confirmation()
-        if (status != ConfirmStatus.AnyTransaction) {
-            query.append(" AND (`$table`.IsConfirmed=")
-            if (status == ConfirmStatus.ConfirmedTransactions) {
-                query.append("1")
-            } else {
-                query.append("0")
-            }
-            query.append(")")
-        }
-    }
-
-    fun applyTagsFilter(query: StringBuilder, table: String = "Transaction") {
-        val without = configuration.withoutTags()
-        val ids = configuration.tags
-        if (without && ids == null)
-            return
-
-        when {
-            without && ids != null && ids.isEmpty() -> {
-                // Transaction without any tag
-                query
-                    .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(") = 0)")
-            }
-
-            !without && ids == null -> {
-                // Transactions only with any tag
-                query
-                    .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(") > 0)")
-            }
-
-            !without && ids!!.isNotEmpty() -> {
-                // Transaction with some tags only
-                query
-                    .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(" AND (TagTransaction.TagId IN (")
-                    .append(ids.joinToString(",") { "'${it.asString()}'" })
-                    .append("))")
-                    .append(") > 0)")
-            }
-
-            without && ids!!.isNotEmpty() -> {
-                // Transaction with some tags or without tags
-                query
-                    .append(" AND (")
-                    .append("((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(" AND (TagTransaction.TagId IN (")
-                    .append(ids.joinToString(",") { "'${it.asString()}'" })
-                    .append("))")
-                    .append(") > 0)")
-                    .append(" OR (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(") = 0))")
-            }
-        }
     }
 
     companion object {

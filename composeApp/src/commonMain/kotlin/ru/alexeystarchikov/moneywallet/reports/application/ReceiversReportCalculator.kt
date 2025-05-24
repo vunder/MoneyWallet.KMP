@@ -15,10 +15,12 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
 class ReceiversReportCalculator(
     configuration: ReportConfiguration,
+    private val reportQueryConditionBuilderFactory: ReportQueryConditionBuilderFactory,
     database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
@@ -35,22 +37,23 @@ class ReceiversReportCalculator(
                 .toMutableList()
         //Date range
         val dates = getDateRange()
-        val transactionsConditions = StringBuilder("`Transaction`.ReceiverReceiverID=?")
-        transactionsConditions.append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
-        applyAccountsFilter(transactionsConditions)
-        applyCategoriesFilter(transactionsConditions, "Transaction")
-        applyProjectsFilter(transactionsConditions, "Transaction")
-        applyConfirmationFilter(transactionsConditions)
-        applyTagsFilter(transactionsConditions)
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .append("`Transaction`.ReceiverReceiverID=?")
+            .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+            .applyAccountsFilter()
+            .applyCategoriesFilter("Transaction")
+            .applyProjectsFilter("Transaction")
+            .applyConfirmationFilter()
+            .applyTagsFilter()
         val currencyStatement =
             if (currency.isMain)
                 currencyRateStatement
             else
                 "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val transactionsQuery =
-            "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
+            "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${transactionsQueryBuilder.build()}"
         val transactionsCountQuery =
-            "SELECT COUNT(*) FROM `Transaction` WHERE $transactionsConditions"
+            "SELECT COUNT(*) FROM `Transaction` WHERE ${transactionsQueryBuilder.build()}"
         val items = ArrayList<ChartItem>()
         for (i in receivers.indices) {
             val receiver = receivers[i]
@@ -100,18 +103,19 @@ class ReceiversReportCalculator(
     }
 
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
-        val transactionsConditions = StringBuilder("(t.ReceiverReceiverID=?)")
-        transactionsConditions.append(" AND (t.Date>=?) AND (t.Date<?)")
-        applyAccountsFilter(transactionsConditions, "t")
-        applyCategoriesFilter(transactionsConditions, "t")
-        applyProjectsFilter(transactionsConditions, "t")
-        applyConfirmationFilter(transactionsConditions, "t")
-        applyTagsFilter(transactionsConditions, "t")
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .append("(t.ReceiverReceiverID=?)")
+            .append(" AND (t.Date>=?) AND (t.Date<?)")
+            .applyAccountsFilter("t")
+            .applyCategoriesFilter("t")
+            .applyProjectsFilter("t")
+            .applyConfirmationFilter("t")
+            .applyTagsFilter("t")
 
         //Date range
         val dates = getDateRange()
         return database.transactionDao.createTransactionsDetailsQuery(
-            "SELECT TransactionID FROM `Transaction` t WHERE $transactionsConditions",
+            "SELECT TransactionID FROM `Transaction` t WHERE ${transactionsQueryBuilder.build()}",
             SqlParameters().apply {
                 add(chartItem.Id.asString())
                 add(DateTypeConverter.toString(dates[0]))

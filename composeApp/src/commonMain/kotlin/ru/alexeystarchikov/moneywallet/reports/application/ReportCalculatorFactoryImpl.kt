@@ -24,6 +24,7 @@ class ReportCalculatorFactoryImpl(
         when (reportClassType) {
             ReportClassType.NetWorth -> NetWorthReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
@@ -39,6 +40,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.ProfitAndLoss -> ProfitAndLossReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
@@ -46,6 +48,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.Projects -> ProjectsReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
@@ -53,6 +56,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.IncomeCategory -> IncomeCategoriesReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
@@ -60,6 +64,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.ExpenseCategory -> ExpenseCategoriesReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
@@ -67,6 +72,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.DynamicsInCategories -> DynamicsInCategoriesReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
@@ -74,6 +80,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.DailyExpenses -> DailyExpensesReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
@@ -81,6 +88,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.Receivers -> ReceiversReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
@@ -88,6 +96,7 @@ class ReportCalculatorFactoryImpl(
 
             ReportClassType.Tags -> TagsReportCalculator(
                 configuration,
+                queryConditionBuilderFactory,
                 database,
                 preferenceAccessor,
                 platform
