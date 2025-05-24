@@ -126,12 +126,13 @@ class BudgetsViewModel(
         .map { it.toImmutableList() }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
-    fun delete(budgetId: Uuid) = viewModelScope.launch(Dispatchers.IO) {
+    fun delete(budgetId: Uuid, onDelete: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {
             val budget = database.budgetDao.getLive(budgetId).first() ?: return@runInTransaction
             database.budgetDao.remove(budget)
             GlobalBus.post(DataChangeNotification("Budget", budget))
         }
+        onDelete()
     }
 
     fun applyOrder(order: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {

@@ -6,6 +6,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -14,6 +15,7 @@ import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.savedstate.read
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_categories
 import moneywallet.composeapp.generated.resources.budget_projects
@@ -90,6 +92,7 @@ fun NavGraphBuilder.budgetsNavigation(
         })
     ) { backStackEntry ->
         val editViewModel = koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = backStackEntry)
+        val coroutineScope = rememberCoroutineScope()
 
         BudgetEditScreen(
             viewModel = editViewModel,
@@ -103,7 +106,11 @@ fun NavGraphBuilder.budgetsNavigation(
             onProjectsClick = { navController.navigate(Screen.BudgetEditProjects.route) },
             onAccountsClick = { navController.navigate(Screen.BudgetEditAccounts.route) },
             onReceiversClick = { navController.navigate(Screen.BudgetEditReceivers.route) },
-            onGoBack = { navController.navigateUp() }
+            onGoBack = {
+                coroutineScope.launch {
+                    navController.navigateUp()
+                }
+            }
         )
     }
 
@@ -122,17 +129,22 @@ fun NavGraphBuilder.budgetsNavigation(
                 "Navigation.budget-delete"
             )
             navController.navigateUp()
+            return@dialog
         }
 //        val entry =
 //            remember(backStackEntry) { navController.getBackStackEntry(Screen.BudgetsList.route) }
         val viewModel =
             koinViewModel<BudgetsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
+        val coroutineScope = rememberCoroutineScope()
 
         BudgetDeleteDialog(
             name = budgetName ?: "",
             onConfirm = {
-                viewModel.delete(budgetId!!)
-                navController.navigateUp()
+                viewModel.delete(budgetId) {
+                    coroutineScope.launch {
+                        navController.navigateUp()
+                    }
+                }
             },
             onDismiss = { navController.navigateUp() }
         )
