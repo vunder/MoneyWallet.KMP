@@ -58,7 +58,11 @@ fun ReceiversSelectDialog(
         remember(receivers, selected) {
             mutableStateListOf(*(selected ?: receivers.map { it.id }).toTypedArray())
         }
-    var includeEmptyReceiverState by remember { mutableStateOf(includeEmptyReceiver) }
+    var includeEmptyReceiverState by remember(includeEmptyReceiver) {
+        mutableStateOf(
+            includeEmptyReceiver
+        )
+    }
 
     var searchText by rememberSaveable { mutableStateOf("") }
 

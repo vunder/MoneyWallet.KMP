@@ -54,7 +54,11 @@ fun ProjectsSelectDialog(
     val selectedItems = remember(projects, selected) {
         mutableStateListOf(*(selected ?: projects.map { it.id }).toTypedArray())
     }
-    var includeEmptyProjectState by remember { mutableStateOf(includeEmptyProject) }
+    var includeEmptyProjectState by remember(includeEmptyProject) {
+        mutableStateOf(
+            includeEmptyProject
+        )
+    }
 
     var searchText by remember { mutableStateOf("") }
     val filteredProjects = remember(projects, searchText) {

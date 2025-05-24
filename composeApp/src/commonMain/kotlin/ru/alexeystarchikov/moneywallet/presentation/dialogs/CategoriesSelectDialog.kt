@@ -55,7 +55,11 @@ fun CategoriesSelectDialog(
     val selectedItems = remember(categories, selected) {
         mutableStateListOf(*(selected ?: categories.map { it.id }).toTypedArray())
     }
-    var includeEmptyCategoryState by remember { mutableStateOf(includeEmptyCategory) }
+    var includeEmptyCategoryState by remember(includeEmptyCategory) {
+        mutableStateOf(
+            includeEmptyCategory
+        )
+    }
 
     var searchText by remember { mutableStateOf("") }
     val filteredCategories = remember(categories, searchText) {

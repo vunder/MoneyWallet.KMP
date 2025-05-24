@@ -202,7 +202,7 @@ fun ReportSettingsScreen(
         }
         val canHasEmptyCategory = currentSettings == ReportSettings.Categories
         val selected by viewModel.categories.collectAsState(initial = null)
-        val considerEmptyCategory by viewModel.considerEmptyCategory.collectAsState(initial = false)
+        val considerEmptyCategory by viewModel.considerEmptyCategory.collectAsState(initial = true)
 
         CategoriesSelectDialog(
             title = getSettingsName(settings = currentSettings),
@@ -243,7 +243,7 @@ fun ReportSettingsScreen(
         val canHasEmptyProject =
             currentSettings == ReportSettings.Projects
         val selectedProjects by viewModel.projects.collectAsState(initial = null)
-        val considerEmptyProject by viewModel.considerEmptyProject.collectAsState(initial = false)
+        val considerEmptyProject by viewModel.considerEmptyProject.collectAsState(initial = true)
 
         ProjectsSelectDialog(
             title = getSettingsName(settings = currentSettings),
@@ -266,7 +266,7 @@ fun ReportSettingsScreen(
         val canHasEmptyReceiver =
             currentSettings == ReportSettings.Receivers
         val selectedReceivers by viewModel.receivers.collectAsState(initial = null)
-        val considerEmptyReceiver by viewModel.considerEmptyReceiver.collectAsState(initial = false)
+        val considerEmptyReceiver by viewModel.considerEmptyReceiver.collectAsState(initial = true)
 
         ReceiversSelectDialog(
             title = getSettingsName(settings = currentSettings),
