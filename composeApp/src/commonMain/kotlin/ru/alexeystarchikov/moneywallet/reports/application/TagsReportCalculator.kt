@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
 class TagsReportCalculator(
     configuration: ReportConfiguration,
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {

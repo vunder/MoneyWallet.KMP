@@ -2,14 +2,14 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 
 class IncomeCategoriesReportCalculator(
     configuration: ReportConfiguration,
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
 ) : CategoriesReportCalculatorBase(configuration, database, preferenceAccessor, platform) {

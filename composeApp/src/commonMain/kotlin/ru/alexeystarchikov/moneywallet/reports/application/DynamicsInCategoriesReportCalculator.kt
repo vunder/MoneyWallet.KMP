@@ -12,7 +12,7 @@ import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -30,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 @OptIn(FormatStringsInDatetimeFormats::class)
 class DynamicsInCategoriesReportCalculator(
     configuration: ReportConfiguration,
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {

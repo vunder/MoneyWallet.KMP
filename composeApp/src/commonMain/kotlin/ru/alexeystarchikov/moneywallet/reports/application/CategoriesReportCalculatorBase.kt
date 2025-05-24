@@ -4,7 +4,7 @@ import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -25,7 +25,7 @@ import kotlin.uuid.Uuid
 
 abstract class CategoriesReportCalculatorBase(
     configuration: ReportConfiguration,
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {

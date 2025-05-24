@@ -8,7 +8,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 
 class AccountBalanceReportCalculator(
     configuration: ReportConfiguration,
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
@@ -32,7 +32,7 @@ class AccountBalanceReportCalculator(
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
-            return ReportCalculationResult()
+            return ReportCalculationResult.EMPTY
 
         val currency = getCurrency()
         //Date range
@@ -41,7 +41,7 @@ class AccountBalanceReportCalculator(
         val accounts = configuration.accounts
             ?: database.accountDao.getAccountIdsByUsageRating(dates[0], dates[1]).take(3)
         if (accounts.isEmpty())
-            return ReportCalculationResult()
+            return ReportCalculationResult.EMPTY
         //Currency
         val transactionsConditions = StringBuilder()
         val splitsConditions = StringBuilder()

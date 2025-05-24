@@ -15,7 +15,7 @@ import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -33,7 +33,7 @@ import kotlin.uuid.Uuid
 
 abstract class ReportCalculatorBase(
     protected val configuration: ReportConfiguration,
-    protected val database: MoneyWalletDatabase,
+    protected val database: IMoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     protected val platform: Platform
 ) : ReportCalculator {
