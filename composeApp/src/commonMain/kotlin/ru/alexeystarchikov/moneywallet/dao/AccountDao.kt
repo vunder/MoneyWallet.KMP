@@ -133,4 +133,21 @@ interface AccountDao {
 
     @RawQuery(observedEntities = [Account::class])
     suspend fun query(query: RoomRawQuery): List<Account>
+
+    @Query(
+        """
+        SELECT AccountAccountID
+        FROM `Transaction`
+        WHERE
+          Date >= :startDate AND Date < :endDate
+          AND OtherTransactionTransactionID IS NULL
+        GROUP BY AccountAccountID
+        ORDER BY COUNT(1) DESC
+    """
+    )
+    @TypeConverters(DateTypeConverter::class, UUIDTypeConverter::class)
+    suspend fun getAccountIdsByUsageRating(
+        startDate: LocalDateTime,
+        endDate: LocalDateTime
+    ): List<Uuid>
 }

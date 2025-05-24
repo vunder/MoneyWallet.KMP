@@ -39,7 +39,7 @@ class AccountBalanceReportCalculator(
         val dates = getDateRange()
         //Accounts
         val accounts = configuration.accounts
-            ?: database.accountDao.all().filter { it.isOpen }.take(3).map { it.id }
+            ?: database.accountDao.getAccountIdsByUsageRating(dates[0], dates[1]).take(3)
         if (accounts.isEmpty())
             return ReportCalculationResult()
         //Currency
