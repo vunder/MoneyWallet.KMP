@@ -9,16 +9,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.unpackFloat2
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
-import io.github.koalaplot.core.xygraph.AxisStyle
-import io.github.koalaplot.core.xygraph.CategoryAxisModel
-import io.github.koalaplot.core.xygraph.LongLinearAxisModel
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
@@ -116,7 +113,11 @@ fun ReportLineChartView(
                     it.Value.toFloat()
                 )
             },
-            lineStyle = LineStyle(brush = SolidColor(color), strokeWidth = 3.dp),
+            lineStyle = LineStyle(
+                brush = SolidColor(color),
+                strokeWidth = 3.dp,
+                pathEffect = PathEffect.cornerPathEffect(30f)
+            ),
             symbol = {
                 Box(Modifier.drawBehind {
                     drawCircle(color = color, radius = 10f, alpha = 0.5f)

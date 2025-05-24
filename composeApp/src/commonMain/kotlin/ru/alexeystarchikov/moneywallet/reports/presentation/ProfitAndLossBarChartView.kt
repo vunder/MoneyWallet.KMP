@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
@@ -141,7 +142,11 @@ fun ProfitAndLossBarChartView(
         val areaData = dates.mapIndexed { index, s -> Point(s, data[index].Value.toFloat()) }
         AreaPlot(
             data = areaData,
-            lineStyle = LineStyle(brush = SolidColor(DIFF_COLOR), strokeWidth = 2.dp),
+            lineStyle = LineStyle(
+                brush = SolidColor(DIFF_COLOR),
+                strokeWidth = 2.dp,
+                pathEffect = PathEffect.cornerPathEffect(30f)
+            ),
             areaStyle = AreaStyle(
                 brush = SolidColor(DIFF_COLOR),
                 alpha = 0.5f,

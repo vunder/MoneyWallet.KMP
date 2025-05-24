@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
@@ -21,7 +22,6 @@ import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
-import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
@@ -130,7 +130,8 @@ fun AccountBalanceLineChartView(
                     },
                     lineStyle = LineStyle(
                         brush = SolidColor(colors[index % colors.size]),
-                        strokeWidth = 3.dp
+                        strokeWidth = 3.dp,
+                        pathEffect = PathEffect.cornerPathEffect(30f)
                     ),
                     symbol = {
                         Box(Modifier.drawBehind {
