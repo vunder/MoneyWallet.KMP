@@ -89,9 +89,6 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
-import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
-import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
@@ -271,10 +268,6 @@ val viewModelsModule = module {
     }
 
     viewModelOf(::LoanCalculatorViewModel)
-    // Reports
-    viewModelOf(::ReportsViewModel)
-    viewModelOf(::ReportDetailsViewModel)
-    viewModelOf(::ReportSettingsViewModel)
     // Budgets
     viewModelOf(::BudgetsViewModel)
     viewModelOf(::BudgetDetailsViewModel)
