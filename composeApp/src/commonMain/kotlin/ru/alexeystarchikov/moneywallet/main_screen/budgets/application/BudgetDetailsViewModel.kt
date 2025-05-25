@@ -241,10 +241,10 @@ class BudgetDetailsViewModel(
         for (receiver in database.budgetDao.getReceivers(budgetId)) {
             receiverIds += "'${receiver.id.asString()}'" + ","
         }
-        if (database.budgetDao.hasNullReceiver(budgetId)) {
-            receiversBuilder.append("(ReceiverReceiverID IS NULL)")
-        }
         if (receiverIds.isNotBlank()) {
+            if (database.budgetDao.hasNullReceiver(budgetId)) {
+                receiversBuilder.append("(ReceiverReceiverID IS NULL)")
+            }
             receiverIds = receiverIds.substring(0, receiverIds.length - 1)
             var flag = false
             if (receiversBuilder.isNotEmpty()) {
@@ -265,10 +265,10 @@ class BudgetDetailsViewModel(
         for (project in database.budgetDao.getProjects(budgetId)) {
             projectIds += "'${project.id.asString()}'" + ","
         }
-        if (database.budgetDao.hasNullProject(budgetId)) {
-            projectsBuilder.append("(ProjectProjectID IS NULL)")
-        }
-        if (projectIds.isNotBlank() || projectsBuilder.isNotEmpty()) {
+        if (projectIds.isNotBlank()) {
+            if (database.budgetDao.hasNullProject(budgetId)) {
+                projectsBuilder.append("(ProjectProjectID IS NULL)")
+            }
             if (projectIds.isNotBlank()) {
                 projectIds = projectIds.substring(0, projectIds.length - 1)
             }

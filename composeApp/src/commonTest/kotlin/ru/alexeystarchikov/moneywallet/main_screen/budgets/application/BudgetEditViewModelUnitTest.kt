@@ -91,39 +91,39 @@ class BudgetEditViewModelUnitTest {
     }
 
     @Test
-    fun `setSelectedCategories should set value`() = runTest {
+    fun `setSelectedCategories should set value as string`() = runTest {
         val ids = (1..3).map { Uuid.random() }
 
         sut.setSelectedCategories(ids)
 
-        assertEquals(ids.map { it.asString() }, savedStateHandleMock["categories"])
+        assertEquals(ids.joinToString(",") { it.asString() }, savedStateHandleMock["categories"])
     }
 
     @Test
-    fun `setSelectedReceivers should set value`() = runTest {
+    fun `setSelectedReceivers should set value as string`() = runTest {
         val ids = (1..3).map { Uuid.random() }
 
         sut.setSelectedReceivers(false, ids)
 
-        assertEquals(ids.map { it.asString() }, savedStateHandleMock["receivers"])
+        assertEquals(ids.joinToString(",") { it.asString() }, savedStateHandleMock["receivers"])
     }
 
     @Test
-    fun `setSelectedProjects should set value`() = runTest {
+    fun `setSelectedProjects should set value as string`() = runTest {
         val ids = (1..3).map { Uuid.random() }
 
         sut.setSelectedProjects(false, ids)
 
-        assertEquals(ids.map { it.asString() }, savedStateHandleMock["projects"])
+        assertEquals(ids.joinToString(",") { it.asString() }, savedStateHandleMock["projects"])
     }
 
     @Test
-    fun `setSelectedAccounts should set value`() = runTest {
+    fun `setSelectedAccounts should set value as string`() = runTest {
         val ids = (1..3).map { Uuid.random() }
 
         sut.setSelectedAccounts(ids)
 
-        assertEquals(ids.map { it.asString() }, savedStateHandleMock["accounts"])
+        assertEquals(ids.joinToString(",") { it.asString() }, savedStateHandleMock["accounts"])
     }
 
     @Test
@@ -200,28 +200,28 @@ class BudgetEditViewModelUnitTest {
     }
 
     @Test
-    fun `setSelectedCategories should set categories`() {
+    fun `setSelectedCategories should set categories as string`() {
         val ids = listOf(Uuid.new(), Uuid.NIL, Uuid.random())
         sut.setSelectedCategories(ids)
 
-        assertEquals(ids.map { it.asString() }, savedStateHandleMock["categories"])
+        assertEquals(ids.joinToString(",") { it.asString() }, savedStateHandleMock["categories"])
     }
 
     @Test
-    fun `setSelectedProjects should set projects`() {
+    fun `setSelectedProjects should set projects as string`() {
         val ids = listOf(Uuid.new(), Uuid.NIL, Uuid.random())
         sut.setSelectedProjects(true, ids)
 
-        assertEquals(ids.map { it.asString() }, savedStateHandleMock["projects"])
+        assertEquals(ids.joinToString(",") { it.asString() }, savedStateHandleMock["projects"])
         assertTrue(savedStateHandleMock["null_project"]!!)
     }
 
     @Test
-    fun `setSelectedAccounts should set accounts`() {
+    fun `setSelectedAccounts should set accounts as string`() {
         val ids = listOf(Uuid.new(), Uuid.NIL, Uuid.random())
         sut.setSelectedAccounts(ids)
 
-        assertEquals(ids.map { it.asString() }, savedStateHandleMock["accounts"])
+        assertEquals(ids.joinToString(",") { it.asString() }, savedStateHandleMock["accounts"])
     }
 
     @Test

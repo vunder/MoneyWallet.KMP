@@ -7,8 +7,6 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.Project
-import ru.alexeystarchikov.moneywallet.models.Receiver
 import kotlin.uuid.Uuid
 
 object BudgetBalanceHelper {
@@ -29,14 +27,10 @@ object BudgetBalanceHelper {
     ): BigDecimal {
         val budgetAccounts = db.budgetDao.getAccounts(budgetId)
         val budgetCategories = db.budgetDao.getCategories(budgetId)
-        val budgetProjects: List<Project?> =
-            db.budgetDao.getProjects(budgetId) + if (db.budgetDao.hasNullProject(budgetId)) listOf<Project?>(
-                null
-            ) else emptyList()
-        val budgetReceivers: List<Receiver?> =
-            db.budgetDao.getReceivers(budgetId) + if (db.budgetDao.hasNullReceiver(budgetId)) listOf<Receiver?>(
-                null
-            ) else emptyList()
+        val budgetProjects = db.budgetDao.getProjects(budgetId)
+        val hasNullProject = db.budgetDao.hasNullProject(budgetId)
+        val budgetReceivers = db.budgetDao.getReceivers(budgetId)
+        val hasNullReceiver = db.budgetDao.hasNullReceiver(budgetId)
 
         //Summing transactions
         var queryBuilder =
@@ -54,34 +48,30 @@ object BudgetBalanceHelper {
             .append("))")
         if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
-            val hasNull = budgetProjects.contains(null)
-            if (budgetProjects.filterNotNull().isNotEmpty()) {
+            if (budgetProjects.isNotEmpty()) {
                 queryBuilder
                     .append("(`Transaction`.ProjectProjectID IN (")
-                    .append(
-                        budgetProjects.filterNotNull()
-                            .joinToString(",") { "'${it.id.asString()}'" })
+                    .append(budgetProjects.joinToString(",") { "'${it.id.asString()}'" })
                     .append("))")
             }
-            if (hasNull) {
-                if (budgetProjects.size > 1) queryBuilder.append(" OR ")
+            if (hasNullProject) {
+                if (budgetProjects.size > 1)
+                    queryBuilder.append(" OR ")
                 queryBuilder.append("(`Transaction`.ProjectProjectID IS NULL)")
             }
             queryBuilder.append(")")
         }
         if (budgetReceivers.isNotEmpty()) {
             queryBuilder.append(" AND (")
-            val hasNull = budgetReceivers.contains(null)
-            if (budgetReceivers.filterNotNull().isNotEmpty()) {
+            if (budgetReceivers.isNotEmpty()) {
                 queryBuilder
                     .append("(`Transaction`.ReceiverReceiverID IN (")
-                    .append(
-                        budgetReceivers.filterNotNull()
-                            .joinToString(",") { "'${it.id.asString()}'" })
+                    .append(budgetReceivers.joinToString(",") { "'${it.id.asString()}'" })
                     .append("))")
             }
-            if (hasNull) {
-                if (budgetReceivers.size > 1) queryBuilder.append(" OR ")
+            if (hasNullReceiver) {
+                if (budgetReceivers.size > 1)
+                    queryBuilder.append(" OR ")
                 queryBuilder.append("(`Transaction`.ReceiverReceiverID IS NULL)")
             }
             queryBuilder.append(")")
@@ -110,16 +100,13 @@ object BudgetBalanceHelper {
             .append("))")
         if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
-            val hasNull = budgetProjects.contains(null)
-            if (budgetProjects.filterNotNull().isNotEmpty()) {
+            if (budgetProjects.isNotEmpty()) {
                 queryBuilder
                     .append("(Split.ProjectProjectID IN (")
-                    .append(
-                        budgetProjects.filterNotNull()
-                            .joinToString(",") { "'${it.id.asString()}'" })
+                    .append(budgetProjects.joinToString(",") { "'${it.id.asString()}'" })
                     .append("))")
             }
-            if (hasNull) {
+            if (hasNullProject) {
                 if (budgetProjects.size > 1) queryBuilder.append(" OR ")
                 queryBuilder.append("(Split.ProjectProjectID IS NULL)")
             }
