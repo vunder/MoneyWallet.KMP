@@ -60,7 +60,8 @@ class AndroidCustomReportStorageProvider(
 
                         override suspend fun shouldMigrate(currentData: Preferences): Boolean =
                             currentData.contains(intPreferencesKey("Count"))
-                    }
+                    },
+                    StringSetMigration
                 ),
                 produceFile = {
                     File(
@@ -76,55 +77,7 @@ class AndroidCustomReportStorageProvider(
             migrations = listOf(
                 SharedPreferencesMigration(context, it),
                 // Migrating string with list of Uuid-string to StringSet
-                object : DataMigration<Preferences> {
-                    private val versionKey = intPreferencesKey("internal_version")
-
-                    private val keyNames = listOf(
-                        ReportConfiguration.AccountsName,
-                        ReportConfiguration.CategoriesName,
-                        ReportConfiguration.ProjectsName,
-                        ReportConfiguration.ReceiversName,
-                        ReportConfiguration.TagsName
-                    )
-
-                    override suspend fun cleanUp() {}
-
-                    override suspend fun shouldMigrate(currentData: Preferences): Boolean =
-                        (currentData[versionKey] ?: 0) < 1
-                                && keyNames.any { key ->
-                            currentData.contains(
-                                stringPreferencesKey(
-                                    key
-                                )
-                            )
-                        }
-
-                    override suspend fun migrate(currentData: Preferences): Preferences {
-                        val mutableData = currentData.toMutablePreferences()
-                        keyNames.forEach { keyName -> migrateKeyToStringSet(keyName, mutableData) }
-                        mutableData[versionKey] = 2
-                        return mutableData.toPreferences()
-                    }
-
-                    private fun migrateKeyToStringSet(
-                        keyName: String,
-                        preferences: MutablePreferences
-                    ) {
-                        val stringKey = stringPreferencesKey(keyName)
-                        if (preferences.contains(stringKey)
-                            && preferences.asMap()[stringKey] is String
-                        ) {
-                            val stringValue = preferences[stringKey]
-                            if (stringValue != null) {
-                                val setOfStrings = stringValue
-                                    .split(",".toRegex())
-                                    .toSet()
-                                preferences[stringSetPreferencesKey(keyName)] = setOfStrings
-                            }
-                            preferences.remove(stringKey)
-                        }
-                    }
-                }
+                StringSetMigration
             ),
             produceFile = { File(fileManager.getPreferencePath(name).toString()) }
         )
@@ -134,4 +87,56 @@ class AndroidCustomReportStorageProvider(
         context.preferencesDataStoreFile(name).delete()
     }
     // MultiProcessDataStoreFactory
+
+    companion object {
+        private val StringSetMigration = object : DataMigration<Preferences> {
+            private val versionKey = intPreferencesKey("internal_version")
+
+            private val keyNames = listOf(
+                ReportConfiguration.AccountsName,
+                ReportConfiguration.CategoriesName,
+                ReportConfiguration.ProjectsName,
+                ReportConfiguration.ReceiversName,
+                ReportConfiguration.TagsName
+            )
+
+            override suspend fun cleanUp() {}
+
+            override suspend fun shouldMigrate(currentData: Preferences): Boolean =
+                (currentData[versionKey] ?: 0) < 1
+                        && keyNames.any { key ->
+                    currentData.contains(
+                        stringPreferencesKey(
+                            key
+                        )
+                    )
+                }
+
+            override suspend fun migrate(currentData: Preferences): Preferences {
+                val mutableData = currentData.toMutablePreferences()
+                keyNames.forEach { keyName -> migrateKeyToStringSet(keyName, mutableData) }
+                mutableData[versionKey] = 2
+                return mutableData.toPreferences()
+            }
+
+            private fun migrateKeyToStringSet(
+                keyName: String,
+                preferences: MutablePreferences
+            ) {
+                val stringKey = stringPreferencesKey(keyName)
+                if (preferences.contains(stringKey)
+                    && preferences.asMap()[stringKey] is String
+                ) {
+                    val stringValue = preferences[stringKey]
+                    preferences.remove(stringKey)
+                    if (stringValue != null) {
+                        val setOfStrings = stringValue
+                            .split(",".toRegex())
+                            .toSet()
+                        preferences[stringSetPreferencesKey(keyName)] = setOfStrings
+                    }
+                }
+            }
+        }
+    }
 }
