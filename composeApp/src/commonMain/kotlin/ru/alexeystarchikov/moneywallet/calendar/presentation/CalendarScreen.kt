@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.calendar.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -15,6 +16,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.YearMonth
 import com.kizitonwose.calendar.core.plusMonths
@@ -77,22 +79,47 @@ fun CalendarScreen(
         val collection =
             viewModel.listOfTransactionsCollections.collectAsState(TransactionsCollection())
 
-        Column(modifier = Modifier.padding(innerPaddings)) {
-            DaysOfWeekTitle()
-            CalendarContent(
-                calendarState = calendarState,
-                infos = infos,
-                onMonthChange = { viewModel.onEvent(CalendarEvent.MonthScroll(it)) },
-                onSelectedDateChange = {
-                    currentDate = it
-                    viewModel.onEvent(CalendarEvent.SelectDay(it))
+        val screenModifier = Modifier.padding(innerPaddings)
+        val configuration = LocalWindowInfo.current
+        if (configuration.containerSize.width > 1100) {
+            Row(modifier = screenModifier) {
+                Column(modifier = Modifier.weight(0.5f)) {
+                    DaysOfWeekTitle()
+                    CalendarContent(
+                        calendarState = calendarState,
+                        infos = infos,
+                        onMonthChange = { viewModel.onEvent(CalendarEvent.MonthScroll(it)) },
+                        onSelectedDateChange = {
+                            currentDate = it
+                            viewModel.onEvent(CalendarEvent.SelectDay(it))
+                        }
+                    )
                 }
-            )
-            TransactionsForDay(
-                collection = collection,
-                onEditTransaction = onEditTransaction,
-                onEditScheduledTransaction = onEditScheduledTransaction
-            )
+                TransactionsForDay(
+                    modifier = Modifier.weight(0.5f),
+                    collection = collection,
+                    onEditTransaction = onEditTransaction,
+                    onEditScheduledTransaction = onEditScheduledTransaction
+                )
+            }
+        } else {
+            Column(modifier = screenModifier) {
+                DaysOfWeekTitle()
+                CalendarContent(
+                    calendarState = calendarState,
+                    infos = infos,
+                    onMonthChange = { viewModel.onEvent(CalendarEvent.MonthScroll(it)) },
+                    onSelectedDateChange = {
+                        currentDate = it
+                        viewModel.onEvent(CalendarEvent.SelectDay(it))
+                    }
+                )
+                TransactionsForDay(
+                    collection = collection,
+                    onEditTransaction = onEditTransaction,
+                    onEditScheduledTransaction = onEditScheduledTransaction
+                )
+            }
         }
     }
 }

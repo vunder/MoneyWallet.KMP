@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
@@ -15,6 +16,7 @@ import kotlin.uuid.Uuid
 
 @Composable
 fun TransactionsForDay(
+    modifier: Modifier = Modifier,
     collection: State<TransactionsCollection>,
     onEditTransaction: (Uuid) -> Unit,
     onEditScheduledTransaction: (Uuid) -> Unit
@@ -29,6 +31,7 @@ fun TransactionsForDay(
     }
 
     LazyColumn(
+        modifier = modifier,
         contentPadding = PaddingValues(horizontal = 8.dp),
         state = scrollState
     ) {
