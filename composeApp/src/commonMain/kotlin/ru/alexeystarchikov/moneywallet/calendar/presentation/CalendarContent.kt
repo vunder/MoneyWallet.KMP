@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.core.DayPosition
@@ -20,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 
 @Composable
 fun CalendarContent(
+    modifier: Modifier = Modifier,
     calendarState: CalendarState,
     infos: State<Map<LocalDate, ImmutableList<Int>>>,
     onMonthChange: (LocalDate) -> Unit,
@@ -44,6 +46,7 @@ fun CalendarContent(
     val infosValue = infos.value
 
     HorizontalCalendar(
+        modifier = modifier,
         state = calendarState,
         dayContent = { day ->
             Day(

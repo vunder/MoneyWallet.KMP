@@ -2,12 +2,16 @@ package ru.alexeystarchikov.moneywallet.calendar.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.Divider
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,6 +21,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.YearMonth
 import com.kizitonwose.calendar.core.plusMonths
@@ -84,8 +89,9 @@ fun CalendarScreen(
         if (configuration.containerSize.width > 1100) {
             Row(modifier = screenModifier) {
                 Column(modifier = Modifier.weight(0.5f)) {
-                    DaysOfWeekTitle()
+                    DaysOfWeekTitle(modifier = Modifier.fillMaxWidth())
                     CalendarContent(
+                        modifier = Modifier.fillMaxWidth(),
                         calendarState = calendarState,
                         infos = infos,
                         onMonthChange = { viewModel.onEvent(CalendarEvent.MonthScroll(it)) },
@@ -95,6 +101,7 @@ fun CalendarScreen(
                         }
                     )
                 }
+                VerticalDivider(modifier = Modifier.fillMaxHeight().padding(horizontal = 4.dp))
                 TransactionsForDay(
                     modifier = Modifier.weight(0.5f),
                     collection = collection,
@@ -104,8 +111,9 @@ fun CalendarScreen(
             }
         } else {
             Column(modifier = screenModifier) {
-                DaysOfWeekTitle()
+                DaysOfWeekTitle(modifier = Modifier.fillMaxWidth())
                 CalendarContent(
+                    modifier = Modifier.fillMaxWidth(),
                     calendarState = calendarState,
                     infos = infos,
                     onMonthChange = { viewModel.onEvent(CalendarEvent.MonthScroll(it)) },
@@ -114,7 +122,9 @@ fun CalendarScreen(
                         viewModel.onEvent(CalendarEvent.SelectDay(it))
                     }
                 )
+                Divider(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
                 TransactionsForDay(
+                    modifier = Modifier.fillMaxWidth(),
                     collection = collection,
                     onEditTransaction = onEditTransaction,
                     onEditScheduledTransaction = onEditScheduledTransaction
