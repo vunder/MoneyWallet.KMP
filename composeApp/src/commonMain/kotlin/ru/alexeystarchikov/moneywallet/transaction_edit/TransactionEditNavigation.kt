@@ -770,7 +770,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                         TransactionEditScreen.AmountSplitScreen.edit(
                             splitEditViewModel.amount.first(),
                             splitEditViewModel.currency.value?.digits ?: 2,
-                            splitEditViewModel.isNegative
+                            splitEditViewModel.isNegativeFlow.first()
                         )
                     )
                 }
@@ -825,8 +825,9 @@ fun NavGraphBuilder.transactionEditNavigation(
                 splitEditViewModel.setCategoryId(
                     it.id,
                     it is CategoryUiModel.IncomeCategoryUiModel
-                )
-                navController.navigateUp()
+                ) {
+                    navController.navigateUp()
+                }
             },
             isSearchActive = activateCategorySearch,
             selectedCategory = categoryId ?: lastUsedCategoryId,

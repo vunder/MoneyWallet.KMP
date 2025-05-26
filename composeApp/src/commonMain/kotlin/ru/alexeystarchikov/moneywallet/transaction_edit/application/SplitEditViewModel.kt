@@ -34,19 +34,20 @@ class SplitEditViewModel(
     private val _pid = savedStateHandle.getStateFlow<String?>("pid", null)
     private val _curId = savedStateHandle.getStateFlow<String?>("curId", null)
     private val _amount = savedStateHandle.getStateFlow("a", BigDecimal.ZERO.convertToString())
-    private var autoCorrectAmount = true
     private val _memo = savedStateHandle.getStateFlow("m", "")
 
-    fun setCategoryId(value: Uuid?, isIncome: Boolean? = null) {
-        savedStateHandle["cid"] = value?.asString()
-        if (autoCorrectAmount) {
-            if (isIncome == true) {
-                setAmount(_amount.value.convertToBigDecimal().abs())
-            } else if (isIncome == false) {
-                setAmount(_amount.value.convertToBigDecimal().abs().negate())
+    fun setCategoryId(value: Uuid?, isIncome: Boolean? = null, onSet: () -> Unit = {}) =
+        viewModelScope.launch {
+            savedStateHandle["cid"] = value?.asString()
+            if (transactionPreferenceAccessor.autoCorrectAmountFlow.first()) {
+                if (isIncome == true) {
+                    setAmount(_amount.value.convertToBigDecimal().abs())
+                } else if (isIncome == false) {
+                    setAmount(_amount.value.convertToBigDecimal().abs().negate())
+                }
             }
+            onSet()
         }
-    }
 
     fun setProjectId(value: Uuid?) = savedStateHandle.set("pid", value?.asString())
     fun setCurrencyId(value: Uuid?) = viewModelScope.launch(Dispatchers.IO) {
@@ -62,8 +63,15 @@ class SplitEditViewModel(
 
     fun getCategoryId() = _cid.value?.toUUID()
 
-    var isNegative = true
-        private set
+    val isNegativeFlow = combine(
+        _cid.map { it?.toUUID() }.flatMapLatest { database.categoryDao.getFlow(it) },
+        _amount.map { it.convertToBigDecimal() }
+    ) { category, amount ->
+        if (amount.compareTo(BigDecimal.ZERO) == 0)
+            category == null || !category.isIncome
+        else
+            amount < BigDecimal.ZERO
+    }
 
     val projectName = _pid.map { it?.toUUID() }.map { database.projectDao.get(it)?.fullName }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), null)
@@ -85,7 +93,7 @@ class SplitEditViewModel(
     val memo = _memo
 
     fun checkAmount(onDone: suspend () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
-        if (_cid.value != null && autoCorrectAmount) {
+        if (_cid.value != null && transactionPreferenceAccessor.autoCorrectAmountFlow.first()) {
             val category = database.categoryDao.getFlow(_cid.value?.toUUID()).first()
             if (category?.isIncome == false)
                 setAmount(_amount.value.convertToBigDecimal().abs().negate())
@@ -93,27 +101,5 @@ class SplitEditViewModel(
                 setAmount(_amount.value.convertToBigDecimal().abs())
         }
         onDone()
-    }
-
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            combine(
-                _cid.map { it?.toUUID() }.flatMapLatest { database.categoryDao.getFlow(it) },
-                _amount.map { it.convertToBigDecimal() }
-            ) { category, amount ->
-                if (amount.compareTo(BigDecimal.ZERO) == 0)
-                    category == null || !category.isIncome
-                else
-                    amount < BigDecimal.ZERO
-            }.collect {
-                isNegative = it
-            }
-        }
-
-        viewModelScope.launch(Dispatchers.IO) {
-            transactionPreferenceAccessor.autoCorrectAmountFlow.collect {
-                autoCorrectAmount = it
-            }
-        }
     }
 }

@@ -8,13 +8,10 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.withContext
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -134,9 +131,6 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `setCategoryId should change amount from positive to negative`() = runTest {
         autoCorrectAmount.emit(true)
-        withContext(Dispatchers.Default) {
-            delay(100)
-        }
         sut.setAmount(BigDecimal.fromDouble(14.5))
         sut.setCategoryId(null, false)
 
@@ -156,9 +150,6 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `setCategoryId should change amount from negative to positive`() = runTest {
         autoCorrectAmount.emit(true)
-        withContext(Dispatchers.Default) {
-            delay(100)
-        }
         sut.setAmount(BigDecimal.fromDouble(-14.5))
         sut.setCategoryId(null, true)
 
@@ -169,9 +160,6 @@ class SplitEditViewModelUnitTest {
     fun `setCategoryId should not change amount from negative to positive when autoCorrect disabled`() =
         runTest {
             autoCorrectAmount.emit(false)
-            withContext(Dispatchers.Default) {
-                delay(100)
-            }
             sut.setAmount(BigDecimal.fromDouble(-14.5))
             sut.setCategoryId(null, true)
 
@@ -212,11 +200,7 @@ class SplitEditViewModelUnitTest {
         sut.setCategoryId(Uuid.random())// explicitly setting value to trigger flow
         sut.setAmount(BigDecimal.ZERO)
 
-        withContext(Dispatchers.Default) {
-            delay(100)
-        }
-
-        assertTrue(sut.isNegative)
+        assertTrue(sut.isNegativeFlow.first())
     }
 
     @Test
@@ -225,11 +209,7 @@ class SplitEditViewModelUnitTest {
         sut.setCategoryId(Uuid.random())// explicitly setting value to trigger flow
         sut.setAmount(BigDecimal.ONE.negate())
 
-        withContext(Dispatchers.Default) {
-            delay(100)
-        }
-
-        assertTrue(sut.isNegative)
+        assertTrue(sut.isNegativeFlow.first())
     }
 
     @Test
@@ -238,11 +218,7 @@ class SplitEditViewModelUnitTest {
         sut.setCategoryId(Uuid.random())// explicitly setting value to trigger flow
         sut.setAmount(BigDecimal.ONE)
 
-        withContext(Dispatchers.Default) {
-            delay(100)
-        }
-
-        assertFalse(sut.isNegative)
+        assertFalse(sut.isNegativeFlow.first())
     }
 
     @Test
@@ -251,11 +227,7 @@ class SplitEditViewModelUnitTest {
         sut.setCategoryId(Uuid.random())
         sut.setAmount(BigDecimal.ZERO)
 
-        withContext(Dispatchers.Default) {
-            delay(100)
-        }
-
-        assertTrue(sut.isNegative)
+        assertTrue(sut.isNegativeFlow.first())
     }
 
     @Test
@@ -264,10 +236,6 @@ class SplitEditViewModelUnitTest {
         sut.setCategoryId(Uuid.random())
         sut.setAmount(BigDecimal.ZERO)
 
-        withContext(Dispatchers.Default) {
-            delay(100)
-        }
-
-        assertFalse(sut.isNegative)
+        assertFalse(sut.isNegativeFlow.first())
     }
 }
