@@ -6,16 +6,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
@@ -38,10 +37,20 @@ class ReceiversViewModel(
     preferenceAccessor: TransactionPreferenceAccessor,
     private val locationObserver: ru.alexeystarchikov.moneywallet.domain.LocationObserver
 ) : ViewModel() {
-    private val query = MutableStateFlow("")
+    data class UiState(
+        val receivers: ImmutableList<ReceiverUiModel>,
+        val closestReceivers: ImmutableList<ReceiverUiModel>,
+        val activateReceiverSearch: Boolean
+    ) {
+        companion object {
+            val EMPTY = UiState(persistentListOf(), persistentListOf(), false)
+        }
+    }
+
+    private val _query = MutableStateFlow("")
     private val _useLocation = MutableStateFlow(false)
 
-    val receivers = query
+    private val _receivers = _query
         .flatMapLatest {
             if (it.isBlank())
                 database.receiverDao.all
@@ -53,11 +62,9 @@ class ReceiversViewModel(
                 ReceiverUiModel.SimpleReceiverUiModel(it.id, it.name)
             }.toImmutableList<ReceiverUiModel>()
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
-    val closestReceivers = query
-        .filter { it.isBlank() }
-        .flatMapLatest { _useLocation }
+    private val _closestReceivers = _query
+        .flatMapLatest { query -> _useLocation.map { it && query.isBlank() } }
         .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
         .map { location ->
             if (location == null)
@@ -90,7 +97,17 @@ class ReceiversViewModel(
                 .toImmutableList()
         }
 
-    fun setQuery(text: String) = query.update { text }
+    private val _activateReceiverSearch = preferenceAccessor.activateReceiverSearchFlow
+
+    val uiState = combine(
+        _receivers,
+        _closestReceivers,
+        _activateReceiverSearch
+    ) { receivers, closesReceivers, activateReceiverSearch ->
+        UiState(receivers, closesReceivers, activateReceiverSearch)
+    }
+
+    fun setQuery(text: String) = _query.update { text }
 
     fun add(name: String, description: String = "", onAdded: (Receiver) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
@@ -125,9 +142,6 @@ class ReceiversViewModel(
         database.receiverDao.delete(entity)
         GlobalBus.post(DataChangeNotification("Receiver", receiver))
     }
-
-    val activateReceiverSearch = preferenceAccessor.activateReceiverSearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
     fun setUseLocation(value: Boolean) = _useLocation.update { value }
 

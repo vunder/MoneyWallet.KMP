@@ -199,17 +199,16 @@ fun NavGraphBuilder.transactionsNavigation(
             }
         } else {
             val receiversViewModel = koinViewModel<ReceiversViewModel>()
-            val receivers by receiversViewModel.receivers.collectAsState()
-            val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
+            val uiState by receiversViewModel.uiState.collectAsState(initial = ReceiversViewModel.UiState.EMPTY)
 
             ReceiverSelectDialogContent(
-                receivers = receivers,
+                receivers = uiState.receivers,
                 onQueryChange = { receiversViewModel.setQuery(it) },
                 onSelected = { receiver ->
                     selectedReceiver = receiver
                     confirmationDialog = true
                 },
-                isSearchActive = activateReceiverSearch
+                isSearchActive = uiState.activateReceiverSearch
             )
         }
     }

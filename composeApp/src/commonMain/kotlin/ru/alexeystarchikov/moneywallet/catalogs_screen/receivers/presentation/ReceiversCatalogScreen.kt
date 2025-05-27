@@ -15,7 +15,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 
 @Composable
 fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
-    val receivers by viewModel.receivers.collectAsState()
+    val uiState by viewModel.uiState.collectAsState(initial = ReceiversViewModel.UiState.EMPTY)
 
     var newReceiverDialog by remember { mutableStateOf(false) }
     if (newReceiverDialog) {
@@ -79,7 +79,7 @@ fun ReceiversCatalogScreen(viewModel: ReceiversViewModel) {
     }
 
     ReceiversCatalogContent(
-        receivers = receivers,
+        receivers = uiState.receivers,
         onAddClick = { newReceiverDialog = true },
         onLongClick = { selectedReceiver = it }
     )

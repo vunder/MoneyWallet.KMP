@@ -572,13 +572,11 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         val receiversViewModel = koinViewModel<ReceiversViewModel>()
         receiversViewModel.setUseLocation(useLocation)
-        val receivers by receiversViewModel.receivers.collectAsState()
-        val closestReceivers by receiversViewModel.closestReceivers.collectAsState(initial = persistentListOf())
-        val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
+        val uiState by receiversViewModel.uiState.collectAsState(initial = ReceiversViewModel.UiState.EMPTY)
 
         ReceiverSelectDialogContent(
-            closestReceivers = closestReceivers,
-            receivers = receivers,
+            closestReceivers = uiState.closestReceivers,
+            receivers = uiState.receivers,
             scrollToItem = selectedReceiver,
             onQueryChange = receiversViewModel::setQuery,
             onSelected = {
@@ -588,7 +586,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
                 navController.navigateUp()
             },
-            isSearchActive = activateReceiverSearch,
+            isSearchActive = uiState.activateReceiverSearch,
             onAddReceiver = { navController.navigate(TransactionEditScreen.AddReceiverScreen.route) }
         )
     }

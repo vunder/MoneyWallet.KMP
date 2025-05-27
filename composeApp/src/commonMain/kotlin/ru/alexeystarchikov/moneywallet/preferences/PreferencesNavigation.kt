@@ -345,18 +345,17 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             val selectedId =
                 remember { backStackEntry.arguments?.read { getUuidOrNull("receiverId") } }
-            val receivers by receiversViewModel.receivers.collectAsState()
-            val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
+            val uiState by receiversViewModel.uiState.collectAsState(initial = ReceiversViewModel.UiState.EMPTY)
 
             ReceiverSelectDialogContent(
-                receivers = receivers,
+                receivers = uiState.receivers,
                 scrollToItem = selectedId,
                 onQueryChange = { receiversViewModel.setQuery(it) },
                 onSelected = { receiver ->
                     shortcutEditViewModel.setReceiverId(receiver.id)
                     navController.popBackStack()
                 },
-                isSearchActive = activateReceiverSearch
+                isSearchActive = uiState.activateReceiverSearch
             )
         }
 

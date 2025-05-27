@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.viewModels
 
-import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -12,6 +11,7 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -20,14 +20,17 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
+import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -42,8 +45,8 @@ class ReceiversViewModelUnitTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
         daoMock = mock {
-            every { all } returns flowOf()
-            every { getAll(any()) } returns flowOf()
+            every { all } returns flowOf(emptyList())
+            every { getAll(any()) } returns flowOf(emptyList())
             everySuspend { update(any()) } returns Unit
             everySuspend { delete(any()) } returns Unit
         }
@@ -51,7 +54,9 @@ class ReceiversViewModelUnitTest {
             every { receiverDao } returns daoMock
         }
 
-        preferenceAccessorMock = mock(MockMode.autofill)
+        preferenceAccessorMock = mock {
+            every { activateReceiverSearchFlow } returns flowOf(false)
+        }
 
         locationObserver = mock {
             every { locations } returns flowOf(null)
@@ -73,7 +78,7 @@ class ReceiversViewModelUnitTest {
 
     @Test
     fun shouldReturnAllEntitiesOnFirstQuery() = runTest {
-        sut.receivers.firstOrNull()
+        sut.uiState.firstOrNull()
 
         verify { daoMock.all }
     }
@@ -81,7 +86,7 @@ class ReceiversViewModelUnitTest {
     @Test
     fun shouldReturnFilteredEntities() = runTest {
         sut.setQuery("foo")
-        sut.receivers.firstOrNull()
+        sut.uiState.firstOrNull()
 
         verify(VerifyMode.exactly(0)) { daoMock.all }
         verify { daoMock.getAll("foo") }
@@ -91,7 +96,7 @@ class ReceiversViewModelUnitTest {
     fun shouldReturnAllEntitiesAfterSettingEmptyFilter() = runTest {
         sut.setQuery("foo")
         sut.setQuery("")
-        sut.receivers.firstOrNull()
+        sut.uiState.firstOrNull()
 
         verify { daoMock.all }
     }
@@ -143,5 +148,44 @@ class ReceiversViewModelUnitTest {
         sut.add("name", "desc") {}.join()
 
         verifySuspend { daoMock.add(matching { it.name == "name" && it.description == "desc" && it.id.isNotEmpty() }) }
+    }
+
+    @Test
+    fun `uiState should have empty closestReceivers when search query is not empty`() = runTest {
+        everySuspend { daoMock.getAll(any()) } returns flowOf(listOf(Receiver("")))
+        everySuspend { daoMock.getReceivers(any()) } returns listOf(ReceiverWithLocation())
+        every { locationObserver.locations } returns flowOf(Location(0.0, 0.0, 0.0, 0.0, 0.0, ""))
+        sut.setUseLocation(true)
+        sut.setQuery("foo")
+
+        val result = sut.uiState.first()
+
+        assertEquals(0, result.closestReceivers.size)
+    }
+
+    @Test
+    fun `uiState should have closestReceivers when search query is empty`() = runTest {
+        everySuspend { daoMock.getAll(any()) } returns flowOf(listOf(Receiver("")))
+        everySuspend { daoMock.getReceivers(any()) } returns listOf(ReceiverWithLocation())
+        every { locationObserver.locations } returns flowOf(Location(0.0, 0.0, 0.0, 0.0, 0.0, ""))
+        sut.setUseLocation(true)
+        sut.setQuery("")
+
+        val result = sut.uiState.first()
+
+        assertEquals(1, result.closestReceivers.size)
+    }
+
+    @Test
+    fun `uiState should have closestReceivers when search query is blank`() = runTest {
+        everySuspend { daoMock.getAll(any()) } returns flowOf(listOf(Receiver("")))
+        everySuspend { daoMock.getReceivers(any()) } returns listOf(ReceiverWithLocation())
+        every { locationObserver.locations } returns flowOf(Location(0.0, 0.0, 0.0, 0.0, 0.0, ""))
+        sut.setUseLocation(true)
+        sut.setQuery("  ")
+
+        val result = sut.uiState.first()
+
+        assertEquals(1, result.closestReceivers.size)
     }
 }

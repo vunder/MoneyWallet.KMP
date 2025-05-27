@@ -253,17 +253,16 @@ fun NavGraphBuilder.accountDetailsNavigation(
             }
         } else {
             val receiversViewModel = koinViewModel<ReceiversViewModel>()
-            val receivers by receiversViewModel.receivers.collectAsState(initial = persistentListOf())
-            val activateReceiverSearch by receiversViewModel.activateReceiverSearch.collectAsState()
+            val uiState by receiversViewModel.uiState.collectAsState(initial = ReceiversViewModel.UiState.EMPTY)
 
             ReceiverSelectDialogContent(
-                receivers = receivers.toImmutableList(),
+                receivers = uiState.receivers,
                 onQueryChange = { receiversViewModel.setQuery(it) },
                 onSelected = { receiver ->
                     selectedReceiver = receiver
                     confirmationDialog = true
                 },
-                isSearchActive = activateReceiverSearch
+                isSearchActive = uiState.activateReceiverSearch
             )
         }
     }
@@ -535,7 +534,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             .scale(account.second.digits.toLong())
             .abs()
         if (diff > BigDecimal.ONE) {
-            val account_details_matching_balance =
+            val accountDetailsMatchingBalanceString =
                 stringResource(Res.string.account_details_matching_balance)
             AlertDialog(
                 title = { Text(stringResource(Res.string.account_details_matching_balance)) },
@@ -555,7 +554,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                         accountDetailsViewModel.matchBalanceTo(
                             account.first,
                             difference,
-                            account_details_matching_balance
+                            accountDetailsMatchingBalanceString
                         )
                         navController.popBackStack()
                     }) {
