@@ -130,7 +130,7 @@ class AmountViewModel(
             current = BigDecimal.fromBigIntegerWithExponent(
                 current.significand,
                 exponent
-            )
+            ).scale(fraction.toLong())
             setDecimalPoints(fraction, current.abs() > BigDecimal.ONE)
         }
         setCurrentNumber(current)
