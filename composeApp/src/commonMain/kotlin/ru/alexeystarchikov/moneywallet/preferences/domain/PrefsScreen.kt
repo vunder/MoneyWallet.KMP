@@ -64,6 +64,5 @@ sealed class PrefsScreen(val route: String) {
     data object DatabaseCsvImportScreen : PrefsScreen("prefs-database-csv-import")
     data object SynchronizationScreen : PrefsScreen("prefs-synchronization")
     data object SynchronizationLogScreen : PrefsScreen("prefs-synchronization-log")
-    data object NotificationsScreen : PrefsScreen("prefs-notifications")
     data object AnalyticsScreen : PrefsScreen("prefs-analytics")
 }

@@ -8,11 +8,23 @@ sealed class PreferenceScreen {
     data object Confirmations : PreferenceScreen()
     data object Database : PreferenceScreen()
     data object Synchronization : PreferenceScreen()
-    data object Notifications : PreferenceScreen()
     data object Analytics : PreferenceScreen()
     data object AppAbout : PreferenceScreen()
+    data class Custom(val route: String) : PreferenceScreen()
 
     companion object {
+        fun all() = listOf(
+            Security,
+            Application,
+            Transactions,
+            Shortcuts,
+            Confirmations,
+            Database,
+            Synchronization,
+            Analytics,
+            AppAbout
+        )
+
         fun from(value: String): PreferenceScreen =
             when (value) {
                 "Security" -> Security
@@ -22,7 +34,6 @@ sealed class PreferenceScreen {
                 "Confirmations" -> Confirmations
                 "Database" -> Database
                 "Synchronization" -> Synchronization
-                "Notifications" -> Notifications
                 "Analytics" -> Analytics
                 "AppAbout" -> AppAbout
                 else -> Application

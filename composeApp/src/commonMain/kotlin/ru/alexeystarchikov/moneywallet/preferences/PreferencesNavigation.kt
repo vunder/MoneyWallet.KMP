@@ -32,6 +32,7 @@ import moneywallet.composeapp.generated.resources.prefs_transactions
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
@@ -67,6 +68,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 
 fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
+    val customSections = KoinPlatform.getKoin().getAll<PlatformSpecificPreferenceSection>()
+
     navigation(route = PrefsScreen.Root.route, startDestination = PrefsScreen.ListScreen.route) {
         composable(route = PrefsScreen.ListScreen.route) { backStackEntry ->
             val viewModel =
@@ -83,7 +86,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 PreferencesListContent(
                     modifier = Modifier.padding(innerPaddings),
                     syncStatus = syncStatus,
-                    extendedPreferences = extendedPreferences
+                    extendedPreferences = extendedPreferences,
+                    customSections = customSections
                 ) {
                     when (it) {
                         PreferenceScreen.Security -> navController.navigate(PrefsScreen.SecurityScreen.route)
@@ -93,9 +97,12 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                         PreferenceScreen.Confirmations -> navController.navigate(PrefsScreen.ConfirmationsScreen.route)
                         PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
                         PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
-                        PreferenceScreen.Notifications -> navController.navigate(PrefsScreen.NotificationsScreen.route)
                         PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
                         PreferenceScreen.AppAbout -> navController.navigate("about")
+                        else ->
+                            if (it is PreferenceScreen.Custom) {
+                                navController.navigate(it.route)
+                            }
                     }
                 }
             }
@@ -532,21 +539,23 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-//        composable(route = PrefsScreen.NotificationsScreen.route) {
-//            PreferenceScaffold(
-//                title = stringResource(Res.string.prefs_notifications),
-//                onGoBack = { navController.navigateUp() }
-//            ) { innerPaddings ->
-//                NotificationsPreferencesContent(Modifier.padding(innerPaddings))
-//            }
-//        }
-
         composable(route = PrefsScreen.AnalyticsScreen.route) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_app_analytics),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 AnalyticsContent(Modifier.padding(innerPaddings))
+            }
+        }
+
+        for (customSection in customSections) {
+            composable(route = customSection.navigationRoute) {
+                PreferenceScaffold(
+                    title = customSection.title(),
+                    onGoBack = { navController.navigateUp() }
+                ) { innerPaddings ->
+                    customSection.Preferences(Modifier.padding(innerPaddings))
+                }
             }
         }
     }

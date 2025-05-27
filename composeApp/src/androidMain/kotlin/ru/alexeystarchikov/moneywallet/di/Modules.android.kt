@@ -1,5 +1,11 @@
 package ru.alexeystarchikov.moneywallet.di
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import dev.jordond.connectivity.AndroidConnectivity
 import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
@@ -66,6 +72,11 @@ import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.application.AndroidSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
+import ru.alexeystarchikov.moneywallet.preferences.PreferencePlacementStrategy
+import ru.alexeystarchikov.moneywallet.preferences.VisibilityClass
+import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
+import ru.alexeystarchikov.moneywallet.preferences.presentation.NotificationsPreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.reports.widget.ReportUpdateWorker
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
@@ -99,6 +110,37 @@ actual val platformModule = module {
     }.bind<Connectivity>()
     factoryOf(::GooglePaymentService).bind<PaymentService>()
     factoryOf(::AndroidPermissionsController).bind<PermissionsController>()
+
+    // Preferences
+    single<PlatformSpecificPreferenceSection> {
+        object : PlatformSpecificPreferenceSection {
+            override val name: String = "notifications"
+
+            @Composable
+            override fun title(): String =
+                stringResource(ru.alexeystarchikov.moneywallet.R.string.prefs_notifications)
+
+            @Composable
+            override fun description(): String =
+                stringResource(ru.alexeystarchikov.moneywallet.R.string.prefs_notifications_description)
+
+            @Composable
+            override fun icon() {
+                Icon(Icons.Default.Notifications, null)
+            }
+
+            override val placement: PreferenceScreen = PreferenceScreen.Analytics
+            override val placementStrategy: PreferencePlacementStrategy =
+                PreferencePlacementStrategy.Before
+            override val visibilityClass: VisibilityClass = VisibilityClass.Extended
+            override val navigationRoute: String = "prefs-notifications"
+
+            @Composable
+            override fun Preferences(modifier: Modifier) {
+                NotificationsPreferencesContent(modifier)
+            }
+        }
+    }
 }
 
 val androidInternalInfrastructureModule = module {
