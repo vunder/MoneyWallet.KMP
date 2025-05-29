@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.calendar.presentation
 
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -38,11 +37,6 @@ fun CalendarContent(
     val today = remember { LocalDate.now() }
     var selectedDate by remember { mutableStateOf(today) }
 
-    val textColorActive = MaterialTheme.colorScheme.onSurface
-    val textColorInactive = MaterialTheme.colorScheme.inverseOnSurface
-    val selectionColor = MaterialTheme.colorScheme.primary.copy(alpha = 20 / 255f)
-    val todayColor = MaterialTheme.colorScheme.onSurface
-
     val infosValue = infos.value
 
     HorizontalCalendar(
@@ -52,10 +46,8 @@ fun CalendarContent(
             Day(
                 day,
                 isSelected = selectedDate == day.date,
-                selectedBackgroundColor = selectionColor,
                 isToday = today == day.date,
-                todayColor = todayColor,
-                dayTextColor = if (day.position == DayPosition.MonthDate) textColorActive else textColorInactive,
+                isDayInMonth = day.position == DayPosition.MonthDate,
                 { infosValue[day.date] ?: persistentListOf() }
             ) { clickedDay ->
                 if (selectedDate != clickedDay.date) {

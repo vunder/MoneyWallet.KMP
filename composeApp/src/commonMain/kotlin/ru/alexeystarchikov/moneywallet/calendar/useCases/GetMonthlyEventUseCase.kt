@@ -8,6 +8,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -22,9 +23,11 @@ interface GetMonthlyEventUseCase {
 class GetMonthlyEventUseCaseImpl(private val database: IMoneyWalletDatabase) :
     GetMonthlyEventUseCase {
     override operator fun invoke(month: LocalDate): Flow<Map<LocalDate, ImmutableList<Int>>> {
-        val startDate = LocalDate(month.year, month.month, 1).minus(6, DateTimeUnit.DAY)
+        val startDate = LocalDate(month.year, month.month, 1)
+            .minus(6, DateTimeUnit.DAY)
             .atTime(0, 0)
         val endDate = LocalDate(month.year, month.month, month.daysInMonth())
+            .plus(6, DateTimeUnit.DAY)
             .atTime(0, 0)
         Log.d("Calendar", "startDate=$startDate")
         Log.d("Calendar", "endDate=$endDate")
