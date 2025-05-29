@@ -20,6 +20,7 @@ plugins {
     alias(libs.plugins.room)
     alias(libs.plugins.buildKonfig)
     alias(libs.plugins.spmForKmp)
+    alias(libs.plugins.composeHotReload)
 
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
