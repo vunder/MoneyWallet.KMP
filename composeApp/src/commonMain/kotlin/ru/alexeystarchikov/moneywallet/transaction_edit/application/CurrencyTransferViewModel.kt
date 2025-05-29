@@ -127,7 +127,7 @@ class CurrencyTransferViewModel(
     }
 
     private fun parseDouble(value: String): Double {
-        var v = value
+        var v = value.removeSpaces()
         var rate: Double
         try {
             rate = v.toDouble()
@@ -207,7 +207,7 @@ class CurrencyTransferViewModel(
     }
 
     fun updateAmount(value: String) {
-        var v = value
+        var v = value.removeSpaces()
         var amount: Double
         try {
             amount = v.toDouble()
@@ -282,4 +282,7 @@ class CurrencyTransferViewModel(
 
     private fun Currency.toUiModel() =
         CurrencyUiModel(id, name, isoCode, suffix ?: "", digits)
+
+    private fun String.removeSpaces() =
+        replace(Char(160).toString(), "").replace(" ", "")
 }
