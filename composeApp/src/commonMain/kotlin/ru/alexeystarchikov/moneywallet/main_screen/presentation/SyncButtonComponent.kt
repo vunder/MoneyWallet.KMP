@@ -31,11 +31,13 @@ fun SyncButtonComponent(viewModel: MainViewModel) {
             isRunning = running,
             enabled = authState == AuthState.SignedIn && !running,
             onClick = {
-                if (!viewModel.launchSync()) {
-                    coroutineScope.launch {
-                        snackbarHost.showSnackbar("Already running sync")
+                viewModel.launchSync(
+                    onAlreadyRunning = {
+                        coroutineScope.launch {
+                            snackbarHost.showSnackbar("Already running sync")
+                        }
                     }
-                }
+                )
             }
         )
     }
