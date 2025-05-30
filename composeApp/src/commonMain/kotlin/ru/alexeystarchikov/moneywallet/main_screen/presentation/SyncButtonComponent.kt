@@ -35,8 +35,6 @@ fun SyncButtonComponent(viewModel: MainViewModel) {
                     coroutineScope.launch {
                         snackbarHost.showSnackbar("Already running sync")
                     }
-                } else {
-                    viewModel.launchSync()
                 }
             }
         )
