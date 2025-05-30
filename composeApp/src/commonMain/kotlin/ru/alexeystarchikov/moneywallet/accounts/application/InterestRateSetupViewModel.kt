@@ -14,7 +14,13 @@ class InterestRateSetupViewModel(
     private val setAccountInterestInfoUseCase: SetAccountInterestInfoUseCase,
     private val database: MoneyWalletDatabase
 ) : ViewModel() {
-    fun setupInterestRatePayments(accountId: Uuid, day: Int, hour: Int, minute: Int) =
+    fun setupInterestRatePayments(
+        accountId: Uuid,
+        day: Int,
+        hour: Int,
+        minute: Int,
+        onDone: () -> Unit
+    ) =
         viewModelScope.launch(Dispatchers.IO) {
             if (accountId.isEmpty())
                 return@launch
@@ -24,5 +30,7 @@ class InterestRateSetupViewModel(
                     database.accountDao.update(it)
                 }
             }
+
+            onDone()
         }
 }

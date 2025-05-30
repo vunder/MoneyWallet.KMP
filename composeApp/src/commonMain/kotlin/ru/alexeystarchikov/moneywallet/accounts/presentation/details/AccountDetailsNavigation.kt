@@ -1,5 +1,9 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -20,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
@@ -626,6 +631,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             initialHour = hourValue,
             initialMinute = minuteValue
         )
+        val coroutineScope = rememberCoroutineScope()
 
         AlertDialog(
             properties = DialogProperties(dismissOnClickOutside = false),
@@ -642,7 +648,17 @@ fun NavGraphBuilder.accountDetailsNavigation(
                         }
                         listState.scrollToItem(scrollIndex)
                     }
-                    LazyRow(state = listState) {
+                    LazyRow(
+                        state = listState,
+                        modifier = Modifier.draggable(
+                            orientation = Orientation.Horizontal,
+                            state = rememberDraggableState { delta ->
+                                coroutineScope.launch {
+                                    listState.scrollBy(-delta)
+                                }
+                            }
+                        )
+                    ) {
                         item {
                             InputChip(
                                 selected = day.intValue == 0,
@@ -676,8 +692,11 @@ fun NavGraphBuilder.accountDetailsNavigation(
                             day.intValue,
                             timeState.hour,
                             timeState.minute
-                        )
-                        navController.popBackStack()
+                        ) {
+                            coroutineScope.launch {
+                                navController.popBackStack()
+                            }
+                        }
                     },
                     enabled = day.intValue != dayValue
                             || (day.intValue != 0
