@@ -18,6 +18,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavGraphBuilder
@@ -29,6 +30,7 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.savedstate.read
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.TimeText
 import moneywallet.composeapp.generated.resources.account_details_interest_pay_day
@@ -94,6 +96,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
     ) { backStackEntry ->
         val viewModel = koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = backStackEntry)
         val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
+        val coroutineScope = rememberCoroutineScope()
 
         AccountDetailsScreen(
             viewModel = viewModel,
@@ -158,14 +161,16 @@ fun NavGraphBuilder.accountDetailsNavigation(
                 navController.navigate(AccountsScreen.AccountProjection.projection(it))
             },
             onSetupInterest = { account, day, hour, minute ->
-                navController.navigate(
-                    AccountDetailsScreen.AccountInterestSetup.setupFor(
-                        account,
-                        day,
-                        hour,
-                        minute
+                coroutineScope.launch {
+                    navController.navigate(
+                        AccountDetailsScreen.AccountInterestSetup.setupFor(
+                            account,
+                            day,
+                            hour,
+                            minute
+                        )
                     )
-                )
+                }
             },
             onEdit = { navController.navigate(AccountsScreen.AccountEdit.edit(it)) },
             onDelete = { id, name ->
