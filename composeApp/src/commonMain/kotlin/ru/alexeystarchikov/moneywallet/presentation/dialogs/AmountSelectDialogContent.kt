@@ -176,7 +176,13 @@ private fun AmountSelectDialogContentInternal(
                             Key.Enter ->
                                 onAmountSelected()
 
-                            else -> return@onKeyEvent false
+                            else -> {
+                                if (keyCode.keyCode == 44L || keyCode.keyCode == 46L) {
+                                    // Custom handler for '.' dot (46) and ',' comma (44) since on desktop it might be not handled by Key.NumPadDot, Key.NumPadComma, Key.Comma
+                                    onSeparator()
+                                }
+                                return@onKeyEvent false
+                            }
                         }
                 }
 
