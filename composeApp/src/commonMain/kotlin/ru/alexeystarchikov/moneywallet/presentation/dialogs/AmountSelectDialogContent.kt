@@ -119,7 +119,7 @@ private fun AmountSelectDialogContentInternal(
         modifier = Modifier
             .fillMaxWidth()
             .onKeyEvent { event ->
-                if (event.type == KeyEventType.KeyDown)
+                if (event.type == KeyEventType.KeyDown || event.key == Key.Unknown)
                     return@onKeyEvent false
 
                 Log.d("", "onKeyEvent $event")
@@ -164,7 +164,7 @@ private fun AmountSelectDialogContentInternal(
                             Key.Slash, Key.NumPadDivide ->
                                 onDivide()
 
-                            Key.NumPadDot, Key.NumPadComma, Key.Comma ->
+                            Key.NumPadDot, Key.NumPadComma, Key.Comma, Key.Period ->
                                 onSeparator()
 
                             Key.Backspace ->
@@ -180,6 +180,7 @@ private fun AmountSelectDialogContentInternal(
                                 if (keyCode.keyCode == 44L || keyCode.keyCode == 46L) {
                                     // Custom handler for '.' dot (46) and ',' comma (44) since on desktop it might be not handled by Key.NumPadDot, Key.NumPadComma, Key.Comma
                                     onSeparator()
+                                    return@onKeyEvent true
                                 }
                                 return@onKeyEvent false
                             }
