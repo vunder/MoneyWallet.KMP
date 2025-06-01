@@ -11,11 +11,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class AmountViewModelUnitTest {
+    private lateinit var savedStateHandleMock: SavedStateHandle
     private lateinit var sut: AmountViewModel
 
     @BeforeTest
     fun setup() {
-        sut = AmountViewModel(SavedStateHandle())
+        savedStateHandleMock = SavedStateHandle()
+
+        sut = AmountViewModel(savedStateHandleMock)
     }
 
     @Test
@@ -528,5 +531,79 @@ class AmountViewModelUnitTest {
         sut.inputNumber("1")
 
         assertEquals("0.321", sut.currentNumber.first())
+    }
+
+    @Test
+    fun `setup should have zero digits, zero fraction and not decimal separator when input amount is zero`() {
+        sut.setup(BigDecimal.ZERO, 10, true)
+
+        assertEquals(0, savedStateHandleMock["digits"])
+        assertEquals(0, savedStateHandleMock["decimal-points"])
+        assertEquals(false, savedStateHandleMock["has-decimal-separator"])
+    }
+
+    @Test
+    fun `setup should have zero fraction when input value has no fractional part`() {
+        sut.setup(BigDecimal.fromDouble(500.0), 2, false)
+
+        assertEquals(0, savedStateHandleMock["decimal-points"])
+    }
+
+    @Test
+    fun `setup should have zero fraction when input value has fractional less than precision`() {
+        sut.setup(BigDecimal.fromDouble(500.009), 2, false)
+
+        assertEquals(0, savedStateHandleMock["decimal-points"])
+    }
+
+    @Test
+    fun `setup should define digits when input value has no fractional part`() {
+        sut.setup(BigDecimal.fromDouble(500.0), 2, false)
+
+        assertEquals(3, savedStateHandleMock["digits"])
+    }
+
+    @Test
+    fun `setup should define digits when input value has fractional less than precision`() {
+        sut.setup(BigDecimal.fromDouble(500.009), 2, false)
+
+        assertEquals(3, savedStateHandleMock["digits"])
+    }
+
+    @Test
+    fun `setup should get digits and fraction from input`() {
+        sut.setup(BigDecimal.fromDouble(123.45), 2, false)
+
+        assertEquals(5, savedStateHandleMock["digits"])
+        assertEquals(2, savedStateHandleMock["decimal-points"])
+    }
+
+    @Test
+    fun `setup should get digits and fraction from input and truncate input with precision`() {
+        sut.setup(BigDecimal.fromDouble(123.4511112), 2, false)
+
+        assertEquals(5, savedStateHandleMock["digits"])
+        assertEquals(2, savedStateHandleMock["decimal-points"])
+    }
+
+    @Test
+    fun `setup should set current number with scale of input precision`() {
+        sut.setup(BigDecimal.fromDouble(123.4511112), 3, false)
+
+        assertEquals(3, sut.getCurrentNumber().scale)
+    }
+
+    @Test
+    fun `setup should set current number with zero scale when input amount has not fractional part`() {
+        sut.setup(BigDecimal.fromDouble(123.0), 3, false)
+
+        assertEquals(0, sut.getCurrentNumber().scale)
+    }
+
+    @Test
+    fun `setup should set current number with zero scale when input amount has fractional less that precision`() {
+        sut.setup(BigDecimal.fromDouble(123.0009999), 3, false)
+
+        assertEquals(0, sut.getCurrentNumber().scale)
     }
 }

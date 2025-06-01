@@ -14,6 +14,8 @@ import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.math.absoluteValue
+import kotlin.math.pow
+import kotlin.math.truncate
 
 class AmountViewModel(
     private val savedStateHandle: SavedStateHandle
@@ -79,16 +81,44 @@ class AmountViewModel(
         setAmount(null)
         setPrecision(precision)
         setNegative(isNegative || amount < BigDecimal.ZERO)
-        setCurrentNumber(amount)
         val fraction: Int
-        if (!amount.isZero()) {
-            val digits = amount.numberOfDecimalDigits().toInt()
-            setDigits(digits)
-            fraction = digits - amount.exponent.toInt() - 1
-        } else {
+
+        if (amount.isZero()) {
             setDigits(0)
             fraction = 0
+            setCurrentNumber(
+                BigDecimal.fromInt(
+                    0,
+                    DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, 0)
+                )
+            )
+        } else {
+            val doubleAmount = amount.abs().toDouble()
+            val truncatedAmount = truncate(doubleAmount)
+            val difference = (doubleAmount - truncatedAmount).absoluteValue
+            if (difference > 10.0.pow(-precision.coerceAtLeast(2))) {
+                // Has decimal part
+                val decimalPart = truncate(difference * 10.0.pow(precision)).toInt()
+                setCurrentNumber(
+                    BigDecimal.fromDouble(
+                        truncatedAmount + decimalPart * 10.0.pow(-precision),
+                        DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, precision.toLong())
+                    )
+                )
+                fraction = decimalPart.toString().length
+            } else {
+                // No decimal part, integer value
+                setCurrentNumber(
+                    BigDecimal.fromInt(
+                        truncatedAmount.toInt(),
+                        DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, 0)
+                    )
+                )
+                fraction = 0
+            }
+            setDigits(truncatedAmount.toInt().toString().length + fraction)
         }
+
         setHasDecimalSeparator(fraction > 0)
         setDecimalPoints(fraction, amount.abs() > BigDecimal.ONE)
         setHistory("")
@@ -138,7 +168,6 @@ class AmountViewModel(
 
     fun getCurrentNumber(): BigDecimal =
         _currentNumber.value.convertToBigDecimal()
-
 
     fun separator() {
         if (hasDecimalSeparator())
