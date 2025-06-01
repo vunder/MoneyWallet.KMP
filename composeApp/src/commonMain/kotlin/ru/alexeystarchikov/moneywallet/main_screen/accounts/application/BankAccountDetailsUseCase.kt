@@ -8,20 +8,22 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.math.abs
 import kotlin.math.absoluteValue
 import kotlin.math.pow
 
 class BankAccountDetailsUseCase(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase,
-    private val calculateInterestUseCase: CalculateInterestUseCase
+    private val calculateInterestUseCase: CalculateInterestUseCase,
+    private val timeService: TimeService
 ) : DefaultAccountDetailsUseCase(database) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
@@ -40,12 +42,20 @@ class BankAccountDetailsUseCase(
 
             val interestPayDay: Int?
             val lastDayOfMonth: Boolean?
+            val currentDate = timeService.getLocalDate()
+            val daysInMonth = currentDate.daysInMonth()
             getAccountInterestInfoUseCase(account.id).apply {
-                interestPayDay = this.day
                 lastDayOfMonth = this.lastDayOfMonth
+                interestPayDay = if (lastDayOfMonth == true)
+                    daysInMonth
+                else
+                    this@apply.day
             }
-            val currentDate = currentLocalDateTime().date
-            var startDate = LocalDate(currentDate.year, currentDate.month, interestPayDay ?: 1)
+            var startDate = LocalDate(
+                currentDate.year,
+                currentDate.month,
+                interestPayDay?.coerceAtMost(daysInMonth) ?: 1
+            )
             val endDate: LocalDate
             if (startDate == currentDate) {
                 endDate = startDate.plus(1, DateTimeUnit.DAY)

@@ -15,7 +15,12 @@ class AccountDetailsUseCaseFactoryImpl(
     private val calculateInterestUseCase: CalculateInterestUseCase
 ) : AccountDetailsUseCaseFactory {
     override fun get(accountType: AccountType): AccountDetailsUseCase = when (accountType) {
-        AccountType.BankAccount -> BankAccountDetailsUseCase(database, getAccountInterestInfoUseCase, calculateInterestUseCase)
+        AccountType.BankAccount -> BankAccountDetailsUseCase(
+            database,
+            getAccountInterestInfoUseCase,
+            calculateInterestUseCase,
+            timeService
+        )
         AccountType.CreditCard -> CreditCardDetailsUseCase(database, timeService)
         AccountType.DebitCard -> DebitCardDetailsUseCase(database)
         AccountType.Deposit -> DepositDetailsUseCase(database, timeService)
