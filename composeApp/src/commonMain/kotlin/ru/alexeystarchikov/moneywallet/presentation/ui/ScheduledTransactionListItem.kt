@@ -55,13 +55,13 @@ fun ScheduledTransactionListItem(
     onLongClick: () -> Unit = {}
 ) {
     val calendar = remember(item.date.value) {
-        item.date.value
+        item.date.value.date
     }
     val highLightCalendar = remember {
-        currentLocalDateTime().date.atTime(0, 0)
+        currentLocalDateTime().date
     }
     val highLightCalendar2 = remember(highLightCalendar) {
-        highLightCalendar.date.plus(2, DateTimeUnit.DAY).atTime(0, 0)
+        highLightCalendar.plus(2, DateTimeUnit.DAY)
     }
 
     val highlightColor = remember(calendar, highLightCalendar) {
