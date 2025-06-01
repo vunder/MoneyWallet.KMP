@@ -137,7 +137,7 @@ fun TransactionEditScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onGoBack(null, false) }) {
+                    IconButton(onClick = { onGoBack(viewModel.hasChanges.value, false) }) {
                         Icon(Icons.AutoMirrored.Default.ArrowBack, null)
                     }
                 },

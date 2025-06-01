@@ -2,11 +2,15 @@ package ru.alexeystarchikov.moneywallet.transaction_edit
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -31,14 +35,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_no
+import moneywallet.composeapp.generated.resources.transaction_editor_cancel_changes
+import moneywallet.composeapp.generated.resources.transaction_editor_confirm_cancel
+import moneywallet.composeapp.generated.resources.transaction_editor_has_changed
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
-import org.koin.compose.koinInject
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
-import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -163,11 +171,11 @@ fun NavGraphBuilder.transactionEditNavigation(
     ) { backStackEntry ->
         val transactionId =
             backStackEntry.arguments?.read { getUuidOrNull("transaction") } ?: emptyGuid()
-        val schedule = backStackEntry.arguments?.read { getBooleanOrNull("schedule") } ?: false
+        val schedule = backStackEntry.arguments?.read { getBooleanOrNull("schedule") } == true
         val scheduleRegular =
-            backStackEntry.arguments?.read { getBooleanOrNull("scheduleRegular") } ?: false
+            backStackEntry.arguments?.read { getBooleanOrNull("scheduleRegular") } == true
         val editAndExecute =
-            backStackEntry.arguments?.read { getBooleanOrNull("editAndExecute") } ?: false
+            backStackEntry.arguments?.read { getBooleanOrNull("editAndExecute") } == true
 
         val transactionEditViewModel = if (schedule)
             koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = backStackEntry).apply {
@@ -260,8 +268,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         }
 
         val coroutineScope = rememberCoroutineScope()
+        var showUnsavedChangedDialog by remember { mutableStateOf(false) }
 
-        val appServices = koinInject<AppServices>()
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
             scanViewModel = scanViewModel,
@@ -384,13 +392,35 @@ fun NavGraphBuilder.transactionEditNavigation(
                 else
                     navController.previousBackStackEntry?.savedStateHandle?.remove<Boolean>("changed")
 
-                if (force)
+                if (force || hadChanges != true)
                 // Force "back" to skip transaction changes back handler
                     navController.navigateUp()
-                else if (!appServices.onBackPressed())
-                    navController.navigateUp()
+                else {
+                    showUnsavedChangedDialog = true
+                }
             }
         )
+
+        if (showUnsavedChangedDialog) {
+            AlertDialog(
+                onDismissRequest = { showUnsavedChangedDialog = false },
+                title = { Text(stringResource(Res.string.transaction_editor_has_changed)) },
+                text = { Text(stringResource(Res.string.transaction_editor_cancel_changes)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showUnsavedChangedDialog = false
+                        navController.navigateUp()
+                    }) {
+                        Text(stringResource(Res.string.transaction_editor_confirm_cancel))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { showUnsavedChangedDialog = false }) {
+                        Text(stringResource(Res.string.dialog_no))
+                    }
+                }
+            )
+        }
     }
 
     dialog(
@@ -567,7 +597,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     ) { backStackEntry ->
         val useLocation =
-            backStackEntry.arguments?.read { getBooleanOrNull("useLocation") } ?: false
+            backStackEntry.arguments?.read { getBooleanOrNull("useLocation") } == true
         val selectedReceiver = backStackEntry.arguments?.read { getUuidOrNull("receiver") }
 
         val receiversViewModel = koinViewModel<ReceiversViewModel>()
@@ -635,7 +665,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             val currencyDigits =
                 backStackEntry.arguments?.read { getIntOrNull("currencyDigits") } ?: 2
             val isNegative =
-                backStackEntry.arguments?.read { getBooleanOrNull("isNegative") } ?: true
+                backStackEntry.arguments?.read { getBooleanOrNull("isNegative") } != false
 
             amountViewModel.setup(
                 amount = amount,
@@ -699,7 +729,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         ),
         dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
-        val edit = backStackEntry.arguments?.read { getBooleanOrNull("edit") } ?: false
+        val edit = backStackEntry.arguments?.read { getBooleanOrNull("edit") } == true
         val splitId = backStackEntry.arguments?.read { getUuidOrNull("split") } ?: Uuid.new()
         val categoryId = backStackEntry.arguments?.read { getUuidOrNull("category") }
         val projectId = backStackEntry.arguments?.read { getUuidOrNull("project") }
@@ -727,7 +757,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
-        val schedule = entry.arguments?.read { getBooleanOrNull("schedule") } ?: false
+        val schedule = entry.arguments?.read { getBooleanOrNull("schedule") } == true
 
         val transactionEditViewModel = if (schedule)
             koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = entry)
@@ -886,7 +916,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             val currencyDigits =
                 backStackEntry.arguments?.read { getIntOrNull("currencyDigits") } ?: 2
             val isNegative =
-                backStackEntry.arguments?.read { getBooleanOrNull("isNegative") } ?: true
+                backStackEntry.arguments?.read { getBooleanOrNull("isNegative") } != false
 
             amountViewModel.setup(
                 amount = amount,
@@ -966,7 +996,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
-        val schedule = entry.arguments?.read { getBooleanOrNull("schedule") } ?: false
+        val schedule = entry.arguments?.read { getBooleanOrNull("schedule") } == true
 
         val transactionEditViewModel = if (schedule)
             koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = entry)
@@ -1050,7 +1080,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             else
                 null
         }
-        val temp = backStackEntry.arguments?.read { getBooleanOrNull("temp") } ?: true
+        val temp = backStackEntry.arguments?.read { getBooleanOrNull("temp") } != false
 
         val locationsFlow = if (latitude == null)
             koinViewModel<CurrentLocationViewModel>(viewModelStoreOwner = backStackEntry).locations
