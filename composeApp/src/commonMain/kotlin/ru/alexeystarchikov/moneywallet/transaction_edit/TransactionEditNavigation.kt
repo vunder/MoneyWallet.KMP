@@ -261,14 +261,12 @@ fun NavGraphBuilder.transactionEditNavigation(
         val sourceAccount = transactionEditViewModel.sourceAccount.collectAsState(initial = null)
         val hasChanges = transactionEditViewModel.hasChanges.collectAsState()
 
-        TransactionEditBackHandler(value = hasChanges) {
-            transactionEditViewModel.discardChanges()
-            navController.previousBackStackEntry?.savedStateHandle?.set("changed", false)
-            navController.navigateUp()
+        var showUnsavedChangedDialog by remember { mutableStateOf(false) }
+        TransactionEditBackHandler(state = hasChanges) {
+            showUnsavedChangedDialog = true
         }
 
         val coroutineScope = rememberCoroutineScope()
-        var showUnsavedChangedDialog by remember { mutableStateOf(false) }
 
         TransactionEditScreen(
             viewModel = transactionEditViewModel,
@@ -409,6 +407,11 @@ fun NavGraphBuilder.transactionEditNavigation(
                 confirmButton = {
                     TextButton(onClick = {
                         showUnsavedChangedDialog = false
+                        transactionEditViewModel.discardChanges()
+                        navController.previousBackStackEntry?.savedStateHandle?.set(
+                            "changed",
+                            false
+                        )
                         navController.navigateUp()
                     }) {
                         Text(stringResource(Res.string.transaction_editor_confirm_cancel))
