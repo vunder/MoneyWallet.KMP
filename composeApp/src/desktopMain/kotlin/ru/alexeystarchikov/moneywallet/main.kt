@@ -30,6 +30,7 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
@@ -138,15 +139,27 @@ fun main() {
     }
 
     CoroutineScope(Dispatchers.IO).launch {
-        if (koin.get<Connectivity>()
-                .status().isConnected && syncPreferenceAccessor.syncEnabledFlow.first()
-        ) {
-            val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
-            if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
+        if (syncPreferenceAccessor.syncEnabledFlow.first()) {
+            val connectivity = koin.get<Connectivity>()
+            if (connectivity.status().isConnected) {
+                val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
+                if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
 //                koin.get<SynchronizationStatusProvider>().manualLaunch(
 //                    authUserId = authWrapper.userId,
 //                    authHeader = authWrapper.authHeader
 //                )
+                }
+            } else {
+                // Not connected. Waiting for the connection
+                connectivity.statusUpdates.filter { it.isConnected }.take(1).collect {
+                    val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
+                    if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
+//                koin.get<SynchronizationStatusProvider>().manualLaunch(
+//                    authUserId = authWrapper.userId,
+//                    authHeader = authWrapper.authHeader
+//                )
+                    }
+                }
             }
         }
     }
