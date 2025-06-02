@@ -66,9 +66,9 @@ class AmountViewModel(
     private fun setPrecision(value: Int) = savedStateHandle.set("precision", value)
     private fun getPrecision(): Int = savedStateHandle.get<Int>("precision") ?: 0
     private fun setNegative(value: Boolean) = savedStateHandle.set("negative", value)
-    private fun isNegative(): Boolean = savedStateHandle.get<Boolean>("negative") ?: false
+    private fun isNegative(): Boolean = savedStateHandle.get<Boolean>("negative") == true
     private fun setNewInput(value: Boolean) = savedStateHandle.set("new-input", value)
-    private fun isNewInput(): Boolean = savedStateHandle.get<Boolean>("new-input") ?: true
+    private fun isNewInput(): Boolean = savedStateHandle.get<Boolean>("new-input") != false
 
     val canHaveDecimals = savedStateHandle.getStateFlow("precision", 0)
         .map { it > 0 }
@@ -96,12 +96,13 @@ class AmountViewModel(
             val doubleAmount = amount.abs().toDouble()
             val truncatedAmount = truncate(doubleAmount)
             val difference = (doubleAmount - truncatedAmount).absoluteValue
+            val amountSignFactor = if (amount.isNegative) -1 else 1
             if (difference > 10.0.pow(-precision.coerceAtLeast(2))) {
                 // Has decimal part
                 val decimalPart = truncate(difference * 10.0.pow(precision)).toInt()
                 setCurrentNumber(
                     BigDecimal.fromDouble(
-                        truncatedAmount + decimalPart * 10.0.pow(-precision),
+                        truncatedAmount + decimalPart * 10.0.pow(-precision) * amountSignFactor,
                         DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, precision.toLong())
                     )
                 )
@@ -110,7 +111,7 @@ class AmountViewModel(
                 // No decimal part, integer value
                 setCurrentNumber(
                     BigDecimal.fromInt(
-                        truncatedAmount.toInt(),
+                        truncatedAmount.toInt() * amountSignFactor,
                         DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, 0)
                     )
                 )

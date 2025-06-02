@@ -606,4 +606,13 @@ class AmountViewModelUnitTest {
 
         assertEquals(0, sut.getCurrentNumber().scale)
     }
+
+    @Test
+    fun `setup keep origin negative sign`() {
+        listOf(false, true).forEach { value ->
+            sut.setup(BigDecimal.fromInt(-15), 2, value)
+
+            assertEquals(BigDecimal.fromInt(-15), sut.getCurrentNumber())
+        }
+    }
 }

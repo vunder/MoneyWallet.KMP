@@ -16,6 +16,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.net.URI
@@ -68,6 +69,7 @@ class JVMMSALAuthLayer(
                 else
                     resetState()
             } catch (ex: Throwable) {
+                CrashesHelper.logError(ex, "JVMMSALAuthLayer.doSignin->Interactive")
                 resetState()
             }
         } else {
@@ -87,7 +89,9 @@ class JVMMSALAuthLayer(
                 else
                     resetState()
             } catch (ex: Exception) {
-                if (ex.cause is MsalException) {
+                val exceptionCause = ex.cause
+                if (exceptionCause is MsalException) {
+                    exceptionCause.log("JVMMSALAuthLayer.doSignin->Silent")
                     val parameters = InteractiveRequestParameters
                         .builder(URI("http://localhost"))
                         .scopes(scopes.toSet())
@@ -101,6 +105,10 @@ class JVMMSALAuthLayer(
                     else
                         resetState()
                 } else {
+                    CrashesHelper.logError(
+                        ex,
+                        "JVMMSALAuthLayer.doSignin->Silent(not MsalException)"
+                    )
                     // Handle other exceptions accordingly
                     resetState()
                 }
@@ -149,7 +157,7 @@ class JVMMSALAuthLayer(
         if (this is com.microsoft.aad.msal4j.MsalInteractionRequiredException) {
             properties["reason"] = this.reason().name
         }
-        ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError(this, properties)
+        CrashesHelper.logError(this, properties)
     }
 
     private fun IAuthenticationResult.getUserId(): String {
