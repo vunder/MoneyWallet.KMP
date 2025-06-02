@@ -71,11 +71,10 @@ fun getFullDesktopVersion(): String {
 
 fun getVersionCode(): Int {
     return try {
-//        val branchName = "git rev-parse --abbrev-ref HEAD".execute().text.trim()
-//        println "branchName: " + branchName
-//        println "git rev-list " + branchName + " --count"
-//        val process = ("git rev-list " + branchName + " --count").runCommand()
-        val codeText = "git rev-list master --count".runCommand()
+        val branchName = "git rev-parse --abbrev-ref HEAD".runCommand().trim()
+        println("branchName: $branchName")
+        val codeText = "git rev-list $branchName --count".runCommand()
+//        val codeText = "git rev-list master --count".runCommand()
 //        val codeText = "git rev-list --all --count".runCommand()
         println("codeText: $codeText")
         if (codeText.isNotBlank()) {
