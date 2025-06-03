@@ -72,7 +72,7 @@ filekit = "0.10.0-beta04"
 connectivity = "2.1.0"
 cryptography-kotlin = "0.4.0"
 csv = "0.17"
-spmForKmp = "0.10.1"
+spmForKmp = "0.11.1"
 jxmapviewer2 = "2.8"
 
 kotlin = "2.1.21"
