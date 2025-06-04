@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.execute
@@ -63,7 +64,8 @@ class ScheduledTransactionsWorker(
     wdb: IWorkDatabase,
     private val database: MoneyWalletDatabase,
     private val calculateInterestUseCase: CalculateInterestUseCase,
-    private val memoProcessor: MemoProcessor
+    private val memoProcessor: MemoProcessor,
+    private val widgetHelper: WidgetHelper
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     enum class State {
         Execute,
@@ -225,6 +227,9 @@ class ScheduledTransactionsWorker(
             }
 
             notifyAutoExecutedInterestTransaction(id, database)
+        }
+        if (schedules.isNotEmpty()) {
+            widgetHelper.updateAllWidgets(updateAccounts = true)
         }
     }
 
