@@ -47,7 +47,7 @@ class CategorySelectViewModelUnitTest {
     fun `setLastUsedCategoryId should set category in preferences`() = runTest {
         val id = Uuid.random()
 
-        sut.setLastUsedCategoryId(id)
+        sut.setLastUsedCategoryId(id).join()
 
         verifySuspend { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
         verifySuspend(VerifyMode.exactly(0)) { applicationPrefsAccessorMock.setLastUsedAccountId(id) }
@@ -57,7 +57,7 @@ class CategorySelectViewModelUnitTest {
     fun `setLastUsedTransferAccountId should set category in preferences`() = runTest {
         val id = Uuid.random()
 
-        sut.setLastUsedTransferAccountId(id)
+        sut.setLastUsedTransferAccountId(id).join()
 
         verifySuspend { applicationPrefsAccessorMock.setLastUsedTransferAccountId(id) }
         verifySuspend(VerifyMode.exactly(0)) { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
