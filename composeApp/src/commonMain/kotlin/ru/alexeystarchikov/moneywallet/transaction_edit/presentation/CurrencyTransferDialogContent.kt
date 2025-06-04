@@ -65,9 +65,7 @@ fun CurrencyTransferDialogContent(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(
-                    modifier = Modifier
-                        .weight(.5f)
-                        .padding(end = 8.dp),
+                    modifier = Modifier.padding(end = 8.dp),
                     horizontalAlignment = Alignment.End
                 ) {
                     Text(stringResource(Res.string.currency_transfer_source))
@@ -76,7 +74,7 @@ fun CurrencyTransferDialogContent(
                 }
                 Column(
                     modifier = Modifier
-                        .weight(.5f)
+                        .weight(1f)
                         .padding(start = 8.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
