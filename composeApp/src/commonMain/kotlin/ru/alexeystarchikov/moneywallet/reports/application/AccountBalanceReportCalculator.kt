@@ -86,7 +86,9 @@ class AccountBalanceReportCalculator(
         }
         val items: MutableList<AccountChartItem> = ArrayList()
         val sd = dates[0]
-        for (accountId in accounts) {
+        val total = dates[0].date.daysUntil(dates[1].date).toDouble()
+        for (accountIndex in accounts.indices) {
+            val accountId = accounts[accountIndex]
             val (_, name) = database.accountDao.get(accountId) ?: continue
             dates[0] = sd
             val chartItem = AccountChartItem(accountId, name)
@@ -110,7 +112,6 @@ class AccountBalanceReportCalculator(
                     )
                 )
             }
-            val total = dates[0].date.daysUntil(dates[1].date).toDouble()
             while (dates[0] < dates[1]) {
                 val calendar = increaseDate(dates[0].date, getFrequency()).atTime(0, 0)
                 //Transactions
@@ -158,7 +159,9 @@ class AccountBalanceReportCalculator(
                         chartItem.data.removeAt(index + 1)
                     }
                 }
-                progress(100 - (calendar.date.daysUntil(dates[1].date) / total / accounts.size * 100).toInt())
+                val daysToEndDate = total - calendar.date.daysUntil(dates[1].date)
+                val daysFromProcessedAccounts = total * accountIndex
+                progress(((daysToEndDate + daysFromProcessedAccounts) / (total * accounts.size) * 100).toInt())
                 dates[0] = calendar
             }
             items.add(chartItem)
