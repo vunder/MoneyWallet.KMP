@@ -30,24 +30,21 @@ import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
-import kotlin.uuid.Uuid
 
 @Composable
 fun CurrencyTransferDialogContent(
     modifier: Modifier = Modifier,
-    sourceCode: State<String>,
-    destCode: State<String>,
+    sourceTitle: String,
+    destTitle: String,
+    sourceCode: String,
+    destCode: String,
     rate: State<String>,
     onRateChange: (String) -> Unit,
     onRateRefresh: () -> Unit,
     refreshRateState: State<RefreshRateState>,
-    sourceCurrency: State<CurrencyUiModel>,
-    destCurrency: State<CurrencyUiModel>,
     sourceAmount: State<String>,
     destAmount: State<String>,
     onDestAmountChange: (String) -> Unit,
@@ -78,8 +75,8 @@ fun CurrencyTransferDialogContent(
                         .padding(start = 8.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    Text(text = "${sourceCurrency.value.name}, ${sourceCurrency.value.code}")
-                    Text(text = "${destCurrency.value.name}, ${destCurrency.value.code}")
+                    Text(text = sourceTitle)
+                    Text(text = destTitle)
 //                    Text(LocalDateTime.now().toString())
                 }
             }
@@ -90,7 +87,7 @@ fun CurrencyTransferDialogContent(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = sourceCode.value)
+                    Text(text = sourceCode)
                     TextField(
                         modifier = Modifier.width(100.dp),
                         value = "1",
@@ -114,7 +111,7 @@ fun CurrencyTransferDialogContent(
                             unfocusedContainerColor = Color.Transparent
                         )
                     )
-                    Text(text = destCode.value)
+                    Text(text = destCode)
                 }
             }
             SyncButton(
@@ -129,7 +126,7 @@ fun CurrencyTransferDialogContent(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = sourceCurrency.value.code)
+                    Text(text = sourceCode)
                     TextField(
                         modifier = Modifier.width(100.dp),
                         value = sourceAmount.value,
@@ -153,7 +150,7 @@ fun CurrencyTransferDialogContent(
                             unfocusedContainerColor = Color.Transparent
                         )
                     )
-                    Text(text = destCurrency.value.code)
+                    Text(text = destCode)
                 }
             }
 
@@ -176,34 +173,14 @@ fun CurrencyTransferDialogContent(
 private fun PreviewCurrencyTransferDialogContent() {
     AppTheme {
         CurrencyTransferDialogContent(
-            sourceCode = remember { mutableStateOf("EUR") },
-            destCode = remember { mutableStateOf("USD") },
+            sourceTitle = "Currency1",
+            destTitle = "Currency2",
+            sourceCode = "EUR",
+            destCode = "USD",
             rate = remember { mutableStateOf("1.4102") },
             onRateChange = {},
             onRateRefresh = {},
             refreshRateState = remember { mutableStateOf(RefreshRateState.None) },
-            sourceCurrency = remember {
-                mutableStateOf(
-                    CurrencyUiModel(
-                        Uuid.new(),
-                        "Euro",
-                        "EUR",
-                        "e",
-                        2
-                    )
-                )
-            },
-            destCurrency = remember {
-                mutableStateOf(
-                    CurrencyUiModel(
-                        Uuid.new(),
-                        "US Dollar",
-                        "USD",
-                        "s",
-                        2
-                    )
-                )
-            },
             sourceAmount = remember { mutableStateOf("1200") },
             destAmount = remember { mutableStateOf("1692.24") },
             onDestAmountChange = {},

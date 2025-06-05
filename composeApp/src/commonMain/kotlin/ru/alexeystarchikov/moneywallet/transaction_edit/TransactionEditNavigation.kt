@@ -76,6 +76,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.CurrentLocat
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.SplitEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CurrencyTransferUiState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
@@ -1014,11 +1015,14 @@ fun NavGraphBuilder.transactionEditNavigation(
         val destCurrency = viewModel.destCurrency.collectAsState()
         val destAmountText = viewModel.destAmountText().collectAsState(initial = "")
         val refreshState = viewModel.refreshRateState.collectAsState()
+        val uiState by viewModel.uiState.collectAsState(initial = CurrencyTransferUiState.EMPTY)
 
         CurrencyTransferDialogContent(
             modifier = Modifier.padding(16.dp),
-            sourceCode = sourceCode,
-            destCode = destCode,
+            sourceTitle = uiState.sourceCurrencyTitle,
+            destTitle = uiState.destCurrencyTitle,
+            sourceCode = uiState.currencyCode,
+            destCode = uiState.exchangeCurrencyCode,
             rate = rateText,
             onRateChange = viewModel::updateRate,
             onRateRefresh = viewModel::refreshRate,
