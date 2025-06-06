@@ -32,6 +32,7 @@ import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
@@ -40,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.GooglePlaySubscriptionHelper
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
@@ -50,8 +50,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHa
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import sh.measure.android.Measure
 
 class MainActivity : ComposableActivityBase() {
@@ -70,14 +68,12 @@ class MainActivity : ComposableActivityBase() {
     private var lockInBackground = false
     private var sendAnalyticsData = false
 
-    private val purchaseService: ServerLicenseService by inject()
-    private val licenseService: LicenseService by inject()
     private val appRateStorage: AppRateStorage by inject()
     private val appRate: AppRate by inject()
+    private val subscriptionHelper: AndroidSubscriptionHelper by inject()
 
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
 
-    private lateinit var subscriptionHelper: GooglePlaySubscriptionHelper
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
     private val eventReceiver = EventsReceiver()
@@ -131,13 +127,13 @@ class MainActivity : ComposableActivityBase() {
                 .show()
         }
 
-        subscriptionHelper = GooglePlaySubscriptionHelper(
-            context = applicationContext,
-            purchaseService = purchaseService,
-            licenseService = licenseService,
-            authWrapper = authWrapper,
-            scope = lifecycleScope
-        )
+//        subscriptionHelper = GooglePlaySubscriptionHelper(
+//            context = applicationContext,
+//            purchaseService = purchaseService,
+//            licenseService = licenseService,
+//            authWrapper = authWrapper,
+//            scope = lifecycleScope
+//        )
         if (savedInstanceState == null) {
             subscriptionHelper.onNewIntent(intent)
         }
