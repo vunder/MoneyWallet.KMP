@@ -141,6 +141,7 @@ actual val platformModule = module {
             }
         }
     }
+    includes(androidModule)
 }
 
 val androidInternalInfrastructureModule = module {

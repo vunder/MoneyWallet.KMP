@@ -17,7 +17,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
+import ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -31,7 +31,7 @@ class GooglePlaySubscriptionHelper(
     private val licenseService: LicenseService,
     private val authWrapper: AuthLayerWrapper,
     private val scope: CoroutineScope
-) : SubscriptionHelper, Closeable {
+) : AndroidSubscriptionHelper, Closeable {
     private var googleBillingClient: BillingClient? = null
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
@@ -168,11 +168,11 @@ class GooglePlaySubscriptionHelper(
     }
 
     @Suppress("UNUSED_PARAMETER")
-    fun onActivityResult(requestCode: Int, data: Intent?) {
+    override fun onActivityResult(requestCode: Int, data: Intent?) {
     }
 
     @Suppress("UNUSED_PARAMETER")
-    fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent?) {
     }
 
     private fun querySkuDetails() {
