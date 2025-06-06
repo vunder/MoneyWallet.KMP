@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import android.app.Activity
+import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -11,9 +11,12 @@ import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 import ru.rustore.sdk.review.RuStoreReviewManagerFactory
 
-class AppReviewLauncherImpl(private val storage: AppRateStorage) : AppReviewLauncher {
-    override fun launchReview(activity: Activity) {
-        val manager = RuStoreReviewManagerFactory.create(activity)
+class AppReviewLauncherImpl(
+    private val context: Context,
+    private val storage: AppRateStorage
+) : AppReviewLauncher {
+    override fun launchReview() {
+        val manager = RuStoreReviewManagerFactory.create(context)
         manager.requestReviewFlow()
             .addOnSuccessListener { result ->
                 manager.launchReviewFlow(result)

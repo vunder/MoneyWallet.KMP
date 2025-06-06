@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.content.Context
-import ru.rustore.sdk.billingclient.RuStoreBillingClient
+import ru.rustore.sdk.pay.RuStorePayClient
 
 class StoreCheck : AppStoreCheck {
     override fun checkCurrentStore(context: Context): Boolean {
