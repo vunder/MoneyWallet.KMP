@@ -34,6 +34,20 @@ plugins {
     alias(libs.plugins.test.mokkery)
 }
 
+val taskName = gradle.startParameter.taskNames.toString()
+if (taskName.contains("google", true) || taskName.contains("rustore", true)) {
+//    apply<com.google.gms.googleservices.GoogleServicesPlugin>()
+    apply(plugin = "com.google.gms.google-services")
+}
+
+if (taskName.contains("huawei", true)) {
+//    apply<com.huawei.agconnect.agcp.AGCPlugin>()
+    apply(plugin = "com.huawei.agconnect")
+//    agcp {
+//        enableAPMS true
+//    }
+}
+
 fun String.runCommand(workingDir: File = file("./")): String {
     val parts = this.split("\\s".toRegex())
     val process = ProcessBuilder(*parts.toTypedArray())
@@ -188,49 +202,6 @@ kotlin {
             implementation(libs.androidx.glance.appwidget)
             implementation(libs.androidx.glance.material3)
 
-//            //HMS
-//            //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
-//            huaweiImplementation(libs.hms.location)
-//            huaweiImplementation(libs.hms.maps)
-//            huaweiImplementation(libs.hms.maps.basic)
-//            huaweiImplementation(libs.hms.iap)
-//            // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
-//            huaweiImplementation(libs.hms.appservice)
-//            huaweiImplementation(libs.hms.scanplus)
-//            //Google
-//            googleImplementation.dependencies+=libs.play.services.base.get()
-//            googleImplementation(libs.play.services.base)
-//            googleImplementation(libs.play.services.maps)
-//            googleImplementation(libs.android.maps.utils)
-//            googleImplementation(libs.play.services.basement)
-//            googleImplementation(libs.play.services.location)
-//            googleImplementation(libs.billingclient.billing.ktx)
-//            googleImplementation(libs.play.services.code.scanner)
-//            googleImplementation(libs.play.app.update.ktx)
-//            googleImplementation(libs.play.review.ktx)
-//            googleImplementation(libs.maps.compose)
-//            googleImplementation(libs.maps.compose.util)
-            implementation(libs.play.services.base)
-            implementation(libs.play.services.maps)
-            implementation(libs.play.services.basement)
-            implementation(libs.play.services.location)
-            implementation(libs.billingclient.billing.ktx)
-            implementation(libs.play.services.code.scanner)
-            implementation(libs.play.app.update.ktx)
-            implementation(libs.play.review.ktx)
-            implementation(libs.maps.compose)
-            implementation(libs.maps.compose.util)
-            //            //RuStore
-//            rustoreImplementation(libs.rustore.billingclient)
-//            rustoreImplementation(libs.rustore.review)
-//            rustoreImplementation(libs.play.services.code.scanner)
-//            rustoreImplementation(libs.play.services.maps)
-//            rustoreImplementation(libs.play.services.location)
-//        //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
-//            rustoreImplementation(libs.rustore.appupdate)
-//            rustoreImplementation(libs.maps.compose)
-//            rustoreImplementation(libs.maps.compose.util)
-
             // MS Auth
             implementation(libs.msal)
             // Yandex Auth
@@ -379,8 +350,6 @@ swiftPackageConfig {
     }
 }
 
-//val flavor: String by project
-
 android {
     namespace = "ru.alexeystarchikov.moneywallet"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
@@ -440,6 +409,20 @@ android {
             enableV2Signing = true
         }
     }
+    sourceSets {
+        create("google").apply {
+            java.srcDirs("src/android-google/kotlin")
+            manifest.srcFile("src/android-google/AndroidManifest.xml")
+        }
+        create("huawei").apply {
+            java.srcDirs("src/android-huawei/kotlin")
+            manifest.srcFile("src/android-huawei/AndroidManifest.xml")
+        }
+        create("rustore").apply {
+            java.srcDirs("src/android-rustore/kotlin")
+            manifest.srcFile("src/android-rustore/AndroidManifest.xml")
+        }
+    }
 
     flavorDimensions += "store"
     productFlavors {
@@ -450,51 +433,15 @@ android {
             dimension = "store"
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
-
-            sourceSets["google"].java.srcDirs("src/android-google/kotlin")
-            sourceSets["google"].manifest.srcFile("src/android-google/AndroidManifest.xml")
         }
-        // Temporary disabling flavors
-        /*
         create("huawei") {
             dimension = "store"
-
-            sourceSets["huawei"].java.srcDirs("src/android-huawei/kotlin")
-            sourceSets["huawei"].manifest.srcFile("src/android-huawei/AndroidManifest.xml")
-
-            dependencies {
-                //HMS
-                //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
-                implementation(libs.hms.location)
-                implementation(libs.hms.maps)
-                implementation(libs.hms.maps.basic)
-                implementation(libs.hms.iap)
-                // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
-                implementation(libs.hms.appservice)
-                implementation(libs.hms.scanplus)
-            }
         }
         create("rustore") {
             dimension = "store"
             buildConfigField("String", "MapsApiKey", googleMapsApiKey)
             resValue("string", "maps_api_key", googleMapsApiKey)
-
-            sourceSets["rustore"].java.srcDirs("src/android-rustore/kotlin")
-            sourceSets["rustore"].manifest.srcFile("src/android-rustore/AndroidManifest.xml")
-
-            dependencies {
-                implementation(libs.rustore.billingclient)
-                implementation(libs.rustore.review)
-                implementation(libs.play.services.code.scanner)
-                implementation(libs.play.services.maps)
-                implementation(libs.play.services.location)
-            //    implementation("ru.rustore.geo:mapkit:1.0.301")
-                implementation(libs.rustore.appupdate)
-                implementation(libs.maps.compose)
-                implementation(libs.maps.compose.util)
-            }
         }
-         */
     }
     buildTypes {
         all {
@@ -614,9 +561,9 @@ buildkonfig {
     }
 }
 
-//val googleImplementation by configurations
-//val huaweiImplementation by configurations
-//val rustoreImplementation by configurations
+val googleImplementation by configurations
+val huaweiImplementation by configurations
+val rustoreImplementation by configurations
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
@@ -639,6 +586,37 @@ dependencies {
     // JVM (Desktop)
 //    add("kspJvm", libs.room.compiler)
     add("kspDesktop", libs.room.compiler)
+
+    //Google
+    googleImplementation(libs.play.services.base)
+    googleImplementation(libs.play.services.maps)
+    googleImplementation(libs.play.services.basement)
+    googleImplementation(libs.play.services.location)
+    googleImplementation(libs.billingclient.billing.ktx)
+    googleImplementation(libs.play.services.code.scanner)
+    googleImplementation(libs.play.app.update.ktx)
+    googleImplementation(libs.play.review.ktx)
+    googleImplementation(libs.maps.compose)
+    googleImplementation(libs.maps.compose.util)
+    //RuStore
+    rustoreImplementation(libs.rustore.billingclient)
+    rustoreImplementation(libs.rustore.review)
+    rustoreImplementation(libs.play.services.code.scanner)
+    rustoreImplementation(libs.play.services.maps)
+    rustoreImplementation(libs.play.services.location)
+    //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
+    rustoreImplementation(libs.rustore.appupdate)
+    rustoreImplementation(libs.maps.compose)
+    rustoreImplementation(libs.maps.compose.util)
+    //HMS
+    //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
+    huaweiImplementation(libs.hms.location)
+    huaweiImplementation(libs.hms.maps)
+    huaweiImplementation(libs.hms.maps.basic)
+    huaweiImplementation(libs.hms.iap)
+    // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
+    huaweiImplementation(libs.hms.appservice)
+    huaweiImplementation(libs.hms.scanplus)
 }
 
 compose.desktop {
