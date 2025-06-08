@@ -102,7 +102,7 @@ class AmountViewModel(
                 val decimalPart = truncate(difference * 10.0.pow(precision)).toInt()
                 setCurrentNumber(
                     BigDecimal.fromDouble(
-                        truncatedAmount + decimalPart * 10.0.pow(-precision) * amountSignFactor,
+                        (truncatedAmount + decimalPart * 10.0.pow(-precision)) * amountSignFactor,
                         DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, precision.toLong())
                     )
                 )

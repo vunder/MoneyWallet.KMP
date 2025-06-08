@@ -9,6 +9,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toInt
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class AmountViewModelUnitTest {
     private lateinit var savedStateHandleMock: SavedStateHandle
@@ -614,5 +615,26 @@ class AmountViewModelUnitTest {
 
             assertEquals(BigDecimal.fromInt(-15), sut.getCurrentNumber())
         }
+    }
+
+    @Test
+    fun `setup should set current number as negative when negative input has fractional part`() {
+        sut.setup(BigDecimal.fromDouble(-15.43), 2, true)
+
+        assertTrue(sut.getCurrentNumber() < 0)
+    }
+
+    @Test
+    fun `setup should set current number as positive when positive input has fractional part`() {
+        sut.setup(BigDecimal.fromDouble(15.43), 2, false)
+
+        assertTrue(sut.getCurrentNumber() > 0)
+    }
+
+    @Test
+    fun `setup should set current number as positive when positive input without fractional part`() {
+        sut.setup(BigDecimal.fromInt(15), 2, false)
+
+        assertTrue(sut.getCurrentNumber() < 0)
     }
 }
