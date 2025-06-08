@@ -4,6 +4,12 @@
 
     <application>
         <meta-data
+            android:name="console_app_id_value"
+            android:value="@string/CONSOLE_APPLICATION_ID" />
+        <meta-data
+            android:name="sdk_pay_scheme_value"
+            android:value="mwapp" />
+        <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/maps_api_key" />
         <meta-data

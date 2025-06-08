@@ -439,8 +439,11 @@ android {
         }
         create("rustore") {
             dimension = "store"
+            val consoleApplicationId =
+                project.properties["RU_STORE_CONSOLE_APPLICATION_ID"] as String
             buildConfigField("String", "MapsApiKey", googleMapsApiKey)
             resValue("string", "maps_api_key", googleMapsApiKey)
+            resValue("string", "CONSOLE_APPLICATION_ID", consoleApplicationId)
         }
     }
     buildTypes {
