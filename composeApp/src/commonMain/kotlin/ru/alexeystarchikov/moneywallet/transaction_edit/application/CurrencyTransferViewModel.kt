@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CurrencyTransferUiState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
 import kotlin.math.abs
 import kotlin.uuid.Uuid
