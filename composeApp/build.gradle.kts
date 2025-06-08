@@ -602,13 +602,11 @@ dependencies {
     googleImplementation(libs.maps.compose)
     googleImplementation(libs.maps.compose.util)
     //RuStore
-//    rustoreImplementation(platform(libs.rustore.bom))
     rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.review)
     rustoreImplementation(libs.play.services.code.scanner)
     rustoreImplementation(libs.play.services.maps)
     rustoreImplementation(libs.play.services.location)
-    //    rustoreImplementation("ru.rustore.geo:mapkit:1.0.301")
     rustoreImplementation(libs.rustore.appupdate)
     rustoreImplementation(libs.maps.compose)
     rustoreImplementation(libs.maps.compose.util)
