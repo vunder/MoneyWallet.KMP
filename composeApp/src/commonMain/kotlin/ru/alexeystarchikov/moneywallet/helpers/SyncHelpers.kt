@@ -29,19 +29,22 @@ fun SQLiteConnection.fillSyncSetup(setup: SyncSetup = SyncSetup()): SyncSetup {
 }
 
 fun SQLiteConnection.disableSync() {
-    val clientProvider = SqliteSyncProvider(this)
-    val syncSetup = this.fillSyncSetup(SyncSetup())
-    val orchestrator =
-        LocalOrchestrator(clientProvider, SyncOptions(useVerboseErrors = true), syncSetup)
-    orchestrator.deleteMetadatas()
-    orchestrator.deprovision(
-        hashSetOf(
-            SyncProvision.TrackingTable,
-            SyncProvision.StoredProcedures,
-            SyncProvision.Triggers,
-            SyncProvision.ClientScope
+    try {
+        val clientProvider = SqliteSyncProvider(this)
+        val syncSetup = this.fillSyncSetup(SyncSetup())
+        val orchestrator =
+            LocalOrchestrator(clientProvider, SyncOptions(useVerboseErrors = true), syncSetup)
+        orchestrator.deleteMetadatas()
+        orchestrator.deprovision(
+            hashSetOf(
+                SyncProvision.TrackingTable,
+                SyncProvision.StoredProcedures,
+                SyncProvision.Triggers,
+                SyncProvision.ClientScope
+            )
         )
-    )
-    // Do not do VACUUM since it takes too much time
+        // Do not do VACUUM since it takes too much time
 //    this.writableDatabase.execSQL("VACUUM;")
+    } catch (_: Throwable) {
+    }
 }
