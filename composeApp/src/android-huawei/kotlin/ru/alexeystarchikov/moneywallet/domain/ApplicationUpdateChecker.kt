@@ -1,13 +1,12 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import android.app.Activity
-import com.huawei.updatesdk.service.appmgr.bean.ApkUpgradeInfo
-import com.huawei.updatesdk.service.otaupdate.UpdateKey
 import android.content.Intent
 import com.huawei.hms.jos.AppUpdateClient
 import com.huawei.hms.jos.JosApps
+import com.huawei.updatesdk.service.appmgr.bean.ApkUpgradeInfo
 import com.huawei.updatesdk.service.otaupdate.CheckUpdateCallBack
-import org.apache.poi.hssf.record.DeltaRecord
+import com.huawei.updatesdk.service.otaupdate.UpdateKey
 import java.lang.ref.WeakReference
 
 class ApplicationUpdateChecker : AppUpdateCheck {
@@ -27,12 +26,12 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                 return
 
             val apiActivity = weakActivity.get()
-            // Obtain the update status code. Default_value indicates the default return code when status cannot be obtained, which is determined by the app.
-            val status: Int =
-                intent.getIntExtra(UpdateKey.STATUS, DeltaRecord.DEFAULT_VALUE.toInt())
-            // Error code. You are advised to record it.
-            val rtnCode: Int =
-                intent.getIntExtra(UpdateKey.FAIL_CODE, DeltaRecord.DEFAULT_VALUE.toInt())
+//            // Obtain the update status code. Default_value indicates the default return code when status cannot be obtained, which is determined by the app.
+//            val status: Int =
+//                intent.getIntExtra(UpdateKey.STATUS, DeltaRecord.DEFAULT_VALUE.toInt())
+//            // Error code. You are advised to record it.
+//            val rtnCode: Int =
+//                intent.getIntExtra(UpdateKey.FAIL_CODE, DeltaRecord.DEFAULT_VALUE.toInt())
             // Failure information. You are advised to record it.
             val rtnMessage = intent.getStringExtra(UpdateKey.FAIL_REASON)
             val info = intent.getSerializableExtra(UpdateKey.INFO)

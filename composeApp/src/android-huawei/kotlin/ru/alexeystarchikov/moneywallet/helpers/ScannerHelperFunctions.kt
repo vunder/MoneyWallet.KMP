@@ -3,17 +3,17 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.text.TextUtils
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import com.huawei.hms.hmsscankit.ScanUtil
 import com.huawei.hms.ml.scan.HmsScan
 import com.huawei.hms.ml.scan.HmsScanAnalyzerOptions
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.BuildConfig
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 
@@ -80,7 +80,7 @@ fun onScanActivityResult(
                     action = activity.getString(R.string.dialog_contact_support),
                     onAction = {
                         val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
-                            this.data = Uri.parse("mailto:")
+                            this.data = "mailto:".toUri()
                             putExtra(Intent.EXTRA_EMAIL, arrayOf("support@money-wallet.net"))
                             putExtra(
                                 Intent.EXTRA_SUBJECT,

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.map.presentation
 
-import android.location.Location
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,11 +30,11 @@ import ru.alexeystarchikov.moneywallet.R
 
 @Composable
 actual fun LocationSelectionDialog(
-    modifier: Modifier = Modifier,
+    modifier: Modifier,
     lat: Double?,
     lon: Double?,
     isTempPosition: Boolean,
-    locationsFlow: Flow<Location?>,
+    locationsFlow: Flow<ru.alexeystarchikov.moneywallet.domain.Location?>,
     onConfirm: (Double, Double) -> Unit,
     onDismiss: () -> Unit
 ) {
