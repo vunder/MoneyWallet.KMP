@@ -67,8 +67,6 @@ import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.AndroidScanQrCodeLauncher
-import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.application.AndroidSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
@@ -99,7 +97,6 @@ actual val platformModule = module {
     singleOf(::AndroidAppAnalytics).bind<AppAnalytics>()
     singleOf(::AndroidCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     factoryOf(::AndroidShortcutsProvider).bind<ShortcutsProvider>()
-    factoryOf(::AndroidScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
     factoryOf(::AndroidSystemContactsProvider).bind<SystemContactsProvider>()
 
     viewModelOf(::AccountsListWidgetViewModel)

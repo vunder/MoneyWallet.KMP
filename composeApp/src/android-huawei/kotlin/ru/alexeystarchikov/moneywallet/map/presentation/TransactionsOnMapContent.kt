@@ -2,36 +2,18 @@ package ru.alexeystarchikov.moneywallet.map.presentation
 
 import android.Manifest
 import android.content.pm.PackageManager
-import android.util.Log
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
-import com.google.accompanist.permissions.ExperimentalPermissionsApi
-import com.google.accompanist.permissions.isGranted
-import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.huawei.hms.maps.CameraUpdateFactory
 import com.huawei.hms.maps.HuaweiMap
 import com.huawei.hms.maps.model.HeatMap
@@ -41,17 +23,13 @@ import com.huawei.hms.maps.model.MarkerOptions
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
-import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalPermissionsApi::class)
 @Composable
 actual fun TransactionsOnMapContent(
     modifier: Modifier,
@@ -66,45 +44,32 @@ actual fun TransactionsOnMapContent(
     val heatMap = remember { mutableStateOf<HeatMap?>(null) }
     val markers = remember { mutableStateOf<Map<String, Uuid>>(emptyMap()) }
 
-    val scrolledToLocation = rememberSaveable { mutableStateOf(false) }
+    var cameraMoved by rememberSaveable { mutableStateOf(false) }
 
-    if (!scrolledToLocation.value) {
-        LaunchedEffect(Unit) {
-            Log.d("", "LaunchedEffect to get location")
-            viewModel.location.collect {
-                Log.d("", "got location $it")
-                hMap.value?.moveCamera(
-                    CameraUpdateFactory.newLatLngZoom(
-                        LatLng(
-                            it.first,
-                            it.second
-                        ), 18f
-                    )
+    LaunchedEffect(cameraPosition.value) {
+        if (cameraPosition.value != null && !cameraMoved) {
+            hMap.value?.moveCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    LatLng(
+                        cameraPosition.value!!.first,
+                        cameraPosition.value!!.second
+                    ), 18f
                 )
-                viewModel.gotLocation()
-                scrolledToLocation.value = true
-            }
+            )
+            cameraMoved = true
         }
     }
 
-    LaunchedEffect(Unit) {
-        viewModel.mode.collect {
-            if (it == MapMode.Markers) {
-                heatMap.value?.remove()
-                heatMap.value = null
-            } else {
-                hMap.value?.clear()
-                markers.value = emptyMap()
-            }
-        }
+    if (mode == MapMode.Markers) {
+        heatMap.value?.remove()
+        heatMap.value = null
+    } else {
+        hMap.value?.clear()
+        markers.value = emptyMap()
     }
-
-    val points by viewModel.data.collectAsState(initial = emptyList())
-    val mode by viewModel.mode.collectAsState()
 
     AndroidView(
         modifier = modifier
-            .padding(contentPadding)
             .fillMaxSize(),
         factory = { context ->
             com.huawei.hms.maps.MapView(context).apply {
@@ -114,7 +79,7 @@ actual fun TransactionsOnMapContent(
                     map?.setOnMapLoadedCallback {
                         map.setOnCameraIdleListener {
                             val bounds = map.projection.visibleRegion.latLngBounds
-                            viewModel.setBounds(
+                            onGeoBounds(
                                 GeoBounds(
                                     bounds.southwest.latitude, bounds.southwest.longitude,
                                     bounds.northeast.latitude, bounds.northeast.longitude
