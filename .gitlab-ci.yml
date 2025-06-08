@@ -51,7 +51,7 @@ before_script:
   - sdkmanager --sdk_root=${ANDROID_HOME} "platform-tools"
   - sdkmanager --sdk_root=${ANDROID_HOME} "build-tools;${ANDROID_BUILD_TOOLS}"
 
-  # Not necessary, but just for surity
+  # Not necessary, but just for security
   - chmod +x ./gradlew
   - echo '' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'APP_CENTER_SECRET=$APP_CENTER_SECRET' >> /builds/vunder/MoneyWallet.Android/gradle.properties
@@ -64,9 +64,9 @@ before_script:
   - echo 'RELEASE_KEY_ALIAS=$RELEASE_KEY_ALIAS' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'RELEASE_KEY_PASSWORD=$RELEASE_KEY_PASSWORD' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'YANDEX_CLIENT_ID=$YANDEX_CLIENT_ID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'YANDEX_CLIENT_SECRET=YANDEX_CLIENT_SECRET' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'RU_STORE_CONSOLE_APPLICATION_ID=RU_STORE_CONSOLE_APPLICATION_ID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo '$GOOGLE_SERVICES_JSON' > /builds/vunder/MoneyWallet.Android/composeApp/google-services.json
+  - echo 'YANDEX_CLIENT_SECRET=$YANDEX_CLIENT_SECRET' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'RU_STORE_CONSOLE_APPLICATION_ID=$RU_STORE_CONSOLE_APPLICATION_ID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - cat $GOOGLE_SERVICES_JSON > /builds/vunder/MoneyWallet.Android/composeApp/google-services.json
 
 # Basic android and gradle stuff
 # Check linting
