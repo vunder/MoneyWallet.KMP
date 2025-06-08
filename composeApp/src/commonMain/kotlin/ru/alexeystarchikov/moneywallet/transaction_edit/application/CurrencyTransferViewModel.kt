@@ -280,6 +280,36 @@ class CurrencyTransferViewModel(
             CurrencyUiModel(emptyGuid(), "", "", "", 0)
         )
 
+    val uiState = combine(
+        _sourceCurrencyIdFlow
+            .filter { it.isNotEmpty() }
+            .map { database.currencyDao.get(it) ?: Currency.UNKNOWN },
+        _destCurrencyIdFlow
+            .filter { it.isNotEmpty() }
+            .map { database.currencyDao.get(it) ?: Currency.UNKNOWN }
+    ) { source, dest ->
+        val s: Currency
+        val d: Currency
+        if (source.isMain || dest.isMain) {
+            s = if (!source.isMain) source else dest
+            d = if (!source.isMain) dest else source
+//            mExchangeRate = BigDecimal.fromDouble(if (!source.isMain) rate1 else rate2)
+//            mRevertRate = source.isMain
+        } else {
+            s = source
+            d = dest
+//            mExchangeRate = BigDecimal.fromDouble(rate1 / rate2)
+//            mRevertRate = false
+        }
+
+        CurrencyTransferUiState(
+            sourceCurrencyTitle = "${source.name}, ${source.isoCode}",
+            destCurrencyTitle = "${dest.name}, ${dest.isoCode}",
+            currencyCode = s.isoCode,
+            exchangeCurrencyCode = d.isoCode
+        )
+    }
+
     private fun Currency.toUiModel() =
         CurrencyUiModel(id, name, isoCode, suffix ?: "", digits)
 
