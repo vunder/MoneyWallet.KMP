@@ -7,7 +7,7 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import ru.alexeystarchikov.moneywallet.AndroidApp
 
-class AndroidScanQrCodeLauncher(private val context: Context) : ScanQrCodeLauncher {
+class GoogleScanQrCodeLauncher(private val context: Context) : ScanQrCodeLauncher {
     override fun startScanQrCode() {
         val options = GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(
