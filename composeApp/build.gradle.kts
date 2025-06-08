@@ -441,7 +441,7 @@ android {
             dimension = "store"
             val consoleApplicationId =
                 project.properties["RU_STORE_CONSOLE_APPLICATION_ID"] as String
-            buildConfigField("String", "MapsApiKey", googleMapsApiKey)
+            buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
             resValue("string", "CONSOLE_APPLICATION_ID", consoleApplicationId)
         }
@@ -602,6 +602,7 @@ dependencies {
     googleImplementation(libs.maps.compose)
     googleImplementation(libs.maps.compose.util)
     //RuStore
+//    rustoreImplementation(platform(libs.rustore.bom))
     rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.review)
     rustoreImplementation(libs.play.services.code.scanner)

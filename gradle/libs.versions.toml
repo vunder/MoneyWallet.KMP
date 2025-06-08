@@ -46,8 +46,9 @@ play-services-maps = "19.2.0"
 reorderable = "2.4.3"
 room = "2.7.1"
 sqlite = "2.5.1"
+rustore-bom = "2025.02.01"
 rustore-appupdate = "8.0.0"
-rustore-pay = "9.0.1"
+rustore-billingclient = "9.0.1"
 rustore-review = "8.0.0"
 serialization = "1.8.1"
 startup-runtime = "1.2.0"
@@ -141,8 +142,9 @@ room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+rustore-bom = { module = "ru.rustore.sdk:bom", version.ref = "rustore-bom" }
 rustore-appupdate = { module = "ru.rustore.sdk:appupdate", version.ref = "rustore-appupdate" }
-rustore-billingclient = { module = "ru.rustore.sdk:pay", version.ref = "rustore-pay" }
+rustore-billingclient = { module = "ru.rustore.sdk:billingclient", version.ref = "rustore-billingclient" }
 rustore-review = { module = "ru.rustore.sdk:review", version.ref = "rustore-review" }
 startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "startup-runtime" }
 compose-ui-backhandler = { module = "org.jetbrains.compose.ui:ui-backhandler", version.ref = "compose-multiplatform" }
