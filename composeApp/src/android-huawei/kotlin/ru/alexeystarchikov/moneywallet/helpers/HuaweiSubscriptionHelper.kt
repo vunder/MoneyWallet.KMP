@@ -1,11 +1,9 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
 import android.util.Log
-import android.widget.Toast
 import com.huawei.hms.iap.Iap
 import com.huawei.hms.iap.IapApiException
 import com.huawei.hms.iap.IapClient
@@ -18,47 +16,50 @@ import com.huawei.hms.iap.entity.PurchaseIntentResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PurchaseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import java.io.Closeable
-import java.lang.ref.WeakReference
 
-class SubscriptionHelper(
-    private val purchaseService: PurchaseService,
+class HuaweiSubscriptionHelper(
+    private val context: Context,
+    private val purchaseService: ServerLicenseService,
     private val licenseService: LicenseService,
     private val authWrapper: AuthLayerWrapper,
     private val scope: CoroutineScope
-) : Closeable {
+) : AndroidSubscriptionHelper, Closeable {
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
     private var errorHandler: (() -> Unit)? = null
-    private var weakActivity: WeakReference<Activity>? = null
 
-    fun setShowProgressHandler(handler: ((String) -> Unit)?) {
+    override fun setShowProgressHandler(handler: ((String) -> Unit)?) {
         this.showProgressHandler = handler
     }
 
-    fun setHideProgressHandler(handler: (() -> Unit)?) {
+    override fun setHideProgressHandler(handler: (() -> Unit)?) {
         this.hideProgressHandler = handler
     }
 
-    fun setErrorHandler(handler: (() -> Unit)?) {
+    override fun setErrorHandler(handler: (() -> Unit)?) {
         this.errorHandler = handler
     }
 
-    fun launchBilling(activity: Activity, onError: (String) -> Unit) {
-        weakActivity = WeakReference(activity)
-        Iap.getIapClient(activity)
+    override fun launchBilling(onError: (String) -> Unit) {
+        close()
+        Iap.getIapClient(context)
             .isEnvReady
             .addOnSuccessListener {
                 val req = OwnedPurchasesReq().apply {
                     priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
                 }
-                Iap.getIapClient(activity).obtainOwnedPurchases(req)
+                Iap.getIapClient(context).obtainOwnedPurchases(req)
                     .addOnSuccessListener { pr: OwnedPurchasesResult ->
                         var purchased = false
                         if (pr.status.isSuccess && pr.itemList.contains(SyncInfo.HUAWEI_SUBSCRIPTION_ID)) {
@@ -69,20 +70,20 @@ class SubscriptionHelper(
 
                             if (purchased)
                                 huaweiPayComplete(
-                                    activity,
+                                    context,
                                     pr.inAppPurchaseDataList[index],
                                     pr.inAppSignature[index],
                                     iapData.price == 0L// || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
                                 )
                         }
                         if (!purchased) {
-                            launchHuaweiBilling(activity)
+                            launchHuaweiBilling()
                         }
                     }
                     .addOnFailureListener {
                         onError("Error getting current purchases")
                         val properties =
-                            hashMapOf<String, String>().apply { fillOSProperties(activity) }
+                            hashMapOf<String, String>().apply { fillOSProperties(context) }
                         CrashesHelper.logError(
                             it,
                             "SynchronizationPreferenceFragment.getIapClient.obtainOwnedPurchases",
@@ -94,17 +95,19 @@ class SubscriptionHelper(
                 if (e is IapApiException) {
                     if (e.status.hasResolution()) {
                         try {
-                            e.status.startResolutionForResult(
-                                activity,
-                                111
-                            )//Constant.REQUEST_CODE_LOGIN)
+                            (context.applicationContext as AndroidApp).activity?.let { activity ->
+                                e.status.startResolutionForResult(
+                                    activity,
+                                    111
+                                )//Constant.REQUEST_CODE_LOGIN)
+                            }
                         } catch (ex: IntentSender.SendIntentException) {
                             onError("Cannot access AppGallery (${e.status.statusCode}: ${e.status.errorString})")
                             val properties = hashMapOf(
                                 "SourceStatusCode" to e.statusCode.toString(),
                                 "SourceStatusErrorString" to e.status.errorString,
                                 "SourceStatusStatusMessage" to e.status.statusMessage,
-                            ).apply { fillOSProperties(activity) }
+                            ).apply { fillOSProperties(context) }
                             CrashesHelper.logError(
                                 e,
                                 "SynchronizationPreferenceFragment.getIapClient.isEnvReady_resolution",
@@ -129,7 +132,7 @@ class SubscriptionHelper(
                                     "ErrorString" to e.status.errorString,
                                     "StatusMessage" to e.status.statusMessage,
                                     "HasResolution" to e.status.hasResolution().toString(),
-                                ).apply { fillOSProperties(activity) }
+                                ).apply { fillOSProperties(context) }
                                 CrashesHelper.logError(e, properties)
                             }
                         }
@@ -137,7 +140,7 @@ class SubscriptionHelper(
                 } else {
                     onError("Cannot access AppGallery (${e.message})")
                     val properties =
-                        hashMapOf<String, String>().apply { fillOSProperties(activity) }
+                        hashMapOf<String, String>().apply { fillOSProperties(context) }
                     CrashesHelper.logError(
                         e,
                         "SynchronizationPreferenceFragment.getIapClient.isEnvReady",
@@ -147,24 +150,26 @@ class SubscriptionHelper(
             }
     }
 
-    private fun launchHuaweiBilling(activity: Activity) {
+    private fun launchHuaweiBilling() {
         val req = PurchaseIntentReq().apply {
             productId = SyncInfo.HUAWEI_SUBSCRIPTION_ID
             priceType = IapClient.PriceType.IN_APP_SUBSCRIPTION
         }
-        Iap.getIapClient(activity).createPurchaseIntent(req)
+        Iap.getIapClient(context).createPurchaseIntent(req)
             .addOnSuccessListener { purchaseIntentResult: PurchaseIntentResult ->
                 if (purchaseIntentResult.status.hasResolution()) {
                     try {
                         // 6666 is an int constant defined by the developer.
-                        purchaseIntentResult.status.startResolutionForResult(activity, 6666)
+                        (context.applicationContext as AndroidApp).activity?.let { activity ->
+                            purchaseIntentResult.status.startResolutionForResult(activity, 6666)
+                        }
                     } catch (exp: IntentSender.SendIntentException) {
                         val properties = hashMapOf(
                             "StatusReturnCode" to purchaseIntentResult.returnCode.toString(),
                             "StatusErrMsg" to purchaseIntentResult.errMsg,
                             "StatusErrorString" to purchaseIntentResult.status.errorString,
                             "StatusStatusMessage" to purchaseIntentResult.status.statusMessage,
-                        ).apply { fillOSProperties(activity) }
+                        ).apply { fillOSProperties(context) }
                         CrashesHelper.logError(
                             exp,
                             "SynchronizationPreferenceFragment.startResolutionForResult",
@@ -198,25 +203,22 @@ class SubscriptionHelper(
             hideProgressHandler?.invoke()
             if (!response.succeed)
                 errorHandler?.invoke()
-            licenseService.refreshLicenceStatus(context)
+            licenseService.refreshLicenceStatus()
         }
     }
 
-    fun onActivityResult(requestCode: Int, data: Intent?) {
+    override fun onActivityResult(requestCode: Int, data: Intent?) {
         Log.d("HMS", data?.extras?.keySet()?.joinToString(",") { "$it=${data.extras?.get(it)}" }
             ?: "")
 
         if (requestCode == 6666) {
             if (data == null) {
-                Toast.makeText(weakActivity?.get(), "No data", Toast.LENGTH_LONG).show()
-                return
-            }
-            if (weakActivity?.get() == null) {
+                Log.w("", "No data")
                 return
             }
 
             val purchaseResultInfo =
-                Iap.getIapClient(weakActivity?.get()).parsePurchaseResultInfoFromIntent(data)
+                Iap.getIapClient(context).parsePurchaseResultInfoFromIntent(data)
             val inAppPurchaseData = purchaseResultInfo.inAppPurchaseData
             val inAppPurchaseDataSignature = purchaseResultInfo.inAppDataSignature
             when (purchaseResultInfo.returnCode) {
@@ -228,7 +230,7 @@ class SubscriptionHelper(
                     // pay success
                     val iapData = InAppPurchaseData(inAppPurchaseData)
                     huaweiPayComplete(
-                        weakActivity?.get()!!,
+                        context,
                         inAppPurchaseData,
                         inAppPurchaseDataSignature,
                         iapData.price == 0L// || iapData.productId == PreferencesHelper.PRO_VERSION_HMS
@@ -237,33 +239,31 @@ class SubscriptionHelper(
 
                 OrderStatusCode.ORDER_STATE_CANCEL -> {
                     // Cancelled purchase
-                    Toast.makeText(
-                        weakActivity?.get(),
-                        "You've cancelled the purchase process",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    GlobalBus.post(
+                        ShowSnackbarMessageEvent(
+                            message = "You've cancelled the purchase process"
+                        )
+                    )
                 }
 
                 else -> {
-                    Toast.makeText(
-                        weakActivity?.get(),
-                        "Unknown result code ${purchaseResultInfo.returnCode} (${purchaseResultInfo.errMsg})",
-                        Toast.LENGTH_LONG
-                    ).show()
+                    GlobalBus.post(
+                        ShowSnackbarMessageEvent(
+                            message = "Unknown result code ${purchaseResultInfo.returnCode} (${purchaseResultInfo.errMsg})"
+                        )
+                    )
                 }
             }
         } else if (requestCode == 111 && data?.extras?.getInt("returnCode") == 0) {
             //After correct Huawei sign-in re-starting payment flow
-            launchBilling(weakActivity?.get()!!) {}
+            launchBilling {}
         }
     }
 
     @Suppress("UNUSED_PARAMETER")
-    fun onNewIntent(intent: Intent?) {
+    override fun onNewIntent(intent: Intent?) {
     }
 
     override fun close() {
-        weakActivity?.clear()
-        weakActivity = null
     }
 }
