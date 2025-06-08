@@ -20,3 +20,5 @@ app/.classpath
 .kotlin
 .run
 **/Secrets.xcconfig
+google-services.json
+agconnect-services.json
