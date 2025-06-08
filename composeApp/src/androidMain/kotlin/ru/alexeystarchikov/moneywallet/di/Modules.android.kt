@@ -84,11 +84,9 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.GooglePaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.YALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -108,7 +106,6 @@ actual val platformModule = module {
     single {
         AndroidConnectivity()
     }.bind<Connectivity>()
-    factoryOf(::GooglePaymentService).bind<PaymentService>()
     factoryOf(::AndroidPermissionsController).bind<PermissionsController>()
 
     // Preferences
