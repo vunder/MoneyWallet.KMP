@@ -14,6 +14,7 @@
     <string name="dialog_cancel">Cancel</string>
     <string name="dialog_save">Ulož</string>
     <string name="dialog_ignore">Ignore</string>
+    <string name="dialog_contact_support">Contact support</string>
 
     <string name="account_type_bankaccount">Bankovní účet</string>
     <string name="account_type_cash">Hotovost</string>

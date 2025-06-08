@@ -14,6 +14,7 @@
     <string name="dialog_cancel">Отмена</string>
     <string name="dialog_save">Сохранить</string>
     <string name="dialog_ignore">Пропустить</string>
+    <string name="dialog_contact_support">Обратиться в поддержку</string>
 
     <string name="account_type_loan">Заем/Одалживание</string>
     <string name="account_type_deposit">Депозит</string>
