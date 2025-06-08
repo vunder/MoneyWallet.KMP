@@ -22,3 +22,5 @@ app/.classpath
 **/Secrets.xcconfig
 google-services.json
 agconnect-services.json
+/composeApp/databases/
+/composeApp/datastore/
