@@ -8,6 +8,7 @@ import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.client.statement.readRawBytes
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
@@ -121,8 +122,12 @@ class OneDriveApiWrapper(
             else -> {
                 CrashesHelper.logError(response, "OneDrive.uploadBytesToSession")
 
-                val result = response.body<UploadProgress>()
-                throw Throwable(result.error?.message ?: "upload error")
+                if (response.contentType() == ContentType.Application.Json) {
+                    val result = response.body<UploadProgress>()
+                    throw Throwable(result.error?.message ?: "upload error")
+                } else {
+                    throw Throwable(response.readRawBytes().decodeToString())
+                }
             }
         }
     }
