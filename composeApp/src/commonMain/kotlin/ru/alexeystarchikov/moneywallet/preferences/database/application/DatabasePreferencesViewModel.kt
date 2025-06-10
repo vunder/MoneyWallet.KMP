@@ -242,7 +242,7 @@ class DatabasePreferencesViewModel(
             if (helper.allData) {
                 database.close()
                 SystemFileSystem.delete(databaseFullPath)
-            } else {
+            } else if (syncPreferenceAccessor.syncEnabledFlow.first()) {
                 try {
                     BundledSQLiteDriver().open(databaseFullPath.toString())
                         .use { sqliteConnection ->

@@ -247,18 +247,19 @@ actual val cloudBackupModule = module {
     factoryOf(::AndroidBackupBackgroundJob).bind<BackupBackgroundJob>()
     worker {
         BackupWorker(
-            get(),
-            get(),
-            get(named("GenericCloudStorageAuthenticator")),
-            get(),
-            get(),
-            getAll(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get()
+            context = get(),
+            workerParams = get(),
+            authenticator = get(named("GenericCloudStorageAuthenticator")),
+            wdb = get(),
+            database = get(),
+            preferencesToBackup = getAll(),
+            reportEnumerator = get(),
+            storageProvider = get(),
+            cloudStorageFactory = get(),
+            preferences = get(),
+            syncPreferences = get(),
+            timeService = get(),
+            fileManager = get()
         )
     }
 }

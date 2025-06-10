@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
@@ -72,6 +73,7 @@ import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
@@ -97,6 +99,7 @@ fun DatabaseBackupPreferencesContent() {
         val storageProvider = getKoin().get<CustomReportStorageProvider>()
         val fileManager = koinInject<FileManager>()
         val appServices = koinInject<AppServices>()
+        val syncPreferences = koinInject<SynchronizationPreferenceAccessor>()
         val snackbar = LocalSnackbarHostState.current
 
         BackupDialog(
@@ -108,12 +111,13 @@ fun DatabaseBackupPreferencesContent() {
                         backupToCloudStorage(viewModel)
                     } else {
                         backupToOtherApp(
-                            viewModel.database,
-                            preferencesToBackup,
-                            reportEnumerator,
-                            storageProvider,
-                            fileManager,
-                            appServices
+                            database = viewModel.database,
+                            preferencesToBackup = preferencesToBackup,
+                            reportEnumerator = reportEnumerator,
+                            storageProvider = storageProvider,
+                            fileManager = fileManager,
+                            appServices = appServices,
+                            syncEnabled = syncPreferences.syncEnabledFlow.first()
                         ) { error ->
                             coroutineScope.launch {
                                 snackbar.showSnackbar(
@@ -347,6 +351,7 @@ private suspend fun backupToOtherApp(
     storageProvider: CustomReportStorageProvider,
     fileManager: FileManager,
     appServices: AppServices,
+    syncEnabled: Boolean,
     onError: (String) -> Unit
 ) {
     val backupFolder = fileManager.getBackupsFolder()
@@ -380,6 +385,7 @@ private suspend fun backupToOtherApp(
             storageProvider,
             databaseFullPath,
             outfile,
+            syncEnabled = syncEnabled,
             performVacuum = true
         )
         if (!prepared) {

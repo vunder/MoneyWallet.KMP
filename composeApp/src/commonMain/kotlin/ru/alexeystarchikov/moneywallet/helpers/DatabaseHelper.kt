@@ -148,6 +148,7 @@ object DatabaseHelper {
         storageProvider: CustomReportStorageProvider,
         databaseFileFullPath: Path,
         outputFilePath: Path,
+        syncEnabled: Boolean,
         performVacuum: Boolean = true
     ): Boolean {
         // Preparing database file
@@ -173,19 +174,21 @@ object DatabaseHelper {
         }
         Log.d("db helper", "prepare: file copy finish")
 
-        try {
-            Log.d("db helper", "prepare: disableSync start")
-            BundledSQLiteDriver().open(databaseCopyFile).use { it.disableSync() }
-            Log.d("db helper", "prepare: disableSync finish")
-        } catch (e: Exception) {
-            CrashesHelper.logError(
-                e,
-                "DatabaseHelper.prepareDatabaseBackup.deprovision"
-            )
-            SystemFileSystem.delete(Path(databaseCopyFile))
-            SystemFileSystem.delete(Path("$databaseCopyFile-journal"))
-            Log.d("db helper", "prepare: error")
-            return false
+        if (syncEnabled) {
+            try {
+                Log.d("db helper", "prepare: disableSync start")
+                BundledSQLiteDriver().open(databaseCopyFile).use { it.disableSync() }
+                Log.d("db helper", "prepare: disableSync finish")
+            } catch (e: Exception) {
+                CrashesHelper.logError(
+                    e,
+                    "DatabaseHelper.prepareDatabaseBackup.deprovision"
+                )
+                SystemFileSystem.delete(Path(databaseCopyFile))
+                SystemFileSystem.delete(Path("$databaseCopyFile-journal"))
+                Log.d("db helper", "prepare: error")
+                return false
+            }
         }
 
         // Encrypting data

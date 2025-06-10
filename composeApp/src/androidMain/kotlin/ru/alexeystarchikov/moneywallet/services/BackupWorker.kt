@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -67,6 +68,7 @@ class BackupWorker(
     private val storageProvider: CustomReportStorageProvider,
     private val cloudStorageFactory: CloudStorageFactory,
     private val preferences: DatabasePreferenceAccessor,
+    private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
     private val fileManager: FileManager
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
@@ -139,7 +141,8 @@ class BackupWorker(
                         storageProvider,
                         databaseFullPath,
                         encryptedBackupPath,
-                        false
+                        syncEnabled = syncPreferences.syncEnabledFlow.first(),
+                        performVacuum = false
                     )
                 ) {
                     errorNotification(R.string.notifications_backup_error_database_prepare)
