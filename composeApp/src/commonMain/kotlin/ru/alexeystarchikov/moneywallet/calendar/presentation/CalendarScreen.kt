@@ -86,7 +86,7 @@ fun CalendarScreen(
 
         val screenModifier = Modifier.padding(innerPaddings)
         val configuration = LocalWindowInfo.current
-        if (configuration.containerSize.width > 1100) {
+        if (configuration.containerSize.width > 1200) {
             Row(modifier = screenModifier) {
                 Column(modifier = Modifier.weight(0.5f)) {
                     DaysOfWeekTitle(modifier = Modifier.fillMaxWidth())
