@@ -4,8 +4,6 @@ import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.bind
 import org.koin.dsl.module
-import ru.alexeystarchikov.moneywallet.helpers.RuStoreSubscriptionHelper
-import ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.helpers.GoogleScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.RuStorePaymentService
@@ -13,6 +11,5 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentSer
 
 val androidModule = module {
     factoryOf(::RuStorePaymentService).bind<PaymentService>()
-    singleOf(::RuStoreSubscriptionHelper).bind<AndroidSubscriptionHelper>()
     factoryOf(::GoogleScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
 }

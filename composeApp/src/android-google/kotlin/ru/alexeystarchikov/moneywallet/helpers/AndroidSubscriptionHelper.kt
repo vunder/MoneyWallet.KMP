@@ -25,7 +25,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseSer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import java.io.Closeable
 
-class GooglePlaySubscriptionHelper(
+class AndroidSubscriptionHelper(
     private val context: Context,
     private val purchaseService: ServerLicenseService,
     private val licenseService: LicenseService,

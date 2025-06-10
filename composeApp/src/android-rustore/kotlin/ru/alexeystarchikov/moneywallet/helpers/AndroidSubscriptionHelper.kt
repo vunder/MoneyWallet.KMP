@@ -25,7 +25,7 @@ import java.util.Date
 import java.util.Locale
 import kotlin.uuid.Uuid
 
-class RuStoreSubscriptionHelper(
+class AndroidSubscriptionHelper(
     private val context: Context,
     private val purchaseService: ServerLicenseService,
     private val licenseService: LicenseService,
