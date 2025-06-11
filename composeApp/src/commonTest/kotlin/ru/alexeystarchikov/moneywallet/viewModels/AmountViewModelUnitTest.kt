@@ -535,7 +535,7 @@ class AmountViewModelUnitTest {
     }
 
     @Test
-    fun `setup should have zero digits, zero fraction and not decimal separator when input amount is zero`() {
+    fun `setup should have zero digits and zero fraction and not decimal separator when input amount is zero`() {
         sut.setup(BigDecimal.ZERO, 10, true)
 
         assertEquals(0, savedStateHandleMock["digits"])
@@ -621,20 +621,20 @@ class AmountViewModelUnitTest {
     fun `setup should set current number as negative when negative input has fractional part`() {
         sut.setup(BigDecimal.fromDouble(-15.43), 2, true)
 
-        assertTrue(sut.getCurrentNumber() < 0)
+        assertTrue(sut.getCurrentNumber() < 0, "${sut.getCurrentNumber()} is not negative")
     }
 
     @Test
     fun `setup should set current number as positive when positive input has fractional part`() {
         sut.setup(BigDecimal.fromDouble(15.43), 2, false)
 
-        assertTrue(sut.getCurrentNumber() > 0)
+        assertTrue(sut.getCurrentNumber() > 0, "${sut.getCurrentNumber()} is not positive")
     }
 
     @Test
     fun `setup should set current number as positive when positive input without fractional part`() {
         sut.setup(BigDecimal.fromInt(15), 2, false)
 
-        assertTrue(sut.getCurrentNumber() < 0)
+        assertTrue(sut.getCurrentNumber() > 0, "${sut.getCurrentNumber()} is not positive")
     }
 }
