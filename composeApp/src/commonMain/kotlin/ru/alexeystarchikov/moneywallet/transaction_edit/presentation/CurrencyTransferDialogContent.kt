@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.currency_transfer
@@ -32,20 +34,16 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CurrencyTransferUiState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
 
 @Composable
 fun CurrencyTransferDialogContent(
     modifier: Modifier = Modifier,
-    sourceTitle: String,
-    destTitle: String,
-    sourceCode: String,
-    destCode: String,
+    state: State<CurrencyTransferUiState>,
     rate: State<String>,
     onRateChange: (String) -> Unit,
     onRateRefresh: () -> Unit,
-    refreshRateState: State<RefreshRateState>,
-    sourceAmount: State<String>,
     destAmount: State<String>,
     onDestAmountChange: (String) -> Unit,
     onConfirm: () -> Unit,
@@ -75,8 +73,8 @@ fun CurrencyTransferDialogContent(
                         .padding(start = 8.dp),
                     horizontalAlignment = Alignment.Start
                 ) {
-                    Text(text = sourceTitle)
-                    Text(text = destTitle)
+                    Text(text = state.value.sourceCurrencyTitle)
+                    Text(text = state.value.destCurrencyTitle)
 //                    Text(LocalDateTime.now().toString())
                 }
             }
@@ -87,7 +85,7 @@ fun CurrencyTransferDialogContent(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = sourceCode)
+                    Text(text = state.value.currencyCode)
                     TextField(
                         modifier = Modifier.width(100.dp),
                         value = "1",
@@ -109,15 +107,17 @@ fun CurrencyTransferDialogContent(
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent,
                             unfocusedContainerColor = Color.Transparent
-                        )
+                        ),
+                        isError = state.value.exchangeRateError,
+                        keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
                     )
-                    Text(text = destCode)
+                    Text(text = state.value.exchangeCurrencyCode)
                 }
             }
             SyncButton(
                 modifier = Modifier.align(Alignment.CenterHorizontally),
                 enabled = true,
-                isRunning = refreshRateState.value is RefreshRateState.Refreshing,
+                isRunning = state.value.refreshRateState is RefreshRateState.Refreshing,
                 onClick = onRateRefresh
             )
             Row(
@@ -126,10 +126,10 @@ fun CurrencyTransferDialogContent(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = sourceCode)
+                    Text(text = state.value.currencyCode)
                     TextField(
                         modifier = Modifier.width(100.dp),
-                        value = sourceAmount.value,
+                        value = state.value.sourceAmountText,
                         onValueChange = {},
                         readOnly = true,
                         enabled = false,
@@ -148,9 +148,11 @@ fun CurrencyTransferDialogContent(
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = Color.Transparent,
                             unfocusedContainerColor = Color.Transparent
-                        )
+                        ),
+                        isError = state.value.amountError,
+                        keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
                     )
-                    Text(text = destCode)
+                    Text(text = state.value.exchangeCurrencyCode)
                 }
             }
 
@@ -160,7 +162,10 @@ fun CurrencyTransferDialogContent(
                 TextButton(onClick = onDismiss) {
                     Text(stringResource(Res.string.dialog_cancel))
                 }
-                TextButton(onClick = onConfirm) {
+                TextButton(
+                    onClick = onConfirm,
+                    enabled = state.value.let { !it.exchangeRateError && !it.amountError }
+                ) {
                     Text(stringResource(Res.string.dialog_ok))
                 }
             }
@@ -173,15 +178,27 @@ fun CurrencyTransferDialogContent(
 private fun PreviewCurrencyTransferDialogContent() {
     AppTheme {
         CurrencyTransferDialogContent(
-            sourceTitle = "Currency1",
-            destTitle = "Currency2",
-            sourceCode = "EUR",
-            destCode = "USD",
+            state = remember {
+                mutableStateOf(
+                    CurrencyTransferUiState(
+                        sourceCurrencyTitle = "Currency1",
+                        destCurrencyTitle = "Currency2",
+                        currencyCode = "EUR",
+                        exchangeCurrencyCode = "USD",
+
+                        sourceAmountText = "1200",
+                        exchangeRateText = "",
+                        exchangeRateError = false,
+                        amountText = "",
+                        amountError = false,
+
+                        refreshRateState = RefreshRateState.None
+                    )
+                )
+            },
             rate = remember { mutableStateOf("1.4102") },
             onRateChange = {},
             onRateRefresh = {},
-            refreshRateState = remember { mutableStateOf(RefreshRateState.None) },
-            sourceAmount = remember { mutableStateOf("1200") },
             destAmount = remember { mutableStateOf("1692.24") },
             onDestAmountChange = {},
             onConfirm = {},

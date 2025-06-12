@@ -6,26 +6,16 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
-import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.format
-import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
@@ -40,31 +30,22 @@ class CurrencyTransferViewModel(
     private val currencyInfoRepository: CurrencyInfoRepository,
     private val platform: Platform
 ) : ViewModel() {
-    private var _sourceCurrencyIdFlow = MutableStateFlow(emptyGuid())
-    private var _destCurrencyIdFlow = MutableStateFlow(emptyGuid())
+    private val _uiState = MutableStateFlow(CurrencyTransferUiState.EMPTY)
 
     private var mSourceAmount: BigDecimal? = null
     private var mExchangeRate: BigDecimal? = null
     private var mRevertRate = false
 
-    private var mDestCurrency: Currency? = null
-
-    //Left currency info
-    private val _currencyCodeFlow = MutableStateFlow("")
+    private var sourceCurrencyCode: String = ""
+    private var destCurrencyCode: String = ""
+    private var sourceCurrencyDigits: Int = 2
+    private var destCurrencyDigits = 2
 
     //Right currency info
     private val _exchangeRateTextFlow = MutableStateFlow("")
-    private val _exchangeCodeFlow = MutableStateFlow("")
-
-    //Source amount info
-    private val _sourceAmountFlow = MutableStateFlow(BigDecimal.ZERO)
 
     //Result amount info
     private val _destAmountFlow = MutableStateFlow(BigDecimal.ZERO)
-
-    // Refresh rate state
-    private val _refreshRateState = MutableStateFlow<RefreshRateState>(RefreshRateState.None)
-    val refreshRateState = _refreshRateState.asStateFlow()
 
     fun init(
         sourceAmount: BigDecimal,
@@ -72,34 +53,38 @@ class CurrencyTransferViewModel(
         destAccountId: Uuid,
         destAmount: BigDecimal?
     ) = viewModelScope.launch(Dispatchers.IO) {
-        _sourceAmountFlow.update { sourceAmount }
         mSourceAmount = BigDecimal.fromBigDecimal(
             sourceAmount,
             BigDecimalTypeConverter.DECIMAL_MODE
         )
         val sourceCurrency = database.currencyDao.getForAccount(sourceAccountId) ?: return@launch
-        mDestCurrency = database.currencyDao.getForAccount(destAccountId)
-        _sourceCurrencyIdFlow.update { sourceCurrency.id }
-        _destCurrencyIdFlow.update { mDestCurrency!!.id }
-        _sourceAmountFlow.update { mSourceAmount!!.abs() }
+        sourceCurrencyCode = sourceCurrency.isoCode
+        sourceCurrencyDigits = sourceCurrency.digits
+        val destCurrency = database.currencyDao.getForAccount(destAccountId) ?: return@launch
+        destCurrencyCode = destCurrency.isoCode
+        destCurrencyDigits = destCurrency.digits
+
         val rate1 = database.currencyRateDao.getRateForCurrency(sourceCurrency.id)
-        val rate2 = database.currencyRateDao.getRateForCurrency(mDestCurrency!!.id)
+        val rate2 = database.currencyRateDao.getRateForCurrency(destCurrency.id)
         val digits =
-            2 * if (!sourceCurrency.isMain) sourceCurrency.digits else mDestCurrency!!.digits
-        if (sourceCurrency.isMain || mDestCurrency!!.isMain) {
-            _currencyCodeFlow.update { if (!sourceCurrency.isMain) sourceCurrency.isoCode else mDestCurrency!!.isoCode }
-            _exchangeCodeFlow.update { if (!sourceCurrency.isMain) mDestCurrency!!.isoCode else sourceCurrency.isoCode }
+            2 * if (!sourceCurrency.isMain) sourceCurrencyDigits else destCurrencyDigits
+        val s: Currency
+        val d: Currency
+        if (sourceCurrency.isMain || destCurrency.isMain) {
+            s = if (!sourceCurrency.isMain) sourceCurrency else destCurrency
+            d = if (!sourceCurrency.isMain) destCurrency else sourceCurrency
             mExchangeRate = BigDecimal.fromDouble(if (!sourceCurrency.isMain) rate1 else rate2)
             mRevertRate = sourceCurrency.isMain
         } else {
-            _currencyCodeFlow.update { sourceCurrency.isoCode }
-            _exchangeCodeFlow.update { mDestCurrency!!.isoCode }
+            s = sourceCurrency
+            d = destCurrency
             mExchangeRate = BigDecimal.fromDouble(rate1 / rate2)
             mRevertRate = false
         }
+
         mExchangeRate = mExchangeRate!!.roundBy(digits)
         _exchangeRateTextFlow.update {
-            platform.formatNumber(mExchangeRate!!.toDouble(), mDestCurrency!!.digits * 2)
+            platform.formatNumber(mExchangeRate!!.toDouble(), destCurrencyDigits * 2)
                 .trimEnd('0', platform.decimalSeparator.first())
         }
         var destinationAmount = destAmount
@@ -116,32 +101,48 @@ class CurrencyTransferViewModel(
                 else
                     mSourceAmount!!.multiply(mExchangeRate!!)
             mSourceAmount!!.multiply(mExchangeRate!!)
-            destinationAmount = destinationAmount!!.roundBy(mDestCurrency!!.digits)
+            destinationAmount = destinationAmount!!.roundBy(destCurrencyDigits)
         }
         _destAmountFlow.update { destinationAmount }
+
+        _uiState.update {
+            it.copy(
+                sourceCurrencyTitle = "${sourceCurrency.name}, ${sourceCurrency.isoCode}",
+                destCurrencyTitle = "${destCurrency.name}, ${destCurrency.isoCode}",
+                currencyCode = s.isoCode,
+                exchangeCurrencyCode = d.isoCode,
+
+                sourceAmountText = mSourceAmount!!.abs().toStringExpanded(),
+
+                exchangeRateText = _exchangeRateTextFlow.value,
+                amountText = destinationAmount.abs().toDouble().format(destCurrencyDigits)
+            )
+        }
     }
 
     fun updateRate(value: String) {
-        val rate = parseDouble(value)
-        updateRate(rate, false)
-        _exchangeRateTextFlow.update { value }
+        tryParseDouble(value)?.let { rate ->
+            updateRate(rate, false)
+        } ?: run {
+            _uiState.update { it.copy(exchangeRateError = true) }
+        }
     }
 
-    private fun parseDouble(value: String): Double {
+    private fun tryParseDouble(value: String): Double? {
         var v = value.removeSpaces()
-        var rate: Double
+        var rate: Double?
         try {
             rate = v.toDouble()
-        } catch (e1: NumberFormatException) {
+        } catch (_: NumberFormatException) {
             v = v.replace(",", ".")
             try {
                 rate = v.toDouble()
-            } catch (e2: NumberFormatException) {
+            } catch (_: NumberFormatException) {
                 v = v.replace(".", ",")
                 rate = try {
                     v.toDouble()
-                } catch (e3: NumberFormatException) {
-                    1.0
+                } catch (_: NumberFormatException) {
+                    null
                 }
             }
         }
@@ -152,31 +153,28 @@ class CurrencyTransferViewModel(
      * Get rate value from the online currency exchange rate service
      */
     fun refreshRate() {
-        if (_refreshRateState.value is RefreshRateState.Refreshing)
+        if (_uiState.value.refreshRateState is RefreshRateState.Refreshing)
             return
 
-        viewModelScope.launch {
-            combine(sourceCurrency, destCurrency) { source, dest ->
-                source to dest
-            }
-                .take(1)
-                .onEach { (source, dest) ->
-                    _refreshRateState.update { RefreshRateState.Refreshing }
-                    currencyInfoRepository.getCurrencyRate(source.code, dest.code)
-                        .catch {
-                            CrashesHelper.logError(it, "CurrencyTransferViewModel.refreshRate")
-                            _refreshRateState.update { RefreshRateState.Error("Error while getting rate for ${source.code}") }
-                        }
-                        .onCompletion {
-                            _refreshRateState.update { RefreshRateState.Done }
-                        }
-                        .collect {
-                            if (it == null || it.code.isBlank()) {
-                                _refreshRateState.update { RefreshRateState.NoRate("Rate for ${source.code} not found") }
-                            } else {
-                                updateRate(if (mRevertRate) 1.0 / it.rate else it.rate, true)
-                            }
-                        }
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.update { it.copy(refreshRateState = RefreshRateState.Refreshing) }
+            currencyInfoRepository.getCurrencyRate(
+                sourceCurrencyCode,
+                destCurrencyCode
+            )
+                .catch { error ->
+                    CrashesHelper.logError(error, "CurrencyTransferViewModel.refreshRate")
+                    _uiState.update { it.copy(refreshRateState = RefreshRateState.Error("Error while getting rate for $sourceCurrencyCode")) }
+                }
+                .onCompletion {
+                    _uiState.update { it.copy(refreshRateState = RefreshRateState.Done) }
+                }
+                .collect { rateInfo ->
+                    if (rateInfo == null || rateInfo.code.isBlank()) {
+                        _uiState.update { it.copy(refreshRateState = RefreshRateState.NoRate("Rate for $sourceCurrencyCode not found")) }
+                    } else {
+                        updateRate(if (mRevertRate) 1.0 / rateInfo.rate else rateInfo.rate, true)
+                    }
                 }
         }
     }
@@ -184,12 +182,10 @@ class CurrencyTransferViewModel(
     private fun updateRate(rate: Double, raiseRate: Boolean) {
         if (abs(rate - mExchangeRate!!.toDouble()) > 1e-6) {
             mExchangeRate = BigDecimal.fromDouble(rate)
-            mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
-            if (raiseRate) {
-                _exchangeRateTextFlow.update {
-                    platform.formatNumber(mExchangeRate!!.toDouble(), mDestCurrency!!.digits * 2)
-                        .trimEnd('0', platform.decimalSeparator.first())
-                }
+            mExchangeRate = mExchangeRate!!.roundBy(destCurrencyDigits * 2)
+            _exchangeRateTextFlow.update {
+                platform.formatNumber(mExchangeRate!!.toDouble(), destCurrencyDigits * 2)
+                    .trimEnd('0', platform.decimalSeparator.first())
             }
             var destAmount =
                 if (mRevertRate)
@@ -202,8 +198,24 @@ class CurrencyTransferViewModel(
                         mSourceAmount
                 else
                     mSourceAmount!!.multiply(mExchangeRate!!)
-            destAmount = destAmount!!.roundBy(mDestCurrency!!.digits)
+            destAmount = destAmount!!.roundBy(destCurrencyDigits)
             _destAmountFlow.update { destAmount }
+
+            _uiState.update {
+                it.copy(
+                    exchangeRateError = false,
+                    exchangeRateText = if (raiseRate) _exchangeRateTextFlow.value else it.exchangeRateText,
+                    amountError = false,
+                    amountText = _destAmountFlow.value.abs().toDouble().format(destCurrencyDigits)
+                )
+            }
+        } else {
+            _uiState.update {
+                it.copy(
+                    exchangeRateError = false,
+                    amountError = false
+                )
+            }
         }
     }
 
@@ -212,19 +224,24 @@ class CurrencyTransferViewModel(
         var amount: Double
         try {
             amount = v.toDouble()
-        } catch (e1: NumberFormatException) {
+        } catch (_: NumberFormatException) {
             v = v.replace(",", ".")
             try {
                 amount = v.toDouble()
-            } catch (e2: NumberFormatException) {
+            } catch (_: NumberFormatException) {
                 v = v.replace(".", ",")
                 amount = try {
                     v.toDouble()
-                } catch (e3: NumberFormatException) {
-                    _destAmountFlow.value.toDouble()
+                } catch (_: NumberFormatException) {
+//                    _destAmountFlow.value.toDouble()
+                    _uiState.update {
+                        it.copy(amountError = true)
+                    }
+                    return
                 }
             }
         }
+
         var destAmount = _destAmountFlow.value
         if (abs(amount - destAmount.abs().toDouble()) > 1e-6) {
             destAmount = BigDecimal.fromDouble(amount)
@@ -241,78 +258,24 @@ class CurrencyTransferViewModel(
                         mSourceAmount
                 else
                     destAmount.divide(mSourceAmount!!, BigDecimalTypeConverter.DECIMAL_MODE).abs()
-            mExchangeRate = mExchangeRate!!.roundBy(mDestCurrency!!.digits * 2)
+            mExchangeRate = mExchangeRate!!.roundBy(destCurrencyDigits * 2)
             _exchangeRateTextFlow.update {
-                platform.formatNumber(mExchangeRate!!.toDouble(), mDestCurrency!!.digits * 2)
+                platform.formatNumber(mExchangeRate!!.toDouble(), destCurrencyDigits * 2)
                     .trimEnd('0', platform.decimalSeparator.first())
+            }
+            _uiState.update {
+                it.copy(
+                    exchangeRateError = false,
+                    exchangeRateText = _exchangeRateTextFlow.value,
+                    amountError = false
+                )
             }
         }
     }
 
-    fun sourceAmountText() = _sourceAmountFlow.map { it.abs().toStringExpanded() }
-    val sourceCurrency = _sourceCurrencyIdFlow
-        .filter { it.isNotEmpty() }
-        .map { database.currencyDao.get(it)!! }
-        .map { it.toUiModel() }
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(1000),
-            CurrencyUiModel(emptyGuid(), "", "", "", 0)
-        )
+    val destAmount = _destAmountFlow.asStateFlow()
 
-    fun currencyCode() = _currencyCodeFlow.asStateFlow()
-    fun rateText() = _exchangeRateTextFlow.asStateFlow()
-    fun rateCode() = _exchangeCodeFlow.asStateFlow()
-    fun destAmount() = _destAmountFlow.asStateFlow()
-    fun destAmountText() = combine(
-        _destCurrencyIdFlow.filter { it.isNotEmpty() }.map { database.currencyDao.get(it)!! },
-        _destAmountFlow
-    ) { currency, amount ->
-        amount.abs().toDouble().format(currency.digits)
-    }
-
-    val destCurrency = _destCurrencyIdFlow
-        .filter { it.isNotEmpty() }
-        .map { database.currencyDao.get(it)!! }
-        .map { it.toUiModel() }
-        .stateIn(
-            viewModelScope,
-            SharingStarted.WhileSubscribed(1000),
-            CurrencyUiModel(emptyGuid(), "", "", "", 0)
-        )
-
-    val uiState = combine(
-        _sourceCurrencyIdFlow
-            .filter { it.isNotEmpty() }
-            .map { database.currencyDao.get(it) ?: Currency.UNKNOWN },
-        _destCurrencyIdFlow
-            .filter { it.isNotEmpty() }
-            .map { database.currencyDao.get(it) ?: Currency.UNKNOWN }
-    ) { source, dest ->
-        val s: Currency
-        val d: Currency
-        if (source.isMain || dest.isMain) {
-            s = if (!source.isMain) source else dest
-            d = if (!source.isMain) dest else source
-//            mExchangeRate = BigDecimal.fromDouble(if (!source.isMain) rate1 else rate2)
-//            mRevertRate = source.isMain
-        } else {
-            s = source
-            d = dest
-//            mExchangeRate = BigDecimal.fromDouble(rate1 / rate2)
-//            mRevertRate = false
-        }
-
-        CurrencyTransferUiState(
-            sourceCurrencyTitle = "${source.name}, ${source.isoCode}",
-            destCurrencyTitle = "${dest.name}, ${dest.isoCode}",
-            currencyCode = s.isoCode,
-            exchangeCurrencyCode = d.isoCode
-        )
-    }
-
-    private fun Currency.toUiModel() =
-        CurrencyUiModel(id, name, isoCode, suffix ?: "", digits)
+    val uiState = _uiState.asStateFlow()
 
     private fun String.removeSpaces() =
         replace(Char(160).toString(), "").replace(" ", "")

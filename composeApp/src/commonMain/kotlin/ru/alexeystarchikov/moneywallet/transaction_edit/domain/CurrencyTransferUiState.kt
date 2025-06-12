@@ -5,8 +5,28 @@ data class CurrencyTransferUiState(
     val destCurrencyTitle: String,
     val currencyCode: String,
     val exchangeCurrencyCode: String,
+
+    val sourceAmountText: String,
+
+    val exchangeRateText: String,
+    val exchangeRateError: Boolean,
+    val amountText: String,
+    val amountError: Boolean,
+
+    val refreshRateState: RefreshRateState
 ) {
     companion object {
-        val EMPTY = CurrencyTransferUiState("", "", "", "")
+        val EMPTY = CurrencyTransferUiState(
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            false,
+            "",
+            false,
+            RefreshRateState.None
+        )
     }
 }

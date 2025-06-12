@@ -1007,33 +1007,31 @@ fun NavGraphBuilder.transactionEditNavigation(
         else
             koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = entry)
 
-        val sourceCode = viewModel.currencyCode().collectAsState()
-        val destCode = viewModel.rateCode().collectAsState()
-        val rateText = viewModel.rateText().collectAsState()
-        val sourceAmountText = viewModel.sourceAmountText().collectAsState(initial = "")
-        val sourceCurrency = viewModel.sourceCurrency.collectAsState()
-        val destCurrency = viewModel.destCurrency.collectAsState()
-        val destAmountText = viewModel.destAmountText().collectAsState(initial = "")
-        val refreshState = viewModel.refreshRateState.collectAsState()
-        val uiState by viewModel.uiState.collectAsState(initial = CurrencyTransferUiState.EMPTY)
+        val uiState = viewModel.uiState.collectAsState(initial = CurrencyTransferUiState.EMPTY)
+
+        val rateField = remember(uiState.value.exchangeRateText) {
+            mutableStateOf(uiState.value.exchangeRateText)
+        }
+        val destAmountField = remember(uiState.value.amountText) {
+            mutableStateOf(uiState.value.amountText)
+        }
 
         CurrencyTransferDialogContent(
             modifier = Modifier.padding(16.dp),
-            sourceTitle = uiState.sourceCurrencyTitle,
-            destTitle = uiState.destCurrencyTitle,
-            sourceCode = uiState.currencyCode,
-            destCode = uiState.exchangeCurrencyCode,
-            rate = rateText,
-            onRateChange = viewModel::updateRate,
+            state = uiState,
+            rate = rateField,
+            onRateChange = {
+                rateField.value = it
+                viewModel.updateRate(it)
+            },
             onRateRefresh = viewModel::refreshRate,
-            refreshRateState = refreshState,
-            sourceCurrency = sourceCurrency,
-            destCurrency = destCurrency,
-            sourceAmount = sourceAmountText,
-            destAmount = destAmountText,
-            onDestAmountChange = viewModel::updateAmount,
+            destAmount = destAmountField,
+            onDestAmountChange = {
+                destAmountField.value = it
+                viewModel.updateAmount(it)
+            },
             onConfirm = {
-                transactionEditViewModel.confirmTransfer(viewModel.destAmount().value) { hadChanges ->
+                transactionEditViewModel.confirmTransfer(viewModel.destAmount.value) { hadChanges ->
                     val stack = navController.currentBackStack.value
                     if (stack.size > 1)
                         stack[stack.size - 2].savedStateHandle["changed"] = hadChanges
@@ -1045,7 +1043,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDismiss = { navController.navigateUp() }
         )
 
-        RefreshCurrencyRateState(refreshState)
+        RefreshCurrencyRateState(uiState)
     }
 
     composable(route = TransactionEditScreen.TransactionImagesScreen.route) {
