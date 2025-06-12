@@ -20,8 +20,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -51,9 +52,9 @@ fun AmountSelectDialogContent(
     onDismiss: () -> Unit,
     onAmountSelected: () -> Unit
 ) {
-    val history by viewModel.history.collectAsState()
-    val currentNumber by viewModel.currentNumber.collectAsState(initial = "")
-    val canHaveDecimals by viewModel.canHaveDecimals.collectAsState(initial = false)
+    val history = viewModel.history.collectAsState()
+    val currentNumber = viewModel.currentNumber.collectAsState(initial = "")
+    val canHaveDecimals = viewModel.canHaveDecimals.collectAsState(initial = false)
 
     Surface {
         Column(Modifier.padding(16.dp)) {
@@ -97,9 +98,9 @@ fun AmountSelectDialogContent(
 
 @Composable
 private fun AmountSelectDialogContentInternal(
-    historyText: String,
-    resultText: String,
-    hasDecimals: Boolean,
+    historyText: State<String>,
+    resultText: State<String>,
+    hasDecimals: State<Boolean>,
     onDigit: (String) -> Unit,
     onSeparator: () -> Unit,
     onSignChange: () -> Unit,
@@ -196,7 +197,7 @@ private fun AmountSelectDialogContentInternal(
     ) {
         item(span = { GridItemSpan(4) }) {
             Text(
-                text = historyText,
+                text = historyText.value,
                 maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End,
@@ -205,7 +206,7 @@ private fun AmountSelectDialogContentInternal(
         }
         item(span = { GridItemSpan(4) }) {
             Text(
-                text = resultText,
+                text = resultText.value,
                 maxLines = 1,
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End,
@@ -237,7 +238,7 @@ private fun AmountSelectDialogContentInternal(
         item(span = { GridItemSpan(2) }) {
             DigitsButton("0") { onDigit("0") }
         }
-        item { DigitsButton(".", enabled = hasDecimals) { onSeparator() } }
+        item { DigitsButton(".", enabled = hasDecimals.value) { onSeparator() } }
         item { EqualsButton { onCalculate() } }
 
         item(span = { GridItemSpan(4) }) {
@@ -316,9 +317,9 @@ private fun ButtonText(text: String, color: Color? = null) =
 private fun PreviewAmountSelectDialogContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AmountSelectDialogContentInternal(
-            historyText = "1+2-10*5",
-            resultText = "456.78",
-            hasDecimals = false,
+            historyText = remember { mutableStateOf("1+2-10*5") },
+            resultText = remember { mutableStateOf("456.78") },
+            hasDecimals = remember { mutableStateOf(false) },
             onDigit = {},
             onSeparator = {},
             onSignChange = {},
