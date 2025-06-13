@@ -77,7 +77,7 @@ jxmapviewer2 = "2.8"
 
 kotlin = "2.1.21"
 compose-multiplatform = "1.8.1"
-compose-hotreload = "1.0.0-alpha10"
+compose-hotreload = "1.0.0-alpha11"
 androidx-lifecycle = "2.9.0"
 kotlinx-coroutines = "1.10.2"
 
