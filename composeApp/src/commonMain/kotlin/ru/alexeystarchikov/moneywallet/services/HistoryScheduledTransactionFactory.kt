@@ -13,7 +13,7 @@ import kotlin.uuid.Uuid
 object HistoryScheduledTransactionFactory {
     fun fromScheduledTransaction(
         scheduledTransaction: ScheduledTransaction?,
-        editMode: ScheduleEditHistory?,
+        editMode: ScheduleEditHistory,
         increaseTime: Boolean,
         executedId: Uuid?
     ): HistoryScheduledTransaction? {
@@ -21,7 +21,7 @@ object HistoryScheduledTransactionFactory {
             return null
         }
         return HistoryScheduledTransaction(executedTransactionId = executedId).apply {
-            this.editMode = editMode!!
+            this.editMode = editMode
             processingDate = currentLocalDateTime().let {
                 if (increaseTime)
                     it.date.atTime(LocalTime.fromMillisecondOfDay(it.time.toMillisecondOfDay() + 1))

@@ -79,7 +79,7 @@ suspend fun ScheduledTransaction.updateHistory(
     otherModel: ScheduledTransaction?,
     scheduledSplits: List<ScheduledSplit?>,
     scheduledTags: List<String>,
-    editMode: ScheduleEditHistory?,
+    editMode: ScheduleEditHistory,
     increaseTime: Boolean,
     executed: Transaction? = null,
     otherExecuted: Transaction? = null
@@ -93,7 +93,8 @@ suspend fun ScheduledTransaction.updateHistory(
             executed?.id
         )
     if (historyScheduledTransaction != null) {
-        historyScheduledTransaction.memo = executed?.memo
+        if (executed != null)
+            historyScheduledTransaction.memo = executed.memo
         dao.add(historyScheduledTransaction.apply {
             id = Uuid.new()
         })
@@ -113,7 +114,8 @@ suspend fun ScheduledTransaction.updateHistory(
                     otherExecuted?.id
                 )
             if (otherHistoryScheduledTransaction != null) {
-                otherHistoryScheduledTransaction.memo = otherExecuted?.memo
+                if (otherExecuted != null)
+                    otherHistoryScheduledTransaction.memo = otherExecuted.memo
                 otherHistoryScheduledTransaction.type = ScheduleType.None
                 otherHistoryScheduledTransaction.otherId = historyScheduledTransaction.id
                 dao.add(otherHistoryScheduledTransaction.apply {
