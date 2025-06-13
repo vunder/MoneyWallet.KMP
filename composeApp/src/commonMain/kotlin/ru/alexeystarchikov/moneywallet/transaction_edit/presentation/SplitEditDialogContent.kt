@@ -67,7 +67,7 @@ fun SplitEditDialogContent(
                 onClear = onProjectClear
             )
             AmountComponent(amountText = amount, onClick = onAmountClick)
-            MemoComponent(value = memo, onChange = onMemoChange)
+            MemoComponent(modifier = Modifier.fillMaxWidth(), value = memo, onChange = onMemoChange)
 
             Spacer(Modifier.size(16.dp))
 
