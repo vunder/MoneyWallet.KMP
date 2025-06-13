@@ -154,7 +154,10 @@ class SynchronizationWorker(
                 && lastWork.finishDate != null
                 && lastWork.finishDate!!.date.daysUntil(currentLocalDateTime().date) < daysPeriod * 0.75
             ) {
-                Log.d("sync", "Can not run periodic sync, sync period was not reached")
+                Log.d(
+                    "sync",
+                    "Can not run periodic sync, sync period was not reached. LastTime=${lastWork.finishDate} daysPeriod=$daysPeriod"
+                )
                 return false
             }
         }

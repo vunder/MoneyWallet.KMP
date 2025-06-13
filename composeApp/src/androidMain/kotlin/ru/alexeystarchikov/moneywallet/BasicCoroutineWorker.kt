@@ -166,6 +166,7 @@ abstract class BasicCoroutineWorker(
 
         val lastWork = wdb.workDao.lastTaskWorkSingle(this.javaClass.name)
 
+        Log.d("", "doWork. Checking condition with lastWork=${lastWork}")
         if (!canDoWork(lastWork))
             return Result.success()
 
