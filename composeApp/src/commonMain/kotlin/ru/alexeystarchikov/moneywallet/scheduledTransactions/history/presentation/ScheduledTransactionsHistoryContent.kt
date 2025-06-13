@@ -27,11 +27,17 @@ fun ScheduledTransactionsHistoryContent(
             var prevItem = if (it < (data.itemCount - 1)) data[it + 1] else null
             if (prevItem != null && item.editMode.requireHistory()) {
                 var index = it + 1
-                while (index < data.itemCount && data[index]?.editMode != ScheduleEditHistory.Create && data[index]?.editMode != ScheduleEditHistory.Edit)
+                while (index < data.itemCount
+                    && data[index]?.editMode != ScheduleEditHistory.Create
+                    && data[index]?.editMode != ScheduleEditHistory.Edit
+                )
                     ++index
                 val dataEditItem = if (index < data.itemCount) data[index] else null
                 dataEditItem?.let { pi ->
-                    prevItem = prevItem?.copy(amount = pi.amount)
+                    prevItem = prevItem?.copy(
+                        amount = pi.amount,
+                        memo = if (item.editMode == ScheduleEditHistory.Edit) pi.memo else prevItem?.memo
+                    )
                 }
             }
 
