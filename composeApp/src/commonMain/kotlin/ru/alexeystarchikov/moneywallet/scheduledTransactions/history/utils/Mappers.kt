@@ -23,19 +23,32 @@ suspend fun ScheduleHistoryDetails.toUiModel(
         receiverName = receiver?.name,
         accountName = account.name,
         amount = when {
-            schedule.otherId != null -> Amount.TransferAmount(currency.amountToText(schedule.amount), schedule.amount, schedule.amount > BigDecimal.ZERO)
-            schedule.amount > BigDecimal.ZERO -> Amount.IncomeAmount(currency.amountToText(schedule.amount), schedule.amount)
-            else ->  Amount.ExpenseAmount(currency.amountToText(schedule.amount), schedule.amount)
+            schedule.otherId != null -> Amount.TransferAmount(
+                currency.amountToText(schedule.amount),
+                schedule.amount,
+                schedule.amount > BigDecimal.ZERO
+            )
+
+            schedule.amount > BigDecimal.ZERO -> Amount.IncomeAmount(
+                currency.amountToText(schedule.amount),
+                schedule.amount
+            )
+
+            else -> Amount.ExpenseAmount(currency.amountToText(schedule.amount), schedule.amount)
         },
         categoryName = category?.name,
         projectName = project?.name,
-        memo = memoProcessor.processTemplates(
-            schedule.memo,
-            if (schedule.editMode == ScheduleEditHistory.Execute || schedule.editMode == ScheduleEditHistory.EditAndExecute)
-                schedule.processingDate!!
-            else
-                schedule.nextPayDate
-        ),
+        memo = if (schedule.editMode == ScheduleEditHistory.Edit) {
+            schedule.memo
+        } else {
+            memoProcessor.processTemplates(
+                schedule.memo,
+                if (schedule.editMode == ScheduleEditHistory.Execute || schedule.editMode == ScheduleEditHistory.EditAndExecute)
+                    schedule.processingDate!!
+                else
+                    schedule.nextPayDate
+            )
+        },
         hasSplits = hasSplits,
         otherAccountName = otherAccount?.name,
         type = schedule.type,

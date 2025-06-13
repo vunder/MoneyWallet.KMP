@@ -30,6 +30,38 @@ class MappersUnitTest {
     }
 
     @Test
+    fun `toUiModel should not process memo when editMode is Edit`() = runTest {
+//                clearMocks(memoProcessorMock)
+        val details = ScheduleHistoryDetails(
+            HistoryScheduledTransaction(
+                editMode = ScheduleEditHistory.Edit,
+                processingDate = LocalDate(2025, 1, 1).atTime(0, 0),
+                nextPayDate = LocalDate(2025, 10, 10).atTime(1, 1)
+            ),
+            Account.UNKNOWN,
+            null,
+            null,
+            null,
+            emptyGuid(),
+            Currency.UNKNOWN,
+            false,
+            emptyList(),
+            null,
+            null,
+            emptyList()
+        )
+
+        details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
+
+        verifySuspend(VerifyMode.exactly(0)) {
+            memoProcessorMock.processTemplates(
+                any(),
+                any()
+            )
+        }
+    }
+
+    @Test
     fun `toUiModel should process memo with processingDate on Execute and EditAndExecute`() =
         runTest {
             listOf(
@@ -74,9 +106,13 @@ class MappersUnitTest {
         }
 
     @Test
-    fun `toUiModel should process memo with nextPayDate on everything except Execute and EditAndExecute`() =
+    fun `toUiModel should process memo with nextPayDate on everything except Edit and Execute and EditAndExecute`() =
         runTest {
-            (ScheduleEditHistory.entries - ScheduleEditHistory.Execute - ScheduleEditHistory.EditAndExecute).forEach { editMode ->
+            (ScheduleEditHistory.entries
+                    - ScheduleEditHistory.Edit
+                    - ScheduleEditHistory.Execute
+                    - ScheduleEditHistory.EditAndExecute
+                    ).forEach { editMode ->
 //                clearMocks(memoProcessorMock)
                 val details = ScheduleHistoryDetails(
                     HistoryScheduledTransaction(
