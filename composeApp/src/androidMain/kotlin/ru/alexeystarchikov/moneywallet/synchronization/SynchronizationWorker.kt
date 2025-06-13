@@ -54,7 +54,11 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.datetime.daysUntil
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.until
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ActionReceiver
@@ -70,7 +74,6 @@ import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -147,16 +150,19 @@ class SynchronizationWorker(
 
         if (lastWork != null) {
             val period = syncPreferenceAccessor.autoSyncPeriodFlow.first().value
-            val daysPeriod = 2.0.pow(period) / 24
+            val minutesPeriod = 2.0.pow(period) * 60
+            val minutesSinceLastRun =
+                lastWork.finishDate?.toInstant(TimeZone.currentSystemDefault())
+                    ?.until(Clock.System.now(), DateTimeUnit.MINUTE)
 
             // Do process if difference between last run and current time is less than 75% of sync period
             if (lastWork.status == Status.Success
-                && lastWork.finishDate != null
-                && lastWork.finishDate!!.date.daysUntil(currentLocalDateTime().date) < daysPeriod * 0.75
+                && minutesSinceLastRun != null
+                && minutesSinceLastRun < minutesPeriod * 0.75
             ) {
                 Log.d(
                     "sync",
-                    "Can not run periodic sync, sync period was not reached. LastTime=${lastWork.finishDate} daysPeriod=$daysPeriod"
+                    "Can not run periodic sync, sync period was not reached. LastTime=${lastWork.finishDate} minutesPeriod=$minutesPeriod minutesSinceLastRun=$minutesSinceLastRun"
                 )
                 return false
             }
@@ -1236,7 +1242,7 @@ class SynchronizationWorker(
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
                     PERIODIC_JOB_UNIQUE_NAME,
-                    ExistingPeriodicWorkPolicy.KEEP,
+                    ExistingPeriodicWorkPolicy.UPDATE,
                     syncRequest
                 )
         }
