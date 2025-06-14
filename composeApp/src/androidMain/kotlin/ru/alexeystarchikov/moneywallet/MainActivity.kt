@@ -217,6 +217,7 @@ class MainActivity : ComposableActivityBase() {
 //                    navController.previousBackStackEntry?.let { prev ->
 //                        screenLogger.pageEnd(prev.destination.route ?: "")
 //                    }
+                    snackbarHostState.currentSnackbarData?.dismiss()
                     cancelExitConfirmation()
                     Log.d("", "main-navigation=${it.destination.route}")
                     if (sendAnalyticsData)

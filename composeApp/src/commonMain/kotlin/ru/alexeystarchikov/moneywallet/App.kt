@@ -74,6 +74,7 @@ fun App() {
 //                    navController.previousBackStackEntry?.let { prev ->
 //                        screenLogger.pageEnd(prev.destination.route ?: "")
 //                    }
+                    snackbarHostState.currentSnackbarData?.dismiss()
                     Log.d("", "main-navigation=${it.destination.route}")
                     mainVM.trackScreen(
                         it.destination.route?.replace(
