@@ -28,9 +28,9 @@ class DashboardHelper(locale: String, date: LocalDateTime, startMonth: Int) {
         private set
 
     constructor(startMonth: Int) : this(
-        currentPlatform.language,
-        currentLocalDateTime(),
-        startMonth
+        locale = "${currentPlatform.language}-${currentPlatform.country}",
+        date = currentLocalDateTime(),
+        startMonth = startMonth
     )
 
     private fun calculateDates(locale: String, date: LocalDateTime, startMonth: Int) {
