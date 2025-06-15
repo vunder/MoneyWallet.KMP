@@ -5,7 +5,7 @@
 image: jangrewe/gitlab-ci-android
 
 stages:
-- releaseTests
+- test
 
 # Packages installation before running script
 before_script:
