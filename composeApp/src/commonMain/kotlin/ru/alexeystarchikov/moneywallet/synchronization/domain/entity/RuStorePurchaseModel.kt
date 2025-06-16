@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.entity
 
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 
 @Serializable
 data class RuStorePurchaseModel(
@@ -12,6 +13,9 @@ data class RuStorePurchaseModel(
     val currency: String,
     val quantity: Int,
     val developerPayload: String?,
-    val isFree: Boolean,
-    val subscriptionToken: String?
-)
+    val subscriptionToken: String?,
+    val isFree: Boolean = false
+) : Subscription {
+    @Transient
+    override val store: PurchaseStore = PurchaseStore.Google
+}

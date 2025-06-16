@@ -268,8 +268,8 @@ class AndroidSubscriptionHelper(
                     currency,
                     quantity,
                     developerPayload,
-                    false,
-                    subscriptionToken
+                    subscriptionToken,
+                    false
                 )
             )
             delay(1000)

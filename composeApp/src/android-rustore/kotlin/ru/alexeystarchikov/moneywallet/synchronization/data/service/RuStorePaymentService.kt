@@ -7,13 +7,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.PaymentLogger
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.PurchaseStore
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
@@ -90,21 +89,16 @@ class RuStorePaymentService(
     }
 
     private fun Purchase.toRuStorePurchaseModel() =
-        Subscription(
-            store = PurchaseStore.RuStore,
-            id = this.purchaseId ?: "",
-            isAutoRenewing = false,
-            sku = SyncInfo.SUBSCRIPTION_ID,
+        RuStorePurchaseModel(
+            purchaseId = this.purchaseId ?: "",
             purchaseTime = this.purchaseTime?.time ?: 0,
-            signature = "",
-//            this.orderId ?: "",
-//            this.invoiceId ?: "",
-//            this.amount?.let { it / 100.0 } ?: -1.0,
-//            this.currency ?: "",
-//            this.quantity ?: 0,
-            originalJson = Json.encodeToString(this),
-            payload = this.developerPayload ?: "",
-            token = this.subscriptionToken ?: ""
+            orderId = this.orderId ?: "",
+            invoiceId = this.invoiceId ?: "",
+            amount = this.amount?.toDouble() ?: 0.0,
+            currency = this.currency ?: "",
+            quantity = this.quantity ?: 0,
+            developerPayload = this.developerPayload,
+            subscriptionToken = this.subscriptionToken ?: ""
         )
 
     companion object {
