@@ -9,9 +9,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.serialization.ExperimentalSerializationApi
-import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
@@ -20,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurch
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.PurchaseResponse
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.PurchaseStore
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurchaseResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
@@ -31,8 +30,21 @@ class ServerLicenseServiceImpl(private val client: HttpClient) : ServerLicenseSe
         authHeader: String,
         model: Subscription
     ): DataResponse<PurchaseResponse> {
-        GlobalBus.post(ShowSnackbarMessageEvent("Purchase is not available yet"))
-        return DataResponse(false, "", "not implemented", null)
+//        GlobalBus.post(ShowSnackbarMessageEvent("Purchase is not available yet"))
+//        return DataResponse(false, "", "not implemented", null)
+
+        Log.d(TAG, model.toString())
+        val url = when (model.store) {
+            PurchaseStore.Google -> GOOGLE
+            PurchaseStore.Huawei -> HUAWEI
+            PurchaseStore.RuStore -> RUSTORE
+            else -> throw Exception("Do not know how to process ${model.store}")
+        }
+        return client.post(url) {
+            headers.append(HttpHeaders.Authorization, authHeader)
+            contentType(ContentType.Application.Json)
+            setBody(model)
+        }.body<DataResponse<PurchaseResponse>>()
     }
 
     override suspend fun huaweiPurchase(

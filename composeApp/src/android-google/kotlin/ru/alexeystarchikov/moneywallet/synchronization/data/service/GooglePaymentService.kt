@@ -13,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.PurchaseStore
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 
@@ -93,16 +92,15 @@ class GooglePaymentService(
     }
 
     private fun Purchase.toGooglePurchaseModel() =
-        Subscription(
-            store = PurchaseStore.Google,
-            id = this.orderId!!,
+        GooglePurchaseModel(
+            orderId = this.orderId!!,
             isAutoRenewing = this.isAutoRenewing,
-            token = this.purchaseToken,
+            purchaseToken = this.purchaseToken,
             signature = this.signature,
             sku = this.products.first(),
             purchaseTime = this.purchaseTime,
-            originalJson = this.originalJson,
-//            this.purchaseState,
-            payload = this.developerPayload
+            originJson = this.originalJson,
+            purchaseState = this.purchaseState,
+            developerPayload = this.developerPayload
         )
 }
