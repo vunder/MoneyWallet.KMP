@@ -21,18 +21,6 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 
-fun startScanQrCode(activity: FragmentActivity) {
-    val options = GmsBarcodeScannerOptions.Builder()
-        .setBarcodeFormats(
-            Barcode.FORMAT_QR_CODE,
-            Barcode.FORMAT_DATA_MATRIX,
-            Barcode.FORMAT_AZTEC,
-        )
-        .build()
-    val scanner = GmsBarcodeScanning.getClient(activity, options)
-    GmsCodeScannerWrapper(activity, scanner).start()
-}
-
 class GmsCodeScannerWrapper(
     private val activity: FragmentActivity,
     private val scanner: GmsBarcodeScanner

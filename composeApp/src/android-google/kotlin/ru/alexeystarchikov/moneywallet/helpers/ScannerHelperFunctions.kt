@@ -15,24 +15,10 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.mlkit.common.MlKitException
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanner
-import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
-import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
-
-fun startScanQrCode(activity: FragmentActivity) {
-    val options = GmsBarcodeScannerOptions.Builder()
-        .setBarcodeFormats(
-            Barcode.FORMAT_QR_CODE,
-            Barcode.FORMAT_DATA_MATRIX,
-            Barcode.FORMAT_AZTEC,
-        )
-        .build()
-    val scanner = GmsBarcodeScanning.getClient(activity, options)
-    GmsCodeScannerWrapper(activity, scanner).start()
-}
 
 class GmsCodeScannerWrapper(
     private val activity: FragmentActivity,

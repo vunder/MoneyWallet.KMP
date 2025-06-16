@@ -40,8 +40,8 @@ import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
-import ru.alexeystarchikov.moneywallet.helpers.startScanQrCode
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
@@ -65,6 +65,7 @@ class MainActivity : ComposableActivityBase() {
     private val databasePreferenceAccessor: DatabasePreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
+    private val scanQrCodeLauncher: ScanQrCodeLauncher by inject()
     private var passwordProtection = false
     private var lockInBackground = false
     private var sendAnalyticsData = false
@@ -175,7 +176,7 @@ class MainActivity : ComposableActivityBase() {
 //            putExtra("scrollTo", "sync_notifications")
 //        })
         if (savedInstanceState == null && intent?.dataString == "SCAN_QR_CODE") {
-            startScanQrCode(this)
+            scanQrCodeLauncher.startScanQrCode()
         }
 
         addOnNewIntentListener { intent ->
