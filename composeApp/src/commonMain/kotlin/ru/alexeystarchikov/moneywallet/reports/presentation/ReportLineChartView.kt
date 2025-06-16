@@ -13,6 +13,7 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -100,11 +101,15 @@ fun ReportLineChartView(
                 Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault())
             )
         },
-        xAxisTitle = "",
+        xAxisTitle = null,
         yAxisLabels = { HumanReadable.abbreviation(it) },
-        panEnabled = true,
-        zoomEnabled = true,
-        allowIndependentZoom = true,
+        gestureConfig = GestureConfig(
+            panXEnabled = true,
+            panYEnabled = true,
+            zoomXEnabled = true,
+            zoomYEnabled = true,
+            independentZoomEnabled = true
+        )
     ) {
         LinePlot(
             data = list.map {

@@ -15,6 +15,7 @@ import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.bar.DefaultVerticalBar
 import io.github.koalaplot.core.bar.GroupedVerticalBarPlot
+import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.legend.FlowLegend
 import io.github.koalaplot.core.legend.LegendLocation
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -76,9 +77,13 @@ fun DynamicsInCategoriesBarChartView(
             xAxisModel = remember { CategoryAxisModel(data.map { it.Title }) },
             yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0),
             yAxisLabels = { HumanReadable.abbreviation(it) },
-            zoomEnabled = true,
-            allowIndependentZoom = true,
-            panEnabled = true
+            gestureConfig = GestureConfig(
+                panXEnabled = true,
+                panYEnabled = true,
+                zoomXEnabled = true,
+                zoomYEnabled = true,
+                independentZoomEnabled = true
+            )
         ) {
             GroupedVerticalBarPlot {
                 data[0].months.indices.forEach { index ->

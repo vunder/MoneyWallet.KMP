@@ -35,7 +35,7 @@ hms-scanplus = "2.12.0.301"
 huawei-publish = "1.4.2"
 kotlin-ksp = "2.1.21-2.0.1"
 maps-compose = "6.6.0"
-koalaplot = "0.8.0"
+koalaplot = "0.9.0"
 msal = "6.0.1"
 msal4j = "1.20.1"
 navigation-compose = "2.9.0-beta02"
@@ -119,8 +119,6 @@ hms-maps-basic = { module = "com.huawei.hms:maps-basic", version.ref = "hms-maps
 hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus" }
 jetbrains-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 jetbrains-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
-kotlin-stdlib-jdk8 = { module = "org.jetbrains.kotlin:kotlin-stdlib-jdk8", version.ref = "kotlin" }
-kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps-compose" }
 maps-compose-util = { module = "com.google.maps.android:maps-compose-utils", version.ref = "maps-compose" }
 koalaplot-core = { group = "io.github.koalaplot", name = "koalaplot-core", version.ref = "koalaplot" }

@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.bar.DefaultVerticalBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
+import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.line.AreaBaseline
 import io.github.koalaplot.core.line.AreaPlot
 import io.github.koalaplot.core.style.AreaStyle
@@ -102,9 +103,13 @@ fun ProfitAndLossBarChartView(
             else
                 text
         },
-        zoomEnabled = true,
-        allowIndependentZoom = true,
-        panEnabled = true
+        gestureConfig = GestureConfig(
+            panXEnabled = true,
+            panYEnabled = true,
+            zoomXEnabled = true,
+            zoomYEnabled = true,
+            independentZoomEnabled = true
+        )
     ) {
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
