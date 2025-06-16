@@ -1,9 +1,6 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
-import org.jetbrains.compose.ExperimentalComposeLibrary
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.plugin.KotlinSourceSetTree
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -265,7 +262,7 @@ kotlin {
             implementation(libs.koin.compose.viewmodel)
 
             // Compose
-            implementation(libs.constraintlayout)
+//            implementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
             implementation(libs.compose.material3.adaptive)
             implementation(libs.compose.material3.adaptive.layout)
             implementation(libs.compose.material3.adaptive.navigation)
@@ -307,6 +304,7 @@ kotlin {
             implementation(libs.msal4j)
             implementation(libs.cryptography.jdk)
             implementation(libs.jxmapviewer2)
+            implementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
         }
         appleMain.dependencies {
             implementation(libs.cryptography.apple)
@@ -317,6 +315,7 @@ kotlin {
             implementation(libs.ktor.client.darwin)
             implementation(libs.paging.uikit)
             implementation(libs.connectivity.device)
+            implementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
         }
         commonTest {
             resources.srcDirs("$projectDir/schemas")
@@ -601,6 +600,7 @@ dependencies {
     googleImplementation(libs.play.review.ktx)
     googleImplementation(libs.maps.compose)
     googleImplementation(libs.maps.compose.util)
+    googleImplementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
     //RuStore
     rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.review)
@@ -619,6 +619,7 @@ dependencies {
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation(libs.hms.appservice)
     huaweiImplementation(libs.hms.scanplus)
+    huaweiImplementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
 }
 
 compose.desktop {
