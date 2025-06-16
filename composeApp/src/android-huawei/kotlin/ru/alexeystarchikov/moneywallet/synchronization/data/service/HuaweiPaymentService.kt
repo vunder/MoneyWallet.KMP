@@ -17,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.PurchaseStore
+import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 
@@ -97,16 +97,9 @@ class HuaweiPaymentService(
     }
 
     private fun InAppPurchaseData.toHuaweiPurchaseModel(json: String, signature: String) =
-        Subscription(
-            store = PurchaseStore.Huawei,
-            id = this.orderID!!,
-            isAutoRenewing = this.isAutoRenewing,
-            token = this.purchaseToken,
-            signature = signature,
-            sku = this.productName,
-            purchaseTime = this.purchaseTime,
-            originalJson = json,
-            payload = this.developerPayload
+        HuaweiPurchaseModel(
+            purchaseData = json,
+            dataSignature = signature
         )
 
     companion object {
