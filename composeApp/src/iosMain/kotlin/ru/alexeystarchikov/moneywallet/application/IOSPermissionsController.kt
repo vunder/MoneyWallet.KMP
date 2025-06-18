@@ -26,7 +26,7 @@ import platform.UserNotifications.UNUserNotificationCenter
 import ru.alexeystarchikov.moneywallet.domain.PermissionState
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 
-class IOSPermissionsController : PermissionsController {
+class IOSPermissionsController : PermissionsController, AutoCloseable {
     override fun openAppSettings() {
         val settingsUrl: NSURL = NSURL.URLWithString(UIApplicationOpenSettingsURLString)!!
         UIApplication.sharedApplication.openURL(settingsUrl, mapOf<Any?, Any>(), null)
@@ -121,6 +121,10 @@ class IOSPermissionsController : PermissionsController {
         locationManagerDelegate.grantedCallback = granted
         locationManagerDelegate.declinedCallback = declined
         locationManager.requestWhenInUseAuthorization()
+    }
+
+    override fun close() {
+        locationManager.delegate = null
     }
 }
 

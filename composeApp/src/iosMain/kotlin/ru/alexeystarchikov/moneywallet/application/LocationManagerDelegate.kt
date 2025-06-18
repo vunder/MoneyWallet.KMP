@@ -18,7 +18,6 @@ internal class LocationManagerDelegate(
         manager: CLLocationManager,
         didChangeAuthorizationStatus: CLAuthorizationStatus
     ) {
-        manager.delegate = null
         when (didChangeAuthorizationStatus) {
             kCLAuthorizationStatusAuthorizedAlways,
             kCLAuthorizationStatusAuthorizedWhenInUse -> grantedCallback?.invoke()
