@@ -31,6 +31,7 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemPathSeparator
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
@@ -243,7 +244,8 @@ class ExportToDataViewModel(
                     exportPreferenceAccessor.exportDateFormatFlow.first(),
                     exportPreferenceAccessor.exportDecimalSeparatorFlow.first(),
                     exportPreferenceAccessor.exportGroupSeparatorFlow.first(),
-                    database
+                    database,
+                    currentPlatform
                 )
                 SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
                     val sDate = startDateValue

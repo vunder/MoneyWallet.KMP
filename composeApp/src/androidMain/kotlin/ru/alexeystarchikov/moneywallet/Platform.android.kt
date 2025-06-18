@@ -122,11 +122,22 @@ class AndroidPlatform : Platform {
         decimalSeparator: Char,
         groupingSeparator: Char
     ): String {
-        val symbols = DecimalFormatSymbols(Locale.getDefault())
-        symbols.decimalSeparator = decimalSeparator
-        symbols.groupingSeparator = groupingSeparator
-        val format = DecimalFormat(DecimalFormat().toPattern(), symbols)
-        return format.format(value)
+        return getNumberFormatter(decimalSeparator, groupingSeparator).format(value)
+    }
+
+    override fun getNumberFormatter(
+        decimalSeparator: Char,
+        groupingSeparator: Char
+    ): NumberFormatter = object : NumberFormatter {
+        private val symbols = DecimalFormatSymbols(Locale.getDefault()).apply {
+            this.decimalSeparator = decimalSeparator
+            this.groupingSeparator = groupingSeparator
+        }
+        private val format = DecimalFormat(DecimalFormat().toPattern(), symbols)
+
+        override fun format(value: Double): String {
+            return format.format(value)
+        }
     }
 
     @Composable

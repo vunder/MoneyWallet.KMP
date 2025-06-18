@@ -130,13 +130,23 @@ class IOSPlatform : Platform {
         decimalSeparator: Char,
         groupingSeparator: Char
     ): String {
+        return getNumberFormatter(decimalSeparator, groupingSeparator).format(value)
+    }
+
+    override fun getNumberFormatter(
+        decimalSeparator: Char,
+        groupingSeparator: Char
+    ): NumberFormatter = object : NumberFormatter {
         val numberFormat = NSNumberFormatter.new()!!.apply {
             setLocale(NSLocale(language))
             setNumberStyle(1u) //Decimal
             this.decimalSeparator = decimalSeparator.toString()
             this.groupingSeparator = groupingSeparator.toString()
         }
-        return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
+
+        override fun format(value: Double): String {
+            return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
+        }
     }
 
     @Composable

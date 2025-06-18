@@ -9,11 +9,13 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.io.Sink
 import kotlinx.io.writeString
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsSqlQuery
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.getUuid
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
 
@@ -23,7 +25,8 @@ class CsvDataExporter(
     private val dateFormat: String,
     private val decimalSeparator: String,
     private val groupSeparator: String,
-    private val database: IMoneyWalletDatabase
+    private val database: IMoneyWalletDatabase,
+    private val platform: Platform
 ) : DataExporter {
     private val accountNames: MutableMap<Uuid, String?> = HashMap()
     private val categoryNames: MutableMap<Uuid, String?> = HashMap()
@@ -93,6 +96,10 @@ class CsvDataExporter(
 //        symbols.decimalSeparator = decimalSeparator.firstOrNull() ?: Char.MIN_VALUE
 //        symbols.groupingSeparator = groupSeparator.firstOrNull() ?: Char.MIN_VALUE
 //        val decimalFormat = DecimalFormat(DecimalFormat().toPattern(), symbols)
+        val numberFormatter = platform.getNumberFormatter(
+            decimalSeparator.firstOrNull() ?: '.',
+            groupSeparator.firstOrNull() ?: ' '
+        )
 
 //        csvWriter().open(outputStream) {
 //            writeRow(fieldsOrder.filter { it.value }.map { it.key.toString() })
@@ -179,8 +186,7 @@ class CsvDataExporter(
 
                         ExportField.Amount -> {
                             val colIndex = stmtColumns["Amount"] ?: throw Throwable("No amount")
-                            row[field.toString()] = stmt.getDouble(colIndex).toString()
-//                                decimalFormat.format(item.transaction.amount)
+                            row[field.toString()] = numberFormatter.format(stmt.getDouble(colIndex))
                         }
 
                         ExportField.Confirmation -> {
@@ -269,7 +275,9 @@ class CsvDataExporter(
                                 }
 
                                 ExportField.Amount -> {
-                                    row[field.toString()] = split.amount.toPlainString()
+                                    row[field.toString()] =
+                                        numberFormatter.format(split.amount.toDouble())
+//                                        split.amount.toPlainString()
 //                                decimalFormat.format(item.transaction.amount)
 //                                            row[field.toString()] =
 //                                                decimalFormat.format(
