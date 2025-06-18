@@ -637,11 +637,11 @@ compose.desktop {
             appResourcesRootDir.set(project.layout.projectDirectory.dir("resources"))
 
             linux {
-                iconFile.set(File("resources/ic_icon.webp"))
+                iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
             }
             macOS {
                 packageBuildVersion = getVersionCode().toString()
-                iconFile.set(File("resources/icon.webp"))
+                iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
                 dockName = "Money Wallet"
                 infoPlist {
@@ -673,7 +673,7 @@ compose.desktop {
                 }
             }
             windows {
-                iconFile.set(File("resources/icon.webp"))
+                iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
             }
         }
     }
