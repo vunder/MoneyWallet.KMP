@@ -399,7 +399,7 @@ android {
         buildConfig = true
     }
     signingConfigs {
-        all {
+        create("release") {
             storeFile = file(project.properties["RELEASE_STORE_FILE"] as String)
             storePassword = project.properties["RELEASE_STORE_PASSWORD"] as String
             keyAlias = project.properties["RELEASE_KEY_ALIAS"] as String
@@ -457,6 +457,7 @@ android {
             resValue("string", "short_version", getVersionTag())
             resValue("string", "app_copyright", "Copyright © 2018-2025")
 
+            signingConfig = signingConfigs.getByName("release")
             proguardFiles(
                 getDefaultProguardFile("proguard-android.txt"),
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -684,3 +685,13 @@ compose.desktop {
 //    arg("room.schemaLocation", "$projectDir/schemas")
 ////    arg("room.incremental", "true")
 //}
+
+play {
+    enabled.set(false)
+    track.set("alpha")
+//    track.set("beta")
+    defaultToAppBundles.set(true)
+    releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
+    serviceAccountCredentials.set(file("google-play-builds-upload-key.json"))
+    releaseName.set("${getVersionCode()} (" + getFullVersion() + ")")
+}
