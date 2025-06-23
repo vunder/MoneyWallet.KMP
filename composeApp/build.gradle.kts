@@ -495,6 +495,9 @@ android {
     testOptions {
         unitTests.isReturnDefaultValues = true
     }
+    lint {
+        disable.add("NullSafeMutableLiveData")
+    }
 }
 
 room {
@@ -694,4 +697,42 @@ play {
     releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
     serviceAccountCredentials.set(file("google-play-builds-upload-key.json"))
     releaseName.set("${getVersionCode()} (" + getFullVersion() + ")")
+}
+
+huaweiPublish {
+    instances {
+        create("huaweiRelease") {
+            credentialsPath = file("huawei-appgallery-builds-upload-key.json").path
+            buildFormat = ru.cian.huawei.publish.BuildFormat.AAB
+            deployType = ru.cian.huawei.publish.DeployType.DRAFT // confirm manually
+            val localeOverride = mapOf(
+                "am" to "am-ET",
+                "gu" to "gu_IN",
+                "iw-IL" to "he_IL",
+                "kn-IN" to "kn_IN",
+                "ml-IN" to "ml_IN",
+                "mn-MN" to "mn_MN",
+                "mr-IN" to "mr_IN",
+                "ta-IN" to "ta_IN",
+                "te-IN" to "te_IN",
+            )
+            val files = fileTree(
+                mapOf(
+                    "dir" to "${rootDir.toPath()}/composeApp/src/android-google/play/release-notes",
+                    "include" to "**/beta.txt"
+                )
+            )
+            releaseNotes = ru.cian.huawei.publish.ReleaseNotesExtension(
+                descriptions = files.map { file ->
+                    val path = file.path
+                    val locale = file.parentFile.name
+                    ru.cian.huawei.publish.ReleaseNote(
+                        lang = localeOverride[locale] ?: locale,
+                        filePath = path
+                    )
+                },
+                removeHtmlTags = false
+            )
+        }
+    }
 }

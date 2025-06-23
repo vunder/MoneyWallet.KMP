@@ -25,3 +25,4 @@ agconnect-services.json
 /composeApp/databases/
 /composeApp/datastore/
 google-play-builds-upload-key.json
+/composeApp/huawei-appgallery-builds-upload-key.json
