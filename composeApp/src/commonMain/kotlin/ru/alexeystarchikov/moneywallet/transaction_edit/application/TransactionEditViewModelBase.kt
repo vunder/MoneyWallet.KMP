@@ -93,7 +93,8 @@ abstract class TransactionEditViewModelBase(
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _date = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
     private val _dateFormat = LocalDate.Format { byUnicodePattern(platform.shortDateFormat) }
-    private val _timeFormat = LocalTime.Format { byUnicodePattern(platform.shortTimeFormat) }
+    private val _timeFormat =
+        LocalTime.Format { byUnicodePattern(platform.shortTimeFormat.replace('h', 'H')) }
     protected val _amount =
         savedStateHandle.getStateFlow("amount", BigDecimal.ZERO.convertToString())
     protected val _otherAmount =
