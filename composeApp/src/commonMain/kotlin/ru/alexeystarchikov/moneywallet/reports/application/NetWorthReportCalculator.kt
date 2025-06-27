@@ -13,13 +13,16 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.NetWorthChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.uuid.Uuid
@@ -82,7 +85,7 @@ class NetWorthReportCalculator(
                 )
             )
         }
-        val items = ArrayList<ChartItem>()
+        val items = ArrayList<NetWorthChartItem>()
         val total = dates[0].date.daysUntil(dates[1].date).toFloat()
         val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week -> LocalDateTime.Format {
@@ -125,13 +128,30 @@ class NetWorthReportCalculator(
                 )
             }
             //Creating chart item
+            val change = if (items.isNotEmpty())
+                if (items.last().Value.isZero())
+                    BigDecimal.fromInt(100)
+                else
+                    sum
+                        .subtract(items.last().Value)
+                        .divide(items.last().Value)
+                        .multiply(BigDecimal.fromInt(100))
+            else
+                BigDecimal.zero()
+            val signText = if (change.isPositive) "+" else "-"
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
-                val item = ChartItem(
-                    Id = Uuid.new(),
-                    Date = dates[0],
-                    Value = sum,
-                    Title = sdf.format(dates[0]),
-                    ValueText = currency.amountToText(sum),
+                val item = NetWorthChartItem(
+                    id = Uuid.new(),
+                    date = dates[0],
+                    value = sum,
+                    title = sdf.format(dates[0]),
+                    valueText = currency.amountToText(sum),
+                    changeText =
+                        if (change.isZero())
+                            ""
+                        else
+                            signText + change.abs().toDouble().format(2) + "%",
+                    isPositive = change.isPositive
                 )
                 items.add(item)
                 val index = items.size - 3

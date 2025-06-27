@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import ru.alexeystarchikov.moneywallet.reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
 import kotlin.uuid.Uuid
@@ -69,41 +70,61 @@ private fun ChartItemRow(
     item: ChartItem,
     onClick: (ChartItem) -> Unit
 ) {
-    Row(
+    Column(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { onClick(item) }
             .padding(8.dp),
-        verticalAlignment = Alignment.Bottom
     ) {
-        Text(
-            modifier = Modifier.weight(1f),
-            fontSize = 19.sp,
-            color = MaterialTheme.colorScheme.onSurface,
-            text = item.Title,
-            textAlign = TextAlign.Start,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            softWrap = false
-        )
-        if (item is ISecondaryValue) {
-            val value = (item as ISecondaryValue).secondaryValue
-            if (item.Value.compareTo(value) != 0) {
-                Text(
-                    modifier = Modifier.padding(horizontal = 4.dp),
-                    fontSize = 16.sp,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    text = (item as ISecondaryValue).secondaryValueText
-                )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.Bottom
+        ) {
+            Text(
+                modifier = Modifier.weight(1f),
+                fontSize = 19.sp,
+                color = MaterialTheme.colorScheme.onSurface,
+                text = item.Title,
+                textAlign = TextAlign.Start,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = false
+            )
+            if (item is ISecondaryValue) {
+                val value = (item as ISecondaryValue).secondaryValue
+                if (item.Value.compareTo(value) != 0) {
+                    Text(
+                        modifier = Modifier.padding(horizontal = 4.dp),
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        text = (item as ISecondaryValue).secondaryValueText
+                    )
+                }
             }
-        }
 
-        Text(
-            modifier = Modifier.padding(start = 4.dp),
-            fontSize = 16.sp,
-            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
-            text = item.ValueText
-        )
+            Text(
+                modifier = Modifier.padding(start = 4.dp),
+                fontSize = 16.sp,
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f),
+                text = item.ValueText
+            )
+        }
+        if (item is IPercentageChange) {
+            Text(
+                modifier = Modifier.fillMaxWidth(),
+                fontSize = 13.sp,
+                color =
+                    if (item.isPositive)
+                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                    else
+                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                text = item.changeText,
+                textAlign = TextAlign.End,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                softWrap = false
+            )
+        }
     }
 }
 
