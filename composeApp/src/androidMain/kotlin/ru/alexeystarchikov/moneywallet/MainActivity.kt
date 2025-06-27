@@ -220,7 +220,14 @@ class MainActivity : ComposableActivityBase() {
 //                    }
                     snackbarHostState.currentSnackbarData?.dismiss()
                     cancelExitConfirmation()
-                    Log.d("", "main-navigation=${it.destination.route}")
+                    val listOfValues =
+                        if (it.arguments != null)
+                            it.destination.arguments
+                                .map { a -> "${a.key}=${a.value.type[it.arguments!!, a.key]}" }
+                        else
+                            emptyList()
+                    val argumentsValues = listOfValues.joinToString(", ")
+                    Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
                     if (sendAnalyticsData)
                         Measure.trackScreenView(
                             it.destination.route?.replace(

@@ -75,7 +75,14 @@ fun App() {
 //                        screenLogger.pageEnd(prev.destination.route ?: "")
 //                    }
                     snackbarHostState.currentSnackbarData?.dismiss()
-                    Log.d("", "main-navigation=${it.destination.route}")
+                    val listOfValues =
+                        if (it.arguments != null)
+                            it.destination.arguments
+                                .map { a -> "${a.key}=${a.value.type[it.arguments!!, a.key]}" }
+                        else
+                            emptyList()
+                    val argumentsValues = listOfValues.joinToString(", ")
+                    Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
                     mainVM.trackScreen(
                         it.destination.route?.replace(
                             BuildKonfig.APPLICATION_ID,
