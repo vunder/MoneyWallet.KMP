@@ -1,1 +1,2 @@
+Show percentage of the value change in NetWorth and Daily Expenses reports
 Fixes and updates
