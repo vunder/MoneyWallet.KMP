@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
@@ -18,6 +19,9 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatem
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.format
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
@@ -25,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 
@@ -125,11 +130,29 @@ class DynamicsInCategoriesReportCalculator(
                         it.bindText(2, DateTypeConverter.toString(itemEndDate))
                     }
                 )
-                val item = ChartItem(
-                    Title = sdf.format(itemStartDate),
-                    Date = itemStartDate,
-                    Value = sum,
-                    ValueText = currency.amountToText(sum)
+                val change = if (chartItem.months.isNotEmpty())
+                    if (chartItem.months.last().Value.isZero())
+                        BigDecimal.fromInt(100)
+                    else
+                        sum
+                            .subtract(chartItem.months.last().Value)
+                            .divide(chartItem.months.last().Value)
+                            .multiply(BigDecimal.fromInt(100))
+                            .negate() // Reversing sign since decrease of expenses is good
+                else
+                    BigDecimal.zero()
+                val signText = if (change.isPositive) "-" else "+"
+                val item = DynamicsInCategoryItem(
+                    title = sdf.format(itemStartDate),
+                    date = itemStartDate,
+                    value = sum,
+                    valueText = currency.amountToText(sum),
+                    changeText =
+                        if (change.isZero())
+                            ""
+                        else
+                            signText + change.abs().toDouble().format(2) + "%",
+                    isPositive = change.isPositive
                 )
                 chartItem.months.add(item)
                 itemStartDate = itemEndDate

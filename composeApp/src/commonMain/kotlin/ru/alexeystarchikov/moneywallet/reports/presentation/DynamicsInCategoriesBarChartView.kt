@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,6 +14,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.bar.DefaultVerticalBar
@@ -97,12 +102,25 @@ fun DynamicsInCategoriesBarChartView(
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(
                                                 text = it.months[index].Title,
-                                                style = MaterialTheme.typography.labelMedium
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.Bold
                                             )
-                                            Text(
-                                                text = it.months[index].ValueText,
-                                                style = MaterialTheme.typography.bodyMedium
-                                            )
+                                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                                Text(
+                                                    text = it.months[index].ValueText,
+                                                    style = MaterialTheme.typography.bodyMedium
+                                                )
+                                                Spacer(Modifier.size(10.dp))
+                                                Text(
+                                                    text = it.months[index].changeText,
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color =
+                                                        if (it.months[index].isPositive)
+                                                            ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                        else
+                                                            ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                                                )
+                                            }
                                         }
                                     }
                                 )
