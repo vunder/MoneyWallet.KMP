@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -190,9 +191,7 @@ class ReportSettingsViewModel(
 
     fun setDates(dates: Array<LocalDateTime>) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setDates(dates)
-            }
+            configurationSetter().firstOrNull()?.setDates(dates)
         }
 
     val dateRange =
@@ -212,9 +211,7 @@ class ReportSettingsViewModel(
 
     fun setAccounts(value: List<Uuid>?) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.accounts = value
-            }
+            configurationSetter().firstOrNull()?.accounts = value
         }
 
     val categories = _configurationGetter.map { it.categories }
@@ -246,16 +243,12 @@ class ReportSettingsViewModel(
 
     fun setCategories(value: List<Uuid>?) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.categories = value
-            }
+            configurationSetter().firstOrNull()?.categories = value
         }
 
     fun setConsiderEmptyCategory(value: Boolean) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setConsiderEmptyCategory(value)
-            }
+            configurationSetter().firstOrNull()?.setConsiderEmptyCategory(value)
         }
 
     val projects = _configurationGetter.map { it.projects }
@@ -263,16 +256,12 @@ class ReportSettingsViewModel(
 
     fun setProjects(value: List<Uuid>?) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.projects = value
-            }
+            configurationSetter().firstOrNull()?.projects = value
         }
 
     fun setConsiderEmptyProject(value: Boolean) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setConsiderEmptyProject(value)
-            }
+            configurationSetter().firstOrNull()?.setConsiderEmptyProject(value)
         }
 
 
@@ -281,25 +270,19 @@ class ReportSettingsViewModel(
 
     fun setReceivers(value: List<Uuid>?) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.receivers = value
-            }
+            configurationSetter().firstOrNull()?.receivers = value
         }
 
     fun setConsiderEmptyReceiver(value: Boolean) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setConsiderEmptyReceiver(value)
-            }
+            configurationSetter().firstOrNull()?.setConsiderEmptyReceiver(value)
         }
 
     val confirmationStatus = _configurationGetter.map { it.confirmation() }
 
     fun setConfirmationStatus(value: ConfirmStatus) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setConfirmStatus(value)
-            }
+            configurationSetter().firstOrNull()?.setConfirmStatus(value)
         }
 
     val currency = _configurationGetter.map {
@@ -312,9 +295,7 @@ class ReportSettingsViewModel(
 
     fun setCurrencyId(value: Uuid) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.currencyId = value
-            }
+            configurationSetter().firstOrNull()?.currencyId = value
         }
 
     val frequency = _configurationGetter
@@ -326,16 +307,12 @@ class ReportSettingsViewModel(
 
     fun setReportFrequency(value: ReportFrequency) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setReportFrequency(value)
-            }
+            configurationSetter().firstOrNull()?.setReportFrequency(value)
         }
 
     fun setCustomYearDate(value: LocalDate) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.yearStartMonth = value
-            }
+            configurationSetter().firstOrNull()?.yearStartMonth = value
         }
 
     val splitCategories = _configurationGetter
@@ -343,9 +320,7 @@ class ReportSettingsViewModel(
 
     fun setSplitCategories(value: Boolean) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setSplitCategories(value)
-            }
+            configurationSetter().firstOrNull()?.setSplitCategories(value)
         }
 
     val includeSubcategories = _configurationGetter
@@ -353,19 +328,15 @@ class ReportSettingsViewModel(
 
     fun setIncludeSubcategories(value: Boolean) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setIncludeSubcategories(value)
-            }
+            configurationSetter().firstOrNull()?.setIncludeSubcategories(value)
         }
 
     val splitProjects = _configurationGetter
-        .map { it.splitCategories() }
+        .map { it.splitProjects() }
 
     fun setSplitProjects(value: Boolean) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setSplitProjects(value)
-            }
+            configurationSetter().firstOrNull()?.setSplitProjects(value)
         }
 
     val tags = _configurationGetter
@@ -375,15 +346,11 @@ class ReportSettingsViewModel(
 
     fun setTags(value: List<Uuid>?) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.tags = value
-            }
+            configurationSetter().firstOrNull()?.tags = value
         }
 
     fun setWithoutTags(value: Boolean) =
         viewModelScope.launch {
-            configurationSetter().collect {
-                it.setWithoutTags(value)
-            }
+            configurationSetter().firstOrNull()?.setWithoutTags(value)
         }
 }
