@@ -128,18 +128,18 @@ class NetWorthReportCalculator(
                 )
             }
             //Creating chart item
-            val change = if (items.isNotEmpty())
-                if (items.last().Value.isZero())
-                    BigDecimal.fromInt(100)
-                else
-                    sum
-                        .subtract(items.last().Value)
-                        .divide(items.last().Value)
-                        .multiply(BigDecimal.fromInt(100))
-            else
-                BigDecimal.zero()
-            val signText = if (change.isPositive) "+" else "-"
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
+                val change = if (items.isNotEmpty())
+                    if (items.last().Value.isZero())
+                        BigDecimal.fromInt(100)
+                    else
+                        sum
+                            .subtract(items.last().Value)
+                            .divide(items.last().Value)
+                            .multiply(BigDecimal.fromInt(100))
+                else
+                    BigDecimal.zero()
+                val signText = if (change.isPositive) "+" else "-"
                 val item = NetWorthChartItem(
                     id = Uuid.new(),
                     date = dates[0],

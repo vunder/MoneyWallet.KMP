@@ -83,8 +83,8 @@ fun AccountBalanceLineChartView(
     val dates = data.maxBy { it.data.size }.data.map {
         it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
     }// .map { dateFormat.format(it.Date) }
-    val min = data.flatMap { it.data }.minOf { it.Value }.toFloat()
-    val max = data.flatMap { it.data }.maxOf { it.Value }.toFloat()
+    val min = data.flatMap { it.data }.minOfOrNull { it.Value }?.toFloat() ?: 0f
+    val max = data.flatMap { it.data }.maxOfOrNull { it.Value }?.toFloat() ?: 0f
 
     val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
     ChartLayout(
@@ -146,11 +146,40 @@ fun AccountBalanceLineChartView(
                                 alpha = 0.4f
                             )
                         }) {
+//                            data[index].data.find { x ->
+//                                x.Date.toInstant(TimeZone.currentSystemDefault())
+//                                    .toEpochMilliseconds() == it.x
+//                            }?.let { item ->
+//                                Text(
+//                                    modifier = Modifier.padding(bottom = 30.dp),
+//                                    text = item.ValueText + "\n" + item.changeText,
+//                                    style = MaterialTheme.typography.bodySmall
+//                                )
+//                            } ?: run {
                             Text(
-                                modifier = Modifier.padding(bottom = 30.dp),
+                                modifier = Modifier
+                                    .padding(bottom = 30.dp)
+                                    .hoverableElement {
+                                        data[index].data.find { x ->
+                                            x.Date.toInstant(TimeZone.currentSystemDefault())
+                                                .toEpochMilliseconds() == it.x
+                                        }?.let { item ->
+                                            Text(
+//                                                    modifier = Modifier.padding(bottom = 30.dp),
+                                                text = item.changeText,
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color =
+                                                    if (item.isPositive)
+                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                    else
+                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                                            )
+                                        }
+                                    },
                                 text = currency.amountToText(BigDecimal.fromFloat(it.y)),
                                 style = MaterialTheme.typography.bodySmall
                             )
+//                            }
                         }
                     }
                 )

@@ -1,2 +1,2 @@
-Show percentage of the value change in NetWorth, Daily Expenses, and Profit&Loss reports
+Show percentage of the value change in NetWorth, Daily Expenses, Account Balance, and Profit&Loss reports
 Fixes and updates

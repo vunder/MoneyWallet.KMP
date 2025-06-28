@@ -13,13 +13,16 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.format
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.AccountItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 
@@ -143,11 +146,28 @@ class AccountBalanceReportCalculator(
                 // Creating chart item
                 // Do not adding zero values, except chart already have some data
                 if (sum.compareTo(BigDecimal.ZERO) != 0 || chartItem.data.isNotEmpty()) {
-                    val item = ChartItem(
-                        Title = sdf.format(dates[0]),
-                        Date = dates[0],
-                        Value = sum,
-                        ValueText = currency.amountToText(sum)
+                    val change = if (chartItem.data.isNotEmpty())
+                        if (chartItem.data.last().Value.isZero())
+                            BigDecimal.fromInt(100)
+                        else
+                            sum
+                                .subtract(chartItem.data.last().Value)
+                                .divide(chartItem.data.last().Value)
+                                .multiply(BigDecimal.fromInt(100))
+                    else
+                        BigDecimal.zero()
+                    val signText = if (change.isPositive) "+" else "-"
+                    val item = AccountItem(
+                        date = dates[0],
+                        title = sdf.format(dates[0]),
+                        value = sum,
+                        valueText = currency.amountToText(sum),
+                        changeText =
+                            if (change.isZero())
+                                ""
+                            else
+                                signText + change.abs().toDouble().format(2) + "%",
+                        isPositive = change.isPositive
                     )
                     chartItem.data.add(item)
                     val index = chartItem.data.size - 3
