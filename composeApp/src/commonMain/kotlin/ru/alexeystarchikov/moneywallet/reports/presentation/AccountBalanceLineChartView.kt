@@ -26,16 +26,11 @@ import io.github.koalaplot.core.util.generateHueColorPalette
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
-import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -80,9 +75,7 @@ fun AccountBalanceLineChartView(
     }
 
     val data = list.map { it as AccountChartItem }
-    val dates = data.maxBy { it.data.size }.data.map {
-        it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-    }// .map { dateFormat.format(it.Date) }
+    val dates = data.maxBy { it.data.size }.data.map { it.Date }
     val min = data.flatMap { it.data }.minOfOrNull { it.Value }?.toFloat() ?: 0f
     val max = data.flatMap { it.data }.maxOfOrNull { it.Value }?.toFloat() ?: 0f
 
@@ -100,7 +93,7 @@ fun AccountBalanceLineChartView(
     ) {
         XYGraph(
             modifier = Modifier.fillMaxSize(),
-            xAxisModel = rememberLongLinearAxisModel(dates.first()..dates.last()),//remember { CategoryAxisModel(dates) },
+            xAxisModel = remember { LocalDateTimeAxisModel(dates.first(), dates.last()) },
             yAxisModel = rememberFloatLinearAxisModel(
                 if (min == max)
                     min..(min + 1)
@@ -108,19 +101,14 @@ fun AccountBalanceLineChartView(
                     min..max,
                 minorTickCount = 0
             ),
-            xAxisLabels = {
-                dateFormat.format(
-                    Instant.fromEpochMilliseconds(it)
-                        .toLocalDateTime(TimeZone.currentSystemDefault())
-                )
-            },
+            xAxisLabels = { dateFormat.format(it) },
             xAxisTitle = null,
             yAxisLabels = { HumanReadable.abbreviation(it) },
             gestureConfig = GestureConfig(
                 panXEnabled = true,
-                panYEnabled = true,
+                panYEnabled = false,
                 zoomXEnabled = true,
-                zoomYEnabled = true,
+                zoomYEnabled = false,
                 independentZoomEnabled = true
             )
         ) {
@@ -128,8 +116,7 @@ fun AccountBalanceLineChartView(
                 LinePlot(
                     data = account.data.map { item ->
                         Point(
-                            item.Date.toInstant(TimeZone.currentSystemDefault())
-                                .toEpochMilliseconds(),
+                            item.Date,
                             item.Value.toFloat()
                         )
                     },
@@ -146,26 +133,12 @@ fun AccountBalanceLineChartView(
                                 alpha = 0.4f
                             )
                         }) {
-//                            data[index].data.find { x ->
-//                                x.Date.toInstant(TimeZone.currentSystemDefault())
-//                                    .toEpochMilliseconds() == it.x
-//                            }?.let { item ->
-//                                Text(
-//                                    modifier = Modifier.padding(bottom = 30.dp),
-//                                    text = item.ValueText + "\n" + item.changeText,
-//                                    style = MaterialTheme.typography.bodySmall
-//                                )
-//                            } ?: run {
                             Text(
                                 modifier = Modifier
                                     .padding(bottom = 30.dp)
                                     .hoverableElement {
-                                        data[index].data.find { x ->
-                                            x.Date.toInstant(TimeZone.currentSystemDefault())
-                                                .toEpochMilliseconds() == it.x
-                                        }?.let { item ->
+                                        data[index].data.find { x -> x.Date == it.x }?.let { item ->
                                             Text(
-//                                                    modifier = Modifier.padding(bottom = 30.dp),
                                                 text = item.changeText,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color =
@@ -179,7 +152,6 @@ fun AccountBalanceLineChartView(
                                 text = currency.amountToText(BigDecimal.fromFloat(it.y)),
                                 style = MaterialTheme.typography.bodySmall
                             )
-//                            }
                         }
                     }
                 )

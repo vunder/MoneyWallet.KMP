@@ -20,16 +20,11 @@ import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
-import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -37,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 
 @OptIn(ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class)
@@ -76,18 +72,17 @@ fun ReportLineChartView(
         }
     }
 
-    val dates =
-        list.map { it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds() }
+    val dates = list.map { it.Date }
     val min = list
-        .minOf { it.Value }
-        .toFloat()
+        .minOfOrNull { it.Value }
+        ?.toFloat() ?: 0f
     val max = list
-        .maxOf { it.Value }
-        .toFloat()
+        .maxOfOrNull { it.Value }
+        ?.toFloat() ?: 0f
 
     val color = Color(107, 212, 224)
     XYGraph(
-        xAxisModel = rememberLongLinearAxisModel(dates.first()..dates.last()),// CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
+        xAxisModel = remember { LocalDateTimeAxisModel(dates.first(), dates.last()) },
         yAxisModel = rememberFloatLinearAxisModel(
             if (min == max)
                 min..(min + 1)
@@ -96,11 +91,7 @@ fun ReportLineChartView(
             minorTickCount = 0
         ),
         modifier = modifier,
-        xAxisLabels = {
-            dateFormat.format(
-                Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault())
-            )
-        },
+        xAxisLabels = { dateFormat.format(it) },
         xAxisTitle = null,
         yAxisLabels = { HumanReadable.abbreviation(it) },
         gestureConfig = GestureConfig(
@@ -114,7 +105,7 @@ fun ReportLineChartView(
         LinePlot(
             data = list.map {
                 Point(
-                    it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+                    it.Date,
                     it.Value.toFloat()
                 )
             },
@@ -127,6 +118,31 @@ fun ReportLineChartView(
                 Box(Modifier.drawBehind {
                     drawCircle(color = color, radius = 10f, alpha = 0.5f)
                 }) {
+                    var modifier = Modifier.padding(bottom = 30.dp)
+                    if (list.isNotEmpty() && list.first() is IPercentageChange) {
+                        modifier = modifier
+                            .hoverableElement {
+                                list
+                                    .find { x -> x.Date == it.x && x is IPercentageChange }
+                                    ?.let { item ->
+                                        Text(
+                                            text = (item as IPercentageChange).changeText,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color =
+                                                if (item.isPositive)
+                                                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                else
+                                                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                                        )
+                                    }
+                            }
+                    }
+                    Text(
+                        modifier = modifier,
+                        text = currency.amountToText(BigDecimal.fromFloat(it.y)),
+                        style = MaterialTheme.typography.bodySmall
+                    )
+
                     Text(
                         modifier = Modifier.padding(bottom = 30.dp),
                         text = currency.amountToText(BigDecimal.fromFloat(it.y)),
