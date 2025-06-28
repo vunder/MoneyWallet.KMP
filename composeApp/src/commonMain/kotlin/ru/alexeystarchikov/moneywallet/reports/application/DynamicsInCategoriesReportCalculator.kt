@@ -157,8 +157,7 @@ class DynamicsInCategoriesReportCalculator(
                 chartItem.months.add(item)
                 itemStartDate = itemEndDate
                 val dateProgress = 1 - itemEndDate.date.daysUntil(dates[1].date) / totalDate
-                val categoryProgress = i.toFloat() / categories.size
-                progress((100 * (categoryProgress + dateProgress) / 2).toInt())
+                progress((100 * dateProgress * i / categories.size).toInt())
             }
             items.add(chartItem)
         }
