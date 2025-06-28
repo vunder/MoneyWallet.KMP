@@ -45,8 +45,8 @@ fun DynamicsInCategoriesBarChartView(
     val data = list.map { it as DynamicsInCategoryChartItem }
     val max = data
         .flatMap { it.months }
-        .maxOf { it.Value.abs() }
-        .toFloat()
+        .maxOfOrNull { it.Value.abs() }
+        ?.toFloat() ?: 0f
 
 //    val colors = generateHueColorPalette(data.firstOrNull()?.months?.size?.coerceAtLeast(1) ?: 1)
     val colors = listOf(

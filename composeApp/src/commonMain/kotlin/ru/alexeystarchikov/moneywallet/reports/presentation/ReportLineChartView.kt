@@ -20,11 +20,16 @@ import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
+import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
+import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -72,7 +77,8 @@ fun ReportLineChartView(
         }
     }
 
-    val dates = list.map { it.Date }
+    val dates =
+        list.map { it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds() }
     val min = list
         .minOfOrNull { it.Value }
         ?.toFloat() ?: 0f
@@ -82,7 +88,7 @@ fun ReportLineChartView(
 
     val color = Color(107, 212, 224)
     XYGraph(
-        xAxisModel = remember { LocalDateTimeAxisModel(dates.first(), dates.last()) },
+        xAxisModel = rememberLongLinearAxisModel(dates.first()..dates.last()),// CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
         yAxisModel = rememberFloatLinearAxisModel(
             if (min == max)
                 min..(min + 1)
@@ -91,7 +97,11 @@ fun ReportLineChartView(
             minorTickCount = 0
         ),
         modifier = modifier,
-        xAxisLabels = { dateFormat.format(it) },
+        xAxisLabels = {
+            dateFormat.format(
+                Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault())
+            )
+        },
         xAxisTitle = null,
         yAxisLabels = { HumanReadable.abbreviation(it) },
         gestureConfig = GestureConfig(
@@ -105,7 +115,7 @@ fun ReportLineChartView(
         LinePlot(
             data = list.map {
                 Point(
-                    it.Date,
+                    it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
                     it.Value.toFloat()
                 )
             },
@@ -123,7 +133,11 @@ fun ReportLineChartView(
                         modifier = modifier
                             .hoverableElement {
                                 list
-                                    .find { x -> x.Date == it.x && x is IPercentageChange }
+                                    .find { x ->
+                                        x.Date.toInstant(TimeZone.currentSystemDefault())
+                                            .toEpochMilliseconds() == it.x
+                                                && x is IPercentageChange
+                                    }
                                     ?.let { item ->
                                         Text(
                                             text = (item as IPercentageChange).changeText,
@@ -139,12 +153,6 @@ fun ReportLineChartView(
                     }
                     Text(
                         modifier = modifier,
-                        text = currency.amountToText(BigDecimal.fromFloat(it.y)),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-
-                    Text(
-                        modifier = Modifier.padding(bottom = 30.dp),
                         text = currency.amountToText(BigDecimal.fromFloat(it.y)),
                         style = MaterialTheme.typography.bodySmall
                     )
