@@ -144,20 +144,20 @@ fun main() {
             if (connectivity.status().isConnected) {
                 val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
                 if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
-//                koin.get<SynchronizationStatusProvider>().manualLaunch(
-//                    authUserId = authWrapper.userId,
-//                    authHeader = authWrapper.authHeader
-//                )
+                    koin.get<SynchronizationStatusProvider>().manualLaunch(
+                        authUserId = authWrapper.userId,
+                        authHeader = authWrapper.authHeader
+                    )
                 }
             } else {
                 // Not connected. Waiting for the connection
                 connectivity.statusUpdates.filter { it.isConnected }.take(1).collect {
                     val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
                     if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
-//                koin.get<SynchronizationStatusProvider>().manualLaunch(
-//                    authUserId = authWrapper.userId,
-//                    authHeader = authWrapper.authHeader
-//                )
+                        koin.get<SynchronizationStatusProvider>().manualLaunch(
+                            authUserId = authWrapper.userId,
+                            authHeader = authWrapper.authHeader
+                        )
                     }
                 }
             }
