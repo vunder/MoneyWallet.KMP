@@ -40,7 +40,8 @@ fun ReportPieChartView(
     modifier: Modifier = Modifier,
 //    title: String,
     list: ImmutableList<ChartItem>,
-//    currency: Currency
+//    currency: Currency,
+    onItemClick: (ChartItem) -> Unit
 ) {
     val otherItemText = stringResource(Res.string.report_view_pie_other)
     var showPercent by remember { mutableStateOf(false) }
@@ -89,18 +90,19 @@ fun ReportPieChartView(
                     Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
                 }
             },
-            slice = {
+            slice = { index ->
                 DefaultSlice(
-                    color = colors[it % colors.size],
+                    color = colors[index % colors.size],
                     hoverExpandFactor = 1.1f,
                     hoverElement = {
-                        Text(data[it].ValueText)
-                    }
+                        Text(data[index].ValueText)
+                    },
+                    clickable = false,
+                    onClick = { onItemClick(data[index]) }
                 )
             },
             holeSize = 0.58f,
 //            holeContent = {},
-//            slice = { DefaultSlice(colors[it % colors.size]) }
         )
 
         Row(

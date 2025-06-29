@@ -186,6 +186,12 @@ fun ReportViewScreen(
 //                        title = reportTitle,
                         list = chartItems,
 //                        currency = reportCurrency
+                        onItemClick = {
+                            if (availableViews.transactionsView) {
+                                viewModel.setSelected(it)
+                                onReportTransactionsClick(it.Id)
+                            }
+                        },
                     )
                 }
 
