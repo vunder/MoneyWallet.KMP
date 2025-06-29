@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import kotlin.uuid.Uuid
 
 class ProjectsReportCalculator(
@@ -30,6 +31,8 @@ class ProjectsReportCalculator(
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
+    override val defaultDateRange: ReportDateRange = ReportDateRange.Months1
+
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
             return ReportCalculationResult()
