@@ -16,9 +16,9 @@ actual object Log {
         throwable: Throwable?
     ) {
         if (throwable != null) {
-            logger.log(Level.SEVERE, "ERROR: [$tag] $message", throwable)
+            logger.log(Level.SEVERE, "[$tag] $message", throwable)
         } else {
-            logger.severe("ERROR: [$tag] $message")
+            logger.severe("[$tag] $message")
         }
     }
 
@@ -27,10 +27,10 @@ actual object Log {
     }
 
     actual fun i(tag: String, message: String) {
-        logger.info("INFO: [$tag] $message")
+        logger.info("[$tag] $message")
     }
 
     actual fun w(tag: String, message: String) {
-        logger.warning("WARN: [$tag] $message")
+        logger.warning("[$tag] $message")
     }
 }
