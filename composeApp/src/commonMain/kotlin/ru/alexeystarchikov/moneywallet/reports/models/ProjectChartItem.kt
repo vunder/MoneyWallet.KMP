@@ -4,8 +4,11 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
-class ProjectChartItem(id: Uuid, name: String, value: BigDecimal) :
-    ChartItem(Id = id, Title = name, Value = value), ISecondaryValue {
+class ProjectChartItem(
+    id: Uuid,
+    name: String,
+    value: BigDecimal
+) : ChartItem(Id = id, Title = name, Value = value), ISecondaryValue, IExcludableChartItem {
     override val secondaryValue: BigDecimal
         get() = valueWithChildren
     override val secondaryValueText: String

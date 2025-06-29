@@ -1,16 +1,23 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
@@ -24,8 +31,10 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.IExcludableChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import ru.alexeystarchikov.moneywallet.reports.models.ISecondaryValue
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
@@ -36,7 +45,8 @@ fun ReportListView(
     modifier: Modifier,
     list: ImmutableList<ChartItem>,
     totalValueText: String,
-    onItemClick: (ChartItem) -> Unit
+    onItemClick: (ChartItem) -> Unit,
+    onExcludeItem: (IExcludableChartItem) -> Unit
 ) {
     Column(modifier = modifier) {
         // List
@@ -49,10 +59,40 @@ fun ReportListView(
                 count = list.size,
                 key = { index -> list[index].Id }
             ) { index ->
-                ChartItemRow(
-                    item = list[index],
-                    onClick = onItemClick
-                )
+                var selectedChartItem by remember {
+                    mutableStateOf<IExcludableChartItem?>(
+                        null
+                    )
+                }
+                Box(Modifier.animateItem()) {
+                    DropdownMenu(
+                        expanded = selectedChartItem != null,
+                        onDismissRequest = { selectedChartItem = null }
+                    ) {
+                        DropdownMenuItem(
+                            text = { ContextMenuText("Exclude") },
+                            onClick = {
+                                onExcludeItem(selectedChartItem!!)
+                                selectedChartItem = null
+                            }
+                        )
+                    }
+
+                    ChartItemRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .combinedClickable(
+                                onClick = { onItemClick(list[index]) },
+                                onLongClick = {
+                                    val item = list[index]
+                                    if (item is IExcludableChartItem)
+                                        selectedChartItem = item
+                                }
+                            )
+                            .padding(8.dp),
+                        item = list[index]
+                    )
+                }
             }
         }
 
@@ -68,14 +108,11 @@ fun ReportListView(
 
 @Composable
 private fun ChartItemRow(
-    item: ChartItem,
-    onClick: (ChartItem) -> Unit
+    modifier: Modifier = Modifier,
+    item: ChartItem
 ) {
     Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onClick(item) }
-            .padding(8.dp),
+        modifier = modifier,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -161,8 +198,7 @@ fun PreviewChartItemRowLongText() {
                 item = ChartItem(
                     Title = "SomeTitle: AndOtherLongLongText",
                     Value = BigDecimal.fromDouble(1234835.22)
-                ),
-                onClick = {}
+                )
             )
         }
     }
@@ -177,8 +213,7 @@ fun PreviewChartItemRowShortText() {
                 item = ChartItem(
                     Title = "Some title",
                     Value = BigDecimal.fromDouble(12335.22)
-                ),
-                onClick = {}
+                )
             )
         }
     }
@@ -196,8 +231,7 @@ fun PreviewChartItemRowTwoValues() {
                     BigDecimal.fromDouble(12335.22)
                 ).apply {
                     valueWithChildren = BigDecimal.fromDouble(564.12)
-                },
-                onClick = {}
+                }
             )
         }
     }

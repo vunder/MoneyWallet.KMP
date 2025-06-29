@@ -5,8 +5,11 @@ import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
-class CategoryChartItem(id: Uuid, title: String, value: BigDecimal) :
-    ChartItem(Id = id, Title = title, Value = value), ISecondaryValue {
+class CategoryChartItem(
+    id: Uuid,
+    title: String,
+    value: BigDecimal
+) : ChartItem(Id = id, Title = title, Value = value), ISecondaryValue, IExcludableChartItem {
     override val secondaryValue: BigDecimal
         get() = valueWithChildren
     override val secondaryValueText: String

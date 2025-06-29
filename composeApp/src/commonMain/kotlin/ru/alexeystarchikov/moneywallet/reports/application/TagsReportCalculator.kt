@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.TagChartItem
 
 class TagsReportCalculator(
     configuration: ReportConfiguration,
@@ -56,7 +57,7 @@ class TagsReportCalculator(
             "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE ${transactionsQueryBuilder.build()}"
         val transactionsCountQuery =
             "SELECT COUNT(`Transaction`.Amount) FROM `Transaction` INNER JOIN TagTransaction ON TagTransaction.TransactionId=`Transaction`.TransactionID WHERE ${transactionsQueryBuilder.build()}"
-        val items = ArrayList<ChartItem>()
+        val items = ArrayList<TagChartItem>()
         for (i in tags.indices) {
             val tag = tags[i]
             //Transactions
@@ -67,11 +68,11 @@ class TagsReportCalculator(
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
             )
-            val item = ChartItem(
-                Id = tag.id,
-                Title = tag.name,
-                Value = value,
-                ValueText = currency.amountToText(value)
+            val item = TagChartItem(
+                id = tag.id,
+                title = tag.name,
+                value = value,
+                valueText = currency.amountToText(value)
             )
             item.count = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsCountQuery) {

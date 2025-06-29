@@ -1,2 +1,3 @@
 Show percentage of the value change in NetWorth, Daily Expenses, Account Balance, and Profit&Loss reports
+Context menu to exclude item from reports in: Projects Report, Tags Report and categories reports
 Fixes and updates

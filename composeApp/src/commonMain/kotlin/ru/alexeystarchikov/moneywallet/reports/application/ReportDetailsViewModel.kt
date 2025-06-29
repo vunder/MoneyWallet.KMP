@@ -31,6 +31,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
@@ -44,9 +45,13 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
+import ru.alexeystarchikov.moneywallet.reports.models.CategoryChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.IExcludableChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import ru.alexeystarchikov.moneywallet.reports.models.TagChartItem
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
 @OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
@@ -242,4 +247,63 @@ class ReportDetailsViewModel(
     }
 
     fun dataChanged() = _changes.update { it + 1 }
+
+    fun exclude(item: IExcludableChartItem) = viewModelScope.launch {
+        val config = configuration.first()
+        when (item) {
+            is CategoryChartItem -> {
+                Log.d("", "Trying to exclude category: ${item.Id}, ${item.Title}")
+                val structure = database.categoryDao.getStructured().first()
+                structure.find { it.id == item.Id }?.let { firstItem ->
+                    val itemsToExclude = mutableListOf(firstItem.id)
+                    var index = structure.indexOf(firstItem) + 1
+                    while (index < structure.size && structure[index].level > firstItem.level) {
+                        itemsToExclude.add(structure[index].id)
+                        ++index
+                    }
+                    val type = _reportType.first()
+                    val isIncome = type == ReportClassType.IncomeCategory
+                    Log.d(
+                        "",
+                        "Will exclude isIncome=$isIncome items: ${itemsToExclude.joinToString(", ")}"
+                    )
+                    if (config.categories == null) {
+                        config.categories = structure.filter { it.isIncome == isIncome }
+                            .map { it.id } - itemsToExclude
+                    } else {
+                        config.categories = config.categories!! - itemsToExclude
+                    }
+                }
+            }
+
+            is ProjectChartItem -> {
+                Log.d("", "Trying to exclude project: ${item.Id}, ${item.Title}")
+                val structure = database.projectDao.getStructured().first()
+                structure.find { it.id == item.Id }?.let { firstItem ->
+                    val itemsToExclude = mutableListOf(firstItem.id)
+                    var index = structure.indexOf(firstItem) + 1
+                    while (index < structure.size && structure[index].level > firstItem.level) {
+                        itemsToExclude.add(structure[index].id)
+                        ++index
+                    }
+                    Log.d("", "Will exclude projects: ${itemsToExclude.joinToString(", ")}")
+                    if (config.projects == null) {
+                        config.projects = structure.map { it.id } - itemsToExclude
+                    } else {
+                        config.projects = config.projects!! - itemsToExclude
+                    }
+                }
+            }
+
+            is TagChartItem -> {
+                Log.d("", "Trying to exclude tag: ${item.Id}, ${item.Title}")
+                if (config.tags == null) {
+                    val allTags = database.tagDao.allFlow().first().map { it.id }
+                    config.tags = allTags - listOf(item.Id)
+                } else {
+                    config.tags = config.tags!! - listOf(item.Id)
+                }
+            }
+        }
+    }
 }

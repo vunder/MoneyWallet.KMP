@@ -214,7 +214,8 @@ fun ReportViewScreen(
                                     viewModel.setSelected(it)
                                     onReportTransactionsClick(it.Id)
                                 }
-                            }
+                            },
+                            onExcludeItem = { viewModel.exclude(it) }
                         )
                     }
                 }
