@@ -848,6 +848,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="report_view_show_percent">Show percent</string>
     <string name="report_view_pie_other">Other…</string>
     <string name="report_transactions">Platby: %1$s</string>
+    <string name="report_view_list_exclude">Vyloučit</string>
 
     <!-- Filtering transactions -->
     <string name="filter_none">None</string>

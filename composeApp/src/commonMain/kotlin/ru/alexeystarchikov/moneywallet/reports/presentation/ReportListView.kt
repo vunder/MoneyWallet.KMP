@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.report_view_list_exclude
 import moneywallet.composeapp.generated.resources.report_view_total_value_title
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -70,7 +71,7 @@ fun ReportListView(
                         onDismissRequest = { selectedChartItem = null }
                     ) {
                         DropdownMenuItem(
-                            text = { ContextMenuText("Exclude") },
+                            text = { ContextMenuText(stringResource(Res.string.report_view_list_exclude)) },
                             onClick = {
                                 onExcludeItem(selectedChartItem!!)
                                 selectedChartItem = null
