@@ -89,4 +89,11 @@ import Foundation
         let mapCamera = MKMapCamera(lookingAtCenter: mapCenter, fromEyeCoordinate: mapCenter, eyeAltitude: 1000)
         setCamera(mapCamera, animated: true)
     }
+
+    @objc public func restoreCameraPos(lat: Double, lon: Double, dist: Double) {
+        print("restoreCameraPos \(lat) \(lon) \(dist)")
+        let mapCenter = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        let mapCamera = MKMapCamera(lookingAtCenter: mapCenter, fromEyeCoordinate: mapCenter, eyeAltitude: dist)
+        setCamera(mapCamera, animated: false)
+    }
 }

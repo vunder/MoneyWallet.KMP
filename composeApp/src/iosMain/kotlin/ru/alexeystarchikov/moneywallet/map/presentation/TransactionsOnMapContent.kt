@@ -13,6 +13,7 @@ import androidx.compose.ui.viewinterop.UIKitView
 import cinterop.TransactionAnnotation
 import cinterop.TransactionsOnMapView
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.useContents
 import platform.CoreLocation.CLLocationCoordinate2D
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Log
@@ -40,6 +41,7 @@ actual fun TransactionsOnMapContent(
         }
     }
     var cameraMoved by rememberSaveable { mutableStateOf(false) }
+    val cameraState = rememberSaveable { mutableStateOf<CameraState?>(null) }
 
     LaunchedEffect(cameraPosition.value) {
         if (cameraPosition.value != null && !cameraMoved) {
@@ -55,7 +57,6 @@ actual fun TransactionsOnMapContent(
             cameraMoved = true
         }
     }
-
     LaunchedEffect(myLocationEnabled) {
         mapComponent.showsUserLocation = myLocationEnabled
     }
@@ -63,7 +64,13 @@ actual fun TransactionsOnMapContent(
     UIKitView(
         factory = {
             Log.d("", "factory")
-            mapComponent
+            mapComponent.apply {
+                showsUserLocation = myLocationEnabled
+                cameraState.value?.let { state ->
+                    mapComponent.restoreCameraPosWithLat(state.lat, state.lon, state.dist)
+                    cameraState.value = null
+                }
+            }
         },
         modifier = modifier,
         update = { mapView ->
@@ -85,6 +92,17 @@ actual fun TransactionsOnMapContent(
         onRelease = { mapView ->
             Log.d("", "onRelease")
             mapView.resetCallbacks()
+            mapView.camera.centerCoordinate.useContents {
+                cameraState.value =
+                    CameraState(latitude, longitude, mapView.camera.centerCoordinateDistance)
+                Log.d("", "onRelease saving camera state ${cameraState.value}")
+            }
         }
     )
 }
+
+data class CameraState(
+    val lat: Double,
+    val lon: Double,
+    val dist: Double
+)
