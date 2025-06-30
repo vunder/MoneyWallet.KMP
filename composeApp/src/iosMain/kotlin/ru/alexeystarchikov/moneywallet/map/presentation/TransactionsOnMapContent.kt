@@ -13,10 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
 import cinterop.TransactionsOnMapView
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.ObjCSignatureOverride
-import kotlinx.cinterop.useContents
 import platform.CoreLocation.CLLocationCoordinate2D
-import platform.MapKit.MKMapView
 import platform.MapKit.MKMapViewDelegateProtocol
 import platform.MapKit.MKPointAnnotation
 import platform.darwin.NSObject
@@ -116,29 +113,6 @@ internal class MapDelegate(
     private val geoBoundsChange: (GeoBounds) -> Unit,
     private val markerClick: (Uuid) -> Unit
 ) : NSObject(), MKMapViewDelegateProtocol {
-//    @ObjCSignatureOverride
-//    override fun mapView(mapView: MKMapView, regionWillChangeAnimated: Boolean) {
-//        Log.d("", "regionWillChangeAnimated $regionWillChangeAnimated")
-//    }
-
-    @ObjCSignatureOverride
-    override fun mapView(mapView: MKMapView, regionDidChangeAnimated: Boolean) {
-        Log.d("", "regionDidChangeAnimated $regionDidChangeAnimated")
-//        mapView.visibleMapRect.useContents {
-//            Log.d("", "${origin.x} ${origin.y} ${origin.x + size.width} ${origin.y + size.height}")
-//        }
-        mapView.region.useContents {
-            geoBoundsChange(
-                GeoBounds(
-                    center.latitude - span.latitudeDelta / 2,
-                    center.longitude - span.longitudeDelta / 2,
-                    center.latitude + span.latitudeDelta / 2,
-                    center.longitude + span.longitudeDelta / 2
-                )
-            )
-        }
-    }
-
 //    @ObjCSignatureOverride
 //    override fun mapView(mapView: MKMapView, didSelectAnnotation: MKAnnotationProtocol) {
 //        Log.d("", "didSelectAnnotation ${didSelectAnnotation.subtitle}")

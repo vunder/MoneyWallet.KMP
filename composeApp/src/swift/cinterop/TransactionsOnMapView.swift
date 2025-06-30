@@ -24,8 +24,8 @@ import Foundation
 
     private var changeRegionCallback: ((Double, Double, Double, Double) -> Void)? = nil
 
-    public func mapViewDidChangeVisibleRegion(_ mapView: MKMapView) {
-        print("mapViewDidChangeVisibleRegion \(mapView.region)")
+    public func mapView(_ mapView: MKMapView, regionDidChangeAnimated: Bool) {
+        print("mapView regionDidChangeAnimated \(regionDidChangeAnimated) \(mapView.region)")
 
         changeRegionCallback?(
             Double(mapView.region.center.latitude - mapView.region.span.latitudeDelta / 2),
