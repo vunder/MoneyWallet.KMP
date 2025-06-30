@@ -10,14 +10,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
+import cinterop.TransactionAnnotation
 import cinterop.TransactionsOnMapView
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.CoreLocation.CLLocationCoordinate2D
-import platform.MapKit.MKMapViewDelegateProtocol
-import platform.MapKit.MKPointAnnotation
-import platform.darwin.NSObject
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
@@ -34,7 +34,11 @@ actual fun TransactionsOnMapContent(
     onGeoBounds: (GeoBounds) -> Unit,
     onMarkerClick: (Uuid) -> Unit
 ) {
-    val mapComponent = remember { TransactionsOnMapView() }
+    val mapComponent = remember {
+        TransactionsOnMapView().apply {
+            setTransactionTapWithCallback { onMarkerClick(it!!.toUUID()) }
+        }
+    }
     var cameraMoved by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(cameraPosition.value) {
@@ -63,23 +67,6 @@ actual fun TransactionsOnMapContent(
         },
         modifier = modifier,
         update = { mapView ->
-////
-//////            mapView?.setCamera(MKMapCamera.camera().setCenterCoordinate())
-//////            mapView?.setMapType(MKMapTypeStandard)
-//////            val cluster = MKClusterAnnotation()
-//////            mapView?.addAnnotation(cluster)
-////
-//////            mapView.region.useContents {
-//////                onGeoBounds(
-//////                    GeoBounds(
-//////                        center.latitude - span.latitudeDelta,
-//////                        center.longitude - span.longitudeDelta,
-//////                        center.latitude + span.latitudeDelta,
-//////                        center.longitude + span.longitudeDelta
-//////                    )
-//////                )
-//////            }
-////
             mapView.removeAnnotations(mapView.annotations)
 
             points.forEach {
@@ -87,42 +74,17 @@ actual fun TransactionsOnMapContent(
                     latitude = it.lat
                     longitude = it.lon
                 }
-                val p = MKPointAnnotation(
-                    coordinate = coordinates,
-                    title = null,
-                    subtitle = "${it.date}: ${it.amount}",
-//                    subtitle = it.id.asString()
+                val p = TransactionAnnotation(
+                    coords = coordinates,
+                    id = it.id.asString(),
+                    name = "${it.date}: ${it.amount}",
                 )
                 mapView.addAnnotation(p)
             }
         },
         onRelease = { mapView ->
             Log.d("", "onRelease")
-            mapView.resetChangeRegionCallback()
+            mapView.resetCallbacks()
         }
     )
-}
-
-@OptIn(ExperimentalForeignApi::class)
-internal class MapDelegate(
-    private val geoBoundsChange: (GeoBounds) -> Unit,
-    private val markerClick: (Uuid) -> Unit
-) : NSObject(), MKMapViewDelegateProtocol {
-//    @ObjCSignatureOverride
-//    override fun mapView(mapView: MKMapView, didSelectAnnotation: MKAnnotationProtocol) {
-//        Log.d("", "didSelectAnnotation ${didSelectAnnotation.subtitle}")
-////        super.mapView(mapView, didSelectAnnotation)
-//        val id = didSelectAnnotation.subtitle?.toUUID() ?: return
-//        if (id.isNotEmpty())
-//            markerClick(id)
-//    }
-//
-//    @ObjCSignatureOverride
-//    override fun mapView(mapView: MKMapView, didDeselectAnnotation: MKAnnotationProtocol) {
-//        Log.d("", "didDeselectAnnotation ${didDeselectAnnotation.subtitle}")
-////        super.mapView(mapView, didSelectAnnotation)
-////        val id = didSelectAnnotation.subtitle?.toUUID() ?: return
-////        if (id.isNotEmpty())
-////            markerClick(id)
-//    }
 }

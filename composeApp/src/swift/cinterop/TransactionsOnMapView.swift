@@ -23,6 +23,8 @@ import Foundation
     }
 
     private var changeRegionCallback: ((Double, Double, Double, Double) -> Void)? = nil
+    private var transactionTapCallback: ((String) -> Void)? = nil
+    private let annotationReuseId: String = UUID().uuidString
 
     public func mapView(_ mapView: MKMapView, regionDidChangeAnimated: Bool) {
         print("mapView regionDidChangeAnimated \(regionDidChangeAnimated) \(mapView.region)")
@@ -35,11 +37,49 @@ import Foundation
         )
     }
 
+    // public func mapView(_ mapView: MKMapView, didSelect: MKAnnotationView) {
+    //     print("mapView didSelect \(didSelect)")
+    //     if let transactionAnnotation = didSelect.annotation as? TransactionAnnotation {
+    //         print("transaction select \(transactionAnnotation.Id)")
+    //     }
+    // }
+
+    public func mapView(_ mapView: MKMapView, viewFor annotation: MKAnnotation) -> MKAnnotationView? {
+        guard annotation is TransactionAnnotation else {
+            return nil
+        }
+        var annotationView = mapView.dequeueReusableAnnotationView(withIdentifier: annotationReuseId)
+        if annotationView == nil {
+            annotationView = MKMarkerAnnotationView(annotation: annotation, reuseIdentifier: annotationReuseId)
+            // annotationView = MKPinAnnotationView(annotation: annotation, reuseIdentifier: annotationReuseId)
+            annotationView?.canShowCallout = true
+            let btn = UIButton(type: .detailDisclosure)
+            annotationView?.rightCalloutAccessoryView = btn
+        } else {
+            annotationView?.annotation = annotation
+        }
+
+        return annotationView
+    }
+
+    public func mapView(_ mapView: MKMapView, annotationView view: MKAnnotationView, calloutAccessoryControlTapped control: UIControl) {
+        print("mapView annotationView view \(view)")
+        guard let transactionAnnotation = view.annotation as? TransactionAnnotation else {
+            return
+        }
+        print("Id=\(transactionAnnotation.Id)")
+        transactionTapCallback?(transactionAnnotation.Id)
+    }
+
     @objc public func setChangeRegion(callback: @escaping (Double, Double, Double, Double) -> Void) {
         changeRegionCallback = callback
     }
 
-    @objc public func resetChangeRegionCallback() {
+    @objc public func setTransactionTap(callback: @escaping (String) -> Void) {
+        transactionTapCallback = callback
+    }
+
+    @objc public func resetCallbacks() {
         changeRegionCallback = nil
     }
 
