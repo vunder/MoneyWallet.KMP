@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.map.presentation
 
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -53,18 +52,17 @@ actual fun TransactionsOnMapContent(
         }
     }
 
+    LaunchedEffect(myLocationEnabled) {
+        mapComponent.showsUserLocation = myLocationEnabled
+    }
+
     UIKitView(
         factory = {
             Log.d("", "factory")
-            mapComponent.apply {
-                showsUserLocation = myLocationEnabled
-            }
+            mapComponent
         },
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier,
         update = { mapView ->
-            Log.d("", "onUpdate with ${points.size} transactions")
-//            if (myLocationEnabled)
-//                mapView.showsUserLocation = true
 ////
 //////            mapView?.setCamera(MKMapCamera.camera().setCenterCoordinate())
 //////            mapView?.setMapType(MKMapTypeStandard)
@@ -97,9 +95,6 @@ actual fun TransactionsOnMapContent(
                 )
                 mapView.addAnnotation(p)
             }
-        },
-        onReset = {
-            Log.d("", "onReset")
         },
         onRelease = { mapView ->
             Log.d("", "onRelease")

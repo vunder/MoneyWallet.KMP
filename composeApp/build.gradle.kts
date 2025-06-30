@@ -134,6 +134,7 @@ kotlin {
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
+            binaryOption("bundleId", "ru.alexeystarchikov.moneywallet")
             isStatic = true
             // Required when using NativeSQLiteDriver
             linkerOpts.add("-lsqlite3")
@@ -671,6 +672,8 @@ compose.desktop {
                         <string>So the user can add information at what place the payment was made</string>
                         <key>NSFaceIDUsageDescription</key>
                         <string>So the user can restrict access to the app</string>
+                        <key>CFBundleIdentifier</key>
+                        <string>ru.alexeystarchikov.moneywallet</string>
                         <key>CFBundleVersion</key>
                         <string>${getVersionCode()}</string>
                         """.trimIndent()
