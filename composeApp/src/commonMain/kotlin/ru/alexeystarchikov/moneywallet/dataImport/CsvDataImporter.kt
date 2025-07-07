@@ -2,7 +2,8 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.toBigDecimal
-import de.halfbit.csv.Csv
+import de.halfbit.csv.CsvNoHeader
+import de.halfbit.csv.CsvWithHeader
 import io.ktor.utils.io.core.readText
 import kotlinx.coroutines.Job
 import kotlinx.datetime.LocalDateTime
@@ -78,7 +79,12 @@ class CsvDataImporter {
         val dataResolver = ImportDataResolver.create(database)
 
         database.runInTransaction {
-            val csv = Csv.parserCsvText(source.readText())
+            val csv = if (skipFirstLine)
+                CsvNoHeader.fromCsvText(source.readText())
+            else
+                CsvWithHeader.fromCsvText(source.readText())
+            if (csv == null)
+                return@runInTransaction
 //            csvReader { delimiter = separator }.openAsync(inputStream) {
             var row = 0
 //                if (skipFirstLine) {

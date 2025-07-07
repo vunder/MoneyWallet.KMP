@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dataExport
 
 import de.halfbit.csv.buildCsv
 import io.ktor.http.headers
+import io.ktor.util.valuesOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
@@ -105,10 +106,8 @@ class CsvDataExporter(
 //            writeRow(fieldsOrder.filter { it.value }.map { it.key.toString() })
 //        }
         val csvHeaders = buildCsv {
-            headers {
-                row {
-                    fieldsOrder.filter { it.value }.forEach { value(it.key.toString()) }
-                }
+            header {
+                fieldsOrder.filter { it.value }.forEach { column(it.key.toString()) }
             }
         }
         sink.writeString(csvHeaders.toCsvText(escapeWhitespaces = true))
@@ -235,7 +234,7 @@ class CsvDataExporter(
                 }
 
                 val csvRow = buildCsv {
-                    row {
+                    data {
                         row.values.forEach { x -> value(x ?: "") }
                     }
                 }
@@ -299,7 +298,7 @@ class CsvDataExporter(
                             }
                         }
                         val csvSplitRow = buildCsv {
-                            row {
+                            data {
                                 row.values.forEach { x -> value(x ?: "") }
                             }
                         }

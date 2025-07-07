@@ -2,13 +2,11 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import androidx.collection.mutableObjectListOf
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import de.halfbit.csv.Csv
+import de.halfbit.csv.CsvWithHeader
 import io.ktor.utils.io.readText
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.io.RawSource
 import kotlinx.io.Source
-import kotlinx.io.buffered
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.zero
@@ -24,11 +22,12 @@ class CsvColumnAnalyzer {
         val fields = mutableObjectListOf<DataField>()
         var headersSize = 0
 
-        val csv = Csv.parserCsvText(source.peek().readText())
+        val csv = CsvWithHeader.fromCsvText(source.peek().readText())
+            ?: return false
         headersSize = csv.header.size
-        csv.header.forEach { value ->
+        csv.header.forEach { column ->
             val field = try {
-                DataField.valueOf(value)
+                DataField.valueOf(column.name)
             } catch (ex: Throwable) {
                 DataField.Ignore
             }
@@ -55,10 +54,11 @@ class CsvColumnAnalyzer {
     ): List<FieldPositionInfo> {
         val result = mutableListOf<FieldPositionInfo>()
 
-        val csv = Csv.parserCsvText(source.readText())
-        for ((index, value) in csv.header.withIndex()) {
+        val csv = CsvWithHeader.fromCsvText(source.readText())
+            ?: return emptyList()
+        for (column in csv.header) {
             val field = try {
-                val fld = DataField.valueOf(value)
+                val fld = DataField.valueOf(column.name)
                 if (result.find { it.field == fld } == null)
                     fld
                 else
@@ -66,7 +66,7 @@ class CsvColumnAnalyzer {
             } catch (ex: Throwable) {
                 DataField.Ignore
             }
-            result.add(FieldPositionInfo(index, field, value))
+            result.add(FieldPositionInfo(column.index, field, column.name))
         }
 
 //        csvReader { delimiter = separator.first() }.open(inputStream) {
@@ -113,7 +113,8 @@ class CsvColumnAnalyzer {
         val dbFirstAccount = database.accountDao.first()
         val dbCurrencies = database.currencyRepo.observeAll.first()
 
-        val csv = Csv.parserCsvText(source.readText())
+        val csv = CsvWithHeader.fromCsvText(source.readText())
+            ?: return Pair(emptyList(), 0)
         csv.data.forEach { line ->
             ++rowsCount
 
