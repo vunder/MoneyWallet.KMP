@@ -1,1 +1,1 @@
-./gradlew bundleHuaweiRelease publishHuaweiAppGalleryHuaweiRelease
+./gradlew bundleHuaweiRelease; ./gradlew publishHuaweiAppGalleryHuaweiRelease

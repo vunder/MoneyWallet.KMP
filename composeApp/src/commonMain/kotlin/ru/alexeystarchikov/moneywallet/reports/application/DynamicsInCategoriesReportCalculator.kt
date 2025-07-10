@@ -12,6 +12,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -156,8 +157,11 @@ class DynamicsInCategoriesReportCalculator(
                 )
                 chartItem.months.add(item)
                 itemStartDate = itemEndDate
-                val dateProgress = 1 - itemEndDate.date.daysUntil(dates[1].date) / totalDate
-                progress((100 * dateProgress * i / categories.size).toInt())
+                val dateProgress =
+                    (1 - itemEndDate.date.daysUntil(dates[1].date) / totalDate).coerceAtMost(1f)
+                val currentCategoryProgress = 1.0 / categories.size * dateProgress
+                Log.d("", "dateProgress=$dateProgress category=$i")
+                progress((100 * (i.toFloat() / categories.size + currentCategoryProgress)).toInt())
             }
             items.add(chartItem)
         }

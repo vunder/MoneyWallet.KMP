@@ -40,7 +40,7 @@ class DailyExpensesReportCalculator(
     preferenceAccessor: TransactionPreferenceAccessor,
     platform: Platform
 ) : ReportCalculatorBase(configuration, database, preferenceAccessor, platform), ReportCalculator {
-    override val defaultDateRange: ReportDateRange = ReportDateRange.HalfYear
+    override val defaultDateRange: ReportDateRange = ReportDateRange.Year
 
     override suspend fun calculate(progress: (Int) -> Unit): ReportCalculationResult {
         if (database.transactionDao.noTransactions())
