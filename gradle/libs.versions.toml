@@ -14,6 +14,7 @@ compose-calendar = "2.7.0"
 compose-investigator = "1.5.11-0.2.1"
 build-konfig = "0.17.1"
 constraintlayout-compose-multiplatform = "0.6.0"
+constraintlayout-compose-android = "1.1.1"
 core-ktx = "1.16.0"
 datastore-preferences = "1.1.7"
 dotmimsync = "1.1.1-beta6"
@@ -22,7 +23,7 @@ glance = "1.1.1"
 android-material = "1.12.0"
 
 google-app-update-ktx = "2.1.0"
-google-play-services-basement = "18.7.0"
+google-play-services-basement = "18.7.1"
 google-publish = "3.12.1"
 google-review-ktx = "2.0.2"
 google-services = "4.4.3"
@@ -41,14 +42,14 @@ msal4j = "1.21.0"
 navigation-compose = "2.9.0-beta03"
 androidx-paging = "3.3.6"
 multiplatform-paging = "3.3.0-alpha02-0.5.1"
-play-services-base = "18.7.0"
+play-services-base = "18.7.2"
 play-services-maps = "19.2.0"
 reorderable = "2.5.1"
 room = "2.7.2"
 sqlite = "2.5.2"
-rustore-appupdate = "9.0.2"
-rustore-billingclient = "9.0.2"
-rustore-review = "9.0.2"
+rustore-appupdate = "9.1.0"
+rustore-billingclient = "9.1.0"
+rustore-review = "9.1.0"
 serialization = "1.8.1"
 startup-runtime = "1.2.0"
 work-runtime-ktx = "2.10.2"
@@ -71,7 +72,7 @@ windowsizeclass = "1.8.2"
 filekit = "0.10.0-beta04"
 connectivity = "2.1.0"
 cryptography-kotlin = "0.5.0"
-csv = "1.0"
+csv = "1.1"
 spmForKmp = "0.11.3"
 jxmapviewer2 = "2.8"
 
@@ -99,7 +100,8 @@ activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activ
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
 androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
 androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
-constraintlayout = { module = "tech.annexflow.compose:constraintlayout-compose-multiplatform", version.ref = "constraintlayout-compose-multiplatform" }
+constraintlayout-kmp = { module = "tech.annexflow.compose:constraintlayout-compose-multiplatform", version.ref = "constraintlayout-compose-multiplatform" }
+constraintlayout-android = { module = "androidx.constraintlayout:constraintlayout-compose", version.ref = "constraintlayout-compose-android" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
