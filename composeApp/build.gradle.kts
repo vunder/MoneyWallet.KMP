@@ -305,7 +305,7 @@ kotlin {
             implementation(libs.msal4j)
             implementation(libs.cryptography.jdk)
             implementation(libs.jxmapviewer2)
-            implementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
+            implementation(libs.constraintlayout.kmp) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
         }
         appleMain.dependencies {
             implementation(libs.cryptography.apple)
@@ -316,7 +316,7 @@ kotlin {
             implementation(libs.ktor.client.darwin)
             implementation(libs.paging.uikit)
             implementation(libs.connectivity.device)
-            implementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
+            implementation(libs.constraintlayout.kmp) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
         }
         commonTest {
             resources.srcDirs("$projectDir/schemas")
