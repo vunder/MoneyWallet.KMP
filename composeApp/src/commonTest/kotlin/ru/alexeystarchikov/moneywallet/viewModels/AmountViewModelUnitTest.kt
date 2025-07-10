@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.SavedStateHandle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toInt
 import kotlin.test.BeforeTest
@@ -637,4 +639,23 @@ class AmountViewModelUnitTest {
 
         assertTrue(sut.getCurrentNumber() > 0, "${sut.getCurrentNumber()} is not positive")
     }
+
+    @Test
+    fun `setup should handle correct numbers that in Double cannot hold entire decimal part`() =
+        runTest {
+            sut.setup(BigDecimal.parseString("-29.9"), 2, true)
+
+            assertEquals("-29.9", sut.currentNumber.first())
+        }
+
+    @Test
+    fun `setup should handle correct numbers that in Double cannot hold entire decimal part (from json)`() =
+        runTest {
+            val json =
+                "{\"significand\":{\"magnitude\":[299],\"sign\":\"NEGATIVE\"},\"exponent\":1,\"decimalMode\":{\"decimalPrecision\":3,\"roundingMode\":\"ROUND_HALF_AWAY_FROM_ZERO\",\"scale\":1}}"
+            val amount = Json.decodeFromString(BigDecimalArraySerializer, json)
+            sut.setup(amount, 2, true)
+
+            assertEquals("-29.9", sut.currentNumber.first())
+        }
 }

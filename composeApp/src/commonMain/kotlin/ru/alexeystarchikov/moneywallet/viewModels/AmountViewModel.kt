@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.math.absoluteValue
 import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.truncate
 
 class AmountViewModel(
@@ -99,7 +100,8 @@ class AmountViewModel(
             val amountSignFactor = if (amount.isNegative) -1 else 1
             if (difference > 10.0.pow(-precision.coerceAtLeast(2))) {
                 // Has decimal part
-                val decimalPart = truncate(difference * 10.0.pow(precision)).toInt()
+//                val decimalPart = truncate(difference * 10.0.pow(precision)).toInt()
+                val decimalPart = (difference * 10.0.pow(precision)).roundToInt()
                 setCurrentNumber(
                     BigDecimal.fromDouble(
                         (truncatedAmount + decimalPart * 10.0.pow(-precision)) * amountSignFactor,
