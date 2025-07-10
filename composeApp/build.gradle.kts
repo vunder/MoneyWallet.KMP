@@ -605,7 +605,7 @@ dependencies {
     googleImplementation(libs.play.review.ktx)
     googleImplementation(libs.maps.compose)
     googleImplementation(libs.maps.compose.util)
-    googleImplementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
+    googleImplementation(libs.constraintlayout.kmp) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
     //RuStore
     rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.review)
@@ -615,6 +615,7 @@ dependencies {
     rustoreImplementation(libs.rustore.appupdate)
     rustoreImplementation(libs.maps.compose)
     rustoreImplementation(libs.maps.compose.util)
+    rustoreImplementation(libs.constraintlayout.android)
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
     huaweiImplementation(libs.hms.location)
@@ -624,7 +625,7 @@ dependencies {
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation(libs.hms.appservice)
     huaweiImplementation(libs.hms.scanplus)
-    huaweiImplementation(libs.constraintlayout) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
+    huaweiImplementation(libs.constraintlayout.kmp) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
 }
 
 compose.desktop {
