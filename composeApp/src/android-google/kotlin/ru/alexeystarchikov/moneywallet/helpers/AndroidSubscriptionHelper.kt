@@ -189,7 +189,8 @@ class AndroidSubscriptionHelper(
                 .build()
         googleBillingClient!!.queryProductDetailsAsync(queryProductDetailsParams) { billingResult, list ->
             if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                val productDetails = list.first { it.productId == SyncInfo.SUBSCRIPTION_ID }
+                val productDetails =
+                    list.productDetailsList.first { it.productId == SyncInfo.SUBSCRIPTION_ID }
                 val billingFlowParams = BillingFlowParams.newBuilder()
                     .setProductDetailsParamsList(
                         listOf(
