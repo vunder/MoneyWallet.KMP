@@ -268,7 +268,7 @@ object PreferencesHelper {
 
                             ReportConfiguration.CurrencyIdName, ReportConfiguration.AccountIdName -> {
                                 val v = when (valueRoot.text()) {
-                                    null, "null" -> emptyGuid()
+                                    "", "null" -> emptyGuid()
                                     else -> valueRoot.text().toUUID()
                                 }
                                 if (v.isEmpty())

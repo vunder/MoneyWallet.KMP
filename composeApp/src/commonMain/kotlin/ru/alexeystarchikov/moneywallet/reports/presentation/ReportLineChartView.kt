@@ -128,9 +128,9 @@ fun ReportLineChartView(
                 Box(Modifier.drawBehind {
                     drawCircle(color = color, radius = 10f, alpha = 0.5f)
                 }) {
-                    var modifier = Modifier.padding(bottom = 30.dp)
+                    var textModifier = Modifier.padding(bottom = 30.dp)
                     if (list.isNotEmpty() && list.first() is IPercentageChange) {
-                        modifier = modifier
+                        textModifier = textModifier
                             .hoverableElement {
                                 list
                                     .find { x ->
@@ -146,13 +146,13 @@ fun ReportLineChartView(
                                                 if (item.isPositive)
                                                     ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
                                                 else
-                                                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                                                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
                                         )
                                     }
                             }
                     }
                     Text(
-                        modifier = modifier,
+                        modifier = textModifier,
                         text = currency.amountToText(BigDecimal.fromFloat(it.y)),
                         style = MaterialTheme.typography.bodySmall
                     )
