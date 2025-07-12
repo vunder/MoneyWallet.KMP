@@ -30,6 +30,15 @@ class AccountRepository(private val dao: AccountDao) {
             .filter { it.all { item -> item.balance != null } }
     }
 
+    val allWithBalanceNoCache by lazy {
+        dao.all
+            .onEach { items ->
+                items.filter { it.balance == null }
+                    .forEach { updateAccountBalance(it) }
+            }
+            .filter { it.all { item -> item.balance != null } }
+    }
+
     val groupsWithDetails by lazy {
         dao.groupsWithDetails()
             .onEach { Log.d("dao", "AccountRepository.groupsWithDetails before sharing") }

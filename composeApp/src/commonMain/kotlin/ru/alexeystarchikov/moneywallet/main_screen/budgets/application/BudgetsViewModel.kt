@@ -4,20 +4,28 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.DayOfWeekNames
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
+import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -32,9 +40,11 @@ import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class BudgetsViewModel(
     private val database: MoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor
@@ -51,8 +61,12 @@ class BudgetsViewModel(
         monthName(MonthNames(currentPlatform.getMonthNames()))
     }
 
+    private val _tableNotification = MutableStateFlow(0)
+    private val triggerFlow = merge(flowOf(1), _tableNotification)
+    private val sourceBudgetsFlow = triggerFlow.flatMapLatest { database.budgetDao.allObservable }
+
     private val _budgetsFlow = combine(
-        database.budgetRepo.all,
+        sourceBudgetsFlow,
         database.currencyRepo.mainCurrency
     ) { budgets, currency ->
         val today = currentLocalDateTime().date.atTime(0, 0)
@@ -149,5 +163,15 @@ class BudgetsViewModel(
             return true
         }
         return false
+    }
+
+    init {
+        viewModelScope.launch {
+            EventsReceiver().subscribe<SyncNotification> {
+                if (it.tableName == "Budget") {
+                    _tableNotification.update { x -> x + 1 }
+                }
+            }
+        }
     }
 }

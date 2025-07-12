@@ -5,15 +5,21 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -24,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.max
 import kotlin.math.min
@@ -39,8 +46,13 @@ class AccountListViewModel(
     private val widgetHelper: WidgetHelper,
     private val backgroundWorkerHelper: BackgroundWorkerHelper,
 ) : ViewModel() {
+    private val _tableNotification = MutableStateFlow(0)
+    private val triggerFlow = merge(flowOf(1), _tableNotification)
+    private val sourceAccountsFlow =
+        triggerFlow.flatMapLatest { database.accountRepo.allWithBalanceNoCache }
+
     private val accountsFlow = combine(
-        database.accountRepo.allWithBalance.map { it.toMutableList() },
+        sourceAccountsFlow.map { it.toMutableList() },
         appPreferenceAccessor.accountsOrderFlow,
         appPreferenceAccessor.showClosedAccountsFlow
     ) { accounts, order, showClosed ->
@@ -110,4 +122,14 @@ class AccountListViewModel(
                 widgetHelper.updateAllWidgets()
             }
         }
+
+    init {
+        viewModelScope.launch {
+            EventsReceiver().subscribe<SyncNotification> {
+                if (it.tableName == "Account") {
+                    _tableNotification.update { x -> x + 1 }
+                }
+            }
+        }
+    }
 }
