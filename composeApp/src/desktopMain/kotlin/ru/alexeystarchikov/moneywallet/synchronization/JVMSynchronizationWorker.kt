@@ -579,6 +579,7 @@ class JVMSynchronizationWorker(
             }
             var currencyUpdated = false
             var accountsUpdated = false
+            var transactionsUpdated = false
             var schedulesUpdated = false
             var budgetsUpdated = false
 
@@ -621,6 +622,9 @@ class JVMSynchronizationWorker(
                                 || args.tableChangesApplied.tableName == "BudgetCategory"
                                 || args.tableChangesApplied.tableName == "BudgetReceiver"
                                 || args.tableChangesApplied.tableName == "BudgetTag"
+                        transactionsUpdated = transactionsUpdated
+                                || args.tableChangesApplied.tableName == "Transaction"
+                                || args.tableChangesApplied.tableName == "Split"
                         schedulesUpdated = schedulesUpdated
                                 || args.tableChangesApplied.tableName == "ScheduledTransaction"
                                 || args.tableChangesApplied.tableName == "ScheduledSplit"
@@ -772,6 +776,8 @@ class JVMSynchronizationWorker(
                 Log.d("sync", "Sending accounts change notification")
                 GlobalBus.post(SyncNotification("Account"))
             }
+            if (transactionsUpdated)
+                GlobalBus.post(SyncNotification("Transaction"))
             if (schedulesUpdated)
                 GlobalBus.post(SyncNotification("ScheduledTransaction"))
             if (budgetsUpdated)

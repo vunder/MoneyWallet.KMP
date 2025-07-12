@@ -34,6 +34,8 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionFilter
@@ -53,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.uuid.Uuid
 
@@ -78,7 +81,7 @@ class TransactionsListViewModel(
     private val _interpolatedSearchPattern =
         _searchPattern.debounce(400).distinctUntilChanged().map { it.trim() }
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
-    private val _forceUpdate = MutableStateFlow(0)
+    private val _forceTransactionsUpdate = MutableStateFlow(0)
 
     val reviewType = _reviewTypeFlow.filterNotNull().map { ReviewType.valueOf(it) }
     val searchText = _searchPattern
@@ -106,23 +109,23 @@ class TransactionsListViewModel(
             val dateEnd: LocalDateTime
             when {
                 params.reviewType.isDay -> {
-                    dateStart = reviewHelper.dayStart!!
-                    dateEnd = reviewHelper.dayEnd!!
+                    dateStart = reviewHelper.dayStart
+                    dateEnd = reviewHelper.dayEnd
                 }
 
                 params.reviewType.isWeek -> {
-                    dateStart = reviewHelper.weekStart!!
-                    dateEnd = reviewHelper.weekEnd!!
+                    dateStart = reviewHelper.weekStart
+                    dateEnd = reviewHelper.weekEnd
                 }
 
                 params.reviewType.isYear -> {
-                    dateStart = reviewHelper.yearStart!!
-                    dateEnd = reviewHelper.yearEnd!!
+                    dateStart = reviewHelper.yearStart
+                    dateEnd = reviewHelper.yearEnd
                 }
 
                 else -> { //if (reviewType.isMonth()) {
-                    dateStart = reviewHelper.monthStart!!
-                    dateEnd = reviewHelper.monthEnd!!
+                    dateStart = reviewHelper.monthStart
+                    dateEnd = reviewHelper.monthEnd
                 }
             }
             filters.add(TransactionFilter.DateRangeFilter(dateStart, dateEnd))
@@ -158,7 +161,7 @@ class TransactionsListViewModel(
     }
 
     val transactions: Flow<PagingData<TransactionUiModel>> = commonParameters
-        .combine(_forceUpdate) { source, _ -> paramsToFilters(source) }
+        .combine(_forceTransactionsUpdate) { source, _ -> paramsToFilters(source) }
         .flatMapLatest {
             val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
             val dateFormat = transactionPrefsAccessor.dateFormatFlow.first().let { fmt ->
@@ -357,9 +360,19 @@ class TransactionsListViewModel(
             useCasesFactory.getRemoveLocationUseCase()(getSelectedIds(_selectedIds.value))
         clearSelectedIds()
         if (hasChanged)
-            _forceUpdate.update { it + 1 }
+            _forceTransactionsUpdate.update { it + 1 }
     }
 
     val transactionOperations = applicationPrefsAccessor.transactionOperationsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, TransactionOperations.DefaultSet)
+
+    init {
+        viewModelScope.launch {
+            EventsReceiver().subscribe<SyncNotification> {
+                if (it.tableName == "Transaction") {
+                    _forceTransactionsUpdate.update { x -> x + 1 }
+                }
+            }
+        }
+    }
 }

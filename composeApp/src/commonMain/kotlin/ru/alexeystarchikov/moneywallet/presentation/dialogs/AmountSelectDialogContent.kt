@@ -34,6 +34,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -123,7 +124,10 @@ private fun AmountSelectDialogContentInternal(
                 if (event.type == KeyEventType.KeyDown || event.key == Key.Unknown)
                     return@onKeyEvent false
 
-                Log.d("", "onKeyEvent $event")
+                Log.d(
+                    "",
+                    "onKeyEvent with key=${event.key}[${event.key.keyCode}] type=${event.type} utf16CodePoint=${event.utf16CodePoint} - $event"
+                )
                 val keyCode = event.key
                 when {
                     keyCode == Key.Eight && event.isShiftPressed ->

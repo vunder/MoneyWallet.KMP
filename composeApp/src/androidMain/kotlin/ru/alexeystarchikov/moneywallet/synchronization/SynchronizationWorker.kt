@@ -604,6 +604,7 @@ class SynchronizationWorker(
             }
             var currencyUpdated = false
             var accountsUpdated = false
+            var transactionsUpdated = false
             var schedulesUpdated = false
             var budgetsUpdated = false
 
@@ -649,6 +650,9 @@ class SynchronizationWorker(
                         schedulesUpdated = schedulesUpdated
                                 || args.tableChangesApplied.tableName == "ScheduledTransaction"
                                 || args.tableChangesApplied.tableName == "ScheduledSplit"
+                        transactionsUpdated = transactionsUpdated
+                                || args.tableChangesApplied.tableName == "Transaction"
+                                || args.tableChangesApplied.tableName == "Split"
                     }
                     localOrchestrator.onApplyChangesFailed { args ->
                         // For Account table always resetting Balance field
@@ -795,6 +799,8 @@ class SynchronizationWorker(
                 Log.d("sync", "Sending accounts change notification")
                 GlobalBus.post(SyncNotification("Account"))
             }
+            if (transactionsUpdated)
+                GlobalBus.post(SyncNotification("Transaction"))
             if (schedulesUpdated)
                 GlobalBus.post(SyncNotification("ScheduledTransaction"))
             if (budgetsUpdated)

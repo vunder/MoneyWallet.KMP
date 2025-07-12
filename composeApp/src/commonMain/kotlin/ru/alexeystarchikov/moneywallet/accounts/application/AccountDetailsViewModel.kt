@@ -36,7 +36,9 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
+import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountInterestParameters
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
@@ -70,6 +72,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.uuid.Uuid
@@ -414,4 +417,14 @@ class AccountDetailsViewModel(
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
             onResult(getAccountInterestInfoUseCase(accountId))
         }
+
+    init {
+        viewModelScope.launch {
+            EventsReceiver().subscribe<SyncNotification> {
+                if (it.tableName == "Transaction") {
+                    _forceTransactionsUpdate.update { x -> x + 1 }
+                }
+            }
+        }
+    }
 }
