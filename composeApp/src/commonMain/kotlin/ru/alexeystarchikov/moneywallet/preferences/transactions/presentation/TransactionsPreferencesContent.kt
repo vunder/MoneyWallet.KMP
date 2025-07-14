@@ -36,10 +36,8 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import io.ktor.client.HttpClient
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import moneywallet.composeapp.generated.resources.AccountText
 import moneywallet.composeapp.generated.resources.AmountText
 import moneywallet.composeapp.generated.resources.CategoryText
@@ -333,7 +331,7 @@ fun TransactionsPreferencesContent(
             )
         }
 
-        if (viewModel.isRussian) {
+        if (viewModel.hasQrScanFeature) {
             PrefsDivider()
 
             SettingsGroup(name = stringResource(Res.string.prefs_trn_scan_receipt_category)) {
@@ -341,7 +339,7 @@ fun TransactionsPreferencesContent(
                     value = showQrScanIcon,
                     onChange = {
                         viewModel.setShowQrScanIcon(it)
-                        if (viewModel.isRussian) {
+                        if (viewModel.hasQrScanFeature) {
                             if (it) {
                                 viewModel.installQrCodeScanShortcut()
                             } else {

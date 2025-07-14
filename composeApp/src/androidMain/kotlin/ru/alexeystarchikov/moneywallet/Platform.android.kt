@@ -18,6 +18,8 @@ class AndroidPlatform : Platform {
     override val name: String = "Android ${Build.VERSION.RELEASE} SDK ${Build.VERSION.SDK_INT}"
     override val deviceName: String = "${Build.MANUFACTURER}, ${Build.BRAND}, ${Build.MODEL}"
     override val platform: String = BuildKonfig.FLAVOR
+    override val isDebug: Boolean
+        get() = BuildConfig.DEBUG
 
     override val language: String
         get() = Locale.getDefault().language

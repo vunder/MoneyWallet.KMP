@@ -28,6 +28,8 @@ class JVMPlatform : Platform {
         append(' ')
         append("java.runtime.version=${System.getProperty("java.runtime.version")}")
     }
+    override val isDebug: Boolean
+        get() = false
 
     override val language: String
         get() = Locale.getDefault().language

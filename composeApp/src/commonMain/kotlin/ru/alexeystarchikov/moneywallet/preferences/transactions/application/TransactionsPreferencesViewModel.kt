@@ -104,9 +104,10 @@ class TransactionsPreferencesViewModel(
         preferenceAccessor.setGenerateTransactionNumber(value)
     }
 
-    val isRussian: Boolean
-        get() = appPreferenceAccessor.isRussian
-                && platform.country.equals("Russia", ignoreCase = true)
+    val hasQrScanFeature: Boolean
+        get() = (appPreferenceAccessor.isRussian
+                && platform.country.equals("Russia", ignoreCase = true))
+                || platform.isDebug
 
     val showQrScanIcon = appPreferenceAccessor.showQrScanIconFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)

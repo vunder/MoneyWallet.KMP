@@ -11,12 +11,16 @@ import platform.Foundation.NSTimeZone
 import platform.Foundation.preferredLanguages
 import platform.Foundation.secondsFromGMT
 import platform.UIKit.UIDevice
+import kotlin.experimental.ExperimentalNativeApi
 
+@OptIn(ExperimentalNativeApi::class)
 class IOSPlatform : Platform {
     override val name: String =
         UIDevice.currentDevice.systemName + " " + UIDevice.currentDevice.systemVersion
     override val deviceName: String = UIDevice.currentDevice.model
     override val platform: String = "ios"
+    override val isDebug: Boolean
+        get() = kotlin.native.Platform.isDebugBinary
 
     override val language: String
         get() {
