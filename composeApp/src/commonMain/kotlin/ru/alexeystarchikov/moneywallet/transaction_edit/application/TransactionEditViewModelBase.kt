@@ -743,9 +743,11 @@ abstract class TransactionEditViewModelBase(
 
     init {
         val df = platform.shortDateFormat
-        val df1 = df.replace("a", "").trim()
+        val df1 = df.replace(" a", "").trim()
         val tf = platform.shortTimeFormat
-        val tf1 = tf.replace('h', 'H')
+        val tf1 = tf
+            .replace('h', 'H')
+            .replace(" a", "").trim()
         try {
             _dateFormat = LocalDate.Format { byUnicodePattern(df) }
         } catch (ex: Throwable) {
