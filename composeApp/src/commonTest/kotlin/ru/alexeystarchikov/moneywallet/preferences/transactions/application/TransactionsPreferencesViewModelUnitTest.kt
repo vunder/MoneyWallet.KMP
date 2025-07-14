@@ -16,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class TransactionsPreferencesViewModelUnitTest {
@@ -55,7 +54,9 @@ class TransactionsPreferencesViewModelUnitTest {
             every { installQrCodeScanShortcut() } returns Unit
             every { removeQrCodeScanShortcut() } returns Unit
         }
-        platformMock = mock()
+        platformMock = mock {
+            every { isDebug } returns false
+        }
 
         sut = TransactionsPreferencesViewModel(
             preferenceAccessorMock,
@@ -258,34 +259,36 @@ class TransactionsPreferencesViewModelUnitTest {
     }
 
     @Test
-    fun `isRussian should be true when prefs is russian and country is Russia`() {
+    fun `hasQrScanFeature should be true when prefs is russian and country is Russia`() {
         every { appPreferenceAccessorMock.isRussian } returns true
         every { platformMock.country } returns "Russia"
 
-        assertTrue(sut.isRussian)
+        assertTrue(sut.hasQrScanFeature)
     }
 
     @Test
-    fun `isRussian should be true when prefs is russian and country is russia`() {
+    fun `hasQrScanFeature should be true when prefs is russian and country is russia`() {
         every { appPreferenceAccessorMock.isRussian } returns true
         every { platformMock.country } returns "russia"
 
-        assertTrue(sut.isRussian)
+        assertTrue(sut.hasQrScanFeature)
     }
 
     @Test
-    fun `isRussian should be false when prefs is not russian and country is Russia`() {
+    fun `hasQrScanFeature should be true when prefs is not russian and country is Russia but DEBUG`() {
         every { appPreferenceAccessorMock.isRussian } returns false
         every { platformMock.country } returns "Russia"
+        every { platformMock.isDebug } returns true
 
-        assertFalse(sut.isRussian)
+        assertTrue(sut.hasQrScanFeature)
     }
 
     @Test
-    fun `isRussian should be false when prefs is russian and country is not Russia`() {
+    fun `hasQrScanFeature should be true when prefs is russian and country is not Russia bug DEBUG`() {
         every { appPreferenceAccessorMock.isRussian } returns true
         every { platformMock.country } returns "Foo"
+        every { platformMock.isDebug } returns true
 
-        assertFalse(sut.isRussian)
+        assertTrue(sut.hasQrScanFeature)
     }
 }
