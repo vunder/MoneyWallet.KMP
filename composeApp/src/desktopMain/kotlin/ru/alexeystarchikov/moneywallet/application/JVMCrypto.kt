@@ -6,8 +6,6 @@ import kotlinx.io.asInputStream
 import kotlinx.io.buffered
 import kotlinx.io.readByteArray
 import ru.alexeystarchikov.moneywallet.domain.Crypto
-import ru.alexeystarchikov.moneywallet.domain.Progress
-import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.nio.charset.StandardCharsets
 import javax.crypto.Cipher

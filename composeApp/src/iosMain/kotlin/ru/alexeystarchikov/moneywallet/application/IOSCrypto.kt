@@ -35,6 +35,7 @@ class IOSCrypto : Crypto {
         val key = aesCbc.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, KEY)
         key.cipher().encryptingSourceWithIv(SALT, inputStream).use { encryptedSource ->
             outputStream.transferFrom(encryptedSource)
+            outputStream.flush()
         }
         return@runBlocking true
     }

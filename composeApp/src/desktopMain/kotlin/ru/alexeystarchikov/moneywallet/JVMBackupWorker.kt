@@ -115,6 +115,7 @@ class JVMBackupWorker(
                         reportEnumerator,
                         storageProvider,
                         databaseFullPath,
+                        fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
                         encryptedBackupPath,
                         false
                     )

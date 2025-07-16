@@ -140,6 +140,7 @@ class BackupWorker(
                         reportEnumerator,
                         storageProvider,
                         databaseFullPath,
+                        fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
                         encryptedBackupPath,
                         syncEnabled = syncPreferences.syncEnabledFlow.first(),
                         performVacuum = false

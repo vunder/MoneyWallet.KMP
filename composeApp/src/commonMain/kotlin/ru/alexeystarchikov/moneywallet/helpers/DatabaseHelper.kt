@@ -147,6 +147,7 @@ object DatabaseHelper {
         reportEnumerator: ReportEnumerator,
         storageProvider: CustomReportStorageProvider,
         databaseFileFullPath: Path,
+        databaseCopyFile: Path,
         outputFilePath: Path,
         syncEnabled: Boolean,
         performVacuum: Boolean = true
@@ -166,10 +167,12 @@ object DatabaseHelper {
         }
 
         Log.d("db helper", "prepare: file copy start")
-        val databaseCopyFile = "dbBackup_${Uuid.new()}.sqlite"
-        SystemFileSystem.sink(Path(databaseCopyFile)).use { sink ->
+//        val databaseCopyFile = "dbBackup_${Uuid.new()}.sqlite"
+        SystemFileSystem.sink(databaseCopyFile).use { sink ->
             SystemFileSystem.source(databaseFileFullPath).use { source ->
-                source.buffered().transferTo(sink)
+                source.buffered().use { b ->
+                    b.transferTo(sink)
+                }
             }
         }
         Log.d("db helper", "prepare: file copy finish")
@@ -177,14 +180,14 @@ object DatabaseHelper {
         if (syncEnabled) {
             try {
                 Log.d("db helper", "prepare: disableSync start")
-                BundledSQLiteDriver().open(databaseCopyFile).use { it.disableSync() }
+                BundledSQLiteDriver().open(databaseCopyFile.toString()).use { it.disableSync() }
                 Log.d("db helper", "prepare: disableSync finish")
             } catch (e: Exception) {
                 CrashesHelper.logError(
                     e,
                     "DatabaseHelper.prepareDatabaseBackup.deprovision"
                 )
-                SystemFileSystem.delete(Path(databaseCopyFile))
+                SystemFileSystem.delete(databaseCopyFile)
                 SystemFileSystem.delete(Path("$databaseCopyFile-journal"))
                 Log.d("db helper", "prepare: error")
                 return false
@@ -194,13 +197,13 @@ object DatabaseHelper {
         // Encrypting data
         return try {
             Log.d("db helper", "prepare: encrypt start")
-            SystemFileSystem.source(Path(databaseCopyFile)).use { source ->
+            SystemFileSystem.source(databaseCopyFile).use { source ->
                 SystemFileSystem.sink(outputFilePath).use { sink ->
                     getCrypto().encrypt(source.buffered(), sink.buffered())
                     Log.d("db helper", "prepare: encrypt finish")
                 }
             }
-            SystemFileSystem.delete(Path(databaseCopyFile))
+            SystemFileSystem.delete(databaseCopyFile)
             SystemFileSystem.delete(Path("$databaseCopyFile-journal"), false)
             Log.d("db helper", "prepare: finish")
             true
