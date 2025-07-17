@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.models.BudgetType
@@ -112,14 +113,14 @@ class BudgetTypeHelper {
             if (mEnd!! > mStart!!) {
                 var day = min(max(1, min(daysInMonth, max(1, mEnd!!))), daysInMonth)
                 setDateEnd(
-                    LocalDate(date.year, date.monthNumber, day).plus(1, DateTimeUnit.DAY)
+                    LocalDate(date.year, date.month, day).plus(1, DateTimeUnit.DAY)
                 )
                 day = min(daysInMonth, max(1, mStart!!))
-                setDateStart(LocalDate(date.year, date.monthNumber, day))
+                setDateStart(LocalDate(date.year, date.month, day))
             } else {
                 if (date.day > mEnd!!) {
                     var day = min(max(1, min(daysInMonth, max(1, mStart!!))), daysInMonth)
-                    setDateStart(LocalDate(date.year, date.monthNumber, day))
+                    setDateStart(LocalDate(date.year, date.month, day))
                     val nextMonthAfterStartDate = dateEnd.date.plus(1, DateTimeUnit.MONTH)
                     daysInMonth =
                         nextMonthAfterStartDate.daysInMonth()// calendar.getActualMaximum(Calendar.DAY_OF_MONTH)
@@ -127,13 +128,13 @@ class BudgetTypeHelper {
                     setDateEnd(
                         LocalDate(
                             nextMonthAfterStartDate.year,
-                            nextMonthAfterStartDate.monthNumber,
+                            nextMonthAfterStartDate.month,
                             day
                         )
                     )
                 } else {
                     var day = min(daysInMonth, max(1, mEnd!!))
-                    setDateEnd(LocalDate(date.year, date.monthNumber, day))
+                    setDateEnd(LocalDate(date.year, date.month, day))
                     val nextDayAfterEndDate = dateEnd.date.plus(1, DateTimeUnit.DAY)
                     daysInMonth = nextDayAfterEndDate.daysInMonth()
                     day = min(daysInMonth, max(1, mStart!!))
@@ -141,7 +142,7 @@ class BudgetTypeHelper {
                     setDateStart(
                         LocalDate(
                             previousMonth.year,
-                            previousMonth.monthNumber,
+                            previousMonth.month,
                             day
                         )
                     )
@@ -154,7 +155,7 @@ class BudgetTypeHelper {
             if (mEnd!! > mStart!!) {
                 setDateStart(LocalDate(date.year, mStart!!, 1))
             } else {
-                if (date.monthNumber > mEnd!!) {
+                if (date.month.number > mEnd!!) {
                     setDateStart(LocalDate(date.year, mStart!!, 1))
                     setDateEnd(dateEnd.date.plus(1, DateTimeUnit.YEAR))
                 } else {

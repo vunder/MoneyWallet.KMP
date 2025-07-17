@@ -21,7 +21,6 @@ import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
-import kotlinx.datetime.Instant
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
@@ -39,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import kotlin.time.Instant
 
 @OptIn(ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class)
 @Composable

@@ -21,7 +21,7 @@ fun ScheduleType.getNextPayDate(
 ): LocalDateTime {
     var nextPayDate = lastDate
     var maxPeriodDate = currentLocalDateTime().let {
-        LocalDate(it.year, it.monthNumber, it.date.daysInMonth()).atTime(it.time)
+        LocalDate(it.year, it.month, it.date.daysInMonth()).atTime(it.time)
     }
     var startCalendar = startDate
     if (this === ScheduleType.EveryDay) {
@@ -62,7 +62,7 @@ fun ScheduleType.getNextPayDate(
         maxPeriodDate = nextPayDate
         maxPeriodDate = LocalDate(
             maxPeriodDate.year,
-            maxPeriodDate.monthNumber,
+            maxPeriodDate.month,
             maxPeriodDate.daysInMonth()
         ).atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.EveryNMonths) {
@@ -73,7 +73,7 @@ fun ScheduleType.getNextPayDate(
         maxPeriodDate = nextPayDate
         maxPeriodDate = LocalDate(
             maxPeriodDate.year,
-            maxPeriodDate.monthNumber,
+            maxPeriodDate.month,
             maxPeriodDate.daysInMonth()
         ).atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.LastDayOfEveryMonth) {
@@ -81,7 +81,7 @@ fun ScheduleType.getNextPayDate(
         if (payedCount > 0)
             nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.MONTH).atTime(nextPayDate.time)
         nextPayDate =
-            LocalDate(nextPayDate.year, nextPayDate.monthNumber, nextPayDate.daysInMonth()).atTime(
+            LocalDate(nextPayDate.year, nextPayDate.month, nextPayDate.daysInMonth()).atTime(
                 nextPayDate.time
             )
         maxPeriodDate = nextPayDate
@@ -92,7 +92,7 @@ fun ScheduleType.getNextPayDate(
         maxPeriodDate = nextPayDate
         maxPeriodDate = LocalDate(
             maxPeriodDate.year,
-            maxPeriodDate.monthNumber,
+            maxPeriodDate.month,
             maxPeriodDate.daysInMonth()
         ).atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.EveryDaysOfWeek) {
@@ -118,7 +118,7 @@ fun ScheduleType.getNextPayDate(
     } else if (this === ScheduleType.EverySomeDayOfWeekOfMonth) {
         if (payedCount > 0)
             nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.MONTH).atTime(nextPayDate.time)
-        nextPayDate = LocalDate(nextPayDate.year, nextPayDate.monthNumber, 1)
+        nextPayDate = LocalDate(nextPayDate.year, nextPayDate.month, 1)
             .atTime(startCalendar.time)
         if (repeatPeriod != null) {
             val dayOfWeek = when (val dow = repeatPeriod and 0xff) {
@@ -163,7 +163,7 @@ fun ScheduleType.getNextPayDate(
                 else -> {
                     nextPayDate = LocalDate(
                         nextPayDate.year,
-                        nextPayDate.monthNumber,
+                        nextPayDate.month,
                         nextPayDate.daysInMonth()
                     ).atTime(nextPayDate.time)
                     while (nextPayDate.dayOfWeek.isoDayNumber != dayOfWeek)
@@ -176,14 +176,14 @@ fun ScheduleType.getNextPayDate(
         if (payedCount > 0)
             nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.MONTH).atTime(nextPayDate.time)
         nextPayDate =
-            LocalDate(nextPayDate.year, nextPayDate.monthNumber, 1).atTime(startCalendar.time)
+            LocalDate(nextPayDate.year, nextPayDate.month, 1).atTime(startCalendar.time)
         while (nextPayDate.dayOfWeek == DayOfWeek.SATURDAY || nextPayDate.dayOfWeek == DayOfWeek.SUNDAY)
             nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
     } else if (this === ScheduleType.EveryLastBankingDayOfMonth) {
         if (payedCount > 0)
             nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.MONTH).atTime(nextPayDate.time)
         nextPayDate =
-            LocalDate(nextPayDate.year, nextPayDate.monthNumber, nextPayDate.daysInMonth()).atTime(
+            LocalDate(nextPayDate.year, nextPayDate.month, nextPayDate.daysInMonth()).atTime(
                 startCalendar.time
             )
         maxPeriodDate = nextPayDate

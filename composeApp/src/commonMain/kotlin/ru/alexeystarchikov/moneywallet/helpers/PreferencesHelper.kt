@@ -11,6 +11,7 @@ import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Document
 import com.fleeksoft.ksoup.parser.Parser
 import kotlinx.coroutines.flow.first
+import kotlinx.datetime.number
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dao.IdReferenceDao
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
@@ -566,7 +567,7 @@ object PreferencesHelper {
                 ReportConfiguration.YearStartMonthName,
                 "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
                         "&lt;int&gt;" +
-                        cfg.yearStartMonth.monthNumber +
+                        cfg.yearStartMonth.month.number +
                         "&lt;/int&gt;",
                 "System.Int32"
             )

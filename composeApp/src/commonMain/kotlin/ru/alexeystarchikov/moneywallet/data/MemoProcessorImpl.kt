@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.data
 
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.template_date
@@ -64,7 +65,7 @@ class MemoProcessorImpl(private val resourceProvider: StringResourceProvider) : 
                 || pattern.equals(resourceProvider.get(Res.string.template_month), true)
             ) {
                 calendar = calendar.plus(shift, DateTimeUnit.MONTH)
-                replacement = currentPlatform.getMonthNames()[calendar.monthNumber - 1]
+                replacement = currentPlatform.getMonthNames()[calendar.month.number - 1]
             }
             if (pattern.equals("YEAR", true)
                 || pattern.equals(resourceProvider.get(Res.string.template_year), true)

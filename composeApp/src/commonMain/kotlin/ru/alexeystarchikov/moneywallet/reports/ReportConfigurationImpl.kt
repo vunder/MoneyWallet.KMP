@@ -11,6 +11,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.number
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
@@ -311,7 +312,7 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
         )
         set(value) {
             preferences[intPreferencesKey(ReportConfiguration.YearStartMonthName)] =
-                value.monthNumber
+                value.month.number
             onChange()
         }
 

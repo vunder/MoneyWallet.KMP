@@ -146,7 +146,7 @@ class GetFiscalYearRangeUseCase {
 
         val endMonth = startMonth.plus(1, DateTimeUnit.YEAR)
 
-        dates[0] = LocalDateTime(startMonth.year, startMonth.monthNumber, 1, 0, 0)
-        dates[1] = LocalDateTime(endMonth.year, endMonth.monthNumber, 1, 0, 0)
+        dates[0] = LocalDateTime(startMonth.year, startMonth.month, 1, 0, 0)
+        dates[1] = LocalDateTime(endMonth.year, endMonth.month, 1, 0, 0)
     }
 }

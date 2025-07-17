@@ -44,6 +44,6 @@ enum class ReportDateRange {
                 date = date.date.minus(11, DateTimeUnit.MONTH).atTime(date.time)
             }
         }
-        dates[0] = LocalDate(date.year, date.monthNumber, 1).atTime(0, 0)
+        dates[0] = LocalDate(date.year, date.month, 1).atTime(0, 0)
     }
 }

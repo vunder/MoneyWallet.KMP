@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.currentPlatform
 
@@ -48,9 +49,9 @@ class DashboardHelper(locale: String, date: LocalDateTime, startMonth: Int) {
         weekStart = calendar.atTime(0, 0)
         calendar = calendar.plus(1, DateTimeUnit.WEEK)
         weekEnd = calendar.atTime(0, 0)
-        calendar = LocalDate(date.year, date.monthNumber, 1)
+        calendar = LocalDate(date.year, date.month, 1)
         monthStart = calendar.atTime(0, 0)
-        calendar = LocalDate(calendar.year, calendar.monthNumber, calendar.daysInMonth())
+        calendar = LocalDate(calendar.year, calendar.month, calendar.daysInMonth())
         calendar = calendar.plus(1, DateTimeUnit.DAY)
         monthEnd = calendar.atTime(0, 0)
 
@@ -59,7 +60,7 @@ class DashboardHelper(locale: String, date: LocalDateTime, startMonth: Int) {
         if (startMonth > 0) {
             // If current date is ahead of the start month (current month is after the fiscal month)
             // then we need to get "previous" year results
-            if (date.monthNumber <= startMonth)
+            if (date.month.number <= startMonth)
                 calendar = calendar.minus(1, DateTimeUnit.YEAR)
         }
         yearStart = calendar.atTime(0, 0)

@@ -38,6 +38,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -406,7 +407,7 @@ class BudgetDetailsViewModel(
                     }"
                 }
 
-                BudgetType.Monthly -> platform.getMonthNames()[helper.dateStart.monthNumber - 1]
+                BudgetType.Monthly -> platform.getMonthNames()[helper.dateStart.month.number - 1]
                 BudgetType.Yearly -> helper.dateStart.year.toString()
             }
             val amount = BudgetBalanceHelper.getBudgetBalance(
