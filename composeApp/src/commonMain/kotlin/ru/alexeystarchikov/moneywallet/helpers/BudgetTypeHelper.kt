@@ -117,7 +117,7 @@ class BudgetTypeHelper {
                 day = min(daysInMonth, max(1, mStart!!))
                 setDateStart(LocalDate(date.year, date.monthNumber, day))
             } else {
-                if (date.dayOfMonth > mEnd!!) {
+                if (date.day > mEnd!!) {
                     var day = min(max(1, min(daysInMonth, max(1, mStart!!))), daysInMonth)
                     setDateStart(LocalDate(date.year, date.monthNumber, day))
                     val nextMonthAfterStartDate = dateEnd.date.plus(1, DateTimeUnit.MONTH)

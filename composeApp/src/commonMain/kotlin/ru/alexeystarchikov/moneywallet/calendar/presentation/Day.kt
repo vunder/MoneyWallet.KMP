@@ -163,7 +163,7 @@ fun Day(
                         textDpSize = DpSize(it.width.toDp(), it.height.toDp())
                     }
                 },
-            text = day.date.dayOfMonth.toString(),
+            text = day.date.day.toString(),
             textAlign = TextAlign.Center,
             style = MaterialTheme.typography.bodyLarge.copy(color = if (isDayInMonth) textColorActive else textColorInactive)
         )

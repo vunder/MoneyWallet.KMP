@@ -44,7 +44,7 @@ class CreditCardDetailsUseCase(
             // Statement date
             var calendar = timeService.getLocalDate()
             // If current day is before statement - going month back
-            if (calendar.dayOfMonth < gracePeriodDay)
+            if (calendar.day < gracePeriodDay)
                 calendar = calendar.minus(1, DateTimeUnit.MONTH)
             calendar = LocalDate(calendar.year, calendar.month, gracePeriodDay)
             val statementDate = calendar

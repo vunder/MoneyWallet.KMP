@@ -57,7 +57,7 @@ class SetAccountInterestInfoUseCaseImpl(
         } else {
             var calendar = schedule.date
             if (!schedule.isExecuteAutomatically
-                || calendar.dayOfMonth != day
+                || calendar.day != day
                 || calendar.hour != hour
                 || calendar.minute != minute
             ) {

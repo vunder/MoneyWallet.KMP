@@ -106,13 +106,13 @@ abstract class ReportCalculatorBase(
             }
 
             ReportFrequency.Month -> {
-                if (calendar.dayOfMonth != 1)
+                if (calendar.day != 1)
                     calendar = LocalDate(calendar.year, calendar.month, 1)
                 calendar.plus(1, DateTimeUnit.MONTH)
             }
 
             ReportFrequency.Year -> {
-                if (calendar.dayOfMonth != 1)
+                if (calendar.day != 1)
                     calendar = LocalDate(calendar.year, calendar.month, 1)
                 if (calendar.month != Month.JANUARY)
                     calendar = LocalDate(calendar.year, Month.JANUARY, 1)
@@ -120,10 +120,10 @@ abstract class ReportCalculatorBase(
             }
 
             ReportFrequency.CustomYear -> {
-                if (calendar.dayOfMonth != 1)
+                if (calendar.day != 1)
                     calendar = LocalDate(calendar.year, calendar.month, 1)
-                val month = configuration.yearStartMonth.monthNumber
-                if (calendar.monthNumber != month)
+                val month = configuration.yearStartMonth.month
+                if (calendar.month != month)
                     calendar = LocalDate(calendar.year, month, 1)
                 calendar.plus(1, DateTimeUnit.YEAR)
             }

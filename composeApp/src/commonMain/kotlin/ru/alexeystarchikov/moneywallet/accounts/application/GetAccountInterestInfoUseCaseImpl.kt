@@ -17,8 +17,8 @@ class GetAccountInterestInfoUseCaseImpl(
             return AccountInterestParameters(null, null, null, null)
 
         return AccountInterestParameters(
-            day = schedule.date.dayOfMonth,
-            lastDayOfMonth = schedule.date.dayOfMonth == schedule.date.daysInMonth(),
+            day = schedule.date.day,
+            lastDayOfMonth = schedule.date.day == schedule.date.daysInMonth(),
             hour = schedule.date.hour,
             minute = schedule.date.minute
         )

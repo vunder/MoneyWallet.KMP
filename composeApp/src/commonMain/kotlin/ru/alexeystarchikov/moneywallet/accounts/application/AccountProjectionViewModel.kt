@@ -135,7 +135,7 @@ class AccountProjectionViewModel(
                 )
             }
             val groups = data.groupBy {
-                it.date.date.minus(it.date.date.dayOfMonth - 1, DateTimeUnit.DAY)
+                it.date.date.minus(it.date.date.day - 1, DateTimeUnit.DAY)
             }
             var balance = accountBalance
 

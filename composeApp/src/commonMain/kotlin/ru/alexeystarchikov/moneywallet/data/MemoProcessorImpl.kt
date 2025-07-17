@@ -58,7 +58,7 @@ class MemoProcessorImpl(private val resourceProvider: StringResourceProvider) : 
                 || pattern.equals(resourceProvider.get(Res.string.template_day), true)
             ) {
                 calendar = calendar.plus(shift, DateTimeUnit.DAY)
-                replacement = calendar.dayOfMonth.toString()
+                replacement = calendar.day.toString()
             }
             if (pattern.equals("MONTH", true)
                 || pattern.equals(resourceProvider.get(Res.string.template_month), true)

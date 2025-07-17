@@ -138,7 +138,7 @@ class ScheduledTransactionsViewModel(
         val week = calendar.plus(shift, DateTimeUnit.DAY).atTime(0, 0)
 
         val month = now
-            .minus(now.dayOfMonth - 1, DateTimeUnit.DAY)
+            .minus(now.day - 1, DateTimeUnit.DAY)
             .plus(1, DateTimeUnit.MONTH)
 
         val nextMonth = month.plus(1, DateTimeUnit.MONTH)
