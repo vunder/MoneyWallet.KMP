@@ -53,7 +53,7 @@ class BudgetsViewModel(
         dayOfWeek(DayOfWeekNames(currentPlatform.getShortWeekNames()))
     }
     private val monthlyDateFormat = LocalDateTime.Format {
-        dayOfMonth()
+        day()
         char('.')
         monthNumber()
     }

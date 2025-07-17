@@ -50,7 +50,7 @@ class CurrencyListViewModel(
 ) : ViewModel() {
     private val _localChangesFlow = MutableStateFlow(0)
     private val dateFormat = LocalDate.Format {
-        dayOfMonth()
+        day()
         char(' ')
         monthName(MonthNames(platform.getShortMonthNames()))
         char(' ')

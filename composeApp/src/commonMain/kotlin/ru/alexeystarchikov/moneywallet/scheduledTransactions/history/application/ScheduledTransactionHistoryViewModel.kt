@@ -56,7 +56,7 @@ class ScheduledTransactionHistoryViewModel(
         }
         .map {
             val dateTimeFormatter = LocalDateTime.Format {
-                dayOfMonth()
+                day()
                 char(' ')
                 monthName(MonthNames(platform.getShortMonthNames()))
                 char(' ')
@@ -69,7 +69,7 @@ class ScheduledTransactionHistoryViewModel(
                 second()
             }
             val dateFormatter = LocalDate.Format {
-                dayOfMonth()
+                day()
                 char(' ')
                 monthName(MonthNames(platform.getShortMonthNames()))
                 char(' ')

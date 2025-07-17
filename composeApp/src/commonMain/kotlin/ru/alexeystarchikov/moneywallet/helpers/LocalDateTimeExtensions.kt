@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -10,10 +9,12 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
+import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.until
+import kotlin.time.Clock
 
 fun currentLocalDateTime(): LocalDateTime =
     Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
@@ -22,24 +23,24 @@ fun LocalDateTime.daysInMonth(): Int {
     val start = LocalDate(year, month, 1)
     val end = start.plus(1, DateTimeUnit.MONTH)
     LocalTime
-    return start.until(end, DateTimeUnit.DAY)
+    return start.until(end, DateTimeUnit.DAY).toInt()
 }
 
 fun LocalDate.daysInMonth(): Int {
     val start = LocalDate(year, month, 1)
     val end = start.plus(1, DateTimeUnit.MONTH)
-    return start.until(end, DateTimeUnit.DAY)
+    return start.until(end, DateTimeUnit.DAY).toInt()
 }
 
 fun LocalDate.atEndOfDay() = atTime(23, 59, 59, 999_999_999)
 
 fun LocalDate.backToMonth(month: Int): LocalDate =
-    if (monthNumber == month)
+    if (this.month.number == month)
         this
-    else if (monthNumber > month)
-        LocalDate(year, month, dayOfMonth)
+    else if (this.month.number > month)
+        LocalDate(year, month, day)
     else
-        LocalDate(year, month, dayOfMonth).minus(1, DateTimeUnit.YEAR)
+        LocalDate(year, month, day).minus(1, DateTimeUnit.YEAR)
 
 fun LocalDate.toEpochMilliseconds() =
     this.atTime(0, 0)
@@ -47,7 +48,7 @@ fun LocalDate.toEpochMilliseconds() =
         .toEpochMilliseconds()
 
 fun LocalDateTime.Companion.fromEpochMilliseconds(milliseconds: Long) =
-    kotlinx.datetime.Instant.fromEpochMilliseconds(milliseconds)
+    kotlin.time.Instant.fromEpochMilliseconds(milliseconds)
         .toLocalDateTime(TimeZone.currentSystemDefault())
 
 fun LocalDate.Companion.fromEpochMilliseconds(milliseconds: Long) =
@@ -67,7 +68,7 @@ fun LocalDate.isoWeekNumber(): Int {
 
     val currentCalendarWeek = start.until(this, DateTimeUnit.WEEK) + 1
 
-    return currentCalendarWeek
+    return currentCalendarWeek.toInt()
 }
 
 private fun firstWeekInYearStart(year: Int): LocalDate {

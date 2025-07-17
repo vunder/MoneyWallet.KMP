@@ -15,7 +15,7 @@ object DateTypeConverter {
             char('-')
             monthNumber()
             char('-')
-            dayOfMonth()
+            day()
             char(' ')
             hour()
             char(':')

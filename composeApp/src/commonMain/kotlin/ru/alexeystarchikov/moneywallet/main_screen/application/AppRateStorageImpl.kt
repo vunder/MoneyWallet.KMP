@@ -10,9 +10,9 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.datetime.Clock
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
+import kotlin.time.Clock
 
 @OptIn(FlowPreview::class)
 class AppRateStorageImpl(dataStoreFactory: DataStoreFactory) : AppRateStorage {

@@ -4,9 +4,9 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
-import kotlinx.datetime.Clock
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
+import kotlin.time.Clock
 
 class DashboardTotalsAccessorImpl(
     private val preferences: MutablePreferences

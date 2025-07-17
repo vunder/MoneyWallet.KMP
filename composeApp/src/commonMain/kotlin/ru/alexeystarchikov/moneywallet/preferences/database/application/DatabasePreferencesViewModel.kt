@@ -111,7 +111,7 @@ class DatabasePreferencesViewModel(
             .map { lastFinishedWork ->
                 lastFinishedWork?.let {
                     LocalDateTime.Format {
-                        dayOfMonth()
+                        day()
                         char(' ')
                         monthName(MonthNames(platform.getShortMonthNames()))
                         char(' ')

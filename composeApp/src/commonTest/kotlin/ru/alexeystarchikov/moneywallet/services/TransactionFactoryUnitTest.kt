@@ -22,7 +22,7 @@ import kotlin.uuid.Uuid
 class TransactionFactoryUnitTest {
     private lateinit var memoProcessor: MemoProcessor
     private val sdf = LocalDateTime.Format {
-        dayOfMonth()
+        day()
         char('/')
         monthNumber()
         char('/')

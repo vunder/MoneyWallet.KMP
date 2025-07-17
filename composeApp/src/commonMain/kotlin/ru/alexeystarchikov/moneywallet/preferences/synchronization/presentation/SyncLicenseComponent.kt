@@ -79,7 +79,7 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 fun LicenseStatusComponent(status: SyncLicenseStatus, enabled: Boolean, onClick: () -> Unit) {
     val format = remember {
         LocalDateTime.Format {
-            dayOfMonth(Padding.NONE)
+            day(Padding.NONE)
             char(' ')
             monthName(MonthNames(currentPlatform.getMonthNames()))
             char(' ')

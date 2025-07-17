@@ -61,7 +61,7 @@ fun AccountBalanceLineChartView(
             ReportFrequency.Day, ReportFrequency.Week -> {
                 if (list.first().Date.year == list.last().Date.year)
                     LocalDateTime.Format {
-                        dayOfMonth()
+                        day()
                         char('.')
                         monthNumber()
                     }

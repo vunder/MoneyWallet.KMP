@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 
 class ReportDateRangeUnitTest {
     private val sdf = LocalDateTime.Format {
-        dayOfMonth()
+        day()
         char('/')
         monthNumber()
         char('/')

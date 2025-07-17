@@ -19,7 +19,7 @@ object Migration25 {
                 char('-')
                 monthNumber(Padding.ZERO)
                 char('-')
-                dayOfMonth(Padding.ZERO)
+                day(Padding.ZERO)
                 char(' ')
                 hour(Padding.ZERO)
                 char(':')

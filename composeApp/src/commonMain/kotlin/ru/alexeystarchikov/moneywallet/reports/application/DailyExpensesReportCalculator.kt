@@ -86,7 +86,7 @@ class DailyExpensesReportCalculator(
         val total = dates[0].date.daysUntil(dates[1].date).toDouble()
         val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week -> LocalDate.Format {
-                dayOfMonth()
+                day()
                 char(' ')
                 monthName(MonthNames(currentPlatform.getMonthNames()))
             }

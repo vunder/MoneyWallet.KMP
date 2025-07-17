@@ -11,7 +11,6 @@ import androidx.compose.ui.Modifier
 import com.kizitonwose.calendar.compose.CalendarState
 import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.core.DayPosition
-import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.now
 import kotlinx.datetime.LocalDate
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -31,7 +30,7 @@ fun CalendarContent(
             "calendar",
             "LaunchedEffect - calendarState.firstVisibleMonth.yearMonth (${calendarState.firstVisibleMonth.yearMonth})"
         )
-        onMonthChange(calendarState.firstVisibleMonth.yearMonth.atStartOfMonth())
+        onMonthChange(calendarState.firstVisibleMonth.yearMonth.firstDay)
     }
 
     val today = remember { LocalDate.now() }

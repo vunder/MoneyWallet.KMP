@@ -13,7 +13,7 @@ class GetFiscalYearRangeUseCaseUnitTest {
     private lateinit var _now: LocalDate
     private val _dates = arrayOf(currentLocalDateTime(), currentLocalDateTime())
     private val _formatter = LocalDateTime.Format {
-        dayOfMonth()
+        day()
         char('.')
         monthNumber()
         char('.')

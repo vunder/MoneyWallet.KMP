@@ -65,14 +65,14 @@ class ExportToDataViewModel(
     private val _selectedAccount = MutableStateFlow<AccountUiModel?>(null)
     private val _dataExportStateFlow = MutableStateFlow<DataExportState>(DataExportState.None)
     private val localDateFormat = LocalDate.Format {
-        dayOfMonth()
+        day()
         char('.')
         monthNumber()
         char('.')
         year()
     }
     private val localDateTimeFormat = LocalDateTime.Format {
-        dayOfMonth(Padding.ZERO)
+        day(Padding.ZERO)
         char('-')
         monthNumber(Padding.ZERO)
         char('-')

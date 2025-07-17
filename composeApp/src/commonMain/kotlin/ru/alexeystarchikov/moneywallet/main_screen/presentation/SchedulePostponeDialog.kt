@@ -45,22 +45,21 @@ import com.kizitonwose.calendar.compose.HorizontalCalendar
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.DayPosition
-import com.kizitonwose.calendar.core.YearMonth
-import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.now
 import com.kizitonwose.calendar.core.plusMonths
-import com.kizitonwose.calendar.core.yearMonth
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.YearMonth
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
+import kotlinx.datetime.yearMonth
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
@@ -271,7 +270,7 @@ fun MonthChangeHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         IconButton(onPrevMonth) { Icon(Icons.Default.ChevronLeft, null) }
-        Text(format.format(month.value.atStartOfMonth()))
+        Text(format.format(month.value.firstDay))
         IconButton(onNextMonth) { Icon(Icons.Default.ChevronRight, null) }
     }
 }
@@ -300,7 +299,7 @@ fun Day(day: CalendarDay, isSelected: Boolean, onClick: () -> Unit) {
         contentAlignment = Alignment.Center
     ) {
         Text(
-            text = day.date.dayOfMonth.toString(),
+            text = day.date.day.toString(),
             color = if (day.position == DayPosition.MonthDate)
                 MaterialTheme.colorScheme.onSurface
             else

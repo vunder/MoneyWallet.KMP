@@ -8,7 +8,7 @@ import kotlin.test.*
 class ScheduleTypeHelperUnitTest {
     private lateinit var mLocale: String
     private val sdf = LocalDateTime.Format {
-        dayOfMonth()
+        day()
         char('.')
         monthNumber()
         char('.')

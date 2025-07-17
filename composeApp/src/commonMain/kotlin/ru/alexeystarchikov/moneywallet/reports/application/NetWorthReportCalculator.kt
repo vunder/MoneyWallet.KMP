@@ -89,7 +89,7 @@ class NetWorthReportCalculator(
         val total = dates[0].date.daysUntil(dates[1].date).toFloat()
         val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week -> LocalDateTime.Format {
-                dayOfMonth()
+                day()
                 char(' ')
                 monthName(MonthNames(platform.getMonthNames()))
             }

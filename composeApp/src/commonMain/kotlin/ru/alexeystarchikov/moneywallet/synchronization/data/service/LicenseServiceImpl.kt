@@ -17,8 +17,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.datetime.Clock
-import kotlinx.datetime.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toLocalDateTime
@@ -36,6 +34,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseChe
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
+import kotlin.time.Clock
+import kotlin.time.Instant
 
 class LicenseServiceImpl(
     private val authWrapper: AuthLayerWrapper,

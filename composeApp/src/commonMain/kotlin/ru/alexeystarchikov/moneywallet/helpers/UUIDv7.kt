@@ -16,7 +16,7 @@ package ru.alexeystarchikov.moneywallet.helpers
  *   0. You just DO WHAT THE FUCK YOU WANT TO.
  */
 
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 object UUIDv7 {

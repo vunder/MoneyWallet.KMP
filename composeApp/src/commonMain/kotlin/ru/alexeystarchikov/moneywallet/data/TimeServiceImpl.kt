@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.data
 
-import kotlinx.datetime.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
@@ -9,6 +8,7 @@ import kotlinx.datetime.toInstant
 import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import kotlin.time.Clock
 
 class TimeServiceImpl : TimeService {
     override fun getTime(): Long = Clock.System.now().toEpochMilliseconds()

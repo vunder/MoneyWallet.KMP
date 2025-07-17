@@ -74,7 +74,7 @@ class DatabaseMaintenanceWorker(
         char('-')
         monthNumber()
         char('-')
-        dayOfMonth()
+        day()
         char(' ')
         hour()
         char(':')
@@ -459,7 +459,7 @@ SELECT Id, FullName_calculated AS FullName from category_tree where category_tre
                         applicationContext.getString(
                             R.string.notifications_database_check_transfer_message_details,
                             LocalDate.Format {
-                                dayOfMonth()
+                                day()
                                 char('.')
                                 monthNumber()
                                 char('.')

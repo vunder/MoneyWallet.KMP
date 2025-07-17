@@ -73,7 +73,7 @@ class AccountBalanceReportCalculator(
         val sdf = when (getFrequency()) {
             ReportFrequency.Day, ReportFrequency.Week ->
                 LocalDateTime.Format {
-                    dayOfMonth()
+                    day()
                     char(' ')
                     monthName(MonthNames(platform.getMonthNames()))
                 }

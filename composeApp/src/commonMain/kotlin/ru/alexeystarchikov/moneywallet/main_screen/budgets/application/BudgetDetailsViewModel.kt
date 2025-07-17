@@ -538,7 +538,7 @@ class BudgetDetailsViewModel(
                 }.format(budgetTypeHelper.dateStart.date) to null
             } else {
                 val dateFormat = LocalDate.Format {
-                    dayOfMonth()
+                    day()
                     char(' ')
                     monthName(MonthNames(platform.getMonthNames()))
                 }

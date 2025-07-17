@@ -48,7 +48,7 @@ class DashboardViewModel(
     private val platform: Platform
 ) : ViewModel() {
     private val dailyFormat = LocalDate.Format {
-        dayOfMonth()
+        day()
         char(' ')
         monthName(MonthNames(platform.getShortMonthNames()))
     }
@@ -61,7 +61,7 @@ class DashboardViewModel(
         year()
     }
     private val dateFormat = LocalDate.Format {
-        dayOfMonth()
+        day()
         char('.')
         monthNumber()
         char('.')

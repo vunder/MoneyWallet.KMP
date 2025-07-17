@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 class BudgetTypeHelperUnitTest {
     private lateinit var mLocale: String
     private val sdf = LocalDateTime.Format {
-        dayOfMonth()
+        day()
         char('/')
         monthNumber()
         char('/')

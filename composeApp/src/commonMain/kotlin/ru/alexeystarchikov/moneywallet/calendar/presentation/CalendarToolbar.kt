@@ -15,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import com.kizitonwose.calendar.compose.CalendarState
-import com.kizitonwose.calendar.core.atStartOfMonth
 import com.kizitonwose.calendar.core.minusMonths
 import com.kizitonwose.calendar.core.plusMonths
 import kotlinx.coroutines.launch
@@ -44,7 +43,7 @@ fun CalendarToolbar(
             }
             val monthYearText = remember(calendarState.firstVisibleMonth.yearMonth) {
                 calendarState.firstVisibleMonth.yearMonth.let {
-                    format.format(it.atStartOfMonth())
+                    format.format(it.firstDay)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
