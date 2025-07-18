@@ -105,6 +105,13 @@ fun getVersionCode(): Int {
 
 val appVersionCode = getVersionCode()
 
+file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
+    .use { outputStream ->
+        outputStream.writer(Charsets.UTF_8).use { writer ->
+            writer.write("APP_VERSION = $appVersion\nAPP_VERSION_CODE = $appVersionCode\n")
+        }
+    }
+
 fun getVersionTag(): String {
     return try {
         val tagText = "git describe --tags --abbrev=0".runCommand()
