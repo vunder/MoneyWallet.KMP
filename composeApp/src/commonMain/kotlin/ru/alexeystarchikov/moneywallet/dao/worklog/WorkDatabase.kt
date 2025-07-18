@@ -27,8 +27,13 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 )
 @ConstructedBy(WorkDatabaseConstructor::class)
 abstract class WorkDatabase : IWorkDatabase, RoomDatabase() {
-    abstract override val workDao: WorkDao
-    abstract override val worklogDao: WorklogDao
+    abstract val work: WorkDao
+    abstract val worklog: WorklogDao
+
+    override val workDao: WorkDao
+        get() = work
+    override val worklogDao: WorklogDao
+        get() = worklogDao
 
     companion object {
         fun createInstance(builder: Builder<WorkDatabase>) =
