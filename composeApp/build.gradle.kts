@@ -139,9 +139,9 @@ kotlin {
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
-            binaryOption("bundleId", "ru.alexeystarchikov.moneywallet")
-            binaryOption("bundleShortVersionString", appVersion)
-            binaryOption("bundleVersion", appVersionCode.toString())
+//            binaryOption("bundleId", "ru.alexeystarchikov.moneywallet")
+//            binaryOption("bundleShortVersionString", appVersion)
+//            binaryOption("bundleVersion", appVersionCode.toString())
             isStatic = true
             // Required when using NativeSQLiteDriver
             linkerOpts.add("-lsqlite3")
