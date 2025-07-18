@@ -68,11 +68,13 @@ fun getFullVersion(): String {
     }
 }
 
+val appVersion = getVersionTag()
+val appFullVersion = getFullVersion()
+
 fun getFullDesktopVersion(): String {
     try {
-        val version = getFullVersion()
-        val index = version.indexOfLast { it == '-' }
-        val desktopVersion = version.substring(0, index).replace('-', '.')
+        val index = appFullVersion.indexOfLast { it == '-' }
+        val desktopVersion = appFullVersion.substring(0, index).replace('-', '.')
         println("desktopVersion: $desktopVersion")
         return desktopVersion
     } catch (_: Exception) {
@@ -100,6 +102,8 @@ fun getVersionCode(): Int {
         1
     }
 }
+
+val appVersionCode = getVersionCode()
 
 fun getVersionTag(): String {
     return try {
@@ -136,6 +140,8 @@ kotlin {
         iosTarget.binaries.framework {
             baseName = "ComposeApp"
             binaryOption("bundleId", "ru.alexeystarchikov.moneywallet")
+            binaryOption("bundleShortVersionString", appVersion)
+            binaryOption("bundleVersion", appVersionCode.toString())
             isStatic = true
             // Required when using NativeSQLiteDriver
             linkerOpts.add("-lsqlite3")
@@ -360,8 +366,8 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         compileSdk = libs.versions.android.compileSdk.get().toInt()
-        versionCode = getVersionCode()
-        versionName = getFullVersion()
+        versionCode = appVersionCode
+        versionName = appFullVersion
         addManifestPlaceholders(
             mapOf(
                 "YANDEX_CLIENT_ID" to project.properties["YANDEX_CLIENT_ID"] as String
@@ -453,10 +459,10 @@ android {
             val fnsClientSecret = project.properties["FnsClientSecret"] as String
 
             buildConfigField("String", "AppCenterSecret", "\"$appCenterSecret\"")
-            buildConfigField("String", "ShortVersion", "\"${getVersionTag()}\"")
+            buildConfigField("String", "ShortVersion", "\"$appVersion\"")
             buildConfigField("String", "FnsClientSecret", "\"$fnsClientSecret\"")
-            resValue("string", "full_version", getFullVersion())
-            resValue("string", "short_version", getVersionTag())
+            resValue("string", "full_version", appFullVersion)
+            resValue("string", "short_version", appVersion)
             resValue("string", "app_copyright", "Copyright © 2018-2025")
 
             signingConfig = signingConfigs.getByName("release")
@@ -513,8 +519,8 @@ buildkonfig {
     defaultConfigs {
         buildConfigField(FieldSpec.Type.STRING, "APPLICATION_ID", "ru.alexeystarchikov.moneywallet")
         buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "google")
-        buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", getFullVersion())
-        buildConfigField(FieldSpec.Type.INT, "VERSION_CODE", getVersionCode().toString())
+        buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", appFullVersion)
+        buildConfigField(FieldSpec.Type.INT, "VERSION_CODE", appVersionCode.toString())
         /*
         For DEBUG value
         https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-platform/is-debug-binary.html
@@ -529,8 +535,8 @@ buildkonfig {
         val yandexClientSecret = project.properties["YANDEX_CLIENT_SECRET"] as String
 
         buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecret)
-        buildConfigField(FieldSpec.Type.STRING, "ShortVersion", getVersionTag())
-        buildConfigField(FieldSpec.Type.STRING, "FullVersion", getFullVersion())
+        buildConfigField(FieldSpec.Type.STRING, "ShortVersion", appVersion)
+        buildConfigField(FieldSpec.Type.STRING, "FullVersion", appFullVersion)
         buildConfigField(FieldSpec.Type.STRING, "FnsClientSecret", fnsClientSecret)
         buildConfigField(FieldSpec.Type.STRING, "AppCopyright", "Copyright © 2018-2025")
 
@@ -647,7 +653,7 @@ compose.desktop {
                 iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
             }
             macOS {
-                packageBuildVersion = getVersionCode().toString()
+                packageBuildVersion = appVersionCode.toString()
                 iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
                 dockName = "Money Wallet"
@@ -676,8 +682,10 @@ compose.desktop {
                         <string>So the user can restrict access to the app</string>
                         <key>CFBundleIdentifier</key>
                         <string>ru.alexeystarchikov.moneywallet</string>
+                        <key>CFBundleShortVersionString</key>
+                        <string>$appVersion</string>
                         <key>CFBundleVersion</key>
-                        <string>${getVersionCode()}</string>
+                        <string>$appVersionCode</string>
                         """.trimIndent()
                 }
             }
@@ -701,7 +709,7 @@ play {
     defaultToAppBundles.set(true)
     releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
     serviceAccountCredentials.set(file("google-play-builds-upload-key.json"))
-    releaseName.set("${getVersionCode()} (" + getFullVersion() + ")")
+    releaseName.set("$appVersionCode (" + appFullVersion + ")")
 }
 
 huaweiPublish {
