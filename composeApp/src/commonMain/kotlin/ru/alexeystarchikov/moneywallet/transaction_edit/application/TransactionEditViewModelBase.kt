@@ -761,11 +761,11 @@ abstract class TransactionEditViewModelBase(
         try {
             _timeFormat = LocalTime.Format { byUnicodePattern(tf1) }
         } catch (ex: Throwable) {
-            CrashesHelper.logError(
-                ex,
-                "Apply time format",
-                mutableMapOf("TimeFormat" to tf, "TimeFormat1" to tf1)
-            )
+//            CrashesHelper.logError(
+//                ex,
+//                "Apply time format",
+//                mutableMapOf("TimeFormat" to tf, "TimeFormat1" to tf1)
+//            )
             _timeFormat = LocalTime.Format { byUnicodePattern("HH:mm") }
         }
 
