@@ -33,7 +33,7 @@ abstract class WorkDatabase : IWorkDatabase, RoomDatabase() {
     override val workDao: WorkDao
         get() = work
     override val worklogDao: WorklogDao
-        get() = worklogDao
+        get() = worklog
 
     companion object {
         fun createInstance(builder: Builder<WorkDatabase>) =
