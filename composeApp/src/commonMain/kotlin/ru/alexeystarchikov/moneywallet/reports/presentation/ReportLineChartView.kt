@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
@@ -17,6 +16,7 @@ import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.util.generateHueColorPalette
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
@@ -86,7 +86,8 @@ fun ReportLineChartView(
         .maxOfOrNull { it.Value }
         ?.toFloat() ?: 0f
 
-    val color = Color(107, 212, 224)
+//    val color = Color(107, 212, 224)
+    val color = remember { generateHueColorPalette(1)[0] }// JOYFUL_COLORS
     XYGraph(
         xAxisModel = rememberLongLinearAxisModel(dates.first()..dates.last()),// CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
         yAxisModel = rememberFloatLinearAxisModel(
