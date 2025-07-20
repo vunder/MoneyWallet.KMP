@@ -14,6 +14,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.receipt_error_no_receipt_value
 import moneywallet.composeapp.generated.resources.receipt_error_no_receipt_yet
 import moneywallet.composeapp.generated.resources.receipt_no_data_message
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
@@ -42,8 +43,8 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
             val data = LoginData(
                 login,
                 password,
-                "IyvrAbKt9h/8p6a7QPh8gpkXYQ4="
-            )//BuildKonfig.FnsClientSecret)
+                BuildKonfig.FnsClientSecret
+            )
             val response = client.post(AUTH) {
                 headers.append("device-id", "Android")
                 headers.append("device-os", "Android")
