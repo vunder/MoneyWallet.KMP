@@ -31,7 +31,9 @@ class ScanQrCodeViewModelUnitTest {
             every { languageFlow } returns flowOf("")
             every { isRussian } returns false
         }
-        platformMock = mock()
+        platformMock = mock {
+            every { isDebug } returns false
+        }
         sut = ScanQrCodeViewModel(appPrefsMock, platformMock)
     }
 
