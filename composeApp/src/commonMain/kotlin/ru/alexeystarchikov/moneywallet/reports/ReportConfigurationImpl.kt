@@ -67,7 +67,10 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
                 }
 
                 value is Set<*> -> {
-                    preferences[stringSetPreferencesKey(key.name)] = value as Set<String>
+                    preferences[stringSetPreferencesKey(key.name)] =
+                        value
+                            .map { x -> x as? String ?: x.toString() }
+                            .toSet()
                 }
 
                 value != null -> {
