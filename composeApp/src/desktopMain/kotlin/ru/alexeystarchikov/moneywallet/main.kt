@@ -41,19 +41,14 @@ import moneywallet.composeapp.generated.resources.ic_icon
 import org.jetbrains.compose.resources.painterResource
 import org.koin.core.qualifier.named
 import org.koin.mp.KoinPlatform
-import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.models.Theme
-import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
 @OptIn(FlowPreview::class)
@@ -84,16 +79,6 @@ fun main() {
 //    )
 
     val syncPreferenceAccessor = koin.get<SynchronizationPreferenceAccessor>()
-    val transactionsWatcherService = TransactionsWatcherService(
-        koin.get<IMoneyWalletDatabase>(),
-        koin.get<ApplicationPreferenceAccessor>(),
-        koin.get<SynchronizationPreferenceAccessor>(),
-        koin.get<TransactionPreferenceAccessor>(),
-        koin.get<DashboardTotalsStorage>(),
-        currentPlatform,
-        koin.get<WidgetHelper>(),
-        koin.get<SynchronizationStatusProvider>()
-    )
 
     localSubscriptionHelper = object : SubscriptionHelper {
         override fun setShowProgressHandler(handler: ((String) -> Unit)?) {
@@ -285,7 +270,6 @@ fun main() {
         }
         Window(
             onCloseRequest = {
-                transactionsWatcherService.destroy()
                 exitApplication()
             },
             state = windowState,

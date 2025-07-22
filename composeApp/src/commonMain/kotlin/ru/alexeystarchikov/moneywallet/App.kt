@@ -22,19 +22,28 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
+import org.koin.mp.KoinPlatform
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppAnalyticsDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 
 lateinit var localSubscriptionHelper: SubscriptionHelper
 
@@ -64,6 +73,20 @@ fun App() {
                         it.onAction.invoke()
                 }
             }
+        }
+
+        remember {
+            val koin = KoinPlatform.getKoin()
+            TransactionsWatcherService(
+                koin.get<IMoneyWalletDatabase>(),
+                koin.get<ApplicationPreferenceAccessor>(),
+                koin.get<SynchronizationPreferenceAccessor>(),
+                koin.get<TransactionPreferenceAccessor>(),
+                koin.get<DashboardTotalsStorage>(),
+                currentPlatform,
+                koin.get<WidgetHelper>(),
+                koin.get<SynchronizationStatusProvider>()
+            )
         }
 
         val localLifecycleOwner = LocalLifecycleOwner.current
