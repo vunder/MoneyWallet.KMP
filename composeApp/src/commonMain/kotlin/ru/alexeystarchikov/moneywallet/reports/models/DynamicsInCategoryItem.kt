@@ -9,6 +9,7 @@ class DynamicsInCategoryItem(
     title: String,
     value: BigDecimal,
     valueText: String,
-    override val changeText: String,
+    override val percentageChangeText: String,
+    override val amountChangeText: String,
     override val isPositive: Boolean
 ) : ChartItem(Date = date, Title = title, Value = value, ValueText = valueText), IPercentageChange

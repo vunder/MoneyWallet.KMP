@@ -10,6 +10,7 @@ class NetWorthChartItem(
     title: String,
     value: BigDecimal,
     valueText: String,
-    override val changeText: String,
+    override val percentageChangeText: String,
+    override val amountChangeText: String,
     override val isPositive: Boolean
 ) : ChartItem(id, date, title, value, valueText), IPercentageChange

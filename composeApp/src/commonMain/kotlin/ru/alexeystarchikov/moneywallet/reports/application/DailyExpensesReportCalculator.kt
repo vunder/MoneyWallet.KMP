@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
@@ -21,9 +20,9 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toInt
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.reports.domain.AmountChange
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
@@ -132,16 +131,14 @@ class DailyExpensesReportCalculator(
             //Creating chart item
             val change = if (items.isNotEmpty())
                 if (items.last().Value.isZero())
-                    BigDecimal.fromInt(-100)
+                    AmountChange.full(sum.abs().subtract(items.last().Value).negate())
                 else
-                    sum
-                        .abs()
-                        .subtract(items.last().Value)
-                        .divide(items.last().Value)
-                        .multiply(BigDecimal.fromInt(100))
-                        .negate() // Reversing sign since decrease of expenses is good
+                    AmountChange.from(
+                        sum.abs().subtract(items.last().Value).negate(),
+                        items.last().Value
+                    )
             else
-                BigDecimal.zero()
+                AmountChange.zero
             val signText = if (change.isPositive) "-" else "+"
             if ((transactionsCount + splitsCount) > 0) {
                 val item = DailyExpenseChartItem(
@@ -150,11 +147,16 @@ class DailyExpensesReportCalculator(
                     date = dates[0],
                     value = sum.abs(),
                     valueText = currency.amountToText(sum.abs()),
-                    changeText =
-                        if (change.isZero())
+                    percentageChangeText =
+                        if (change.isZero)
                             ""
                         else
-                            signText + change.abs().toDouble().format(2) + "%",
+                            signText + change.percentage.toDouble().format(2) + "%",
+                    amountChangeText =
+                        if (change.isZero)
+                            ""
+                        else
+                            signText + currency.amountToText(change.value),
                     isPositive = change.isPositive
                 )
                 item.count = transactionsCount + splitsCount

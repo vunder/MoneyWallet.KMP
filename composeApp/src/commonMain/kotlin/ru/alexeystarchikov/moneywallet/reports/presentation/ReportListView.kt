@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.report_view_list_exclude
 import moneywallet.composeapp.generated.resources.report_view_total_value_title
@@ -34,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.reports.models.AccountItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IExcludableChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
@@ -148,7 +150,7 @@ private fun ChartItemRow(
                 text = item.ValueText
             )
         }
-        if (item is IPercentageChange) {
+        if (item is IPercentageChange && item.amountChangeText.isNotEmpty()) {
             Text(
                 modifier = Modifier.fillMaxWidth().offset(y = (-6).dp),
                 fontSize = 13.sp,
@@ -157,7 +159,7 @@ private fun ChartItemRow(
                         ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
                     else
                         ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
-                text = item.changeText,
+                text = "${item.amountChangeText} (${item.percentageChangeText})",
                 textAlign = TextAlign.End,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -198,7 +200,7 @@ fun PreviewChartItemRowLongText() {
             ChartItemRow(
                 item = ChartItem(
                     Title = "SomeTitle: AndOtherLongLongText",
-                    Value = BigDecimal.fromDouble(1234835.22)
+                    ValueText = "$1234835.22"
                 )
             )
         }
@@ -213,7 +215,7 @@ fun PreviewChartItemRowShortText() {
             ChartItemRow(
                 item = ChartItem(
                     Title = "Some title",
-                    Value = BigDecimal.fromDouble(12335.22)
+                    ValueText = "$12335.22"
                 )
             )
         }
@@ -232,7 +234,49 @@ fun PreviewChartItemRowTwoValues() {
                     BigDecimal.fromDouble(12335.22)
                 ).apply {
                     valueWithChildren = BigDecimal.fromDouble(564.12)
+                    ValueText = "$12335.22"
+                    valueWithChildrenText = "$564.12"
                 }
+            )
+        }
+    }
+}
+
+@Preview
+@Composable
+fun PreviewChartItemPositiveChange() {
+    AppTheme {
+        Surface {
+            ChartItemRow(
+                item = AccountItem(
+                    LocalDateTime(2025, 1, 1, 1, 1),
+                    "Savings account",
+                    BigDecimal.fromDouble(101.1),
+                    "$101.1",
+                    "+0.75%",
+                    "+$9.75",
+                    true
+                )
+            )
+        }
+    }
+}
+
+@Preview()
+@Composable
+fun PreviewChartItemNegativeChange() {
+    AppTheme {
+        Surface {
+            ChartItemRow(
+                item = AccountItem(
+                    LocalDateTime(2025, 1, 1, 1, 1),
+                    "Savings account",
+                    BigDecimal.fromDouble(101.1),
+                    "$101.1",
+                    "+0.75%",
+                    "+$9.75",
+                    false
+                )
             )
         }
     }

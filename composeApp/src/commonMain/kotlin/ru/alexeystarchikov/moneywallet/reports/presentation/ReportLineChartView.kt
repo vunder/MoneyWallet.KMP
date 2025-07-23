@@ -138,10 +138,11 @@ fun ReportLineChartView(
                                         x.Date.toInstant(TimeZone.currentSystemDefault())
                                             .toEpochMilliseconds() == it.x
                                                 && x is IPercentageChange
+                                                && x.amountChangeText.isNotEmpty()
                                     }
                                     ?.let { item ->
                                         Text(
-                                            text = (item as IPercentageChange).changeText,
+                                            text = "${(item as IPercentageChange).amountChangeText} (${item.percentageChangeText})",
                                             style = MaterialTheme.typography.bodySmall,
                                             color =
                                                 if (item.isPositive)

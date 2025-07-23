@@ -153,9 +153,10 @@ fun AccountBalanceLineChartView(
                                         data[index].data.find { x ->
                                             x.Date.toInstant(TimeZone.currentSystemDefault())
                                                 .toEpochMilliseconds() == it.x
+                                                    && x.amountChangeText.isNotEmpty()
                                         }?.let { item ->
                                             Text(
-                                                text = item.changeText,
+                                                text = "${item.amountChangeText} (${item.percentageChangeText})",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color =
                                                     if (item.isPositive)

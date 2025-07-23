@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
 interface IPercentageChange {
-    val changeText: String
+    val amountChangeText: String
+    val percentageChangeText: String
     val isPositive: Boolean
 }

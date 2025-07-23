@@ -16,9 +16,9 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
+import ru.alexeystarchikov.moneywallet.reports.domain.AmountChange
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
@@ -131,14 +131,14 @@ class NetWorthReportCalculator(
             if (sum.compareTo(BigDecimal.ZERO) != 0) {
                 val change = if (items.isNotEmpty())
                     if (items.last().Value.isZero())
-                        BigDecimal.fromInt(100)
+                        AmountChange.full(sum.subtract(items.last().Value))
                     else
-                        sum
-                            .subtract(items.last().Value)
-                            .divide(items.last().Value)
-                            .multiply(BigDecimal.fromInt(100))
+                        AmountChange.from(
+                            sum.subtract(items.last().Value),
+                            items.last().Value
+                        )
                 else
-                    BigDecimal.zero()
+                    AmountChange.zero
                 val signText = if (change.isPositive) "+" else "-"
                 val item = NetWorthChartItem(
                     id = Uuid.new(),
@@ -146,11 +146,16 @@ class NetWorthReportCalculator(
                     value = sum,
                     title = sdf.format(dates[0]),
                     valueText = currency.amountToText(sum),
-                    changeText =
-                        if (change.isZero())
+                    percentageChangeText =
+                        if (change.isZero)
                             ""
                         else
-                            signText + change.abs().toDouble().format(2) + "%",
+                            signText + change.percentage.toDouble().format(2) + "%",
+                    amountChangeText =
+                        if (change.isZero)
+                            ""
+                        else
+                            signText + currency.amountToText(change.value),
                     isPositive = change.isPositive
                 )
                 items.add(item)
