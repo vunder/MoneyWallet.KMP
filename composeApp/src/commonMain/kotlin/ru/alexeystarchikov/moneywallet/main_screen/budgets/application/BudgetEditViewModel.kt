@@ -105,16 +105,22 @@ class BudgetEditViewModel(
     // Categories
     val categoriesText = savedStateHandle.getStateFlow("categories", "")
         .map { it.split(',') }
-        .map { it.map { x -> x.toUUID() }.toSet() }
+        .map {
+            it
+                .filter { x -> x.isNotEmpty() }
+                .map { x -> x.toUUID() }
+                .toSet()
+        }
         .flatMapLatest {
             database.categoryRepo.all.map { list -> list.filter { i -> it.contains(i.id) } }
         }
-        .map { list -> list.map { it.fullName }.joinToString(", ") }
+        .map { list -> list.joinToString(", ") { it.fullName ?: "" } }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
     val sourceCategories = database.categoryDao.getStructured().map { it.toImmutableList() }
     fun getSelectedCategories(): List<Uuid> =
         (savedStateHandle.get<String>("categories") ?: "")
             .split(',')
+            .filter { it.isNotEmpty() }
             .map { it.toUUID() }
 
     fun setSelectedCategories(value: List<Uuid>) =
