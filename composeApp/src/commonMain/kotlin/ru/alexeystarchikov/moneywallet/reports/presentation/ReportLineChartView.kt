@@ -77,14 +77,23 @@ fun ReportLineChartView(
         }
     }
 
-    val dates =
-        list.map { it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds() }
-    val min = list
-        .minOfOrNull { it.Value }
-        ?.toFloat() ?: 0f
-    val max = list
-        .maxOfOrNull { it.Value }
-        ?.toFloat() ?: 0f
+    val dates = list
+        .map { it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds() }
+        .toMutableList()
+    val averageDifference = dates
+        .mapIndexed { i, date -> if (i > 0) date - dates[i - 1] else 0 }
+        .filter { it > 0 }
+        .average()
+        .toLong() / 2
+    if (averageDifference > 0) {
+        dates.add(0, dates[0] - averageDifference)
+        dates.add(dates.size, dates.last() + averageDifference)
+    }
+
+    val minValue = list.minOfOrNull { it.Value }?.toFloat() ?: 0f
+    val maxValue = list.maxOfOrNull { it.Value }?.toFloat() ?: 0f
+    val min = (minValue - (maxValue - minValue) * 0.05f).coerceAtLeast(0f)
+    val max = maxValue + (maxValue - minValue) * 0.05f
 
 //    val color = Color(107, 212, 224)
     val color = remember { generateHueColorPalette(1)[0] }// JOYFUL_COLORS

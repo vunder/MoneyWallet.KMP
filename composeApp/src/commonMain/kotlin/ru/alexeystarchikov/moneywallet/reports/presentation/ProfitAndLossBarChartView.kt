@@ -77,14 +77,16 @@ fun ProfitAndLossBarChartView(
 
     val dates = list.map { dateFormat.format(it.Date) }
     val data = list.map { it as ProfitAndLossChartItem }
-    val min = minOf(
+    val minValue = minOf(
         data.minOf { it.profit },
         data.minOf { it.loss }
     ).toFloat()
-    val max = maxOf(
+    val maxValue = maxOf(
         data.maxOf { it.profit },
         data.maxOf { it.loss }
     ).toFloat()
+    val min = minValue - (maxValue - minValue) * 0.025f
+    val max = maxValue + (maxValue - minValue) * 0.025f
 
     XYGraph(
         modifier = modifier,

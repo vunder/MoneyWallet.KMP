@@ -80,11 +80,27 @@ fun AccountBalanceLineChartView(
     }
 
     val data = list.map { it as AccountChartItem }
-    val dates = data.maxBy { it.data.size }.data.map {
-        it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
-    }// .map { dateFormat.format(it.Date) }
-    val min = data.flatMap { it.data }.minOfOrNull { it.Value }?.toFloat() ?: 0f
-    val max = data.flatMap { it.data }.maxOfOrNull { it.Value }?.toFloat() ?: 0f
+    val dates = data
+        .maxBy { it.data.size }
+        .data
+        .map {
+            it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+        }
+        .toMutableList()
+    val averageDifference = dates
+        .mapIndexed { i, date -> if (i > 0) date - dates[i - 1] else 0 }
+        .filter { it > 0 }
+        .average()
+        .toLong() / 2
+    if (averageDifference > 0) {
+        dates.add(0, dates[0] - averageDifference)
+        dates.add(dates.size, dates.last() + averageDifference)
+    }
+
+    val minValue = data.flatMap { it.data }.minOfOrNull { it.Value }?.toFloat() ?: 0f
+    val maxValue = data.flatMap { it.data }.maxOfOrNull { it.Value }?.toFloat() ?: 0f
+    val min = (minValue - (maxValue - minValue) * 0.05f).coerceAtLeast(0f)
+    val max = maxValue + (maxValue - minValue) * 0.05f
 
     val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
     ChartLayout(
