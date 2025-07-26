@@ -4,7 +4,14 @@ import ComposeApp
 
 struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        let controller = MainViewControllerKt.MainViewController()
+
+        IOSScanQrCodeLauncherKt.startScannerControllerFunction = {
+            let secondViewController = ScannerViewController()
+            controller.present(secondViewController, animated: true, completion: nil)
+        }
+
+        return controller
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
