@@ -43,6 +43,8 @@
 	<string>So the user can add information at what place the payment was made</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>So the user can add information at what place the payment was made</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Requires Camera for QR-Code Scanning</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
