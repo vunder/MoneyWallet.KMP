@@ -385,6 +385,13 @@ android {
     packaging {
         jniLibs {
             excludes += listOf("repackage/**", "META-INF/maven/**", "META-INF/maven/**")
+            // Unable to strip the following libraries, packaging them as they are:
+            keepDebugSymbols += listOf(
+                "**/libandroidx.graphics.path.so",
+                "**/libdatastore_shared_counter.so",
+                "**/libmeasure-ndk.so",
+                "**/libsqliteJni.so",
+            )
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
