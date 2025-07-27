@@ -47,7 +47,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
@@ -296,7 +296,7 @@ class ScheduledTransactionsViewModel(
     init {
         EventsReceiver()
 //            .bindLifecycle(this)
-            .subscribe<SyncNotification> {
+            .subscribe<SqlTableNotification> {
                 if (it.tableName == "ScheduledTransaction")
                     _notificationsFlow.emit(1)
             }

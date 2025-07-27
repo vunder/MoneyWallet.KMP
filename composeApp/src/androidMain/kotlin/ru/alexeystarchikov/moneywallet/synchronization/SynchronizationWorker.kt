@@ -81,7 +81,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -797,14 +797,14 @@ class SynchronizationWorker(
 
             if (accountsUpdated) {
                 Log.d("sync", "Sending accounts change notification")
-                GlobalBus.post(SyncNotification("Account"))
+                GlobalBus.post(SqlTableNotification("Account"))
             }
             if (transactionsUpdated)
-                GlobalBus.post(SyncNotification("Transaction"))
+                GlobalBus.post(SqlTableNotification("Transaction"))
             if (schedulesUpdated)
-                GlobalBus.post(SyncNotification("ScheduledTransaction"))
+                GlobalBus.post(SqlTableNotification("ScheduledTransaction"))
             if (budgetsUpdated)
-                GlobalBus.post(SyncNotification("Budget"))
+                GlobalBus.post(SqlTableNotification("Budget"))
             if (clearCurrentData) {
                 appPreferenceAccessor.readyToRestore()
                 appServices.restartApp()

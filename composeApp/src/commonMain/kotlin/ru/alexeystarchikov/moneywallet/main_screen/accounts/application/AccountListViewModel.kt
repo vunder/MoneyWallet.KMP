@@ -30,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.max
 import kotlin.math.min
@@ -125,7 +125,7 @@ class AccountListViewModel(
 
     init {
         viewModelScope.launch {
-            EventsReceiver().subscribe<SyncNotification> {
+            EventsReceiver().subscribe<SqlTableNotification> {
                 if (it.tableName == "Account") {
                     _tableNotification.update { x -> x + 1 }
                 }

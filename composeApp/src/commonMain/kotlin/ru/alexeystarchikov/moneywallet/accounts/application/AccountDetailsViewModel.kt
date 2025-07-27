@@ -72,7 +72,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.uuid.Uuid
@@ -420,7 +420,7 @@ class AccountDetailsViewModel(
 
     init {
         viewModelScope.launch {
-            EventsReceiver().subscribe<SyncNotification> {
+            EventsReceiver().subscribe<SqlTableNotification> {
                 if (it.tableName == "Transaction") {
                     _forceTransactionsUpdate.update { x -> x + 1 }
                 }

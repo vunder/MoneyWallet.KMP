@@ -55,7 +55,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.uuid.Uuid
 
@@ -368,7 +368,7 @@ class TransactionsListViewModel(
 
     init {
         viewModelScope.launch {
-            EventsReceiver().subscribe<SyncNotification> {
+            EventsReceiver().subscribe<SqlTableNotification> {
                 if (it.tableName == "Transaction") {
                     _forceTransactionsUpdate.update { x -> x + 1 }
                 }

@@ -40,7 +40,7 @@ import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
-import ru.alexeystarchikov.moneywallet.services.notifications.models.SyncNotification
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
@@ -167,7 +167,7 @@ class BudgetsViewModel(
 
     init {
         viewModelScope.launch {
-            EventsReceiver().subscribe<SyncNotification> {
+            EventsReceiver().subscribe<SqlTableNotification> {
                 if (it.tableName == "Budget") {
                     _tableNotification.update { x -> x + 1 }
                 }
