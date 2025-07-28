@@ -11,13 +11,13 @@ class JVMPermissionsController : PermissionsController {
 //        TODO("Not yet implemented")
     }
 
-    override fun hasContactsPermission(): Boolean = false
+    override fun hasContactsPermission(): Boolean = true
 
     override fun requestContactsPermission(
         granted: () -> Unit,
         declined: (showRational: Boolean) -> Unit
     ) {
-        declined(false)
+        granted()
     }
 
     override fun hasLocationPermission(): Boolean = true
