@@ -172,7 +172,7 @@ class NetWorthReportCalculator(
             progress(100 - (calendar.date.daysUntil(dates[1].date) / total * 100).toInt())
             dates[0] = calendar
         }
-        if (items[0].Date < reportFirstDate)
+        if (items.isNotEmpty() && items[0].Date < reportFirstDate)
             items.removeAt(0)
         return ReportCalculationResult(items)
     }

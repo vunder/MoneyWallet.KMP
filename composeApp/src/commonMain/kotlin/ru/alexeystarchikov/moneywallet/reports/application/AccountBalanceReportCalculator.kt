@@ -191,7 +191,7 @@ class AccountBalanceReportCalculator(
                 progress(((daysToEndDate + daysFromProcessedAccounts) / (total * accounts.size) * 100).toInt())
                 dates[0] = calendar
             }
-            if (chartItem.data[0].Date < reportFirstDate)
+            if (chartItem.data.isNotEmpty() && chartItem.data[0].Date < reportFirstDate)
                 chartItem.data.removeAt(0)
             items.add(chartItem)
         }

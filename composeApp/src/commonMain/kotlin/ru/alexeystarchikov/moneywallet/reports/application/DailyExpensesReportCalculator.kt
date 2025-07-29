@@ -177,7 +177,7 @@ class DailyExpensesReportCalculator(
             dates[0] = calendar
         }
 
-        if (items[0].Date < reportFirstDate)
+        if (items.isNotEmpty() && items[0].Date < reportFirstDate)
             items.removeAt(0)
 
         //Calculating total value

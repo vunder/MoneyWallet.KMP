@@ -168,7 +168,7 @@ class DynamicsInCategoriesReportCalculator(
                 Log.d("", "dateProgress=$dateProgress category=$i")
                 progress((100 * (i.toFloat() / categories.size + currentCategoryProgress)).toInt())
             }
-            if (chartItem.months[0].Date < reportFirstDate)
+            if (chartItem.months.isNotEmpty() && chartItem.months[0].Date < reportFirstDate)
                 chartItem.months.removeAt(0)
             items.add(chartItem)
         }
