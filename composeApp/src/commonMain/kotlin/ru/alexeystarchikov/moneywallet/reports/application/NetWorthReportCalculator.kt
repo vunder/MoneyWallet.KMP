@@ -43,6 +43,8 @@ class NetWorthReportCalculator(
         val currency = getCurrency()
         //Date range
         val dates = getDateRange()
+        val reportFirstDate = dates[0]
+        dates[0] = decreaseDate(dates[0].date, getFrequency()).atTime(0, 0)
         val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
             .applyAccountsFilter()
             .applyReceiversFilter()
@@ -138,7 +140,7 @@ class NetWorthReportCalculator(
                             items.last().Value
                         )
                 else
-                    AmountChange.zero
+                    AmountChange.full(sum)
                 val signText = if (change.isPositive) "+" else "-"
                 val item = NetWorthChartItem(
                     id = Uuid.new(),
@@ -170,6 +172,8 @@ class NetWorthReportCalculator(
             progress(100 - (calendar.date.daysUntil(dates[1].date) / total * 100).toInt())
             dates[0] = calendar
         }
+        if (items[0].Date < reportFirstDate)
+            items.removeAt(0)
         return ReportCalculationResult(items)
     }
 }

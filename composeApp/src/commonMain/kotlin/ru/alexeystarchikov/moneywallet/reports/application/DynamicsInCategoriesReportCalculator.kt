@@ -61,6 +61,8 @@ class DynamicsInCategoriesReportCalculator(
         val currency = getCurrency()
         //Date range
         val dates = getDateRange()
+        val reportFirstDate = dates[0]
+        dates[0] = decreaseDate(dates[0].date, getFrequency()).atTime(0, 0)
         val currencyStatement =
             if (currency.isMain)
                 currencyRateStatement
@@ -139,7 +141,7 @@ class DynamicsInCategoriesReportCalculator(
                             chartItem.months.last().Value
                         )
                 else
-                    AmountChange.zero
+                    AmountChange.full(sum)
                 val signText = if (change.isPositive) "-" else "+"
                 val item = DynamicsInCategoryItem(
                     title = sdf.format(itemStartDate),
@@ -166,6 +168,8 @@ class DynamicsInCategoriesReportCalculator(
                 Log.d("", "dateProgress=$dateProgress category=$i")
                 progress((100 * (i.toFloat() / categories.size + currentCategoryProgress)).toInt())
             }
+            if (chartItem.months[0].Date < reportFirstDate)
+                chartItem.months.removeAt(0)
             items.add(chartItem)
         }
 

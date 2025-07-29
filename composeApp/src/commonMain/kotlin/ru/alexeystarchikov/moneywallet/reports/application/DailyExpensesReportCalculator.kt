@@ -48,6 +48,8 @@ class DailyExpensesReportCalculator(
         val currency = getCurrency()
         //Date range
         val dates = getDateRange()
+        val reportFirstDate = dates[0]
+        dates[0] = decreaseDate(dates[0].date, getFrequency()).atTime(0, 0)
         val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
             .append("(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)")
             .applyAccountsFilter()
@@ -138,7 +140,7 @@ class DailyExpensesReportCalculator(
                         items.last().Value
                     )
             else
-                AmountChange.zero
+                AmountChange.full(sum)
             val signText = if (change.isPositive) "-" else "+"
             if ((transactionsCount + splitsCount) > 0) {
                 val item = DailyExpenseChartItem(
@@ -174,6 +176,9 @@ class DailyExpensesReportCalculator(
             }
             dates[0] = calendar
         }
+
+        if (items[0].Date < reportFirstDate)
+            items.removeAt(0)
 
         //Calculating total value
         val totalValue = items.sumBigDecimal { x -> x.Value }

@@ -132,6 +132,49 @@ abstract class ReportCalculatorBase(
         return calendar
     }
 
+    fun decreaseDate(sourceDate: LocalDate, period: ReportFrequency): LocalDate {
+        var calendar = sourceDate
+        calendar = when (period) {
+            ReportFrequency.Day -> calendar.minus(1, DateTimeUnit.DAY)
+            ReportFrequency.Week -> {
+                val fdow = platform.firstDayOfWeek
+                if (calendar.dayOfWeek.isoDayNumber != fdow) {
+                    val dow = calendar.dayOfWeek.isoDayNumber
+                    calendar = if (fdow > dow)
+                        calendar.minus(fdow - dow + 1, DateTimeUnit.DAY)
+                    else
+                        calendar.minus(dow - fdow, DateTimeUnit.DAY)
+                }
+                calendar.minus(1, DateTimeUnit.WEEK)
+            }
+
+            ReportFrequency.Month -> {
+                if (calendar.day != 1)
+                    calendar = LocalDate(calendar.year, calendar.month, 1)
+                calendar.minus(1, DateTimeUnit.MONTH)
+            }
+
+            ReportFrequency.Year -> {
+                if (calendar.day != 1)
+                    calendar = LocalDate(calendar.year, calendar.month, 1)
+                if (calendar.month != Month.JANUARY)
+                    calendar = LocalDate(calendar.year, Month.JANUARY, 1)
+                calendar.minus(1, DateTimeUnit.YEAR)
+            }
+
+            ReportFrequency.CustomYear -> {
+                if (calendar.day != 1)
+                    calendar = LocalDate(calendar.year, calendar.month, 1)
+                val month = configuration.yearStartMonth.month
+                if (calendar.month != month)
+                    calendar = LocalDate(calendar.year, month, 1)
+                calendar.minus(1, DateTimeUnit.YEAR)
+            }
+        }
+
+        return calendar
+    }
+
     companion object {
         const val MAX_PARENT_LEVEL = 128
     }

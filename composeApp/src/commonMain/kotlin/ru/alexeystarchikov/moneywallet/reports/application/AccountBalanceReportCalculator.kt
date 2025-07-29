@@ -42,6 +42,8 @@ class AccountBalanceReportCalculator(
         val currency = getCurrency()
         //Date range
         val dates = getDateRange()
+        val reportFirstDate = dates[0]
+        dates[0] = decreaseDate(dates[0].date, getFrequency()).atTime(0, 0)
         //Accounts
         val accounts = configuration.accounts
             ?: database.accountDao.getAccountIdsByUsageRating(dates[0], dates[1]).take(3)
@@ -155,7 +157,7 @@ class AccountBalanceReportCalculator(
                                 chartItem.data.last().Value
                             )
                     else
-                        AmountChange.zero
+                        AmountChange.full(sum)
                     val signText = if (change.isPositive) "+" else "-"
                     val item = AccountItem(
                         date = dates[0],
@@ -189,6 +191,8 @@ class AccountBalanceReportCalculator(
                 progress(((daysToEndDate + daysFromProcessedAccounts) / (total * accounts.size) * 100).toInt())
                 dates[0] = calendar
             }
+            if (chartItem.data[0].Date < reportFirstDate)
+                chartItem.data.removeAt(0)
             items.add(chartItem)
         }
 
