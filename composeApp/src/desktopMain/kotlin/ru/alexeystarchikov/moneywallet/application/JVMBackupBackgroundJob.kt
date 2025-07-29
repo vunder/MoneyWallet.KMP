@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -24,6 +25,7 @@ class JVMBackupBackgroundJob(
     private val storageProvider: CustomReportStorageProvider,
     private val cloudStorageFactory: CloudStorageFactory,
     private val preferences: DatabasePreferenceAccessor,
+    private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
     private val fileManager: FileManager
 ) : BackupBackgroundJob {
@@ -45,6 +47,7 @@ class JVMBackupBackgroundJob(
             storageProvider = storageProvider,
             cloudStorageFactory = cloudStorageFactory,
             preferences = preferences,
+            syncPreferences = syncPreferences,
             timeService = timeService,
             fileManager = fileManager
         ).start()
@@ -62,6 +65,7 @@ class JVMBackupBackgroundJob(
             storageProvider = storageProvider,
             cloudStorageFactory = cloudStorageFactory,
             preferences = preferences,
+            syncPreferences = syncPreferences,
             timeService = timeService,
             fileManager = fileManager
         ).start()

@@ -80,10 +80,10 @@ class JVMCrypto : Crypto {
                 cipher.init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(SALT))
                 val os = ByteArrayOutputStream()
                 val cipherStream = CipherOutputStream(os, cipher)
-                cipherStream.write(inputStream.buffered().readByteArray())
+                cipherStream.write(inputStream.readByteArray())
                 cipherStream.flush()
                 cipherStream.close()
-                outputStream.buffered().write(os.toByteArray())
+                outputStream.write(os.toByteArray())
                 os.close()
                 true
             } catch (e: OutOfMemoryError) {

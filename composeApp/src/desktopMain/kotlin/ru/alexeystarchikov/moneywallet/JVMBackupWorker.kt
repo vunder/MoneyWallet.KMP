@@ -16,6 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
 import me.kosert.flowbus.GlobalBus
 import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
@@ -27,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -51,6 +53,7 @@ class JVMBackupWorker(
     private val storageProvider: CustomReportStorageProvider,
     private val cloudStorageFactory: CloudStorageFactory,
     private val preferences: DatabasePreferenceAccessor,
+    private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
     private val fileManager: FileManager
 ) : Thread() {
@@ -109,6 +112,7 @@ class JVMBackupWorker(
                 val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
                 val encryptedBackupPath =
                     Path(fileManager.getBackupsFolder(), "${Uuid.new()}.sqlite")
+                SystemFileSystem.createDirectories(fileManager.getBackupsFolder())
                 if (!DatabaseHelper.prepareDatabaseBackup(
                         database,
                         preferencesToBackup,
@@ -117,7 +121,8 @@ class JVMBackupWorker(
                         databaseFullPath,
                         fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
                         encryptedBackupPath,
-                        false
+                        syncEnabled = syncPreferences.syncEnabledFlow.first(),
+                        performVacuum = true
                     )
                 ) {
 //                    errorNotification(R.string.notifications_backup_error_database_prepare)

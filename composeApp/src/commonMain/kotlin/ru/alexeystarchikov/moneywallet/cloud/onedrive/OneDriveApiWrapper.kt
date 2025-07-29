@@ -29,7 +29,8 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
  */
 class OneDriveApiWrapper(
     private val authHeader: String = "",
-    private val client: HttpClient
+    private val client: HttpClient,
+    private val json: Json
 ) : CloudStorageUploader {
     override suspend fun getQuota(): QuotaInfo {
         val drive = client.get(HttpRoutes.DRIVE) {
@@ -102,7 +103,7 @@ class OneDriveApiWrapper(
                 // Upload progress
                 val bodyText = response.bodyAsText()
                 try {
-                    val progress = Json.decodeFromString<UploadProgress>(bodyText)
+                    val progress = json.decodeFromString<UploadProgress>(bodyText)
                     return UploadResult(progress.nextExpectedRanges)
                 } catch (ex: Throwable) {
                     CrashesHelper.logError(

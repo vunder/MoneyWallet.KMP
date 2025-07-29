@@ -240,6 +240,7 @@ actual val cloudBackupModule = module {
             storageProvider = get(),
             cloudStorageFactory = get(),
             preferences = get(),
+            syncPreferences = get(),
             timeService = get(),
             fileManager = get()
         )
