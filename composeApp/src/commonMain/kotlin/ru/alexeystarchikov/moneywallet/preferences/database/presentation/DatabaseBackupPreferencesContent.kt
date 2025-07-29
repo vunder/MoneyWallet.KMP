@@ -108,7 +108,7 @@ fun DatabaseBackupPreferencesContent() {
             onDismiss = { isDialogShown = false },
             onSelect = {
                 isDialogShown = false
-                coroutineScope.launch {
+                CoroutineScope(Dispatchers.IO).launch {
                     if (it == 0) {
                         backupToCloudStorage(viewModel)
                     } else {
