@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.application
 import kotlinx.io.Sink
 import kotlinx.io.Source
 import kotlinx.io.asInputStream
-import kotlinx.io.buffered
 import kotlinx.io.readByteArray
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import java.io.ByteArrayOutputStream
