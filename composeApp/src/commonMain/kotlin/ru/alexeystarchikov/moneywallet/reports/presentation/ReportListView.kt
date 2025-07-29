@@ -153,7 +153,7 @@ private fun ChartItemRow(
         if (item is IPercentageChange && item.amountChangeText.isNotEmpty()) {
             Text(
                 modifier = Modifier.fillMaxWidth().offset(y = (-6).dp),
-                fontSize = 13.sp,
+                fontSize = 12.sp,
                 color =
                     if (item.isPositive)
                         ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
