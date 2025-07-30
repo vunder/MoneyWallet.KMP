@@ -41,7 +41,7 @@ class IOSMSALWrapperImpl(
     private var authenticationResult: MSAL.MSALResult? = null
 
     override val authHeader: String
-        get() = authenticationResult?.accessToken()?.let { "Bearer $it" } ?: ""
+        get() = authenticationResult?.accessToken?.let { "Bearer $it" } ?: ""
 
     override val userId: String
         get() = authenticationResult?.getUserId()?.trim('"') ?: ""// Not Signed-In
