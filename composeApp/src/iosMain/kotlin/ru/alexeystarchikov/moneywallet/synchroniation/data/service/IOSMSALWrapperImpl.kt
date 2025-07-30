@@ -122,13 +122,42 @@ class IOSMSALWrapperImpl(
                     MSAL.MSALSilentTokenParameters(scopes = scopes.toList(), account = account)
                 msalApp?.acquireTokenSilentWithParameters(
                     parameters = silentParameter,
-                    completionBlock = { result, error ->
-                        if (error != null) {
-                            Log.e("", "MSAL: Silent sign-in error: $error")
-                            GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
-                            resetState()
+                    completionBlock = { silentResult, silentError ->
+                        if (silentError != null) {
+                            Log.e("", "MSAL: Silent sign-in error: $silentError")
+                            if (silentError.domain == MSAL.MSALErrorDomain && silentError.code == MSAL.MSALErrorInteractionRequired) {
+                                val webviewParameters =
+                                    MSAL.MSALWebviewParameters(authPresentationViewController = getController())
+                                val interactiveParameters = MSAL.MSALInteractiveTokenParameters(
+                                    scopes = scopes.toList(),
+                                    webviewParameters = webviewParameters
+                                )
+                                msalApp?.acquireTokenWithParameters(
+                                    parameters = interactiveParameters,
+                                    completionBlock = { interactiveResult, interactiveError ->
+                                        if (interactiveError != null) {
+                                            Log.e(
+                                                "",
+                                                "MSAL: Interactive after silent sign-in error: $interactiveError"
+                                            )
+                                            GlobalBus.post(ShowSnackbarMessageEvent(interactiveError.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                            resetState()
+                                        } else {
+                                            authenticationResult = interactiveResult
+                                            if (authenticationResult != null)
+                                                commitState(AuthState.SignedIn)
+                                            else {
+                                                resetState()
+                                            }
+                                        }
+                                    }
+                                )
+                            } else {
+                                GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                resetState()
+                            }
                         } else {
-                            authenticationResult = result
+                            authenticationResult = silentResult
                             if (authenticationResult != null)
                                 commitState(AuthState.SignedIn)
                             else
