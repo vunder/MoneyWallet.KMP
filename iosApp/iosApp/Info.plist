@@ -26,10 +26,16 @@
 			<key>CFBundleURLSchemes</key>
 			<array>
 				<string>mwapp</string>
+                <string>msauth.ru.alexeystarchikov.moneywallet</string>
 			</array>
 		</dict>
 	</array>
-	<key>CFBundleVersion</key>
+    <key>LSApplicationQueriesSchemes</key>
+    <array>
+        <string>msauthv2</string>
+        <string>msauthv3</string>
+    </array>
+    <key>CFBundleVersion</key>
     <string>$(APP_VERSION_CODE)</string>
 	<key>GOOGLE_MAPS_KEY</key>
 	<string>$(GOOGLE_MAPS_KEY)</string>

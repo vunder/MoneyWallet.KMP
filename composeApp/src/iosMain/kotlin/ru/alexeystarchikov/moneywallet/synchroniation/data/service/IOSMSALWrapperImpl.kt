@@ -1,0 +1,192 @@
+package ru.alexeystarchikov.moneywallet.synchroniation.data.service
+
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.CPointer
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCObjectVar
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.pointed
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.value
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.consumeAsFlow
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toKotlinInstant
+import kotlinx.datetime.toLocalDateTime
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import me.kosert.flowbus.GlobalBus
+import platform.Foundation.NSError
+import platform.UIKit.UIViewController
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.services.TimeService
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.AuthLayerBase
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
+
+@OptIn(ExperimentalForeignApi::class, ExperimentalEncodingApi::class, BetaInteropApi::class)
+class IOSMSALWrapperImpl(
+    name: String,
+    scopes: Array<String>,
+    timeService: TimeService
+) : AuthLayerBase(name, scopes, timeService) {
+    private var msalApp: MSAL.MSALPublicClientApplication? = null
+    private var authenticationResult: MSAL.MSALResult? = null
+
+    override val authHeader: String
+        get() = authenticationResult?.accessToken()?.let { "Bearer $it" } ?: ""
+
+    override val userId: String
+        get() = authenticationResult?.getUserId()?.trim('"') ?: ""// Not Signed-In
+
+    override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
+        updateState(AuthState.GettingApp)
+        val config =
+            MSAL.MSALPublicClientApplicationConfig(clientId = "30f8b66a-50e7-4c81-8090-ff3d2fd0b960")
+        config.cacheConfig.keychainSharingGroup = "ru.alexeystarchikov.moneywallet"
+
+        memScoped {
+            val errorPointer: CPointer<ObjCObjectVar<NSError?>> =
+                alloc<ObjCObjectVar<NSError?>>().ptr
+            msalApp = MSAL.MSALPublicClientApplication(config, errorPointer)
+            val error = errorPointer.pointed.value
+            Log.d("", "MSALPublicClientApplication ctor error $error")
+            if (error != null) {
+                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                resetState()
+                return
+            }
+        }
+
+        commitState(AuthState.GotApp)
+        updateState(AuthState.GettingAccount)
+        val account: MSAL.MSALAccount?
+        memScoped {
+            val errorPointer: CPointer<ObjCObjectVar<NSError?>> =
+                alloc<ObjCObjectVar<NSError?>>().ptr
+            val accounts = msalApp?.allAccounts(errorPointer)
+            val error = errorPointer.pointed.value
+            Log.d("", "allAccounts error $error")
+            if (error != null) {
+                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                resetState()
+                return
+            }
+            account = accounts?.firstOrNull() as? MSAL.MSALAccount
+        }
+        commitState(AuthState.GotAccount)
+
+        if (account == null && !canUseInteractiveFlow) {
+            updateState(AuthState.NeedToSignIn)
+        } else if (account == null) {
+            updateState(AuthState.SigningIn)
+            try {
+                val webviewParameters =
+                    MSAL.MSALWebviewParameters(authPresentationViewController = getController())
+                val interactiveParameters = MSAL.MSALInteractiveTokenParameters(
+                    scopes = scopes.toList(),
+                    webviewParameters = webviewParameters
+                )
+                msalApp?.acquireTokenWithParameters(
+                    parameters = interactiveParameters,
+                    completionBlock = { result, error ->
+                        if (error != null) {
+                            Log.e("", "MSAL: Interactive sign-in error: $error")
+                            GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                            resetState()
+                        } else {
+                            authenticationResult = result
+                            if (authenticationResult != null)
+                                commitState(AuthState.SignedIn)
+                            else {
+                                resetState()
+                            }
+                        }
+                    }
+                )
+            } catch (ex: Throwable) {
+                CrashesHelper.logError(ex, "IOSMSALWrapperImpl.doSignin->Interactive")
+                resetState()
+            }
+        } else {
+            updateState(AuthState.GettingTokenSilently)
+            try {
+                val silentParameter =
+                    MSAL.MSALSilentTokenParameters(scopes = scopes.toList(), account = account)
+                msalApp?.acquireTokenSilentWithParameters(
+                    parameters = silentParameter,
+                    completionBlock = { result, error ->
+                        if (error != null) {
+                            Log.e("", "MSAL: Silent sign-in error: $error")
+                            GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                            resetState()
+                        } else {
+                            authenticationResult = result
+                            if (authenticationResult != null)
+                                commitState(AuthState.SignedIn)
+                            else
+                                resetState()
+                        }
+                    }
+                )
+            } catch (ex: Exception) {
+                CrashesHelper.logError(
+                    ex,
+                    "IOSMSALWrapperImpl.doSignin->Silent(not MsalException)"
+                )
+                // Handle other exceptions accordingly
+                resetState()
+            }
+        }
+    }
+
+    override suspend fun doSignin() {
+        doSignin(false)
+    }
+
+    override fun signOut(): Flow<Boolean> {
+        if (msalApp == null)
+            return flowOf(false)
+
+        updateState(AuthState.SigningOut)
+        val channel = Channel<Boolean>()
+        authenticationResult?.account?.let { account ->
+            memScoped {
+                val errorPointer: CPointer<ObjCObjectVar<NSError?>> =
+                    alloc<ObjCObjectVar<NSError?>>().ptr
+                msalApp?.removeAccount(account, errorPointer)
+                val error = errorPointer.pointed.value
+                if (error != null) {
+                    Log.d("", "removeAccount error ${errorPointer.pointed.value}")
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                }
+            }
+        }
+        commitState(AuthState.SignedOut)
+        return channel.consumeAsFlow()
+    }
+
+    override suspend fun getTokenExpiration(): LocalDateTime? =
+        authenticationResult?.expiresOn?.toKotlinInstant()
+            ?.toLocalDateTime(TimeZone.currentSystemDefault())
+
+    override suspend fun onTokenExpired() {
+        authenticationResult = null
+    }
+
+    private fun MSAL.MSALResult.getUserId(): String {
+        val parts = (this.idToken ?: "").split('.')
+        val payload = Base64.decode(parts[1]).decodeToString()
+        val jsonObject = Json.decodeFromString<JsonObject>(payload)
+        return jsonObject["sub"].toString()
+    }
+}
+
+lateinit var getController: (() -> UIViewController)

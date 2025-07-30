@@ -1,6 +1,7 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.net.URI
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -128,6 +129,7 @@ kotlin {
         // To fix compilation in generated DAO files
         freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
         freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
+        freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
     androidTarget {
@@ -348,16 +350,16 @@ swiftPackageConfig {
     create("cinterop") {
         minIos = "15.0"
         dependency {
-//            remotePackageVersion(
-//                url = URI("https://github.com/googlemaps/ios-maps-sdk"),
-//                products = {
-//                    add(
-//                        ProductName(name = "GoogleMapsTarget", alias = "GoogleMaps"),
-//                        exportToKotlin = true
-//                    )
-//                },
-//                version = "9.3.0"
-//            )
+            remotePackageVersion(
+                url = URI("https://github.com/AzureAD/microsoft-authentication-library-for-objc"),
+                products = {
+                    add(
+                        "MSAL",
+                        exportToKotlin = true
+                    )
+                },
+                version = "2.2.0"
+            )
         }
     }
 }

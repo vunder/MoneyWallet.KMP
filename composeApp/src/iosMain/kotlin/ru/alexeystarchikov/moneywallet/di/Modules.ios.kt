@@ -10,13 +10,12 @@ import io.ktor.client.plugins.logging.SIMPLE
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.application.IOSAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.IOSAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.IOSAppServices
@@ -30,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.application.IOSSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.IOSWidgetHelper
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.IOSBiometricSystemManager
+import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.IOSMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -58,9 +58,11 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSPaymentService
+import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSYALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 
 actual val platformModule = module {
@@ -159,47 +161,53 @@ actual val databaseModule = module {
 actual val synchronizationModule = module {
     singleOf(::IOSSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
     single<AuthLayerWrapper>(named("GenericSync")) {
-        object : AuthLayerWrapper {
-            override val state: Flow<AuthState> = flowOf(AuthState.None)
-            override val currentState: AuthState = AuthState.None
-            override val authHeader: String = ""
-            override val userId: String = ""
-
-            override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
-                return false
-            }
-
-            override suspend fun initialize(): Boolean {
-                return false
-            }
-
-            override fun signOut(): Flow<Boolean> {
-                return flowOf(false)
-            }
-        }
+        GenericALWrapperImpl(
+            syncPreferenceAccessor = get(),
+            msalWrapper = IOSMSALWrapperImpl(
+                name = "SyncMSALWrapper",
+                scopes = arrayOf(
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+                ),
+                timeService = get(),
+            ),
+            yalWrapper = IOSYALWrapperImpl(
+                clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+                scopes = arrayOf(
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
+                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+                ),
+                jwtResult = true,
+                dataStoreFactory = get(),
+                client = get(),
+                json = get(),
+                timeService = get()
+            )
+        )
     }
 }
 
 actual val cloudBackupModule = module {
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
-        object : AuthLayerWrapper {
-            override val state: Flow<AuthState> = flowOf(AuthState.None)
-            override val currentState: AuthState = AuthState.None
-            override val authHeader: String = ""
-            override val userId: String = ""
-
-            override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
-                return false
-            }
-
-            override suspend fun initialize(): Boolean {
-                return false
-            }
-
-            override fun signOut(): Flow<Boolean> {
-                return flowOf(false)
-            }
-        }
+        GenericCloudStorageALWrapperImpl(
+            preferenceAccessor = get(),
+            msalWrapper = IOSMSALWrapperImpl(
+                name = "OneDriveStorageALWrapper",
+                scopes = arrayOf("files.readwrite"),
+                timeService = get(),
+            ),
+            yalWrapper = IOSYALWrapperImpl(
+                clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+                scopes = emptyArray(),
+                jwtResult = false,
+                dataStoreFactory = get(),
+                client = get(),
+                json = get(),
+                timeService = get()
+            )
+        )
     }
 }
 
