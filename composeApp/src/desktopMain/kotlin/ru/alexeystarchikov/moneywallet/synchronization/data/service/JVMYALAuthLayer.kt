@@ -76,7 +76,7 @@ class JVMYALAuthLayer(
     private var userInfo: YandexUserInfo? = null
     private var oauthToken: YandexTokenResponse? = null
     private var tokenTimestamp: Long = 0L
-    private val _preferences = dataStoreFactory.create("yal_auth_storage")
+    private val _preferences = dataStoreFactory.create("${name}_$jwtResult")
 
     override val authHeader: String
         get() =
