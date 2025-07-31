@@ -4,7 +4,6 @@ import ComposeApp
 @main
 struct iOSApp: App {
     init() {
-//         GMSServices.provideAPIKey(Bundle.main.infoDictionary?["GOOGLE_MAPS_KEY"] as? String ?? "")
         IOSAppServicesKt.restartIOSApplicationFunction = {
           restartIOSApplication()
         }
@@ -13,6 +12,23 @@ struct iOSApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .onOpenURL { url in
+                    // Process the URL.
+                    guard let components = NSURLComponents(url: url, resolvingAgainstBaseURL: true),
+                          let params = components.queryItems
+                    else {
+                        print("Invalid URL or query missing")
+                        return
+                    }
+
+                    print(params)
+
+                    if let code = params.first(where: { $0.name == "code" })?.value {
+                        IOSYALWrapperImplKt.notify(code: code)
+                    } else {
+                        print("code missing")
+                    }
+                }
         }
     }
 }
