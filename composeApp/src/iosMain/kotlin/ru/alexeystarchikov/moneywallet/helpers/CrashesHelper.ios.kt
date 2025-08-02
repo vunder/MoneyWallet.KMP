@@ -75,7 +75,7 @@ actual object CrashesHelper {
 //            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
 //        }
 //
-        Log.e("CrashesHelper", "Logging error")
+        Log.e("CrashesHelper", "Logging error ${throwable::class.qualifiedName}")
         Log.e(
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })

@@ -68,7 +68,21 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentSer
 actual val platformModule = module {
     factoryOf(::IOSAppServices).bind<AppServices>()
     factoryOf(::IOSFileManager).bind<FileManager>()
-    factoryOf(::IOSBackupBackgroundJob).bind<BackupBackgroundJob>()
+    factory<BackupBackgroundJob> {
+        IOSBackupBackgroundJob(
+            authenticator = get(named("GenericCloudStorageAuthenticator")),
+            wdb = get(),
+            database = get(),
+            preferencesToBackup = getAll(),
+            reportEnumerator = get(),
+            storageProvider = get(),
+            cloudStorageFactory = get(),
+            preferences = get(),
+            syncPreferences = get(),
+            timeService = get(),
+            fileManager = get()
+        )
+    }
     factoryOf(::IOSBiometricSystemManager).bind<BiometricSystemManager>()
     factoryOf(::IOSAppReviewLauncher).bind<AppReviewLauncher>()
     factoryOf(::IOSMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
