@@ -73,7 +73,7 @@ class OneDriveApiWrapper(
             headers.append(HttpHeaders.ContentLength, byteCount.toString())
             headers.append(
                 HttpHeaders.ContentRange,
-                "bytes $offset-${offset + byteCount - 1}/$totalCount"
+                "bytes $offset-${(offset + byteCount - 1).coerceAtLeast(offset)}/$totalCount"
             )
 //            setBody(ByteReadChannel(content, 0, byteCount))
             setBody(object : OutgoingContent.ByteArrayContent() {
