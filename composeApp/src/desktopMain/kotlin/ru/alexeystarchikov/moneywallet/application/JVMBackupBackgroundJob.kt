@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.application
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.JVMBackupWorker
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -19,7 +19,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 class JVMBackupBackgroundJob(
     private val authenticator: AuthLayerWrapper,
     private val wdb: IWorkDatabase,
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val preferencesToBackup: List<PreferenceBackupRestore>,
     private val reportEnumerator: ReportEnumerator,
     private val storageProvider: CustomReportStorageProvider,
