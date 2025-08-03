@@ -298,9 +298,6 @@ kotlin {
             implementation(libs.cryptography.core)
             implementation(libs.csv)
 
-            // Java lib for Excel files
-//            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "src/libs")))
-
             // Ktor
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.logging)
@@ -702,12 +699,6 @@ compose.desktop {
         }
     }
 }
-
-//ksp {
-//    // ROOM arguments for migrations
-//    arg("room.schemaLocation", "$projectDir/schemas")
-////    arg("room.incremental", "true")
-//}
 
 play {
     enabled.set(false)
