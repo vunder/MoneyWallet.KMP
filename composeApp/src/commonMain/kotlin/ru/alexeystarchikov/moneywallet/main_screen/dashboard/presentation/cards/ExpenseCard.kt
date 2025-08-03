@@ -37,9 +37,7 @@ fun ExpenseCard(
     }
 }
 
-//@PreviewLightDark
-@Preview//(uiMode = Configuration.UI_MODE_NIGHT_NO)
-//@Preview(uiModeiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview
 @Composable
 private fun PreviewExpenseCard() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

@@ -41,6 +41,7 @@ import moneywallet.composeapp.generated.resources.prefs_app_yearly_values_on_das
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -249,7 +250,7 @@ fun ExtendedPreferencesComponent(
     )
 }
 
-//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewThemeComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -260,7 +261,7 @@ private fun PreviewThemeComponent() {
     }
 }
 
-//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewLanguageComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -271,7 +272,7 @@ private fun PreviewLanguageComponent() {
     }
 }
 
-//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewYearlyDashboardValuesComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -282,7 +283,7 @@ private fun PreviewYearlyDashboardValuesComponent() {
     }
 }
 
-//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewYearlyDashboardValuesMonthComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -293,7 +294,7 @@ private fun PreviewYearlyDashboardValuesMonthComponent() {
     }
 }
 
-//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewExtendedPreferencesComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

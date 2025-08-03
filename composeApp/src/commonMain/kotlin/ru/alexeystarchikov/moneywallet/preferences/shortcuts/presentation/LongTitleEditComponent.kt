@@ -34,7 +34,6 @@ fun LongTitleEditComponent(
     )
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewShortTitleEditComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

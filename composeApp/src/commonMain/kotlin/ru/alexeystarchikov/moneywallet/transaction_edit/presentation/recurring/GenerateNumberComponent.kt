@@ -46,7 +46,6 @@ fun GenerateNumberComponent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewGenerateNumberComponent() {

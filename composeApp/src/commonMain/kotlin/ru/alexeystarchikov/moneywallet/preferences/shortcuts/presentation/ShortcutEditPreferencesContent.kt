@@ -150,7 +150,6 @@ fun ShortcutEditPreferencesContent(
     }
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewShortcutEditPreferencesContent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

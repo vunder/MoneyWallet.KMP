@@ -48,7 +48,6 @@ fun RemoveShortcutDialog(
     )
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewRemoveShortcutDialog() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

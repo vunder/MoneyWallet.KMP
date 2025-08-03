@@ -179,7 +179,6 @@ fun TransactionEditRecurringContent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewTransactionEditRecurringContent() {

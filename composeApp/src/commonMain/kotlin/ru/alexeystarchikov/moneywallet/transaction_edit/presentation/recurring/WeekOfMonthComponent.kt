@@ -78,7 +78,6 @@ fun WeekOfMonthComponent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewWeekOfMonthComponent() {

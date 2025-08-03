@@ -94,7 +94,6 @@ fun TransactionImageResizeDialog(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewTransactionImageResizeDialog() {

@@ -60,7 +60,6 @@ fun SplitNotAssignedComponent(value: State<SplitSumAmount>) {
 }
 
 @Preview
-//@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 private fun PreviewNotAssigned() {
     AppTheme {

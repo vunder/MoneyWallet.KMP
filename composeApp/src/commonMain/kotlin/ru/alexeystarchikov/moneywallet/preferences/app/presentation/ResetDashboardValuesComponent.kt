@@ -29,7 +29,6 @@ fun ResetDashboardValuesComponent(
         )
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewResetDashboardValuesComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

@@ -37,8 +37,6 @@ fun ReceiverDeleteDialog(
 }
 
 @Preview
-//@PreviewLightDark
-//@PreviewDynamicColors
 @Composable
 private fun PreviewReceiverDeleteDialog() {
     AppTheme {

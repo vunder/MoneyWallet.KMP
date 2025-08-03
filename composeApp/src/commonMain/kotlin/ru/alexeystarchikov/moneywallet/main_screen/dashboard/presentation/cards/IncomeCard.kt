@@ -36,9 +36,7 @@ fun IncomeCard(
     }
 }
 
-//@PreviewLightDark
-@Preview//(uiMode = Configuration.UI_MODE_NIGHT_NO)
-//@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview
 @Composable
 private fun PreviewIncomeCard() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

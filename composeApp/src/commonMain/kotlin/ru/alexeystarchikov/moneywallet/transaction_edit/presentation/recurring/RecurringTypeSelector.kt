@@ -101,7 +101,6 @@ fun RecurringTypeSelector(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewRecurringTypeSelector() {

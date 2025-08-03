@@ -46,7 +46,6 @@ fun BusinessDaysOnlyComponent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewBusinessDaysOnlyComponent() {

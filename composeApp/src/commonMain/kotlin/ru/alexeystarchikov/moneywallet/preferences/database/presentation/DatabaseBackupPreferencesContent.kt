@@ -435,7 +435,6 @@ private fun PreviewAutoBackupComponent() {
     }
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewBackupProviderComponent_Microsoft() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -448,7 +447,6 @@ private fun PreviewBackupProviderComponent_Microsoft() {
     }
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewBackupProviderComponent_Yandex() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

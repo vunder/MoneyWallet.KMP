@@ -46,7 +46,6 @@ fun ExecuteAutomaticallyComponent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewExecuteAutomaticallyComponent() {

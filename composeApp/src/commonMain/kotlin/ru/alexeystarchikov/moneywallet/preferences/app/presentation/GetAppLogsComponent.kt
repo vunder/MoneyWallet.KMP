@@ -24,7 +24,6 @@ fun GetAppLogsComponent(
         )
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewGetAppLogsComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

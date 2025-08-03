@@ -121,7 +121,6 @@ fun DaysOfWeekComponent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewDaysOfWeekComponent() {

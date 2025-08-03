@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
+import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
@@ -194,9 +195,14 @@ fun MainNavigation(
             composable(route = "about") { backStackEntry ->
                 val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
                 val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
+                val viewModel = koinViewModel<AppAboutViewModel>()
 
                 AppAboutContent(
                     isRussian = mainViewModel.isRussian,
+                    onSendEmail = viewModel::sendEmail,
+                    onSendIconAuthorEmail = viewModel::sendIconAuthorEmail,
+                    onOpenVkPage = viewModel::openVkPage,
+                    onOpenFbPage = viewModel::openFbPage,
                     onGoBack = onGoBack
                 )
             }

@@ -42,7 +42,6 @@ fun ShortTitleEditComponent(
     )
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewShortTitleEditComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -50,7 +49,6 @@ private fun PreviewShortTitleEditComponent() {
     }
 }
 
-//@PreviewLightDark
 @Composable
 private fun PreviewShortTitleEditComponentError() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

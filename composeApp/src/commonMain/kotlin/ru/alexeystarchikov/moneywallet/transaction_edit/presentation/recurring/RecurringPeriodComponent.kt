@@ -39,7 +39,6 @@ fun RecurringPeriodComponent(
     )
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewRecurringPeriodComponentEmpty() {
@@ -51,7 +50,6 @@ private fun PreviewRecurringPeriodComponentEmpty() {
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewRecurringPeriodComponent() {

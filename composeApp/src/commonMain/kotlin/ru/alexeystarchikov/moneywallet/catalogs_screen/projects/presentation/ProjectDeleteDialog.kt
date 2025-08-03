@@ -37,8 +37,6 @@ fun ProjectDeleteDialog(
 }
 
 @Preview
-//@PreviewLightDark
-//@PreviewDynamicColors
 @Composable
 private fun PreviewProjectDeleteDialog() {
     AppTheme {

@@ -45,7 +45,6 @@ import moneywallet.composeapp.generated.resources.social_vk
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -56,16 +55,16 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 fun AppAboutContent(
     modifier: Modifier = Modifier,
     isRussian: Boolean,
+    onSendEmail: () -> Unit = {},
+    onSendIconAuthorEmail: () -> Unit = {},
+    onOpenVkPage: () -> Unit = {},
+    onOpenFbPage: () -> Unit = {},
     onGoBack: (() -> Unit)? = null
 ) {
-    val viewModel = koinViewModel<AppAboutViewModel>()
-
     Scaffold(
         modifier = modifier,
         floatingActionButton = {
-            FloatingActionButton(onClick = {
-                viewModel.sendEmail()
-            }) {
+            FloatingActionButton(onClick = onSendEmail) {
                 Icon(Icons.Filled.Email, "")
             }
         },
@@ -160,7 +159,7 @@ fun AppAboutContent(
                     Text(
                         modifier = Modifier
                             .padding(start = 4.dp)
-                            .clickable { viewModel.sendIconAuthorEmail() },
+                            .clickable { onSendIconAuthorEmail() },
                         fontWeight = FontWeight.Bold,
                         text = stringResource(Res.string.about_icons_author)
                     )
@@ -178,7 +177,7 @@ fun AppAboutContent(
                             modifier = Modifier
                                 .size(80.dp)
                                 .padding(end = 8.dp)
-                                .clickable { viewModel.openVkPage() },
+                                .clickable { onOpenVkPage() },
                             painter = painterResource(Res.drawable.social_vk),
                             contentDescription = null
                         )
@@ -187,7 +186,7 @@ fun AppAboutContent(
                             modifier = Modifier
                                 .size(80.dp)
                                 .padding(end = 8.dp)
-                                .clickable { viewModel.openFbPage() },
+                                .clickable { onOpenFbPage() },
                             painter = painterResource(Res.drawable.social_fb),
                             contentDescription = null
                         )

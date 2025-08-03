@@ -53,7 +53,6 @@ fun DateComponent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewDateComponent() {

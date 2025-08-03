@@ -198,7 +198,6 @@ fun TransactionEditParametersContent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewTransactionEditParametersContent() {

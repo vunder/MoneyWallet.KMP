@@ -356,7 +356,7 @@ private fun getDestString(item: AccountTransactionUiModel.DataUiModel): String {
     return ""
 }
 
-@Preview//(heightDp = 70)
+@Preview(heightDp = 70)
 @Composable
 private fun PreviewIncome() {
     AccountTransactionListItem(
@@ -373,7 +373,7 @@ private fun PreviewIncome() {
     )
 }
 
-@Preview//(heightDp = 70)
+@Preview(heightDp = 70)
 @Composable
 private fun PreviewNegativeAccountBalance() {
     AccountTransactionListItem(
@@ -388,7 +388,7 @@ private fun PreviewNegativeAccountBalance() {
     )
 }
 
-@Preview//(heightDp = 70)
+@Preview(heightDp = 70)
 @Composable
 private fun PreviewZeroAccountBalance() {
     AccountTransactionListItem(
@@ -403,7 +403,7 @@ private fun PreviewZeroAccountBalance() {
     )
 }
 
-@Preview//(heightDp = 80)
+@Preview(heightDp = 80)
 @Composable
 private fun PreviewExpense() {
     AccountTransactionListItem(
@@ -428,7 +428,7 @@ private fun PreviewExpense() {
     )
 }
 
-@Preview//(heightDp = 100)
+@Preview(heightDp = 100)
 @Composable
 private fun PreviewTransfer() {
     AccountTransactionListItem(
@@ -448,7 +448,7 @@ private fun PreviewTransfer() {
     )
 }
 
-@Preview//(heightDp = 70)
+@Preview(heightDp = 70)
 @Composable
 private fun PreviewIncomeSelected() {
     AccountTransactionListItem(
@@ -465,8 +465,7 @@ private fun PreviewIncomeSelected() {
     )
 }
 
-@Preview//(heightDp = 90, uiMode = Configuration.UI_MODE_NIGHT_NO)
-//@Preview(heightDp = 90, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(heightDp = 90)
 @Composable
 private fun PreviewTags() {
     AccountTransactionListItem(

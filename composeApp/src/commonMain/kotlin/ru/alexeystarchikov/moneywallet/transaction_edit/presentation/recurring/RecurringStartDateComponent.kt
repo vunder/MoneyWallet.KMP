@@ -34,7 +34,6 @@ fun RecurringStartDateComponent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewRecurringStartDateComponent() {

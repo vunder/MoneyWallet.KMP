@@ -284,7 +284,6 @@ fun DashboardContent(
 }
 
 @Preview
-//@PreviewScreenSizes
 @Composable
 private fun PreviewDashboardScreen() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

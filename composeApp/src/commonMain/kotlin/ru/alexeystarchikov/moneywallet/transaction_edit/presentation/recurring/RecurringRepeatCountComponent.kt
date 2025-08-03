@@ -39,7 +39,6 @@ fun RecurringRepeatCountComponent(
     )
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewRecurringRepeatCountComponentEmpty() {
@@ -51,7 +50,7 @@ private fun PreviewRecurringRepeatCountComponentEmpty() {
     }
 }
 
-//@PreviewLightDark
+@Preview
 @Composable
 private fun PreviewRecurringRepeatCountComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {

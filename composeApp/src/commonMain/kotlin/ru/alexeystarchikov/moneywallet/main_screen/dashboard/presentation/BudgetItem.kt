@@ -73,8 +73,7 @@ fun BudgetItem(
     }
 }
 
-@Preview//(heightDp = 20, uiMode = Configuration.UI_MODE_NIGHT_YES)
-//@Preview(heightDp = 20, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(heightDp = 20)
 @Composable
 private fun PreviewBudgetItem() {
     AppTheme {

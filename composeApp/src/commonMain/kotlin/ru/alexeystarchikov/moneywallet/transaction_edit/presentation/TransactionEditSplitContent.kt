@@ -109,7 +109,6 @@ fun TransactionEditSplitContent(
     }
 }
 
-//@PreviewLightDark
 @Preview
 @Composable
 private fun PreviewTransactionEditSplitContent() {
