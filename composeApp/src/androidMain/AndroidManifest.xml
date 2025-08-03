@@ -102,16 +102,21 @@
                     android:path="/zErHnhU/FduEpe/5ufnLtMsnDmk=" />
             </intent-filter>
         </activity>
-        <!-- Yandex auth -->
-        <activity
-            android:name="com.yandex.authsdk.internal.BrowserDataActivity"
-            android:exported="true" />
 
         <activity android:name=".SignInHandlerActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:taskAffinity=""
-            android:excludeFromRecents="true"/>
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="yauth" />
+            </intent-filter>
+        </activity>
 
         <receiver
             android:name=".accounts_list_widget.AccountsListWidgetReceiver"

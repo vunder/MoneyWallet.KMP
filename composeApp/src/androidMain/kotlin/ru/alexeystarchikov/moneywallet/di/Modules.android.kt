@@ -27,6 +27,7 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.StoreCheck
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
@@ -178,6 +179,8 @@ actual val synchronizationModule = module {
                 context = get()
             ),
             YALWrapperImpl(
+                clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
                 scopes = arrayOf(
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
                     "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
@@ -234,6 +237,8 @@ actual val cloudBackupModule = module {
                 context = get()
             ),
             YALWrapperImpl(
+                clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
                 scopes = emptyArray(),
                 jwtResult = false,
                 context = get(),

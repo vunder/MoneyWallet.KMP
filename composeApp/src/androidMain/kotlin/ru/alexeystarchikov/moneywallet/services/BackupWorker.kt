@@ -479,7 +479,6 @@ class BackupWorker(
             Intent(applicationContext, SignInHandlerActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
                 putExtra(SignInHandlerActivity.BACKUP_SIGN_IN, true)
-                putExtra(SignInHandlerActivity.ACTION_AFTER, SignInHandlerActivity.BACKUP)
                 putExtra(SignInHandlerActivity.NOTIFICATION_GROUP, "auto_backup")
                 putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
             },

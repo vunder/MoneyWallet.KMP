@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
+import android.app.ComponentCaller
+import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
@@ -9,9 +11,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import me.kosert.flowbus.GlobalBus
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
@@ -20,8 +25,10 @@ import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.YALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import kotlin.time.Duration.Companion.seconds
 
 class SignInHandlerActivity : AppCompatActivity() {
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
@@ -36,6 +43,7 @@ class SignInHandlerActivity : AppCompatActivity() {
         if (intent?.extras?.containsKey(NOTIFICATION_ID) == true) {
             val notificationManager = NotificationManagerCompat.from(this)
             notificationManager.cancel(intent?.extras?.getInt(NOTIFICATION_ID) ?: -1)
+            intent?.removeExtra(NOTIFICATION_ID)
         }
 
         if (intent?.extras?.containsKey(NOTIFICATION_GROUP) == true) {
@@ -43,6 +51,7 @@ class SignInHandlerActivity : AppCompatActivity() {
             notificationManager.deleteNotificationChannelGroup(
                 intent.extras!!.getString(NOTIFICATION_GROUP)!!
             )
+            intent?.removeExtra(NOTIFICATION_GROUP)
         }
 
         if (intent?.extras?.getBoolean(SIGN_IN_ID, false) == true) {
@@ -68,37 +77,47 @@ class SignInHandlerActivity : AppCompatActivity() {
                                         && syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
                             )
                         }
-
-                    BACKUP ->
-                        wrapInitialize(backupAuthenticator) {
-                            backupBackgroundJob.launchOnce(backupAuthenticator.authHeader)
-                        }
                 }
             }
-            intent?.removeExtra(SIGN_IN_ID)
         }
 
         if (intent?.extras?.getBoolean(BACKUP_SIGN_IN, false) == true) {
             CoroutineScope(Dispatchers.Default + SupervisorJob()).launch {
-                if (backupAuthenticator.initialize(true)) {
+                wrapInitialize(backupAuthenticator) {
                     val wrapper = cloudStorageFactory.getStorage(backupAuthenticator.authHeader)
                     val quota = wrapper.getQuota()
                     if (quota.remaining >= QUOTA_LIMIT) {
+                        Log.d("", "launching backup with ${backupAuthenticator.authHeader}")
                         backupBackgroundJob.launchOnce(backupAuthenticator.authHeader)
                     }
                     quota.checkQuotaAndShowDialog(this@SignInHandlerActivity) { finish() }
                 }
             }
-            intent?.removeExtra(BACKUP_SIGN_IN)
+        }
+    }
+
+    override fun onNewIntent(intent: Intent, caller: ComponentCaller) {
+        super.onNewIntent(intent, caller)
+        intent.data?.let {
+            if (it.host == "yandex.oauth" && it.scheme == "yauth") {
+                val code = it.getQueryParameter("code")
+                val jwt = it.getQueryParameter("jwt")
+                Log.d("", "Received $code")
+                GlobalBus.post(YALWrapperImpl.YALEvent(code ?: "", jwt.toBoolean()), retain = false)
+                onBackPressedDispatcher.onBackPressed()
+            }
         }
     }
 
     private suspend fun wrapInitialize(wrapper: AuthLayerWrapper, callback: suspend () -> Unit) {
         if (!wrapper.initialize(true)) {
+            Log.d("", "starting sign-in scope")
             val channel = Channel<AuthState>()
-            val scope = CoroutineScope(Dispatchers.IO + Job())
+            val job = Job()
+            val scope = CoroutineScope(Dispatchers.IO + job)
             scope.launch {
                 wrapper.state
+                    .onEach { Log.d("", "wrapper.state=$it") }
                     .filter { it.isDeterministic() }
                     .collect { state ->
                         channel.send(state)
@@ -106,11 +125,21 @@ class SignInHandlerActivity : AppCompatActivity() {
                     }
             }
             scope.launch {
+                Log.d("", "receiving state in channel")
                 if (channel.receive() == AuthState.SignedIn) {
+                    Log.d("", "calling callback")
                     callback()
+                    cancel()
                 }
             }
+            scope.launch {
+                delay(60.seconds)
+                Log.d("", "cancelling")
+                cancel()
+            }
+            job.join()
         }
+        Log.d("", "finishing activity")
         this@SignInHandlerActivity.finish()
     }
 
@@ -123,6 +152,5 @@ class SignInHandlerActivity : AppCompatActivity() {
         const val NOTIFICATION_ID = "NOTIFICATION_ID"
         const val NOTIFICATION_GROUP = "NOTIFICATION_GROUP"
         const val ACTION_AFTER = "ACTION_AFTER"
-        const val BACKUP = "BACKUP"
     }
 }

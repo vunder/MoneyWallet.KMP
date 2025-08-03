@@ -1,25 +1,24 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
-import android.app.Activity
 import android.content.Context
+import android.content.Intent
+import androidx.core.net.toUri
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import androidx.fragment.app.FragmentActivity
-import com.yandex.authsdk.YandexAuthLoginOptions
-import com.yandex.authsdk.YandexAuthOptions
-import com.yandex.authsdk.YandexAuthResult
-import com.yandex.authsdk.YandexAuthSdk
-import com.yandex.authsdk.YandexAuthToken
-import com.yandex.authsdk.internal.strategy.LoginType
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
+import io.ktor.client.request.post
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
@@ -31,16 +30,22 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.AndroidApp
+import me.kosert.flowbus.EventsReceiver
+import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import kotlin.time.Clock
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Instant
 
+@OptIn(ExperimentalEncodingApi::class)
 class YALWrapperImpl(
+    private val clientId: String,
+    private val clientSecret: String,
     scopes: Array<String>,
     private val jwtResult: Boolean = true,
     private val context: Context,
@@ -49,10 +54,15 @@ class YALWrapperImpl(
     private val json: Json,
     timeService: TimeService
 ) : AuthLayerBase("SyncYALWrapper", scopes, timeService) {
+    private var _receiver: EventsReceiver? = null
+
+    private val redirectUrl = "yauth://yandex.oauth?jwt=$jwtResult"
+
     private var jwt: String? = null
     private var userInfo: YandexUserInfo? = null
-    private var oauthToken: YandexAuthToken? = null
-    private val _preferences = dataStoreFactory.create(getStorageName())
+    private var oauthToken: YandexTokenResponse? = null
+    private var tokenTimestamp: Long = 0L
+    private val _preferences = dataStoreFactory.create("${name}_$jwtResult")
 
     override val authHeader: String
         get() =
@@ -74,6 +84,25 @@ class YALWrapperImpl(
         val psuid: String
     )
 
+    @Serializable
+    data class YandexTokenResponse(
+        @SerialName("token_type")
+        val type: String = "",
+        @SerialName("access_token")
+        val value: String = "",
+        @SerialName("expires_in")
+        val expiresIn: Long = 0,
+        @SerialName("refresh_token")
+        val refreshToken: String = "",
+//        @SerialName("scope")
+//        val scope: String = "",
+
+        @SerialName("error_description")
+        val error: String = "",
+        @SerialName("error")
+        val errorCode: String = ""
+    )
+
     override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
         updateState(AuthState.SigningIn)
         if (checkToken()) {
@@ -84,16 +113,48 @@ class YALWrapperImpl(
             resetState()
             return
         }
-        CoroutineScope(Dispatchers.Default).launch {
-            val activity = (context as AndroidApp).activity!!
-            if (doSigninInternal(activity)) {
-                saveToken()
-                updateState(AuthState.SignedIn)
+
+        _receiver = EventsReceiver()
+        _receiver?.subscribe<YALEvent> {
+            Log.d("", "YALWrapperImpl ${it.code}")
+            if (it.code.isNotEmpty() && it.jwt == jwtResult) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    val response = accessTokenRequest(it.code)
+                    if (response.status.isSuccess()) {
+                        processTokenResponse(response)
+                    } else {
+                        Log.d(
+                            TAG,
+                            "Access token request error: ${response.status}. ${response.bodyAsText()}"
+                        )
+                        resetState()
+                    }
+                }
             } else {
+                Log.e(TAG, "No code")
                 resetState()
             }
+            _receiver?.unsubscribe()
         }
+        val url =
+            "https://oauth.yandex.ru/authorize?response_type=code&client_id=$clientId&redirect_uri=$redirectUrl&${getDeviceIdAndName()}"
+        val browserIntent = Intent(Intent.ACTION_VIEW, url.toUri())
+            .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
+        context.startActivity(browserIntent)
     }
+
+    private fun getDeviceIdAndName(): String =
+        "device_id=${getDeviceId()}&device_name=${android.os.Build.DEVICE}"
+
+    private fun getDeviceId(): String =
+        buildString {
+            while (length < 6)
+                append(android.os.Build.MODEL)
+            if (length > 50)
+                removeRange(50, length - 50)
+        }
+
+    data class YALEvent(val code: String, var jwt: Boolean)
 
     override suspend fun doSignin() {
         updateState(AuthState.GettingTokenSilently)
@@ -103,24 +164,25 @@ class YALWrapperImpl(
         }
         clearToken()
 
-        if ((context as AndroidApp).activity !is FragmentActivity) {
-            updateState(AuthState.NeedToSignIn)
-            return
-        }
-
-        val hasToken = _preferences.data
-            .map { it.contains(TOKEN_VALUE) && it.contains(TOKEN_EXPIRES) }
+        val token = _preferences.data
+            .map { it[TOKEN] ?: "" }
             .first()
-        if (hasToken) {
-            CoroutineScope(Dispatchers.Default).launch {
-                if (doSigninInternal((context as AndroidApp).activity!!)) {
-                    saveToken()
-                    updateState(AuthState.SignedIn)
+        if (token.isNotEmpty()) {
+            CoroutineScope(Dispatchers.IO).launch {
+                val oldToken = json.decodeFromString<YandexTokenResponse>(token)
+                val response = refreshTokenRequest(oldToken.refreshToken)
+                if (response.status.isSuccess()) {
+                    processTokenResponse(response)
                 } else {
+                    Log.d(
+                        TAG,
+                        "Refresh token request error: ${response.status}. ${response.bodyAsText()}"
+                    )
                     resetState()
                 }
             }
         } else {
+            Log.w(TAG, "No saved token info. Must sign-in")
             updateState(AuthState.NeedToSignIn)
         }
     }
@@ -130,18 +192,23 @@ class YALWrapperImpl(
             emit(false)
 
         updateState(AuthState.SigningOut)
+        val response = revokeTokenRequest(oauthToken!!.value)
+        if (response.status.isSuccess()) {
+            Log.d(TAG, "Token revoke result. ${response.bodyAsText()}")
+        } else {
+            Log.e(TAG, "Token revoke request error. ${response.status}. ${response.bodyAsText()}")
+        }
         onTokenExpired()
         updateState(AuthState.SignedOut)
-//        val channel = Channel<Boolean>()
-//        msalApp?.signOut(getSignOutListener(channel))
-//        return channel.consumeAsFlow()
         emit(true)
     }
 
     override suspend fun getTokenExpiration(): LocalDateTime? {
-        if (oauthToken != null) {
+        if (oauthToken == null)
+            checkToken()
+        if (oauthToken != null && tokenTimestamp > 0) {
             return Instant.fromEpochMilliseconds(
-                timeService.getTime() + oauthToken!!.expiresIn.toInt()
+                tokenTimestamp + oauthToken!!.expiresIn.toInt()
             ).toLocalDateTime(TimeZone.currentSystemDefault())
         }
         return null
@@ -155,108 +222,128 @@ class YALWrapperImpl(
     }
 
     private fun clearToken() {
+        tokenTimestamp = 0
         oauthToken = null
         jwt = null
         userInfo = null
     }
 
-    private fun getStorageName() = "${name}_$jwtResult"
-
     private suspend fun checkToken(): Boolean {
-        var tokenValue = ""
-        var tokenExpires = 0L
+        var tokenString = ""
         var timeStamp = 0L
         var userInfoString = ""
         var jwtString = ""
         _preferences.data
             .map {
-                tokenValue = it[TOKEN_VALUE] ?: ""
-                tokenExpires = it[TOKEN_EXPIRES] ?: 0L
+                tokenString = it[TOKEN] ?: ""
                 timeStamp = it[TIME_STAMP] ?: 0L
                 userInfoString = it[USER_INFO] ?: ""
                 jwtString = it[JWT] ?: ""
             }
             .first()
-        if (tokenValue.isNotBlank() && tokenExpires > 0) {
-            val token = YandexAuthToken(
-                tokenValue,
-                tokenExpires
-            )
-            val tokenExpirationTime = Instant.fromEpochMilliseconds(timeStamp + tokenExpires)
+        if (tokenString.isNotBlank()) {
+            val token = json.decodeFromString<YandexTokenResponse>(tokenString)
+            val tokenExpirationTime = Instant.fromEpochMilliseconds(timeStamp + token.expiresIn)
                 .toLocalDateTime(TimeZone.currentSystemDefault())
             if (currentLocalDateTime() < tokenExpirationTime) {
+                tokenTimestamp = timeStamp
                 oauthToken = token
                 if (userInfoString.isNotBlank())
                     userInfo = json.decodeFromString(userInfoString)
                 if (jwtString.isNotBlank())
-                    jwt = jwtString.trimEnd('\n')
+                    jwt = jwtString
                 return true
             }
         }
         return false
     }
 
-    private suspend fun doSigninInternal(activity: Activity): Boolean {
-        val channel = Channel<YandexAuthToken?>()
-        val sdk = YandexAuthSdk.create(YandexAuthOptions(activity, loggingEnabled = true))
-        val contract = (activity as FragmentActivity).activityResultRegistry.register(
-            name,
-            sdk.contract
-        ) {
-            if (it is YandexAuthResult.Success) {
-                channel.trySend(it.token)
-            } else {
-                if (it is YandexAuthResult.Failure)
-                    CrashesHelper.logError(
-                        it.exception,
-                        "YALWrapperImpl.doSigninInternal.error",
-                        it.exception.errors.mapIndexed { index, s -> "error $index" to s }
-                            .toMap().toMutableMap()
-                    )
-//                else if (it is YandexAuthResult.Cancelled)
-//                    CrashesHelper.logError(Throwable(), "YALWrapperImpl.doSigninInternal.calcelled")
-                channel.trySend(null)
-            }
+    private fun getHeaderForBasicAuth(): String =
+        Base64.encode("$clientId:$clientSecret".encodeToByteArray())
+
+    private suspend fun accessTokenRequest(code: String): HttpResponse {
+        val header = getHeaderForBasicAuth()
+        val response = client.post("https://oauth.yandex.ru/token") {
+            headers.append(HttpHeaders.Authorization, "Basic $header")
+            contentType(ContentType.Application.FormUrlEncoded)
+            setBody("grant_type=authorization_code&code=$code&${getDeviceIdAndName()}")
         }
-        contract.launch(YandexAuthLoginOptions(LoginType.NATIVE))
-        oauthToken = channel.receive()
-        contract.unregister()
-        if (oauthToken == null) {
+        return response
+    }
+
+    private suspend fun refreshTokenRequest(refreshToken: String): HttpResponse {
+        val header = getHeaderForBasicAuth()
+        val response = client.post("https://oauth.yandex.ru/token") {
+            headers.append(HttpHeaders.Authorization, "Basic $header")
+            contentType(ContentType.Application.FormUrlEncoded)
+            setBody("grant_type=refresh_token&code=$refreshToken")
+        }
+        return response
+    }
+
+    private suspend fun processTokenResponse(response: HttpResponse) {
+        val tokenResponse = response.body<YandexTokenResponse>()
+        if (tokenResponse.error.isEmpty() && tokenResponse.errorCode.isEmpty()) {
+            // Getting JWT
+            val jwtResponse = jwtRequest(tokenResponse.value)
+            if (jwtResponse.status.isSuccess()) {
+                oauthToken = tokenResponse
+                jwt = jwtResponse.bodyAsText().trimEnd('\n')
+                userInfo = getUserInfo(tokenResponse.value)
+                saveToken()
+                updateState(AuthState.SignedIn)
+            } else {
+                Log.e(TAG, "JWT error: ${jwtResponse.status}. ${jwtResponse.bodyAsText()}")
+                resetState()
+            }
+        } else {
+            Log.e(
+                TAG,
+                "Error in token response. Error=${tokenResponse.error} ErrorCode=${tokenResponse.errorCode}"
+            )
             resetState()
-            return false
-        }
-
-        if (!jwtResult)
-            return true
-
-        try {
-            val response = client.get("https://login.yandex.ru/info") {
-                headers.append(HttpHeaders.Authorization, "OAuth ${oauthToken?.value}")
-            }
-
-            if (response.status.isSuccess()) {
-                userInfo = response.body()
-            } else {
-                CrashesHelper.logError(response, "YALWrapper.doSigninInternal")
-                clearToken()
-                return false
-            }
-
-            jwt = sdk.getJwt(oauthToken!!).trimEnd('\n')
-
-            return true
-        } catch (ex: Exception) {
-            clearToken()
-            CrashesHelper.logError(ex, "YAL.doSigninInternal")
-            return false
         }
     }
 
+    private suspend fun jwtRequest(token: String): HttpResponse {
+        val jwtResponse = client.get("https://login.yandex.ru/info?format=jwt") {
+            headers.append(
+                HttpHeaders.Authorization,
+                "OAuth $token"
+            )
+        }
+        return jwtResponse
+    }
+
+    private suspend fun getUserInfo(token: String): YandexUserInfo? {
+        val response = client.get("https://login.yandex.ru/info") {
+            headers.append(HttpHeaders.Authorization, "OAuth $token")
+        }
+
+        if (response.status.isSuccess()) {
+            return response.body<YandexUserInfo>()
+        } else {
+            CrashesHelper.logError(response, "YALWrapper.doSigninInternal")
+            clearToken()
+            return null
+        }
+    }
+
+    private suspend fun revokeTokenRequest(token: String): HttpResponse {
+        val header = getHeaderForBasicAuth()
+        val response = client.post("https://oauth.yandex.ru/revoke_token") {
+            headers.append(HttpHeaders.Authorization, "Basic $header")
+            contentType(ContentType.Application.FormUrlEncoded)
+            setBody("access_token=$token")
+        }
+        return response
+    }
+
     private suspend fun saveToken() {
+        tokenTimestamp = timeService.getTime()
         _preferences.edit {
-            it[TOKEN_VALUE] = oauthToken!!.value
-            it[TOKEN_EXPIRES] = oauthToken!!.expiresIn
-            it[TIME_STAMP] = Clock.System.now().toEpochMilliseconds()
+            it[TOKEN] = json.encodeToString(oauthToken!!)
+            it[TIME_STAMP] = tokenTimestamp
             if (userInfo != null)
                 it[USER_INFO] = json.encodeToString(userInfo!!)
             if (!jwt.isNullOrEmpty())
@@ -265,8 +352,8 @@ class YALWrapperImpl(
     }
 
     private companion object {
-        val TOKEN_VALUE = stringPreferencesKey("yandex_auth_token_value")
-        val TOKEN_EXPIRES = longPreferencesKey("yandex_auth_token_expires")
+        val TAG = this::class.simpleName ?: "AndroidYAL"
+        val TOKEN = stringPreferencesKey("yandex_auth_token")
         val TIME_STAMP = longPreferencesKey("yandex_auth_time_stamp")
         val USER_INFO = stringPreferencesKey("yandex_auth_user_into")
         val JWT = stringPreferencesKey("yandex_auth_jwt")
