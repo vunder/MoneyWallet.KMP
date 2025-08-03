@@ -164,9 +164,9 @@ class ReportEnumeratorImpl(
     }
 
     private fun getDescriptors(data: Preferences): List<ReportDescriptor> {
-        val keys = data.asMap().keys as Set<Preferences.Key<String>>
+        val keys = data.asMap().keys
         val descriptors = keys
-            .map { Json.decodeFromString<ReportDescriptor>(data[it] ?: "") }
+            .map { Json.decodeFromString<ReportDescriptor>(data[it].toString()) }
             .sortedBy { it.order }
 
         return descriptors

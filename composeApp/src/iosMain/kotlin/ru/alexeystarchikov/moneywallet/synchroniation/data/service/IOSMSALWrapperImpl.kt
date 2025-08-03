@@ -140,7 +140,7 @@ class IOSMSALWrapperImpl(
                                                 "",
                                                 "MSAL: Interactive after silent sign-in error: $interactiveError"
                                             )
-                                            GlobalBus.post(ShowSnackbarMessageEvent(interactiveError.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                            GlobalBus.post(ShowSnackbarMessageEvent(interactiveError.localizedDescription + "\n[i] Try to sign-in again"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                                             resetState()
                                         } else {
                                             authenticationResult = interactiveResult
@@ -153,7 +153,7 @@ class IOSMSALWrapperImpl(
                                     }
                                 )
                             } else {
-                                GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription + "\n[s] Try to sign-in again"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                                 resetState()
                             }
                         } else {

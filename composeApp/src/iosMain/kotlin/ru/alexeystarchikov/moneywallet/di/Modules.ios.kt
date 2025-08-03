@@ -173,7 +173,23 @@ actual val databaseModule = module {
 }
 
 actual val synchronizationModule = module {
-    singleOf(::IOSSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
+    single<SynchronizationStatusProvider> {
+        IOSSynchronizationStatusProvider(
+            syncService = get(),
+            authenticator = get(named("GenericSync")),
+            purchaseService = get(),
+            httpClient = get(),
+            wdb = get(),
+            syncPreferenceAccessor = get(),
+            appPreferenceAccessor = get(),
+            dashboardStorage = get(),
+            widgetHelper = get(),
+            fileManager = get(),
+            appServices = get(),
+            connectivity = get(),
+            platform = get()
+        )
+    }
     single<AuthLayerWrapper>(named("GenericSync")) {
         GenericALWrapperImpl(
             syncPreferenceAccessor = get(),
