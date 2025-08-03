@@ -31,7 +31,11 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
 
 @Composable
-fun CurrencyListItem(item: CurrencyModel, onLongClick: (CurrencyModel) -> Unit) {
+fun CurrencyListItem(
+    modifier: Modifier = Modifier,
+    item: CurrencyModel,
+    onLongClick: (CurrencyModel) -> Unit
+) {
     var width by remember { mutableFloatStateOf(0f) }
     var col1Width by remember { mutableFloatStateOf(0f) }
     var col2Width by remember { mutableFloatStateOf(0f) }
@@ -39,8 +43,7 @@ fun CurrencyListItem(item: CurrencyModel, onLongClick: (CurrencyModel) -> Unit) 
     val density = LocalDensity.current
 
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
+        modifier = modifier
             .combinedClickable(
                 onClick = {},
                 onLongClick = { onLongClick(item) }

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.currencies.presentation
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -138,7 +139,10 @@ fun CurrenciesListContent(
 
     LazyColumn(modifier = modifier) {
         items(items = currencies.value, key = { it.id }) {
-            CurrencyListItem(it) { item ->
+            CurrencyListItem(
+                modifier = Modifier.fillMaxWidth().animateItem(),
+                item = it
+            ) { item ->
                 bottomSheetCurrency = item
             }
         }
