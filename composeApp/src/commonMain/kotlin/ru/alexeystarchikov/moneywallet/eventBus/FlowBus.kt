@@ -1,7 +1,17 @@
 package me.kosert.flowbus
 
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.Log
 import kotlin.reflect.KClass
 
@@ -18,6 +28,7 @@ open class FlowBus {
      * Gets a MutableSharedFlow for events of the given type. Creates new if one doesn't exist.
      * @return MutableSharedFlow for events that are instances of clazz
      */
+    @Suppress("UNCHECKED_CAST")
     internal fun <T : Any> forEvent(clazz: KClass<T>, replay: Int = 10): MutableSharedFlow<T?> {
         return flows.getOrPut(clazz) { MutableSharedFlow<T?>(replay = replay) } as MutableSharedFlow<T?>
     }
@@ -88,6 +99,7 @@ open class FlowBus {
     /**
      *  Removes all retained events
      */
+    @Suppress("UNCHECKED_CAST")
     fun dropAll() {
         flows.values.forEach {
             (it as MutableSharedFlow<Any?>).tryEmit(null)
