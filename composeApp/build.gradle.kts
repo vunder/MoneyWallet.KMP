@@ -218,8 +218,6 @@ kotlin {
 
             // MS Auth
             implementation(libs.msal)
-            // Yandex Auth
-            implementation(libs.yandex.authsdk)
 
             //AppCenter
             implementation(libs.appcenter.analytics)
@@ -375,11 +373,6 @@ android {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         versionCode = appVersionCode
         versionName = appFullVersion
-        addManifestPlaceholders(
-            mapOf(
-                "YANDEX_CLIENT_ID" to project.properties["YANDEX_CLIENT_ID"] as String
-            )
-        )
 
         // For ui tests
 //        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
