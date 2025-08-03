@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalWindowInfo
 import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.text.DecimalFormat
@@ -152,12 +150,6 @@ class JVMPlatform : Platform {
         override fun format(value: Double): String {
             return format.format(value)
         }
-    }
-
-    @Composable
-    override fun isPortrait(): Boolean {
-        val configuration = LocalWindowInfo.current
-        return configuration.containerSize.height > configuration.containerSize.width
     }
 }
 

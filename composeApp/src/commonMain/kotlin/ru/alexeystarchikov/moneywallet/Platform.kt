@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import androidx.compose.runtime.Composable
-
 interface Platform {
     val name: String
     val deviceName: String
@@ -34,9 +32,6 @@ interface Platform {
     fun formatNumber(value: Double, digits: Int? = null): String
     fun formatNumber(value: Double, decimalSeparator: Char, groupingSeparator: Char): String
     fun getNumberFormatter(decimalSeparator: Char, groupingSeparator: Char): NumberFormatter
-
-    @Composable
-    fun isPortrait(): Boolean
 }
 
 expect fun getPlatform(): Platform

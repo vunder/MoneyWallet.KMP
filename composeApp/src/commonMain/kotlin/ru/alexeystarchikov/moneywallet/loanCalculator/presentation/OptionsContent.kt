@@ -18,7 +18,7 @@ import moneywallet.composeapp.generated.resources.loan_calculator_loan_price
 import moneywallet.composeapp.generated.resources.loan_calculator_monthly_payment
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -40,7 +40,7 @@ fun OptionsContent(
             onChange = onLoanAmountTextChange
         )
 
-        if (currentPlatform.isPortrait()) {
+        if (currentComposePlatform.isPortrait()) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 MonthsCountField(
                     modifier = Modifier.weight(1f),
@@ -68,7 +68,7 @@ fun OptionsContent(
 
         Spacer(modifier = Modifier.padding(4.dp))
 
-        if (currentPlatform.isPortrait()) {
+        if (currentComposePlatform.isPortrait()) {
             horizontalLoanResults(
                 modifier = Modifier.fillMaxWidth(),
                 paymentText = paymentText,

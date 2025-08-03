@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
-import android.content.res.Configuration
 import android.os.Build
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalConfiguration
 import java.text.DateFormat
 import java.text.DateFormatSymbols
 import java.text.DecimalFormat
@@ -140,12 +137,6 @@ class AndroidPlatform : Platform {
         override fun format(value: Double): String {
             return format.format(value)
         }
-    }
-
-    @Composable
-    override fun isPortrait(): Boolean {
-        val configuration = LocalConfiguration.current
-        return configuration.orientation == Configuration.ORIENTATION_PORTRAIT
     }
 }
 

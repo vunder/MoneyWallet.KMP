@@ -64,7 +64,7 @@ import moneywallet.composeapp.generated.resources.transaction_editor_images_dele
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -278,7 +278,7 @@ fun TransactionImagesScreen(
             )
         }
 
-        val isPortraitOrientation = currentPlatform.isPortrait()
+        val isPortraitOrientation = currentComposePlatform.isPortrait()
         val haptics = LocalHapticFeedback.current
         val fileManager = koinInject<FileManager>()
         val appServices = koinInject<AppServices>()

@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.loan_calculator_title
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
@@ -46,7 +47,7 @@ fun LoanCalculatorScreen(
             )
         }
     ) { innerPaddings ->
-        if (currentPlatform.isPortrait())
+        if (currentComposePlatform.isPortrait())
             Column(
                 modifier = Modifier
                     .padding(innerPaddings)

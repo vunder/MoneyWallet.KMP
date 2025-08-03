@@ -13,7 +13,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.review_week_text
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.ExpenseCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.IncomeCard
@@ -27,7 +27,7 @@ fun CardsContent(
     onCardClick: (ReviewType) -> Unit
 ) {
     Column(Modifier.fillMaxWidth()) {
-        if (currentPlatform.isPortrait()) {
+        if (currentComposePlatform.isPortrait()) {
             PortraitCards(state = state.value, onCardClick = onCardClick)
         } else {
             LandscapeCards(state = state.value, onCardClick = onCardClick)

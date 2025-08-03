@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalWindowInfo
 import platform.Foundation.NSCalendar
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
@@ -151,12 +149,6 @@ class IOSPlatform : Platform {
         override fun format(value: Double): String {
             return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
         }
-    }
-
-    @Composable
-    override fun isPortrait(): Boolean {
-        val configuration = LocalWindowInfo.current
-        return configuration.containerSize.height > configuration.containerSize.width
     }
 }
 
