@@ -119,7 +119,8 @@ fun DatabaseBackupPreferencesContent() {
                             storageProvider = storageProvider,
                             fileManager = fileManager,
                             appServices = appServices,
-                            syncEnabled = syncPreferences.syncEnabledFlow.first()
+                            syncEnabled = syncPreferences.syncEnabledFlow.first(),
+                            launchScope = coroutineScope
                         ) { error ->
                             coroutineScope.launch {
                                 snackbar.showSnackbar(
@@ -354,6 +355,7 @@ private suspend fun backupToOtherApp(
     fileManager: FileManager,
     appServices: AppServices,
     syncEnabled: Boolean,
+    launchScope: CoroutineScope,
     onError: (String) -> Unit
 ) {
     val backupFolder = fileManager.getBackupsFolder()
@@ -401,10 +403,12 @@ private suspend fun backupToOtherApp(
         return
     }
 
-    appServices.shareFile(
-        fullPath = outfile.toString(),
-        title = getString(Res.string.prefs_database_backup_select_target_title)
-    )
+    launchScope.launch {
+        appServices.shareFile(
+            fullPath = outfile.toString(),
+            title = getString(Res.string.prefs_database_backup_select_target_title)
+        )
+    }
 }
 
 @Preview
