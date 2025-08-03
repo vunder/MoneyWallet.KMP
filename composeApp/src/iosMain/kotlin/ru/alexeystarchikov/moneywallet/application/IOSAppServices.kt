@@ -72,8 +72,8 @@ class IOSAppServices : AppServices {
             val poppedView = it.popViewControllerAnimated(true)
             it.viewWillDisappear(true)
             Log.d("", "poppedView=$poppedView")
-            return poppedView != null
-        } ?: run { return false }
+            return@let poppedView != null
+        } ?: false
 }
 
 lateinit var restartIOSApplicationFunction: () -> Unit
