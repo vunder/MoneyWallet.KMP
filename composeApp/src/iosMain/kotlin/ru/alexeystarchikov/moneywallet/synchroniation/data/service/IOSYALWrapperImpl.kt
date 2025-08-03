@@ -31,10 +31,12 @@ import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import platform.AdSupport.ASIdentifierManager
 import platform.Foundation.NSDictionary
 import platform.Foundation.NSURL
 import platform.Foundation.dictionary
 import platform.UIKit.UIApplication
+import platform.UIKit.UIDevice
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -140,13 +142,20 @@ class IOSYALWrapperImpl(
             _receiver?.unsubscribe()
         }
         val url =
-            "https://oauth.yandex.ru/authorize?response_type=code&client_id=$clientId&redirect_uri=$redirectUrl"
+            "https://oauth.yandex.ru/authorize?response_type=code&client_id=$clientId&redirect_uri=$redirectUrl&${getDeviceIdAndName()}"
         UIApplication.sharedApplication.openURL(
             NSURL(string = url),
             NSDictionary.dictionary(),
             null
         )
     }
+
+    private fun getDeviceIdAndName(): String =
+        "device_id=${getDeviceId()}&device_name=${UIDevice.currentDevice.name}"
+
+    private fun getDeviceId(): String =
+        UIDevice.currentDevice.identifierForVendor?.UUIDString
+            ?: ASIdentifierManager.sharedManager().advertisingIdentifier.UUIDString
 
     data class YALEvent(val code: String)
 
@@ -260,7 +269,7 @@ class IOSYALWrapperImpl(
         val response = client.post("https://oauth.yandex.ru/token") {
             headers.append(HttpHeaders.Authorization, "Basic $header")
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("grant_type=authorization_code&code=$code")
+            setBody("grant_type=authorization_code&code=$code&${getDeviceIdAndName()}")
         }
         return response
     }

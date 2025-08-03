@@ -189,11 +189,29 @@ class JVMYALAuthLayer(
         server.start()
 
         val url =
-            "https://oauth.yandex.ru/authorize?response_type=code&client_id=$clientId&redirect_uri=$redirectUrl"
+            "https://oauth.yandex.ru/authorize?response_type=code&client_id=$clientId&redirect_uri=$redirectUrl&${getDeviceIdAndName()}"
         withContext(Dispatchers.IO) {
             Desktop.getDesktop().browse(URI(url))
         }
     }
+
+    private fun getDeviceIdAndName(): String =
+        "device_id=${getDeviceId()}&device_name=${getComputerName()}"
+
+    private fun getComputerName(): String? {
+        val env = System.getenv()
+        if (env.containsKey("COMPUTERNAME")) return env.get("COMPUTERNAME")
+        else if (env.containsKey("HOSTNAME")) return env.get("HOSTNAME")
+        else return "Unknown Computer"
+    }
+
+    private fun getDeviceId(): String =
+        buildString {
+            while (length < 6)
+                append(System.getProperty("java.vm.name"))
+            if (length > 50)
+                removeRange(50, length - 50)
+        }
 
     override suspend fun doSignin() {
         updateState(AuthState.GettingTokenSilently)
@@ -305,7 +323,7 @@ class JVMYALAuthLayer(
         val response = client.post("https://oauth.yandex.ru/token") {
             headers.append(HttpHeaders.Authorization, "Basic $header")
             contentType(ContentType.Application.FormUrlEncoded)
-            setBody("grant_type=authorization_code&code=$code")
+            setBody("grant_type=authorization_code&code=$code&${getDeviceIdAndName()}")
         }
         return response
     }
