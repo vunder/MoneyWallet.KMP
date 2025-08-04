@@ -110,7 +110,7 @@ fun CurrencyEditScreen(
             modifier = Modifier
                 .padding(innerPaddings)
                 .consumeWindowInsets(innerPaddings)
-                .safeContentPadding()//for iOS
+                .safeContentPadding() // for iOS
                 .fillMaxSize(),
             currencies = currencies,
             name = currencyName,
