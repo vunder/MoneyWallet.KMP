@@ -104,7 +104,7 @@ class SignInHandlerActivity : AppCompatActivity() {
                 val jwt = it.getQueryParameter("jwt")
                 Log.d("", "Received $code")
                 GlobalBus.post(YALWrapperImpl.YALEvent(code ?: "", jwt.toBoolean()), retain = false)
-                onBackPressedDispatcher.onBackPressed()
+                finish()
             }
         }
     }
@@ -140,7 +140,7 @@ class SignInHandlerActivity : AppCompatActivity() {
             job.join()
         }
         Log.d("", "finishing activity")
-        this@SignInHandlerActivity.finish()
+        finish()
     }
 
     companion object {
