@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit
 
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -269,161 +272,173 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         val coroutineScope = rememberCoroutineScope()
 
-        TransactionEditScreen(
-            viewModel = transactionEditViewModel,
-            scanViewModel = scanViewModel,
-            onAmountChangeRequest = {
-                navController.navigate(
-                    TransactionEditScreen.AmountScreen.edit(
-                        amount = transactionEditViewModel.amount,
-                        currencyDigits = transactionEditViewModel.currencyDigits,
-                        isNegative = transactionEditViewModel.isNegative
-                    )
-                )
-            },
-            onTransactionCategoryChangeRequest = {
-                coroutineScope.launch {
+        Scaffold { ip ->
+            TransactionEditScreen(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(ip)
+                    .consumeWindowInsets(ip)
+                    .safeContentPadding() // for iOS
+                ,
+                viewModel = transactionEditViewModel,
+                scanViewModel = scanViewModel,
+                onAmountChangeRequest = {
                     navController.navigate(
-                        TransactionEditScreen.CategoryTransactionSelectScreen.select(
-                            transactionEditViewModel.preferredCategoryId.first(),
-                            transactionEditViewModel.preferredAccountId.first()
+                        TransactionEditScreen.AmountScreen.edit(
+                            amount = transactionEditViewModel.amount,
+                            currencyDigits = transactionEditViewModel.currencyDigits,
+                            isNegative = transactionEditViewModel.isNegative
                         )
                     )
-                }
-            },
-            onReceiverChangeRequest = {
-                navController.navigate(
-                    TransactionEditScreen.ReceiverSelectScreen.select(
-                        transactionEditViewModel.canChangeLocation.value && !transactionEditViewModel.editMode.value,
-                        transactionEditViewModel.receiverId
-                    )
-                )
-            },
-            onAccountSelectRequest = {
-                navController.navigate(
-                    TransactionEditScreen.AccountSelectScreen.select(
-                        transactionEditViewModel.accountId
-                    )
-                )
-            },
-            onProjectSelectRequest = {
-                coroutineScope.launch {
-                    navController.navigate(
-                        TransactionEditScreen.ProjectSelectScreen.select(
-                            transactionEditViewModel.preferredProjectId.first()
-                        )
-                    )
-                }
-            },
-            onAddSplit = {
-                val amount = when (val splitsSum = transactionEditViewModel.splitsSum.value) {
-                    is SplitSumAmount.Exceed -> splitsSum.extraValue
-                    is SplitSumAmount.NotAssigned -> splitsSum.extraValue
-                    else -> null
-                }
-                navController.navigate(
-                    TransactionEditScreen.SplitEditScreen.new(
-                        sourceAccount.value?.second?.id,
-                        amount
-                    )
-                )
-            },
-            onEditSplit = {
-                navController.navigate(
-                    TransactionEditScreen.SplitEditScreen.edit(
-                        it,
-                        sourceAccount.value?.second?.id
-                    )
-                )
-            },
-            onDuplicateSplit = {
-                navController.navigate(
-                    TransactionEditScreen.SplitEditScreen.duplicate(
-                        it,
-                        sourceAccount.value?.second?.id
-                    )
-                )
-            },
-            onCurrencyTransfer = {
-                val otherAmount = transactionEditViewModel.otherAmount
-                navController.navigate(
-                    TransactionEditScreen.CurrencyTransfer.transfer(
-                        sourceAccountId = transactionEditViewModel.accountId,
-                        destAccountId = transactionEditViewModel.otherAccountId ?: emptyGuid(),
-                        amount = transactionEditViewModel.amount,
-                        result = if (otherAmount.isZero()) null else otherAmount
-                    )
-                )
-            },
-            onTransactionImages = { navController.navigate(TransactionEditScreen.TransactionImagesScreen.route) },
-            onNavigateToFnsLogin = {
-                navController.navigate(PrefsScreen.TransactionsScreen.route + "?scrollTo=fns_login_key")
-            },
-            onChangeLocation = {
-                when (it) {
-                    is LocationData.Value ->
+                },
+                onTransactionCategoryChangeRequest = {
+                    coroutineScope.launch {
                         navController.navigate(
-                            TransactionEditScreen.TransactionLocation.select(
-                                it.lat,
-                                it.lon,
-                                // It is temporary only when creating a new transaction
-                                !transactionEditViewModel.editMode.value
+                            TransactionEditScreen.CategoryTransactionSelectScreen.select(
+                                transactionEditViewModel.preferredCategoryId.first(),
+                                transactionEditViewModel.preferredAccountId.first()
                             )
                         )
-
-                    is LocationData.ManualValue ->
-                        navController.navigate(
-                            TransactionEditScreen.TransactionLocation.select(it.lat, it.lon, false)
-                        )
-
-                    else ->
-                        navController.navigate(TransactionEditScreen.TransactionLocation.select())
-                }
-
-            },
-            onGoBack = { hadChanges, force ->
-                Log.d("", "BACK!!!! with force=$force hadChanges=$hadChanges")
-                if (force && hadChanges != null)
-                    navController.previousBackStackEntry?.savedStateHandle?.set(
-                        "changed",
-                        hadChanges
-                    )
-                else
-                    navController.previousBackStackEntry?.savedStateHandle?.remove<Boolean>("changed")
-
-                if (force || hadChanges != true)
-                // Force "back" to skip transaction changes back handler
-                    navController.navigateUp()
-                else {
-                    showUnsavedChangedDialog = true
-                }
-            }
-        )
-
-        if (showUnsavedChangedDialog) {
-            AlertDialog(
-                onDismissRequest = { showUnsavedChangedDialog = false },
-                title = { Text(stringResource(Res.string.transaction_editor_has_changed)) },
-                text = { Text(stringResource(Res.string.transaction_editor_cancel_changes)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        showUnsavedChangedDialog = false
-                        transactionEditViewModel.discardChanges()
-                        navController.previousBackStackEntry?.savedStateHandle?.set(
-                            "changed",
-                            false
-                        )
-                        navController.navigateUp()
-                    }) {
-                        Text(stringResource(Res.string.transaction_editor_confirm_cancel))
                     }
                 },
-                dismissButton = {
-                    TextButton(onClick = { showUnsavedChangedDialog = false }) {
-                        Text(stringResource(Res.string.dialog_no))
+                onReceiverChangeRequest = {
+                    navController.navigate(
+                        TransactionEditScreen.ReceiverSelectScreen.select(
+                            transactionEditViewModel.canChangeLocation.value && !transactionEditViewModel.editMode.value,
+                            transactionEditViewModel.receiverId
+                        )
+                    )
+                },
+                onAccountSelectRequest = {
+                    navController.navigate(
+                        TransactionEditScreen.AccountSelectScreen.select(
+                            transactionEditViewModel.accountId
+                        )
+                    )
+                },
+                onProjectSelectRequest = {
+                    coroutineScope.launch {
+                        navController.navigate(
+                            TransactionEditScreen.ProjectSelectScreen.select(
+                                transactionEditViewModel.preferredProjectId.first()
+                            )
+                        )
+                    }
+                },
+                onAddSplit = {
+                    val amount = when (val splitsSum = transactionEditViewModel.splitsSum.value) {
+                        is SplitSumAmount.Exceed -> splitsSum.extraValue
+                        is SplitSumAmount.NotAssigned -> splitsSum.extraValue
+                        else -> null
+                    }
+                    navController.navigate(
+                        TransactionEditScreen.SplitEditScreen.new(
+                            sourceAccount.value?.second?.id,
+                            amount
+                        )
+                    )
+                },
+                onEditSplit = {
+                    navController.navigate(
+                        TransactionEditScreen.SplitEditScreen.edit(
+                            it,
+                            sourceAccount.value?.second?.id
+                        )
+                    )
+                },
+                onDuplicateSplit = {
+                    navController.navigate(
+                        TransactionEditScreen.SplitEditScreen.duplicate(
+                            it,
+                            sourceAccount.value?.second?.id
+                        )
+                    )
+                },
+                onCurrencyTransfer = {
+                    val otherAmount = transactionEditViewModel.otherAmount
+                    navController.navigate(
+                        TransactionEditScreen.CurrencyTransfer.transfer(
+                            sourceAccountId = transactionEditViewModel.accountId,
+                            destAccountId = transactionEditViewModel.otherAccountId ?: emptyGuid(),
+                            amount = transactionEditViewModel.amount,
+                            result = if (otherAmount.isZero()) null else otherAmount
+                        )
+                    )
+                },
+                onTransactionImages = { navController.navigate(TransactionEditScreen.TransactionImagesScreen.route) },
+                onNavigateToFnsLogin = {
+                    navController.navigate(PrefsScreen.TransactionsScreen.route + "?scrollTo=fns_login_key")
+                },
+                onChangeLocation = {
+                    when (it) {
+                        is LocationData.Value ->
+                            navController.navigate(
+                                TransactionEditScreen.TransactionLocation.select(
+                                    it.lat,
+                                    it.lon,
+                                    // It is temporary only when creating a new transaction
+                                    !transactionEditViewModel.editMode.value
+                                )
+                            )
+
+                        is LocationData.ManualValue ->
+                            navController.navigate(
+                                TransactionEditScreen.TransactionLocation.select(
+                                    it.lat,
+                                    it.lon,
+                                    false
+                                )
+                            )
+
+                        else ->
+                            navController.navigate(TransactionEditScreen.TransactionLocation.select())
+                    }
+
+                },
+                onGoBack = { hadChanges, force ->
+                    Log.d("", "BACK!!!! with force=$force hadChanges=$hadChanges")
+                    if (force && hadChanges != null)
+                        navController.previousBackStackEntry?.savedStateHandle?.set(
+                            "changed",
+                            hadChanges
+                        )
+                    else
+                        navController.previousBackStackEntry?.savedStateHandle?.remove<Boolean>("changed")
+
+                    if (force || hadChanges != true)
+                    // Force "back" to skip transaction changes back handler
+                        navController.navigateUp()
+                    else {
+                        showUnsavedChangedDialog = true
                     }
                 }
             )
+
+            if (showUnsavedChangedDialog) {
+                AlertDialog(
+                    onDismissRequest = { showUnsavedChangedDialog = false },
+                    title = { Text(stringResource(Res.string.transaction_editor_has_changed)) },
+                    text = { Text(stringResource(Res.string.transaction_editor_cancel_changes)) },
+                    confirmButton = {
+                        TextButton(onClick = {
+                            showUnsavedChangedDialog = false
+                            transactionEditViewModel.discardChanges()
+                            navController.previousBackStackEntry?.savedStateHandle?.set(
+                                "changed",
+                                false
+                            )
+                            navController.navigateUp()
+                        }) {
+                            Text(stringResource(Res.string.transaction_editor_confirm_cancel))
+                        }
+                    },
+                    dismissButton = {
+                        TextButton(onClick = { showUnsavedChangedDialog = false }) {
+                            Text(stringResource(Res.string.dialog_no))
+                        }
+                    }
+                )
+            }
         }
     }
 

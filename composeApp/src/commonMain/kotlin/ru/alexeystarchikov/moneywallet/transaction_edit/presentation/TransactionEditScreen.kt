@@ -69,6 +69,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionEditScreen(
+    modifier: Modifier,
     viewModel: TransactionEditViewModel,
     scanViewModel: ScanQrCodeViewModel,
     onAmountChangeRequest: () -> Unit,
@@ -119,6 +120,7 @@ fun TransactionEditScreen(
     )
 
     Scaffold(
+        modifier = modifier,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
