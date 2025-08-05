@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Save
@@ -49,6 +50,8 @@ fun AccountEditScreen(
     val snackbarHostState = LocalSnackbarHostState.current
 
     Scaffold(
+        modifier = Modifier.safeContentPadding() // for iOS
+        ,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             val isNewAccount by viewModel.isNewAccount.collectAsState()

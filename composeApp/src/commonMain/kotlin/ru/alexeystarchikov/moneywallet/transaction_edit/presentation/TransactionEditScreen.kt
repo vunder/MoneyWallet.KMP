@@ -4,6 +4,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -69,7 +70,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionEditScreen(
-    modifier: Modifier,
     viewModel: TransactionEditViewModel,
     scanViewModel: ScanQrCodeViewModel,
     onAmountChangeRequest: () -> Unit,
@@ -120,7 +120,8 @@ fun TransactionEditScreen(
     )
 
     Scaffold(
-        modifier = modifier,
+        modifier = Modifier.safeContentPadding() // for iOS
+        ,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
