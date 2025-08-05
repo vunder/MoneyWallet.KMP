@@ -13,7 +13,6 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinParcelize)
     alias(libs.plugins.jetbrainsKotlinSerialization)
     id("kotlin-parcelize")
-    alias(libs.plugins.ksp)
 //    id("androidx.navigation.safeargs")
     alias(libs.plugins.room)
     alias(libs.plugins.buildKonfig)
@@ -254,9 +253,6 @@ kotlin {
 
             implementation(libs.navigation.compose)
 
-            implementation(libs.room.runtime)
-            implementation(libs.room.paging)
-            implementation(libs.sqlite.bundled)
             api(libs.datastore.preferences)
 
             implementation(libs.paging.multiplatform.common)
@@ -283,9 +279,6 @@ kotlin {
             implementation(libs.compose.ui.backhandler)
 
             // Third-party
-            implementation(libs.kotlin.bignum)
-            implementation(libs.kotlin.bignum.serialization)
-            implementation(libs.kotlinx.datetime)
             implementation(libs.compose.calendar)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)
@@ -584,6 +577,8 @@ val huaweiImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
+    commonMainImplementation(project(":core"))
+    commonMainImplementation(project(":database"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
     // For ui tests
@@ -592,18 +587,6 @@ dependencies {
 
     implementation(libs.test.mokkery.gradle)
     debugImplementation(compose.uiTooling)
-    // Android
-    add("kspAndroid", libs.room.compiler)
-    // Mac
-//    add("kspMacosX64", libs.room.compiler)
-//    add("kspMacosArm64", libs.room.compiler)
-    // iOS
-    add("kspIosSimulatorArm64", libs.room.compiler)
-    add("kspIosX64", libs.room.compiler)
-    add("kspIosArm64", libs.room.compiler)
-    // JVM (Desktop)
-//    add("kspJvm", libs.room.compiler)
-    add("kspDesktop", libs.room.compiler)
 
     //Google
     googleImplementation(libs.play.services.base)

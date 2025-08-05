@@ -20,6 +20,8 @@ plugins {
     alias(libs.plugins.huaweiPublish) apply false
 
     alias(libs.plugins.room) apply false
+    alias(libs.plugins.android.kotlin.multiplatform.library) apply false
+    alias(libs.plugins.android.lint) apply false
 }
 
 buildscript {
