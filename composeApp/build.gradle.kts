@@ -14,6 +14,7 @@ plugins {
     alias(libs.plugins.jetbrainsKotlinSerialization)
     id("kotlin-parcelize")
 //    id("androidx.navigation.safeargs")
+    alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.buildKonfig)
     alias(libs.plugins.spmForKmp)
@@ -278,7 +279,14 @@ kotlin {
             implementation(libs.compose.material3.adaptive.navigation)
             implementation(libs.compose.ui.backhandler)
 
+            implementation(libs.room.runtime)
+            implementation(libs.room.paging)
+            implementation(libs.sqlite.bundled)
+
             // Third-party
+            implementation(libs.kotlin.bignum)
+            implementation(libs.kotlin.bignum.serialization)
+            implementation(libs.kotlinx.datetime)
             implementation(libs.compose.calendar)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)
@@ -588,6 +596,19 @@ dependencies {
     implementation(libs.test.mokkery.gradle)
     debugImplementation(compose.uiTooling)
 
+    // Android
+    add("kspAndroid", libs.room.compiler)
+    // Mac
+//    add("kspMacosX64", libs.room.compiler)
+//    add("kspMacosArm64", libs.room.compiler)
+    // iOS
+    add("kspIosSimulatorArm64", libs.room.compiler)
+    add("kspIosX64", libs.room.compiler)
+    add("kspIosArm64", libs.room.compiler)
+    // JVM (Desktop)
+//    add("kspJvm", libs.room.compiler)
+    add("kspDesktop", libs.room.compiler)
+
     //Google
     googleImplementation(libs.play.services.base)
     googleImplementation(libs.play.services.maps)
@@ -678,6 +699,10 @@ compose.desktop {
             }
             windows {
                 iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
+            }
+
+            buildTypes.release.proguard {
+                isEnabled = false
             }
         }
     }

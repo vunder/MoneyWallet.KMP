@@ -1,8 +1,9 @@
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
-    alias(libs.plugins.ksp)
+//    alias(libs.plugins.ksp)
     alias(libs.plugins.android.lint)
+//    alias(libs.plugins.room)
 }
 
 kotlin {
@@ -50,14 +51,14 @@ kotlin {
                 implementation(libs.kotlin.stdlib)
                 // Add KMP dependencies here
 
-                implementation(libs.room.runtime)
-                implementation(libs.room.paging)
-                implementation(libs.sqlite.bundled)
-
-                // Third-party
-                implementation(libs.kotlin.bignum)
-                implementation(libs.kotlin.bignum.serialization)
-                implementation(libs.kotlinx.datetime)
+//                implementation(libs.room.runtime)
+//                implementation(libs.room.paging)
+//                implementation(libs.sqlite.bundled)
+//
+//                // Third-party
+//                implementation(libs.kotlin.bignum)
+//                implementation(libs.kotlin.bignum.serialization)
+//                implementation(libs.kotlinx.datetime)
             }
         }
 
@@ -95,17 +96,22 @@ kotlin {
 dependencies {
     commonMainImplementation(project(":core"))
 
-//    implementation(libs.test.mokkery.gradle)
-    // Android
-    add("kspAndroid", libs.room.compiler)
-    // Mac
-//    add("kspMacosX64", libs.room.compiler)
-//    add("kspMacosArm64", libs.room.compiler)
-    // iOS
-    add("kspIosSimulatorArm64", libs.room.compiler)
-    add("kspIosX64", libs.room.compiler)
-    add("kspIosArm64", libs.room.compiler)
-    // JVM (Desktop)
-//    add("kspJvm", libs.room.compiler)
-    add("kspDesktop", libs.room.compiler)
+////    implementation(libs.test.mokkery.gradle)
+//    // Android
+//    add("kspAndroid", libs.room.compiler)
+//    // Mac
+////    add("kspMacosX64", libs.room.compiler)
+////    add("kspMacosArm64", libs.room.compiler)
+//    // iOS
+//    add("kspIosSimulatorArm64", libs.room.compiler)
+//    add("kspIosX64", libs.room.compiler)
+//    add("kspIosArm64", libs.room.compiler)
+//    // JVM (Desktop)
+////    add("kspJvm", libs.room.compiler)
+//    add("kspDesktop", libs.room.compiler)
 }
+
+//room {
+//    schemaDirectory("$projectDir/schemas")
+//    generateKotlin = true
+//}
