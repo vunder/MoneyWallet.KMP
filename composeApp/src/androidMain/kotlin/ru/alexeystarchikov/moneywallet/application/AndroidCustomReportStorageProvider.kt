@@ -39,13 +39,13 @@ class AndroidCustomReportStorageProvider(
                             val configs = (0..<count).map { i ->
                                 ReportDescriptor(
                                     type = ReportClassType.valueOf(
-                                        currentData[stringPreferencesKey("Type$i")] ?: ""
+                                        currentData[stringPreferencesKey("Type$i")] ?: "None"
                                     ),
                                     config = currentData[stringPreferencesKey("ConfigName$i")]
                                         ?: "",
-                                    name = currentData[stringPreferencesKey("Name$i")] ?: "",
+                                    name = currentData[stringPreferencesKey("Name$i")] ?: "Name$i",
                                     description = currentData[stringPreferencesKey("Description$i")]
-                                        ?: "",
+                                        ?: "Description$i",
                                     order = i
                                 )
                             }
