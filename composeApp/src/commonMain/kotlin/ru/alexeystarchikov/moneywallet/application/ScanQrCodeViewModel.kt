@@ -13,9 +13,7 @@ class ScanQrCodeViewModel(
     val showQrScanIcon = combine(
         applicationPreferenceAccessor.showQrScanIconFlow,
         applicationPreferenceAccessor.languageFlow.map {
-            platform.isDebug
-                    || (platform.country.equals("Russia", ignoreCase = true)
-                    && applicationPreferenceAccessor.isRussian)
+            platform.isDebug || applicationPreferenceAccessor.isRussian
         }
     ) { show, lang -> show && lang }
 }

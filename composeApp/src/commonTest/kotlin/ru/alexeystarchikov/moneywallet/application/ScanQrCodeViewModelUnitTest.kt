@@ -54,13 +54,4 @@ class ScanQrCodeViewModelUnitTest {
 
         assertTrue { sut.showQrScanIcon.first() }
     }
-
-    @Test
-    fun `showQrScanIcon should be false with non-Russia country`() = runTest {
-        every { appPrefsMock.isRussian } returns true
-        every { platformMock.country } returns "foo"
-        showQrScanIconFlowMock.emit(true)
-
-        assertFalse { sut.showQrScanIcon.first() }
-    }
 }
