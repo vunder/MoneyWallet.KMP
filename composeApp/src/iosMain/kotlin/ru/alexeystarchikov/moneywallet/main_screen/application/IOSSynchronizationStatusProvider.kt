@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -146,5 +147,39 @@ class IOSSynchronizationStatusProvider(
     }
 
     override fun cancelPeriodical() {
+    }
+
+    override fun syncWithOptions(options: NotificationSyncConflictResolution) {
+        CoroutineScope(Dispatchers.IO).launch {
+            val status = connectivity.status()
+            if (status.isConnected && (!options.wifiOnly || !status.isMetered)) {
+                val worker = IOSSynchronizationWorker(
+                    options = when (options) {
+                        is NotificationSyncConflictResolution.ReplaceData ->
+                            SynchronizationOptions.continueReplace(options)
+
+                        is NotificationSyncConflictResolution.NormalSync ->
+                            SynchronizationOptions.continueNormal(options)
+
+                        else -> return@launch
+                    },
+                    syncService = syncService,
+                    authWrapper = authenticator,
+                    purchaseService = purchaseService,
+                    httpClient = httpClient,
+                    wdb = wdb,
+                    syncPreferenceAccessor = syncPreferenceAccessor,
+                    appPreferenceAccessor = appPreferenceAccessor,
+                    dashboardStorage = dashboardStorage,
+                    widgetHelper = widgetHelper,
+                    fileManager = fileManager,
+                    appServices = appServices,
+                    platform = platform
+                )
+                val thread = NSThread({ worker.run() })
+                currentThread.update { thread }
+                thread.start()
+            }
+        }
     }
 }

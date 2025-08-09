@@ -488,9 +488,10 @@ class SynchronizationWorker(
 
                     return Result.failure(resultData)
                 }
-            if (scopeId == null && hasServerData && !clearCurrentData && inputData.getString(
-                    SignInHandlerActivity.SCHEDULE_SYNC
-                ) == null
+            if (scopeId == null
+                && hasServerData
+                && !clearCurrentData
+                && inputData.getString(SignInHandlerActivity.SCHEDULE_SYNC) == null
             ) {
                 //Takes a lot of time
                 //Options:

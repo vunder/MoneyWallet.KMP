@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
@@ -57,6 +58,8 @@ fun App() {
         val snackbarHostState = remember { SnackbarHostState() }
 
         val eventReceiver = remember { EventsReceiver() }
+        val syncConflictOptions =
+            remember { mutableStateOf<NotificationSyncConflictResolution?>(null) }
 
         LaunchedEffect(Unit) {
             eventReceiver.unsubscribe()
@@ -73,7 +76,32 @@ fun App() {
                         it.onAction.invoke()
                 }
             }
+            eventReceiver.subscribe<NotificationSyncConflictResolution.Request> {
+                syncConflictOptions.value = it
+            }
         }
+
+        val sp = koinInject<SynchronizationStatusProvider>()
+        SyncConflictResolutionDialog(
+            state = syncConflictOptions,
+            onSyncNormal = {
+                sp.syncWithOptions(syncConflictOptions.value!!.let {
+                    NotificationSyncConflictResolution.NormalSync(
+                        it
+                    )
+                })
+                syncConflictOptions.value = null
+            },
+            onSyncRestore = {
+                sp.syncWithOptions(syncConflictOptions.value!!.let {
+                    NotificationSyncConflictResolution.ReplaceData(
+                        it
+                    )
+                })
+                syncConflictOptions.value = null
+            },
+            onDismiss = { syncConflictOptions.value = null }
+        )
 
         remember {
             val koin = KoinPlatform.getKoin()

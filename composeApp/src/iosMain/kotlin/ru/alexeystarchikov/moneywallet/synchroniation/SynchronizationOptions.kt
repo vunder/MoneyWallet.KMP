@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.synchroniation
 
+import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
+
 @ConsistentCopyVisibility
 data class SynchronizationOptions internal constructor(
     val userId: String = "",
@@ -17,7 +19,7 @@ data class SynchronizationOptions internal constructor(
         ) = SynchronizationOptions(
             userId = userId,
             authHeader = authHeader,
-            syncType = SYNC_NORMAL,
+            syncType = SYNC_UNKNOWN,
             jobType = MANUAL_SYNC,
             wifiOnly = false
         )
@@ -29,10 +31,31 @@ data class SynchronizationOptions internal constructor(
         ) = SynchronizationOptions(
             userId = userId,
             authHeader = authHeader,
-            syncType = SYNC_NORMAL,
+            syncType = SYNC_UNKNOWN,
             jobType = AUTO_SYNC,
             forceHideNotifications = true,
             wifiOnly = wifiOnly
+        )
+
+        fun continueReplace(resolution: NotificationSyncConflictResolution) =
+            SynchronizationOptions(
+                userId = resolution.userId,
+                authHeader = resolution.authHeader,
+                syncType = SYNC_REPLACE_DATA_FROM_SERVER,
+                jobType = resolution.jobType,
+                hideEmptyNotifications = resolution.hideEmptyNotifications,
+                forceHideNotifications = resolution.forceHideNotifications,
+                wifiOnly = resolution.wifiOnly
+            )
+
+        fun continueNormal(resolution: NotificationSyncConflictResolution) = SynchronizationOptions(
+            userId = resolution.userId,
+            authHeader = resolution.authHeader,
+            syncType = SYNC_NORMAL,
+            jobType = resolution.jobType,
+            hideEmptyNotifications = resolution.hideEmptyNotifications,
+            forceHideNotifications = resolution.forceHideNotifications,
+            wifiOnly = resolution.wifiOnly
         )
 
         val SYNC_UNKNOWN = 0

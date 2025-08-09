@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.domain
 
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
 
 interface SynchronizationStatusProvider {
@@ -22,4 +23,6 @@ interface SynchronizationStatusProvider {
     fun singleAutoLaunch(wifiOnly: Boolean)
     fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean)
     fun cancelPeriodical()
+
+    fun syncWithOptions(options: NotificationSyncConflictResolution)
 }

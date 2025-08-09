@@ -36,7 +36,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
-import platform.Foundation.NSThread
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
@@ -45,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -472,86 +472,16 @@ class IOSSynchronizationWorker(
                 // -process sync (may take several minutes)
                 Log.w("sync", "Need manual decision on sync")
 
-//                if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
-//                    val replaceIntent =
-//                        Intent(applicationContext, ActionReceiver::class.java).apply {
-//                            flags =
-//                                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-//                            putExtra(
-//                                SignInHandlerActivity.SCHEDULE_SYNC,
-//                                SignInHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-//                            )
-//                            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-//                            putExtra(
-//                                HIDE_EMPTY_NOTIFICATION,
-//                                inputData.getBoolean(
-//                                    HIDE_EMPTY_NOTIFICATION,
-//                                    false
-//                                ) || showWithResultsOnly
-//                            )
-//                            putExtra(
-//                                FORCE_HIDE_NOTIFICATION,
-//                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
-//                                        !showSyncResults
-//                            )
-//                            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-//                        }
-//                    val replaceDataFromServerIntent = PendingIntent.getBroadcast(
-//                        applicationContext,
-//                        1,
-//                        replaceIntent,
-//                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//                    )
-//
-//                    val processIntent =
-//                        Intent(applicationContext, ActionReceiver::class.java).apply {
-//                            flags =
-//                                Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-//                            putExtra(
-//                                SignInHandlerActivity.SCHEDULE_SYNC,
-//                                SignInHandlerActivity.SYNC_NORMAL
-//                            )
-//                            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-//                            putExtra(
-//                                HIDE_EMPTY_NOTIFICATION,
-//                                inputData.getBoolean(HIDE_EMPTY_NOTIFICATION, false)
-//                            )
-//                            putExtra(
-//                                FORCE_HIDE_NOTIFICATION,
-//                                inputData.getBoolean(FORCE_HIDE_NOTIFICATION, false) ||
-//                                        !showSyncResults
-//                            )
-//                            putExtra(JOB_TYPE, inputData.getString(JOB_TYPE))
-//                        }
-//                    val processSyncPendingIntent = PendingIntent.getBroadcast(
-//                        applicationContext,
-//                        2,
-//                        processIntent,
-//                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//                    )
-//                    val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
-//                        .setContentTitle(getString(R.string.notifications_sync_title))
-//                        .setContentText(getString(R.string.notifications_sync_data))
-//                        .setSubText(getString(R.string.notifications_sync_data_conflict))
-//                        .addAction(
-//                            createNotificationAction(
-//                                0,
-//                                R.string.notifications_sync_data_replace_data_from_server,
-//                                replaceDataFromServerIntent
-//                            )
-//                        )
-//                        .addAction(
-//                            createNotificationAction(
-//                                0,
-//                                R.string.notifications_sync_data_normal_sync,
-//                                processSyncPendingIntent
-//                            )
-//                        )
-//                        .setAutoCancel(false)
-//                    notificationManager.notify(notificationId, builder.build())
-//                } else {
-//                    notificationManager.cancel(notificationId)
-//                }
+                GlobalBus.post(
+                    NotificationSyncConflictResolution.Request(
+                        userId = userId,
+                        authHeader = authHeader,
+                        jobType = options.jobType,
+                        hideEmptyNotifications = options.hideEmptyNotifications,
+                        forceHideNotifications = options.forceHideNotifications,
+                        wifiOnly = options.wifiOnly
+                    )
+                )
 
 //                finishWithSuccess(wdb, work, "sync-has-data", "need response from user")
                 sqliteConnection.close()
