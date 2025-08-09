@@ -1,10 +1,32 @@
 {
   "images" : [
     {
-      "filename": "app-icon-2000.png",
+      "filename": "Money Wallet.png",
+      "idiom": "universal",
+      "platform": "ios",
+      "size": "1024x1024"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "dark"
+        }
+      ],
+      "idiom": "universal",
+      "platform": "ios",
+      "size": "1024x1024"
+    },
+    {
+      "appearances": [
+        {
+          "appearance": "luminosity",
+          "value": "tinted"
+        }
+      ],
       "idiom" : "universal",
       "platform" : "ios",
-      "size": "2000x2000"
+      "size": "1024x1024"
     }
   ],
   "info" : {
