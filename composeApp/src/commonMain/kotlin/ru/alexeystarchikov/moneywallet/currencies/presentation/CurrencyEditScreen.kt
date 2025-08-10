@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet.currencies.presentation
 
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -110,7 +110,7 @@ fun CurrencyEditScreen(
             modifier = Modifier
                 .padding(innerPaddings)
                 .consumeWindowInsets(innerPaddings)
-                .safeContentPadding() // for iOS
+                .imePadding() // for iOS
                 .fillMaxSize(),
             currencies = currencies,
             name = currencyName,

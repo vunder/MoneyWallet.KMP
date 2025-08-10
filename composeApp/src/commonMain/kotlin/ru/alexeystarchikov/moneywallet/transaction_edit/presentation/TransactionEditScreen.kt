@@ -3,8 +3,8 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -120,7 +120,7 @@ fun TransactionEditScreen(
     )
 
     Scaffold(
-        modifier = Modifier.safeContentPadding() // for iOS
+        modifier = Modifier.imePadding() // for iOS
         ,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {

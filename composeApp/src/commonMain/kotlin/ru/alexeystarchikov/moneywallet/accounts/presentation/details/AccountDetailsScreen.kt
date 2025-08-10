@@ -8,8 +8,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -53,8 +53,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-//import app.cash.paging.compose.collectAsLazyPagingItems
-import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -71,6 +69,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -356,7 +355,7 @@ fun AccountDetailsScreen(
             modifier = Modifier
                 .padding(innerPaddings)
                 .consumeWindowInsets(innerPaddings)
-                .safeContentPadding() // for iOS
+                .imePadding() // for iOS
                 .fillMaxSize(),
             transactions = transactions,
             selectedItems = selectedState,

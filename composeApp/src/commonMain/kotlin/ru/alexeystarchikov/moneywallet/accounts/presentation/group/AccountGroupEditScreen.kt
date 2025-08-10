@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.group
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Reorder
@@ -95,7 +95,7 @@ fun AccountGroupEditScreen(
     }
 
     Scaffold(
-        modifier = Modifier.safeContentPadding() // for iOS
+        modifier = Modifier.imePadding() // for iOS
         ,
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
