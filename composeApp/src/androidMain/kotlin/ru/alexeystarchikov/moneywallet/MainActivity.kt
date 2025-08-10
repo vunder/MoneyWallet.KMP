@@ -93,6 +93,8 @@ class MainActivity : ComposableActivityBase() {
     }
 
     override fun onSettingContent(savedInstanceState: Bundle?) {
+        setActivityProvider { this }
+
         if (!appStoreCheck.checkCurrentStore(this)) {
             AlertDialog.Builder(this)
                 .setTitle("App store is invalid")

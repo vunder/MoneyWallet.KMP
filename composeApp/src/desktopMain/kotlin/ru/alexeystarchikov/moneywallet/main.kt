@@ -276,6 +276,8 @@ fun main() {
             title = "Money Wallet",
             icon = painterResource(Res.drawable.ic_icon)
         ) {
+            setComposeWindowProvider { window }
+
             MenuBar {
                 Menu("Foo") {
                     Item(text = "Test", icon = painterResource(Res.drawable.ic_icon)) {

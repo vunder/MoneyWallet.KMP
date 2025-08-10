@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -91,6 +92,12 @@ class IOSBackupWorker(
         var filePath: String? = ""
 
         try {
+            GlobalBus.post(
+                ToastMessageEvent(
+                    "Starting back...",
+                    ToastMessageEvent.ToastDurationType.LONG
+                )
+            )
 //            setProgress(resultDataBuilder.putInt(PROGRESS, 0).build())
 
             val timestamp = LocalDateTime.Format {
@@ -278,7 +285,7 @@ class IOSBackupWorker(
                             }
                             position = chunks[0]
                         }
-//                    progressNotification(position, fileLength)
+                        progressNotification(position + length, fileLength)
 //                    setProgress(
 //                        resultDataBuilder
 //                            .putInt(PROGRESS, uploadPercentage)
@@ -381,6 +388,15 @@ class IOSBackupWorker(
         }
 
         return channel.receive()
+    }
+
+    private fun progressNotification(progress: Int, max: Int) {
+        GlobalBus.post(
+            ToastMessageEvent(
+                "Upload progress ${(progress / max.toFloat() * 100).toInt()}%...",
+                ToastMessageEvent.ToastDurationType.SHORT
+            )
+        )
     }
 
     companion object {

@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
@@ -60,6 +61,7 @@ fun App() {
         val eventReceiver = remember { EventsReceiver() }
         val syncConflictOptions =
             remember { mutableStateOf<NotificationSyncConflictResolution?>(null) }
+        val toastManager = remember { ToastManager() }
 
         LaunchedEffect(Unit) {
             eventReceiver.unsubscribe()
@@ -78,6 +80,11 @@ fun App() {
             }
             eventReceiver.subscribe<NotificationSyncConflictResolution.Request> {
                 syncConflictOptions.value = it
+            }
+            eventReceiver.subscribe<ToastMessageEvent> { message ->
+                CoroutineScope(Dispatchers.Main).launch {
+                    toastManager.showToast(message.message, message.toastDurationType)
+                }
             }
         }
 
