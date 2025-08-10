@@ -558,7 +558,7 @@ buildkonfig {
     }
 
     targetConfigs {
-        val appCenterSecretIOS = project.properties["APP_CENTER_SECRET_IOS"] as String
+//        val appCenterSecretIOS = project.properties["APP_CENTER_SECRET_IOS"] as String
 //        // this name should be the same as target names you specified
 //        android {
 //            buildConfigField 'STRING', 'name2', 'value2'
@@ -567,15 +567,15 @@ buildkonfig {
 //
         create("iosX64") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
-            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
+//            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
         }
         create("iosArm64") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
-            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
+//            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
         }
         create("iosSimulatorArm64") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
-            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
+//            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
         }
 
 //        create("macosArm64") {
