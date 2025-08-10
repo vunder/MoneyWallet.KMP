@@ -21,6 +21,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import me.kosert.flowbus.GlobalBus
 import platform.Foundation.NSError
+import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
@@ -59,7 +60,11 @@ class IOSMSALWrapperImpl(
             val error = errorPointer.pointed.value
             Log.d("", "MSALPublicClientApplication ctor error $error")
             if (error != null) {
-                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                if (error.domain == MSAL.MSALErrorDomain && error.code == MSAL.MSALErrorInternal) {
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nGet app error: ${error.userInfo[MSAL.MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                } else {
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                }
                 resetState()
                 return
             }
@@ -75,7 +80,11 @@ class IOSMSALWrapperImpl(
             val error = errorPointer.pointed.value
             Log.d("", "allAccounts error $error")
             if (error != null) {
-                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                if (error.domain == MSAL.MSALErrorDomain && error.code == MSAL.MSALErrorInternal) {
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nGet account error: ${error.userInfo[MSAL.MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                } else {
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                }
                 resetState()
                 return
             }
@@ -89,7 +98,7 @@ class IOSMSALWrapperImpl(
             updateState(AuthState.SigningIn)
             try {
                 val webviewParameters =
-                    MSAL.MSALWebviewParameters(authPresentationViewController = getController())
+                    MSAL.MSALWebviewParameters(authPresentationViewController = UIApplication.sharedApplication.keyWindow!!.rootViewController!!)
                 val interactiveParameters = MSAL.MSALInteractiveTokenParameters(
                     scopes = scopes.toList(),
                     webviewParameters = webviewParameters
@@ -99,7 +108,11 @@ class IOSMSALWrapperImpl(
                     completionBlock = { result, error ->
                         if (error != null) {
                             Log.e("", "MSAL: Interactive sign-in error: $error")
-                            GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                            if (error.domain == MSAL.MSALErrorDomain && error.code == MSAL.MSALErrorInternal) {
+                                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nInteractive sign-in error: ${error.userInfo[MSAL.MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                            } else {
+                                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                            }
                             resetState()
                         } else {
                             authenticationResult = result
@@ -127,7 +140,7 @@ class IOSMSALWrapperImpl(
                             Log.e("", "MSAL: Silent sign-in error: $silentError")
                             if (silentError.domain == MSAL.MSALErrorDomain && silentError.code == MSAL.MSALErrorInteractionRequired) {
                                 val webviewParameters =
-                                    MSAL.MSALWebviewParameters(authPresentationViewController = getController())
+                                    MSAL.MSALWebviewParameters(authPresentationViewController = UIApplication.sharedApplication.keyWindow!!.rootViewController!!)
                                 val interactiveParameters = MSAL.MSALInteractiveTokenParameters(
                                     scopes = scopes.toList(),
                                     webviewParameters = webviewParameters
@@ -153,7 +166,11 @@ class IOSMSALWrapperImpl(
                                     }
                                 )
                             } else {
-                                GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription + "\n[s] Try to sign-in again"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                if (silentError.domain == MSAL.MSALErrorDomain && silentError.code == MSAL.MSALErrorInternal) {
+                                    GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription + "\nSilent sign-in error: ${silentError.userInfo[MSAL.MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                } else {
+                                    GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription + "\n[s] Try to sign-in again"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                }
                                 resetState()
                             }
                         } else {

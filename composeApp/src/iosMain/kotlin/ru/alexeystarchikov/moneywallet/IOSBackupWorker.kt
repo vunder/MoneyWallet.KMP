@@ -94,7 +94,7 @@ class IOSBackupWorker(
         try {
             GlobalBus.post(
                 ToastMessageEvent(
-                    "Starting back...",
+                    "Starting backup...",
                     ToastMessageEvent.ToastDurationType.LONG
                 )
             )
