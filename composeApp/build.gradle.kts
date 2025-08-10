@@ -349,13 +349,17 @@ swiftPackageConfig {
             remotePackageVersion(
                 url = URI("https://github.com/AzureAD/microsoft-authentication-library-for-objc"),
                 products = {
-                    add(
-                        "MSAL",
-                        exportToKotlin = true
-                    )
+                    add("MSAL", exportToKotlin = true)
                 },
-                version = "2.2.0"
+                version = "2.3.0"
             )
+//            remotePackageVersion(
+//                url = URI("https://github.com/microsoft/appcenter-sdk-apple"),
+//                products = {
+//                    add("AppCenterAnalytics", "AppCenterCrashes", exportToKotlin = true)
+//                },
+//                version = "5.0.6"
+//            )
         }
     }
 }
@@ -554,6 +558,7 @@ buildkonfig {
     }
 
     targetConfigs {
+        val appCenterSecretIOS = project.properties["APP_CENTER_SECRET_IOS"] as String
 //        // this name should be the same as target names you specified
 //        android {
 //            buildConfigField 'STRING', 'name2', 'value2'
@@ -562,12 +567,15 @@ buildkonfig {
 //
         create("iosX64") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
+            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
         }
         create("iosArm64") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
+            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
         }
         create("iosSimulatorArm64") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
+            buildConfigField(FieldSpec.Type.STRING, "AppCenterSecret", appCenterSecretIOS)
         }
 
 //        create("macosArm64") {
@@ -715,7 +723,7 @@ play {
     defaultToAppBundles.set(true)
     releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
     serviceAccountCredentials.set(file("google-play-builds-upload-key.json"))
-    releaseName.set("$appVersionCode (" + appFullVersion + ")")
+    releaseName.set("$appVersionCode ($appFullVersion)")
 }
 
 huaweiPublish {
