@@ -197,6 +197,7 @@ object DatabaseHelper {
         // Encrypting data
         return try {
             Log.d("db helper", "prepare: encrypt start")
+            SystemFileSystem.createDirectories(outputFilePath.parent!!)
             SystemFileSystem.source(databaseCopyFile).use { source ->
                 SystemFileSystem.sink(outputFilePath).use { sink ->
                     getCrypto().encrypt(source.buffered(), sink.buffered())
@@ -208,8 +209,8 @@ object DatabaseHelper {
             Log.d("db helper", "prepare: finish")
             true
         } catch (e: Exception) {
-            SystemFileSystem.delete(outputFilePath)
             CrashesHelper.logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
+            SystemFileSystem.delete(outputFilePath)
             false
         }
     }
