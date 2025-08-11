@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.math.abs
 
@@ -35,7 +36,7 @@ class AccountUiModelFactoryImpl(
                 val creditLimit = AccountHelper.getValue(
                     account.additionalInfo,
                     Account.CREDIT_LIMIT_INFO,
-                    BigDecimal.ZERO
+                    BigDecimal.zero()
                 )
                 val hasCreditLimit = creditLimit.abs().toDouble() > 1e-6
                 val available =
@@ -55,8 +56,11 @@ class AccountUiModelFactoryImpl(
                         AccountBalance.ZERO,
                     creditUsage = if (hasCreditLimit)
                         try {
-                            available.divide(creditLimit).scale(currency.digits.toLong())
-                                .abs().toFloat()
+                            available
+                                .divide(creditLimit, BigDecimalTypeConverter.DECIMAL_MODE)
+                                .scale(currency.digits.toLong())
+                                .abs()
+                                .toFloat()
                         } catch (ex: Throwable) {
                             CrashesHelper.logError(
                                 ex,

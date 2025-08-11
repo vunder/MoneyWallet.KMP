@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -21,6 +22,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
@@ -284,5 +286,24 @@ class AccountUiModelFactoryImplUnitTest {
 
                 assertFalse(result.hasInterest)
             }
+    }
+
+    @Test
+    fun `should not throw when calculating credit usage for CreditCard`() = runTest {
+        val result = sut.create(
+            Account(
+                type = AccountType.CreditCard,
+                balance = BigDecimal.fromInt(-2),
+                additionalInfo = AccountHelper.setValue(
+                    null,
+                    Account.CREDIT_LIMIT_INFO,
+                    BigDecimal.fromInt(-3)
+                )
+            ),
+            Currency.UNKNOWN
+        ) as AccountUiModel.CreditCardAccountUiModel
+
+        assertNotNull(result.creditUsage)
+        assertEquals(0.333, result.creditUsage.toDouble(), 0.01)
     }
 }
