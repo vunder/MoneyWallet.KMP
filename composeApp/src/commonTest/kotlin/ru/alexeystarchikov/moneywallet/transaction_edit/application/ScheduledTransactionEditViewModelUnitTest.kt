@@ -484,4 +484,31 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
+
+    @Test
+    fun `should set other-account for transfer`() = runTest {
+        val id = Uuid.new()
+        val otherId = Uuid.new()
+        val otherAccountId = Uuid.new()
+        everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(
+            id = id,
+            amount = BigDecimal.fromInt(1),
+            otherTransactionId = otherId
+        )
+        everySuspend { scheduledTransactionDaoMock.getOther(id) } returns ScheduledTransaction(
+            id = otherId,
+            accountId = otherAccountId,
+            amount = BigDecimal.fromInt(42),
+            otherTransactionId = id
+        )
+        val account = Account(id = emptyGuid(), name = "Test account", balance = BigDecimal.ONE)
+        allAccountsFlow.emit(listOf(account))
+
+        sut.setId(id)
+//        withContext(Dispatchers.Default) {
+//            delay(100)
+//        }
+
+        assertEquals(otherAccountId.asString(), savedStateHandle["other-account"])
+    }
 }
