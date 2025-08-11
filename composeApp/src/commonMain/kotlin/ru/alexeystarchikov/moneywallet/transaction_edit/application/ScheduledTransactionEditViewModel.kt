@@ -445,7 +445,7 @@ class ScheduledTransactionEditViewModel(
         savedStateHandle["category"] = transaction?.categoryId?.asString()
         if (transaction?.otherTransactionId != null) {
             database.scheduledTransactionDao.getOther(transaction.id)?.let { other ->
-                savedStateHandle["other-account"] = other.accountId
+                savedStateHandle["other-account"] = other.accountId.asString()
                 savedStateHandle["other-amount"] = other.amount.convertToString()
             }
         }
