@@ -32,6 +32,7 @@ import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
@@ -66,6 +67,7 @@ class MainActivity : ComposableActivityBase() {
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val securityPreferenceAccessor: SecurityPreferenceAccessor by inject()
     private val scanQrCodeLauncher: ScanQrCodeLauncher by inject()
+    private val appAnalytics: AppAnalytics by inject()
     private var passwordProtection = false
     private var lockInBackground = false
     private var sendAnalyticsData = false
@@ -231,7 +233,7 @@ class MainActivity : ComposableActivityBase() {
                     val argumentsValues = listOfValues.joinToString(", ")
                     Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
                     if (sendAnalyticsData)
-                        Measure.trackScreenView(
+                        appAnalytics.trackScreen(
                             it.destination.route?.replace(
                                 BuildKonfig.APPLICATION_ID,
                                 ""
