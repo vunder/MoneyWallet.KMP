@@ -33,6 +33,7 @@ fun cacheDirectory(): String {
 
 @OptIn(ExperimentalForeignApi::class)
 fun applicationDirectory(): String {
+//    return requireNotNull(NSBundle.mainBundle.resourceURL?.path)
     val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
         directory = NSApplicationDirectory,
         inDomain = NSUserDomainMask,
