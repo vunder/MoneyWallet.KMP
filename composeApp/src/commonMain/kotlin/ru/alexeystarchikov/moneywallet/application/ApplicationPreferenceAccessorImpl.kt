@@ -137,10 +137,12 @@ class ApplicationPreferenceAccessorImpl(
     }
 
     override val isRussian: Boolean
-        get() = platform.language.equals("ru", true)
-                || platform.country.equals("ru", true)
-                || platform.language.equals("Russian", true)
-                || platform.country.equals("Russia", true)
+        get() {
+            return platform.language.equals("ru", true)
+                    || platform.country.equals("ru", true)
+                    || platform.language.equals("Russian", true)
+                    || platform.country.equals("Russia", true)
+        }
 
     override suspend fun setTheme(value: Theme) {
         _preferences.edit { it[APP_THEME] = value.name }
