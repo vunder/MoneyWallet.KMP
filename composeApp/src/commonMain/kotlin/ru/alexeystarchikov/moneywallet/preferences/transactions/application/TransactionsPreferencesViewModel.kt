@@ -17,8 +17,7 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsPro
 class TransactionsPreferencesViewModel(
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    private val shortcutsProvider: ShortcutsProvider,
-    private val platform: Platform
+    private val shortcutsProvider: ShortcutsProvider
 ) : ViewModel() {
     val preserveDecimals = preferenceAccessor.preserveDecimalsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
@@ -105,9 +104,7 @@ class TransactionsPreferencesViewModel(
     }
 
     val hasQrScanFeature: Boolean
-        get() = (appPreferenceAccessor.isRussian
-                && platform.country.equals("Russia", ignoreCase = true))
-                || platform.isDebug
+        get() = appPreferenceAccessor.isRussian
 
     val showQrScanIcon = appPreferenceAccessor.showQrScanIconFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
