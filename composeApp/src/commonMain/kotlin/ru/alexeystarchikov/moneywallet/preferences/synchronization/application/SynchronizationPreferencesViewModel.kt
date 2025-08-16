@@ -234,6 +234,8 @@ class SynchronizationPreferencesViewModel(
             .appendLine(platform.deviceName)
             .append("Flavor=").appendLine(BuildKonfig.FLAVOR)
             .appendLine("DB_VERSION=$DB_VERSION")
+            .append("Country=").appendLine(platform.country)
+            .append("Language=").appendLine(platform.language)
         detailsBuilder
             .appendLine()
             .appendLine("Describe your problem...")
