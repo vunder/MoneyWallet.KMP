@@ -1,7 +1,8 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
@@ -14,11 +15,10 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitUiModel
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 class SplitDataModelFactoryImpl(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val categoryUiModelFactory: CategoryUiModelFactory
 ) : SplitDataModelFactory {
     override suspend fun from(

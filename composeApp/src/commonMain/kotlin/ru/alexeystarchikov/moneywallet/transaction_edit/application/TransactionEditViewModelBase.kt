@@ -644,7 +644,7 @@ abstract class TransactionEditViewModelBase(
             if (list.isNotEmpty() && list.any { it.state != SplitState.Delete })
                 changed()
             list
-                .filter { it.state == SplitState.Add }
+                .filter { it.state == SplitState.Edit || it.state == SplitState.NoChanges }
                 .map { it.copy(state = SplitState.Delete) }
         }
     }
