@@ -15,6 +15,16 @@ struct ComposeView: UIViewControllerRepresentable {
             controller.present(secondViewController, animated: true, completion: nil)
         }
 
+        IOSAppServicesKt.shareFileFunction = { (fp: String) -> Void in
+            let urlString = NSURL.fileURL(withPath: fp).absoluteString
+            let url: URL! = URL(string: urlString)
+            let data = try! FileShareModel(url: url, title: url.lastPathComponent)
+
+            let activityController = UIActivityViewController(activityItems: [data], applicationActivities: nil)
+            activityController.popoverPresentationController?.sourceView = controller.view
+            controller.present(activityController, animated: true, completion: nil)
+        }
+
         return controller
     }
 

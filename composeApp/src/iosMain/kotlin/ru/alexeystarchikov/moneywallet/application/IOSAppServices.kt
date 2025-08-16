@@ -4,7 +4,6 @@ import platform.Foundation.NSDictionary
 import platform.Foundation.NSURL
 import platform.Foundation.dictionary
 import platform.MessageUI.MFMailComposeViewController
-import platform.UIKit.UIActivityViewController
 import platform.UIKit.UIApplication
 import platform.UIKit.navigationController
 import ru.alexeystarchikov.moneywallet.Log
@@ -56,11 +55,7 @@ class IOSAppServices : AppServices {
     }
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
-        val fileUrl = NSURL.fileURLWithPath(fullPath)
-        val activityViewController = UIActivityViewController(listOf(fileUrl), null)
-        UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(
-            activityViewController, animated = true, completion = null
-        )
+        shareFileFunction(fullPath)
     }
 
     override fun cancelNotification(notificationId: Int) {
@@ -77,3 +72,4 @@ class IOSAppServices : AppServices {
 }
 
 lateinit var restartIOSApplicationFunction: () -> Unit
+lateinit var shareFileFunction: (String) -> Unit
