@@ -15,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class TransactionsPreferencesViewModelUnitTest {
@@ -260,9 +261,9 @@ class TransactionsPreferencesViewModelUnitTest {
     }
 
     @Test
-    fun `hasQrScanFeature should be true when prefs is not russian`() {
+    fun `hasQrScanFeature should be false when prefs is not russian`() {
         every { appPreferenceAccessorMock.isRussian } returns false
 
-        assertTrue(sut.hasQrScanFeature)
+        assertFalse(sut.hasQrScanFeature)
     }
 }

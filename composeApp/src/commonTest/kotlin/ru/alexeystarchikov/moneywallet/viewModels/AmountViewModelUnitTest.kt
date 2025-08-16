@@ -649,7 +649,7 @@ class AmountViewModelUnitTest {
         }
 
     @Test
-    fun `setup should handle correct numbers that in Double cannot hold entire decimal part (from json)`() =
+    fun `setup should handle correct numbers that in Double cannot hold entire decimal part from json`() =
         runTest {
             val json =
                 "{\"significand\":{\"magnitude\":[299],\"sign\":\"NEGATIVE\"},\"exponent\":1,\"decimalMode\":{\"decimalPrecision\":3,\"roundingMode\":\"ROUND_HALF_AWAY_FROM_ZERO\",\"scale\":1}}"

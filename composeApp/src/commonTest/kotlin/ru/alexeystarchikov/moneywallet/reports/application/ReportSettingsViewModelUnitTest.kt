@@ -67,7 +67,7 @@ class ReportSettingsViewModelUnitTest {
     }
 
     @Test
-    fun `splitProjects should get value from splitProjects()`() = runTest {
+    fun `splitProjects should get value from splitProjects`() = runTest {
         every { configMock.splitProjects() } returns false
         sut.setConfiguration(ReportClassType.None, configMock, mock())
 
@@ -77,7 +77,7 @@ class ReportSettingsViewModelUnitTest {
     }
 
     @Test
-    fun `splitCategories should get value from splitCategories()`() = runTest {
+    fun `splitCategories should get value from splitCategories`() = runTest {
         every { configMock.splitCategories() } returns false
         sut.setConfiguration(ReportClassType.None, configMock, mock())
 
