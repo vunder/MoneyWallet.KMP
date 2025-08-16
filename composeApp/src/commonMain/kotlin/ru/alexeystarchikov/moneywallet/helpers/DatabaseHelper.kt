@@ -200,7 +200,8 @@ object DatabaseHelper {
             SystemFileSystem.createDirectories(outputFilePath.parent!!)
             SystemFileSystem.source(databaseCopyFile).use { source ->
                 SystemFileSystem.sink(outputFilePath).use { sink ->
-                    getCrypto().encrypt(source.buffered(), sink.buffered())
+                    //getCrypto().encrypt(source.buffered(), sink.buffered())
+                    sink.buffered().use { s-> s.transferFrom(source)}
                     Log.d("db helper", "prepare: encrypt finish")
                 }
             }

@@ -30,13 +30,12 @@ class CryptoImpl : Crypto {
     }
 
     override fun encrypt(inputStream: Source, outputStream: Sink): Boolean = runBlocking {
-        outputStream.transferFrom(inputStream)
-//        val provider = CryptographyProvider.Default
-//        val aesCbc = provider.get(AES.CBC)
-//        val key = aesCbc.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, KEY)
-//        key.cipher().encryptingSourceWithIv(SALT, inputStream).use { encryptedSource ->
-//            outputStream.transferFrom(encryptedSource)
-//        }
+        val provider = CryptographyProvider.Default
+        val aesCbc = provider.get(AES.CBC)
+        val key = aesCbc.keyDecoder().decodeFromByteArray(AES.Key.Format.RAW, KEY)
+        key.cipher().encryptingSourceWithIv(SALT, inputStream).use { encryptedSource ->
+            outputStream.transferFrom(encryptedSource)
+        }
         return@runBlocking true
     }
 
