@@ -10,7 +10,11 @@ struct iOSApp: App {
         IOSAppServicesKt.restartIOSApplicationFunction = {
           restartIOSApplication()
         }
-        AppCenter.start(withAppSecret: Environment.get().appCenterSecret, services: [Analytics.self, Crashes.self])
+        guard let pListDict: [String: Any] = Bundle.main.infoDictionary else {
+            fatalError("PList file not found")
+        }
+        let appCenterSecret = pListDict["APP_CENTER_SECRET"] as! String
+        AppCenter.start(withAppSecret: appCenterSecret, services: [Analytics.self, Crashes.self])
     }
     
     var body: some Scene {
