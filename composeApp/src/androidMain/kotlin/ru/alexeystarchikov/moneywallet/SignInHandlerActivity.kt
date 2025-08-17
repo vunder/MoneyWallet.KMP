@@ -121,7 +121,8 @@ class SignInHandlerActivity : AppCompatActivity() {
                     .filter { it.isDeterministic() }
                     .collect { state ->
                         channel.send(state)
-                        this.cancel()
+                        Log.d("", "cancelling collect")
+                        cancel()
                     }
             }
             scope.launch {
@@ -129,15 +130,24 @@ class SignInHandlerActivity : AppCompatActivity() {
                 if (channel.receive() == AuthState.SignedIn) {
                     Log.d("", "calling callback")
                     callback()
-                    cancel()
+                    Log.d("", "stopping scope by cancelling")
+                    scope.cancel()
                 }
             }
             scope.launch {
                 delay(60.seconds)
-                Log.d("", "cancelling")
-                cancel()
+                Log.d("", "cancelling await due to timeout")
+                scope.cancel()
             }
-            job.join()
+            Log.d("", "starting to wait for sign-in to complete...")
+            try {
+                job.join()
+            } catch (e: Throwable) {
+                Log.d("", "error job wait - ${e.message}")
+            }
+            Log.d("", "sign-in to completed!")
+        } else {
+            callback()
         }
         Log.d("", "finishing activity")
         finish()
