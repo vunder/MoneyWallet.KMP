@@ -1,5 +1,8 @@
 import SwiftUI
 import ComposeApp
+import AppCenter
+import AppCenterAnalytics
+import AppCenterCrashes
 
 @main
 struct iOSApp: App {
@@ -7,6 +10,7 @@ struct iOSApp: App {
         IOSAppServicesKt.restartIOSApplicationFunction = {
           restartIOSApplication()
         }
+        AppCenter.start(withAppSecret: Environment.get().appCenterSecret, services: [Analytics.self, Crashes.self])
     }
     
     var body: some Scene {

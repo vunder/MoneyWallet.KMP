@@ -353,13 +353,6 @@ swiftPackageConfig {
                 },
                 version = "2.3.0"
             )
-//            remotePackageVersion(
-//                url = URI("https://github.com/microsoft/appcenter-sdk-apple"),
-//                products = {
-//                    add("AppCenterAnalytics", "AppCenterCrashes", exportToKotlin = true)
-//                },
-//                version = "5.0.6"
-//            )
         }
     }
 }
