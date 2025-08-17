@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -126,6 +128,15 @@ fun AppAboutContent(
                             Text(
                                 fontSize = 18.sp,
                                 text = BuildKonfig.VERSION_NAME
+                            )
+                            Text(
+                                fontSize = 12.sp,
+                                text = buildAnnotatedString {
+                                    append("Code is ")
+                                    pushStyle(SpanStyle(fontWeight = FontWeight.Bold))
+                                    append(BuildKonfig.VERSION_CODE.toString())
+                                    pop()
+                                }
                             )
                         }
                         Row {

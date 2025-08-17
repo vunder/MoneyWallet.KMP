@@ -21,7 +21,8 @@ class AppAboutViewModel(
     fun sendEmail() {
         val subject = "#MoneyWallet ${BuildKonfig.VERSION_NAME} support request"
         val body = buildString(500) {
-            append("App ").appendLine(BuildKonfig.VERSION_NAME)
+            append("App ").append(BuildKonfig.VERSION_NAME).append(" Code ")
+                .appendLine(BuildKonfig.VERSION_CODE)
             appendLine(platform.name)
             appendLine(platform.deviceName)
             appendLine("Platform ${platform.platform} ")
