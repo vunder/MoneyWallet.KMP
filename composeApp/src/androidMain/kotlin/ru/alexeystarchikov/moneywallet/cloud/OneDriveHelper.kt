@@ -35,5 +35,7 @@ fun QuotaInfo.checkQuotaAndShowDialog(
                 okPressHandler?.invoke()
             }
             .show()
+    } else {
+        okPressHandler?.invoke()
     }
 }
