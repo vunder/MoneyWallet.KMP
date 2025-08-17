@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.koin.androidContext
-import org.koin.android.ext.koin.androidLogger
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
@@ -125,7 +124,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         })
         AppCenter.start(
             this,
-            BuildKonfig.AppCenterSecret,
+            BuildConfig.AppCenterSecret,
             Analytics::class.java,
             Crashes::class.java
         )
