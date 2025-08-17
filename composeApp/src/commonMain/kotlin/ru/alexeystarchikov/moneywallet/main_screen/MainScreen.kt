@@ -279,7 +279,9 @@ fun MainScreen(
                 state = pagerState,
                 modifier = Modifier
                     .padding(innerPaddings)
-                    .consumeWindowInsets(innerPaddings)
+                    .consumeWindowInsets(innerPaddings),
+                key = { it },
+                beyondViewportPageCount = 2
             ) { page ->
                 when (page) {
                     0 -> DashboardScreen(
