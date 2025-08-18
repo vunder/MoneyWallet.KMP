@@ -324,45 +324,47 @@ private fun viewImage(
 
     val filename = transactionImage.id.asString() + ".jpg"
     val imagesFolder = fileManager.getImagesFolder()
-    if (!SystemFileSystem.exists(imagesFolder)) {
-        SystemFileSystem.createDirectories(imagesFolder)
-    } else {
-        val files = fileManager.listFiles(imagesFolder.toString())
-        for (file in files) {
-            SystemFileSystem.delete(Path(imagesFolder, file))
+    fileManager.startUsage(imagesFolder).use { imagesFolderUsage ->
+        if (!SystemFileSystem.exists(imagesFolder)) {
+            SystemFileSystem.createDirectories(imagesFolder)
+        } else {
+            val files = fileManager.listFiles(imagesFolder.toString())
+            for (file in files) {
+                SystemFileSystem.delete(Path(imagesFolder, file))
+            }
         }
-    }
-    val filePath = Path(imagesFolder, filename)
-    try {
-        val bytes = if (transactionImage is TransactionImageData.Image)
-            transactionImage.data
-        else
-            (transactionImage as TransactionImageData.Add).data
-        SystemFileSystem.sink(filePath).use {
-            it.buffered().write(bytes)
-        }
-    } catch (e: Exception) {
-        val properties = mutableMapOf(
-            "Source" to "TransactionImagesFragment.viewImage",
-            "filename" to filename,
-            "imagesFolder" to imagesFolder.toString()
-        )
+        val filePath = Path(imagesFolder, filename)
+        try {
+            val bytes = if (transactionImage is TransactionImageData.Image)
+                transactionImage.data
+            else
+                (transactionImage as TransactionImageData.Add).data
+            SystemFileSystem.sink(filePath).use {
+                it.buffered().write(bytes)
+            }
+        } catch (e: Exception) {
+            val properties = mutableMapOf(
+                "Source" to "TransactionImagesFragment.viewImage",
+                "filename" to filename,
+                "imagesFolder" to imagesFolder.toString()
+            )
 //        val bytes = if (transactionImage is TransactionImageData.Image)
 //            transactionImage.data
 //        else
 //            (transactionImage as TransactionImageData.Add).data
-        CrashesHelper.logError(
-            e,
-            properties,
+            CrashesHelper.logError(
+                e,
+                properties,
 //            ErrorAttachmentLog.attachmentWithBinary(
 //                bytes,
 //                "image.img",
 //                "image/png"
 //            )
-        )
-        return
+            )
+            return
+        }
+        appServices.openImage(filePath.toString())
     }
-    appServices.openImage(filePath.toString())
 }
 
 @Composable

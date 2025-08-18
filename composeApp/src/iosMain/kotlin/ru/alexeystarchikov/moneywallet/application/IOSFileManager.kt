@@ -4,6 +4,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.io.files.Path
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
+import platform.Foundation.NSURL
 import ru.alexeystarchikov.moneywallet.applicationDirectory
 import ru.alexeystarchikov.moneywallet.cacheDirectory
 import ru.alexeystarchikov.moneywallet.documentDirectory
@@ -12,6 +13,20 @@ import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupMo
 
 @OptIn(ExperimentalForeignApi::class)
 class IOSFileManager : FileManager {
+    private class PathUsageWrapper(path: Path) : AutoCloseable {
+        private val pathUrl = NSURL.fileURLWithPath(path.toString(), isDirectory = true)
+
+        override fun close() {
+            pathUrl.stopAccessingSecurityScopedResource()
+        }
+
+        init {
+            pathUrl.startAccessingSecurityScopedResource()
+        }
+    }
+
+    override fun startUsage(path: Path): AutoCloseable = PathUsageWrapper(path)
+
     override fun getExportsFolder(): Path {
         return Path(documentDirectory(), "exports")
     }

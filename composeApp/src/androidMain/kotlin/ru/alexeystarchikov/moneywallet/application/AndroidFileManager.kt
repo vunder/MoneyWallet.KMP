@@ -8,6 +8,13 @@ import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupMo
 import java.io.File
 
 class AndroidFileManager(private val context: Context) : FileManager {
+    private class EmptyAutoCloseable : AutoCloseable {
+        override fun close() {
+        }
+    }
+
+    override fun startUsage(path: Path): AutoCloseable = EmptyAutoCloseable()
+
     override fun getExportsFolder(): Path =
         Path(context.filesDir.absolutePath, "exports")
 

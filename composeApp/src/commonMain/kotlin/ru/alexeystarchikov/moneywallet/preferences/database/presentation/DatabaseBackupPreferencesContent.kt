@@ -359,61 +359,63 @@ private suspend fun backupToOtherApp(
     onError: (String) -> Unit
 ) {
     val backupFolder = fileManager.getBackupsFolder()
-    try {
-        SystemFileSystem.createDirectories(backupFolder)
-    } catch (ex: Throwable) {
-    }
-
-    try {
-        val files = fileManager.listFiles(backupFolder.toString())
-        for (file in files) {
-            SystemFileSystem.delete(Path(backupFolder, file), false)
+    fileManager.startUsage(backupFolder).use { backupFolderUsage ->
+        try {
+            SystemFileSystem.createDirectories(backupFolder)
+        } catch (ex: Throwable) {
         }
-    } catch (ex: Throwable) {
-    }
 
-    val filename = LocalDateTime.Format {
-        year()
-        char('-')
-        monthNumber()
-        char('-')
-        day()
-        char('-')
-        hour()
-        char('-')
-        minute()
-        char('-')
-        second()
-    }.format(currentLocalDateTime()) + ".sqlite"
-    val outfile = Path(backupFolder, filename)
-    val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
-    try {
-        val prepared = DatabaseHelper.prepareDatabaseBackup(
-            database,
-            preferencesToBackup,
-            reportEnumerator,
-            storageProvider,
-            databaseFullPath,
-            fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
-            outfile,
-            syncEnabled = syncEnabled,
-            performVacuum = true
-        )
-        if (!prepared) {
-            onError("Error while preparing database backup for other app")
+        try {
+            val files = fileManager.listFiles(backupFolder.toString())
+            for (file in files) {
+                SystemFileSystem.delete(Path(backupFolder, file), false)
+            }
+        } catch (ex: Throwable) {
+        }
+
+        val filename = LocalDateTime.Format {
+            year()
+            char('-')
+            monthNumber()
+            char('-')
+            day()
+            char('-')
+            hour()
+            char('-')
+            minute()
+            char('-')
+            second()
+        }.format(currentLocalDateTime()) + ".sqlite"
+        val outfile = Path(backupFolder, filename)
+        val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
+        try {
+            val prepared = DatabaseHelper.prepareDatabaseBackup(
+                database,
+                preferencesToBackup,
+                reportEnumerator,
+                storageProvider,
+                databaseFullPath,
+                fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
+                outfile,
+                syncEnabled = syncEnabled,
+                performVacuum = true
+            )
+            if (!prepared) {
+                onError("Error while preparing database backup for other app")
+                return
+            }
+        } catch (e: Exception) {
+            CrashesHelper.logError(e, "DatabasePreferenceFragment.backupToOtherApp")
+            onError(e.message ?: e.toString())
             return
         }
-    } catch (e: Exception) {
-        CrashesHelper.logError(e, "DatabasePreferenceFragment.backupToOtherApp")
-        onError(e.message ?: e.toString())
-        return
-    }
 
-    launchScope.launch {
-        appServices.shareFile(
-            fullPath = outfile.toString(),
-            title = getString(Res.string.prefs_database_backup_select_target_title)
-        )
+        launchScope.launch {
+            appServices.shareFile(
+                fullPath = outfile.toString(),
+                title = getString(Res.string.prefs_database_backup_select_target_title)
+            )
+        }
     }
 }
 

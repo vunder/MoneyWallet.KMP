@@ -4,6 +4,7 @@ import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 
 interface FileManager {
+    fun startUsage(path: Path): AutoCloseable
     fun getExportsFolder(): Path
     fun getBackupsFolder(): Path
     fun getImagesFolder(): Path
