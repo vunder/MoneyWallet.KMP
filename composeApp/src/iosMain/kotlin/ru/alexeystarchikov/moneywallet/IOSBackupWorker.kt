@@ -91,48 +91,47 @@ class IOSBackupWorker(
         var uploadUrl = ""
 
         val backupFolder = fileManager.getBackupsFolder()
-        fileManager.startUsage(backupFolder).use { backupFolderUsage ->
-            var filePath: String? = ""
-            try {
-                GlobalBus.post(
-                    ToastMessageEvent(
-                        "Starting backup...",
-                        ToastMessageEvent.ToastDurationType.LONG
-                    )
+        var filePath: String? = ""
+        try {
+            GlobalBus.post(
+                ToastMessageEvent(
+                    "Starting backup...",
+                    ToastMessageEvent.ToastDurationType.LONG
                 )
+            )
 //            setProgress(resultDataBuilder.putInt(PROGRESS, 0).build())
 
-                val timestamp = LocalDateTime.Format {
-                    year()
-                    char('-')
-                    monthNumber()
-                    char('-')
-                    day()
-                    char('-')
-                    hour()
-                    char('-')
-                    minute()
-                    char('-')
-                    second()
-                }.format(timeService.getLocalDateTime())
+            val timestamp = LocalDateTime.Format {
+                year()
+                char('-')
+                monthNumber()
+                char('-')
+                day()
+                char('-')
+                hour()
+                char('-')
+                minute()
+                char('-')
+                second()
+            }.format(timeService.getLocalDateTime())
 
-                // Preparing backup: get copy of the file, disable sync, shrink db, encrypt result
-                filePath = if (sourceFilename.isNullOrBlank()) {
-                    val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
-                    val encryptedBackupPath = Path(backupFolder, "${Uuid.new()}.sqlite")
-                    SystemFileSystem.createDirectories(backupFolder)
-                    if (!DatabaseHelper.prepareDatabaseBackup(
-                            database,
-                            preferencesToBackup,
-                            reportEnumerator,
-                            storageProvider,
-                            databaseFullPath,
-                            fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
-                            encryptedBackupPath,
-                            syncEnabled = syncPreferences.syncEnabledFlow.first(),
-                            performVacuum = true
-                        )
-                    ) {
+            // Preparing backup: get copy of the file, disable sync, shrink db, encrypt result
+            filePath = if (sourceFilename.isNullOrBlank()) {
+                val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
+                val encryptedBackupPath = Path(backupFolder, "${Uuid.new()}.sqlite")
+                SystemFileSystem.createDirectories(backupFolder)
+                if (!DatabaseHelper.prepareDatabaseBackup(
+                        database,
+                        preferencesToBackup,
+                        reportEnumerator,
+                        storageProvider,
+                        databaseFullPath,
+                        fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
+                        encryptedBackupPath,
+                        syncEnabled = syncPreferences.syncEnabledFlow.first(),
+                        performVacuum = true
+                    )
+                ) {
 //                    errorNotification(R.string.notifications_backup_error_database_prepare)
 //                    finishWithError(
 //                        wdb,
@@ -141,43 +140,43 @@ class IOSBackupWorker(
 //                        "Error while preparing database  backup"
 //                    )
 //                    return Result.failure(resultData)
-                        return
-                    }
-                    encryptedBackupPath.toString()
-                } else {
-                    sourceFilename
+                    return
                 }
+                encryptedBackupPath.toString()
+            } else {
+                sourceFilename
+            }
 
-                // Checking available space
-                val attributes =
-                    NSFileManager.defaultManager().attributesOfItemAtPath(filePath!!, null)
-                val sizeFromAttributes = attributes?.get(NSFileSize) as? Long
-                val fileLength = (sizeFromAttributes ?: 0).toInt()
-                val quotaInfo = wrapper.getQuota()
-                if (quotaInfo.remaining < fileLength) {
-                    SystemFileSystem.delete(Path(filePath))
+            // Checking available space
+            val attributes =
+                NSFileManager.defaultManager().attributesOfItemAtPath(filePath!!, null)
+            val sizeFromAttributes = attributes?.get(NSFileSize) as? Long
+            val fileLength = (sizeFromAttributes ?: 0).toInt()
+            val quotaInfo = wrapper.getQuota()
+            if (quotaInfo.remaining < fileLength) {
+                SystemFileSystem.delete(Path(filePath))
 //                quotaReachedErrorNotification(fileLength, quotaInfo.remaining)
 //                finishWithError(wdb, work, "quotaInfo", "Quota limit reached")
 //                return Result.failure(resultData)
-                    return
-                }
+                return
+            }
 
-                // Create folder
-                wrapper.createFolder("/MoneyWallet/Backup")
+            // Create folder
+            wrapper.createFolder("/MoneyWallet/Backup")
 
-                //Uploading file
+            //Uploading file
 //            updateNotification(R.string.notifications_backup_sending_file)
 //            val filename = if (tags.contains(PERIODIC_JOB_UNIQUE_NAME))
 //                "$timestamp-auto.sqlite"
 //            else
 //                "$timestamp.sqlite"
-                val filename = "$timestamp.sqlite"
+            val filename = "$timestamp.sqlite"
 
-                //Creating upload session
-                val uploadSession = try {
-                    wrapper.createUploadSession("/MoneyWallet/Backup", filename)
-                } catch (e: Throwable) {
-                    SystemFileSystem.delete(Path(filePath))
+            //Creating upload session
+            val uploadSession = try {
+                wrapper.createUploadSession("/MoneyWallet/Backup", filename)
+            } catch (e: Throwable) {
+                SystemFileSystem.delete(Path(filePath))
 //                if (e is CancellationException)
 //                    notificationManager?.cancel(notificationId)
 //                else
@@ -189,129 +188,129 @@ class IOSBackupWorker(
 //                    CrashesHelper.logError(e, "Create session exception")
 //                finishWithError(wdb, work, "createUploadSession", e)
 //                return Result.retry()
-                    return
-                }
-                uploadUrl = uploadSession.url
-                //Uploading data by SESSION_PART_SIZE
-                SystemFileSystem.source(Path(filePath)).use { source ->
-                    source.buffered().use { inputStream ->
-                        var position = 0
-                        var sendErrorCount = 0
-                        while (position < fileLength) {
-                            val buffer =
-                                inputStream.readByteArray(SESSION_PART_SIZE.coerceAtMost(fileLength - position))
-                            val length = buffer.size
-                            if (length < 0)
-                                break
+                return
+            }
+            uploadUrl = uploadSession.url
+            //Uploading data by SESSION_PART_SIZE
+            SystemFileSystem.source(Path(filePath)).use { source ->
+                source.buffered().use { inputStream ->
+                    var position = 0
+                    var sendErrorCount = 0
+                    while (position < fileLength) {
+                        val buffer =
+                            inputStream.readByteArray(SESSION_PART_SIZE.coerceAtMost(fileLength - position))
+                        val length = buffer.size
+                        if (length < 0)
+                            break
 
-                            var uploadSuccess: Boolean
-                            var uploadProgress = UploadResult(emptyArray())
-                            do {
-                                try {
-                                    uploadProgress = wrapper.uploadBytesToSession(
-                                        uploadSession.url,
-                                        buffer,
-                                        position,
-                                        length,
-                                        fileLength
-                                    )
-                                    uploadSuccess = true
-                                } catch (_: CancellationException) {
-                                    SystemFileSystem.delete(Path(filePath))
+                        var uploadSuccess: Boolean
+                        var uploadProgress = UploadResult(emptyArray())
+                        do {
+                            try {
+                                uploadProgress = wrapper.uploadBytesToSession(
+                                    uploadSession.url,
+                                    buffer,
+                                    position,
+                                    length,
+                                    fileLength
+                                )
+                                uploadSuccess = true
+                            } catch (_: CancellationException) {
+                                SystemFileSystem.delete(Path(filePath))
 //                        notificationManager?.cancel(notificationId)
-                                    wrapper.cancelUploadSession(uploadSession.url)
+                                wrapper.cancelUploadSession(uploadSession.url)
 //                        finishWithError(wdb, work, "backup", "Task was cancelled")
-                                    Log.d("backup", "CancellationException during session upload")
+                                Log.d("backup", "CancellationException during session upload")
 //                        return Result.failure(resultData)
-                                    return
-                                } catch (e: SocketTimeoutException) {
-                                    ++sendErrorCount
-                                    if (sendErrorCount >= 4) {
+                                return
+                            } catch (e: SocketTimeoutException) {
+                                ++sendErrorCount
+                                if (sendErrorCount >= 4) {
 //                            errorNotification(
 //                                R.string.notifications_backup_error_send_part_request_error,
 //                                e.message ?: e.toString()
 //                            )
-                                        val properties = mutableMapOf(
-                                            "Source" to "Send part timeout exception",
+                                    val properties = mutableMapOf(
+                                        "Source" to "Send part timeout exception",
 //                                "bytesTransferred" to e.bytesTransferred.toString()
-                                        )
-                                        CrashesHelper.logError(e, properties)
-                                        SystemFileSystem.delete(Path(filePath))
-//                            finishWithError(wdb, work, "file-request.socket", e)
-                                        wrapper.cancelUploadSession(uploadSession.url)
-//                            Result.retry()
-                                        return
-                                    } else {
-                                        uploadSuccess = false
-                                    }
-                                } catch (e: Throwable) {
-                                    Log.d("", "will try to rewind $length bytes")
-                                    // Trying to get back to previous position in the stream
-                                    val properties = hashMapOf(
-                                        "Source" to "Send part exception",
-                                        "position" to position.toString(),
-                                        "length" to length.toString(),
-                                        "fileLength" to fileLength.toString(),
-                                        "sendErrorCount" to sendErrorCount.toString()
                                     )
                                     CrashesHelper.logError(e, properties)
+                                    SystemFileSystem.delete(Path(filePath))
+//                            finishWithError(wdb, work, "file-request.socket", e)
+                                    wrapper.cancelUploadSession(uploadSession.url)
+//                            Result.retry()
+                                    return
+                                } else {
+                                    uploadSuccess = false
+                                }
+                            } catch (e: Throwable) {
+                                Log.d("", "will try to rewind $length bytes")
+                                // Trying to get back to previous position in the stream
+                                val properties = hashMapOf(
+                                    "Source" to "Send part exception",
+                                    "position" to position.toString(),
+                                    "length" to length.toString(),
+                                    "fileLength" to fileLength.toString(),
+                                    "sendErrorCount" to sendErrorCount.toString()
+                                )
+                                CrashesHelper.logError(e, properties)
 
-                                    ++sendErrorCount
-                                    if (sendErrorCount >= 4) {
+                                ++sendErrorCount
+                                if (sendErrorCount >= 4) {
 //                            errorNotification(
 //                                R.string.notifications_backup_error_send_part_request_error,
 //                                e.message ?: e.toString()
 //                            )
-                                        wrapper.cancelUploadSession(uploadSession.url)
-                                        SystemFileSystem.delete(Path(filePath))
+                                    wrapper.cancelUploadSession(uploadSession.url)
+                                    SystemFileSystem.delete(Path(filePath))
 //                            finishWithError(wdb, work, "file-request", e)
 //                            Result.retry()
-                                        return
-                                    } else {
-                                        uploadSuccess = false
-                                    }
+                                    return
+                                } else {
+                                    uploadSuccess = false
                                 }
-                            } while (!uploadSuccess)
-
-                            val uploadPercentage =
-                                min(((position + length) * 100.0 / fileLength).toInt(), 100)
-                            Log.d(
-                                "backup",
-                                "Upload progress ${position + length}/$fileLength, $uploadPercentage%"
-                            )
-                            if (uploadProgress.x.isEmpty()) {
-                                position += SESSION_PART_SIZE
-                            } else {
-                                val chunks = uploadProgress.x[0].split("-".toRegex()).map {
-                                    it.toIntOrNull() ?: -1
-                                }
-                                position = chunks[0]
                             }
-                            progressNotification(position + length, fileLength)
+                        } while (!uploadSuccess)
+
+                        val uploadPercentage =
+                            min(((position + length) * 100.0 / fileLength).toInt(), 100)
+                        Log.d(
+                            "backup",
+                            "Upload progress ${position + length}/$fileLength, $uploadPercentage%"
+                        )
+                        if (uploadProgress.x.isEmpty()) {
+                            position += SESSION_PART_SIZE
+                        } else {
+                            val chunks = uploadProgress.x[0].split("-".toRegex()).map {
+                                it.toIntOrNull() ?: -1
+                            }
+                            position = chunks[0]
+                        }
+                        progressNotification(position + length, fileLength)
 //                    setProgress(
 //                        resultDataBuilder
 //                            .putInt(PROGRESS, uploadPercentage)
 //                            .build()
 //                    )
-                        }
                     }
                 }
-                Log.d("backup", "Upload done")
+            }
+            Log.d("backup", "Upload done")
 //            finishNotification(filename, fileLength)
 //            setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
-                SystemFileSystem.delete(Path(filePath))
+            SystemFileSystem.delete(Path(filePath))
 //            finishWithSuccess(wdb, work, "backup", fileLength.toString())
 //            return Result.success(resultData)
-                GlobalBus.post(
-                    ShowSnackbarMessageEvent(
-                        "Backup was successfully completed\nUploaded ${
-                            HumanReadable.fileSize(
-                                fileLength.toLong(),
-                                2
-                            )
-                        } to \"$filename\" file"
-                    )
+            GlobalBus.post(
+                ShowSnackbarMessageEvent(
+                    "Backup was successfully completed\nUploaded ${
+                        HumanReadable.fileSize(
+                            fileLength.toLong(),
+                            2
+                        )
+                    } to \"$filename\" file"
                 )
+            )
 //            GlobalBus.post(
 //                InformationNotification(
 //                    title = "Creating database backup",
@@ -323,34 +322,34 @@ class IOSBackupWorker(
 //                    } to \"$filename\" file"
 //                )
 //            )
-                return
-            } catch (exception: Throwable) {
-                filePath?.let {
-                    try {
-                        SystemFileSystem.delete(Path(it))
-                    } catch (_: Throwable) {
-                    }
+            return
+        } catch (exception: Throwable) {
+            filePath?.let {
+                try {
+                    SystemFileSystem.delete(Path(it))
+                } catch (_: Throwable) {
                 }
+            }
 
-                if (exception is UnauthorizedException) {
-                    authenticator.signOut().first()
+            if (exception is UnauthorizedException) {
+                authenticator.signOut().first()
 //                signInErrorNotification(
 //                    R.string.notifications_backup_error_need_to_sign_in,
 //                    preferences.autoBackupAuthProviderFlow.first().name
 //                )
 //                finishWithError(wdb, work, "unauthorized", "Need to sign-in")
-                } else {
-                    if (uploadUrl.isNotBlank())
-                        wrapper.cancelUploadSession(uploadUrl)
-                    when (exception) {
-                        is CancellationException -> {
+            } else {
+                if (uploadUrl.isNotBlank())
+                    wrapper.cancelUploadSession(uploadUrl)
+                when (exception) {
+                    is CancellationException -> {
 //                        notificationManager?.cancel(notificationId)
-                            if (uploadUrl.isNotBlank())
-                                wrapper.cancelUploadSession(uploadUrl)
+                        if (uploadUrl.isNotBlank())
+                            wrapper.cancelUploadSession(uploadUrl)
 //                        finishWithError(wdb, work, "task", "Task was cancelled")
-                        }
+                    }
 
-                        !is CancellationException -> {
+                    !is CancellationException -> {
 //                        finishWithError(wdb, work, "backup", exception)
 //                        if (exception !is SocketTimeoutException && exception !is ConnectException)
 //                            CrashesHelper.logError(exception, "BackupWorker.exception")
@@ -372,12 +371,11 @@ class IOSBackupWorker(
 //                        } else {
 //                            notificationManager?.cancel(notificationId)
 //                        }
-                        }
                     }
                 }
-//            return Result.failure(resultData)
-                return
             }
+//            return Result.failure(resultData)
+            return
         }
     }
 

@@ -5,6 +5,7 @@ import platform.Foundation.NSApplicationDirectory
 import platform.Foundation.NSCachesDirectory
 import platform.Foundation.NSDocumentDirectory
 import platform.Foundation.NSFileManager
+import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSUserDomainMask
 
 @OptIn(ExperimentalForeignApi::class)
@@ -34,12 +35,16 @@ fun cacheDirectory(): String {
 @OptIn(ExperimentalForeignApi::class)
 fun applicationDirectory(): String {
 //    return requireNotNull(NSBundle.mainBundle.resourceURL?.path)
-    val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
-        directory = NSApplicationDirectory,
-        inDomain = NSUserDomainMask,
-        appropriateForURL = null,
-        create = false,
-        error = null,
-    )
-    return requireNotNull(documentDirectory?.path)
+    val dirPaths =
+        NSSearchPathForDirectoriesInDomains(NSApplicationDirectory, NSUserDomainMask, true)
+    Log.d("", "applicationDirectory=${dirPaths[0].toString()}")
+    return dirPaths[0].toString()
+//    val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
+//        directory = NSApplicationDirectory,
+//        inDomain = NSUserDomainMask,
+//        appropriateForURL = null,
+//        create = false,
+//        error = null,
+//    )
+//    return requireNotNull(documentDirectory?.path)
 }

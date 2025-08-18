@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
@@ -48,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportState
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
-import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -205,108 +205,106 @@ class ExportToDataViewModel(
             }
         CoroutineScope(Dispatchers.IO + job).launch {
             val exportFolder = fileManager.getExportsFolder()
-            fileManager.startUsage(exportFolder).use { exportFolderUsage ->
-                if (!SystemFileSystem.exists(exportFolder)) {
+            if (!SystemFileSystem.exists(exportFolder)) {
+                try {
+                    SystemFileSystem.createDirectories(exportFolder)
+                } catch (ex: Throwable) {
+                    Log.e("", "Error creating folder", ex)
+                    job.complete()
+                    _dataExportStateFlow.update { DataExportState.None }
+                    return@launch
+                }
+            } else {
+                val files = SystemFileSystem.list(exportFolder)
+                for (file in files) {
                     try {
-                        SystemFileSystem.createDirectories(exportFolder)
+                        SystemFileSystem.delete(file)
                     } catch (ex: Throwable) {
-                        Log.e("", "Error creating folder", ex)
-                        job.complete()
-                        _dataExportStateFlow.update { DataExportState.None }
-                        return@launch
+                        Log.e(
+                            this::class.simpleName ?: "",
+                            "Not able to delete file " + file.name,
+                            ex
+                        )
                     }
-                } else {
-                    val files = SystemFileSystem.list(exportFolder)
-                    for (file in files) {
-                        try {
-                            SystemFileSystem.delete(file)
-                        } catch (ex: Throwable) {
-                            Log.e(
-                                this::class.simpleName ?: "",
-                                "Not able to delete file " + file.name,
-                                ex
+                }
+            }
+
+            val filename = (
+                    if (allAccounts)
+                        "MoneyWallet ${localDateTimeFormat.format(currentLocalDateTime())}"
+                    else
+                        account.name
+                    ) + ".csv"
+
+            try {
+                val map = LinkedHashMap<ExportField, Boolean>()
+                fieldsOrder.first().forEach { map[it.first] = it.second }
+                val exporter = CsvDataExporter(
+                    map,
+                    exportPreferenceAccessor.exportDateFormatFlow.first(),
+                    exportPreferenceAccessor.exportDecimalSeparatorFlow.first(),
+                    exportPreferenceAccessor.exportGroupSeparatorFlow.first(),
+                    database,
+                    currentPlatform
+                )
+                SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
+                    val sDate = startDateValue
+                    val eDate = endDateValue
+                    sink.buffered().use { bSink ->
+                        if (allAccounts)
+                            exporter.exportAllAccounts(
+                                sDate.atTime(0, 0),
+                                eDate.atEndOfDay(),
+                                bSink,
+                                job
                             )
-                        }
+                        else
+                            exporter.exportSingleAccount(
+                                sDate.atTime(0, 0),
+                                eDate.atEndOfDay(),
+                                account.id,
+                                bSink,
+                                job
+                            )
+                        bSink.flush()
                     }
                 }
 
-                val filename = (
-                        if (allAccounts)
-                            "MoneyWallet ${localDateTimeFormat.format(currentLocalDateTime())}"
-                        else
-                            account.name
-                        ) + ".csv"
-
-                try {
-                    val map = LinkedHashMap<ExportField, Boolean>()
-                    fieldsOrder.first().forEach { map[it.first] = it.second }
-                    val exporter = CsvDataExporter(
-                        map,
-                        exportPreferenceAccessor.exportDateFormatFlow.first(),
-                        exportPreferenceAccessor.exportDecimalSeparatorFlow.first(),
-                        exportPreferenceAccessor.exportGroupSeparatorFlow.first(),
-                        database,
-                        currentPlatform
-                    )
-                    SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
-                        val sDate = startDateValue
-                        val eDate = endDateValue
-                        sink.buffered().use { bSink ->
-                            if (allAccounts)
-                                exporter.exportAllAccounts(
-                                    sDate.atTime(0, 0),
-                                    eDate.atEndOfDay(),
-                                    bSink,
-                                    job
-                                )
-                            else
-                                exporter.exportSingleAccount(
-                                    sDate.atTime(0, 0),
-                                    eDate.atEndOfDay(),
-                                    account.id,
-                                    bSink,
-                                    job
-                                )
-                            bSink.flush()
-                        }
-                    }
-
-                    if (job.isActive) {
-                        _dataExportStateFlow.update {
-                            DataExportState.ExportCompleted(
-                                Path(exportFolder, filename),
-                                ExportType.CsvExport
-                            )
-                        }
-                    } else {
-                        if (SystemFileSystem.exists(Path(exportFolder, filename)))
-                            SystemFileSystem.delete(Path(exportFolder, filename))
-                        _dataExportStateFlow.update { DataExportState.None }
-                    }
-                } catch (e: CancellationException) {
-                    if (SystemFileSystem.exists(Path(exportFolder, filename)))
-                        SystemFileSystem.delete(Path(exportFolder, filename))
-                    _dataExportStateFlow.update { DataExportState.None }
-                } catch (e: Exception) {
-                    job.cancel()
-                    if (SystemFileSystem.exists(Path(exportFolder, filename)))
-                        SystemFileSystem.delete(Path(exportFolder, filename))
-                    val properties = mutableMapOf(
-                        "Source" to "CsvExport",
-                        "AllAccounts" to allAccounts.toString(),
-                        "startDate" to startDate.value,
-                        "endDate" to endDate.value,
-                        "Filename" to filename,
-                        "exportFolder" to getPath(exportFolder)
-                    )
-                    CrashesHelper.logError(e, properties)
-
+                if (job.isActive) {
                     _dataExportStateFlow.update {
-                        DataExportState.ExportError(
-                            e.message ?: e::class.simpleName ?: "",
+                        DataExportState.ExportCompleted(
+                            Path(exportFolder, filename),
                             ExportType.CsvExport
                         )
                     }
+                } else {
+                    if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                        SystemFileSystem.delete(Path(exportFolder, filename))
+                    _dataExportStateFlow.update { DataExportState.None }
+                }
+            } catch (e: CancellationException) {
+                if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                    SystemFileSystem.delete(Path(exportFolder, filename))
+                _dataExportStateFlow.update { DataExportState.None }
+            } catch (e: Exception) {
+                job.cancel()
+                if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                    SystemFileSystem.delete(Path(exportFolder, filename))
+                val properties = mutableMapOf(
+                    "Source" to "CsvExport",
+                    "AllAccounts" to allAccounts.toString(),
+                    "startDate" to startDate.value,
+                    "endDate" to endDate.value,
+                    "Filename" to filename,
+                    "exportFolder" to getPath(exportFolder)
+                )
+                CrashesHelper.logError(e, properties)
+
+                _dataExportStateFlow.update {
+                    DataExportState.ExportError(
+                        e.message ?: e::class.simpleName ?: "",
+                        ExportType.CsvExport
+                    )
                 }
             }
         }
@@ -327,101 +325,99 @@ class ExportToDataViewModel(
             }
         CoroutineScope(Dispatchers.IO + job).launch {
             val exportFolder = fileManager.getExportsFolder()
-            fileManager.startUsage(exportFolder).use { exportFolderUsage ->
-                if (!SystemFileSystem.exists(exportFolder)) {
+            if (!SystemFileSystem.exists(exportFolder)) {
+                try {
+                    SystemFileSystem.createDirectories(exportFolder)
+                } catch (ex: Throwable) {
+                    Log.e("", "Error creating folder", ex)
+                    job.complete()
+                    _dataExportStateFlow.update { DataExportState.None }
+                    return@launch
+                }
+            } else {
+                val files = SystemFileSystem.list(exportFolder)
+                for (file in files) {
                     try {
-                        SystemFileSystem.createDirectories(exportFolder)
+                        SystemFileSystem.delete(file)
                     } catch (ex: Throwable) {
-                        Log.e("", "Error creating folder", ex)
-                        job.complete()
-                        _dataExportStateFlow.update { DataExportState.None }
-                        return@launch
-                    }
-                } else {
-                    val files = SystemFileSystem.list(exportFolder)
-                    for (file in files) {
-                        try {
-                            SystemFileSystem.delete(file)
-                        } catch (ex: Throwable) {
-                            Log.e(
-                                this@ExportToDataViewModel::class.simpleName ?: "",
-                                "Not able to delete file " + file.name,
-                                ex
-                            )
-                        }
+                        Log.e(
+                            this@ExportToDataViewModel::class.simpleName ?: "",
+                            "Not able to delete file " + file.name,
+                            ex
+                        )
                     }
                 }
+            }
 
-                val filename = (
-                        if (allAccounts)
-                            "MoneyWallet ${localDateTimeFormat.format(currentLocalDateTime())}"
-                        else
-                            account.name
-                        ) + ".xls"
+            val filename = (
+                    if (allAccounts)
+                        "MoneyWallet ${localDateTimeFormat.format(currentLocalDateTime())}"
+                    else
+                        account.name
+                    ) + ".xls"
 
-                try {
-                    val map = LinkedHashMap<ExportField, Boolean>()
-                    fieldsOrder.first().forEach { map[it.first] = it.second }
-                    val exporter = ExcelDataExporter(
-                        map,
-                        database
-                    )
-                    SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
-                        val sDate = startDateValue
-                        val eDate = endDateValue
-                        if (allAccounts)
-                            exporter.exportAllAccounts(
-                                sDate.atTime(0, 0),
-                                eDate.atEndOfDay(),
-                                sink.buffered(),
-                                job
-                            )
-                        else
-                            exporter.exportSingleAccount(
-                                sDate.atTime(0, 0),
-                                eDate.atEndOfDay(),
-                                account.id,
-                                sink.buffered(),
-                                job
-                            )
-                    }
+            try {
+                val map = LinkedHashMap<ExportField, Boolean>()
+                fieldsOrder.first().forEach { map[it.first] = it.second }
+                val exporter = ExcelDataExporter(
+                    map,
+                    database
+                )
+                SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
+                    val sDate = startDateValue
+                    val eDate = endDateValue
+                    if (allAccounts)
+                        exporter.exportAllAccounts(
+                            sDate.atTime(0, 0),
+                            eDate.atEndOfDay(),
+                            sink.buffered(),
+                            job
+                        )
+                    else
+                        exporter.exportSingleAccount(
+                            sDate.atTime(0, 0),
+                            eDate.atEndOfDay(),
+                            account.id,
+                            sink.buffered(),
+                            job
+                        )
+                }
 
-                    if (job.isActive) {
-                        _dataExportStateFlow.update {
-                            DataExportState.ExportCompleted(
-                                Path(exportFolder, filename),
-                                ExportType.ExcelExport
-                            )
-                        }
-                    } else {
-                        if (SystemFileSystem.exists(Path(exportFolder, filename)))
-                            SystemFileSystem.delete(Path(exportFolder, filename))
-                        _dataExportStateFlow.update { DataExportState.None }
-                    }
-                } catch (e: CancellationException) {
-                    if (SystemFileSystem.exists(Path(exportFolder, filename)))
-                        SystemFileSystem.delete(Path(exportFolder, filename))
-                    _dataExportStateFlow.update { DataExportState.None }
-                } catch (e: Exception) {
-                    job.cancel()
-                    if (SystemFileSystem.exists(Path(exportFolder, filename)))
-                        SystemFileSystem.delete(Path(exportFolder, filename))
-                    val properties = mutableMapOf(
-                        "Source" to "ExcelExport",
-                        "AllAccounts" to allAccounts.toString(),
-                        "startDate" to startDate.value,
-                        "endDate" to endDate.value,
-                        "Filename" to filename,
-                        "exportFolder" to getPath(exportFolder)
-                    )
-                    CrashesHelper.logError(e, properties)
-
+                if (job.isActive) {
                     _dataExportStateFlow.update {
-                        DataExportState.ExportError(
-                            e.message ?: e::class.simpleName ?: "",
+                        DataExportState.ExportCompleted(
+                            Path(exportFolder, filename),
                             ExportType.ExcelExport
                         )
                     }
+                } else {
+                    if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                        SystemFileSystem.delete(Path(exportFolder, filename))
+                    _dataExportStateFlow.update { DataExportState.None }
+                }
+            } catch (e: CancellationException) {
+                if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                    SystemFileSystem.delete(Path(exportFolder, filename))
+                _dataExportStateFlow.update { DataExportState.None }
+            } catch (e: Exception) {
+                job.cancel()
+                if (SystemFileSystem.exists(Path(exportFolder, filename)))
+                    SystemFileSystem.delete(Path(exportFolder, filename))
+                val properties = mutableMapOf(
+                    "Source" to "ExcelExport",
+                    "AllAccounts" to allAccounts.toString(),
+                    "startDate" to startDate.value,
+                    "endDate" to endDate.value,
+                    "Filename" to filename,
+                    "exportFolder" to getPath(exportFolder)
+                )
+                CrashesHelper.logError(e, properties)
+
+                _dataExportStateFlow.update {
+                    DataExportState.ExportError(
+                        e.message ?: e::class.simpleName ?: "",
+                        ExportType.ExcelExport
+                    )
                 }
             }
         }
