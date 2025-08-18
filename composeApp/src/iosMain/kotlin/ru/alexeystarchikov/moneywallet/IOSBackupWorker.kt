@@ -399,7 +399,7 @@ class IOSBackupWorker(
     private fun progressNotification(progress: Int, max: Int) {
         GlobalBus.post(
             ToastMessageEvent(
-                "Upload progress ${(progress / max.toFloat() * 100).toInt()}%...",
+                "Upload progress ${(progress.coerceAtMost(max) / max.toFloat() * 100).toInt()}%...",
                 ToastMessageEvent.ToastDurationType.SHORT
             )
         )
