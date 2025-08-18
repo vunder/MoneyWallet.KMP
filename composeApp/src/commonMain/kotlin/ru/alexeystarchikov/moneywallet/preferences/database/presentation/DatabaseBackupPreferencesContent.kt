@@ -125,7 +125,7 @@ fun DatabaseBackupPreferencesContent() {
                             coroutineScope.launch {
                                 snackbar.showSnackbar(
                                     message = error,
-                                    duration = SnackbarDuration.Long,
+                                    duration = SnackbarDuration.Short,
                                     withDismissAction = true
                                 )
                             }
@@ -359,11 +359,17 @@ private suspend fun backupToOtherApp(
     onError: (String) -> Unit
 ) {
     val backupFolder = fileManager.getBackupsFolder()
-    SystemFileSystem.createDirectories(backupFolder)
+    try {
+        SystemFileSystem.createDirectories(backupFolder)
+    } catch (ex: Throwable) {
+    }
 
-    val files = fileManager.listFiles(backupFolder.toString())
-    for (file in files) {
-        SystemFileSystem.delete(Path(backupFolder, file), false)
+    try {
+        val files = fileManager.listFiles(backupFolder.toString())
+        for (file in files) {
+            SystemFileSystem.delete(Path(backupFolder, file), false)
+        }
+    } catch (ex: Throwable) {
     }
 
     val filename = LocalDateTime.Format {

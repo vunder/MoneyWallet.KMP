@@ -323,7 +323,12 @@ class IOSBackupWorker(
 //            )
             return
         } catch (exception: Throwable) {
-            SystemFileSystem.delete(Path(filePath ?: ""))
+            filePath?.let {
+                try {
+                    SystemFileSystem.delete(Path(it))
+                } catch (_: Throwable) {
+                }
+            }
 
             if (exception is UnauthorizedException) {
                 authenticator.signOut().first()
