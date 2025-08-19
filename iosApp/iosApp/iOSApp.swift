@@ -2,7 +2,15 @@ import SwiftUI
 import ComposeApp
 import AppCenter
 import AppCenterAnalytics
+import MSAL
+
 import AppCenterCrashes
+
+class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
+        return MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: options[UIApplication.OpenURLOptionsKey.sourceApplication] as? String)
+    }
+}
 
 @main
 struct iOSApp: App {
@@ -39,6 +47,8 @@ struct iOSApp: App {
                 }
         }
     }
+
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 }
 
 func restartIOSApplication () {
