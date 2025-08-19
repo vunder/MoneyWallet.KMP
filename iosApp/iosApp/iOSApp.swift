@@ -6,12 +6,6 @@ import MSAL
 
 import AppCenterCrashes
 
-class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ app: UIApplication, open url: URL, options: [UIApplication.OpenURLOptionsKey: Any] = [:]) -> Bool {
-        return MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: options[UIApplication.OpenURLOptionsKey.sourceApplication] as? String)
-    }
-}
-
 @main
 struct iOSApp: App {
     init() {
@@ -40,25 +34,31 @@ struct iOSApp: App {
             ContentView()
                 .onOpenURL { url in
                     // Process the URL.
-                    guard let components = NSURLComponents(url: url, resolvingAgainstBaseURL: true),
-                          let params = components.queryItems
+                    guard let components = NSURLComponents(url: url, resolvingAgainstBaseURL: true)
                     else {
-                        print("Invalid URL or query missing")
+                        print("Invalid URL")
                         return
                     }
 
-                    print(params)
+                    if (components.scheme == "msauth.ru.alexeystarchikov.moneywallet") {
+                        MSALPublicClientApplication.handleMSALResponse(url, sourceApplication: nil)
+                    } else if (components.scheme == "mwapp" && components.host == "oauth.yandex.ru") {
+                        guard let params = components.queryItems
+                        else {
+                            print("Invalid URL or query missing")
+                            return
+                        }
+                        print(params)
 
-                    if let code = params.first(where: { $0.name == "code" })?.value {
-                        IOSYALWrapperImplKt.notify(code: code)
-                    } else {
-                        print("code missing")
+                        if let code = params.first(where: { $0.name == "code" })?.value {
+                            IOSYALWrapperImplKt.notify(code: code)
+                        } else {
+                            print("code missing")
+                        }
                     }
                 }
         }
     }
-
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 }
 
 func restartIOSApplication () {
