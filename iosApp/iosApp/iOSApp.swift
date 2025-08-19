@@ -24,8 +24,11 @@ struct iOSApp: App {
         let appCenterSecret = pListDict["APP_CENTER_SECRET"] as! String
         AppCenter.start(withAppSecret: appCenterSecret, services: [Analytics.self, Crashes.self])
 
-        IOSCrashHelperFunctionsKt.trackErrorWithAppCenter = { (type: String, message: String, stackTrace: [String], properties: [String: String]) -> Void in
-            Crashes.trackException(ExceptionModel(withType: type, exceptionMessage: message, stackTrace: stackTrace), properties: properties, attachments: nil)
+        IOSCrashHelperFunctionsKt.trackErrorWithAppCenter = { (type: String, message: String, stackTrace: [String], properties: [String: String], attachments: [String: String]?) -> Void in
+            let files: [ErrorAttachmentLog]? = attachments?.map { key, value in
+                ErrorAttachmentLog.attachment(withText: value, filename: key)
+            }
+            Crashes.trackException(ExceptionModel(withType: type, exceptionMessage: message, stackTrace: stackTrace), properties: properties, attachments: files)
         }
         IOSCrashHelperFunctionsKt.trackEventWithAppCenter = { (eventName: String, properties: [String: String]) -> Void in
             Analytics.trackEvent(eventName, withProperties: properties)

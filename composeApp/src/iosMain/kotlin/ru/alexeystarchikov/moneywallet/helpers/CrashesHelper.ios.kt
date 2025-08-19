@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
+import io.ktor.http.content.OutgoingContent
 import platform.UIKit.UIDevice
 import ru.alexeystarchikov.moneywallet.Log
 import kotlin.experimental.ExperimentalNativeApi
@@ -33,18 +35,16 @@ actual object CrashesHelper {
         val content = logResponse(response, properties)
 //
         val throwable: Throwable = Exception("Request error")
-//        val logs = if (content != null)
-//            content //attachments.filterNotNull().union(content)
-//        else
-//            emptyList() //attachments.filterNotNull()
+        val logs = content
 
         Log.e("CrashesHelper", "Logging response", throwable)
         trackErrorWithAppCenter(
             throwable::class.qualifiedName ?: "",
             throwable.message ?: "",
             throwable.getStackTrace().toList(),
-            properties.filter { it.value.isNotBlank() }
-        )//, logs)
+            properties.filter { it.value.isNotBlank() },
+            logs
+        )
 //        Measure.trackHandledException(throwable)
 //        Measure.trackEvent(
 //            "exception_details",
@@ -77,16 +77,15 @@ actual object CrashesHelper {
         properties: MutableMap<String, String>
     ) {
         properties.fillDeviceProperties()
-//        properties["localizedMessage"] = throwable.localizedMessage ?: ""
         properties["message"] = throwable.message ?: ""
         properties["cause"] = throwable.cause?.toString() ?: ""
-//
-//        val logs = ArrayList<ErrorAttachmentLog>()// attachments.filterNotNull().toMutableList()
-//
-//        properties.filter { it.value.length > 126 }.forEach {
-//            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
-//        }
-//
+
+        val logs = mutableMapOf<String, String>()// attachments.filterNotNull().toMutableList()
+
+        properties.filter { it.value.length > 126 }.forEach {
+            logs["${it.key}.txt"] = it.value
+        }
+
         Log.e("CrashesHelper", "Logging error ${throwable::class.qualifiedName}")
         Log.e(
             "CrashesHelper",
@@ -96,8 +95,9 @@ actual object CrashesHelper {
             throwable::class.qualifiedName ?: "",
             throwable.message ?: "",
             throwable.getStackTrace().toList(),
-            properties.filter { it.value.isNotBlank() }
-        )//, logs)
+            properties.filter { it.value.isNotBlank() },
+            logs
+        )
 //        Measure.trackHandledException(throwable)
 //        Measure.trackEvent(
 //            "exception_details",
@@ -110,40 +110,29 @@ actual object CrashesHelper {
     private suspend fun logResponse(
         response: HttpResponse,
         properties: MutableMap<String, String>
-    ): List<String>? {
+    ): Map<String, String>? {
         response.logParams(properties)
-//
-//        var responseBody = ""
-//        try {
-//            responseBody = response.bodyAsText()
-//            properties["Response body"] = responseBody
-//        } catch (e: Exception) {
-//            properties["Response body"] = "<Cannot read body>: $e"
-//        }
-//        var requestBody = ""
-//        if (response.request.content is OutgoingContent.ByteArrayContent) {
-//            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes()
-//                .toString(Charsets.UTF_8)
-//            properties["Request body"] = requestBody
-//        }
-////        if (response.request.content != null) {
-////            requestBody = response.request.content. r eadBodyString()
-////            properties["Request body"] = requestBody
-////        }
-//        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
-//            listOfNotNull(
-//                if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-//                    requestBody,
-//                    "request.txt"
-//                ) else null,
-//                if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-//                    responseBody,
-//                    "response.txt"
-//                ) else null
-//            )
-//        else
-//            null
-        return null
+
+        var responseBody = ""
+        try {
+            responseBody = response.bodyAsText()
+            properties["Response body"] = responseBody
+        } catch (e: Exception) {
+            properties["Response body"] = "<Cannot read body>: $e"
+        }
+        var requestBody = ""
+        if (response.request.content is OutgoingContent.ByteArrayContent) {
+            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes()
+                .decodeToString()
+            properties["Request body"] = requestBody
+        }
+        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
+            mapOf(
+                "request.txt" to requestBody,
+                "response.txt" to responseBody
+            ).filter { it.value.isNotBlank() }
+        else
+            null
     }
 
     private fun HttpResponse.logParams(properties: MutableMap<String, String>) {

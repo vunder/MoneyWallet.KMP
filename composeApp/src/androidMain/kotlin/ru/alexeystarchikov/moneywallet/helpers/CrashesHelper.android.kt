@@ -123,10 +123,6 @@ actual object CrashesHelper {
                 .toString(Charsets.UTF_8)
             properties["Request body"] = requestBody
         }
-//        if (response.request.content != null) {
-//            requestBody = response.request.content. r eadBodyString()
-//            properties["Request body"] = requestBody
-//        }
         return if (responseBody.isNotBlank() || requestBody.isNotBlank())
             listOfNotNull(
                 if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
