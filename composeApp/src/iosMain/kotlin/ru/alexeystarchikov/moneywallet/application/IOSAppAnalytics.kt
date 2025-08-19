@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
+import ru.alexeystarchikov.moneywallet.helpers.trackEventWithAppCenter
 
 class IOSAppAnalytics : AppAnalytics {
     override fun trackScreen(name: String) {
-//        TODO("Not implemented")
+        trackEventWithAppCenter("navigation", mapOf("screen" to name))
     }
 }

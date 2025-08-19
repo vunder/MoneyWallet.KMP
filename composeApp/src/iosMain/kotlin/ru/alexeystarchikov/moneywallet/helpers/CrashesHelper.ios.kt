@@ -2,8 +2,11 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.request
+import platform.UIKit.UIDevice
 import ru.alexeystarchikov.moneywallet.Log
+import kotlin.experimental.ExperimentalNativeApi
 
+@OptIn(ExperimentalNativeApi::class)
 actual object CrashesHelper {
     actual fun d(source: String, message: String, props: Map<String, String>?) {
         val exception = Throwable(message)
@@ -23,11 +26,11 @@ actual object CrashesHelper {
         source: String,
         additionalProperties: Map<String, String>?
     ) {
-//        val properties = hashMapOf("Source" to source).apply {
-//            fillDeviceProperties()
-//            additionalProperties?.let { putAll(it) }
-//        }
-//        val content = logResponse(response, properties)
+        val properties = hashMapOf("Source" to source).apply {
+            fillDeviceProperties()
+            additionalProperties?.let { putAll(it) }
+        }
+        val content = logResponse(response, properties)
 //
         val throwable: Throwable = Exception("Request error")
 //        val logs = if (content != null)
@@ -36,7 +39,12 @@ actual object CrashesHelper {
 //            emptyList() //attachments.filterNotNull()
 
         Log.e("CrashesHelper", "Logging response", throwable)
-//        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+        trackErrorWithAppCenter(
+            throwable::class.qualifiedName ?: "",
+            throwable.message ?: "",
+            throwable.getStackTrace().toList(),
+            properties.filter { it.value.isNotBlank() }
+        )//, logs)
 //        Measure.trackHandledException(throwable)
 //        Measure.trackEvent(
 //            "exception_details",
@@ -51,7 +59,11 @@ actual object CrashesHelper {
         logError(throwable, properties)
     }
 
-    actual fun logError(throwable: Throwable, source: String, properties: MutableMap<String, String>) {
+    actual fun logError(
+        throwable: Throwable,
+        source: String,
+        properties: MutableMap<String, String>
+    ) {
         properties["Source"] = source
         logError(throwable, properties)
     }
@@ -64,10 +76,10 @@ actual object CrashesHelper {
         throwable: Throwable,
         properties: MutableMap<String, String>
     ) {
-//        properties.fillDeviceProperties()
+        properties.fillDeviceProperties()
 //        properties["localizedMessage"] = throwable.localizedMessage ?: ""
-//        properties["message"] = throwable.message ?: ""
-//        properties["cause"] = throwable.cause?.toString() ?: ""
+        properties["message"] = throwable.message ?: ""
+        properties["cause"] = throwable.cause?.toString() ?: ""
 //
 //        val logs = ArrayList<ErrorAttachmentLog>()// attachments.filterNotNull().toMutableList()
 //
@@ -80,7 +92,12 @@ actual object CrashesHelper {
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
-//        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
+        trackErrorWithAppCenter(
+            throwable::class.qualifiedName ?: "",
+            throwable.message ?: "",
+            throwable.getStackTrace().toList(),
+            properties.filter { it.value.isNotBlank() }
+        )//, logs)
 //        Measure.trackHandledException(throwable)
 //        Measure.trackEvent(
 //            "exception_details",
@@ -90,11 +107,11 @@ actual object CrashesHelper {
 //        )
     }
 
-//    private suspend fun logResponse(
-//        response: HttpResponse,
-//        properties: MutableMap<String, String>
-//    ): List<ErrorAttachmentLog>? {
-//        response.logParams(properties)
+    private suspend fun logResponse(
+        response: HttpResponse,
+        properties: MutableMap<String, String>
+    ): List<String>? {
+        response.logParams(properties)
 //
 //        var responseBody = ""
 //        try {
@@ -126,7 +143,8 @@ actual object CrashesHelper {
 //            )
 //        else
 //            null
-//    }
+        return null
+    }
 
     private fun HttpResponse.logParams(properties: MutableMap<String, String>) {
         properties["Url"] = this.request.url.toString()
@@ -149,4 +167,16 @@ actual object CrashesHelper {
         properties["Response description"] = this.status.description
         properties["Request method"] = this.request.method.value
     }
+}
+
+internal fun MutableMap<String, String>.fillDeviceProperties() {
+    this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.BuildKonfig.FLAVOR
+
+
+    this["DeviceName"] = UIDevice.currentDevice.name
+    this["DeviceDescription"] = UIDevice.currentDevice.description ?: ""
+    this["DeviceModel"] = UIDevice.currentDevice.model
+    this["DeviceLocalizedModel"] = UIDevice.currentDevice.localizedModel
+    this["DeviceSystemName"] = UIDevice.currentDevice.systemName
+    this["DeviceSystemVersion"] = UIDevice.currentDevice.systemVersion
 }
