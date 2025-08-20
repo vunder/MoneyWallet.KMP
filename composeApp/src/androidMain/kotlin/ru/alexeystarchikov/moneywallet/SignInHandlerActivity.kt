@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet
 
 import android.app.ComponentCaller
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.NotificationManagerCompat
@@ -93,20 +94,14 @@ class SignInHandlerActivity : AppCompatActivity() {
                     quota.checkQuotaAndShowDialog(this@SignInHandlerActivity) { finish() }
                 }
             }
+        } else {
+            intent.data?.let { processUri(it) }
         }
     }
 
     override fun onNewIntent(intent: Intent, caller: ComponentCaller) {
         super.onNewIntent(intent, caller)
-        intent.data?.let {
-            if (it.host == "yandex.oauth" && it.scheme == "yauth") {
-                val code = it.getQueryParameter("code")
-                val jwt = it.getQueryParameter("jwt")
-                Log.d("", "Received $code")
-                GlobalBus.post(YALWrapperImpl.YALEvent(code ?: "", jwt.toBoolean()), retain = false)
-                finish()
-            }
-        }
+        intent.data?.let { processUri(it) }
     }
 
     private suspend fun wrapInitialize(wrapper: AuthLayerWrapper, callback: suspend () -> Unit) {
@@ -151,6 +146,16 @@ class SignInHandlerActivity : AppCompatActivity() {
         }
         Log.d("", "finishing activity")
         finish()
+    }
+
+    private fun processUri(uri: Uri) {
+        if (uri.host == "yandex.oauth" && uri.scheme == "yauth") {
+            val code = uri.getQueryParameter("code")
+            val jwt = uri.getQueryParameter("jwt")
+            Log.d("", "Received $code")
+            GlobalBus.post(YALWrapperImpl.YALEvent(code ?: "", jwt.toBoolean()), retain = false)
+            finish()
+        }
     }
 
     companion object {
