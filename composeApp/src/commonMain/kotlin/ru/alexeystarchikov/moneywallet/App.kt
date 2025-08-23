@@ -17,7 +17,9 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -160,6 +162,14 @@ fun App() {
             }
         }
 
+        val analyticsPreferenceAccessor = koinInject<AnalyticsPreferenceAccessor>()
+        val appTracerConfigurator = koinInject<AppTracerConfigurator>()
+        runBlocking {
+            val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
+            val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
+            appTracerConfigurator.init(crashReports, analyticReports)
+        }
+
         val showAppRateDialog = remember { mutableStateOf(false) }
         AppRateDialogWrapper(showAppRateDialog)
         LaunchedEffect(Unit) {
@@ -207,10 +217,6 @@ fun AppAnalyticsDialogWrapper(state: MutableState<Boolean>) {
                     analyticsPreferenceAccessor.setEverAskedForTracking(true)
                     analyticsPreferenceAccessor.setSendAnalytics(true)
                     analyticsPreferenceAccessor.setCrashReports(true)
-                    appTracerConfigurator.init(
-                        analyticReports = true,
-                        crashReports = true
-                    )
                 }
             },
             onDisagree = {
