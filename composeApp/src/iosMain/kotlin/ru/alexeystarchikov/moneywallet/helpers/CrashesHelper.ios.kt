@@ -6,6 +6,8 @@ import io.ktor.client.statement.request
 import io.ktor.http.content.OutgoingContent
 import platform.UIKit.UIDevice
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.application.trackErrorWithMeasure
+import ru.alexeystarchikov.moneywallet.application.trackEventWithMeasure
 import kotlin.experimental.ExperimentalNativeApi
 
 @OptIn(ExperimentalNativeApi::class)
@@ -45,13 +47,16 @@ actual object CrashesHelper {
             properties.filter { it.value.isNotBlank() },
             logs
         )
-//        Measure.trackHandledException(throwable)
-//        Measure.trackEvent(
-//            "exception_details",
-//            properties.filter { it.value.isNotBlank() }.mapValues {
-//                StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
-//            }
-//        )
+        trackErrorWithMeasure(
+            throwable,
+            properties.filter { it.value.isNotBlank() }
+        )
+        trackEventWithMeasure(
+            "exception_details",
+            properties.filter { it.value.isNotBlank() }.mapValues {
+                if (it.value.length > 256) it.value.substring(0..255) else it.value
+            }
+        )
     }
 
     actual fun logError(throwable: Throwable, source: String) {
@@ -94,13 +99,16 @@ actual object CrashesHelper {
             properties.filter { it.value.isNotBlank() },
             logs
         )
-//        Measure.trackHandledException(throwable)
-//        Measure.trackEvent(
-//            "exception_details",
-//            properties.filter { it.value.isNotBlank() }.mapValues {
-//                StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
-//            }
-//        )
+        trackErrorWithMeasure(
+            throwable,
+            properties.filter { it.value.isNotBlank() }
+        )
+        trackEventWithMeasure(
+            "exception_details",
+            properties.filter { it.value.isNotBlank() }.mapValues {
+                if (it.value.length > 256) it.value.substring(0..255) else it.value
+            }
+        )
     }
 
     private suspend fun logResponse(

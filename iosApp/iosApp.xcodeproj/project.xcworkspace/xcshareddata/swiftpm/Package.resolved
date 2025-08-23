@@ -1,5 +1,5 @@
 {
-  "originHash" : "ab7841f17fdf6bf41151ace2fc3e1b43909c85f7c1f391067c53e2bb732cceb3",
+  "originHash" : "9695143f2852cf3ba5b517e0dd6ab69804335a155061502fe86dc750c71f1658",
   "pins" : [
     {
       "identity" : "appcenter-sdk-apple",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "9308921a2f6ef828cf9fae898ea4f080a81cdf11",
         "version" : "5.0.6"
+      }
+    },
+    {
+      "identity" : "measure",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/measure-sh/measure.git",
+      "state" : {
+        "branch" : "ios-v0.5.1",
+        "revision" : "01e27dbd8262b53ee57addc74cc693a9427a495a"
       }
     },
     {

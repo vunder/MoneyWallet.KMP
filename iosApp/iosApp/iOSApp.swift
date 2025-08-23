@@ -2,9 +2,9 @@ import SwiftUI
 import ComposeApp
 import AppCenter
 import AppCenterAnalytics
-import MSAL
-
 import AppCenterCrashes
+import MSAL
+import Measure
 
 @main
 struct iOSApp: App {
@@ -27,8 +27,69 @@ struct iOSApp: App {
         IOSCrashHelperFunctionsKt.trackEventWithAppCenter = { (eventName: String, properties: [String: String]) -> Void in
             Analytics.trackEvent(eventName, withProperties: properties)
         }
+        // let config = BaseMeasureConfig(
+        //     enableLogging: true,
+        //     samplingRateForErrorFreeSessions: 1,
+        //     traceSamplingRate: 1,
+        //     trackHttpHeaders : true,
+        //     trackHttpBody : true,
+        //     autoStart: false,
+        //     trackViewControllerLoadTime : true,
+        //     screenshotMaskLevel: ScreenshotMaskLevel.allTextAndMedia
+        // )
+        // let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
+        // let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
+        // let clientInfo = ClientInfo(apiKey: measureApiKey, apiUrl: measureApiUrl)
+        // Measure.initialize(with: clientInfo, config: config)
+
+        IOSAppTracerConfiguratorKt.measureStop = {
+            Measure.stop()
+        }
+        IOSAppTracerConfiguratorKt.measureStart = {
+            Measure.start()
+        }
+        IOSAppTracerConfiguratorKt.measureInit = { (analyticReports: KotlinBoolean, crashReports: KotlinBoolean) -> Void in
+            let config = BaseMeasureConfig(
+                enableLogging: true,
+                samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
+                traceSamplingRate: 1,
+                trackHttpHeaders: true,
+                trackHttpBody: true,
+                autoStart: crashReports.boolValue,
+                trackViewControllerLoadTime: true,
+                screenshotMaskLevel: ScreenshotMaskLevel.allTextAndMedia
+            )
+            let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
+            let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
+            let clientInfo = ClientInfo(apiKey: measureApiKey, apiUrl: measureApiUrl)
+            Measure.initialize(with: clientInfo, config: config)
+        }
+        IOSAppTracerConfiguratorKt.trackEventWithMeasure = { (name: String, attributes: [String: String]) -> Void in
+            var attrs: [String: AttributeValue] = [:]
+            for (key, value) in attributes {
+                attrs[key] = AttributeValue.string(value)
+            }
+            Measure.trackEvent(
+                name: name,
+                attributes: attrs
+            )
+        }
+        IOSAppTracerConfiguratorKt.trackErrorWithMeasure = { (error: KotlinThrowable, attributes: [String: String]) -> Void in
+            var attrs: [String: AttributeValue] = [:]
+            for (key, value) in attributes {
+                attrs[key] = AttributeValue.string(value)
+            }
+            Measure.trackError(
+                error.asError(),
+                attributes: attrs,
+                collectStackTraces: true
+            )
+        }
+        IOSAppTracerConfiguratorKt.trackScreenWithMeasure = { (name: String) -> Void in
+            Measure.trackScreenView(name)
+        }
     }
-    
+
     var body: some Scene {
         WindowGroup {
             ContentView()

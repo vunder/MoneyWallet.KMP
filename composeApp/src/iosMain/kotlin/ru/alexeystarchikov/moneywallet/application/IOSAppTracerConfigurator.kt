@@ -4,18 +4,31 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 
 class IOSAppTracerConfigurator : AppTracerConfigurator {
     override fun init(analyticReports: Boolean, crashReports: Boolean) {
-//        TODO("Not yet implemented")
+        measureStop()
+        measureInit(analyticReports, crashReports)
     }
 
     override fun stop() {
-//        TODO("Not yet implemented")
+        measureStop()
     }
 
     override fun setCrashReportEnabled(value: Boolean) {
-//        TODO("Not yet implemented")
+        if (value)
+            measureStart()
+        else
+            measureStop()
     }
 
     override fun setAnalyticsEnabled(value: Boolean) {
-//        TODO("Not yet implemented")
+        measureStop()
+        init(true, value)
+        measureStart()
     }
 }
+
+lateinit var measureStop: () -> Unit
+lateinit var measureStart: () -> Unit
+lateinit var measureInit: (analyticReports: Boolean, crashReports: Boolean) -> Unit
+lateinit var trackEventWithMeasure: (name: String, attributes: Map<String, String>) -> Unit
+lateinit var trackErrorWithMeasure: (error: Throwable, attributes: Map<String, String>) -> Unit
+lateinit var trackScreenWithMeasure: (name: String) -> Unit
