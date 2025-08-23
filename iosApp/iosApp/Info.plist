@@ -77,5 +77,7 @@
 	</array>
     <key>UIFileSharingEnabled</key>
     <true />
+    <key>NSHumanReadableCopyright</key>
+    <string>$(APP_COPYRIGHT)</string>
 </dict>
 </plist>

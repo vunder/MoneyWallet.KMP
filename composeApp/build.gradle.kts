@@ -106,11 +106,12 @@ fun getVersionCode(): Int {
 
 val appVersionCode = getVersionCode()
 val appVersionWithDots = getFullDesktopVersion()
+val copyrightString = "Copyright © 2018-2025"
 
 file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
     .use { outputStream ->
         outputStream.writer(Charsets.UTF_8).use { writer ->
-            writer.write("APP_VERSION_SHORT = $appVersion\nAPP_VERSION = $appVersionWithDots\n")
+            writer.write("APP_VERSION_SHORT = $appVersion\nAPP_VERSION = $appVersionWithDots\nAPP_COPYRIGHT = $copyrightString\n")
         }
     }
 
@@ -467,7 +468,7 @@ android {
             buildConfigField("String", "FnsClientSecret", "\"$fnsClientSecret\"")
             resValue("string", "full_version", appFullVersion)
             resValue("string", "short_version", appVersion)
-            resValue("string", "app_copyright", "Copyright © 2018-2025")
+            resValue("string", "app_copyright", copyrightString)
 
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(
@@ -651,7 +652,7 @@ compose.desktop {
             includeAllModules = true
             packageName = "Money Wallet"
             packageVersion = appVersionWithDots
-            copyright = "Copyright © 2018-2025"
+            copyright = copyrightString
             vendor = "Aleksei Starchikov"
 
             appResourcesRootDir.set(project.layout.projectDirectory.dir("resources"))
