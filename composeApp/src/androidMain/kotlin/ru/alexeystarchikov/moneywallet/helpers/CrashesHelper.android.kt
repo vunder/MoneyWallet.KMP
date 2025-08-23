@@ -8,6 +8,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
 import io.ktor.http.content.OutgoingContent
 import sh.measure.android.Measure
+import sh.measure.android.attributes.AttributesBuilder
 import sh.measure.android.attributes.StringAttr
 
 actual object CrashesHelper {
@@ -48,7 +49,12 @@ actual object CrashesHelper {
 
         Log.e("CrashesHelper", "Logging response", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
-        Measure.trackHandledException(throwable)
+        val attributes = AttributesBuilder().apply {
+            properties
+                .filter { it.value.isNotBlank() }
+                .forEach { this.put(it.key, it.value) }
+        }.build()
+        Measure.trackHandledException(throwable, attributes)
         Measure.trackEvent(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
@@ -64,7 +70,11 @@ actual object CrashesHelper {
     }
 
     @JvmStatic
-    actual fun logError(throwable: Throwable, source: String, properties: MutableMap<String, String>) {
+    actual fun logError(
+        throwable: Throwable,
+        source: String,
+        properties: MutableMap<String, String>
+    ) {
         properties["Source"] = source
         logError(throwable, properties)
     }
@@ -95,7 +105,12 @@ actual object CrashesHelper {
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
         Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
-        Measure.trackHandledException(throwable)
+        val attributes = AttributesBuilder().apply {
+            properties
+                .filter { it.value.isNotBlank() }
+                .forEach { this.put(it.key, it.value) }
+        }.build()
+        Measure.trackHandledException(throwable, attributes)
         Measure.trackEvent(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {

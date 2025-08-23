@@ -52,7 +52,6 @@ import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
-import sh.measure.android.Measure
 
 class MainActivity : ComposableActivityBase() {
     private val authWrapper: AuthLayerWrapper by inject(named("GenericSync"))
