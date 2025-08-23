@@ -27,20 +27,6 @@ struct iOSApp: App {
         IOSCrashHelperFunctionsKt.trackEventWithAppCenter = { (eventName: String, properties: [String: String]) -> Void in
             Analytics.trackEvent(eventName, withProperties: properties)
         }
-        // let config = BaseMeasureConfig(
-        //     enableLogging: true,
-        //     samplingRateForErrorFreeSessions: 1,
-        //     traceSamplingRate: 1,
-        //     trackHttpHeaders : true,
-        //     trackHttpBody : true,
-        //     autoStart: false,
-        //     trackViewControllerLoadTime : true,
-        //     screenshotMaskLevel: ScreenshotMaskLevel.allTextAndMedia
-        // )
-        // let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
-        // let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
-        // let clientInfo = ClientInfo(apiKey: measureApiKey, apiUrl: measureApiUrl)
-        // Measure.initialize(with: clientInfo, config: config)
 
         IOSAppTracerConfiguratorKt.measureStop = {
             Measure.stop()
