@@ -6,10 +6,6 @@ struct ComposeView: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         let controller = MainViewControllerKt.MainViewController()
 
-        IOSMSALWrapperImplKt.getController = {
-            return controller
-        }
-
         IOSScanQrCodeLauncherKt.startScannerControllerFunction = {
             let secondViewController = ScannerViewController()
             controller.present(secondViewController, animated: true, completion: nil)

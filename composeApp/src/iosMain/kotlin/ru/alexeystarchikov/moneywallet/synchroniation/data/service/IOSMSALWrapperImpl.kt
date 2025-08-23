@@ -22,7 +22,6 @@ import kotlinx.serialization.json.JsonObject
 import me.kosert.flowbus.GlobalBus
 import platform.Foundation.NSError
 import platform.UIKit.UIApplication
-import platform.UIKit.UIViewController
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
@@ -235,5 +234,3 @@ class IOSMSALWrapperImpl(
         return jsonObject["sub"].toString()
     }
 }
-
-lateinit var getController: (() -> UIViewController)
