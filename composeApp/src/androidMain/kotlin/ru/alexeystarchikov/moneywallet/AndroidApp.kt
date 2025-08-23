@@ -124,7 +124,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         })
         AppCenter.start(
             this,
-            BuildConfig.AppCenterSecret,
+            BuildKonfig.APP_CENTER_SECRET,
             Analytics::class.java,
             Crashes::class.java
         )

@@ -460,12 +460,7 @@ android {
     }
     buildTypes {
         all {
-            val appCenterSecret = project.properties["APP_CENTER_SECRET"] as String
-            val fnsClientSecret = project.properties["FnsClientSecret"] as String
-
-            buildConfigField("String", "AppCenterSecret", "\"$appCenterSecret\"")
             buildConfigField("String", "ShortVersion", "\"$appVersion\"")
-            buildConfigField("String", "FnsClientSecret", "\"$fnsClientSecret\"")
             resValue("string", "full_version", appFullVersion)
             resValue("string", "short_version", appVersion)
             resValue("string", "app_copyright", copyrightString)
@@ -542,20 +537,21 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.STRING, "ShortVersion", appVersion)
         buildConfigField(FieldSpec.Type.STRING, "FullVersion", appFullVersion)
         buildConfigField(FieldSpec.Type.STRING, "FnsClientSecret", fnsClientSecret)
-        buildConfigField(FieldSpec.Type.STRING, "AppCopyright", "Copyright © 2018-2025")
+        buildConfigField(FieldSpec.Type.STRING, "AppCopyright", copyrightString)
 
         buildConfigField(FieldSpec.Type.STRING, "MSAL_CLIENT_ID", msalClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_ID", yandexClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_SECRET", yandexClientSecret)
+        buildConfigField(FieldSpec.Type.STRING, "APP_CENTER_SECRET", "")
     }
 
     targetConfigs {
 //        val appCenterSecretIOS = project.properties["APP_CENTER_SECRET_IOS"] as String
 //        // this name should be the same as target names you specified
-//        android {
-//            buildConfigField 'STRING', 'name2', 'value2'
-//            buildConfigField 'STRING', 'nullableField', 'NonNull-value', nullable: true
-//        }
+        create("android") {
+            val appCenterSecret = project.properties["APP_CENTER_SECRET_ANDROID"] as String
+            buildConfigField(FieldSpec.Type.STRING, "APP_CENTER_SECRET", appCenterSecret)
+        }
 //
         create("iosX64") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
@@ -576,6 +572,8 @@ buildkonfig {
 
         create("desktop") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "jvm")
+            val appCenterSecret = project.properties["APP_CENTER_SECRET_DESKTOP"] as String
+            buildConfigField(FieldSpec.Type.STRING, "APP_CENTER_SECRET", appCenterSecret)
         }
     }
 }

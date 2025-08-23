@@ -54,7 +54,9 @@ before_script:
   # Not necessary, but just for security
   - chmod +x ./gradlew
   - echo '' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'APP_CENTER_SECRET=$APP_CENTER_SECRET' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'APP_CENTER_SECRET_ANDROID=APP_CENTER_SECRET_ANDROID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'APP_CENTER_SECRET_IOS=APP_CENTER_SECRET_IOS' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'APP_CENTER_SECRET_DESKTOP=APP_CENTER_SECRET_DESKTOP' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'FnsClientSecret=$FnsClientSecret' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'GOOGLE_MAPS_API_KEY=$GOOGLE_MAPS_API_KEY' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'AzureHubName="$AzureHubName"' >> /builds/vunder/MoneyWallet.Android/gradle.properties
