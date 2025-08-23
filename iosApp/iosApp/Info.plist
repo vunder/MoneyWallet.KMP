@@ -19,7 +19,7 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-    <string>$(APP_VERSION)</string>
+    <string>$(APP_VERSION_SHORT)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -36,7 +36,7 @@
         <string>msauthv3</string>
     </array>
     <key>CFBundleVersion</key>
-    <string>$(APP_VERSION_CODE)</string>
+    <string>$(APP_VERSION)</string>
     <key>APP_CENTER_SECRET</key>
     <string>$(APP_CENTER_SECRET)</string>
 	<key>LSRequiresIPhoneOS</key>

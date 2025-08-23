@@ -105,11 +105,12 @@ fun getVersionCode(): Int {
 }
 
 val appVersionCode = getVersionCode()
+val appVersionWithDots = getFullDesktopVersion()
 
 file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
     .use { outputStream ->
         outputStream.writer(Charsets.UTF_8).use { writer ->
-            writer.write("APP_VERSION = $appVersion\nAPP_VERSION_CODE = $appVersionCode\n")
+            writer.write("APP_VERSION_SHORT = $appVersion\nAPP_VERSION = $appVersionWithDots\n")
         }
     }
 
@@ -649,7 +650,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             includeAllModules = true
             packageName = "Money Wallet"
-            packageVersion = getFullDesktopVersion()
+            packageVersion = appVersionWithDots
             copyright = "Copyright © 2018-2025"
             vendor = "Aleksei Starchikov"
 
@@ -691,7 +692,7 @@ compose.desktop {
                         <key>CFBundleShortVersionString</key>
                         <string>$appVersion</string>
                         <key>CFBundleVersion</key>
-                        <string>$appVersionCode</string>
+                        <string>$appVersionWithDots</string>
                         """.trimIndent()
                 }
             }
