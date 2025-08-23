@@ -27,6 +27,7 @@ import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -128,6 +129,7 @@ fun App() {
 
         val localLifecycleOwner = LocalLifecycleOwner.current
         val mainVM = koinInject<MainViewModel>()
+        val appAnalytics = koinInject<AppAnalytics>()
         LaunchedEffect(Unit) {
             localLifecycleOwner.lifecycleScope.launch {
                 navController.currentBackStackEntryFlow.collect {
@@ -143,7 +145,7 @@ fun App() {
                             emptyList()
                     val argumentsValues = listOfValues.joinToString(", ")
                     Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
-                    mainVM.trackScreen(
+                    appAnalytics.trackScreen(
                         it.destination.route?.replace(
                             BuildKonfig.APPLICATION_ID,
                             ""
