@@ -532,15 +532,17 @@ buildkonfig {
             }
          */
 
-        val fnsClientSecret = project.properties["FnsClientSecret"] as String
-        val yandexClientId = project.properties["YANDEX_CLIENT_ID"] as String
-        val yandexClientSecret = project.properties["YANDEX_CLIENT_SECRET"] as String
+        val fnsClientSecret = project.properties["FnsClientSecret"] as? String
+        val yandexClientId = project.properties["YANDEX_CLIENT_ID"] as? String
+        val yandexClientSecret = project.properties["YANDEX_CLIENT_SECRET"] as? String
+        val msalClientId = project.properties["MSAL_CLIENT_ID"] as? String
 
         buildConfigField(FieldSpec.Type.STRING, "ShortVersion", appVersion)
         buildConfigField(FieldSpec.Type.STRING, "FullVersion", appFullVersion)
         buildConfigField(FieldSpec.Type.STRING, "FnsClientSecret", fnsClientSecret)
         buildConfigField(FieldSpec.Type.STRING, "AppCopyright", "Copyright © 2018-2025")
 
+        buildConfigField(FieldSpec.Type.STRING, "MSAL_CLIENT_ID", msalClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_ID", yandexClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_SECRET", yandexClientSecret)
     }

@@ -14,6 +14,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -41,7 +42,7 @@ class JVMMSALAuthLayer(
 
     override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
         updateState(AuthState.GettingApp)
-        msalApp = PublicClientApplication.builder("30f8b66a-50e7-4c81-8090-ff3d2fd0b960")
+        msalApp = PublicClientApplication.builder(BuildKonfig.MSAL_CLIENT_ID)
             .authority(authority)
             .setTokenCacheAccessAspect(TokenPersistence(dataStore))
             .build()

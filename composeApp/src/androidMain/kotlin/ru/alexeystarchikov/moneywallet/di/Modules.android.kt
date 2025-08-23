@@ -172,8 +172,8 @@ actual val synchronizationModule = module {
             MSALWrapperImpl(
                 name = "SyncMSALWrapper",
                 scopes = arrayOf(
-                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
-                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
                 ),
                 timeService = get(),
                 context = get()
@@ -182,8 +182,8 @@ actual val synchronizationModule = module {
                 clientId = BuildKonfig.YANDEX_CLIENT_ID,
                 clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
                 scopes = arrayOf(
-                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Sync",
-                    "api://30f8b66a-50e7-4c81-8090-ff3d2fd0b960/Purchases"
+                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
                 ),
                 jwtResult = true,
                 context = get(),

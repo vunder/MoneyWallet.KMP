@@ -23,6 +23,7 @@ import me.kosert.flowbus.GlobalBus
 import platform.Foundation.NSError
 import platform.UIKit.UIApplication
 import platform.UIKit.UIViewController
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -50,7 +51,7 @@ class IOSMSALWrapperImpl(
     override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
         updateState(AuthState.GettingApp)
         val config =
-            MSAL.MSALPublicClientApplicationConfig(clientId = "30f8b66a-50e7-4c81-8090-ff3d2fd0b960")
+            MSAL.MSALPublicClientApplicationConfig(clientId = BuildKonfig.MSAL_CLIENT_ID)
         config.cacheConfig.keychainSharingGroup = "ru.alexeystarchikov.moneywallet"
 
         memScoped {
