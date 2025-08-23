@@ -1,5 +1,16 @@
 package ru.alexeystarchikov.moneywallet.synchroniation.data.service
 
+import MSAL.MSALAccount
+import MSAL.MSALErrorDomain
+import MSAL.MSALErrorInteractionRequired
+import MSAL.MSALErrorInternal
+import MSAL.MSALInteractiveTokenParameters
+import MSAL.MSALInternalErrorCodeKey
+import MSAL.MSALPublicClientApplication
+import MSAL.MSALPublicClientApplicationConfig
+import MSAL.MSALResult
+import MSAL.MSALSilentTokenParameters
+import MSAL.MSALWebviewParameters
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.ExperimentalForeignApi
@@ -38,8 +49,8 @@ class IOSMSALWrapperImpl(
     scopes: Array<String>,
     timeService: TimeService
 ) : AuthLayerBase(name, scopes, timeService) {
-    private var msalApp: MSAL.MSALPublicClientApplication? = null
-    private var authenticationResult: MSAL.MSALResult? = null
+    private var msalApp: MSALPublicClientApplication? = null
+    private var authenticationResult: MSALResult? = null
 
     override val authHeader: String
         get() = authenticationResult?.accessToken?.let { "Bearer $it" } ?: ""
@@ -50,20 +61,20 @@ class IOSMSALWrapperImpl(
     override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
         updateState(AuthState.GettingApp)
         val config =
-            MSAL.MSALPublicClientApplicationConfig(clientId = BuildKonfig.MSAL_CLIENT_ID)
+            MSALPublicClientApplicationConfig(clientId = BuildKonfig.MSAL_CLIENT_ID)
         config.cacheConfig.keychainSharingGroup = "ru.alexeystarchikov.moneywallet"
 
         memScoped {
             val errorPointer: CPointer<ObjCObjectVar<NSError?>> =
                 alloc<ObjCObjectVar<NSError?>>().ptr
-            msalApp = MSAL.MSALPublicClientApplication(config, errorPointer)
+            msalApp = MSALPublicClientApplication(config, errorPointer)
             val error = errorPointer.pointed.value
             Log.d("", "MSALPublicClientApplication ctor error $error")
             if (error != null) {
-                if (error.domain == MSAL.MSALErrorDomain && error.code == MSAL.MSALErrorInternal) {
-                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nGet app error: ${error.userInfo[MSAL.MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                if (error.domain == MSALErrorDomain && error.code == MSALErrorInternal) {
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nGet app error: ${error.userInfo[MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                 } else {
-                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                 }
                 resetState()
                 return
@@ -72,7 +83,7 @@ class IOSMSALWrapperImpl(
 
         commitState(AuthState.GotApp)
         updateState(AuthState.GettingAccount)
-        val account: MSAL.MSALAccount?
+        val account: MSALAccount?
         memScoped {
             val errorPointer: CPointer<ObjCObjectVar<NSError?>> =
                 alloc<ObjCObjectVar<NSError?>>().ptr
@@ -80,15 +91,15 @@ class IOSMSALWrapperImpl(
             val error = errorPointer.pointed.value
             Log.d("", "allAccounts error $error")
             if (error != null) {
-                if (error.domain == MSAL.MSALErrorDomain && error.code == MSAL.MSALErrorInternal) {
-                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nGet account error: ${error.userInfo[MSAL.MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                if (error.domain == MSALErrorDomain && error.code == MSALErrorInternal) {
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nGet account error: ${error.userInfo[MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                 } else {
-                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                 }
                 resetState()
                 return
             }
-            account = accounts?.firstOrNull() as? MSAL.MSALAccount
+            account = accounts?.firstOrNull() as? MSALAccount
         }
         commitState(AuthState.GotAccount)
 
@@ -98,8 +109,8 @@ class IOSMSALWrapperImpl(
             updateState(AuthState.SigningIn)
             try {
                 val webviewParameters =
-                    MSAL.MSALWebviewParameters(authPresentationViewController = UIApplication.sharedApplication.keyWindow!!.rootViewController!!)
-                val interactiveParameters = MSAL.MSALInteractiveTokenParameters(
+                    MSALWebviewParameters(authPresentationViewController = UIApplication.sharedApplication.keyWindow!!.rootViewController!!)
+                val interactiveParameters = MSALInteractiveTokenParameters(
                     scopes = scopes.toList(),
                     webviewParameters = webviewParameters
                 )
@@ -108,10 +119,10 @@ class IOSMSALWrapperImpl(
                     completionBlock = { result, error ->
                         if (error != null) {
                             Log.e("", "MSAL: Interactive sign-in error: $error")
-                            if (error.domain == MSAL.MSALErrorDomain && error.code == MSAL.MSALErrorInternal) {
-                                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nInteractive sign-in error: ${error.userInfo[MSAL.MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                            if (error.domain == MSALErrorDomain && error.code == MSALErrorInternal) {
+                                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription + "\nInteractive sign-in error: ${error.userInfo[MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                             } else {
-                                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                             }
                             resetState()
                         } else {
@@ -132,16 +143,16 @@ class IOSMSALWrapperImpl(
             updateState(AuthState.GettingTokenSilently)
             try {
                 val silentParameter =
-                    MSAL.MSALSilentTokenParameters(scopes = scopes.toList(), account = account)
+                    MSALSilentTokenParameters(scopes = scopes.toList(), account = account)
                 msalApp?.acquireTokenSilentWithParameters(
                     parameters = silentParameter,
                     completionBlock = { silentResult, silentError ->
                         if (silentError != null) {
                             Log.e("", "MSAL: Silent sign-in error: $silentError")
-                            if (silentError.domain == MSAL.MSALErrorDomain && silentError.code == MSAL.MSALErrorInteractionRequired) {
+                            if (silentError.domain == MSALErrorDomain && silentError.code == MSALErrorInteractionRequired) {
                                 val webviewParameters =
-                                    MSAL.MSALWebviewParameters(authPresentationViewController = UIApplication.sharedApplication.keyWindow!!.rootViewController!!)
-                                val interactiveParameters = MSAL.MSALInteractiveTokenParameters(
+                                    MSALWebviewParameters(authPresentationViewController = UIApplication.sharedApplication.keyWindow!!.rootViewController!!)
+                                val interactiveParameters = MSALInteractiveTokenParameters(
                                     scopes = scopes.toList(),
                                     webviewParameters = webviewParameters
                                 )
@@ -153,7 +164,7 @@ class IOSMSALWrapperImpl(
                                                 "",
                                                 "MSAL: Interactive after silent sign-in error: $interactiveError"
                                             )
-                                            GlobalBus.post(ShowSnackbarMessageEvent(interactiveError.localizedDescription + "\n[i] Try to sign-in again"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                            GlobalBus.post(ShowSnackbarMessageEvent(interactiveError.localizedDescription + "\n[i] Try to sign-in again"))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                                             resetState()
                                         } else {
                                             authenticationResult = interactiveResult
@@ -166,10 +177,10 @@ class IOSMSALWrapperImpl(
                                     }
                                 )
                             } else {
-                                if (silentError.domain == MSAL.MSALErrorDomain && silentError.code == MSAL.MSALErrorInternal) {
-                                    GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription + "\nSilent sign-in error: ${silentError.userInfo[MSAL.MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                if (silentError.domain == MSALErrorDomain && silentError.code == MSALErrorInternal) {
+                                    GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription + "\nSilent sign-in error: ${silentError.userInfo[MSALInternalErrorCodeKey]?.toString()}"))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                                 } else {
-                                    GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription + "\n[s] Try to sign-in again"))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                                    GlobalBus.post(ShowSnackbarMessageEvent(silentError.localizedDescription + "\n[s] Try to sign-in again"))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                                 }
                                 resetState()
                             }
@@ -211,7 +222,7 @@ class IOSMSALWrapperImpl(
                 val error = errorPointer.pointed.value
                 if (error != null) {
                     Log.d("", "removeAccount error ${errorPointer.pointed.value}")
-                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSAL.MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
+                    GlobalBus.post(ShowSnackbarMessageEvent(error.localizedDescription))// error.userInfo[MSALErrorDescriptionKey]?.toString() ?: error.localizedDescription))
                 }
             }
         }
@@ -227,7 +238,7 @@ class IOSMSALWrapperImpl(
         authenticationResult = null
     }
 
-    private fun MSAL.MSALResult.getUserId(): String {
+    private fun MSALResult.getUserId(): String {
         val parts = (this.idToken ?: "").split('.')
         val payload = Base64.decode(parts[1]).decodeToString()
         val jsonObject = Json.decodeFromString<JsonObject>(payload)
