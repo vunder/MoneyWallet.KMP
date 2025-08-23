@@ -19,9 +19,9 @@
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
-    <string>$(APP_VERSION_SHORT)</string>
-    <key>CFBundleVersion</key>
     <string>$(APP_VERSION)</string>
+    <key>CFBundleVersion</key>
+    <string>$(APP_CODE)</string>
     <key>NSHumanReadableCopyright</key>
     <string>$(APP_COPYRIGHT)</string>
 	<key>CFBundleURLTypes</key>

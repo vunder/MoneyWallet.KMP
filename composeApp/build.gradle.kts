@@ -72,12 +72,12 @@ fun getFullVersion(): String {
 val appVersion = getVersionTag()
 val appFullVersion = getFullVersion()
 
-fun getFullDesktopVersion(): String {
+fun getSemanticVersion(): String {
     try {
         val index = appFullVersion.indexOfLast { it == '-' }
-        val desktopVersion = appFullVersion.substring(0, index).replace('-', '.')
-        println("desktopVersion: $desktopVersion")
-        return desktopVersion
+        val semanticVersion = appFullVersion.substring(0, index).replace('-', '.')
+        println("SemanticVersion: $semanticVersion")
+        return semanticVersion
     } catch (_: Exception) {
         return "1.0.0"
     }
@@ -105,13 +105,13 @@ fun getVersionCode(): Int {
 }
 
 val appVersionCode = getVersionCode()
-val appVersionWithDots = getFullDesktopVersion()
+val appVersionSemantic = getSemanticVersion()
 val copyrightString = "Copyright © 2018-2025"
 
 file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
     .use { outputStream ->
         outputStream.writer(Charsets.UTF_8).use { writer ->
-            writer.write("APP_VERSION_SHORT = $appVersion\nAPP_VERSION = $appVersionWithDots\nAPP_COPYRIGHT = $copyrightString\n")
+            writer.write("APP_VERSION_SHORT = $appVersion\nAPP_VERSION = $appVersionSemantic\nAPP_CODE=$appVersionCode\nAPP_COPYRIGHT = $copyrightString\n")
         }
     }
 
@@ -651,7 +651,7 @@ compose.desktop {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             includeAllModules = true
             packageName = "Money Wallet"
-            packageVersion = appVersionWithDots
+            packageVersion = appVersionSemantic
             copyright = copyrightString
             vendor = "Aleksei Starchikov"
 
@@ -691,9 +691,11 @@ compose.desktop {
                         <key>CFBundleIdentifier</key>
                         <string>ru.alexeystarchikov.moneywallet</string>
                         <key>CFBundleShortVersionString</key>
-                        <string>$appVersion</string>
+                        <string>$appVersionSemantic</string>
                         <key>CFBundleVersion</key>
-                        <string>$appVersionWithDots</string>
+                        <string>$appVersionCode</string>
+                        <key>NSHumanReadableCopyright</key>
+                        <string>$copyrightString</string>
                         """.trimIndent()
                 }
             }
