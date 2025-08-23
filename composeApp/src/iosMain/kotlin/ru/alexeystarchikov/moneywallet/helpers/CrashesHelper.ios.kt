@@ -68,10 +68,6 @@ actual object CrashesHelper {
         logError(throwable, properties)
     }
 
-//    @JvmStatic
-//    fun logError(throwable: Throwable, properties: MutableMap<String, String>) =
-//        logError(throwable, properties, null)
-
     actual fun logError(
         throwable: Throwable,
         properties: MutableMap<String, String>
