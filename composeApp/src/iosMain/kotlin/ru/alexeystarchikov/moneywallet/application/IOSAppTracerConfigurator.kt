@@ -4,11 +4,17 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 
 class IOSAppTracerConfigurator : AppTracerConfigurator {
     override fun init(analyticReports: Boolean, crashReports: Boolean) {
+        appCenterAnalyticsEnabled(analyticReports && crashReports)
+        appCenterCrashesEnabled(crashReports)
+
         measureStop()
         measureInit(analyticReports, crashReports)
     }
 
     override fun stop() {
+        appCenterAnalyticsEnabled(false)
+        appCenterCrashesEnabled(false)
+
         measureStop()
     }
 
@@ -22,7 +28,6 @@ class IOSAppTracerConfigurator : AppTracerConfigurator {
 
     override fun setAnalyticsEnabled(value: Boolean) {
         appCenterAnalyticsEnabled(value)
-        appCenterCrashesEnabled(value)
 
         measureStop()
         measureInit(value, true)
