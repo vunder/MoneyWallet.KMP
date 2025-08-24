@@ -74,6 +74,7 @@ struct iOSApp: App {
         IOSAppTracerConfiguratorKt.trackScreenWithMeasure = { (name: String) -> Void in
             Measure.trackScreenView(name)
         }
+        IOSAppTracerConfiguratorKt.measureInit(true, true)
     }
 
     var body: some Scene {
