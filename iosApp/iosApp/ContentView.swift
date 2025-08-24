@@ -16,7 +16,7 @@ struct ComposeView: UIViewControllerRepresentable {
             let url: URL! = URL(string: urlString)
             // let data = try! FileShareModel(url: url, title: url.lastPathComponent)
 
-            let activityController = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            let activityController = UIActivityViewController(activityItems: [url!], applicationActivities: nil)
             activityController.popoverPresentationController?.sourceView = controller.view
             controller.present(activityController, animated: true, completion: nil)
         }
