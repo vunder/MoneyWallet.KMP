@@ -53,6 +53,8 @@ class AnalyticsPreferenceAccessorImpl(
         _preferences.edit {
             it[CRASH_REPORTS_ENABLED] = value
             appTracerConfigurator.setCrashReportEnabled(value)
+            if (value)
+                it[ANALYTICS_ENABLED]?.let { x -> appTracerConfigurator.setAnalyticsEnabled(x) }
         }
     }
 

@@ -6,25 +6,51 @@ import AppCenterCrashes
 import MSAL
 import Measure
 
-@main
-struct iOSApp: App {
-    init() {
-        IOSAppServicesKt.restartIOSApplicationFunction = {
-          restartIOSApplication()
-        }
+class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         guard let pListDict: [String: Any] = Bundle.main.infoDictionary else {
             fatalError("PList file not found")
         }
         let appCenterSecret = pListDict["APP_CENTER_SECRET"] as! String
-        AppCenter.start(withAppSecret: appCenterSecret, services: [Analytics.self, Crashes.self])
+        AppCenter.start(withAppSecret: appCenterSecret, services: [Crashes.self, Analytics.self])
 
-        IOSCrashHelperFunctionsKt.trackErrorWithAppCenter = { (type: String, message: String, stackTrace: [String], properties: [String: String], attachments: [String: String]?) -> Void in
+        IOSAppTracerConfiguratorKt.measureInit(true, true)
+
+        return true
+    }
+}
+
+@main
+struct iOSApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
+    init() {
+        IOSAppServicesKt.restartIOSApplicationFunction = {
+          restartIOSApplication()
+        }
+
+        guard let pListDict: [String: Any] = Bundle.main.infoDictionary else {
+            fatalError("PList file not found")
+        }
+        IOSAppTracerConfiguratorKt.appCenterAnalyticsEnabled = { (value: KotlinBoolean) -> Void in
+            Analytics.enabled = value.boolValue
+        }
+        IOSAppTracerConfiguratorKt.appCenterCrashesEnabled = { (value: KotlinBoolean) -> Void in
+            Crashes.enabled = value.boolValue
+        }
+        IOSAppTracerConfiguratorKt.trackErrorWithAppCenter = { (type: String, message: String, stackTrace: [String], properties: [String: String], attachments: [String: String]?) -> Void in
             let files: [ErrorAttachmentLog]? = attachments?.map { key, value in
                 ErrorAttachmentLog.attachment(withText: value, filename: key)
             }
             Crashes.trackException(ExceptionModel(withType: type, exceptionMessage: message, stackTrace: stackTrace), properties: properties, attachments: files)
         }
-        IOSCrashHelperFunctionsKt.trackEventWithAppCenter = { (eventName: String, properties: [String: String]) -> Void in
+        IOSAppTracerConfiguratorKt.trackThrowableWithAppCenter = { (throwable: KotlinThrowable, properties: [String: String], attachments: [String: String]?) -> Void in
+            let files: [ErrorAttachmentLog]? = attachments?.map { key, value in
+                ErrorAttachmentLog.attachment(withText: value, filename: key)
+            }
+            Crashes.trackError(throwable.asError(), properties: properties, attachments: files)
+        }
+        IOSAppTracerConfiguratorKt.trackEventWithAppCenter = { (eventName: String, properties: [String: String]) -> Void in
             Analytics.trackEvent(eventName, withProperties: properties)
         }
 
@@ -74,7 +100,6 @@ struct iOSApp: App {
         IOSAppTracerConfiguratorKt.trackScreenWithMeasure = { (name: String) -> Void in
             Measure.trackScreenView(name)
         }
-        IOSAppTracerConfiguratorKt.measureInit(true, true)
     }
 
     var body: some Scene {

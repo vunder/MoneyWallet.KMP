@@ -6,8 +6,10 @@ import io.ktor.client.statement.request
 import io.ktor.http.content.OutgoingContent
 import platform.UIKit.UIDevice
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.application.trackErrorWithAppCenter
 import ru.alexeystarchikov.moneywallet.application.trackErrorWithMeasure
 import ru.alexeystarchikov.moneywallet.application.trackEventWithMeasure
+import ru.alexeystarchikov.moneywallet.application.trackThrowableWithAppCenter
 import kotlin.experimental.ExperimentalNativeApi
 
 @OptIn(ExperimentalNativeApi::class)
@@ -44,6 +46,11 @@ actual object CrashesHelper {
             throwable::class.qualifiedName ?: "",
             throwable.message ?: "",
             throwable.getStackTrace().toList(),
+            properties.filter { it.value.isNotBlank() },
+            logs
+        )
+        trackThrowableWithAppCenter(
+            throwable,
             properties.filter { it.value.isNotBlank() },
             logs
         )
@@ -96,6 +103,11 @@ actual object CrashesHelper {
             throwable::class.qualifiedName ?: "",
             throwable.message ?: "",
             throwable.getStackTrace().toList(),
+            properties.filter { it.value.isNotBlank() },
+            logs
+        )
+        trackThrowableWithAppCenter(
+            throwable,
             properties.filter { it.value.isNotBlank() },
             logs
         )

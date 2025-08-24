@@ -46,7 +46,7 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
 
     override fun setAnalyticsEnabled(value: Boolean) {
         Measure.stop()
-        init(true, value)
+        init(value, true)
         Measure.start()
     }
 }
