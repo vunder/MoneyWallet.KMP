@@ -80,14 +80,15 @@ fun CurrenciesListContent(
                 Text(
                     text = stringResource(
                         Res.string.currency_set_as_current_message,
-                        primaryCurrencyCandidate!!.name
+                        primaryCurrencyCandidate?.name ?: ""
                     )
                 )
             },
             confirmButton = {
                 TextButton(onClick = {
-                    onSetAsPrimary(primaryCurrencyCandidate!!.id)
+                    val id = primaryCurrencyCandidate?.id
                     primaryCurrencyCandidate = null
+                    id?.let { onSetAsPrimary(it) }
                 }) {
                     Text(text = stringResource(Res.string.dialog_ok))
                 }
