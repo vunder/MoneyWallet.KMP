@@ -242,7 +242,7 @@ fun ReportRemoveDialog(
     AlertDialog(
         icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
         title = { Text(stringResource(Res.string.report_delete_title)) },
-        text = { Text(stringResource(Res.string.report_delete_message, presenter.name)) },
+        text = { Text(stringResource(Res.string.report_delete_message, presenter.name.text())) },
         dismissButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(Res.string.dialog_no))
