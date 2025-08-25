@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
-import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.serialization.json.Json
 import okio.Path.Companion.toPath
@@ -71,7 +70,7 @@ class IOSCustomReportStorageProvider(
     }
 
     override fun delete(name: String) {
-        SystemFileSystem.delete(Path(name.toPath().toString()))
+        SystemFileSystem.delete(fileManager.getPreferencePath(name))
     }
     // MultiProcessDataStoreFactory
 }

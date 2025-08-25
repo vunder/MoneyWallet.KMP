@@ -74,7 +74,7 @@ class JVMCustomReportStorageProvider(
     }
 
     override fun delete(name: String) {
-        File(name.toPath().toString()).delete()
+        File(fileManager.getPreferencePath(name).toString()).delete()
     }
     // MultiProcessDataStoreFactory
 }
