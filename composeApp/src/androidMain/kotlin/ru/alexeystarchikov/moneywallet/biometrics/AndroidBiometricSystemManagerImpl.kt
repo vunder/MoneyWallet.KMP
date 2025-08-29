@@ -31,7 +31,7 @@ class AndroidBiometricSystemManager(
             BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE -> BiometricsAvailability.NoHardware
             BiometricManager.BIOMETRIC_ERROR_HW_UNAVAILABLE -> BiometricsAvailability.HardwareNotAvailable
             BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> BiometricsAvailability.NotEnrolled
-            else -> BiometricsAvailability.UnknownStatus(status)
+            else -> BiometricsAvailability.UnknownStatus("Error status - $status")
         }
 
     override suspend fun tryToAuthenticate() {

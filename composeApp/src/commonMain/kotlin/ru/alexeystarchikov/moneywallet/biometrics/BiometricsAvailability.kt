@@ -5,5 +5,5 @@ sealed class BiometricsAvailability {
     data object NoHardware : BiometricsAvailability()
     data object HardwareNotAvailable : BiometricsAvailability()
     data object NotEnrolled : BiometricsAvailability()
-    data class UnknownStatus(val status: Int) : BiometricsAvailability()
+    data class UnknownStatus(val error: String) : BiometricsAvailability()
 }

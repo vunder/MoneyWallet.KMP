@@ -102,7 +102,7 @@ fun SecurityPreferencesScreen(
             is BiometricsAvailability.UnknownStatus -> {
                 LaunchedEffect(Unit) {
                     snackbarHostState.showSnackbar(
-                        message = "Unknown Biometric result ${status.status}",
+                        message = "Unknown Biometric result: ${status.error}",
                         duration = SnackbarDuration.Short
                     )
                 }
