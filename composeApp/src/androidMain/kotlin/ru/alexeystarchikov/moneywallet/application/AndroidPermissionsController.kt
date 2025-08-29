@@ -110,6 +110,8 @@ class AndroidPermissionsController(
         return allDenied && anyRational
     }
 
+    override fun shouldShowLocationRationalDialog(): Boolean = true
+
     override fun requestLocationPermission(
         granted: () -> Unit,
         declined: (showRational: Boolean) -> Unit

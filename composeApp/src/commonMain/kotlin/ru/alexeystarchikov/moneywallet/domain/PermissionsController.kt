@@ -37,6 +37,7 @@ interface PermissionsController {
 
     fun hasLocationPermission(): Boolean
     fun isLocationPermissionAlwaysDenied(): Boolean
+    fun shouldShowLocationRationalDialog(): Boolean
 
     fun requestLocationPermission(granted: () -> Unit, declined: (showRational: Boolean) -> Unit)
 }

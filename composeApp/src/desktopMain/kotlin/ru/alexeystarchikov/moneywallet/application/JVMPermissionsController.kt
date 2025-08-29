@@ -22,6 +22,7 @@ class JVMPermissionsController : PermissionsController {
 
     override fun hasLocationPermission(): Boolean = true
     override fun isLocationPermissionAlwaysDenied(): Boolean = false
+    override fun shouldShowLocationRationalDialog(): Boolean = false
 
     override fun requestLocationPermission(
         granted: () -> Unit,

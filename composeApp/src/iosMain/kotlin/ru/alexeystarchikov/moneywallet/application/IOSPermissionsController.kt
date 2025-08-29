@@ -109,6 +109,8 @@ class IOSPermissionsController : PermissionsController, AutoCloseable {
         return status == kCLAuthorizationStatusDenied || status == kCLAuthorizationStatusRestricted
     }
 
+    override fun shouldShowLocationRationalDialog(): Boolean = false
+
     private val locationManagerDelegate = LocationManagerDelegate()
     private val locationManager = CLLocationManager().apply {
         delegate = locationManagerDelegate

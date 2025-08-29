@@ -87,7 +87,14 @@ fun TransactionEditParametersScreen(
                     askedForLocation = true
                 } else if (!permissionsController.hasLocationPermission() && !askedForLocation) {
                     askedForLocation = true
-                    showLocationRationalDialog = true
+                    if (permissionsController.shouldShowLocationRationalDialog()) {
+                        showLocationRationalDialog = true
+                    } else {
+                        permissionsController.requestLocationPermission(
+                            granted = { viewModel.setCanTrackLocation(true) },
+                            declined = { viewModel.setCanTrackLocation(false) }
+                        )
+                    }
                 } else if (permissionsController.hasLocationPermission())
                     viewModel.setCanTrackLocation(true)
             }
