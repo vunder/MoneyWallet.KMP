@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
@@ -194,6 +195,13 @@ class MainActivity : ComposableActivityBase() {
 
     @Composable
     override fun ScreenContent() {
+        val toastManager = remember { ToastManager() }
+        eventReceiver.subscribe<ToastMessageEvent> { message ->
+            CoroutineScope(Dispatchers.Main).launch {
+                toastManager.showToast(message.message, message.toastDurationType)
+            }
+        }
+
         val permissionsController = koinInject<PermissionsController>()
         LaunchedEffect(Unit) {
             permissionsController.requestNotificationsPermissions()
