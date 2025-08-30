@@ -6,10 +6,7 @@ import io.ktor.client.statement.request
 import io.ktor.http.content.OutgoingContent
 import platform.UIKit.UIDevice
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.application.trackErrorWithAppCenter
-import ru.alexeystarchikov.moneywallet.application.trackErrorWithMeasure
-import ru.alexeystarchikov.moneywallet.application.trackEventWithMeasure
-import ru.alexeystarchikov.moneywallet.application.trackThrowableWithAppCenter
+import ru.alexeystarchikov.moneywallet.application.AppTracker
 import kotlin.experimental.ExperimentalNativeApi
 
 @OptIn(ExperimentalNativeApi::class)
@@ -36,29 +33,16 @@ actual object CrashesHelper {
             fillDeviceProperties()
             additionalProperties?.let { putAll(it) }
         }
-        val content = logResponse(response, properties)
+        response.logResponse(properties)
 //
         val throwable: Throwable = Exception("Request error")
-        val logs = content
 
         Log.e("CrashesHelper", "Logging response", throwable)
-        trackErrorWithAppCenter(
-            throwable::class.qualifiedName ?: "",
-            throwable.message ?: "",
-            throwable.getStackTrace().toList(),
-            properties.filter { it.value.isNotBlank() },
-            logs
-        )
-        trackThrowableWithAppCenter(
-            throwable,
-            properties.filter { it.value.isNotBlank() },
-            logs
-        )
-        trackErrorWithMeasure(
+        AppTracker.trackErrorWithMeasure(
             throwable,
             properties.filter { it.value.isNotBlank() }
         )
-        trackEventWithMeasure(
+        AppTracker.trackEventWithMeasure(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
                 if (it.value.length > 256) it.value.substring(0..255) else it.value
@@ -99,23 +83,11 @@ actual object CrashesHelper {
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
-        trackErrorWithAppCenter(
-            throwable::class.qualifiedName ?: "",
-            throwable.message ?: "",
-            throwable.getStackTrace().toList(),
-            properties.filter { it.value.isNotBlank() },
-            logs
-        )
-        trackThrowableWithAppCenter(
-            throwable,
-            properties.filter { it.value.isNotBlank() },
-            logs
-        )
-        trackErrorWithMeasure(
+        AppTracker.trackErrorWithMeasure(
             throwable,
             properties.filter { it.value.isNotBlank() }
         )
-        trackEventWithMeasure(
+        AppTracker.trackEventWithMeasure(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
                 if (it.value.length > 256) it.value.substring(0..255) else it.value
@@ -123,32 +95,31 @@ actual object CrashesHelper {
         )
     }
 
-    private suspend fun logResponse(
-        response: HttpResponse,
+    private suspend fun HttpResponse.logResponse(
         properties: MutableMap<String, String>
-    ): Map<String, String>? {
-        response.logParams(properties)
+    ) {//}: Map<String, String>? {
+        logParams(properties)
 
         var responseBody = ""
         try {
-            responseBody = response.bodyAsText()
+            responseBody = this.bodyAsText()
             properties["Response body"] = responseBody
         } catch (e: Exception) {
             properties["Response body"] = "<Cannot read body>: $e"
         }
         var requestBody = ""
-        if (response.request.content is OutgoingContent.ByteArrayContent) {
-            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes()
+        if (request.content is OutgoingContent.ByteArrayContent) {
+            requestBody = (request.content as OutgoingContent.ByteArrayContent).bytes()
                 .decodeToString()
             properties["Request body"] = requestBody
         }
-        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
-            mapOf(
-                "request.txt" to requestBody,
-                "response.txt" to responseBody
-            ).filter { it.value.isNotBlank() }
-        else
-            null
+//        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
+//            mapOf(
+//                "request.txt" to requestBody,
+//                "response.txt" to responseBody
+//            ).filter { it.value.isNotBlank() }
+//        else
+//            null
     }
 
     private fun HttpResponse.logParams(properties: MutableMap<String, String>) {

@@ -39,12 +39,11 @@
         <string>msauthv2</string>
         <string>msauthv3</string>
     </array>
-    <key>APP_CENTER_SECRET</key>
-    <string>$(APP_CENTER_SECRET)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSContactsUsageDescription</key>
-	<string>So the user can select payment contact's name from the existing address book</string>
+    <string>So the user can select payment contact&apos;s name from the existing address book
+    </string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>So the user can restrict access to the app</string>
 	<key>NSLocationUsageDescription</key>
@@ -53,6 +52,8 @@
 	<string>So the user can add information at what place the payment was made</string>
     <key>NSCameraUsageDescription</key>
     <string>Requires Camera for QR-Code Scanning</string>
+    <key>NSUserTrackingUsageDescription</key>
+    <string>Collect app usage to improve user experience</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

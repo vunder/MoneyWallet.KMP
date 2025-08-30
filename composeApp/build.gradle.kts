@@ -542,7 +542,6 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.STRING, "MSAL_CLIENT_ID", msalClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_ID", yandexClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_SECRET", yandexClientSecret)
-        buildConfigField(FieldSpec.Type.STRING, "APP_CENTER_SECRET", "")
     }
 
     targetConfigs {
@@ -568,8 +567,6 @@ buildkonfig {
 
         create("desktop") {
             buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "jvm")
-            val appCenterSecret = project.properties["APP_CENTER_SECRET_DESKTOP"] as String
-            buildConfigField(FieldSpec.Type.STRING, "APP_CENTER_SECRET", appCenterSecret)
         }
     }
 }
