@@ -11,6 +11,8 @@ import moneywallet.composeapp.generated.resources.prefs_app_analytics_collect
 import moneywallet.composeapp.generated.resources.prefs_app_analytics_collect_warning
 import moneywallet.composeapp.generated.resources.prefs_app_analytics_ignore
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun AppAnalyticsDialog(
@@ -37,4 +39,15 @@ fun AppAnalyticsDialog(
             }
         }
     )
+}
+
+@Composable
+@Preview
+private fun PreviewAppAnalyticsDialog() {
+    AppTheme {
+        AppAnalyticsDialog(
+            onAgree = {},
+            onDisagree = {}
+        )
+    }
 }

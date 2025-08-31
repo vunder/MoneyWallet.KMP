@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.DpSize
@@ -8,7 +9,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.packFloats
 import androidx.compose.ui.util.unpackFloat1
 import androidx.compose.ui.util.unpackFloat2
-import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.Notification
 import androidx.compose.ui.window.Tray
 import androidx.compose.ui.window.Window
@@ -39,9 +39,11 @@ import me.kosert.flowbus.subscribe
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.ic_icon
 import org.jetbrains.compose.resources.painterResource
+import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
@@ -49,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.models.Theme
+import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
 @OptIn(FlowPreview::class)
@@ -278,18 +281,26 @@ fun main() {
         ) {
             setComposeWindowProvider { window }
 
-            MenuBar {
-                Menu("Foo") {
-                    Item(text = "Test", icon = painterResource(Res.drawable.ic_icon)) {
-                        trayState.sendNotification(notification)
-                        GlobalBus.post(
-                            InformationNotification(
-                                title = "menu",
-                                message = "foo"
-                            )
-                        )
-                    }
-                }
+//            MenuBar {
+//                Menu("Foo") {
+//                    Item(text = "Test", icon = painterResource(Res.drawable.ic_icon)) {
+//                        trayState.sendNotification(notification)
+//                        GlobalBus.post(
+//                            InformationNotification(
+//                                title = "menu",
+//                                message = "foo"
+//                            )
+//                        )
+//                    }
+//                }
+//            }
+
+            val showAnalyticsDialog = remember { mutableStateOf(false) }
+            AppAnalyticsDialogWrapper(showAnalyticsDialog)
+            val analyticsPreferenceAccessor = koinInject<AnalyticsPreferenceAccessor>()
+            LaunchedEffect(Unit) {
+                if (!analyticsPreferenceAccessor.everAskedForTracking.first() && !showAnalyticsDialog.value)
+                    showAnalyticsDialog.value = true
             }
 
             App()

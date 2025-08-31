@@ -4,20 +4,16 @@ import AppTrackingTransparency
 import MSAL
 import Measure
 
-class AppDelegate: NSObject, UIApplicationDelegate {
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        if (ATTrackingManager.trackingAuthorizationStatus == .authorized) {
-            AppTracker.shared.measureInit(analyticReports: true, crashReports: true)
-        }
-
-        return true
-    }
-}
+//class AppDelegate: NSObject, UIApplicationDelegate {
+//    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+//
+//        return true
+//    }
+//}
 
 @main
 struct iOSApp: App {
-    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-//    var analyticsAllowed: Bool
+//    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     
     init() {
         IOSAppServicesKt.restartIOSApplicationFunction = {
@@ -74,6 +70,16 @@ struct iOSApp: App {
         AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String) -> Void in
             Measure.trackScreenView(name)
         })
+        IOSAppTracerConfiguratorKt.requestAppTracking = { (callback: @escaping (KotlinBoolean) -> KotlinUnit) -> Void in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                print("[ATTrackingManager] will request permission")
+                ATTrackingManager.requestTrackingAuthorization { status in
+                    print("[ATTrackingManager] request result is \(status)")
+                    let allowed = status == .authorized
+                    callback(KotlinBoolean(bool: allowed))
+                }
+            }
+        }
     }
 
     var body: some Scene {
@@ -104,13 +110,6 @@ struct iOSApp: App {
                         }
                     }
                 }
-            .onAppear() {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                    ATTrackingManager.requestTrackingAuthorization { status in
-//                            analyticsAllowed = (status == .authorized)
-                    }
-                }
-            }
         }
     }
 }

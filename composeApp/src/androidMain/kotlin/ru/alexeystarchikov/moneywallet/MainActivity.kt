@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
+import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -263,11 +264,8 @@ class MainActivity : ComposableActivityBase() {
         val showAnalyticsDialog = remember { mutableStateOf(false) }
         AppAnalyticsDialogWrapper(showAnalyticsDialog)
         LaunchedEffect(Unit) {
-            analyticsPreferenceAccessor.everAskedForTracking
-                .collect {
-                    if (!it && !showAnalyticsDialog.value)
-                        showAnalyticsDialog.value = true
-                }
+            if (!analyticsPreferenceAccessor.everAskedForTracking.first() && !showAnalyticsDialog.value)
+                showAnalyticsDialog.value = true
         }
 
         val showAppRateDialog = remember { mutableStateOf(false) }

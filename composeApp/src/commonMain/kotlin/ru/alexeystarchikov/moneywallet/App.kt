@@ -17,19 +17,15 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
-import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
@@ -45,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
-import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppAnalyticsDialog
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
@@ -155,23 +150,6 @@ fun App() {
             }
         }
 
-        val showAnalyticsDialog = remember { mutableStateOf(false) }
-        AppAnalyticsDialogWrapper(showAnalyticsDialog)
-        LaunchedEffect(Unit) {
-            mainVM.everAskedForTracking.collect {
-                if (!it && !showAnalyticsDialog.value)
-                    showAnalyticsDialog.value = true
-            }
-        }
-
-        val analyticsPreferenceAccessor = koinInject<AnalyticsPreferenceAccessor>()
-        val appTracerConfigurator = koinInject<AppTracerConfigurator>()
-        runBlocking {
-            val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
-            val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
-            appTracerConfigurator.init(crashReports, analyticReports)
-        }
-
         val showAppRateDialog = remember { mutableStateOf(false) }
         AppRateDialogWrapper(showAppRateDialog)
         LaunchedEffect(Unit) {
@@ -203,34 +181,6 @@ fun App() {
                 tabChangeCallBack = {}
             )
         }
-    }
-}
-
-@Composable
-fun AppAnalyticsDialogWrapper(state: MutableState<Boolean>) {
-    if (state.value) {
-        val analyticsPreferenceAccessor = koinInject<AnalyticsPreferenceAccessor>()
-        val appTracerConfigurator = koinInject<AppTracerConfigurator>()
-
-        AppAnalyticsDialog(
-            onAgree = {
-                state.value = false
-                CoroutineScope(Dispatchers.IO).launch {
-                    analyticsPreferenceAccessor.setEverAskedForTracking(true)
-                    analyticsPreferenceAccessor.setSendAnalytics(true)
-                    analyticsPreferenceAccessor.setCrashReports(true)
-                }
-            },
-            onDisagree = {
-                state.value = false
-                CoroutineScope(Dispatchers.IO).launch {
-                    analyticsPreferenceAccessor.setEverAskedForTracking(true)
-                    analyticsPreferenceAccessor.setSendAnalytics(false)
-                    analyticsPreferenceAccessor.setCrashReports(false)
-                    appTracerConfigurator.stop()
-                }
-            }
-        )
     }
 }
 

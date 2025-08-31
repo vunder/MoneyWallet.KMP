@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.window.ComposeUIViewController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -10,8 +11,12 @@ import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.GlobalBus
 import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
+import platform.AppTrackingTransparency.ATTrackingManager
 import platform.Foundation.NSUserDefaults
+import ru.alexeystarchikov.moneywallet.application.requestAppTracking
 import ru.alexeystarchikov.moneywallet.di.initKoin
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
@@ -53,6 +58,26 @@ fun MainViewController() = ComposeUIViewController(
 
         override fun launchBilling(onError: (String) -> Unit) {
             GlobalBus.post(ShowSnackbarMessageEvent("Billing is not available yet on desktop"))
+        }
+    }
+
+    val appTracerConfigurator = koinInject<AppTracerConfigurator>()
+    val analyticsPreferenceAccessor = koinInject<AnalyticsPreferenceAccessor>()
+    LaunchedEffect(Unit) {
+        val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
+        val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
+        when (ATTrackingManager.trackingAuthorizationStatus) {
+            platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined ->
+                CoroutineScope(Dispatchers.Main).launch {
+                    requestAppTracking {
+                        if (it) {
+                            appTracerConfigurator.init(analyticReports, crashReports)
+                        }
+                    }
+                }
+
+            platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusAuthorized ->
+                appTracerConfigurator.init(analyticReports, crashReports)
         }
     }
 
