@@ -49,6 +49,8 @@ class AndroidPermissionsController(
             Manifest.permission.READ_CONTACTS
         ) == PackageManager.PERMISSION_GRANTED
 
+    override fun shouldShowContactsRationalDialog(): Boolean = true
+
     override fun requestContactsPermission(
         granted: () -> Unit,
         declined: (showRational: Boolean) -> Unit

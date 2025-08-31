@@ -23,8 +23,33 @@ import platform.UserNotifications.UNAuthorizationOptionCarPlay
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNAuthorizationStatusNotDetermined
 import platform.UserNotifications.UNUserNotificationCenter
-import ru.alexeystarchikov.moneywallet.domain.PermissionState
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+
+enum class PermissionState {
+
+    /**
+     * Starting state for each permission.
+     */
+    NotDetermined,
+
+    /**
+     * Android-only. This could mean [NotDetermined] or [DeniedAlways], but the OS doesn't
+     * expose which of the two it is in all scenarios.
+     */
+    NotGranted,
+
+    Granted,
+
+    /**
+     * Android-only.
+     */
+    Denied,
+
+    /**
+     * On Android only applicable to Push Notifications.
+     */
+    DeniedAlways
+}
 
 class IOSPermissionsController : PermissionsController, AutoCloseable {
     override fun openAppSettings() {
@@ -53,6 +78,8 @@ class IOSPermissionsController : PermissionsController, AutoCloseable {
             CNContactStore.authorizationStatusForEntityType(CNEntityType.CNEntityTypeContacts)
         return provideLocationPermission(status) == PermissionState.Granted
     }
+
+    override fun shouldShowContactsRationalDialog(): Boolean = false
 
     override fun requestContactsPermission(
         granted: () -> Unit,

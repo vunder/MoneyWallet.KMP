@@ -13,6 +13,8 @@ class JVMPermissionsController : PermissionsController {
 
     override fun hasContactsPermission(): Boolean = true
 
+    override fun shouldShowContactsRationalDialog(): Boolean = true
+
     override fun requestContactsPermission(
         granted: () -> Unit,
         declined: (showRational: Boolean) -> Unit
