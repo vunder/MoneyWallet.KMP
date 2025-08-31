@@ -144,4 +144,10 @@ class AndroidPermissionsController(
             )
         )
     }
+
+    override fun hasAnalyticsPermission(): Boolean = true
+
+    override fun requestAnalyticsPermission() {
+//        TODO("Not yet implemented")
+    }
 }

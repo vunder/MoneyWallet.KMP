@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import platform.AppTrackingTransparency.ATTrackingManager
 import platform.Contacts.CNAuthorizationStatus
 import platform.Contacts.CNAuthorizationStatusAuthorized
 import platform.Contacts.CNAuthorizationStatusDenied
@@ -14,7 +15,10 @@ import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
 import platform.CoreLocation.kCLAuthorizationStatusDenied
 import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
 import platform.CoreLocation.kCLAuthorizationStatusRestricted
+import platform.Foundation.NSBundle
+import platform.Foundation.NSDictionary
 import platform.Foundation.NSURL
+import platform.Foundation.dictionary
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UserNotifications.UNAuthorizationOptionAlert
@@ -23,6 +27,7 @@ import platform.UserNotifications.UNAuthorizationOptionCarPlay
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNAuthorizationStatusNotDetermined
 import platform.UserNotifications.UNUserNotificationCenter
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 
 enum class PermissionState {
@@ -155,6 +160,23 @@ class IOSPermissionsController : PermissionsController, AutoCloseable {
     override fun close() {
         locationManager.delegate = null
     }
+
+    override fun hasAnalyticsPermission(): Boolean {
+        return ATTrackingManager.trackingAuthorizationStatus == platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusAuthorized
+    }
+
+    override fun requestAnalyticsPermission() {
+        val url =
+            NSURL.URLWithString(UIApplicationOpenSettingsURLString + NSBundle.mainBundle.bundleIdentifier)!!
+        Log.d("", url.toString())
+        UIApplication.sharedApplication.openURL(
+            url,
+            NSDictionary.dictionary(),
+            null
+        )
+    }
 }
 
 private const val CNAuthorizationStatusLimited: Long = 4
+
+lateinit var requestAppTracking: (callback: (Boolean) -> Unit) -> Unit

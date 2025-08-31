@@ -19,8 +19,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_about
-import moneywallet.composeapp.generated.resources.prefs_app_analytics
-import moneywallet.composeapp.generated.resources.prefs_app_analytics_description
+import moneywallet.composeapp.generated.resources.prefs_analytics
+import moneywallet.composeapp.generated.resources.prefs_analytics_description
 import moneywallet.composeapp.generated.resources.prefs_app_description
 import moneywallet.composeapp.generated.resources.prefs_application
 import moneywallet.composeapp.generated.resources.prefs_confirmations
@@ -173,8 +173,8 @@ fun PreferencesListContent(
 
                 PreferenceScreen.Analytics -> {
                     SettingsClickable(
-                        name = stringResource(Res.string.prefs_app_analytics),
-                        description = stringResource(Res.string.prefs_app_analytics_description),
+                        name = stringResource(Res.string.prefs_analytics),
+                        description = stringResource(Res.string.prefs_analytics_description),
                         icon = { Icon(Icons.Default.BugReport, null) }
                     ) {
                         onScreenClick(PreferenceScreen.Analytics)

@@ -25,5 +25,3 @@ class IOSAppTracerConfigurator : AppTracerConfigurator {
         AppTracker.measureStart()
     }
 }
-
-lateinit var requestAppTracking: (callback: (Boolean) -> Unit) -> Unit

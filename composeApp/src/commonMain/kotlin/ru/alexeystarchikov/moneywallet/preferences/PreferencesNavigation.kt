@@ -17,7 +17,7 @@ import androidx.navigation.navDeepLink
 import androidx.savedstate.read
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_activity_title
-import moneywallet.composeapp.generated.resources.prefs_app_analytics
+import moneywallet.composeapp.generated.resources.prefs_analytics
 import moneywallet.composeapp.generated.resources.prefs_application
 import moneywallet.composeapp.generated.resources.prefs_confirmations
 import moneywallet.composeapp.generated.resources.prefs_database
@@ -541,7 +541,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         composable(route = PrefsScreen.AnalyticsScreen.route) {
             PreferenceScaffold(
-                title = stringResource(Res.string.prefs_app_analytics),
+                title = stringResource(Res.string.prefs_analytics),
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 AnalyticsContent(Modifier.padding(innerPaddings))

@@ -70,7 +70,7 @@ struct iOSApp: App {
         AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String) -> Void in
             Measure.trackScreenView(name)
         })
-        IOSAppTracerConfiguratorKt.requestAppTracking = { (callback: @escaping (KotlinBoolean) -> KotlinUnit) -> Void in
+        IOSPermissionsControllerKt.requestAppTracking = { (callback: @escaping (KotlinBoolean) -> KotlinUnit) -> Void in
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 print("[ATTrackingManager] will request permission")
                 ATTrackingManager.requestTrackingAuthorization { status in

@@ -32,4 +32,10 @@ class JVMPermissionsController : PermissionsController {
     ) {
         granted()
     }
+
+    override fun hasAnalyticsPermission(): Boolean = true
+
+    override fun requestAnalyticsPermission() {
+//        TODO("Not yet implemented")
+    }
 }

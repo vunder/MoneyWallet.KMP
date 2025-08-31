@@ -13,15 +13,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.prefs_app_analytics_analytics
-import moneywallet.composeapp.generated.resources.prefs_app_analytics_analytics_enabled
-import moneywallet.composeapp.generated.resources.prefs_app_analytics_crashes
-import moneywallet.composeapp.generated.resources.prefs_app_analytics_crashes_enabled
+import moneywallet.composeapp.generated.resources.prefs_analytics_analytics
+import moneywallet.composeapp.generated.resources.prefs_analytics_analytics_enabled
+import moneywallet.composeapp.generated.resources.prefs_analytics_crashes
+import moneywallet.composeapp.generated.resources.prefs_analytics_crashes_enabled
+import moneywallet.composeapp.generated.resources.prefs_analytics_request
+import moneywallet.composeapp.generated.resources.prefs_analytics_request_description
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
+import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -31,29 +34,38 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
     val viewModel = koinViewModel<AnalyticsPreferencesViewModel>()
     val crashReports = viewModel.crashReports.collectAsState()
     val sendAnalytics = viewModel.sendAnalytics.collectAsState()
+    val hasPermissions = viewModel.hasAnalyticsPermissions()
 
     Column(modifier = modifier.fillMaxSize()) {
+        if (!hasPermissions) {
+            SettingsClickable(
+                name = stringResource(Res.string.prefs_analytics_request),
+                description = stringResource(Res.string.prefs_analytics_request_description),
+                onClick = viewModel::requestPermissions
+            )
+        }
         SettingsGroup(
-            name = stringResource(Res.string.prefs_app_analytics_crashes),
+            name = stringResource(Res.string.prefs_analytics_crashes),
             icon = { Icon(Icons.Default.BugReport, null) }
         ) {
             CrashReportsComponent(
                 value = crashReports,
                 onChange = {
                     viewModel.setCrashReports(it)
-                }
+                },
+                enabled = hasPermissions
             )
         }
 
         PrefsDivider()
 
         SettingsGroup(
-            name = stringResource(Res.string.prefs_app_analytics_analytics),
+            name = stringResource(Res.string.prefs_analytics_analytics),
             icon = { Icon(Icons.Default.Warning, null) }
         ) {
             SendAnalyticsComponent(
                 value = sendAnalytics,
-                enabled = crashReports,
+                enabled = crashReports.value && hasPermissions,
                 onChange = {
                     viewModel.setSendAnalytics(it)
                 }
@@ -65,27 +77,29 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
 @Composable
 fun CrashReportsComponent(
     value: State<Boolean>,
+    enabled: Boolean,
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
         reserveIconSpace = true,
-        name = stringResource(Res.string.prefs_app_analytics_crashes_enabled),
+        name = stringResource(Res.string.prefs_analytics_crashes_enabled),
         state = value,
-        onClick = { onChange(!value.value) }
+        onClick = { onChange(!value.value) },
+        enabled = enabled
     )
 }
 
 @Composable
 fun SendAnalyticsComponent(
     value: State<Boolean>,
-    enabled: State<Boolean>,
+    enabled: Boolean,
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
         reserveIconSpace = true,
-        name = stringResource(Res.string.prefs_app_analytics_analytics_enabled),
+        name = stringResource(Res.string.prefs_analytics_analytics_enabled),
         state = value,
-        enabled = enabled.value,
+        enabled = enabled,
         onClick = { onChange(!value.value) }
     )
 }
@@ -96,6 +110,7 @@ private fun PreviewCrashReportsComponent() {
     AppTheme {
         CrashReportsComponent(
             value = remember { mutableStateOf(true) },
+            enabled = true,
             onChange = {}
         )
     }
@@ -107,7 +122,7 @@ private fun PreviewSendAnalyticsComponent() {
     AppTheme {
         SendAnalyticsComponent(
             value = remember { mutableStateOf(true) },
-            enabled = remember { mutableStateOf(true) },
+            enabled = true,
             onChange = {}
         )
     }

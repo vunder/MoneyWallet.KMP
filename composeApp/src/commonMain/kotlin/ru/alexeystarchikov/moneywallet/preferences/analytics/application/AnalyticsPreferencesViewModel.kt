@@ -5,12 +5,15 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 
 class AnalyticsPreferencesViewModel(
-    private val preferenceAccessor: AnalyticsPreferenceAccessor
+    private val preferenceAccessor: AnalyticsPreferenceAccessor,
+    private val permissionsController: PermissionsController
 ) : ViewModel() {
     val crashReports = preferenceAccessor.crashReportsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
@@ -25,4 +28,8 @@ class AnalyticsPreferencesViewModel(
     fun setSendAnalytics(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setSendAnalytics(value)
     }
+
+    fun hasAnalyticsPermissions() = permissionsController.hasAnalyticsPermission()
+
+    fun requestPermissions() = permissionsController.requestAnalyticsPermission()
 }

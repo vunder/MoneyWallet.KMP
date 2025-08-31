@@ -6,10 +6,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.window.DialogProperties
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.prefs_app_analytics
-import moneywallet.composeapp.generated.resources.prefs_app_analytics_collect
-import moneywallet.composeapp.generated.resources.prefs_app_analytics_collect_warning
-import moneywallet.composeapp.generated.resources.prefs_app_analytics_ignore
+import moneywallet.composeapp.generated.resources.prefs_analytics
+import moneywallet.composeapp.generated.resources.prefs_analytics_collect
+import moneywallet.composeapp.generated.resources.prefs_analytics_collect_warning
+import moneywallet.composeapp.generated.resources.prefs_analytics_ignore
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -21,21 +21,21 @@ fun AppAnalyticsDialog(
 ) {
     AlertDialog(
         properties = DialogProperties(dismissOnClickOutside = false, dismissOnBackPress = false),
-        title = { Text(stringResource(Res.string.prefs_app_analytics)) },
-        text = { Text(stringResource(Res.string.prefs_app_analytics_collect_warning)) },
+        title = { Text(stringResource(Res.string.prefs_analytics)) },
+        text = { Text(stringResource(Res.string.prefs_analytics_collect_warning)) },
         onDismissRequest = onDisagree,
         dismissButton = {
             TextButton(
                 onClick = onDisagree
             ) {
-                Text(stringResource(Res.string.prefs_app_analytics_ignore))
+                Text(stringResource(Res.string.prefs_analytics_ignore))
             }
         },
         confirmButton = {
             TextButton(
                 onClick = onAgree
             ) {
-                Text(stringResource(Res.string.prefs_app_analytics_collect))
+                Text(stringResource(Res.string.prefs_analytics_collect))
             }
         }
     )
