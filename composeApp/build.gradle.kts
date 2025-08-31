@@ -679,6 +679,8 @@ compose.desktop {
                         <string>So the user can add information at what place the payment was made</string>
                         <key>NSFaceIDUsageDescription</key>
                         <string>So the user can restrict access to the app</string>
+                        <key>NSUserTrackingUsageDescription</key>
+                        <string>Collect app usage to improve user experience</string>
                         <key>CFBundleIdentifier</key>
                         <string>ru.alexeystarchikov.moneywallet</string>
                         <key>CFBundleShortVersionString</key>

@@ -25,11 +25,27 @@ class ReportDateRangeUnitTest {
     }
 
     @Test
+    fun `month1 at the end of the month`() {
+        calendar = LocalDateTime(2025, 8, 31, 0, 0)
+        val dates = Array(2) { currentLocalDateTime() }
+        ReportDateRange.Months1.getDates(calendar!!, dates)
+        assertDates("01/08/2025", "31/08/2025", dates)
+    }
+
+    @Test
     fun prevMonth() {
         calendar = LocalDateTime(2018, 8, 23, 0, 0)
         val dates = Array(2) { currentLocalDateTime() }
         ReportDateRange.PrevMonth.getDates(calendar!!, dates)
         assertDates("01/07/2018", "31/07/2018", dates)
+    }
+
+    @Test
+    fun `prevMonth at the end of the month`() {
+        calendar = LocalDateTime(2025, 8, 31, 0, 0)
+        val dates = Array(2) { currentLocalDateTime() }
+        ReportDateRange.PrevMonth.getDates(calendar!!, dates)
+        assertDates("01/07/2025", "31/07/2025", dates)
     }
 
     @Test
@@ -41,6 +57,14 @@ class ReportDateRangeUnitTest {
     }
 
     @Test
+    fun `months3 at the end of the month`() {
+        calendar = LocalDateTime(2025, 8, 31, 0, 0)
+        val dates = Array(2) { currentLocalDateTime() }
+        ReportDateRange.Months3.getDates(calendar!!, dates)
+        assertDates("01/06/2025", "31/08/2025", dates)
+    }
+
+    @Test
     fun halfYear() {
         calendar = LocalDateTime(2018, 8, 23, 0, 0)
         val dates = Array(2) { currentLocalDateTime() }
@@ -49,11 +73,27 @@ class ReportDateRangeUnitTest {
     }
 
     @Test
+    fun `halfYear at the end of the month`() {
+        calendar = LocalDateTime(2025, 8, 31, 1, 2)
+        val dates = Array(2) { currentLocalDateTime() }
+        ReportDateRange.HalfYear.getDates(calendar!!, dates)
+        assertDates("01/03/2025", "31/08/2025", dates)
+    }
+
+    @Test
     fun year() {
         calendar = LocalDateTime(2018, 8, 23, 0, 0)
         val dates = Array(2) { currentLocalDateTime() }
         ReportDateRange.Year.getDates(calendar!!, dates)
         assertDates("01/09/2017", "31/08/2018", dates)
+    }
+
+    @Test
+    fun `year at the end of the month`() {
+        calendar = LocalDateTime(2025, 8, 31, 0, 0)
+        val dates = Array(2) { currentLocalDateTime() }
+        ReportDateRange.Year.getDates(calendar!!, dates)
+        assertDates("01/09/2024", "31/08/2025", dates)
     }
 
     private fun assertDates(

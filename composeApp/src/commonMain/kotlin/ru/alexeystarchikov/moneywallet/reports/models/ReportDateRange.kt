@@ -18,7 +18,7 @@ enum class ReportDateRange {
     }
 
     fun getDates(atDate: LocalDateTime, dates: Array<LocalDateTime>) {
-        var date = atDate.date.plus(1, DateTimeUnit.DAY).atEndOfDay()
+        var date = atDate.date.atEndOfDay()
         when {
             this == Months1 -> {
                 dates[1] = LocalDate(date.year, date.month, date.daysInMonth()).atTime(date.time)

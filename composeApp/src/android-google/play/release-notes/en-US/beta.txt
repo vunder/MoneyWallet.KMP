@@ -1,4 +1,5 @@
 Show change amount and percentage in NetWorth, Daily Expenses, Account Balance, and Profit&Loss reports
 Context menu to exclude item from reports in: Projects Report, Tags Report and categories reports
 Categories reports, Projects Report, Tags Report by default show "current month" period
+Fixed report date range when opening report at the last day of the month
 Fixes and updates
