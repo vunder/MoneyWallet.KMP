@@ -45,6 +45,7 @@ import moneywallet.composeapp.generated.resources.ic_account_balance_wallet_blac
 import moneywallet.composeapp.generated.resources.loan_calculator_title
 import moneywallet.composeapp.generated.resources.prefs_about
 import moneywallet.composeapp.generated.resources.prefs_activity_title
+import moneywallet.composeapp.generated.resources.projection
 import moneywallet.composeapp.generated.resources.title_accounts
 import moneywallet.composeapp.generated.resources.title_activity_currencies
 import moneywallet.composeapp.generated.resources.title_activity_reports
@@ -67,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.DashboardScreen
+import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoute
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.ScanQrButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
@@ -217,6 +219,13 @@ fun MainScreen(
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate(ReportRoutes.ReportsListScreen)
+                                }
+                            )
+                            DropdownMenuItem(
+                                text = { ContextMenuText(stringResource(Res.string.projection)) },
+                                onClick = {
+                                    menuExpanded = false
+                                    navController.navigate(MainRoute.Projection)
                                 }
                             )
                             DropdownMenuItem(

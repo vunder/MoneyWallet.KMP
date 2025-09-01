@@ -42,12 +42,14 @@ import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoute
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
+import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
@@ -239,6 +241,10 @@ fun MainNavigation(
             mapViewNavigation(navController)
 
             reportsNavigation(navController)
+
+            composable<MainRoute.Projection> {
+                ProjectionScreen(onGoBack = onGoBack)
+            }
         }
     }
 }

@@ -1028,4 +1028,5 @@
 Удалите неиспользуемые файлы или увеличьте объем хранилища</string>
     <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
 
+    <string name="projection">Прогноз</string>
 </resources>
