@@ -1,15 +1,6 @@
 {
-  "originHash" : "9695143f2852cf3ba5b517e0dd6ab69804335a155061502fe86dc750c71f1658",
+  "originHash" : "c0cead782cd5640906f17be2c359c376e7b1cd4cf44c0e3211226e5118e04dea",
   "pins" : [
-    {
-      "identity" : "appcenter-sdk-apple",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/microsoft/appcenter-sdk-apple.git",
-      "state" : {
-        "revision" : "9308921a2f6ef828cf9fae898ea4f080a81cdf11",
-        "version" : "5.0.6"
-      }
-    },
     {
       "identity" : "measure",
       "kind" : "remoteSourceControl",

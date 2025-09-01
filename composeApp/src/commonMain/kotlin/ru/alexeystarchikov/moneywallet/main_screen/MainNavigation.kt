@@ -224,7 +224,7 @@ fun MainNavigation(
                     categoriesViewModel,
                     projectsViewModel,
                     tagsViewModel,
-                    onGoBack = { navController.navigateUp() }
+                    onGoBack = onGoBack
                 )
             }
 

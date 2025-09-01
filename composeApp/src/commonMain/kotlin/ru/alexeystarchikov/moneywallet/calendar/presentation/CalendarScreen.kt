@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -62,6 +63,7 @@ fun CalendarScreen(
         NoAccountsDialog { openAlertDialogState = false }
 
     Scaffold(
+        modifier = Modifier.imePadding(), // for iOS
         topBar = {
             CalendarToolbar(
                 calendarState = calendarState,
