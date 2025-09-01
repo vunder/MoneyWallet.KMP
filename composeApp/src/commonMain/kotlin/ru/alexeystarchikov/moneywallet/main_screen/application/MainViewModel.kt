@@ -35,7 +35,7 @@ class MainViewModel(
     val isRussian get() = appPreferenceAccessor.isRussian
 
     fun trackScreen(screen: String) {
-            appAnalytics.trackScreen(screen)
+        appAnalytics.trackScreen(screen)
     }
 
     val syncInProgress = syncStatusProvider.syncInProgress

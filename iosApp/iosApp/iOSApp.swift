@@ -67,8 +67,12 @@ struct iOSApp: App {
                 collectStackTraces: true
             )
         })
-        AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String) -> Void in
-            Measure.trackScreenView(name)
+        AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
+            var attrs: [String: AttributeValue] = [:]
+            for (key, value) in attributes {
+                attrs[key] = AttributeValue.string(value)
+            }
+            Measure.trackScreenView(name, attributes: attrs)
         })
         IOSPermissionsControllerKt.requestAppTracking = { (callback: @escaping (KotlinBoolean) -> KotlinUnit) -> Void in
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {

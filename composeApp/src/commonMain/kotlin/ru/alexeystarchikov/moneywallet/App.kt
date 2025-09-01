@@ -135,16 +135,20 @@ fun App() {
                     val listOfValues =
                         if (it.arguments != null)
                             it.destination.arguments
-                                .map { a -> "${a.key}=${a.value.type[it.arguments!!, a.key]}" }
+                                .map { a -> a.key to "${a.value.type[it.arguments!!, a.key]}" }
+                                .toMap()
                         else
-                            emptyList()
-                    val argumentsValues = listOfValues.joinToString(", ")
+                            emptyMap()
+                    val argumentsValues = listOfValues
+                        .map { a -> "${a.key}=${a.value}" }
+                        .joinToString(", ")
                     Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
                     appAnalytics.trackScreen(
-                        it.destination.route?.replace(
+                        name = it.destination.route?.replace(
                             BuildKonfig.APPLICATION_ID,
                             ""
-                        )?.trim('.') ?: ""
+                        )?.trim('.') ?: "",
+                        properties = listOfValues
                     )
                 }
             }
