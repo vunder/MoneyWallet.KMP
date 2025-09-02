@@ -1,10 +1,14 @@
 package ru.alexeystarchikov.moneywallet.projection.application
 
+import dev.mokkery.answering.returns
+import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
@@ -19,12 +23,18 @@ class ProjectionViewModelUnitTest {
     private lateinit var memoProcessorMock: MemoProcessor
     private lateinit var platformMock: Platform
     private lateinit var timeServiceMock: TimeService
+    private lateinit var scheduleDaoMock: ScheduledTransactionDao
 
     private lateinit var sut: ProjectionViewModel
 
     @BeforeTest
     fun setup() {
-        val databaseMock = mock<IMoneyWalletDatabase>()
+        scheduleDaoMock = mock {
+            every { getProjectionFlow() } returns flowOf(emptyList())
+        }
+        val databaseMock = mock<IMoneyWalletDatabase> {
+            every { scheduledTransactionDao } returns scheduleDaoMock
+        }
         preferenceAccessorMock = mock()
         memoProcessorMock = mock()
         platformMock = mock()
