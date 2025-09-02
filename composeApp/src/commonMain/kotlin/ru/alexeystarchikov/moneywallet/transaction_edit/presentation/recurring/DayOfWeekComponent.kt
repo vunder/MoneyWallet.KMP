@@ -37,11 +37,9 @@ fun DayOfWeekComponent(
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
 
-    val items = remember {
-        val w =
-            weekDays.filterIndexed { index, _ -> (index + 1) in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> (index + 1) in (1 until firstDayOfWeek) }
-        w.mapIndexed { i, s -> i to s }.toMap()
-    }
+    // weekDays are always from Monday to Sunday
+    // Required mapping ISO day of week (Sun - Sat) to week day names
+    val items = remember { weekDays.weekDaysToIsoNumber(firstDayOfWeek) }
 
     Column(modifier = modifier.clickable { dropDownMenu = true }) {
         Text(
