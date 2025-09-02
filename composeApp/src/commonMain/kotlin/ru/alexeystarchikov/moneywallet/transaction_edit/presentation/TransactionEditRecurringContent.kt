@@ -39,6 +39,8 @@ fun TransactionEditRecurringContent(
     date: State<TransactionDate>,
     period: State<String>,
     onPeriodChange: (String) -> Unit,
+    firstDayOfWeek: Int,
+    weekDays: List<String>,
     dayOfWeek: State<Int>,
     onDayOfWeekChange: (Int) -> Unit,
     daysOfWeek: State<List<Int>>,
@@ -106,6 +108,8 @@ fun TransactionEditRecurringContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
+                firstDayOfWeek = firstDayOfWeek,
+                weekDays = weekDays,
                 value = dayOfWeek,
                 onValueChange = onDayOfWeekChange
             )
@@ -128,6 +132,8 @@ fun TransactionEditRecurringContent(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 8.dp),
+                firstDayOfWeek = firstDayOfWeek,
+                weekDays = weekDays,
                 value = daysOfWeek,
                 onValueChange = onDaysOfWeekChange
             )
@@ -198,6 +204,8 @@ private fun PreviewTransactionEditRecurringContent() {
             },
             period = remember { mutableStateOf("") },
             onPeriodChange = {},
+            firstDayOfWeek = 1,
+            weekDays = listOf("пн", "вт", "ср", "чт", "пт", "сб", "вс"),
             dayOfWeek = remember { mutableIntStateOf(1) },
             onDayOfWeekChange = {},
             daysOfWeek = remember { mutableStateOf(listOf(0, 2, 6)) },

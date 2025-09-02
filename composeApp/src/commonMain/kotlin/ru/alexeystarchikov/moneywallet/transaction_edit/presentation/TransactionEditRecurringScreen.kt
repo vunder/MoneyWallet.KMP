@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 
@@ -38,6 +39,8 @@ fun TransactionEditRecurringScreen(
     val businessDaysOnly = viewModel.businessDaysOnly.collectAsState()
     val executeAutomatically = viewModel.executeAutomatically.collectAsState()
     val generateNumber = viewModel.generateNumber.collectAsState()
+    val firstDayOfWeek = remember { currentPlatform.firstDayOfWeek }
+    val weekDays = remember { currentPlatform.getWeekNames() }
 
     TransactionEditRecurringContent(
         modifier = modifier.padding(16.dp),
@@ -49,6 +52,8 @@ fun TransactionEditRecurringScreen(
             repeatPeriod.value = it
             it.toIntOrNull()?.let { v -> viewModel.setRepeatPeriod(v) }
         },
+        firstDayOfWeek = firstDayOfWeek,
+        weekDays = weekDays,
         dayOfWeek = dayOfWeek,
         onDayOfWeekChange = viewModel::setDayOfWeek,
         daysOfWeek = daysOfWeek,

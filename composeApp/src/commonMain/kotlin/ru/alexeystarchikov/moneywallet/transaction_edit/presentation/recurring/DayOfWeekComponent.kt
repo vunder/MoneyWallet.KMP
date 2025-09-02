@@ -25,22 +25,21 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.recurring_day_of_week
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun DayOfWeekComponent(
     modifier: Modifier = Modifier,
+    firstDayOfWeek: Int,
+    weekDays: List<String>,
     value: State<Int>,
     onValueChange: (Int) -> Unit
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
 
-    val firstDayOfWeek = remember { currentPlatform.firstDayOfWeek }
     val items = remember {
-        val weekDays = currentPlatform.getWeekNames()
         val w =
-            weekDays.filterIndexed { index, _ -> index in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> index in (1 until firstDayOfWeek) }
+            weekDays.filterIndexed { index, _ -> (index + 1) in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> (index + 1) in (1 until firstDayOfWeek) }
         w.mapIndexed { i, s -> i to s }.toMap()
     }
 
@@ -87,7 +86,9 @@ fun DayOfWeekComponent(
 private fun PreviewDayOfWeekComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DayOfWeekComponent(
-            value = remember { mutableIntStateOf(0) },
+            firstDayOfWeek = 1,
+            weekDays = listOf("пн", "вт", "ср", "чт", "пт", "сб", "вс"),
+            value = remember { mutableIntStateOf(2) },
             onValueChange = {}
         )
     }

@@ -32,22 +32,21 @@ import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.recurring_days_of_week
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun DaysOfWeekComponent(
     modifier: Modifier = Modifier,
+    firstDayOfWeek: Int,
+    weekDays: List<String>,
     value: State<List<Int>>,
     onValueChange: (List<Int>) -> Unit
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
 
-    val firstDayOfWeek = remember { currentPlatform.firstDayOfWeek }
     val items = remember {
-        val weekDays = currentPlatform.getWeekNames()
         val w =
-            weekDays.filterIndexed { index, _ -> index in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> index in (1 until firstDayOfWeek) }
+            weekDays.filterIndexed { index, _ -> (index + 1) in (firstDayOfWeek..7) } + weekDays.filterIndexed { index, _ -> (index + 1) in (1 until firstDayOfWeek) }
         w.mapIndexed { i, s -> i to s }.toMap()
     }
 
@@ -108,7 +107,7 @@ fun DaysOfWeekComponent(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 modifier = Modifier.weight(1f),
-                text = value.value.map { items[it] }.joinToString(", "),
+                text = value.value.joinToString(", ") { items[it].toString() },
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 18.sp
             )
@@ -126,6 +125,8 @@ fun DaysOfWeekComponent(
 private fun PreviewDaysOfWeekComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DaysOfWeekComponent(
+            firstDayOfWeek = 1,
+            weekDays = listOf("пн", "вт", "ср", "чт", "пт", "сб", "вс"),
             value = remember { mutableStateOf(listOf(1, 4)) },
             onValueChange = {}
         )
