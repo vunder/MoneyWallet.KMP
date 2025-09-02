@@ -1041,5 +1041,7 @@ Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
 
     <string name="projection">Projection</string>
+    <string name="projection_months">months</string>
+    <string name="projection_years">years</string>
 
 </resources>

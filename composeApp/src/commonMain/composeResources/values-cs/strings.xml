@@ -1029,4 +1029,6 @@ Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
 
     <string name="projection">Předpověď</string>
+    <string name="projection_months">měsíce</string>
+    <string name="projection_years">roky(let)</string>
 </resources>

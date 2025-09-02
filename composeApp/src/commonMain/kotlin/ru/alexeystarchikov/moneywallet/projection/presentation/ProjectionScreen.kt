@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -13,15 +15,24 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.projection
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
+import ru.alexeystarchikov.moneywallet.projection.domain.Period
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProjectionScreen(
+    viewModel: ProjectionViewModel,
     onGoBack: () -> Unit
 ) {
     Scaffold(
@@ -36,16 +47,35 @@ fun ProjectionScreen(
                     IconButton(onClick = onGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
                     }
+                },
+                actions = {
+                    var expanded by remember { mutableStateOf(false) }
+                    DropdownMenu(
+                        expanded = expanded,
+                        onDismissRequest = { expanded = false }
+                    ) {
+                        val rangePeriod by viewModel.period.collectAsState(Period.Months(0))
+                        ProjectionSlider(
+                            modifier = Modifier.padding(horizontal = 16.dp),
+                            period = rangePeriod,
+                            onFactorChange = viewModel::setFactor
+                        )
+                    }
+                    IconButton(
+                        onClick = { expanded = true }
+                    ) {
+                        Icon(Icons.Default.Settings, null)
+                    }
                 }
             )
         }
     ) { innerPaddings ->
-        LazyColumn(modifier = Modifier.padding(innerPaddings)) {
+        LazyColumn(modifier = Modifier.fillMaxSize().padding(innerPaddings)) {
             stickyHeader {
                 Text("Foo1")
             }
-            items(10) {
-                Text("Item $it")
+            items(100) {
+                Text("Item ${it + 1}")
             }
         }
     }

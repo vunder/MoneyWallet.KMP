@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
+import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
@@ -243,7 +244,11 @@ fun MainNavigation(
             reportsNavigation(navController)
 
             composable<MainRoute.Projection> {
-                ProjectionScreen(onGoBack = onGoBack)
+                val viewModel = koinViewModel<ProjectionViewModel>()
+                ProjectionScreen(
+                    viewModel = viewModel,
+                    onGoBack = onGoBack
+                )
             }
         }
     }
