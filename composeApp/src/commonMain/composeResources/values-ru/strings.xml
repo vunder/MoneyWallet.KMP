@@ -1029,6 +1029,6 @@
     <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
 
     <string name="projection">Прогноз</string>
-    <string name="projection_months">месяцев</string>
-    <string name="projection_years">года(лет)</string>
+    <string name="projection_months">%1$d месяцев</string>
+    <string name="projection_years">%1$d года(лет)</string>
 </resources>

@@ -24,6 +24,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.projection
+import moneywallet.composeapp.generated.resources.projection_months
+import moneywallet.composeapp.generated.resources.projection_years
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
@@ -55,9 +57,23 @@ fun ProjectionScreen(
                         onDismissRequest = { expanded = false }
                     ) {
                         val rangePeriod by viewModel.period.collectAsState(Period.Months(0))
+                        val factor = remember(rangePeriod.count) {
+                            when (rangePeriod) {
+                                is Period.Months -> rangePeriod.count - 1f
+                                is Period.Years -> rangePeriod.count + 10f
+                            }
+                        }
+                        val title = stringResource(
+                            when (rangePeriod) {
+                                is Period.Months -> Res.string.projection_months
+                                is Period.Years -> Res.string.projection_years
+                            },
+                            rangePeriod.count
+                        )
                         ProjectionSlider(
                             modifier = Modifier.padding(horizontal = 16.dp),
-                            period = rangePeriod,
+                            value = factor,
+                            title = title,
                             onFactorChange = viewModel::setFactor
                         )
                     }
