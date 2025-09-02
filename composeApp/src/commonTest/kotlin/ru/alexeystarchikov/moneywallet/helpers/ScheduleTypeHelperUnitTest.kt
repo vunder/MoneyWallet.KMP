@@ -616,6 +616,68 @@ class ScheduleTypeHelperUnitTest {
     }
 
     @Test
+    fun `getNextPayDate for EveryDaysOfWeek of mon-fr`() {
+        // Monday, Sept 1, 2025
+        val repeatPeriod = 2 + 4 + 8 + 16 + 32 // 1, 2, 3, 4, 5
+        val calendar = LocalDateTime(2025, 9, 1, 0, 0)
+
+        // Monday -> Tuesday
+        var date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
+            calendar,
+            calendar,
+            1,
+            repeatPeriod,
+            false,
+            mLocale
+        )
+        assertEquals("02.09.2025", sdf.format(date))
+
+        // Tuesday -> Wednesday
+        date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
+            date,
+            date,
+            1,
+            repeatPeriod,
+            false,
+            mLocale
+        )
+        assertEquals("03.09.2025", sdf.format(date))
+
+        // Wednesday -> Thursday
+        date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
+            date,
+            date,
+            1,
+            repeatPeriod,
+            false,
+            mLocale
+        )
+        assertEquals("04.09.2025", sdf.format(date))
+
+        // Thursday -> Friday
+        date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
+            date,
+            date,
+            1,
+            repeatPeriod,
+            false,
+            mLocale
+        )
+        assertEquals("05.09.2025", sdf.format(date))
+
+        // Friday -> Monday
+        date = ScheduleType.EveryDaysOfWeek.getNextPayDate(
+            date,
+            date,
+            1,
+            repeatPeriod,
+            false,
+            mLocale
+        )
+        assertEquals("08.09.2025", sdf.format(date))
+    }
+
+    @Test
     fun getNextPayDate_EveryDaysOfWeek_BusinessDays() {
         val calendar = LocalDateTime(2018, 2, 1, 0, 0)
         var date: LocalDateTime = ScheduleType.EveryDaysOfWeek.getNextPayDate(

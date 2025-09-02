@@ -99,8 +99,9 @@ fun ScheduleType.getNextPayDate(
         if (payedCount > 0)
             nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
         if (repeatPeriod != null) {
+            // Increasing until reach next available day
             while (true) {
-                // Align day of week number with C# (it is the same as Java: Sunday=1, Monday=2, etc.)
+                // Align day of week number with C# (Sunday=0, Monday=1, Tuesday=2, etc.)
                 val dow = when (val x = nextPayDate.dayOfWeek.isoDayNumber) {
                     7 -> 0
                     else -> x
@@ -121,12 +122,12 @@ fun ScheduleType.getNextPayDate(
         nextPayDate = LocalDate(nextPayDate.year, nextPayDate.month, 1)
             .atTime(startCalendar.time)
         if (repeatPeriod != null) {
+            // Converting day of week to IsoDayNumber
             val dayOfWeek = when (val dow = repeatPeriod and 0xff) {
                 0 -> 7 // Sunday
                 else -> dow
             }
             when (val weekNumber = repeatPeriod shr 8 and 0xff) {
-                // Sunday
                 0 -> while (nextPayDate.dayOfWeek.isoDayNumber != dayOfWeek)
                     nextPayDate =
                         nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
