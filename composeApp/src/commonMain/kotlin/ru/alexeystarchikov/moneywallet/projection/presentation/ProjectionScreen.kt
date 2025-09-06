@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.projection.presentation
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -86,12 +90,27 @@ fun ProjectionScreen(
             )
         }
     ) { innerPaddings ->
+        val items by viewModel.projections.collectAsState(emptyList())
         LazyColumn(modifier = Modifier.fillMaxSize().padding(innerPaddings)) {
-            stickyHeader {
-                Text("Foo1")
-            }
-            items(100) {
-                Text("Item ${it + 1}")
+            items.forEach { group ->
+                stickyHeader {
+                    ProjectionGroupItem(
+                        modifier = Modifier.fillMaxWidth(),
+                        title = group.first.monthTitle,
+                        amount = group.first.amount,
+                        balance = group.first.balance
+                    )
+                }
+                items(group.second.size) {
+                    val item = group.second[it]
+                    Row {
+                        Text("Item ${it + 1}")
+                        Spacer(Modifier.size(8.dp))
+                        Text(item.amount)
+                        Spacer(Modifier.size(18.dp))
+                        Text(item.date)
+                    }
+                }
             }
         }
     }
