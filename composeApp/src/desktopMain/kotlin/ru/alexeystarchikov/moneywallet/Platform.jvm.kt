@@ -67,7 +67,9 @@ class JVMPlatform : Platform {
         calendar[Calendar.DAY_OF_MONTH] = 1
         val mn = (1..12).map {
             calendar[Calendar.MONTH] = it - 1
-            return@map sdf.format(calendar.time)
+            return@map sdf.format(calendar.time).let { x ->
+                x[0].uppercase() + x.substring(1)
+            }
         }
         return mn
     }
