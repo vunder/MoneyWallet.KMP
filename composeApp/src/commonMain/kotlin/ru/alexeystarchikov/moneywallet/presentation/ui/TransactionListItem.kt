@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -49,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
 @Composable
@@ -344,90 +346,105 @@ private fun getDestString(item: TransactionUiModel.DataUiModel): String {
 @Preview//(heightDp = 70)
 @Composable
 fun PreviewIncome() {
-    TransactionListItem(
-        TransactionUiModel.DataUiModel(
-            amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
-            memo = "Monthly salary for Nov 2023",
-            isConfirmed = true,
-            accountName = "CitiBank",
-            categoryName = "Incomes:Salary",
-            projectName = "Work"
-        ),
-        onClick = {}
-    )
+    AppTheme(true) {
+        TransactionListItem(
+            modifier = Modifier.height(70.dp),
+            item = TransactionUiModel.DataUiModel(
+                amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
+                memo = "Monthly salary for Nov 2023",
+                isConfirmed = true,
+                accountName = "CitiBank",
+                categoryName = "Incomes:Salary",
+                projectName = "Work"
+            ),
+            onClick = {}
+        )
+    }
 }
 
 @Preview//(heightDp = 80)
 @Composable
 fun PreviewExpense() {
-    TransactionListItem(
-        TransactionUiModel.DataUiModel(
-            amount = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
-            memo = "Some new clothes",
-            date = TransactionDate(
-                year = 2022,
-                dateText = "15.10",
-                timeText = "15:23",
-                value = currentLocalDateTime()
-            ),
-            hasLocation = true,
-            hasImages = true,
-            isConfirmed = true,
-            accountName = "Test account",
-            receiverName = "C&A",
-            categoryName = "Clothes",
-            projectName = "Wife"
+    AppTheme(true) {
+        TransactionListItem(
+            modifier = Modifier.height(80.dp),
+            item = TransactionUiModel.DataUiModel(
+                amount = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
+                memo = "Some new clothes",
+                date = TransactionDate(
+                    year = 2022,
+                    dateText = "15.10",
+                    timeText = "15:23",
+                    value = currentLocalDateTime()
+                ),
+                hasLocation = true,
+                hasImages = true,
+                isConfirmed = true,
+                accountName = "Test account",
+                receiverName = "C&A",
+                categoryName = "Clothes",
+                projectName = "Wife"
+            )
         )
-    )
+    }
 }
 
 @Preview//(heightDp = 100)
 @Composable
 fun PreviewTransfer() {
-    TransactionListItem(
-        TransactionUiModel.DataUiModel(
-            amount = Amount.TransferAmount("$-532.12", BigDecimal.ZERO, false),
-            memo = "Some new clothes",
-            hasLocation = true,
-            hasImages = true,
-            accountName = "Test account",
-            receiverName = "C&A",
-            categoryName = "Clothes",
-            projectName = "Wife",
-            otherAccountName = "Bank Account",
-            otherAccountType = AccountType.BankAccount
+    AppTheme {
+        TransactionListItem(
+            modifier = Modifier.height(100.dp),
+            item = TransactionUiModel.DataUiModel(
+                amount = Amount.TransferAmount("$-532.12", BigDecimal.ZERO, false),
+                memo = "Some new clothes",
+                hasLocation = true,
+                hasImages = true,
+                accountName = "Test account",
+                receiverName = "C&A",
+                categoryName = "Clothes",
+                projectName = "Wife",
+                otherAccountName = "Bank Account",
+                otherAccountType = AccountType.BankAccount
+            )
         )
-    )
+    }
 }
 
 @Preview//(heightDp = 70)
 @Composable
 fun PreviewIncomeSelected() {
-    TransactionListItem(
-        TransactionUiModel.DataUiModel(
-            amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
-            memo = "Monthly salary for Nov 2023",
-            isConfirmed = true,
-            accountName = "CitiBank",
-            categoryName = "Incomes:Salary",
-            projectName = "Work"
-        ),
-        isSelected = true
-    )
+    AppTheme {
+        TransactionListItem(
+            modifier = Modifier.height(70.dp),
+            item = TransactionUiModel.DataUiModel(
+                amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
+                memo = "Monthly salary for Nov 2023",
+                isConfirmed = true,
+                accountName = "CitiBank",
+                categoryName = "Incomes:Salary",
+                projectName = "Work"
+            ),
+            isSelected = true
+        )
+    }
 }
 
 @Preview//(heightDp = 90)
 @Composable
 fun PreviewTags() {
-    TransactionListItem(
-        TransactionUiModel.DataUiModel(
-            amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
-            memo = "Monthly salary for Nov 2023",
-            isConfirmed = true,
-            accountName = "CitiBank",
-            categoryName = "Incomes:Salary",
-            projectName = "Work",
-            tags = listOf("foo", "Goo", "boo-moo")
+    AppTheme {
+        TransactionListItem(
+            modifier = Modifier.height(90.dp),
+            item = TransactionUiModel.DataUiModel(
+                amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
+                memo = "Monthly salary for Nov 2023",
+                isConfirmed = true,
+                accountName = "CitiBank",
+                categoryName = "Incomes:Salary",
+                projectName = "Work",
+                tags = listOf("foo", "Goo", "boo-moo")
+            )
         )
-    )
+    }
 }

@@ -1,12 +1,10 @@
 package ru.alexeystarchikov.moneywallet.projection.presentation
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -90,26 +88,38 @@ fun ProjectionScreen(
             )
         }
     ) { innerPaddings ->
-        val items by viewModel.projections.collectAsState(emptyList())
+        val projection by viewModel.projections.collectAsState(emptyList())
         LazyColumn(modifier = Modifier.fillMaxSize().padding(innerPaddings)) {
-            items.forEach { group ->
+            projection.forEach { pair ->
+                val group = pair.first
+                val items = pair.second
                 stickyHeader {
                     ProjectionGroupItem(
-                        modifier = Modifier.fillMaxWidth(),
-                        title = group.first.monthTitle,
-                        amount = group.first.amount,
-                        balance = group.first.balance
+                        modifier = Modifier
+                            .fillMaxWidth(),
+                        title = group.monthTitle,
+                        amount = group.amount,
+                        balance = group.balance
                     )
                 }
-                items(group.second.size) {
-                    val item = group.second[it]
-                    Row {
-                        Text("Item ${it + 1}")
-                        Spacer(Modifier.size(8.dp))
-                        Text(item.amount)
-                        Spacer(Modifier.size(18.dp))
-                        Text(item.date)
-                    }
+                items(items.size) {
+                    val item = items[it]
+                    ProjectionItem(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable(onClick = {})
+                            .padding(horizontal = 8.dp, vertical = 10.dp),
+                        date = item.date,
+                        year = item.year,
+                        source = item.source.text(),
+                        dest = item.dest.text(),
+                        receiver = item.receiver,
+                        project = item.project,
+                        memo = item.memo,
+                        amount = item.amount,
+                        account = item.account,
+                        balance = item.balance
+                    )
                 }
             }
         }
