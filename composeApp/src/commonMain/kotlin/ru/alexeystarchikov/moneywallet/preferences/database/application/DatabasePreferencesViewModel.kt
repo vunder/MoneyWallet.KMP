@@ -365,6 +365,7 @@ class DatabasePreferencesViewModel(
                     database.statement("VACUUM") { step() }
                 }
             }
+            dashboardStorage.reset()
             appPreferenceAccessor.readyToRestore()
             appServices.restartApp()
         }
