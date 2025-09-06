@@ -56,7 +56,7 @@ class ProjectionViewModel(
     private val platform: Platform,
     private val timeService: TimeService
 ) : ViewModel() {
-    private val _monthsCountFlow = MutableStateFlow(2)
+    private val _monthsCountFlow = MutableStateFlow(6)
     val monthsCount = _monthsCountFlow.asStateFlow()
     val period = _monthsCountFlow
         .map {
