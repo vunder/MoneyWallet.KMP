@@ -45,6 +45,7 @@ import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.getStartTextOverflow
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
@@ -207,7 +208,7 @@ private fun AmountSelectDialogContentInternal(
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.End,
                 color = MaterialTheme.colorScheme.onSurface,
-                overflow = TextOverflow.StartEllipsis
+                overflow = getStartTextOverflow()
             )
         }
         item(span = { GridItemSpan(4) }) {
