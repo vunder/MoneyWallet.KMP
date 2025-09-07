@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.flowOf
 
 class IOSBiometricSystemManager : BiometricSystemManager {
     override fun getAvailability(): BiometricsAvailability {
-        return BiometricsAvailability.UnknownStatus("Not yet implemented")
+        return BiometricsAvailability.HardwareNotAvailable
     }
 
     override suspend fun tryToAuthenticate() {
