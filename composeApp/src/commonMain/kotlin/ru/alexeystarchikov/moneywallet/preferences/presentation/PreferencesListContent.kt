@@ -8,7 +8,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DataUsage
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.Receipt
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
@@ -29,8 +28,6 @@ import moneywallet.composeapp.generated.resources.prefs_database
 import moneywallet.composeapp.generated.resources.prefs_database_description
 import moneywallet.composeapp.generated.resources.prefs_security
 import moneywallet.composeapp.generated.resources.prefs_security_description
-import moneywallet.composeapp.generated.resources.prefs_shortcuts
-import moneywallet.composeapp.generated.resources.prefs_shortcuts_description
 import moneywallet.composeapp.generated.resources.prefs_sync
 import moneywallet.composeapp.generated.resources.prefs_sync_summary_changes
 import moneywallet.composeapp.generated.resources.prefs_sync_summary_error
@@ -105,16 +102,6 @@ fun PreferencesListContent(
                         icon = { Icon(Icons.Default.Receipt, null) }
                     ) {
                         onScreenClick(PreferenceScreen.Transactions)
-                    }
-                }
-
-                PreferenceScreen.Shortcuts -> {
-                    SettingsClickable(
-                        name = stringResource(Res.string.prefs_shortcuts),
-                        description = stringResource(Res.string.prefs_shortcuts_description),
-                        icon = { Icon(Icons.Default.Link, null) }
-                    ) {
-                        onScreenClick(PreferenceScreen.Shortcuts)
                     }
                 }
 

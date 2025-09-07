@@ -1,0 +1,62 @@
+package ru.alexeystarchikov.moneywallet.di
+
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Link
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
+import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
+import ru.alexeystarchikov.moneywallet.preferences.PreferencePlacementStrategy
+import ru.alexeystarchikov.moneywallet.preferences.VisibilityClass
+import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
+import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
+
+class ShortcutsPreferenceSection : PlatformSpecificPreferenceSection {
+    override val name: String = "shortcuts"
+
+    @Composable
+    override fun title(): String =
+        stringResource(ru.alexeystarchikov.moneywallet.R.string.prefs_shortcuts)
+
+    @Composable
+    override fun description(): String =
+        stringResource(ru.alexeystarchikov.moneywallet.R.string.prefs_shortcuts_description)
+
+    @Composable
+    override fun icon() {
+        Icon(Icons.Default.Link, null)
+    }
+
+    override val placement: PreferenceScreen = PreferenceScreen.Transactions
+    override val placementStrategy: PreferencePlacementStrategy =
+        PreferencePlacementStrategy.After
+    override val visibilityClass: VisibilityClass = VisibilityClass.Regular
+    override val navigationRoute: String = "prefs-shortcuts"
+
+    @Composable
+    override fun Preferences(
+        modifier: Modifier,
+        backStackEntry: NavBackStackEntry,
+        navController: NavHostController
+    ) {
+        val shortcutsViewmodel =
+            koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
+        ShortcutsPreferencesScreen(
+            modifier = modifier,
+            viewModel = shortcutsViewmodel
+        ) { shortcutId ->
+            navController.navigate(
+                if (shortcutId.isNullOrEmpty())
+                    PrefsScreen.ShortcutEditScreen.route
+                else
+                    PrefsScreen.ShortcutEditScreen.edit(shortcutId)
+            )
+        }
+    }
+}

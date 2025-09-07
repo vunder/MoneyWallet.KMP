@@ -4,7 +4,6 @@ sealed class PreferenceScreen {
     data object Security : PreferenceScreen()
     data object Application : PreferenceScreen()
     data object Transactions : PreferenceScreen()
-    data object Shortcuts : PreferenceScreen()
     data object Confirmations : PreferenceScreen()
     data object Database : PreferenceScreen()
     data object Synchronization : PreferenceScreen()
@@ -17,7 +16,6 @@ sealed class PreferenceScreen {
             Security,
             Application,
             Transactions,
-            Shortcuts,
             Confirmations,
             Database,
             Synchronization,
@@ -30,7 +28,6 @@ sealed class PreferenceScreen {
                 "Security" -> Security
                 "Application" -> Application
                 "Transactions" -> Transactions
-                "Shortcuts" -> Shortcuts
                 "Confirmations" -> Confirmations
                 "Database" -> Database
                 "Synchronization" -> Synchronization

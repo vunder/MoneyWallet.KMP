@@ -23,7 +23,6 @@ import moneywallet.composeapp.generated.resources.prefs_confirmations
 import moneywallet.composeapp.generated.resources.prefs_database
 import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_title
 import moneywallet.composeapp.generated.resources.prefs_security
-import moneywallet.composeapp.generated.resources.prefs_shortcuts
 import moneywallet.composeapp.generated.resources.prefs_shortcuts_create
 import moneywallet.composeapp.generated.resources.prefs_shortcuts_edit
 import moneywallet.composeapp.generated.resources.prefs_sync
@@ -55,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.preferences.security.presentation.Securit
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutEditPreferencesScreen
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationLogScreen
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation.SynchronizationPreferencesContent
@@ -93,7 +91,6 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                         PreferenceScreen.Security -> navController.navigate(PrefsScreen.SecurityScreen.route)
                         PreferenceScreen.Application -> navController.navigate(PrefsScreen.ApplicationScreen.route)
                         PreferenceScreen.Transactions -> navController.navigate(PrefsScreen.TransactionsScreen.route)
-                        PreferenceScreen.Shortcuts -> navController.navigate(PrefsScreen.ShortcutsScreen.route)
                         PreferenceScreen.Confirmations -> navController.navigate(PrefsScreen.ConfirmationsScreen.route)
                         PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
                         PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
@@ -219,26 +216,26 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
-            val shortcutsViewmodel =
-                koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
-            PreferenceScaffold(
-                title = stringResource(Res.string.prefs_shortcuts),
-                onGoBack = { navController.navigateUp() }
-            ) { innerPaddings ->
-                ShortcutsPreferencesScreen(
-                    modifier = Modifier.padding(innerPaddings),
-                    viewModel = shortcutsViewmodel
-                ) { shortcutId ->
-                    navController.navigate(
-                        if (shortcutId.isNullOrEmpty())
-                            PrefsScreen.ShortcutEditScreen.route
-                        else
-                            PrefsScreen.ShortcutEditScreen.edit(shortcutId)
-                    )
-                }
-            }
-        }
+//        composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
+//            val shortcutsViewmodel =
+//                koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
+//            PreferenceScaffold(
+//                title = stringResource(Res.string.prefs_shortcuts),
+//                onGoBack = { navController.navigateUp() }
+//            ) { innerPaddings ->
+//                ShortcutsPreferencesScreen(
+//                    modifier = Modifier.padding(innerPaddings),
+//                    viewModel = shortcutsViewmodel
+//                ) { shortcutId ->
+//                    navController.navigate(
+//                        if (shortcutId.isNullOrEmpty())
+//                            PrefsScreen.ShortcutEditScreen.route
+//                        else
+//                            PrefsScreen.ShortcutEditScreen.edit(shortcutId)
+//                    )
+//                }
+//            }
+//        }
 
         composable(
             route = PrefsScreen.ShortcutEditScreen.route + "?shortcutId={shortcutId}",
@@ -549,12 +546,16 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         }
 
         for (customSection in customSections) {
-            composable(route = customSection.navigationRoute) {
+            composable(route = customSection.navigationRoute) { backStackEntry ->
                 PreferenceScaffold(
                     title = customSection.title(),
                     onGoBack = { navController.navigateUp() }
                 ) { innerPaddings ->
-                    customSection.Preferences(Modifier.padding(innerPaddings))
+                    customSection.Preferences(
+                        modifier = Modifier.padding(innerPaddings),
+                        backStackEntry = backStackEntry,
+                        navController = navController
+                    )
                 }
             }
         }

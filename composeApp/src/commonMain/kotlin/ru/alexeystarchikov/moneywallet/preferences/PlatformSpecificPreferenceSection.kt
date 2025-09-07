@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.preferences
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavHostController
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 
 interface PlatformSpecificPreferenceSection {
@@ -23,5 +25,9 @@ interface PlatformSpecificPreferenceSection {
     val navigationRoute: String
 
     @Composable
-    fun Preferences(modifier: Modifier)
+    fun Preferences(
+        modifier: Modifier,
+        backStackEntry: NavBackStackEntry,
+        navController: NavHostController
+    )
 }

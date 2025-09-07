@@ -27,7 +27,6 @@ sealed class PrefsScreen(val route: String) {
 
     data object ApplicationScreen : PrefsScreen("prefs-application")
     data object TransactionsScreen : PrefsScreen("prefs-transactions")
-    data object ShortcutsScreen : PrefsScreen("prefs-shortcuts")
     data object ShortcutEditScreen : PrefsScreen("prefs-shortcut-edit") {
         fun edit(shortcutId: String) = buildString {
             append(route)
