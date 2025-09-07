@@ -32,6 +32,7 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
+import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionSummaryModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,8 +89,21 @@ fun ProjectionScreen(
             )
         }
     ) { innerPaddings ->
-        val projection by viewModel.projections.collectAsState(emptyList())
+        val state by viewModel.uiState.collectAsState(ProjectionSummaryModel.EMPTY to emptyList())
+        val summary = state.first
+        val projection = state.second
         LazyColumn(modifier = Modifier.fillMaxSize().padding(innerPaddings)) {
+            if (summary != ProjectionSummaryModel.EMPTY) {
+                item {
+                    ProjectionSummary(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp),
+                        projectedTotal = summary.total,
+                        projectedBalance = summary.balance
+                    )
+                }
+            }
             projection.forEach { pair ->
                 val group = pair.first
                 val items = pair.second
@@ -119,6 +133,17 @@ fun ProjectionScreen(
                         amount = item.amount,
                         account = item.account,
                         balance = item.balance
+                    )
+                }
+            }
+            if (summary != ProjectionSummaryModel.EMPTY) {
+                item {
+                    ProjectionSummary(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp),
+                        projectedTotal = summary.total,
+                        projectedBalance = summary.balance
                     )
                 }
             }

@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionGroup
+import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionSummaryModel
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionTransactionUiModel
 import ru.alexeystarchikov.moneywallet.reports.models.UIText
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -181,7 +182,9 @@ class ProjectionViewModel(
             .groupBy { x -> groupingDateFormat.format(x.transaction.nextPayDate) }
             .map { group ->
                 val projectionTransactions = group.value.map {
-                    balance += it.transaction.amount
+                    val currency = currencies[it.transaction.accountId]!!
+                    val rate = rates[currency.id]!!
+                    balance += it.transaction.amount.multiply(BigDecimal.fromDouble(rate))
                     ProjectionTransactionUiModel(
                         date = dateProvider(it.transaction.nextPayDate),
                         year = yearProvider(it.transaction.nextPayDate),
@@ -238,6 +241,61 @@ class ProjectionViewModel(
             }
     }
 
+    val summary = _schedules
+        .map { getSummary(it) }
+
     val projections = _schedules
         .map { getProjectedTransactions(it) }
+
+    private suspend fun getSummary(scheduledTransactions: List<ScheduleDetails>): ProjectionSummaryModel {
+        val balanceQuery = "SELECT total(Amount * (" +
+                SQLQueryHelper.getCurrencyRateStatementForCurrency(
+                    "CurrencyCurrencyID",
+                    "'now'"
+                ) +
+                ")) FROM \"Transaction\" " +
+                "LEFT JOIN Account ON Account.ConsiderBalance=1 AND Account.AccountID=\"Transaction\".AccountAccountID " +
+                "WHERE Date<?"
+        val initialDate = DateTypeConverter.toString(
+            timeService.getLocalDate().plus(1, DateTimeUnit.DAY).atTime(0, 0)
+        )
+        val balance = database.transactionDao.sumTransactions(RoomRawQuery(balanceQuery) {
+            it.bindText(
+                1,
+                initialDate
+            )
+        })
+        val currencies = mutableMapOf<Uuid, Currency>()
+        val rates = mutableMapOf<Uuid, Double>()
+        val mainCurrency = database.currencyRepo.mainCurrency.first()
+
+        val total = scheduledTransactions
+            .onEach { item ->
+                if (!currencies.containsKey(item.transaction.accountId)) {
+                    val currency = database.currencyDao.getForAccount(item.transaction.accountId)!!
+                    currencies[item.transaction.accountId] = currency
+                    if (!rates.containsKey(currency.id)) {
+                        val rate = database.currencyRateDao.getRateForCurrency(currency.id)
+                        rates[currency.id] = rate
+                    }
+                }
+            }
+            .sumBigDecimal {
+                val currency = currencies[it.transaction.accountId]!!
+                val rate = rates[currency.id]!!
+                it.transaction.amount.multiply(BigDecimal.fromDouble(rate))
+            }
+
+        return ProjectionSummaryModel(
+            total = mainCurrency.amountToText(total),
+            balance = mainCurrency.amountToText(balance.add(total))
+        )
+    }
+
+    val uiState = _schedules
+        .map {
+            val summary = getSummary(it)
+            val projection = getProjectedTransactions(it)
+            summary to projection
+        }
 }

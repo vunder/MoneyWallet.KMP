@@ -1043,5 +1043,7 @@ Delete unused files or increase storage capacity</string>
     <string name="projection">Projection</string>
     <string name="projection_months">%1$d months</string>
     <string name="projection_years">%1$d years</string>
+    <string name="projection_scheduled_balance">Scheduled balance</string>
+    <string name="projection_total">Total</string>
 
 </resources>

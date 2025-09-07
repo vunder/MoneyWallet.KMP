@@ -1031,4 +1031,6 @@
     <string name="projection">Прогноз</string>
     <string name="projection_months">%1$d месяцев</string>
     <string name="projection_years">%1$d года(лет)</string>
+    <string name="projection_scheduled_balance">Баланс по плану</string>
+    <string name="projection_total">Итого</string>
 </resources>

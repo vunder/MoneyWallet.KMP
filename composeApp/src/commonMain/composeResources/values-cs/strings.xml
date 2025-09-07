@@ -1031,4 +1031,6 @@ Delete unused files or increase storage capacity</string>
     <string name="projection">Předpověď</string>
     <string name="projection_months">%1$d měsíce</string>
     <string name="projection_years">%1$d roky(let)</string>
+    <string name="projection_scheduled_balance">Plánovaný zůstatek</string>
+    <string name="projection_total">Celkem</string>
 </resources>
