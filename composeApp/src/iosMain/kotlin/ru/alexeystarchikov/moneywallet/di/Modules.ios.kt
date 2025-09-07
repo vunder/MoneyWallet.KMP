@@ -97,27 +97,26 @@ actual val platformModule = module {
     factory<ShortcutsProvider> {
         object : ShortcutsProvider {
             override fun shortcutsSupported(): Boolean {
-                TODO("Not yet implemented")
+                return false
             }
 
             override fun pinningSupported(): Boolean {
-                TODO("Not yet implemented")
+                return false
             }
 
             override fun getShortcuts(): List<ShortcutsInfo> {
-                TODO("Not yet implemented")
+                return emptyList()
             }
 
             override fun getById(id: String): ShortcutsInfo? {
-                TODO("Not yet implemented")
+                return null
             }
 
             override fun canAddMoreShortcuts(): Boolean {
-                TODO("Not yet implemented")
+                return false
             }
 
             override fun pin(id: String) {
-                TODO("Not yet implemented")
             }
 
             override fun add(
@@ -126,7 +125,7 @@ actual val platformModule = module {
                 transaction: Transaction,
                 tags: List<String?>?
             ): String {
-                TODO("Not yet implemented")
+                return ""
             }
 
             override fun update(
@@ -136,19 +135,15 @@ actual val platformModule = module {
                 transaction: Transaction,
                 tags: List<String?>?
             ) {
-                TODO("Not yet implemented")
             }
 
             override fun remove(id: String) {
-                TODO("Not yet implemented")
             }
 
             override fun installQrCodeScanShortcut() {
-//                TODO("Not yet implemented")
             }
 
             override fun removeQrCodeScanShortcut() {
-//                TODO("Not yet implemented")
             }
         }
     }

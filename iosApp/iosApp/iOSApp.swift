@@ -80,7 +80,7 @@ struct iOSApp: App {
                 ATTrackingManager.requestTrackingAuthorization { status in
                     print("[ATTrackingManager] request result is \(status)")
                     let allowed = status == .authorized
-                    callback(KotlinBoolean(bool: allowed))
+                    let _ = callback(KotlinBoolean(bool: allowed))
                 }
             }
         }
