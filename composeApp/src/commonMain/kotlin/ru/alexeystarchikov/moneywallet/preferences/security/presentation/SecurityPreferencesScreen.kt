@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_security_biometrics
@@ -70,16 +71,19 @@ fun SecurityPreferencesScreen(
                     enabled = passwordProtection,
                     onChange = {
                         coroutineScope.launch {
-                            biometricManager.tryToAuthenticate()
                             biometricManager.authenticationResult.collect { result ->
                                 if (result is BiometricResult.Success)
-                                    viewModel.setUseBiometric(true)
+                                    viewModel.setUseBiometric(it)
                                 else {
-                                    viewModel.setUseBiometric(false)
+                                    viewModel.setUseBiometric(useBiometric.value)
                                     if (result is BiometricResult.Error)
                                         snackbarHostState.showSnackbar(result.error)
                                 }
+                                cancel()
                             }
+                        }
+                        coroutineScope.launch {
+                            biometricManager.tryToAuthenticate()
                         }
                     }
                 )
