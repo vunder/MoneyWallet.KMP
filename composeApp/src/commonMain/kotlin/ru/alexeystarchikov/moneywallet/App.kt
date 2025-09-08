@@ -17,7 +17,9 @@ import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.jetbrains.compose.ui.tooling.preview.Preview
@@ -29,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -162,12 +165,15 @@ fun App() {
                     showAppRateDialog.value = true
             }
         }
-
         CompositionLocalProvider(
             LocalSubscriptionHelper provides localSubscriptionHelper,
             LocalSnackbarHostState provides snackbarHostState
         ) {
-
+            val securityPreferenceAccessor = koinInject<SecurityPreferenceAccessor>()
+            val passwordProtection = runBlocking {
+                securityPreferenceAccessor.passwordProtectionFlow.first()
+            }
+            Log.d("", "App.kt $passwordProtection")
             var appGoBack by remember { mutableStateOf(false) }
             if (appGoBack) {
                 appGoBack = false
@@ -177,7 +183,7 @@ fun App() {
 
             MainNavigation(
                 navController = navController,
-                usePinProtection = false,//passwordProtection && (isRoot || lockInBackground),
+                usePinProtection = passwordProtection,
                 onGoBack = {
                     if (!navController.navigateUp())
                         appGoBack = true

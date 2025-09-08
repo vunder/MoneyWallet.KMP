@@ -6,7 +6,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -21,12 +20,15 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.savedstate.read
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
@@ -34,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
 import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -69,14 +72,26 @@ fun MainNavigation(
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
+    val useAuthenticationNavGraph = remember { mutableStateOf(usePinProtection) }
+    val shouldNavigateToAuthentication = remember { mutableStateOf(usePinProtection) }
     val pinAskViewModel = koinViewModel<PinAskViewModel>()
     val lockInBackground = remember { mutableStateOf(false) }
     OnLifecycleEvent { _, e ->
+        Log.d(
+            "",
+            "MainNavigation OnLifecycleEvent e=$e route=${navController.currentDestination?.route} shouldNavigateToAuthentication=${shouldNavigateToAuthentication.value} useAuthenticationNavGraph=${useAuthenticationNavGraph.value}"
+        )
         if (e == Lifecycle.Event.ON_RESUME
             && lockInBackground.value
             && navController.currentDestination?.route != "enter-pin"
         ) {
-            navController.navigate("auth-graph")
+            Log.d(
+                "",
+                "MainNavigation OnLifecycleEvent ON_RESUME shouldNavigateToAuthentication=${shouldNavigateToAuthentication.value} route=${navController.currentDestination?.route}"
+            )
+            if (shouldNavigateToAuthentication.value)
+                navController.navigate("auth-graph")
+            shouldNavigateToAuthentication.value = true
         }
     }
     LaunchedEffect(Unit) {
@@ -87,7 +102,7 @@ fun MainNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = if (usePinProtection) "auth-graph" else "main-graph"
+        startDestination = if (useAuthenticationNavGraph.value) "auth-graph" else "main-graph"
     ) {
         navigation(
             route = "auth-graph",
@@ -96,6 +111,7 @@ fun MainNavigation(
             composable(
                 route = "enter-pin"
             ) {
+                Log.d("", "auth-graph - enter-pin")
                 val viewModel = koinViewModel<PinAskViewModel>()
 
                 PinBackHandler()
@@ -103,7 +119,9 @@ fun MainNavigation(
                 Scaffold(
                     snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
                 ) { innerPaddings ->
-                    val useBiometrics = viewModel.useBiometrics.collectAsState(false)
+                    val useBiometrics = runBlocking {
+                        viewModel.useBiometrics.first()
+                    }
 
                     PinEnterScreen(
                         modifier = Modifier
@@ -112,6 +130,13 @@ fun MainNavigation(
                         mode = PinEnterMode.Ask,
                         isCorrect = viewModel::isCorrectPin,
                         onEnter = {
+                            if (currentPlatform.platform == "ios") {
+                                // On iOS FaceID changes lifecycle, app goes to PAUSE
+                                // therefore, need to skip one round of auth navigation
+                                shouldNavigateToAuthentication.value = false
+                                useAuthenticationNavGraph.value = false
+                            }
+
                             if (navController.previousBackStackEntry == null) {
                                 navController.navigate("main-graph") {
                                     popUpTo("auth-graph") {
@@ -122,7 +147,7 @@ fun MainNavigation(
                                 navController.popBackStack()
                             }
                         },
-                        useBiometrics = useBiometrics.value
+                        useBiometrics = useBiometrics
                     )
                 }
             }

@@ -181,7 +181,7 @@ open class TransactionEditViewModel(
     }
 
     fun setCanTrackLocation(value: Boolean) {
-        Log.d("TransactionEditViewModel1", "setCanTrackLocation $value")
+        Log.d("TransactionEditViewModel", "setCanTrackLocation $value")
         savedStateHandle["can-track-location"] = value
         if (!value)
             savedStateHandle["location-data"] = LocationData.NoLocation.convert()
@@ -840,7 +840,6 @@ ${item.name}"""
                 _locationData_typed.map { it is LocationData.Removed }
                     .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), false)
             ) { editMode, duplicate, removed -> (!editMode || duplicate) && !removed }
-                .onEach { Log.d("TransactionEditViewModel1", "onEach combine $it") }
                 .filter { it }
                 .flatMapLatest {
                     combine(
@@ -856,24 +855,16 @@ ${item.name}"""
                 ) { autoCollect, isManual -> autoCollect && !isManual }
                 .combine(_canTrackLocation) { autoCollectAndNotManual, canTrack -> autoCollectAndNotManual && canTrack }
                 .flatMapLatest {
-                    Log.d("TransactionEditViewModel1", "flatMapLatest $it")
                     if (it) locationObserver.locations else flowOf(null)
                 }
-                .onEach { Log.d("TransactionEditViewModel1", "onEach location $it") }
                 .filterNotNull()
                 .collect {
-                    Log.d("TransactionEditViewModel1", "provider=${it.source}")
                     savedStateHandle["location-data"] = LocationData.from(it).convert()
                 }
         }
 
-        viewModelScope.launch {
-            _locationData.collect { Log.d("TransactionEditViewModel1", "LocationData=$it") }
-        }
-
         eventsReceiver.subscribe<ReceiptInfo.Success> {
             GlobalBus.dropEvent(it::class)
-            Log.d("", "Receipt info within TransactionEditViewModel1 $it")
             handleReceiptInfo(it)
         }
     }

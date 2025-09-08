@@ -252,6 +252,7 @@ kotlin {
             implementation(compose.animationGraphics)
 
             implementation(libs.lifecycle.viewmodel)
+//            implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.viewmodel.savedstate)
             implementation(libs.lifecycle.runtime.compose)
 
