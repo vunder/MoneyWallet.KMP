@@ -173,7 +173,6 @@ fun App() {
             val passwordProtection = runBlocking {
                 securityPreferenceAccessor.passwordProtectionFlow.first()
             }
-            Log.d("", "App.kt $passwordProtection")
             var appGoBack by remember { mutableStateOf(false) }
             if (appGoBack) {
                 appGoBack = false

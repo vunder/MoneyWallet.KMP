@@ -28,7 +28,6 @@ import me.kosert.flowbus.subscribe
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
@@ -77,18 +76,10 @@ fun MainNavigation(
     val pinAskViewModel = koinViewModel<PinAskViewModel>()
     val lockInBackground = remember { mutableStateOf(false) }
     OnLifecycleEvent { _, e ->
-        Log.d(
-            "",
-            "MainNavigation OnLifecycleEvent e=$e route=${navController.currentDestination?.route} shouldNavigateToAuthentication=${shouldNavigateToAuthentication.value} useAuthenticationNavGraph=${useAuthenticationNavGraph.value}"
-        )
         if (e == Lifecycle.Event.ON_RESUME
             && lockInBackground.value
             && navController.currentDestination?.route != "enter-pin"
         ) {
-            Log.d(
-                "",
-                "MainNavigation OnLifecycleEvent ON_RESUME shouldNavigateToAuthentication=${shouldNavigateToAuthentication.value} route=${navController.currentDestination?.route}"
-            )
             if (shouldNavigateToAuthentication.value)
                 navController.navigate("auth-graph")
             shouldNavigateToAuthentication.value = true
@@ -111,7 +102,6 @@ fun MainNavigation(
             composable(
                 route = "enter-pin"
             ) {
-                Log.d("", "auth-graph - enter-pin")
                 val viewModel = koinViewModel<PinAskViewModel>()
 
                 PinBackHandler()
