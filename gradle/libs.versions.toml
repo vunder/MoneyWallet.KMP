@@ -11,7 +11,6 @@ biometric = "1.1.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
 compose-calendar = "2.8.0"
-compose-investigator = "1.5.11-0.2.1"
 build-konfig = "0.17.1"
 constraintlayout-compose-multiplatform = "0.6.0"
 constraintlayout-compose-android = "1.1.1"
@@ -216,7 +215,6 @@ kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref =
 composeHotReload = { id = "org.jetbrains.compose.hot-reload", version.ref = "compose-hotreload" }
 
 buildKonfig = { id = "com.codingfeline.buildkonfig", version.ref = "build-konfig" }
-composeInvestigator = { id = "land.sungbin.composeinvestigator", version.ref = "compose-investigator" }
 googlePublish = { id = "com.github.triplet.play", version.ref = "google-publish" }
 googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
 gradleVersions = { id = "com.github.ben-manes.versions", version.ref = "gradle-versions" }

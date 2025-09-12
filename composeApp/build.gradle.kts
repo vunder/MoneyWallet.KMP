@@ -24,8 +24,6 @@ plugins {
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
 
-    alias(libs.plugins.composeInvestigator) apply false
-
     alias(libs.plugins.sh.measure.android.gradle) apply false
 
     alias(libs.plugins.test.kover)
