@@ -112,14 +112,14 @@ class IOSSynchronizationStatusProvider(
         thread.start()
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean) {
+    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) {
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!wifiOnly || !status.isMetered)) {
                 val worker = IOSSynchronizationWorker(
                     options = SynchronizationOptions.auto(
-                        userId = "",
-                        authHeader = "",
+                        userId = authUserId,
+                        authHeader = authHeader,
                         wifiOnly = wifiOnly
                     ),
                     syncService = syncService,

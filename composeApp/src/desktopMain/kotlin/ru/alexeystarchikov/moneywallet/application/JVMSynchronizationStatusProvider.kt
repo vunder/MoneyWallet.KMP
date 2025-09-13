@@ -105,15 +105,15 @@ class JVMSynchronizationStatusProvider(
         thread.start()
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean) {
+    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) {
         // Checking connectivity type and if autosync is enabled for none-wifi connection
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!wifiOnly || !status.isMetered)) {
                 val thread = JVMSynchronizationWorker(
                     options = SynchronizationOptions.auto(
-                        userId = "",
-                        authHeader = "",
+                        userId = authUserId,
+                        authHeader = authHeader,
                         wifiOnly = wifiOnly
                     ),
                     syncService = syncService,

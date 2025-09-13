@@ -62,10 +62,12 @@ class AndroidSynchronizationStatusProvider(
         }
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean) {
+    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) {
         try {
             SynchronizationWorker.launchOnce(
                 context,
+                userId = authUserId,
+                authHeader = authHeader,
                 forceHideNotification = true,
                 autoLaunch = true,
                 wifiOnly = wifiOnly

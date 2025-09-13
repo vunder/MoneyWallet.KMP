@@ -20,7 +20,7 @@ interface SynchronizationStatusProvider {
      * Run sync when autosync is on and there were changes
      * Do not keep sync notification
      */
-    fun singleAutoLaunch(wifiOnly: Boolean)
+    fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String = "", authHeader: String = "")
     fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean)
     fun cancelPeriodical()
 

@@ -129,12 +129,14 @@ fun main() {
     CoroutineScope(Dispatchers.IO).launch {
         if (syncPreferenceAccessor.syncEnabledFlow.first()) {
             val connectivity = koin.get<Connectivity>()
+            val autoSyncWifiOnlyFlow = syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
             if (connectivity.status().isConnected) {
                 val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
                 if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
-                    koin.get<SynchronizationStatusProvider>().manualLaunch(
+                    koin.get<SynchronizationStatusProvider>().singleAutoLaunch(
                         authUserId = authWrapper.userId,
-                        authHeader = authWrapper.authHeader
+                        authHeader = authWrapper.authHeader,
+                        wifiOnly = autoSyncWifiOnlyFlow
                     )
                 }
             } else {
@@ -142,9 +144,10 @@ fun main() {
                 connectivity.statusUpdates.filter { it.isConnected }.take(1).collect {
                     val authWrapper = koin.getOrNull<AuthLayerWrapper>(named("GenericSync"))
                     if (authWrapper?.initialize(false) == true && syncPreferenceAccessor.autoSyncEnabledFlow.first()) {
-                        koin.get<SynchronizationStatusProvider>().manualLaunch(
+                        koin.get<SynchronizationStatusProvider>().singleAutoLaunch(
                             authUserId = authWrapper.userId,
-                            authHeader = authWrapper.authHeader
+                            authHeader = authWrapper.authHeader,
+                            wifiOnly = autoSyncWifiOnlyFlow
                         )
                     }
                 }
