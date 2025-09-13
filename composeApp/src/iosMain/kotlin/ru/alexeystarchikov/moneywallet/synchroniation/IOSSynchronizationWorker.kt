@@ -826,7 +826,7 @@ class IOSSynchronizationWorker(
 //            notificationManager.cancel(notificationId)
 //            return
 //        }
-//
+
 //        // Create an Intent for the activity you want to start
 //        val resultIntent = Intent(applicationContext, SignInHandlerActivity::class.java).apply {
 //            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
