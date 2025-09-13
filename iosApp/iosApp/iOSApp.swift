@@ -74,13 +74,17 @@ struct iOSApp: App {
             }
             Measure.trackScreenView(name, attributes: attrs)
         })
-        IOSPermissionsControllerKt.requestAppTracking = { (callback: @escaping (KotlinBoolean) -> KotlinUnit) -> Void in
+        IOSPermissionsControllerKt.requestAppTracking = { (callback: @escaping (KotlinBoolean?) -> KotlinUnit) -> Void in
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 print("[ATTrackingManager] will request permission")
                 ATTrackingManager.requestTrackingAuthorization { status in
                     print("[ATTrackingManager] request result is \(status)")
-                    let allowed = status == .authorized
-                    let _ = callback(KotlinBoolean(bool: allowed))
+                    if (status == .notDetermined) {
+                        let _ = callback(nil)
+                    } else {
+                        let allowed = status == .authorized
+                        let _ = callback(KotlinBoolean(bool: allowed))
+                    }
                 }
             }
         }

@@ -63,6 +63,7 @@ class IOSPermissionsController : PermissionsController, AutoCloseable {
     }
 
     override fun requestNotificationsPermissions() {
+        Log.d("", "Requesting notification permissions")
         UNUserNotificationCenter.currentNotificationCenter()
             .getNotificationSettingsWithCompletionHandler { status ->
                 val statusResult = status?.authorizationStatus ?: UNAuthorizationStatusNotDetermined
@@ -179,4 +180,4 @@ class IOSPermissionsController : PermissionsController, AutoCloseable {
 
 private const val CNAuthorizationStatusLimited: Long = 4
 
-lateinit var requestAppTracking: (callback: (Boolean) -> Unit) -> Unit
+lateinit var requestAppTracking: (callback: (Boolean?) -> Unit) -> Unit

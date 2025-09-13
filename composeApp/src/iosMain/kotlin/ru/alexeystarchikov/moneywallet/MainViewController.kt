@@ -3,8 +3,11 @@ package ru.alexeystarchikov.moneywallet
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.window.ComposeUIViewController
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -23,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
+@OptIn(DelicateCoroutinesApi::class)
 fun MainViewController() = ComposeUIViewController(
     configure = {
         initKoin()
@@ -66,18 +70,40 @@ fun MainViewController() = ComposeUIViewController(
     LaunchedEffect(Unit) {
         val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
         val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
-        when (ATTrackingManager.trackingAuthorizationStatus) {
-            platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined ->
-                CoroutineScope(Dispatchers.Main).launch {
-                    requestAppTracking {
-                        if (it) {
-                            appTracerConfigurator.init(analyticReports, crashReports)
+        val channel = Channel<Boolean>()
+        while (!channel.isClosedForReceive) {
+            Log.d("", "request iteration")
+            when (ATTrackingManager.trackingAuthorizationStatus) {
+                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined ->
+                    CoroutineScope(Dispatchers.Main).launch {
+                        requestAppTracking {
+                            if (it == true) {
+                                appTracerConfigurator.init(analyticReports, crashReports)
+                            }
+                            CoroutineScope(Dispatchers.Default).launch {
+                                channel.send(it != null)
+                            }
                         }
                     }
-                }
 
-            platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusAuthorized ->
-                appTracerConfigurator.init(analyticReports, crashReports)
+                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusAuthorized ->
+                    CoroutineScope(Dispatchers.Default).launch {
+                        appTracerConfigurator.init(analyticReports, crashReports)
+                        channel.send(true)
+                    }
+
+                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined ->
+                    CoroutineScope(Dispatchers.Default).launch {
+                        delay(1000)
+                        channel.send(false)
+                    }
+            }
+            val trackingRequestedOrAllowed = channel.receive()
+            Log.d("", "request iteration - result $trackingRequestedOrAllowed")
+            if (trackingRequestedOrAllowed) {
+                Log.d("", "request iteration - closing channel")
+                channel.close()
+            }
         }
     }
 
