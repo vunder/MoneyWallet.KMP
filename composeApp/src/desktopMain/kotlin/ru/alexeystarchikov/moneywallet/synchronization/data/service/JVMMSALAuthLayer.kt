@@ -20,6 +20,8 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.net.URI
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Instant
 
 class JVMMSALAuthLayer(
@@ -161,9 +163,13 @@ class JVMMSALAuthLayer(
         CrashesHelper.logError(this, properties)
     }
 
+    @OptIn(ExperimentalEncodingApi::class)
     private fun IAuthenticationResult.getUserId(): String {
         val parts = this.idToken().split('.')
-        val payload = String(java.util.Base64.getDecoder().decode(parts[1]))
+        val payloadToDecode = parts[1].trim()
+        val decodedBytes =
+            Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(payloadToDecode)
+        val payload = decodedBytes.decodeToString()
         val jsonObject = Json.decodeFromString<JsonObject>(payload)
         return jsonObject["sub"].toString()
     }

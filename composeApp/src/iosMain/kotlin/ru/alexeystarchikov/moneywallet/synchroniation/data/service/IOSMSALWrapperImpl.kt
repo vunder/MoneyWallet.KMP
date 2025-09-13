@@ -240,7 +240,10 @@ class IOSMSALWrapperImpl(
 
     private fun MSALResult.getUserId(): String {
         val parts = (this.idToken ?: "").split('.')
-        val payload = Base64.decode(parts[1]).decodeToString()
+        val payloadToDecode = parts[1].trim()
+        val decodedBytes =
+            Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(payloadToDecode)
+        val payload = decodedBytes.decodeToString()
         val jsonObject = Json.decodeFromString<JsonObject>(payload)
         return jsonObject["sub"].toString()
     }
