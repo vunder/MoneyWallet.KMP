@@ -205,7 +205,8 @@ fun AccountDetailsScreen(
                                 } else {
                                     DrawableResource(
                                         drawableRes = account.type.getImageResource(),
-                                        modifier = Modifier.size(40.dp)
+                                        modifier = Modifier.size(40.dp),
+                                        tint = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
                                 Column(
