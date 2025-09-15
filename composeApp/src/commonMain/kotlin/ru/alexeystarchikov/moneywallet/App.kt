@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -45,15 +46,29 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
+import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 
 lateinit var localSubscriptionHelper: SubscriptionHelper
 
 @Composable
-@Preview
 fun App() {
-    AppTheme {
+    var theme: Theme? = null
+    val koin = KoinPlatform.getKoin()
+    runBlocking {
+        val appPrefs = koin.get<ApplicationPreferenceAccessor>()
+        val language = appPrefs.languageFlow.first()
+//        if (language != "System" && language != "Default" && language.contains('-')) {
+//            val parts = language.split('-')
+//            java.util.Locale.setDefault(java.util.Locale(parts[0], parts[1]))
+//        }
+
+        theme = appPrefs.themeFlow.first()
+//        useDynamicColors = appPrefs.useDynamicColorFlow.first()
+    }
+
+    AppTheme(useDarkTheme = theme?.toBool()) {
         koinInject<PermissionsController>().requestNotificationsPermissions()
 
         val navController = rememberNavController()

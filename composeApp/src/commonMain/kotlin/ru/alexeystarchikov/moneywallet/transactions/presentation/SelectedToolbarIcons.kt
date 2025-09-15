@@ -10,6 +10,7 @@ import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
@@ -37,7 +38,8 @@ fun RowScope.SelectedToolbarIcons(
             DrawableResource(
                 modifier = Modifier.size(InputChipDefaults.AvatarSize),
                 drawableRes = Res.drawable.ic_confirmed_black_24dp,
-                contentDescription = stringResource(Res.string.transaction_confirm)
+                contentDescription = stringResource(Res.string.transaction_confirm),
+                tint = MaterialTheme.colorScheme.onSurface
             )
         }
     // Delete
