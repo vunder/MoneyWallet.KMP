@@ -610,7 +610,7 @@ dependencies {
     googleImplementation(libs.play.review.ktx)
     googleImplementation(libs.maps.compose)
     googleImplementation(libs.maps.compose.util)
-    googleImplementation(libs.constraintlayout.kmp) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
+    googleImplementation(libs.constraintlayout.android) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
     //RuStore
     rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.review)
@@ -630,7 +630,7 @@ dependencies {
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation(libs.hms.appservice)
     huaweiImplementation(libs.hms.scanplus)
-    huaweiImplementation(libs.constraintlayout.kmp) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
+    huaweiImplementation(libs.constraintlayout.android) // KMP constraintlayout, but not compatible with RuStore since it has from Android's Constraintlayout
 }
 
 compose.desktop {
