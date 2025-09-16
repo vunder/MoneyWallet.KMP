@@ -50,15 +50,12 @@ import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
-import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 
 @OptIn(FlowPreview::class)
 fun main() {
     initKoin()
-    val theme: Theme
-    val useDynamicColors: Boolean
     val koin = KoinPlatform.getKoin()
     runBlocking {
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
@@ -68,8 +65,6 @@ fun main() {
             java.util.Locale.setDefault(java.util.Locale(parts[0], parts[1]))
         }
 
-        theme = appPrefs.themeFlow.first()
-//        useDynamicColors = appPrefs.useDynamicColorFlow.first()
     }
 
 //    System.setProperty(
