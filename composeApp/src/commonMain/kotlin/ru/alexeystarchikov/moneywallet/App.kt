@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -23,7 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -58,14 +56,7 @@ fun App() {
     val koin = KoinPlatform.getKoin()
     runBlocking {
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
-        val language = appPrefs.languageFlow.first()
-//        if (language != "System" && language != "Default" && language.contains('-')) {
-//            val parts = language.split('-')
-//            java.util.Locale.setDefault(java.util.Locale(parts[0], parts[1]))
-//        }
-
         theme = appPrefs.themeFlow.first()
-//        useDynamicColors = appPrefs.useDynamicColorFlow.first()
     }
 
     AppTheme(useDarkTheme = theme?.toBool()) {
