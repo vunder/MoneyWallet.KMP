@@ -182,13 +182,14 @@ class DatabaseMaintenanceWorker(
     private suspend fun checkCategoriesFullName() {
         val sql = """WITH RECURSIVE
 category_tree(Id, Name, FullName_calculated, FullName, Level) AS (
-SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 from Category WHERE ParentCategoryCategoryID IS NULL AND Category.CategoryID IS NOT NULL
+SELECT Category.CategoryID, Category.Name, Category.Name, Category.Name, 0 FROM Category WHERE ParentCategoryCategoryID IS NULL AND Category.CategoryID IS NOT NULL
     UNION ALL
     SELECT Category.CategoryID, Category.Name, category_tree.FullName_calculated || ":" || Category.Name, Category.FullName, category_tree.level+1
       FROM Category JOIN category_tree ON Category.ParentCategoryCategoryID=category_tree.id WHERE Category.CategoryID IS NOT NULL AND LEVEL<99
 )
-SELECT Id, FullName_calculated AS FullName from category_tree where category_tree.FullName_calculated!=category_tree.FullName"""
-        moneyWalletDatabase.categoryDao.query(RoomRawQuery(sql)).forEach { item ->
+SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsIncome, NULL as Description, NULL AS ParentCategoryCategoryID FROM category_tree WHERE category_tree.FullName_calculated!=category_tree.FullName"""
+        val categoriesToUpdate = moneyWalletDatabase.categoryDao.query(RoomRawQuery(sql))
+        for (item in categoriesToUpdate) {
             val category = moneyWalletDatabase.categoryDao.getFlow(item.id).first()!!
             category.fullName = item.fullName
             moneyWalletDatabase.categoryDao.update(category)
