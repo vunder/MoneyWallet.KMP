@@ -85,7 +85,7 @@ fun getVersionCode(): Int {
     return try {
         val branchName = "git rev-parse --abbrev-ref HEAD".runCommand().trim()
         println("branchName: $branchName")
-        val codeText = "git rev-list $branchName --count".runCommand()
+        val codeText = "git rev-list $branchName --count".runCommand().trim()
 //        val codeText = "git rev-list master --count".runCommand()
 //        val codeText = "git rev-list --all --count".runCommand()
         println("codeText: $codeText")
