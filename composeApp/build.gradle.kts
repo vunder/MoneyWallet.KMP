@@ -44,16 +44,11 @@ if (taskName.contains("huawei", true)) {
 //    }
 }
 
-fun String.runCommand(workingDir: File = file("./")): String {
+fun String.runCommand(): String {
     val parts = this.split("\\s".toRegex())
-    val process = ProcessBuilder(*parts.toTypedArray())
-        .directory(workingDir)
-        .redirectOutput(ProcessBuilder.Redirect.PIPE)
-        .redirectError(ProcessBuilder.Redirect.PIPE)
-        .start()
-
-    process.waitFor(1, TimeUnit.MINUTES)
-    return process.inputStream.bufferedReader().readText().trim()
+    return providers.exec {
+        commandLine(parts)
+    }.standardOutput.asText.get().trim()
 }
 
 fun getFullVersion(): String {
@@ -83,9 +78,9 @@ fun getSemanticVersion(): String {
 
 fun getVersionCode(): Int {
     return try {
-        val branchName = "git rev-parse --abbrev-ref HEAD".runCommand().trim()
+        val branchName = "git rev-parse --abbrev-ref HEAD".runCommand()
         println("branchName: $branchName")
-        val codeText = "git rev-list $branchName --count".runCommand().trim()
+        val codeText = "git rev-list $branchName --count".runCommand()
 //        val codeText = "git rev-list master --count".runCommand()
 //        val codeText = "git rev-list --all --count".runCommand()
         println("codeText: $codeText")
@@ -353,7 +348,7 @@ swiftPackageConfig {
                 products = {
                     add("MSAL", exportToKotlin = true)
                 },
-                version = "2.3.0"
+                version = "2.4.0"
             )
         }
     }
