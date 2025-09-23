@@ -96,4 +96,11 @@ import Foundation
         let mapCamera = MKMapCamera(lookingAtCenter: mapCenter, fromEyeCoordinate: mapCenter, eyeAltitude: dist)
         setCamera(mapCamera, animated: false)
     }
+
+    @objc public func addNewAnnotation(lat: Double, lon: Double, id: String, name: String) {
+        print("addNewAnnotation \(lat) \(lon) \(id) \(name)")
+        let coords = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+        let annotation = TransactionAnnotation(coords: coords, id: id, name: name)
+        addAnnotation(annotation)
+    }
 }

@@ -14,7 +14,6 @@ import cinterop.TransactionAnnotation
 import cinterop.TransactionsOnMapView
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
-import platform.CoreLocation.CLLocationCoordinate2D
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -78,16 +77,12 @@ actual fun TransactionsOnMapContent(
             mapView.removeAnnotations(mapView.annotations)
 
             points.forEach {
-                val coordinates = kotlinx.cinterop.cValue<CLLocationCoordinate2D> {
-                    latitude = it.lat
-                    longitude = it.lon
-                }
-                val p = TransactionAnnotation(
-                    coords = coordinates,
-                    id = it.id.asString(),
-                    name = "${it.date}: ${it.amount}",
+                mapView.addNewAnnotationWithLat(
+                    it.lat,
+                    it.lon,
+                    it.id.asString(),
+                    "${it.date}: ${it.amount}"
                 )
-                mapView.addAnnotation(p)
             }
         },
         onRelease = { mapView ->
