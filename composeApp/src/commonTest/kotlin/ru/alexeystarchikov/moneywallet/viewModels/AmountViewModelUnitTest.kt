@@ -658,4 +658,18 @@ class AmountViewModelUnitTest {
 
             assertEquals("-29.9", sut.currentNumber.first())
         }
+
+    @Test
+    fun `should process initial precision`() = runTest {
+        sut.setup(BigDecimal.ZERO, 2, false)
+        sut.inputNumber("1")
+        sut.separator()
+        sut.inputNumber("0")
+        sut.inputNumber("5")
+        sut.multiply()
+        sut.inputNumber("2")
+        sut.inputNumber("5")
+        sut.equals()
+        assertEquals("26.25", sut.currentNumber.first())
+    }
 }

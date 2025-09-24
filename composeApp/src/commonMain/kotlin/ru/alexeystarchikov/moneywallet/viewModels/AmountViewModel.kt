@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.math.absoluteValue
+import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.truncate
@@ -236,7 +237,7 @@ class AmountViewModel(
             setCurrentNumber(getAmount() ?: BigDecimal.zero())
             setAmount(null)
             setDigits(getCurrentNumber().significand.toString().length)
-            val fraction = getCurrentNumber().exponent.toInt()
+            val fraction = max(getCurrentNumber().exponent, getCurrentNumber().scale).toInt()
             setHasDecimalSeparator(fraction > 0)
             setDecimalPoints(fraction, getCurrentNumber().abs() > BigDecimal.ONE)
             setHistory("")
@@ -294,15 +295,28 @@ class AmountViewModel(
             return false
 
         var amount = getAmount() ?: BigDecimal.zero()
+        val currentNumber = getCurrentNumber()
         when (getOperation()) {
-            "+" -> amount = amount.add(getCurrentNumber())
-            "-" -> amount = amount.subtract(getCurrentNumber())
-            "×" -> amount = amount.multiply(getCurrentNumber())
+            "+" -> amount = amount.add(currentNumber, decimalMode)
+            "-" -> amount = amount.subtract(currentNumber, decimalMode)
+            "×" -> {
+                val amountDecimalPoints = if (amount.exponent == 0L)
+                    amount.scale
+                else
+                    amount.precision
+                val currentDecimalPoints = if (currentNumber.exponent == 0L)
+                    currentNumber.scale
+                else
+                    currentNumber.precision
+                amount = amount.multiply(currentNumber, decimalMode)
+                if (amountDecimalPoints > 0 || currentDecimalPoints > 0)
+                    amount = amount.scale(max(amountDecimalPoints, currentDecimalPoints))
+            }
             "÷" -> {
-                if (getCurrentNumber().isZero()) {
+                if (currentNumber.isZero()) {
                     return false
                 }
-                amount = amount.divide(getCurrentNumber(), decimalMode)
+                amount = amount.divide(currentNumber, decimalMode)
                 val precision = getPrecision()
                 val digits = amount.numberOfDecimalDigits()
                 val pointIndex = amount.toStringExpanded().indexOf('.')
