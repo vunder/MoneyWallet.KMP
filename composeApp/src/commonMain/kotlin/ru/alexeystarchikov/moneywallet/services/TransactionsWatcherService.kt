@@ -320,6 +320,9 @@ class TransactionsWatcherService(
         CoroutineScope(Dispatchers.IO).launch {
             val accounts = database.accountRepo.allWithBalance.first()
                 .filter { tempSet.contains(it.id) }
+            for (account in accounts) {
+                database.accountDao.updateAccountBalance(account.id)
+            }
             val currencies = combine(
                 database.currencyRepo.observeAll,
                 transactionPreferenceAccessor.preserveDecimalsFlow

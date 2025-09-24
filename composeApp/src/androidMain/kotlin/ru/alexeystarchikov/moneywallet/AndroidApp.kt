@@ -23,8 +23,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
-import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -46,22 +44,15 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
     private val mDatabase: MoneyWalletDatabase by inject()
 
-    private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
     private val appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
     private val trnPreferenceAccessor: TransactionPreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val syncStatusProvider: SynchronizationStatusProvider by inject()
 
     private val dashboardTotalsStorage: DashboardTotalsStorage by inject()
-    private val appTracerConfigurator: AppTracerConfigurator by inject()
 
     private val widgetHelper: WidgetHelper by inject()
 
-
-//    override fun onKoinStartup(): KoinAppDeclaration = {
-//        androidContext(this@App)
-//        modules(sharedModule, platformModule)
-//    }
 
     override fun onCreate() {
         super.onCreate()
