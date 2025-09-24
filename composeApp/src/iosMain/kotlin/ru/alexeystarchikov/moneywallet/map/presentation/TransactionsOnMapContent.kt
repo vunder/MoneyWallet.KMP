@@ -43,7 +43,10 @@ actual fun TransactionsOnMapContent(
     val cameraState = rememberSaveable { mutableStateOf<CameraState?>(null) }
 
     LaunchedEffect(cameraPosition.value) {
-        Log.d("", "LaunchedEffect(cameraPosition.value)")
+        Log.d(
+            "",
+            "LaunchedEffect(cameraPosition.value): cameraPosition.value=${cameraPosition.value} cameraMoved=$cameraMoved"
+        )
         mapComponent.setChangeRegionWithCallback { p1: Double, p2: Double, p3: Double, p4: Double ->
             Log.d("", "rect $p1 $p2 $p3 $p4")
             onGeoBounds(GeoBounds(p1, p2, p3, p4))
