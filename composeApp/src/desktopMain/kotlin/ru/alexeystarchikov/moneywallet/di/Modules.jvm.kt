@@ -255,8 +255,9 @@ actual val networkModule = module {
                 logger = Logger.SIMPLE
                 level = LogLevel.ALL
                 filter {
-                    it.headers[HttpHeaders.ContentType] != ContentType.Application.OctetStream.toString() &&
-                            (it.body as? OutgoingContent.ByteArrayContent)?.contentType != ContentType.Application.OctetStream
+                    it.headers[HttpHeaders.ContentType] != ContentType.Application.OctetStream.toString()
+                            && (it.body as? OutgoingContent.ByteArrayContent)?.contentType != ContentType.Application.OctetStream
+                            && it.url.host != "sync-api.money-wallet.net"
                 }
             }
         }
