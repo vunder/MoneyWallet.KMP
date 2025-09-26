@@ -68,7 +68,7 @@ class ReceiversViewModel(
         .flatMapLatest { if (it) locationObserver.locations else flowOf(null) }
         .map { location ->
             if (location == null)
-                return@map persistentListOf<ReceiverUiModel>()
+                return@map persistentListOf()
 
             return@map database.receiverDao.getClosestReceivers(
                 location.latitude,

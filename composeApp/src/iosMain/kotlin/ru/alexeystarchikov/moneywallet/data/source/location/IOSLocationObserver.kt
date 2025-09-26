@@ -48,11 +48,11 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
                 unTrackLocation()
             }
         }
-        .onEach { Log.d("", "location onEach $it") }
+        .onEach { Log.d("IOSLocationObserver", "location onEach $it") }
 
     private fun trackLocation() {
         if (!locationManager.locationServicesEnabled()) {
-            Log.d("", "iOS location services NOT enabled")
+            Log.d("IOSLocationObserver", "iOS location services NOT enabled")
             return
         }
 
@@ -61,6 +61,7 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
 
         temporaryValue = true
         if (checkLastKnowLocation) {
+            Log.d("IOSLocationObserver", "trackLocation getting last known location")
             locationManager.location?.let {
                 _locationFlow.tryEmit(
                     Location(
@@ -72,15 +73,18 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
                         source = LocationSourceEnum.Satellite.toString()
                     )
                 )
+            } ?: run {
+                _locationFlow.tryEmit(null)
             }
         }
         startLocationTracking()
     }
 
     private fun startLocationTracking() {
-        Log.d("", "startLocationTracking")
+        Log.d("IOSLocationObserver", "startLocationTracking")
         locationManager.delegate = LocationDelegate(_locationFlow)
         locationManager.startUpdatingLocation()
+        Log.d("IOSLocationObserver", "startLocationTracking started")
     }
 
     private fun unTrackLocation() {
@@ -92,7 +96,7 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
     }
 
     private fun stopLocationTracking() {
-        Log.d("", "stopLocationTracking")
+        Log.d("IOSLocationObserver", "stopLocationTracking")
         locationManager.delegate = null
         locationManager.stopUpdatingLocation()
     }
@@ -101,7 +105,7 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
         private val locationFlow: MutableSharedFlow<Location?>
     ) : NSObject(), CLLocationManagerDelegateProtocol {
         override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) {
-            Log.d("", "CLLocationManagerDelegateProtocol didUpdateLocations")
+            Log.d("IOSLocationObserver", "CLLocationManagerDelegateProtocol didUpdateLocations")
             (didUpdateLocations.lastOrNull() as? CLLocation?)?.let { location ->
                 location.coordinate.useContents {
                     locationFlow.tryEmit(
