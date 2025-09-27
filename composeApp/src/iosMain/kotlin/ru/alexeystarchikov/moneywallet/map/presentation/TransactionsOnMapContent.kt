@@ -10,10 +10,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitView
-import cinterop.TransactionAnnotation
 import cinterop.TransactionsOnMapView
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
+import platform.CoreLocation.CLLocation
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -44,15 +44,15 @@ actual fun TransactionsOnMapContent(
 
     LaunchedEffect(cameraPosition.value) {
         Log.d(
-            "",
+            "TransactionsOnMapContent",
             "LaunchedEffect(cameraPosition.value): cameraPosition.value=${cameraPosition.value} cameraMoved=$cameraMoved"
         )
         mapComponent.setChangeRegionWithCallback { p1: Double, p2: Double, p3: Double, p4: Double ->
-            Log.d("", "rect $p1 $p2 $p3 $p4")
+            Log.d("TransactionsOnMapContent", "rect $p1 $p2 $p3 $p4")
             onGeoBounds(GeoBounds(p1, p2, p3, p4))
         }
         if (cameraPosition.value != null && !cameraMoved) {
-            Log.d("", "setCameraPosWithLat ${cameraPosition.value}")
+            Log.d("TransactionsOnMapContent", "setCameraPosWithLat ${cameraPosition.value}")
             mapComponent.setCameraPosWithLat(
                 cameraPosition.value!!.first,
                 cameraPosition.value!!.second
@@ -64,9 +64,15 @@ actual fun TransactionsOnMapContent(
         mapComponent.showsUserLocation = myLocationEnabled
     }
 
+    if (mode == MapMode.Markers) {
+        mapComponent.clearOverlays()
+    } else {
+        mapComponent.clearAnnotations()
+    }
+
     UIKitView(
         factory = {
-            Log.d("", "factory")
+            Log.d("TransactionsOnMapContent", "factory")
             mapComponent.apply {
                 showsUserLocation = myLocationEnabled
                 cameraState.value?.let { state ->
@@ -77,24 +83,31 @@ actual fun TransactionsOnMapContent(
         },
         modifier = modifier,
         update = { mapView ->
-            mapView.removeAnnotations(mapView.annotations)
-
-            points.forEach {
-                mapView.addNewAnnotationWithLat(
-                    it.lat,
-                    it.lon,
-                    it.id.asString(),
-                    "${it.date}: ${it.amount}"
-                )
+            if (mode == MapMode.Markers) {
+                mapView.clearAnnotations()
+                points.forEach {
+                    mapView.addNewAnnotationWithLat(
+                        it.lat,
+                        it.lon,
+                        it.id.asString(),
+                        "${it.date}: ${it.amount}"
+                    )
+                }
+            } else {
+                val locations = points.map { CLLocation(it.lat, it.lon) }
+                mapView.addHeatOverlayWithLocations(locations)
             }
         },
         onRelease = { mapView ->
-            Log.d("", "onRelease")
+            Log.d("TransactionsOnMapContent", "onRelease")
             mapView.resetCallbacks()
             mapView.camera.centerCoordinate.useContents {
                 cameraState.value =
                     CameraState(latitude, longitude, mapView.camera.centerCoordinateDistance)
-                Log.d("", "onRelease saving camera state ${cameraState.value}")
+                Log.d(
+                    "TransactionsOnMapContent",
+                    "onRelease saving camera state ${cameraState.value}"
+                )
             }
         }
     )

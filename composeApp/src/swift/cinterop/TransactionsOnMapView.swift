@@ -71,6 +71,13 @@ import Foundation
         transactionTapCallback?(transactionAnnotation.Id)
     }
 
+    public func mapView(_ mapView: MKMapView, rendererFor overlay: MKOverlay) -> MKOverlayRenderer {
+        if overlay is ImageOverlay {
+            return ImageOverlayRenderer(overlay: overlay)
+        }
+        return MKOverlayRenderer(overlay: overlay)
+    }
+
     @objc public func setChangeRegion(callback: @escaping (Double, Double, Double, Double) -> Void) {
         changeRegionCallback = callback
     }
@@ -101,5 +108,29 @@ import Foundation
         let coords = CLLocationCoordinate2D(latitude: lat, longitude: lon)
         let annotation = TransactionAnnotation(coords: coords, id: id, name: name)
         addAnnotation(annotation)
+    }
+
+    @objc public func addHeatOverlay(locations: [CLLocation]) {
+        guard let image = LFHeatMap.heatMap(for: self, boost: 1.0, locations: locations, weights: nil) else {
+            return
+        }
+        let existingOverlay = overlays.filter {
+            $0 is ImageOverlay
+        }
+        .first as? ImageOverlay
+        if (existingOverlay != nil) {
+            existingOverlay?.image = image
+        } else {
+            let overlay = ImageOverlay(image: image, rect: self.visibleMapRect)
+            addOverlay(overlay)
+        }
+    }
+
+    @objc public func clearAnnotations() {
+        removeAnnotations(annotations)
+    }
+
+    @objc public func clearOverlays() {
+        removeOverlays(overlays)
     }
 }
