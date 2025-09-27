@@ -133,4 +133,13 @@ import Foundation
     @objc public func clearOverlays() {
         removeOverlays(overlays)
     }
+
+    @objc public func triggerCurrentRegion() {
+        changeRegionCallback?(
+            Double(region.center.latitude - region.span.latitudeDelta / 2),
+            Double(region.center.longitude - region.span.longitudeDelta / 2),
+            Double(region.center.latitude + region.span.latitudeDelta / 2),
+            Double(region.center.longitude + region.span.longitudeDelta / 2)
+        )
+    }
 }

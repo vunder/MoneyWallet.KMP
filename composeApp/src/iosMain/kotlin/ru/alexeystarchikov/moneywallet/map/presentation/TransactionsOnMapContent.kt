@@ -58,6 +58,9 @@ actual fun TransactionsOnMapContent(
                 cameraPosition.value!!.second
             )
             cameraMoved = true
+        } else if (cameraPosition.value == null && !cameraMoved) {
+            Log.d("TransactionsOnMapContent", "triggering current region")
+            mapComponent.triggerCurrentRegion()
         }
     }
     LaunchedEffect(myLocationEnabled) {
