@@ -119,7 +119,7 @@ actual fun TransactionsOnMapContent(
             if (heatPoints.isNotEmpty()) {
                 TileOverlay(
                     tileProvider = HeatmapTileProvider.Builder()
-                        .radius(20)
+                        .radius(30)
                         .maxIntensity(1.0)
                         .data(heatPoints)
                         .build()
