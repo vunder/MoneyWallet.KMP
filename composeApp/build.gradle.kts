@@ -638,7 +638,7 @@ compose.desktop {
             }
             macOS {
                 packageBuildVersion = appVersionCode.toString()
-                iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
+                iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.icns"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
                 dockName = "Money Wallet"
                 infoPlist {
