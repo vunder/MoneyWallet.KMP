@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 interface DashboardTotalsAccessor {
+    val hasChanges: Boolean
     val lastUpdateDate: Long
     fun updateDailyIncome(transform: (BigDecimal) -> BigDecimal)
     fun updateDailyExpense(transform: (BigDecimal) -> BigDecimal)

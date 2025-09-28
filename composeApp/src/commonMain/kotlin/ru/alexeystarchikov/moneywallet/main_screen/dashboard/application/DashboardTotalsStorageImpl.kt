@@ -12,9 +12,11 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardVal
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessorFactory
 
 class DashboardTotalsStorageImpl(
-    dataStoreFactory: DataStoreFactory
+    dataStoreFactory: DataStoreFactory,
+    private val dashboardTotalsAccessorFactory: DashboardTotalsAccessorFactory
 ) : DashboardTotalsStorage {
     private val _storage = dataStoreFactory.create("dashboard_totals")
 
@@ -26,7 +28,7 @@ class DashboardTotalsStorageImpl(
 
     override suspend fun update(updater: suspend (DashboardTotalsAccessor) -> Unit) {
         _storage.edit {
-            val accessor = DashboardTotalsAccessorImpl(it)
+            val accessor = dashboardTotalsAccessorFactory.create(it)
             updater(accessor)
             if (accessor.hasChanges)
                 it -= DashboardTotalsAccessor.CHANGES_KEY
@@ -37,7 +39,7 @@ class DashboardTotalsStorageImpl(
     override suspend fun updateIfNeeded(updater: (DashboardTotalsAccessor) -> Unit) {
         _storage.edit {
             if (it.contains(DashboardTotalsAccessor.TOTAL_KEY)) {
-                val accessor = DashboardTotalsAccessorImpl(it)
+                val accessor = dashboardTotalsAccessorFactory.create(it)
                 updater(accessor)
                 it[DashboardTotalsAccessor.CHANGES_KEY] = true
                 accessor.finalizeUpdates()

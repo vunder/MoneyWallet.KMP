@@ -16,7 +16,9 @@ class DashboardTotalsAccessorImpl(
     private val preferences: MutablePreferences
 ) : DashboardTotalsAccessor {
     private var _changed = false
-    val hasChanges get() = _changed
+
+    override val hasChanges
+        get() = _changed
 
     override val lastUpdateDate: Long
         get() = preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] ?: 0
