@@ -3,9 +3,11 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -26,7 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
@@ -89,22 +90,15 @@ fun ShortcutListItem(
                     .padding(top = 4.dp)
             ) {
                 // Icons
-                ConstraintLayout(
+                Box(
                     modifier = Modifier
-                        .padding(top = 2.dp, end = 2.dp, start = 0.dp)
-                        .align(Alignment.CenterVertically)
+                        .padding(top = 2.dp, end = 10.dp, start = 0.dp),
                 ) {
-                    val (transactionIcon, locationIcon, imagesIcon, confirmationIcon) = createRefs()
                     //Income or Expense
                     DrawableResource(
                         modifier = Modifier
                             .size(14.dp)
-                            .constrainAs(transactionIcon) {
-                                bottom.linkTo(parent.bottom, margin = 10.dp)
-                                end.linkTo(parent.end, margin = 4.dp)
-                                start.linkTo(parent.start, margin = 4.dp)
-                                top.linkTo(parent.top, margin = 10.dp)
-                            },
+                            .offset(x = 4.dp, y = 10.dp),
                         drawableRes = when (model.amount) {
                             is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
                             is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
@@ -121,11 +115,9 @@ fun ShortcutListItem(
                         Icon(
                             modifier = Modifier
                                 .size(9.dp)
-                                .constrainAs(locationIcon) {
-                                    bottom.linkTo(parent.bottom, margin = 5.dp)
-                                    start.linkTo(parent.start)
-                                },
+                                .offset(y = 20.dp),
                             imageVector = Icons.Default.MyLocation,
+                            tint = MaterialTheme.colorScheme.onSurface,
                             contentDescription = null
                         )
                     //Images
@@ -133,11 +125,9 @@ fun ShortcutListItem(
                         Icon(
                             modifier = Modifier
                                 .size(10.dp)
-                                .constrainAs(imagesIcon) {
-                                    top.linkTo(parent.top, margin = 1.dp)
-                                    start.linkTo(parent.start)
-                                },
+                                .offset(y = 1.dp),
                             imageVector = Icons.Default.AttachFile,
+                            tint = MaterialTheme.colorScheme.onSurface,
                             contentDescription = null
                         )
                     //Confirmation
@@ -145,10 +135,7 @@ fun ShortcutListItem(
                         DrawableResource(
                             modifier = Modifier
                                 .size(10.dp)
-                                .constrainAs(confirmationIcon) {
-                                    bottom.linkTo(parent.bottom, margin = 8.dp)
-                                    end.linkTo(parent.end)
-                                },
+                                .offset(x = 12.dp, y = 16.dp),
                             drawableRes = Res.drawable.ic_confirmed_black_24dp,
                             tint = MaterialTheme.colorScheme.onSurface
                         )
