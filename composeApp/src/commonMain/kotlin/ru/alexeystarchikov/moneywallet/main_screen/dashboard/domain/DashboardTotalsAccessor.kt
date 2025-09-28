@@ -17,6 +17,12 @@ interface DashboardTotalsAccessor {
     fun updateYearlyExpense(transform: (BigDecimal) -> BigDecimal)
     fun updateTotal(transform: (BigDecimal) -> BigDecimal)
 
+    /**
+     * Called after all possible changes have been made
+     * Setting date when changes were made
+     */
+    fun finalizeUpdates()
+
     companion object {
         val DAILY_INCOME_KEY = stringPreferencesKey("daily_income")
         val DAILY_EXPENSE_KEY = stringPreferencesKey("daily_expense")

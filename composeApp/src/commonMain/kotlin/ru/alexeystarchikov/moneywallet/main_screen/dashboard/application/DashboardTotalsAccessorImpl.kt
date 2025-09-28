@@ -4,7 +4,11 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
 import kotlin.time.Clock
 
@@ -58,20 +62,30 @@ class DashboardTotalsAccessorImpl(
     ) {
         val oldJson = preferences[key]
         val oldValue = if (oldJson.isNullOrEmpty())
-            BigDecimal.ZERO
+            BigDecimal.zero()
         else {
             try {
                 Json.decodeFromString(BigDecimalArraySerializer, oldJson)
-            } catch (ignore: Throwable) {
-                BigDecimal.ZERO
+            } catch (_: Throwable) {
+                BigDecimal.zero()
             }
         }
         val newValue = transform(oldValue)
         if (oldValue != newValue) {
             _changed = true
             preferences[key] = Json.encodeToString(BigDecimalArraySerializer, newValue)
+        }
+    }
+
+    override fun finalizeUpdates() {
+        if (_changed) {
+            val timestamp = Clock.System.now()
+            Log.d(
+                "DashboardTotalsAccessorImpl",
+                "finalizeUpdates ${timestamp.toLocalDateTime(TimeZone.currentSystemDefault()).date}"
+            )
             preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] =
-                Clock.System.now().toEpochMilliseconds()
+                timestamp.toEpochMilliseconds()
         }
     }
 }

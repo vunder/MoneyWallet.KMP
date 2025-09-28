@@ -21,8 +21,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -37,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTot
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModel(
@@ -104,6 +107,7 @@ class DashboardViewModel(
             dashboardStorage.data
                 .map {
                     if (it == null) {
+                        Log.d("DashboardViewModel", "null total values: triggering updates")
                         updateValues(forceUpdate = true)
                     }
                     it
@@ -162,8 +166,17 @@ class DashboardViewModel(
     fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(currentLocalDateTime().date))
 
     private suspend fun updateValues(forceUpdate: Boolean) {
+        Log.d("DashboardViewModel", "updateValues $forceUpdate")
         val month = appPreferenceAccessor.yearlyDashboardValuesMonthFlow.first()
         dashboardStorage.update { accessor ->
+            Log.d(
+                "DashboardViewModel",
+                "updateValues -> dashboardStorage.update accessor.lastUpdateDate=${
+                    Instant.fromEpochMilliseconds(accessor.lastUpdateDate).toLocalDateTime(
+                        TimeZone.currentSystemDefault()
+                    ).date
+                }"
+            )
             val calendar = LocalDateTime.fromEpochMilliseconds(accessor.lastUpdateDate)
             val reviewHelper = DashboardHelper(month)
             if (forceUpdate
@@ -285,7 +298,13 @@ class DashboardViewModel(
     init {
         viewModelScope.launch(Dispatchers.IO) {
             combine(_currentDate, appPreferenceAccessor.yearlyDashboardValuesMonthFlow) { _, _ -> }
-                .collect { updateValues(forceUpdate = false) }
+                .collect {
+                    Log.d(
+                        "DashboardViewModel",
+                        "_currentDate or yearlyDashboardValuesMonthFlow: triggering updates"
+                    )
+                    updateValues(forceUpdate = false)
+                }
         }
     }
 }

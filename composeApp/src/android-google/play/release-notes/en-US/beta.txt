@@ -5,4 +5,5 @@ Categories reports, Projects Report, Tags Report by default show "current month"
 Fixed report date range when opening report at the last day of the month
 Fixed recurrent processing when dealing with "days of week" template
 Fixed category full name check within database maintenance
+Fixed dashboard values after phone being idle
 Fixes and updates

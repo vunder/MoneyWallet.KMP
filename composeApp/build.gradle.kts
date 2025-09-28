@@ -699,8 +699,8 @@ compose.desktop {
 
 play {
     enabled.set(false)
-    track.set("alpha")
-//    track.set("beta")
+//    track.set("alpha")
+    track.set("beta")
     defaultToAppBundles.set(true)
     releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
     serviceAccountCredentials.set(file("google-play-builds-upload-key.json"))

@@ -18,6 +18,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
@@ -50,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import kotlin.math.absoluteValue
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
@@ -142,59 +145,83 @@ class TransactionsWatcherService(
             val positiveAmount = amount > BigDecimal.ZERO
             val reviewHelper = DashboardHelper(_yearMonth)
             if (!isTransfer) {
-                //Day
+                val lastUpdateDate =
+                    Instant.fromEpochMilliseconds(accessor.lastUpdateDate).toLocalDateTime(
+                        TimeZone.currentSystemDefault()
+                    )
+                // Day
                 if (transaction.Date!! > reviewHelper.dayStart
                     && transaction.Date!! < reviewHelper.dayEnd
                 ) {
+                    val outsideDailyRange =
+                        lastUpdateDate > reviewHelper.dayEnd || lastUpdateDate < reviewHelper.dayStart
                     if (positiveAmount) {
                         accessor.updateDailyIncome {
-                            if (negative) it.subtract(amount) else it.add(amount)
+                            val dailyAmount = if (outsideDailyRange) BigDecimal.zero() else it
+                            if (negative) dailyAmount.subtract(amount) else dailyAmount.add(amount)
                         }
                     } else {
                         accessor.updateDailyExpense {
-                            if (negative) it.subtract(amount) else it.add(amount)
+                            val dailyAmount = if (outsideDailyRange) BigDecimal.zero() else it
+                            if (negative) dailyAmount.subtract(amount) else dailyAmount.add(amount)
                         }
                     }
                 }
-                //Week
+                // Week
                 if (transaction.Date!! > reviewHelper.weekStart
                     && transaction.Date!! < reviewHelper.weekEnd
                 ) {
+                    val outsideWeeklyRange =
+                        lastUpdateDate > reviewHelper.weekEnd || lastUpdateDate < reviewHelper.weekStart
                     if (positiveAmount) {
                         accessor.updateWeeklyIncome {
-                            if (negative) it.subtract(amount) else it.add(amount)
+                            val weeklyAmount = if (outsideWeeklyRange) BigDecimal.zero() else it
+                            if (negative) weeklyAmount.subtract(amount) else weeklyAmount.add(amount)
                         }
                     } else {
                         accessor.updateWeeklyExpense {
-                            if (negative) it.subtract(amount) else it.add(amount)
+                            val weeklyAmount = if (outsideWeeklyRange) BigDecimal.zero() else it
+                            if (negative) weeklyAmount.subtract(amount) else weeklyAmount.add(amount)
                         }
                     }
                 }
-                //Month
+                // Month
                 if (transaction.Date!! > reviewHelper.monthStart
                     && transaction.Date!! < reviewHelper.monthEnd
                 ) {
+                    val outsideMonthlyRange =
+                        lastUpdateDate > reviewHelper.monthEnd || lastUpdateDate < reviewHelper.monthStart
                     if (positiveAmount) {
                         accessor.updateMonthlyIncome {
-                            if (negative) it.subtract(amount) else it.add(amount)
+                            val monthlyAmount = if (outsideMonthlyRange) BigDecimal.zero() else it
+                            if (negative) monthlyAmount.subtract(amount) else monthlyAmount.add(
+                                amount
+                            )
                         }
                     } else {
                         accessor.updateMonthlyExpense {
-                            if (negative) it.subtract(amount) else it.add(amount)
+                            val monthlyAmount = if (outsideMonthlyRange) BigDecimal.zero() else it
+                            if (negative) monthlyAmount.subtract(amount) else monthlyAmount.add(
+                                amount
+                            )
                         }
                     }
                 }
-                //Year
+                // Year
                 if (transaction.Date!! > reviewHelper.yearStart
                     && transaction.Date!! < reviewHelper.yearEnd
                 ) {
+                    val outsideYearlyRange =
+                        lastUpdateDate > reviewHelper.yearEnd || lastUpdateDate < reviewHelper.yearStart
                     if (positiveAmount) {
                         accessor.updateYearlyIncome {
-                            if (negative) it.subtract(amount) else it.add(amount)
+                            val yearlyAmount = if (outsideYearlyRange) BigDecimal.zero() else it
+                            if (negative) yearlyAmount.subtract(amount) else yearlyAmount.add(amount)
                         }
                     } else {
                         accessor.updateYearlyExpense {
-                            if (negative) it.subtract(amount) else it.add(amount)
+                            val yearlyAmount = if (outsideYearlyRange) BigDecimal.zero() else it
+                            if (negative) yearlyAmount.subtract(amount) else yearlyAmount.add(amount)
                         }
                     }
                 }
