@@ -176,8 +176,6 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.android.material)
 
-            implementation(libs.androidx.activity.compose)
-
             //AndroidX
             implementation(libs.core.ktx)
             implementation(libs.exifinterface)
@@ -307,7 +305,6 @@ kotlin {
             implementation(compose.desktop.currentOs)
             implementation(libs.kotlinx.coroutines.swing)
             implementation(libs.ktor.client.okhttp)
-            implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.http)
             implementation(libs.msal4j)
             implementation(libs.cryptography.jdk)

@@ -22,9 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.constraintlayout.compose.ConstraintLayout
-import androidx.constraintlayout.compose.Dimension
-import androidx.constraintlayout.compose.Visibility
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_execute_automatically
@@ -104,69 +101,51 @@ fun ExecuteAutomaticallyTemplate(
                 )
             }
 
-            ConstraintLayout(
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp)
             ) {
-                val (category, receiver, project, amountLayout) = createRefs()
-
-                val categoryText = if (item.amount is Amount.TransferAmount) {
-                    if (item.amount.isIncome)
-                        stringResource(Res.string.transfer_source, item.otherAccountName ?: "")
-                    else
-                        stringResource(Res.string.transfer_dest, item.otherAccountName ?: "")
-                } else {
-                    item.categoryName
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                ) {
+                    val categoryText = if (item.amount is Amount.TransferAmount) {
+                        if (item.amount.isIncome)
+                            stringResource(Res.string.transfer_source, item.otherAccountName ?: "")
+                        else
+                            stringResource(Res.string.transfer_dest, item.otherAccountName ?: "")
+                    } else {
+                        item.categoryName
+                    }
+                    if (!categoryText.isNullOrBlank()) {
+                        Text(
+                            text = categoryText,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (!item.receiverName.isNullOrBlank()) {
+                        Text(
+                            text = item.receiverName,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 10.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (!item.projectName.isNullOrBlank()) {
+                        Text(
+                            text = item.projectName,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
-                Text(
-                    modifier = Modifier.constrainAs(category) {
-                        width = Dimension.fillToConstraints
-                        start.linkTo(parent.start)
-                        top.linkTo(parent.top)
-                        end.linkTo(amountLayout.start)
-                        visibility =
-                            if (categoryText.isNullOrBlank()) Visibility.Gone else Visibility.Visible
-                    },
-                    text = categoryText ?: "",
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    modifier = Modifier.constrainAs(receiver) {
-                        width = Dimension.fillToConstraints
-                        start.linkTo(parent.start)
-                        top.linkTo(category.bottom)
-                        end.linkTo(amountLayout.start)
-                        visibility =
-                            if (item.receiverName.isNullOrBlank()) Visibility.Gone else Visibility.Visible
-                    },
-                    text = item.receiverName ?: "",
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 10.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    modifier = Modifier.constrainAs(project) {
-                        width = Dimension.fillToConstraints
-                        start.linkTo(parent.start)
-                        top.linkTo(receiver.bottom)
-                        end.linkTo(amountLayout.start)
-                        visibility =
-                            if (item.projectName.isNullOrBlank()) Visibility.Gone else Visibility.Visible
-                    },
-                    text = item.projectName ?: "",
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
 
                 // Amount and account
                 Column(
-                    modifier = Modifier.constrainAs(amountLayout) {
-                        end.linkTo(parent.end)
-                        top.linkTo(parent.top)
-                    },
                     horizontalAlignment = Alignment.End
                 ) {
                     Text(
@@ -247,6 +226,35 @@ fun ExecuteAutomaticallyTemplatePreview() {
             nextPayDateText = "23.12.2023",
             payedCount = 0
         ),
+        viewTransactionClick = {}
+    )
+}
+
+@Preview
+@Composable
+fun ExecuteAutomaticallyTemplateWithoutCategoryPreview() {
+    ExecuteAutomaticallyTemplate(
+        position = TimelineNodePosition.MIDDLE,
+        item = HistoryItemModel(
+            id = "",
+            editMode = ScheduleEditHistory.Create,
+            processingDateText = "13.11.2023 11:34",
+            receiverName = "Some receiver",
+            accountName = "My cash",
+            amount = Amount.IncomeAmount("$100", BigDecimal.ZERO),
+            categoryName = null,
+            projectName = null,
+            memo = "Some notes for the scheduled transaction",
+            hasSplits = false,
+            otherAccountName = null,
+            type = ScheduleType.EveryDay,
+            repeatPeriod = null,
+            repeatCount = null,
+            nextPayDateText = "23.11.2023",
+            payedCount = 0,
+            tags = listOf("123", "abc", "123:abc")
+        ),
+        prevItem = null,
         viewTransactionClick = {}
     )
 }
