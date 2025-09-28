@@ -2,17 +2,19 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessorFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValues
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
-import ru.alexeystarchikov.moneywallet.helpers.zero
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessorFactory
+import kotlin.time.Clock
 
 class DashboardTotalsStorageImpl(
     dataStoreFactory: DataStoreFactory,
@@ -43,6 +45,9 @@ class DashboardTotalsStorageImpl(
                 updater(accessor)
                 it[DashboardTotalsAccessor.CHANGES_KEY] = true
                 accessor.finalizeUpdates()
+            } else {
+                // Forcing changes when dashboard values cleared
+                it[longPreferencesKey("foo")] = Clock.System.now().toEpochMilliseconds()
             }
         }
     }

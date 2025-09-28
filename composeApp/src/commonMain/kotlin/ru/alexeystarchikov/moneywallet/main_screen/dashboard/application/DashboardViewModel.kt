@@ -180,6 +180,7 @@ class DashboardViewModel(
             val calendar = LocalDateTime.fromEpochMilliseconds(accessor.lastUpdateDate)
             val reviewHelper = DashboardHelper(month)
             if (forceUpdate
+                || accessor.lastUpdateDate == 0L
                 || calendar < reviewHelper.dayStart
                 || calendar > reviewHelper.dayEnd
                 || calendar < reviewHelper.weekStart
