@@ -670,6 +670,20 @@ class SynchronizationWorker(
                             args.resolution = ConflictResolution.MergeRow
                             args.finalRow["Balance"] = null
                         }
+                        // For Budget table always resetting Balance field
+                        // When budget balance updated on server and client any resolution policy
+                        // will lead to wrong Balance value
+                        if (args.conflict.remoteRow.table.tableName == "Budget"
+                            && args.conflict.type != ConflictType.RemoteExistsLocalNotExists
+                            && args.conflict.type != ConflictType.RemoteIsDeletedLocalNotExists
+                            && args.conflict.hasLocalRow()
+                            && args.conflict.localRow["Balance"] != null
+                            && args.conflict.remoteRow["Balance"] != args.conflict.localRow["Balance"]
+                        ) {
+                            accountsUpdated = true
+                            args.resolution = ConflictResolution.MergeRow
+                            args.finalRow["Balance"] = null
+                        }
                     }
                 }
 

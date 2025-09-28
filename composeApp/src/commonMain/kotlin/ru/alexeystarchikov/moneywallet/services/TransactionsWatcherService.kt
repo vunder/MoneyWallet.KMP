@@ -328,14 +328,19 @@ class TransactionsWatcherService(
                     continue
                 }
                 balance =
-                    if (negative) balance!!.subtract(split.amount.multiply(rate)) else balance!!.add(
-                        split.amount.multiply(rate)
-                    )
+                    if (negative)
+                        balance!!.subtract(split.amount.multiply(rate))
+                    else
+                        balance!!.add(split.amount.multiply(rate))
             }
         }
         if (budget.balance == null || budget.balance!!.compareTo(balance!!) != 0) {
             budget.balance = balance
             budget.lastUpdate = currentLocalDateTime()
+            Log.d(
+                "TransactionsWatcherService",
+                "update budget \"${budget.name}\" with balance=${budget.balance?.toPlainString()}"
+            )
             database.budgetDao.update(budget)
         }
     }
