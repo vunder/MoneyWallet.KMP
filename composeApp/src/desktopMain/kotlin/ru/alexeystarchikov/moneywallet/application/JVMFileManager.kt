@@ -7,12 +7,7 @@ import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupMo
 import java.io.File
 
 class JVMFileManager : FileManager {
-    private val baseDir =
-        if (BuildKonfig.IS_DEBUG_GRADLE_TASK)
-        // Using current directory in debug mode
-            Path(System.getProperty("user.dir"))
-        else
-            Path(System.getProperty("user.home"), ".moneywallet")
+    private val baseDir = getBaseDir()
 
     override fun getExportsFolder(): Path {
         return Path(baseDir, "exports")
