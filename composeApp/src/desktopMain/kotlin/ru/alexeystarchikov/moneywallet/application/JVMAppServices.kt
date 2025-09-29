@@ -7,18 +7,27 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import java.awt.Desktop
 import java.io.File
 import java.lang.management.ManagementFactory
 import java.net.URI
+import java.net.URLEncoder
 import kotlin.system.exitProcess
 
 class JVMAppServices : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
-        val emailUrl = "mailto:$receiver?subject=$subject&body=$body"
-        val url = URI(emailUrl)
-        Desktop.getDesktop().browse(url)
+        if (Desktop.getDesktop().isSupported(Desktop.Action.MAIL)) {
+            val encodedSubject = URLEncoder.encode(subject, Charsets.UTF_8)
+            val encodedBody = URLEncoder.encode(body, Charsets.UTF_8)
+            val emailUrl = "mailto:$receiver?subject=$encodedSubject&body=$encodedBody"
+            val mailUri = URI(emailUrl)
+            Desktop.getDesktop().mail(mailUri)
+        } else {
+            GlobalBus.post(ShowSnackbarMessageEvent("no mail support"))
+        }
     }
 
     override fun openUrl(url: String) {
