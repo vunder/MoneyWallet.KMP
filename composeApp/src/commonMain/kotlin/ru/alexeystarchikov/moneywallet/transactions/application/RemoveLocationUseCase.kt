@@ -12,20 +12,24 @@ class RemoveLocationUseCase(
 ) {
     suspend operator fun invoke(transactionIds: List<Uuid>): Boolean {
         var hasChanged = false
-        for (transactionId in transactionIds) {
-            if (database.transactionDao.hasLocation(transactionId)) {
-                val transaction = database.transactionDao.get(transactionId)
-                val oldTransactionNotification = ModelFactory.toNotification(database, transaction)
-                database.transactionDao.removeLocation(transactionId)
-                val newTransactionNotification = ModelFactory.toNotification(database, transaction)
-                GlobalBus.post(
-                    TransactionNotificationPair(
-                        oldTransactionNotification,
-                        newTransactionNotification
+        database.runInTransaction {
+            for (transactionId in transactionIds) {
+                if (database.transactionDao.hasLocation(transactionId)) {
+                    val transaction = database.transactionDao.get(transactionId)
+                    val oldTransactionNotification =
+                        ModelFactory.toNotification(database, transaction)
+                    database.transactionDao.removeLocation(transactionId)
+                    val newTransactionNotification =
+                        ModelFactory.toNotification(database, transaction)
+                    GlobalBus.post(
+                        TransactionNotificationPair(
+                            oldTransactionNotification,
+                            newTransactionNotification
+                        )
                     )
-                )
-                GlobalBus.post(DataChangeNotification("TransactionLocation", null))
-                hasChanged = true
+                    GlobalBus.post(DataChangeNotification("TransactionLocation", null))
+                    hasChanged = true
+                }
             }
         }
         return hasChanged

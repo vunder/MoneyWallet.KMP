@@ -23,7 +23,6 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -80,10 +79,6 @@ class TransactionsWatcherService(
     }
 
     private suspend fun onTransactionNotification(pair: TransactionNotificationPair) {
-        Log.d(
-            "TransactionsWatcherService",
-            "onTransactionNotification first=${pair.first?.Transaction?.Amount} second=${pair.second?.Transaction?.Amount}"
-        )
         try {
             if (pair.first != null) {
                 processTransactionForReview(pair.first, true)
@@ -248,17 +243,9 @@ class TransactionsWatcherService(
         ) {
             return
         }
-        Log.d(
-            "TransactionsWatcherService",
-            "processTransactionForBudgets notification=${notification.Transaction?.Amount} negative=$negative"
-        )
         val budgets = database.budgetDao.allObservable.first()
         for (budget in budgets) {
             val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-            Log.d(
-                "TransactionsWatcherService",
-                "budget ${budget.name} date=${notification.Transaction!!.Date} dateStart=${budgetTypeHelper.dateStart} dateEnd=${budgetTypeHelper.dateEnd}"
-            )
             if (notification.Transaction!!.Date!! >= budgetTypeHelper.dateStart &&
                 notification.Transaction!!.Date!! < budgetTypeHelper.dateEnd
             ) {
@@ -301,48 +288,21 @@ class TransactionsWatcherService(
     ) {
         val hasSplits = transaction!!.Splits != null && transaction.Splits!!.isNotEmpty()
         if (accounts.isNotEmpty() && !accounts.contains(transaction.Account)) {
-            Log.d(
-                "TransactionsWatcherService",
-                "doProcessTransactionForBudgets ${budget.name} missed accounts"
-            )
             return
         }
         if ((transaction.Category == null || !categories.contains(transaction.Category!!)) && !hasSplits) {
-            Log.d(
-                "TransactionsWatcherService",
-                "doProcessTransactionForBudgets ${budget.name} missed categories"
-            )
             return
         }
         if (projects.isNotEmpty() && !projects.contains(transaction.Project) && !hasSplits) {
-            Log.d(
-                "TransactionsWatcherService",
-                "doProcessTransactionForBudgets ${budget.name} missed projects"
-            )
             return
         }
         if (receivers.isNotEmpty() && !receivers.contains(transaction.Receiver)) {
-            Log.d(
-                "TransactionsWatcherService",
-                "doProcessTransactionForBudgets ${budget.name} missed receivers"
-            )
-            Log.d(
-                "TransactionsWatcherService",
-                "   transaction.Receiver=${transaction.Receiver?.name} receivers=${
-                    receivers.joinToString(
-                        ","
-                    ) { it?.name ?: "<null>" }
-                }")
             return
         }
         if (tags.isNotEmpty()
             && transaction.Tags != null
             && tags.intersect(transaction.Tags!!.toSet()).isNotEmpty()
         ) {
-            Log.d(
-                "TransactionsWatcherService",
-                "doProcessTransactionForBudgets ${budget.name} missed tags"
-            )
             return
         }
         var balance = budget.balance
@@ -350,10 +310,6 @@ class TransactionsWatcherService(
         if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate!! || budgetTypeHelper.dateEnd <= budget.lastUpdate!!) {
             balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         }
-        Log.d(
-            "TransactionsWatcherService",
-            "doProcessTransactionForBudgets ${budget.name} budget.balance=${budget.balance?.toPlainString()} balance=${balance.toPlainString()} hasSplits=$hasSplits"
-        )
         val currency = database.currencyDao.get(transaction.Account!!.currencyId)!!
         val rate = BigDecimal.fromDouble(database.currencyRateDao.getActualRate(currency.id).rate!!)
         if (!hasSplits) {
@@ -362,10 +318,6 @@ class TransactionsWatcherService(
                     balance.subtract(transaction.Amount!!.multiply(rate))
                 else
                     balance.add(transaction.Amount!!.multiply(rate))
-            Log.d(
-                "TransactionsWatcherService",
-                "doProcessTransactionForBudgets ${budget.name} updated balance=${balance.toPlainString()}"
-            )
         } else {
             for (split in transaction.Splits!!) {
                 if (split.category == null || !categories.contains(split.category)) {
@@ -379,25 +331,16 @@ class TransactionsWatcherService(
                         balance!!.subtract(split.amount.multiply(rate))
                     else
                         balance!!.add(split.amount.multiply(rate))
-                Log.d(
-                    "TransactionsWatcherService",
-                    "doProcessTransactionForBudgets ${budget.name} split $split updated balance=${balance.toPlainString()}"
-                )
             }
         }
         if (budget.balance == null || budget.balance!!.compareTo(balance!!) != 0) {
             budget.balance = balance
             budget.lastUpdate = currentLocalDateTime()
-            Log.d(
-                "TransactionsWatcherService",
-                "update budget \"${budget.name}\" with balance=${budget.balance?.toPlainString()}"
-            )
             database.budgetDao.update(budget)
         }
     }
 
     private fun onAccountUpdated() {
-        Log.d("app", "onAccountUpdated $changedAccounts")
         val tempSet = changedAccounts.toSet()
         changedAccounts.clear()
         CoroutineScope(Dispatchers.IO).launch {
@@ -473,22 +416,21 @@ class TransactionsWatcherService(
                     it.second?.OtherTransaction?.Account?.id?.let { x -> changedAccounts.add(x) }
                 }
                 if (oldSize != changedAccounts.size) {
-                    Log.d("app", "pushing transactionChangeFlow")
                     transactionChangeFlow.update { x -> x + 1 }
                 }
             }
         _eventsReceiver
-            .subscribe<DataChangeNotification> {
-                database.notifyTableChange(it.dataTable)
+            .subscribe<DataChangeNotification> { notification ->
+                database.notifyTableChange(notification.dataTable)
                 syncFlow.update { x -> x + 1 }
-                if (it.dataTable == "Account") {
-                    val account = it.model as Account
+                if (notification.dataTable == "Account") {
+                    val account = notification.model as Account
                     if (account.id.isEmpty() && account.currencyId.isEmpty()) {
                         widgetHelper.updateAllAccountWidgets()
                     } else {
                         database.currencyRepo.observeAll
                             .map { x -> x.firstOrNull { c -> c.id == account.currencyId } }
-                            .flatMapLatest { transactionPreferenceAccessor.preserveDecimalsFlow.map { x -> it to x } }
+                            .flatMapLatest { currency -> transactionPreferenceAccessor.preserveDecimalsFlow.map { x -> currency to x } }
                             .map { x ->
                                 x.first?.setPreserveDecimals(x.second)
                                 x.first
@@ -502,7 +444,7 @@ class TransactionsWatcherService(
                                 )
                             }
                     }
-                } else if (it.dataTable == "Transaction") {
+                } else if (notification.dataTable == "Transaction") {
                     widgetHelper.updateTransactionsWidget()
                 }
             }

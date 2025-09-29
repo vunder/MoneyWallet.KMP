@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.transactions.application
 
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -12,9 +14,15 @@ class ConfirmTransactionsUseCase(
     private var database: MoneyWalletDatabase
 ) {
     suspend operator fun invoke(transactionIds: List<Uuid>) {
-        for (transactionId in transactionIds) {
-            database.transactionDao.get(transactionId)?.let { transaction ->
-                confirmTransaction(transaction)
+        Log.d(
+            "ConfirmTransactionsUseCase",
+            "invoke count=${transactionIds.size}, items=${transactionIds.joinToString(",") { it.asString() }}"
+        )
+        database.runInTransaction {
+            for (transactionId in transactionIds) {
+                database.transactionDao.get(transactionId)?.let { transaction ->
+                    confirmTransaction(transaction)
+                }
             }
         }
     }

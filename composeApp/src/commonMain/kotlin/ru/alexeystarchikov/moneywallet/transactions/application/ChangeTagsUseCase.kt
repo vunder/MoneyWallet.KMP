@@ -13,12 +13,14 @@ class ChangeTagsUseCase(
     private var database: MoneyWalletDatabase
 ) {
     suspend operator fun invoke(tags: List<String>, transactionIds: List<Uuid>) {
-        for (transactionId in transactionIds) {
-            database.transactionDao.get(transactionId)?.let { transaction ->
-                changeTagsTransaction(transaction, tags)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao.get(it)?.let { otherTransaction ->
-                        changeTagsTransaction(otherTransaction, tags)
+        database.runInTransaction {
+            for (transactionId in transactionIds) {
+                database.transactionDao.get(transactionId)?.let { transaction ->
+                    changeTagsTransaction(transaction, tags)
+                    transaction.otherTransactionId?.let {
+                        database.transactionDao.get(it)?.let { otherTransaction ->
+                            changeTagsTransaction(otherTransaction, tags)
+                        }
                     }
                 }
             }

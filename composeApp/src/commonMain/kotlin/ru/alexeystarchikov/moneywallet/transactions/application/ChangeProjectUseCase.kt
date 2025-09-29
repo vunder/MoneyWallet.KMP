@@ -12,12 +12,14 @@ class ChangeProjectUseCase(
     private val database: MoneyWalletDatabase
 ) {
     suspend operator fun invoke(projectId: Uuid?, transactionIds: List<Uuid>) {
-        for (transactionId in transactionIds) {
-            database.transactionDao.get(transactionId)?.let { transaction ->
-                changeProjectTransaction(transaction, projectId)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao.get(it)?.let { otherTransaction ->
-                        changeProjectTransaction(otherTransaction, projectId)
+        database.runInTransaction {
+            for (transactionId in transactionIds) {
+                database.transactionDao.get(transactionId)?.let { transaction ->
+                    changeProjectTransaction(transaction, projectId)
+                    transaction.otherTransactionId?.let {
+                        database.transactionDao.get(it)?.let { otherTransaction ->
+                            changeProjectTransaction(otherTransaction, projectId)
+                        }
                     }
                 }
             }

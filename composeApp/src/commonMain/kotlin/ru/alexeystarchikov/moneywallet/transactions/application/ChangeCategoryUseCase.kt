@@ -12,12 +12,14 @@ class ChangeCategoryUseCase(
     private val database: MoneyWalletDatabase
 ) {
     suspend operator fun invoke(categoryId: Uuid, transactionIds: List<Uuid>) {
-        for (transactionId in transactionIds) {
-            database.transactionDao.get(transactionId)?.let { transaction ->
-                changeCategoryTransaction(transaction, categoryId)
-                transaction.otherTransactionId?.let {
-                    database.transactionDao.get(it)?.let { otherTransaction ->
-                        changeCategoryTransaction(otherTransaction, categoryId)
+        database.runInTransaction {
+            for (transactionId in transactionIds) {
+                database.transactionDao.get(transactionId)?.let { transaction ->
+                    changeCategoryTransaction(transaction, categoryId)
+                    transaction.otherTransactionId?.let {
+                        database.transactionDao.get(it)?.let { otherTransaction ->
+                            changeCategoryTransaction(otherTransaction, categoryId)
+                        }
                     }
                 }
             }

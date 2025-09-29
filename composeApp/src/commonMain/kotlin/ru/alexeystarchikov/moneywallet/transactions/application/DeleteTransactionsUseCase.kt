@@ -12,13 +12,15 @@ class DeleteTransactionsUseCase(
     private var database: IMoneyWalletDatabase
 ) {
     suspend operator fun invoke(transactionIds: List<Uuid>) {
-        for (transactionId in transactionIds) {
-            database.transactionDao.get(transactionId)?.let { transaction ->
-                deleteTransaction(transaction)
+        database.runInTransaction {
+            for (transactionId in transactionIds) {
+                database.transactionDao.get(transactionId)?.let { transaction ->
+                    deleteTransaction(transaction)
+                }
             }
+            if (transactionIds.isNotEmpty())
+                database.accountDao.updateAccountsBalance()
         }
-        if (transactionIds.isNotEmpty())
-            database.accountDao.updateAccountsBalance()
     }
 
     private suspend fun deleteTransaction(transaction: Transaction) {
