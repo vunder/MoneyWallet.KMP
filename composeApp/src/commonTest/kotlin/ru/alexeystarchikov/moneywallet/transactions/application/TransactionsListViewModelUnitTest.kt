@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transactions.application
 
 import androidx.lifecycle.SavedStateHandle
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -58,6 +59,7 @@ class TransactionsListViewModelUnitTest {
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { currencyDao } returns currencyDaoMock
             every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
+            everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
 
         useCasesFactoryMock = mock {
@@ -82,7 +84,7 @@ class TransactionsListViewModelUnitTest {
 
     @Test
     fun `deleteSelected should update all widgets`() = runTest {
-        sut.deleteSelected()
+        sut.deleteSelected().join()
 
         verifySuspend { widgetHelperMock.updateAllWidgets(false) }
     }
