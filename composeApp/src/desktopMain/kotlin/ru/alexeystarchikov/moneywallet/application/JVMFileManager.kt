@@ -1,45 +1,46 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.io.files.Path
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import java.io.File
 
 class JVMFileManager : FileManager {
+    private val baseDir =
+        if (BuildKonfig.IS_DEBUG_GRADLE_TASK)
+        // Using current directory in debug mode
+            Path(System.getProperty("user.dir"))
+        else
+            Path(System.getProperty("user.home"), ".moneywallet")
+
     override fun getExportsFolder(): Path {
-        val userDir = System.getProperty("user.dir")
-        return Path(userDir, "exports")
+        return Path(baseDir, "exports")
     }
 
     override fun getBackupsFolder(): Path {
-        val userDir = System.getProperty("user.dir")
-        return Path(userDir, "backups")
+        return Path(baseDir, "backups")
     }
 
     override fun getImagesFolder(): Path {
-        val userDir = System.getProperty("user.dir")
-        return Path(userDir, "images")
+        return Path(baseDir, "images")
     }
 
     override fun getDatabasePath(name: String): Path {
-        val userDir = System.getProperty("user.dir")
-        return Path(userDir, "databases", name)
+        return Path(baseDir, "databases", name)
     }
 
     override fun getPreferencePath(name: String): Path {
-        val userDir = System.getProperty("user.dir")
-        return Path(userDir, "datastore", "$name.preferences_pb")
+        return Path(baseDir, "datastore", "$name.preferences_pb")
     }
 
     override fun getCachePath(name: String): Path {
 //        val dir = File(System.getProperty("deployment.user.cachedir"))
-        val userDir = System.getProperty("user.dir")
-        return Path(userDir, "cache")
+        return Path(baseDir, "cache")
     }
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
-        val userDir = System.getProperty("user.dir")
-        val savedFilesDir = File(userDir, "Copies")
+        val savedFilesDir = File(baseDir.toString(), "Copies")
         return if (savedFilesDir.exists()) {
             savedFilesDir.list()?.map { name ->
                 val file = File(savedFilesDir, name)

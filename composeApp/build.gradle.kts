@@ -530,6 +530,10 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.STRING, "MSAL_CLIENT_ID", msalClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_ID", yandexClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_SECRET", yandexClientSecret)
+
+        val isDebugTask = taskName.isBlank() || !taskName.contains("release", true)
+        println("${taskName}isDebugTask=$isDebugTask")
+        buildConfigField(FieldSpec.Type.BOOLEAN, "IS_DEBUG_GRADLE_TASK", isDebugTask.toString())
     }
 
     targetConfigs {

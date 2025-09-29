@@ -27,7 +27,7 @@ class JVMPlatform : Platform {
         append("java.runtime.version=${System.getProperty("java.runtime.version")}")
     }
     override val isDebug: Boolean
-        get() = false
+        get() = BuildKonfig.IS_DEBUG_GRADLE_TASK
 
     override val language: String
         get() = Locale.getDefault().language
