@@ -80,6 +80,10 @@ class TransactionsWatcherService(
     }
 
     private suspend fun onTransactionNotification(pair: TransactionNotificationPair) {
+        Log.d(
+            "TransactionsWatcherService",
+            "onTransactionNotification first=${pair.first?.Transaction?.Amount} second=${pair.second?.Transaction?.Amount}"
+        )
         try {
             if (pair.first != null) {
                 processTransactionForReview(pair.first, true)
@@ -244,9 +248,17 @@ class TransactionsWatcherService(
         ) {
             return
         }
+        Log.d(
+            "TransactionsWatcherService",
+            "processTransactionForBudgets notification=${notification.Transaction?.Amount} negative=$negative"
+        )
         val budgets = database.budgetDao.allObservable.first()
         for (budget in budgets) {
             val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+            Log.d(
+                "TransactionsWatcherService",
+                "budget ${budget.name} date=${notification.Transaction!!.Date} dateStart=${budgetTypeHelper.dateStart} dateEnd=${budgetTypeHelper.dateEnd}"
+            )
             if (notification.Transaction!!.Date!! >= budgetTypeHelper.dateStart &&
                 notification.Transaction!!.Date!! < budgetTypeHelper.dateEnd
             ) {
@@ -254,12 +266,12 @@ class TransactionsWatcherService(
                 val accounts = database.budgetDao.getAccounts(budget.id)
                 val projects: MutableList<Project?> =
                     database.budgetDao.getProjects(budget.id).toMutableList()
-                if (database.budgetDao.hasNullProject(budget.id) && !projects.contains(null)) {
+                if (database.budgetDao.hasNullProject(budget.id) && projects.isNotEmpty()) {
                     projects.add(null)
                 }
                 val receivers: MutableList<Receiver?> =
                     database.budgetDao.getReceivers(budget.id).toMutableList()
-                if (database.budgetDao.hasNullReceiver(budget.id) && !receivers.contains(null)) {
+                if (database.budgetDao.hasNullReceiver(budget.id) && receivers.isNotEmpty()) {
                     receivers.add(null)
                 }
                 val tags = database.budgetDao.getTags(budget.id)
@@ -289,21 +301,48 @@ class TransactionsWatcherService(
     ) {
         val hasSplits = transaction!!.Splits != null && transaction.Splits!!.isNotEmpty()
         if (accounts.isNotEmpty() && !accounts.contains(transaction.Account)) {
+            Log.d(
+                "TransactionsWatcherService",
+                "doProcessTransactionForBudgets ${budget.name} missed accounts"
+            )
             return
         }
         if ((transaction.Category == null || !categories.contains(transaction.Category!!)) && !hasSplits) {
+            Log.d(
+                "TransactionsWatcherService",
+                "doProcessTransactionForBudgets ${budget.name} missed categories"
+            )
             return
         }
         if (projects.isNotEmpty() && !projects.contains(transaction.Project) && !hasSplits) {
+            Log.d(
+                "TransactionsWatcherService",
+                "doProcessTransactionForBudgets ${budget.name} missed projects"
+            )
             return
         }
         if (receivers.isNotEmpty() && !receivers.contains(transaction.Receiver)) {
+            Log.d(
+                "TransactionsWatcherService",
+                "doProcessTransactionForBudgets ${budget.name} missed receivers"
+            )
+            Log.d(
+                "TransactionsWatcherService",
+                "   transaction.Receiver=${transaction.Receiver?.name} receivers=${
+                    receivers.joinToString(
+                        ","
+                    ) { it?.name ?: "<null>" }
+                }")
             return
         }
         if (tags.isNotEmpty()
             && transaction.Tags != null
             && tags.intersect(transaction.Tags!!.toSet()).isNotEmpty()
         ) {
+            Log.d(
+                "TransactionsWatcherService",
+                "doProcessTransactionForBudgets ${budget.name} missed tags"
+            )
             return
         }
         var balance = budget.balance
@@ -311,6 +350,10 @@ class TransactionsWatcherService(
         if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate!! || budgetTypeHelper.dateEnd <= budget.lastUpdate!!) {
             balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         }
+        Log.d(
+            "TransactionsWatcherService",
+            "doProcessTransactionForBudgets ${budget.name} budget.balance=${budget.balance?.toPlainString()} balance=${balance.toPlainString()} hasSplits=$hasSplits"
+        )
         val currency = database.currencyDao.get(transaction.Account!!.currencyId)!!
         val rate = BigDecimal.fromDouble(database.currencyRateDao.getActualRate(currency.id).rate!!)
         if (!hasSplits) {
@@ -319,6 +362,10 @@ class TransactionsWatcherService(
                     balance.subtract(transaction.Amount!!.multiply(rate))
                 else
                     balance.add(transaction.Amount!!.multiply(rate))
+            Log.d(
+                "TransactionsWatcherService",
+                "doProcessTransactionForBudgets ${budget.name} updated balance=${balance.toPlainString()}"
+            )
         } else {
             for (split in transaction.Splits!!) {
                 if (split.category == null || !categories.contains(split.category)) {
@@ -332,6 +379,10 @@ class TransactionsWatcherService(
                         balance!!.subtract(split.amount.multiply(rate))
                     else
                         balance!!.add(split.amount.multiply(rate))
+                Log.d(
+                    "TransactionsWatcherService",
+                    "doProcessTransactionForBudgets ${budget.name} split $split updated balance=${balance.toPlainString()}"
+                )
             }
         }
         if (budget.balance == null || budget.balance!!.compareTo(balance!!) != 0) {
