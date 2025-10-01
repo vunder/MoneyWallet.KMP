@@ -99,10 +99,16 @@ fun AccountBalanceLineChartView(
 
     val minValue = data.flatMap { it.data }.minOfOrNull { it.Value }?.toFloat() ?: 0f
     val maxValue = data.flatMap { it.data }.maxOfOrNull { it.Value }?.toFloat() ?: 0f
-    val min = (minValue - (maxValue - minValue) * 0.05f).coerceAtLeast(0f)
-    val max = maxValue + (maxValue - minValue) * 0.05f
+    var max = maxValue + (maxValue - minValue) * 0.05f
+    var min = (minValue - (maxValue - minValue) * 0.05f)
+    if (min < 0 && max < 0) {
+        max = 0f
+    } else {
+        min = min.coerceAtLeast(0f)
+    }
 
     val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
+    val minimumEndXValue = dates.first() + 10
     ChartLayout(
         modifier = modifier,
         legend = {
@@ -116,7 +122,9 @@ fun AccountBalanceLineChartView(
     ) {
         XYGraph(
             modifier = Modifier.fillMaxSize(),
-            xAxisModel = rememberLongLinearAxisModel(dates.first()..dates.last()),//remember { CategoryAxisModel(dates) },
+            xAxisModel = rememberLongLinearAxisModel(
+                dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
+            ),//remember { CategoryAxisModel(dates) },
             yAxisModel = rememberFloatLinearAxisModel(
                 if (min == max)
                     min..(min + 1)

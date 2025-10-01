@@ -92,13 +92,21 @@ fun ReportLineChartView(
 
     val minValue = list.minOfOrNull { it.Value }?.toFloat() ?: 0f
     val maxValue = list.maxOfOrNull { it.Value }?.toFloat() ?: 0f
-    val min = (minValue - (maxValue - minValue) * 0.05f).coerceAtLeast(0f)
-    val max = maxValue + (maxValue - minValue) * 0.05f
+    var max = maxValue + (maxValue - minValue) * 0.05f
+    var min = (minValue - (maxValue - minValue) * 0.05f).coerceAtLeast(0f)
+    if (min < 0 && max < 0) {
+        max = 0f
+    } else {
+        min = min.coerceAtLeast(0f)
+    }
 
 //    val color = Color(107, 212, 224)
     val color = remember { generateHueColorPalette(1)[0] }// JOYFUL_COLORS
+    val minimumEndXValue = dates.first() + 10
     XYGraph(
-        xAxisModel = rememberLongLinearAxisModel(dates.first()..dates.last()),// CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
+        xAxisModel = rememberLongLinearAxisModel(
+            dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
+        ),// CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
         yAxisModel = rememberFloatLinearAxisModel(
             if (min == max)
                 min..(min + 1)
