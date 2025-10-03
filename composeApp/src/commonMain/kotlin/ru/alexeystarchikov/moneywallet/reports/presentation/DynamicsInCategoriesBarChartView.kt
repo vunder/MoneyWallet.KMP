@@ -87,30 +87,34 @@ fun DynamicsInCategoriesBarChartView(
             )
         ) {
             GroupedVerticalBarPlot {
-                data[0].months.indices.forEach { index ->
+                data[0].months.indices.forEach { monthIndex ->
                     series {
-                        data.forEach {
-                            item(it.Title, 0f, it.months[index].Value.abs().toFloat()) {
+                        data.forEach { categoryItem ->
+                            item(
+                                categoryItem.Title,
+                                0f,
+                                categoryItem.months[monthIndex].Value.abs().toFloat()
+                            ) {
                                 DefaultVerticalBar(
-                                    brush = SolidColor(colors[index]),
+                                    brush = SolidColor(colors[monthIndex]),
                                     shape = RectangleShape,
                                     hoverElement = {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                             Text(
-                                                text = it.months[index].Title,
+                                                text = categoryItem.months[monthIndex].Title,
                                                 style = MaterialTheme.typography.labelMedium,
                                                 fontWeight = FontWeight.Bold
                                             )
                                             Text(
-                                                text = it.months[index].ValueText,
+                                                text = categoryItem.months[monthIndex].ValueText,
                                                 style = MaterialTheme.typography.bodyMedium
                                             )
-                                            if (it.months[index].amountChangeText.isNotEmpty()) {
+                                            if (categoryItem.months[monthIndex].amountChangeText.isNotEmpty()) {
                                                 Text(
-                                                    text = "${it.months[index].amountChangeText} (${it.months[index].percentageChangeText})",
+                                                    text = "${categoryItem.months[monthIndex].amountChangeText} (${categoryItem.months[monthIndex].percentageChangeText})",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color =
-                                                        if (it.months[index].isPositive)
+                                                        if (categoryItem.months[monthIndex].isPositive)
                                                             ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
                                                         else
                                                             ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
