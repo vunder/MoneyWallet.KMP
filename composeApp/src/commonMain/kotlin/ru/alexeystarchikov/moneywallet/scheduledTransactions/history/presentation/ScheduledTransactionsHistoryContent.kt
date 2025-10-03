@@ -20,7 +20,8 @@ fun ScheduledTransactionsHistoryContent(
     LazyColumn(modifier = modifier) {
         items(
             count = data.itemCount,
-            key = { data[it]?.id ?: Uuid.new() }
+            key = { data[it]?.id ?: Uuid.new() },
+            contentType = { data[it]?.editMode }
         ) {
             val item = data[it]!!
             val clickHandler = remember(item.id) { { onEditTransactionClick(item.id) } }
