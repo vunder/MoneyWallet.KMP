@@ -42,9 +42,13 @@ fun AccountsListScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPaddings),
-            state = lazyListState
+            state = lazyListState,
         ) {
-            items(items = accounts, key = { it.id }) {
+            items(
+                items = accounts,
+                key = { it.id },
+                contentType = { it.type }
+            ) {
                 val clickHandler = remember(it.id) { { onClick(it) } }
                 val longClickHandler = remember(it.id) { { onLongClick(it) } }
                 AccountItemComponent(

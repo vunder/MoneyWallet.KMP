@@ -107,7 +107,11 @@ fun AccountGroupsContentScreen(
                         onDeleteClick = deleteHandler
                     )
                 }
-                items(items = group.accounts, key = { "${group.id}_${it.id}" }) {
+                items(
+                    items = group.accounts,
+                    key = { "${group.id}_${it.id}" },
+                    contentType = { it.type }
+                ) {
                     val clickHandler = remember(it.id) { { onAccountClick(it) } }
                     val longClickHandler = remember(it.id) {
                         {

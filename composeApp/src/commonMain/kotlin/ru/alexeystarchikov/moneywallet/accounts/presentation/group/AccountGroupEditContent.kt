@@ -88,7 +88,11 @@ fun AccountGroupEditContent(
             }
 
             LazyColumn {
-                items(items = accounts, key = { it.id }) { item ->
+                items(
+                    items = accounts,
+                    key = { it.id },
+                    contentType = { it.type }
+                ) { item ->
                     val dismissState = rememberSwipeToDismissBoxState(
                         confirmValueChange = {
                             if (it == SwipeToDismissBoxValue.EndToStart) {
