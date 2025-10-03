@@ -47,20 +47,20 @@ class TagsViewModel(
     fun add(name: String) = viewModelScope.launch(Dispatchers.IO) {
         val tag = Tag(id = Uuid.new(), name = name)
         database.tagDao.addTag(tag)
-        GlobalBus.post(DataChangeNotification("Tag", tag))
+        GlobalBus.post(DataChangeNotification("Tags", tag))
     }
 
     fun update(id: Uuid, name: String) = viewModelScope.launch(Dispatchers.IO) {
         val tag = Tag(id, name)
         database.tagDao.update(tag)
-        GlobalBus.post(DataChangeNotification("Tag", tag))
+        GlobalBus.post(DataChangeNotification("Tags", tag))
     }
 
     fun delete(tag: Tag) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {
             val dbTag = database.tagDao.get(tag.id) ?: return@runInTransaction
             database.tagDao.delete(dbTag)
-            GlobalBus.post(DataChangeNotification("Tag", tag))
+            GlobalBus.post(DataChangeNotification("Tags", tag))
         }
     }
 }
