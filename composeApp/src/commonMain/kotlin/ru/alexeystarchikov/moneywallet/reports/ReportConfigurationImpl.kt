@@ -196,11 +196,11 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
             val value = preferences[stringSetPreferencesKey(name)]
                 ?: return emptyList()
             return value
-                .filter { it.isNotBlank() }
                 .map {
                     try {
                         it.toUUID()
-                    } catch (ignored: IllegalArgumentException) {
+                    } catch (ex: Exception) {
+                        CrashesHelper.logError(ex, "getList", mutableMapOf("name" to name))
                         emptyGuid()
                     }
                 }
