@@ -30,6 +30,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -37,7 +38,6 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
-import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
@@ -169,6 +169,7 @@ class AccountProjectionViewModel(
 //            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
             val projection = groups.map {
+                var transactionBalance = balance
                 val amount = it.value.sumBigDecimal { x -> x.amount }
                 balance += amount
 
@@ -178,7 +179,8 @@ class AccountProjectionViewModel(
                     currency.amountToText(balance)
                 ) to it.value
                     .map { item ->
-                        TransactionUiModel.DataUiModel(
+                        transactionBalance += item.amount
+                        ProjectionUiModel(
                             id = Uuid.new(),
                             date = TransactionDate(
                                 year = yearProvider(item.date),
@@ -186,10 +188,16 @@ class AccountProjectionViewModel(
                                 timeText = timeProvider(item.date),
                                 value = item.date
                             ),
-                            amount = Amount.ExpenseAmount(
-                                item.currency.amountToText(item.amount),
-                                item.amount
-                            ),
+                            amount = if (item.amount.isPositive)
+                                Amount.IncomeAmount(
+                                    item.currency.amountToText(item.amount),
+                                    item.amount
+                                )
+                            else
+                                Amount.ExpenseAmount(
+                                    item.currency.amountToText(item.amount),
+                                    item.amount
+                                ),
                             memo = if (hasMemoField) memoProcessor.processTemplates(
                                 item.memo,
                                 item.date
@@ -200,7 +208,17 @@ class AccountProjectionViewModel(
                             categoryName = item.category,
                             projectName = if (hasProjectField) item.project else null,
                             otherAccountName = item.otherAccount,
-//                            tags = if (hasTagsField) item..tags?.split('|') else null
+//                            tags = if (hasTagsField) item..tags?.split('|') else null,
+                            balanceAfter = if (transactionBalance.isPositive)
+                                Amount.IncomeAmount(
+                                    item.currency.amountToText(transactionBalance),
+                                    transactionBalance
+                                )
+                            else
+                                Amount.ExpenseAmount(
+                                    item.currency.amountToText(transactionBalance),
+                                    transactionBalance
+                                )
                         )
                     }
                     .toImmutableList()

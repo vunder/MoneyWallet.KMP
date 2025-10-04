@@ -18,6 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -27,7 +28,7 @@ fun ProjectionContent(
     modifier: Modifier = Modifier,
     factor: Float,
     onFactorChanged: (Float) -> Unit,
-    projection: ImmutableList<Pair<ProjectionModel.ProjectionHeader, ImmutableList<TransactionUiModel.DataUiModel>>>
+    projection: ImmutableList<Pair<ProjectionModel.ProjectionHeader, ImmutableList<ProjectionUiModel>>>
 ) {
     val length = remember(factor) { factor.toInt() }
     val label = if (length < 11)
@@ -69,13 +70,13 @@ fun ProjectionContent(
                     )
                 }
 
-                items(items = list) { i ->
+                items(items = list) { projectionItem ->
                     ProjectionItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 16.dp)
                             .animateItem(),
-                        item = i
+                        item = projectionItem
                     )
                 }
             }

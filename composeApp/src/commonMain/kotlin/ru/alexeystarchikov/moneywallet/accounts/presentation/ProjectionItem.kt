@@ -32,6 +32,7 @@ import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_
 import moneywallet.composeapp.generated.resources.transfer_source
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -43,7 +44,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun ProjectionItem(
     modifier: Modifier = Modifier,
-    item: TransactionUiModel.DataUiModel,
+    item: ProjectionUiModel,
 ) {
     Row(
         modifier = Modifier
@@ -186,20 +187,25 @@ fun ProjectionItem(
                 text = item.amount.text,
                 fontSize = 14.sp,
                 lineHeight = 16.sp,
-                style = MaterialTheme.typography.bodyMedium
             )
             Text(
                 text = item.accountName ?: "[unknown]",
                 fontSize = 11.sp,
                 lineHeight = 13.sp,
-                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                text = item.balanceAfter.text,
+                fontSize = 11.sp,
+                lineHeight = 13.sp,
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }
 }
 
 @Composable
-private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
+private fun getSourceString(item: ProjectionUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         if (item.accountType == AccountType.Loan)
             return stringResource(
@@ -232,7 +238,7 @@ private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
 }
 
 @Composable
-private fun getDestString(item: TransactionUiModel.DataUiModel): String {
+private fun getDestString(item: ProjectionUiModel): String {
     if (item.amount is Amount.TransferAmount) {
         return if (item.accountType == AccountType.Loan)
             "[${item.accountName ?: "<unknown>"}]"
@@ -250,12 +256,12 @@ private fun getDestString(item: TransactionUiModel.DataUiModel): String {
     return ""
 }
 
-@Preview
+@Preview(heightDp = 110)
 @Composable
 private fun PreviewProjectionItem() {
     AppTheme {
         ProjectionItem(
-            item = TransactionUiModel.DataUiModel(
+            item = ProjectionUiModel(
                 amount = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
                 memo = "Some new clothes",
                 date = TransactionDate(
@@ -270,9 +276,9 @@ private fun PreviewProjectionItem() {
                 accountName = "Test account",
                 receiverName = "C&A",
                 categoryName = "Clothes",
-                projectName = "Wife"
+                projectName = "Wife",
+                balanceAfter = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
             )
-
         )
     }
 }
