@@ -7,11 +7,13 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -45,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
@@ -65,7 +68,10 @@ class ScheduledTransactionsViewModel(
     private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
     private var _needAskScheduleExecution = true
 
-    val schedules = combine(
+    /**
+     * Plain list of scheduled transactions
+     */
+    val schedulesSource = combine(
         _triggerFlow
             .flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() }
             .flatMapLatest { list ->
@@ -97,27 +103,37 @@ class ScheduledTransactionsViewModel(
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
-        data.map {
-            val rate = rates[it.currency.id]?.rate ?: 1.0
+        data
+            .map {
+                val rate = rates[it.currency.id]?.rate ?: 1.0
 
-            ScheduleUiModel.from(
-                it,
-                currencyMultiplier = rate,
-                yearProvider,
-                dateProvider,
-                overdueProvider,
-                memoProcessor,
-                hasReceiver = hasReceiverField,
-                hasProject = hasProjectField,
-                hasMemo = hasMemoField,
-                hasTags = hasTagsField
-            )
-        }
+                ScheduleUiModel.from(
+                    it,
+                    currencyMultiplier = rate,
+                    yearProvider,
+                    dateProvider,
+                    overdueProvider,
+                    memoProcessor,
+                    hasReceiver = hasReceiverField,
+                    hasProject = hasProjectField,
+                    hasMemo = hasMemoField,
+                    hasTags = hasTagsField
+                )
+            }
+            .toImmutableList()
     }
-        .map { it.toImmutableList() }
 
-    val scheduleGroups = combine(
-        schedules,
+    /**
+     * Cached plain list of scheduled transactions
+     */
+    val schedules = schedulesSource
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+
+    /**
+     * Grouped scheduled transactions
+     */
+    val scheduleGroupsSource = combine(
+        schedulesSource,
         database.currencyRepo.mainCurrency.flatMapLatest { currency ->
             transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
                 currency.setPreserveDecimals(preserveDecimals)
@@ -164,6 +180,12 @@ class ScheduledTransactionsViewModel(
             }
             .toImmutableList()
     }
+
+    /**
+     * Cached grouped scheduled transactions
+     */
+    val scheduleGroups = scheduleGroupsSource
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
 

@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsVi
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.models.ReviewType
-import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
@@ -37,7 +36,7 @@ fun DashboardScreen(
             .filter { it.balance.abs() > it.limit.abs() * factor }
             .toImmutableList()
     }
-    val schedules by scheduleViewModel.schedules.collectAsStateWithLifecycle(initialValue = persistentListOf())
+    val schedules by scheduleViewModel.schedules.collectAsStateWithLifecycle()
     val filteredSchedules = remember(schedules) {
         val calendar = currentLocalDateTime().date
             .plus(3, DateTimeUnit.DAY)

@@ -16,7 +16,7 @@ fun ScheduleScreen(
     onDuplicateSchedule: (Uuid) -> Unit,
     onScheduleHistory: (Uuid) -> Unit
 ) {
-    val schedules by viewModel.scheduleGroups.collectAsState(initial = persistentListOf())
+    val schedules by viewModel.scheduleGroups.collectAsState()
     val noAccounts = viewModel.noAccountsFlow.collectAsState(initial = true)
 
     ScheduleContent(

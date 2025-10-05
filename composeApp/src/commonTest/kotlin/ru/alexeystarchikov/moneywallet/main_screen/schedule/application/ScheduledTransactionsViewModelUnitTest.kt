@@ -157,7 +157,7 @@ class ScheduledTransactionsViewModelUnitTest {
     }
 
     @Test
-    fun `scheduleGroups should have 'expired' group`() = runTest {
+    fun `scheduleGroupsSource should have 'expired' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
@@ -180,14 +180,14 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroups.first()
+        val result = sut.scheduleGroupsSource.first()
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.ExpiredGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroups should have 'this week' group with today`() = runTest {
+    fun `scheduleGroupsSource should have 'this week' group with today`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
@@ -210,14 +210,14 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroups.first()
+        val result = sut.scheduleGroupsSource.first()
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.ThisWeekGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroups should have 'this week' group with tomorrow`() = runTest {
+    fun `scheduleGroupsSource should have 'this week' group with tomorrow`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
@@ -240,14 +240,14 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroups.first()
+        val result = sut.scheduleGroupsSource.first()
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.ThisWeekGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroups should have 'this month' when FDOW=SUNDAY and transaction is on Sunday`() =
+    fun `scheduleGroupsSource should have 'this month' when FDOW=SUNDAY and transaction is on Sunday`() =
         runTest {
             every { platformMock.firstDayOfWeek } returns 7
             every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
@@ -272,14 +272,14 @@ class ScheduledTransactionsViewModelUnitTest {
                 )
             )
 
-            val result = sut.scheduleGroups.first()
+            val result = sut.scheduleGroupsSource.first()
 
             assertEquals(1, result.size)
             assertIs<ScheduleGroup.ThisMonthGroup>(result[0])
         }
 
     @Test
-    fun `scheduleGroups should have 'this month' group`() = runTest {
+    fun `scheduleGroupsSource should have 'this month' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
@@ -302,14 +302,14 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroups.first()
+        val result = sut.scheduleGroupsSource.first()
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.ThisMonthGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroups should have 'next month' group`() = runTest {
+    fun `scheduleGroupsSource should have 'next month' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
@@ -332,14 +332,14 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroups.first()
+        val result = sut.scheduleGroupsSource.first()
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.NextMonthGroup>(result[0])
     }
 
     @Test
-    fun `scheduleGroups should have 'later' group`() = runTest {
+    fun `scheduleGroupsSource should have 'later' group`() = runTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
         scheduleDetailsFlow.emit(
             listOf(
@@ -362,7 +362,7 @@ class ScheduledTransactionsViewModelUnitTest {
             )
         )
 
-        val result = sut.scheduleGroups.first()
+        val result = sut.scheduleGroupsSource.first()
 
         assertEquals(1, result.size)
         assertIs<ScheduleGroup.LaterGroup>(result[0])
