@@ -56,7 +56,7 @@ class AccountListViewModel(
         appPreferenceAccessor.accountsOrderFlow,
         appPreferenceAccessor.showClosedAccountsFlow
     ) { accounts, order, showClosed ->
-        Log.d("accounts list", "viewmodel: New list of accounts from repo")
+        Log.d("AccountListViewModel", "viewmodel: New list of accounts from repo")
         if (order.isNotEmpty()) {
             for ((index, id) in order.withIndex()) {
                 accounts.find { it.id == id }?.let {

@@ -282,7 +282,7 @@ fun ScheduleContent(
             }
 
             schedules.forEach { group ->
-                stickyHeader {
+                stickyHeader(key = group::class.simpleName) {
                     val name = when (group) {
                         is ScheduleGroup.ExpiredGroup -> stringResource(Res.string.schedule_group_expired)
                         is ScheduleGroup.ThisWeekGroup -> stringResource(Res.string.schedule_group_week)

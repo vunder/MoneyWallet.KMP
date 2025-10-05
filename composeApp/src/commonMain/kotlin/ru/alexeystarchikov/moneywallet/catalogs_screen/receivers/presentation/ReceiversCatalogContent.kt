@@ -48,7 +48,7 @@ fun ReceiversCatalogContent(
         }
         LazyColumn(modifier = Modifier.padding(contentPadding)) {
             groups.forEach { group ->
-                stickyHeader {
+                stickyHeader(key = group.key) {
                     Row(
                         modifier = Modifier
                             .fillParentMaxWidth()

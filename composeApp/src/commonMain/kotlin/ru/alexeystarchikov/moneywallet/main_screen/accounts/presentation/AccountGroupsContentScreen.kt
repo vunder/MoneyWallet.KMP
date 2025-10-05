@@ -96,7 +96,7 @@ fun AccountGroupsContentScreen(
                 }
 
             groups.forEach { group ->
-                stickyHeader {
+                stickyHeader(key = group.id) {
                     val editHandler = remember(group.id) { { onEditClick(group.id) } }
                     val deleteHandler = remember(group.id) { { onDeleteClick(group) } }
                     GroupHeader(

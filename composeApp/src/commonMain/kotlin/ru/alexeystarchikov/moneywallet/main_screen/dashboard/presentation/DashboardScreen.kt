@@ -67,7 +67,7 @@ fun DashboardScreen(
     )
 
     LaunchedEffect(Unit) {
-        Log.d("", "DashboardScreen LaunchedEffect->triggerDate")
+        Log.d("DashboardScreen", "DashboardScreen LaunchedEffect->triggerDate")
         dashboardViewModel.triggerDate()
     }
 }

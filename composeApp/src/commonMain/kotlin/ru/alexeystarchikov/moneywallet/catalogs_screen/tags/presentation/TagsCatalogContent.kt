@@ -42,7 +42,7 @@ fun TagsCatalogContent(
     ) { contentPadding ->
         LazyColumn(modifier = Modifier.padding(contentPadding)) {
             tags.forEach { group ->
-                stickyHeader {
+                stickyHeader(key = group.key) {
                     Row(
                         modifier = Modifier
                             .fillParentMaxWidth()
@@ -67,16 +67,16 @@ fun TagsCatalogContent(
                         }
                     }
                 }
-                items(items = group.value, key = { it.id }) {
+                items(items = group.value, key = { it.id }) { tag ->
                     Row(
                         modifier = modifier
-                            .combinedClickable(onClick = {}, onLongClick = { onLongClick(it) })
+                            .combinedClickable(onClick = {}, onLongClick = { onLongClick(tag) })
                             .padding(16.dp)
                             .animateItem()
                     ) {
                         Text(
                             modifier = Modifier.weight(1f),
-                            text = it.name,
+                            text = tag.name,
                             style = MaterialTheme.typography.bodyLarge.copy(
                                 fontSize = 20.sp
                             )

@@ -19,7 +19,6 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel
-import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -56,10 +55,10 @@ fun ProjectionContent(
         )
 
         LazyColumn {
-            projection.forEach {
-                val header = it.first
-                val list = it.second
-                stickyHeader {
+            projection.forEach { projectionInfo ->
+                val header = projectionInfo.first
+                val list = projectionInfo.second
+                stickyHeader(key = header.date) {
                     ProjectionHeader(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -70,7 +69,7 @@ fun ProjectionContent(
                     )
                 }
 
-                items(items = list) { projectionItem ->
+                items(items = list, key = { it.id }) { projectionItem ->
                     ProjectionItem(
                         modifier = Modifier
                             .fillMaxWidth()
