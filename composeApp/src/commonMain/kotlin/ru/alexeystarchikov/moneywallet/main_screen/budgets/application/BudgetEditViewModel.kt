@@ -307,10 +307,12 @@ class BudgetEditViewModel(
 //        _saveErrorChannel.send(BudgetEditError.NoError)
 
         var needsUpdate: Boolean
-        val budget = if (_budgetIdFlow.value.isEmpty())
-            Budget()
-        else
-            database.budgetDao.getLive(_budgetIdFlow.value.toUUID()).first()!!
+        val budget = _budgetIdFlow.value.toUUID().let { idValue ->
+            if (idValue.isEmpty())
+                Budget()
+            else
+                database.budgetDao.getLive(idValue).first()!!
+        }
 
         budget.name = savedStateHandle["name"]!!
         needsUpdate = budget.type.name != savedStateHandle.get<String>("type")!!
