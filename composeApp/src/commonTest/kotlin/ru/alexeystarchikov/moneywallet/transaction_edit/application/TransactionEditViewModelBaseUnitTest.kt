@@ -178,6 +178,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         fileManagerMock = mock {
             every { getCachePath(any()) } calls { (name: String) -> Path("cache", name) }
+            every { listFiles(any()) } returns emptyList()
         }
     }
 

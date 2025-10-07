@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.io.buffered
+import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
 import me.kosert.flowbus.EventsReceiver
@@ -595,14 +596,14 @@ open class TransactionEditViewModel(
 
     private suspend fun readImages(transactionId: Uuid): List<TransactionImageData> {
         val cache = fileManager.getCachePath("")
-        val files = SystemFileSystem.list(cache)
-        for (file in files.filter { it.name.startsWith("img_") }) {
+        val files = fileManager.listFiles(cache.toString())
+        for (file in files.filter { it.startsWith("img_") }) {
             try {
-                SystemFileSystem.delete(file)
+                SystemFileSystem.delete(Path(file))
             } catch (ex: Throwable) {
                 Log.e(
                     "TransactionEditViewModel",
-                    "Not able to delete file " + file.name,
+                    "Not able to delete file $file",
                     ex
                 )
             }
