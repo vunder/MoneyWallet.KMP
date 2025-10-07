@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -36,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
@@ -78,6 +80,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     protected lateinit var autoCorrectAmount: MutableStateFlow<Boolean>
     private lateinit var useLocationByDefault: MutableStateFlow<Boolean>
     protected lateinit var generateTransactionNumber: MutableStateFlow<Boolean>
+    protected lateinit var fileManagerMock: FileManager
 
     protected lateinit var _sut: TransactionEditViewModelBase
 
@@ -172,6 +175,10 @@ abstract class TransactionEditViewModelBaseUnitTest {
         }
 
         splitDataModelFactoryMock = mock<SplitDataModelFactory>()
+
+        fileManagerMock = mock {
+            every { getCachePath(any()) } calls { (name: String) -> Path("cache", name) }
+        }
     }
 
     @Test

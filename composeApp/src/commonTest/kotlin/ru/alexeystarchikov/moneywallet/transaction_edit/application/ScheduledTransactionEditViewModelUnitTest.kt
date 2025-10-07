@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -68,7 +69,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             mock<SystemContactsProvider>(),
             mock(MockMode.autofill),
             mock<ReceiptInfoServiceFactory>(),
-            mock<MemoProcessor>()
+            mock<MemoProcessor>(),
+            fileManagerMock
         )
     }
 

@@ -25,6 +25,7 @@ import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.InternalResourceApi
 import org.jetbrains.compose.resources.StringResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -110,7 +111,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             mock<SystemContactsProvider>(),
             mock(MockMode.autofill),
             receiptInfoServiceFactory,
-            memoProcessorMock
+            memoProcessorMock,
+            fileManagerMock
         )
     }
 
