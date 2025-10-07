@@ -809,6 +809,7 @@ abstract class TransactionEditViewModelBase(
         viewModelScope.launch(Dispatchers.IO) {
             _accountId.filterNotNull()
                 .map { it.toUUID() }
+                .filterNotNull()
                 .map { database.currencyDao.getForAccount(it) }
                 .filterNotNull()
                 .collect {

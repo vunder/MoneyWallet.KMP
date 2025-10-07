@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -46,7 +45,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.preat.peekaboo.image.picker.toImageBitmap
+import coil3.compose.AsyncImage
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.source
@@ -86,7 +87,7 @@ fun TransactionImagesScreen(
 ) {
     val selectedImages = remember { mutableStateListOf<TransactionImageData>() }
     val selectionMode = remember {
-        derivedStateOf { selectedImages.size > 0 }
+        derivedStateOf { selectedImages.isNotEmpty() }
     }
     val deleteImagesDialog = remember { mutableStateOf(false) }
 //    val imageResizeDialog = remember { mutableStateOf(false) }
@@ -334,12 +335,17 @@ private fun viewImage(
     }
     val filePath = Path(imagesFolder, filename)
     try {
-        val bytes = if (transactionImage is TransactionImageData.Image)
-            transactionImage.data
-        else
-            (transactionImage as TransactionImageData.Add).data
-        SystemFileSystem.sink(filePath).use {
-            it.buffered().write(bytes)
+        val url = when (transactionImage) {
+            is TransactionImageData.Image -> transactionImage.url
+            is TransactionImageData.Add -> transactionImage.url
+            else -> return
+        }
+        SystemFileSystem.sink(filePath).use { sink ->
+            SystemFileSystem.source(Path(url)).use { source ->
+                source.buffered().use { bufferedSource ->
+                    bufferedSource.transferTo(sink)
+                }
+            }
         }
     } catch (e: Exception) {
         val properties = mutableMapOf(
@@ -347,19 +353,7 @@ private fun viewImage(
             "filename" to filename,
             "imagesFolder" to imagesFolder.toString()
         )
-//        val bytes = if (transactionImage is TransactionImageData.Image)
-//            transactionImage.data
-//        else
-//            (transactionImage as TransactionImageData.Add).data
-        CrashesHelper.logError(
-            e,
-            properties,
-//            ErrorAttachmentLog.attachmentWithBinary(
-//                bytes,
-//                "image.img",
-//                "image/png"
-//            )
-        )
+        CrashesHelper.logError(e, properties)
         return
     }
     appServices.openImage(filePath.toString())
@@ -372,9 +366,9 @@ private fun ImageItem(
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
-    val bitmap = when (image) {
-        is TransactionImageData.Image -> image.data.toImageBitmap()// decodeSampledBitmapFromResource(image.data, 100, 100)
-        is TransactionImageData.Add -> image.data.toImageBitmap()// decodeSampledBitmapFromResource(image.data, 100, 100)
+    val url = when (image) {
+        is TransactionImageData.Image -> image.url
+        is TransactionImageData.Add -> image.url
         else -> return
     }
 
@@ -387,19 +381,26 @@ private fun ImageItem(
             )
     ) {
         Column {
-            Image(
+            var imageSize by remember { mutableStateOf("Width=? Height=?") }
+            AsyncImage(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 160.dp)
                     .scale(if (isSelected) 0.75f else 1f),
-                bitmap = bitmap,
+                model = ImageRequest.Builder(LocalPlatformContext.current)
+                    .data(url)
+                    .build(),
                 contentScale = ContentScale.Crop,
-                contentDescription = null
+                contentDescription = null,
+                onSuccess = { state ->
+                    imageSize =
+                        "Width=${state.result.image.width} Height=${state.result.image.height}"
+                }
             )
             Text(
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center,
-                text = "Width=${bitmap.width} Height=${bitmap.height}"
+                text = imageSize
             )
         }
         if (isSelected)

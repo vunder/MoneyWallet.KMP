@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
@@ -63,7 +64,8 @@ class ScheduledTransactionEditViewModel(
     contactsReader: SystemContactsProvider,
     platform: Platform,
     receiptInfoServiceFactory: ReceiptInfoServiceFactory,
-    memoProcessor: MemoProcessor
+    memoProcessor: MemoProcessor,
+    fileManager: FileManager
 ) : TransactionEditViewModel(
     savedStateHandle,
     database,
@@ -75,7 +77,8 @@ class ScheduledTransactionEditViewModel(
     contactsReader,
     platform,
     receiptInfoServiceFactory,
-    memoProcessor
+    memoProcessor,
+    fileManager
 ) {
     private val _scheduleType =
         savedStateHandle.getStateFlow("schedule-type", ScheduleType.Once.name)

@@ -22,6 +22,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.io.buffered
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
@@ -31,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
@@ -92,7 +96,8 @@ open class TransactionEditViewModel(
     contactsReader: SystemContactsProvider,
     platform: Platform,
     private val receiptInfoServiceFactory: ReceiptInfoServiceFactory,
-    private val memoProcessor: MemoProcessor
+    private val memoProcessor: MemoProcessor,
+    private val fileManager: FileManager
 ) : TransactionEditViewModelBase(
     savedStateHandle,
     database,
@@ -198,7 +203,7 @@ open class TransactionEditViewModel(
         val localImages = readImages(id)
         savedStateHandle["images"] =
             localImages.map { it as TransactionImageData.Image }.map {
-                TransactionImageData.Add(it.data, it.note).convertToString()
+                TransactionImageData.Add(it.url, it.note).convertToString()
             }
     }
 
@@ -206,8 +211,17 @@ open class TransactionEditViewModel(
      * Images
      */
     fun addImage(bytes: ByteArray) {
-        Log.d("", "Adding new image")
-        val image = TransactionImageData.Add(bytes, "").convertToString()
+        Log.d("TransactionEditViewModel", "Adding new image")
+        val id = Uuid.new()
+        SystemFileSystem.createDirectories(fileManager.getCachePath(""))
+        val path = fileManager.getCachePath("img_${id.asString()}")
+        SystemFileSystem.sink(path).use { sink ->
+            sink.buffered().use { buffered ->
+                buffered.write(bytes)
+            }
+        }
+        val image =
+            TransactionImageData.Add(url = path.toString(), note = "", id = id).convertToString()
         savedStateHandle["images"] = _images.value + listOf(image)
         changed()
     }
@@ -234,14 +248,21 @@ open class TransactionEditViewModel(
     private suspend fun saveImages(transactionId: Uuid) {
         _images.value.map { it.toImageData() }.forEach { image ->
             when (image) {
-                is TransactionImageData.Add -> database.transactionDao.add(
-                    TransactionImage(
-                        id = Uuid.new(),
-                        transactionId = transactionId,
-                        image = image.data,
-                        note = image.note.ifBlank { null }
-                    )
-                )
+                is TransactionImageData.Add -> {
+                    val path = fileManager.getCachePath("img_${image.id.asString()}")
+                    SystemFileSystem.source(path).use { source ->
+                        source.buffered().use { buffered ->
+                            database.transactionDao.add(
+                                TransactionImage(
+                                    id = image.id,
+                                    transactionId = transactionId,
+                                    image = buffered.readByteArray(),
+                                    note = image.note.ifBlank { null }
+                                )
+                            )
+                        }
+                    }
+                }
 
                 is TransactionImageData.Remove -> database.transactionDao.removeImage(image.id)
                 else -> {}
@@ -573,12 +594,33 @@ open class TransactionEditViewModel(
     }
 
     private suspend fun readImages(transactionId: Uuid): List<TransactionImageData> {
+        val cache = fileManager.getCachePath("")
+        val files = SystemFileSystem.list(cache)
+        for (file in files.filter { it.name.startsWith("img_") }) {
+            try {
+                SystemFileSystem.delete(file)
+            } catch (ex: Throwable) {
+                Log.e(
+                    "TransactionEditViewModel",
+                    "Not able to delete file " + file.name,
+                    ex
+                )
+            }
+        }
+
+        SystemFileSystem.createDirectories(cache)
         val data = database.transactionDao.getImages(transactionId)
-        return data.map {
+        return data.map { image ->
+            val path = fileManager.getCachePath("img_${image.id.asString()}")
+            SystemFileSystem.sink(path).use { sink ->
+                sink.buffered().use { buffered ->
+                    buffered.write(image.image!!)
+                }
+            }
             TransactionImageData.Image(
-                id = it.id,
-                data = it.image!!,
-                note = it.note ?: ""
+                id = image.id,
+                url = path.toString(),
+                note = image.note ?: ""
             )
         }
     }
@@ -733,7 +775,8 @@ ${item.name}"""
                             ?.let { LocationData.from(it) }
                             ?: LocationData.NoLocation).convert()
 
-                    savedStateHandle["images"] = readImages(transaction.id)
+                    savedStateHandle["images"] =
+                        readImages(transaction.id).map { it.convertToString() }
                 }
             } else {
                 savedStateHandle["tags"] = emptyList<String>()

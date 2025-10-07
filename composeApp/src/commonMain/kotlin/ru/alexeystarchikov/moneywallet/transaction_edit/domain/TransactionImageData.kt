@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.uuid.Uuid
 
@@ -12,11 +11,11 @@ import kotlin.uuid.Uuid
 sealed interface TransactionImageData {
     val id: Uuid
 
-    data class Image(override val id: Uuid, val data: ByteArray, val note: String) :
+    data class Image(override val id: Uuid, val url: String, val note: String) :
         TransactionImageData
 
     data class Add(
-        val data: ByteArray,
+        val url: String,
         val note: String,
         override val id: Uuid = Uuid.new()
     ) : TransactionImageData
@@ -27,8 +26,8 @@ sealed interface TransactionImageData {
 @OptIn(ExperimentalEncodingApi::class)
 fun TransactionImageData.convertToString(): String =
     when (this) {
-        is TransactionImageData.Image -> "Image|${id.asString()}|${Base64.encode(data)}|$note"
-        is TransactionImageData.Add -> "Add|${id.asString()}|${Base64.encode(data)}|$note"
+        is TransactionImageData.Image -> "Image|${id.asString()}|$url|$note"
+        is TransactionImageData.Add -> "Add|${id.asString()}|$url|$note"
         is TransactionImageData.Remove -> "Remove|${id.asString()}"
     }
 
@@ -38,13 +37,13 @@ fun String.toImageData(): TransactionImageData {
     return when (items[0]) {
         "Image" -> TransactionImageData.Image(
             id = items[1].toUUID(),
-            data = Base64.decode(items[2]),
+            url = items[2],
             note = items[3]
         )
 
         "Add" -> TransactionImageData.Add(
             id = items[1].toUUID(),
-            data = Base64.decode(items[2]),
+            url = items[2],
             note = items[3]
         )
 
