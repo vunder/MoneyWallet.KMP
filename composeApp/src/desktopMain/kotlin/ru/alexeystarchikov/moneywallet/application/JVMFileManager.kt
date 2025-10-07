@@ -31,7 +31,7 @@ class JVMFileManager : FileManager {
 
     override fun getCachePath(name: String): Path {
 //        val dir = File(System.getProperty("deployment.user.cachedir"))
-        return Path(baseDir, "cache")
+        return Path(baseDir, "cache", name)
     }
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
