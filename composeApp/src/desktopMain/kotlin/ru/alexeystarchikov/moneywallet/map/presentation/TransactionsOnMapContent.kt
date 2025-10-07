@@ -20,6 +20,7 @@ import org.jxmapviewer.input.CenterMapListener
 import org.jxmapviewer.input.PanKeyListener
 import org.jxmapviewer.input.PanMouseInputListener
 import org.jxmapviewer.input.ZoomMouseWheelListenerCursor
+import org.jxmapviewer.painter.CompoundPainter
 import org.jxmapviewer.viewer.DefaultTileFactory
 import org.jxmapviewer.viewer.GeoPosition
 import org.jxmapviewer.viewer.TileFactoryInfo
@@ -29,9 +30,7 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
-import java.awt.Point
 import java.awt.Polygon
-import java.awt.Rectangle
 import java.awt.geom.Point2D
 import java.io.File
 import javax.swing.JToolTip
@@ -94,6 +93,9 @@ actual fun TransactionsOnMapContent(
     val waypointPainter = remember {
         WaypointPainter<MapItem>().apply { setRenderer(MapItemRenderer()) }
     }
+    val heatPainter = remember {
+        HeatMapPainter()
+    }
 
     SwingPanel(
         modifier = modifier.fillMaxSize(),
@@ -138,12 +140,13 @@ actual fun TransactionsOnMapContent(
                     )
                 )
 
-                mainMap.setOverlayPainter(waypointPainter)
+                mainMap.setOverlayPainter(CompoundPainter(waypointPainter, heatPainter))
             }
         },
         update = { map ->
-            Log.d("", "update points=${points.size}")
+            Log.d("TransactionsOnMapContent.desktop", "Update $mode with ${points.size}")
             if (mode == MapMode.Markers) {
+                heatPainter.clear()
                 val waypoints = map.mainMap.getMapItemsFromPoints(points)
                 waypointPainter.waypoints = waypoints
                 val locationPoints = waypoints.filterIsInstance<MapItem.LocationSelect>()
@@ -173,25 +176,26 @@ actual fun TransactionsOnMapContent(
                         it.points = mouseMapItems
                     }
             } else {
-                val waypoints = map.mainMap.getHeatmapFromPoints(points)
-                waypointPainter.waypoints = waypoints
+                waypointPainter.waypoints = emptySet()
+                val rect = map.mainMap.viewportBounds
+                val colors = LFHeatMap.heatMapForRectangle(
+                    rect,
+                    1.0,
+                    points,
+                    { p ->
+                        map.mainMap.tileFactory.geoToPixel(
+                            GeoPosition(p.lat, p.lon),
+                            map.mainMap.zoom
+                        )
+                    },
+                    weightsAdjustmentEnabled = true,
+                    groupingEnabled = true
+                )
+                heatPainter.setData(colors, rect)
             }
             map.mainMap.updateUI()
         }
     )
-}
-
-private fun increment(point: Point, heatMap: MutableMap<Rectangle, Int>): Int {
-    val iterator = heatMap.entries.iterator()
-    while (iterator.hasNext()) {
-        val next = iterator.next()
-        if (next.key.contains(point)) {
-            val newVal = next.value + 1
-            heatMap[next.key] = newVal
-            return newVal
-        }
-    }
-    return 0
 }
 
 private fun onViewportChange(
@@ -242,7 +246,7 @@ private const val HeatMapSize = 20
 
 private fun JXMapViewer.getMapItemsFromPoints(points: List<TransactionInfo>): Set<MapItem> {
     // calculating clusters
-    Log.d("", "clustering points=${points.size} zoom=${zoom}")
+    Log.d("JXMapViewer", "clustering points=${points.size} zoom=${zoom}")
     val tmpPoints = points.toMutableList()
     val waypoints = mutableSetOf<MapItem>()
     while (tmpPoints.isNotEmpty()) {
@@ -296,7 +300,7 @@ private fun JXMapViewer.getMapItemsFromPoints(points: List<TransactionInfo>): Se
     }
     val pCount = waypoints.count { it is MapItem.LocationSelect }
     val cCount = waypoints.count { it is MapItem.Cluster }
-    Log.d("", "points after clustering: $pCount, clusters: $cCount")
+    Log.d("JXMapViewer", "points after clustering: $pCount, clusters: $cCount")
 
     return waypoints
 }
@@ -312,43 +316,3 @@ fun getPolygon(point: Point2D): Polygon =
         addPoint(point.x.toInt() + 10, point.y.toInt() - 20)
         addPoint(point.x.toInt() - 10, point.y.toInt() - 20)
     }
-
-private fun JXMapViewer.getHeatmapFromPoints(points: List<TransactionInfo>): Set<MapItem.Heat> {
-    val view = viewportBounds
-
-    //the highest value in our collection of stuff
-    var maxHeat = 0.0
-
-    //a temp container of all grid cells and their hit count (which turns into a color on render)
-    //the lower the cell size the more cells and items in the map.
-    val heatmap = HashMap<Rectangle, Int>()
-
-    //populate the cells
-    var x = view.x
-    while (x <= view.x + view.width) {
-        var y = view.y
-        while (y <= view.y + view.height) {
-            heatmap[Rectangle(x, y, HeatMapSize, HeatMapSize)] = 0
-            y += HeatMapSize
-        }
-        x += HeatMapSize
-    }
-
-    //generate the map, put the items in each cell
-    for (point in points) {
-        val heatValue = increment(
-            tileFactory.geoToPixel(
-                GeoPosition(point.lat, point.lon),
-                zoom
-            ).let { Point(it.x.toInt(), it.y.toInt()) },
-            heatmap
-        )
-        if (heatValue > maxHeat)
-            maxHeat = heatValue.toDouble()
-    }
-
-    return heatmap
-        .filter { it.value > 0 }
-        .map { MapItem.Heat(it.key, it.value / maxHeat) }
-        .toSet()
-}

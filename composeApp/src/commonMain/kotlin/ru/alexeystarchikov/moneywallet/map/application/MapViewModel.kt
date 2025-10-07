@@ -128,7 +128,7 @@ class MapViewModel(
             _dateFormatFlow
         ) { transactions, accounts, currencies, dateFormat ->
             val accountCurrencyMap = accounts.associate { it.id to currencies[it.currencyId] }
-            Log.d("", "points for map ${transactions.size}")
+            Log.d("MapViewModel", "points for map ${transactions.size}")
             transactions.map {
                 TransactionInfo(
                     it.transaction.id,
