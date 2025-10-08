@@ -200,7 +200,11 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
                     try {
                         it.toUUID()
                     } catch (ex: Exception) {
-                        CrashesHelper.logError(ex, "getList", mutableMapOf("name" to name))
+                        CrashesHelper.logError(
+                            ex,
+                            "ReportConfigurationImpl.getList",
+                            mutableMapOf("name" to name, "value" to it)
+                        )
                         emptyGuid()
                     }
                 }
