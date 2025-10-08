@@ -203,7 +203,11 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
                         CrashesHelper.logError(
                             ex,
                             "ReportConfigurationImpl.getList",
-                            mutableMapOf("name" to name, "value" to it)
+                            mutableMapOf(
+                                "name" to name,
+                                "item" to it,
+                                "value" to value.joinToString(",")
+                            )
                         )
                         emptyGuid()
                     }
