@@ -183,7 +183,6 @@ fun TransactionEditParametersScreen(
             initialMinute = calendar.minute,
         )
         AlertDialog(
-//            title = {},
             text = { TimePicker(state = timeState) },
             onDismissRequest = { requestTime = false },
             confirmButton = {
