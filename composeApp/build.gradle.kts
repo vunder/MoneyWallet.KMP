@@ -642,6 +642,7 @@ compose.desktop {
                 iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
             }
             macOS {
+                bundleID = "ru.alexeystarchikov.moneywallet"
                 packageBuildVersion = appVersionCode.toString()
                 iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.icns"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
@@ -651,7 +652,7 @@ compose.desktop {
                         <key>CFBundleDisplayName</key>
                         <string>Money Wallet</string>
                         <key>LSUIElement</key>
-                        <string>true</string>
+                        <false/>
                         <key>CFBundleURLTypes</key>
                         <array>
                             <dict>
