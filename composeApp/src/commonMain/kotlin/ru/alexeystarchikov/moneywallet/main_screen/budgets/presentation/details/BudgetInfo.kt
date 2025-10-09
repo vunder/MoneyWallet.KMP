@@ -91,7 +91,7 @@ fun BudgetInfo(
             horizontalArrangement = Arrangement.End
         ) {
             ValueText(
-                text = (infoValue.spendPart * 100).format(2),
+                text = (infoValue.spendPart * 100).format(2) + "%",
             )
         }
 
