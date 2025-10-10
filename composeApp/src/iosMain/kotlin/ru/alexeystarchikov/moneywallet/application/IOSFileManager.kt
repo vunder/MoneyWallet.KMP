@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSFileSize
 import ru.alexeystarchikov.moneywallet.cacheDirectory
@@ -31,8 +32,14 @@ class IOSFileManager : FileManager {
         return Path(documentDirectory(), "$name.preferences_pb")
     }
 
-    override fun getCachePath(name: String): Path {
-        return Path(cacheDirectory(), name)
+    override fun getCachePath(name: String, ensureExists: Boolean): Path {
+        val path = Path(cacheDirectory(), name)
+        if (ensureExists) {
+            SystemFileSystem.createDirectories(Path(cacheDirectory()))
+//            if (File(path.toString()).isDirectory)
+//                SystemFileSystem.createDirectories(path)
+        }
+        return path
     }
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {

@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.application
 import android.content.Context
 import androidx.datastore.preferences.preferencesDataStoreFile
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import java.io.File
@@ -23,8 +24,15 @@ class AndroidFileManager(private val context: Context) : FileManager {
     override fun getPreferencePath(name: String): Path =
         Path(context.preferencesDataStoreFile(name).absolutePath)
 
-    override fun getCachePath(name: String): Path =
-        Path(context.cacheDir.absolutePath, name)
+    override fun getCachePath(name: String, ensureExists: Boolean): Path {
+        val path = Path(context.cacheDir.absolutePath, name)
+        if (ensureExists) {
+            SystemFileSystem.createDirectories(Path(context.cacheDir.absolutePath))
+            if (File(path.toString()).isDirectory)
+                SystemFileSystem.createDirectories(path)
+        }
+        return path
+    }
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
         val savedFilesDir = File(context.filesDir.path + "/Copies")

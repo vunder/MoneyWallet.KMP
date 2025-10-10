@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.io.files.Path
-import ru.alexeystarchikov.moneywallet.BuildKonfig
+import kotlinx.io.files.SystemFileSystem
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import java.io.File
@@ -29,9 +29,15 @@ class JVMFileManager : FileManager {
         return Path(baseDir, "datastore", "$name.preferences_pb")
     }
 
-    override fun getCachePath(name: String): Path {
+    override fun getCachePath(name: String, ensureExists: Boolean): Path {
 //        val dir = File(System.getProperty("deployment.user.cachedir"))
-        return Path(baseDir, "cache", name)
+        val path = Path(baseDir, "cache", name)
+        if (ensureExists) {
+            SystemFileSystem.createDirectories(Path(baseDir, "cache"))
+            if (File(path.toString()).isDirectory)
+                SystemFileSystem.createDirectories(path)
+        }
+        return path
     }
 
     override fun enumerateDatabaseCopies(): List<SavedBackupModel> {

@@ -237,6 +237,7 @@ open class TransactionEditViewModel(
                     is TransactionImageData.Remove -> it
                     is TransactionImageData.Image -> {
                         changed()
+                        SystemFileSystem.delete(Path(it.url))
                         TransactionImageData.Remove(it.id)
                     }
 
@@ -269,6 +270,8 @@ open class TransactionEditViewModel(
                 else -> {}
             }
         }
+        if (_images.value.isNotEmpty())
+            clearCachedImages()
     }
 
     /**
@@ -595,21 +598,8 @@ open class TransactionEditViewModel(
     }
 
     private suspend fun readImages(transactionId: Uuid): List<TransactionImageData> {
-        val cache = fileManager.getCachePath("")
-        val files = fileManager.listFiles(cache.toString())
-        for (file in files.filter { it.startsWith("img_") }) {
-            try {
-                SystemFileSystem.delete(Path(file))
-            } catch (ex: Throwable) {
-                Log.e(
-                    "TransactionEditViewModel",
-                    "Not able to delete file $file",
-                    ex
-                )
-            }
-        }
+        clearCachedImages()
 
-        SystemFileSystem.createDirectories(cache)
         val data = database.transactionDao.getImages(transactionId)
         return data.map { image ->
             val path = fileManager.getCachePath("img_${image.id.asString()}")
@@ -623,6 +613,22 @@ open class TransactionEditViewModel(
                 url = path.toString(),
                 note = image.note ?: ""
             )
+        }
+    }
+
+    private fun clearCachedImages() {
+        val cache = fileManager.getCachePath("", ensureExists = true)
+        val files = fileManager.listFiles(cache.toString())
+        for (file in files.filter { it.startsWith("img_") }) {
+            try {
+                SystemFileSystem.delete(Path(file))
+            } catch (ex: Throwable) {
+                Log.e(
+                    "TransactionEditViewModel.clearCachedImages",
+                    "Not able to delete file $file",
+                    ex
+                )
+            }
         }
     }
 
