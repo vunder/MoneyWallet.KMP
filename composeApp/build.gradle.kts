@@ -242,9 +242,7 @@ kotlin {
             implementation(compose.animation)
             implementation(compose.animationGraphics)
 
-            implementation(libs.lifecycle.viewmodel)
-//            implementation(libs.lifecycle.viewmodel.compose)
-            implementation(libs.lifecycle.viewmodel.savedstate)
+            implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
 
             implementation(libs.navigation.compose)
@@ -255,12 +253,8 @@ kotlin {
             implementation(libs.paging.multiplatform.compose.common)
 
             // Kotlin
-//            implementation(libs.kotlin.stdlib.jdk8)
-//            implementation(libs.kotlinx.coroutines.core)
-//            implementation(libs.kotlinx.coroutines.android)
             implementation(libs.jetbrains.serialization.core)
             implementation(libs.jetbrains.serialization.json)
-//            implementation(libs.jetbrains.serialization.core.jvm)
 
             // Koin (IoC)
             api(libs.koin.core)
