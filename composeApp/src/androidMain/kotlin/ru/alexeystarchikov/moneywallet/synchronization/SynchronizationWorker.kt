@@ -1263,7 +1263,7 @@ class SynchronizationWorker(
             WorkManager.getInstance(context)
                 .enqueueUniquePeriodicWork(
                     PERIODIC_JOB_UNIQUE_NAME,
-                    ExistingPeriodicWorkPolicy.UPDATE,
+                    ExistingPeriodicWorkPolicy.KEEP,
                     syncRequest
                 )
         }
