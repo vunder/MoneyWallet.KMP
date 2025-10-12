@@ -74,12 +74,9 @@ class CreditCardDetailsUseCaseUnitTest {
         // Incomes after statement: +5.700
         every { timeServiceMock.getLocalDate() } returns LocalDate(2022, 11, 15)
         every { timeServiceMock.getLocalDateTime() } returns LocalDateTime(2022, 11, 15, 0, 0)
-        every {
-            daoMock.getBalanceBeforeDate(
-                any<Uuid>(),
-                any<LocalDateTime>()
-            )
-        } returns flowOf(BigDecimal.fromInt(-10_000))
+        everySuspend {
+            daoMock.getBalanceBeforeDate(any<Uuid>(), any<LocalDateTime>())
+        } returns BigDecimal.fromInt(-10_000)
         everySuspend {
             daoMock.getIncomesBetween(any<Uuid>(), any<LocalDateTime>(), any<LocalDateTime>())
         } returns BigDecimal.fromInt(+5_700)

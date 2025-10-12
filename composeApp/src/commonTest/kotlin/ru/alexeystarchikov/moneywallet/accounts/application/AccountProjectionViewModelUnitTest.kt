@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -71,9 +72,9 @@ class AccountProjectionViewModelUnitTest {
             every { getProjectionFlow(any<Uuid>()) } returns flowOf(emptyList())
         }
         accountDaoMock = mock {
-            every { getBalanceBeforeDate(any<Uuid>(), any<LocalDateTime>()) } returns flowOf(
-                BigDecimal.ONE
-            )
+            everySuspend {
+                getBalanceBeforeDate(any<Uuid>(), any<LocalDateTime>())
+            } returns BigDecimal.ONE
         }
         currencyDaoMock = mock {
             everySuspend { getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
@@ -107,6 +108,9 @@ class AccountProjectionViewModelUnitTest {
 
     @Test
     fun `projection should have projection count`() = runTest {
+        everySuspend {
+            accountDaoMock.getBalanceBetweenDates(any(), any(), any())
+        } returns BigDecimal.zero()
         listOf(
             Pair(1f, 2),
             Pair(2f, 3),

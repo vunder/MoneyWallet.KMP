@@ -78,7 +78,15 @@ interface AccountDao {
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(`Transaction`.Date) < date(:date)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
-    fun getBalanceBeforeDate(accountId: Uuid, date: LocalDateTime): Flow<BigDecimal>
+    suspend fun getBalanceBeforeDate(accountId: Uuid, date: LocalDateTime): BigDecimal
+
+    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
+    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    suspend fun getBalanceBetweenDates(
+        accountId: Uuid,
+        startDate: LocalDateTime,
+        endDate: LocalDateTime
+    ): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
     @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)

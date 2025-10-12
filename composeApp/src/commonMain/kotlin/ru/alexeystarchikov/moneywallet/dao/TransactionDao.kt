@@ -127,6 +127,17 @@ interface TransactionDao {
     @TypeConverters(BigDecimalTypeConverter::class)
     suspend fun sumTransactions(query: RoomRawQuery): BigDecimal
 
+    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE date(`Transaction`.Date) < date(:date)")
+    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    suspend fun sumTransactionsBeforeDate(date: LocalDateTime): BigDecimal
+
+    @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
+    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    suspend fun sumTransactionsBetweenDates(
+        startDate: LocalDateTime,
+        endDate: LocalDateTime
+    ): BigDecimal
+
     @RawQuery(observedEntities = [Transaction::class])
     @TypeConverters(BigDecimalTypeConverter::class)
     fun sumTransactionsLive(query: RoomRawQuery): Flow<BigDecimal>

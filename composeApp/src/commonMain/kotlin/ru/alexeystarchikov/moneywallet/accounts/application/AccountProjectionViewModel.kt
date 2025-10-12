@@ -102,12 +102,6 @@ class AccountProjectionViewModel(
     private val _currency =
         _accountIdFlow.map { database.currencyDao.getForAccount(it) }.filterNotNull()
 
-    private val _accountBalance = _accountIdFlow.flatMapLatest {
-        database.accountDao.getBalanceBeforeDate(
-            it, currentLocalDateTime().date.atTime(0, 0, 0)
-        )
-    }
-
     val accountName = _accountIdFlow
         .flatMapLatest { database.accountDao.getLive(it) }
         .map { it?.name ?: "" }
@@ -115,11 +109,11 @@ class AccountProjectionViewModel(
 
     val projection =
         combine(
+            _accountIdFlow,
             _schedules,
-            _accountBalance,
             _currency,
             transactionPreferenceAccessor.preserveDecimalsFlow
-        ) { list, accountBalance, currency, preserveDecimals ->
+        ) { accountId, list, currency, preserveDecimals ->
             list.forEach { x -> x.currency.setPreserveDecimals(preserveDecimals) }
             val data = list.map {
                 ProjectionModel.ProjectionData(
@@ -131,13 +125,13 @@ class AccountProjectionViewModel(
                     it.categoryName,
                     it.receiverName,
                     it.otherAccountName,
-                    it.transaction.memo
+                    it.transaction.memo,
+                    it.tags.map { tag -> tag.name }
                 )
             }
             val groups = data.groupBy {
                 it.date.date.minus(it.date.date.day - 1, DateTimeUnit.DAY)
             }
-            var balance = accountBalance
 
             val dateFormat = transactionPreferenceAccessor.dateFormatFlow.first().let { fmt ->
                 LocalDateTime.Format { byUnicodePattern(fmt) }
@@ -166,20 +160,22 @@ class AccountProjectionViewModel(
             val hasReceiverField = fields.contains(TransactionTemplateFields.Receiver)
             val hasProjectField = fields.contains(TransactionTemplateFields.Project)
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
-//            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+            val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+
+            var prevDate = groups.keys.min().atTime(0, 0)
+            var accountBalance = database.accountDao.getBalanceBeforeDate(accountId, prevDate)
 
             val projection = groups.map {
-                var transactionBalance = balance
-                val amount = it.value.sumBigDecimal { x -> x.amount }
-                balance += amount
 
-                ProjectionModel.ProjectionHeader(
-                    dateFormatter.format(it.key),
-                    currency.amountToText(amount),
-                    currency.amountToText(balance)
-                ) to it.value
+                val groupItems = it.value
                     .map { item ->
-                        transactionBalance += item.amount
+                        val itemAccountBalanceDifference =
+                            database.accountDao.getBalanceBetweenDates(
+                                accountId, prevDate, item.date
+                            )
+                        prevDate = item.date
+
+                        accountBalance += itemAccountBalanceDifference + item.amount
                         ProjectionUiModel(
                             id = Uuid.new(),
                             date = TransactionDate(
@@ -208,20 +204,29 @@ class AccountProjectionViewModel(
                             categoryName = item.category,
                             projectName = if (hasProjectField) item.project else null,
                             otherAccountName = item.otherAccount,
-//                            tags = if (hasTagsField) item..tags?.split('|') else null,
-                            balanceAfter = if (transactionBalance.isPositive)
+                            tags = if (hasTagsField) item.tags else null,
+                            balanceAfter = if (accountBalance.isPositive)
                                 Amount.IncomeAmount(
-                                    item.currency.amountToText(transactionBalance),
-                                    transactionBalance
+                                    item.currency.amountToText(accountBalance),
+                                    accountBalance
                                 )
                             else
                                 Amount.ExpenseAmount(
-                                    item.currency.amountToText(transactionBalance),
-                                    transactionBalance
+                                    item.currency.amountToText(accountBalance),
+                                    accountBalance
                                 )
                         )
                     }
                     .toImmutableList()
+
+                val groupAmount = it.value.sumBigDecimal { x -> x.amount }
+                val groupHeader = ProjectionModel.ProjectionHeader(
+                    dateFormatter.format(it.key),
+                    currency.amountToText(groupAmount),
+                    currency.amountToText(accountBalance)
+                )
+
+                groupHeader to groupItems
             }
             projection.toImmutableList()
         }

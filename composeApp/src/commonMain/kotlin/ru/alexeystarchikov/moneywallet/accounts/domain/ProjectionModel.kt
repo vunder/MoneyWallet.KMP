@@ -14,7 +14,8 @@ sealed class ProjectionModel {
         val category: String?,
         val receiver: String?,
         val otherAccount: String?,
-        val memo: String?
+        val memo: String?,
+        val tags: List<String> = emptyList()
     ) : ProjectionModel()
 
     data class ProjectionHeader(

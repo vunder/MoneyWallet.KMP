@@ -53,7 +53,6 @@ class CreditCardDetailsUseCase(
             )
             val statementBalance = database.accountDao
                 .getBalanceBeforeDate(account.id, statementDate.atTime(0, 0))
-                .first()
             // If statement balance is negative - there is credit debt
             if (statementBalance < BigDecimal.ZERO) {
                 result.add("statement_date_balance" to currency.amountToText(statementBalance))

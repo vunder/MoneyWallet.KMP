@@ -6,4 +6,5 @@ Fixed report date range when opening report at the last day of the month
 Fixed recurrent processing when dealing with "days of week" template
 Fixed category full name check within database maintenance
 Fixed dashboard values after phone being idle
+Fixed projection calculation when there are transactions ahead the current date
 Fixes and updates

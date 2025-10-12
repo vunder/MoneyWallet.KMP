@@ -5,7 +5,6 @@ import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -58,7 +57,6 @@ class ProjectionViewModel(
     private val timeService: TimeService
 ) : ViewModel() {
     private val _monthsCountFlow = MutableStateFlow(6)
-    val monthsCount = _monthsCountFlow.asStateFlow()
     val period = _monthsCountFlow
         .map {
             if (it <= 12)
@@ -100,7 +98,7 @@ class ProjectionViewModel(
                 } else {
                     var first = true
                     while (schedule.transaction.nextPayDate < maxDate && (schedule.transaction.repeatCount == null || schedule.transaction.payedCount < schedule.transaction.repeatCount!!)) {
-                        forecast.add(schedule.copy(transaction = schedule.transaction.copy()))
+                        forecast.add(schedule.copy(transaction = schedule.transaction.copy(date = schedule.transaction.nextPayDate)))
                         ++schedule.transaction.payedCount
                         if (first) {
                             val historyItem =
@@ -146,26 +144,33 @@ class ProjectionViewModel(
             year()
         }
 
+        val currencies = mutableMapOf<Uuid, Currency>()
+        val rates = mutableMapOf<Uuid, Double>()
+        val mainCurrency = database.currencyRepo.mainCurrency.first()
+
+        var prevDate = scheduledTransactions.minOf { it.transaction.nextPayDate }.date.atTime(0, 0)
         val balanceQuery = "SELECT total(Amount * (" +
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(
                     "CurrencyCurrencyID",
                     "'now'"
                 ) +
-                ")) FROM \"Transaction\" " +
-                "LEFT JOIN Account ON Account.ConsiderBalance=1 AND Account.AccountID=\"Transaction\".AccountAccountID " +
-                "WHERE Date<?"
-        val initialDate = DateTypeConverter.toString(
-            timeService.getLocalDate().plus(1, DateTimeUnit.DAY).atTime(0, 0)
-        )
+                ")) FROM `Transaction`" +
+                "LEFT JOIN Account ON Account.ConsiderBalance=1 AND Account.AccountID=`Transaction`.AccountAccountID " +
+                "WHERE `Transaction`.Date<?"
         var balance = database.transactionDao.sumTransactions(RoomRawQuery(balanceQuery) {
             it.bindText(
                 1,
-                initialDate
+                DateTypeConverter.toString(prevDate)
             )
         })
-        val currencies = mutableMapOf<Uuid, Currency>()
-        val rates = mutableMapOf<Uuid, Double>()
-        val mainCurrency = database.currencyRepo.mainCurrency.first()
+        val balanceBetweenQuery = "SELECT total(Amount * (" +
+                SQLQueryHelper.getCurrencyRateStatementForCurrency(
+                    "CurrencyCurrencyID",
+                    "'now'"
+                ) +
+                ")) FROM `Transaction` " +
+                "LEFT JOIN Account ON Account.ConsiderBalance=1 AND Account.AccountID=`Transaction`.AccountAccountID " +
+                "WHERE `Transaction`.Date>=? AND `Transaction`.Date<?"
 
         return scheduledTransactions
             .onEach { item ->
@@ -181,49 +186,58 @@ class ProjectionViewModel(
             .sortedBy { it.transaction.nextPayDate }
             .groupBy { x -> groupingDateFormat.format(x.transaction.nextPayDate) }
             .map { group ->
-                val projectionTransactions = group.value.map {
-                    val currency = currencies[it.transaction.accountId]!!
+                val projectionTransactions = group.value.map { item ->
+                    val nextDate = item.transaction.date.date.plus(1, DateTimeUnit.DAY).atTime(0, 0)
+                    val itemBalanceDifference =
+                        database.transactionDao.sumTransactions(RoomRawQuery(balanceBetweenQuery) {
+                            it.bindText(1, DateTypeConverter.toString(prevDate))
+                            it.bindText(2, DateTypeConverter.toString(nextDate))
+                        })
+                    prevDate = nextDate
+
+                    val currency = currencies[item.transaction.accountId]!!
                     val rate = rates[currency.id]!!
-                    balance += it.transaction.amount.multiply(BigDecimal.fromDouble(rate))
+                    balance += itemBalanceDifference +
+                            item.transaction.amount.multiply(BigDecimal.fromDouble(rate))
                     ProjectionTransactionUiModel(
-                        date = dateProvider(it.transaction.nextPayDate),
-                        year = yearProvider(it.transaction.nextPayDate),
-                        source = if (it.transaction.otherTransactionId != null) {
-                            if (it.accountType == AccountType.Loan)
-                                UIText.Resource(if (it.transaction.amount.isPositive) Res.string.transfer_from_debt_to_account_positive else Res.string.transfer_from_debt_to_account_negative)
-                            else if (it.otherAccountType == AccountType.Loan)
-                                UIText.Resource(if (it.transaction.amount.isPositive) Res.string.transfer_from_account_to_debt_positive else Res.string.transfer_from_account_to_debt_negative)
+                        date = dateProvider(item.transaction.nextPayDate),
+                        year = yearProvider(item.transaction.nextPayDate),
+                        source = if (item.transaction.otherTransactionId != null) {
+                            if (item.accountType == AccountType.Loan)
+                                UIText.Resource(if (item.transaction.amount.isPositive) Res.string.transfer_from_debt_to_account_positive else Res.string.transfer_from_debt_to_account_negative)
+                            else if (item.otherAccountType == AccountType.Loan)
+                                UIText.Resource(if (item.transaction.amount.isPositive) Res.string.transfer_from_account_to_debt_positive else Res.string.transfer_from_account_to_debt_negative)
                             else
                                 UIText.Resource(
-                                    if (!it.transaction.amount.isPositive) Res.string.transfer_dest else Res.string.transfer_source,
-                                    listOf(it.otherAccountName ?: "<unknown>")
+                                    if (!item.transaction.amount.isPositive) Res.string.transfer_dest else Res.string.transfer_source,
+                                    listOf(item.otherAccountName ?: "<unknown>")
                                 )
-                        } else if (it.hasSplits)
+                        } else if (item.hasSplits)
                             UIText.Resource(Res.string.has_splits_text)
-                        else if (!it.categoryName.isNullOrBlank())
-                            UIText.Text(it.categoryName)
+                        else if (!item.categoryName.isNullOrBlank())
+                            UIText.Text(item.categoryName)
                         else
                             UIText.None,
-                        dest = if (it.transaction.otherTransactionId != null) {
-                            if (it.accountType == AccountType.Loan)
-                                UIText.Text("[${it.accountName ?: "<unknown>"}]")
-                            else if (it.otherAccountType == AccountType.Loan)
-                                UIText.Text("[${it.otherAccountName ?: "<unknown>"}]")
+                        dest = if (item.transaction.otherTransactionId != null) {
+                            if (item.accountType == AccountType.Loan)
+                                UIText.Text("[${item.accountName ?: "<unknown>"}]")
+                            else if (item.otherAccountType == AccountType.Loan)
+                                UIText.Text("[${item.otherAccountName ?: "<unknown>"}]")
                             else
                                 UIText.Resource(
-                                    if (!it.transaction.amount.isPositive) Res.string.transfer_source else Res.string.transfer_dest,
-                                    listOf(it.accountName ?: "<unknown>")
+                                    if (!item.transaction.amount.isPositive) Res.string.transfer_source else Res.string.transfer_dest,
+                                    listOf(item.accountName ?: "<unknown>")
                                 )
                         } else
                             UIText.None,
-                        receiver = it.receiverName ?: "",
-                        project = it.projectName ?: "",
+                        receiver = item.receiverName ?: "",
+                        project = item.projectName ?: "",
                         memo = memoProcessor.processTemplates(
-                            it.transaction.memo,
-                            it.transaction.nextPayDate
+                            item.transaction.memo,
+                            item.transaction.nextPayDate
                         ) ?: "",
-                        amount = mainCurrency.amountToText(it.transaction.amount),
-                        account = it.accountName ?: "[unknown]",
+                        amount = mainCurrency.amountToText(item.transaction.amount),
+                        account = item.accountName ?: "[unknown]",
                         balance = mainCurrency.amountToText(balance)
                     )
                 }
@@ -243,9 +257,6 @@ class ProjectionViewModel(
 
     val summary = _schedules
         .map { getSummary(it) }
-
-    val projections = _schedules
-        .map { getProjectedTransactions(it) }
 
     private suspend fun getSummary(scheduledTransactions: List<ScheduleDetails>): ProjectionSummaryModel {
         val balanceQuery = "SELECT total(Amount * (" +
