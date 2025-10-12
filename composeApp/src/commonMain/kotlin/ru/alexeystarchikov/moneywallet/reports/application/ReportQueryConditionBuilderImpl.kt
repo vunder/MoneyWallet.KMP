@@ -18,7 +18,6 @@ class ReportQueryConditionBuilderImpl(
                 .append(" AND (`$table`.AccountAccountID IN (")
                 .append(accounts.joinToString(",") { "'${it.asString()}'" })
                 .append("))")
-                .append("\n")
         }
         return this
     }
@@ -131,27 +130,26 @@ class ReportQueryConditionBuilderImpl(
         includeEmpty: Boolean,
         field: String
     ): ReportQueryConditionBuilder {
-        if (includeEmpty && ids.isNullOrEmpty()) {
+        if (includeEmpty && ids == null) {
             return this
         }
-        query.append(" AND (")
-        if (!ids.isNullOrEmpty()) {
+        if (ids != null && ids.isNotEmpty()) {
+            query.append(" AND (")
             query
-                .append("(")
                 .append(field)
                 .append(" IN (")
                 .append(ids.joinToString(",") { "'${it.asString()}'" })
-                .append("))")
+                .append(")")
             if (includeEmpty) {
-                query
-                    .append(" OR (")
-                    .append(field)
-                    .append(" IS NULL)")
+                query.append(" OR ").append(field).append(" IS NULL")
             }
+            query.append(")")
         } else {
-            query.append("(NOT ").append(field).append(" IS NULL)")
+            if (includeEmpty)
+                query.append(" AND (").append(field).append(" IS NULL)")
+            else
+                query.append(" AND (").append(field).append(" IS NOT NULL)")
         }
-        query.append(")\n")
         return this
     }
 }

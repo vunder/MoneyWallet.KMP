@@ -211,7 +211,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyAccountsFilter("t").build()
 
         assertEquals(
-            " AND (`t`.AccountAccountID IN ('${id1.asString()}','${id2.asString()}'))\n",
+            " AND (`t`.AccountAccountID IN ('${id1.asString()}','${id2.asString()}'))",
             result
         )
     }
@@ -227,13 +227,13 @@ class ReportQueryConditionBuilderImplUnitTest {
     }
 
     @Test
-    fun `applyReceiversFilter should do nothing when considerEmptyReceiver is true and receivers is empty`() {
+    fun `applyReceiversFilter should have null receiver when considerEmptyReceiver is true and receivers is empty`() {
         every { configurationMock.considerEmptyReceiver() } returns true
         every { configurationMock.receivers } returns emptyList()
 
-        val result = sut.applyReceiversFilter().build()
+        val result = sut.applyReceiversFilter("t1").build()
 
-        assertEquals("", result)
+        assertEquals(" AND (`t1`.ReceiverReceiverID IS NULL)", result)
     }
 
     @Test
@@ -243,7 +243,7 @@ class ReportQueryConditionBuilderImplUnitTest {
 
         val result = sut.applyReceiversFilter("t1").build()
 
-        assertEquals(" AND ((NOT `t1`.ReceiverReceiverID IS NULL))\n", result)
+        assertEquals(" AND (`t1`.ReceiverReceiverID IS NOT NULL)", result)
     }
 
     @Test
@@ -253,7 +253,7 @@ class ReportQueryConditionBuilderImplUnitTest {
 
         val result = sut.applyReceiversFilter("t2").build()
 
-        assertEquals(" AND ((NOT `t2`.ReceiverReceiverID IS NULL))\n", result)
+        assertEquals(" AND (`t2`.ReceiverReceiverID IS NOT NULL)", result)
     }
 
     @Test
@@ -279,7 +279,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyReceiversFilter("t").build()
 
         assertEquals(
-            " AND ((`t`.ReceiverReceiverID IN ('${id1.asString()}','${id2.asString()}')))\n",
+            " AND (`t`.ReceiverReceiverID IN ('${id1.asString()}','${id2.asString()}'))",
             result
         )
     }
@@ -294,7 +294,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyReceiversFilter("t").build()
 
         assertEquals(
-            " AND ((`t`.ReceiverReceiverID IN ('${id1.asString()}','${id2.asString()}')) OR (`t`.ReceiverReceiverID IS NULL))\n",
+            " AND (`t`.ReceiverReceiverID IN ('${id1.asString()}','${id2.asString()}') OR `t`.ReceiverReceiverID IS NULL)",
             result
         )
     }
