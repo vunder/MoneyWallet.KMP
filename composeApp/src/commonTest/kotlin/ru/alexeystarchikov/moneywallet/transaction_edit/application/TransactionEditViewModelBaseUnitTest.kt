@@ -177,7 +177,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         splitDataModelFactoryMock = mock<SplitDataModelFactory>()
 
         fileManagerMock = mock {
-            every { getCachePath(any()) } calls { (name: String) -> Path("cache", name) }
+            every { getCachePath(any(), any()) } calls { (name: String) -> Path("cache", name) }
             every { listFiles(any()) } returns emptyList()
         }
     }
