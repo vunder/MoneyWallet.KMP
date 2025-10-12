@@ -19,7 +19,7 @@ object UUIDTypeConverter {
                 "UUIDTypeConverter.toUUID",
                 mutableMapOf("value" to value)
             )
-            emptyGuid()
+            null
         }
     }
 }

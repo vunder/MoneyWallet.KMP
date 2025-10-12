@@ -194,9 +194,12 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
     private fun getList(name: String): List<Uuid>? {
         if (preferences.contains(stringSetPreferencesKey(name))) {
             val value = preferences[stringSetPreferencesKey(name)]
-                ?: return emptyList()
+            if (value == null) {
+                preferences.remove(stringSetPreferencesKey(name))
+                return null
+            }
             return value
-                .map {
+                .mapNotNull {
                     try {
                         it.toUUID()
                     } catch (ex: Exception) {
@@ -209,10 +212,9 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
                                 "value" to value.joinToString(",")
                             )
                         )
-                        emptyGuid()
+                        null
                     }
                 }
-                .filter { it.isNotEmpty() }
         }
         return null
     }

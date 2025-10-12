@@ -3,17 +3,22 @@ package ru.alexeystarchikov.moneywallet.reports
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 class ReportConfigurationImplUnitTest : PreferenceAccessorImplUnitTest() {
     private lateinit var preferencesMock: MutablePreferences
@@ -105,5 +110,31 @@ class ReportConfigurationImplUnitTest : PreferenceAccessorImplUnitTest() {
 
             assertEquals(expected, result, "for $input should be $expected")
         }
+    }
+
+    @Test
+    fun `receivers should return null when there is no stored property`() {
+        assertNull(sut.receivers)
+    }
+
+    @Test
+    fun `receivers should return empty when property stores empty`() {
+        preferencesMock[stringSetPreferencesKey(ReportConfiguration.ReceiversName)] = emptySet()
+
+        val result = sut.receivers
+
+        assertNotNull(result)
+        assertEquals(0, result.size)
+    }
+
+    @Test
+    fun `receivers should not include invalid Uuid`() {
+        preferencesMock[stringSetPreferencesKey(ReportConfiguration.ReceiversName)] =
+            setOf(Uuid.random().asString(), "123", Uuid.random().asString())
+
+        val result = sut.receivers
+
+        assertNotNull(result)
+        assertEquals(2, result.size)
     }
 }
