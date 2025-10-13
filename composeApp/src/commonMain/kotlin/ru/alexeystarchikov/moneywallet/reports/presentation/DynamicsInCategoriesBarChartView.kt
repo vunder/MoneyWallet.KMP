@@ -78,7 +78,7 @@ fun DynamicsInCategoriesBarChartView(
     ) {
         XYGraph(
             modifier = Modifier.fillMaxSize(),
-            xAxisModel = remember { CategoryAxisModel(data.map { it.Title }) },
+            xAxisModel = remember(list) { CategoryAxisModel(data.map { it.Title }) },
             yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0),
             xAxisLabels = {
                 Text(

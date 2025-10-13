@@ -125,7 +125,7 @@ fun AccountBalanceLineChartView(
             modifier = Modifier.fillMaxSize(),
             xAxisModel = rememberLongLinearAxisModel(
                 dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
-            ),//remember { CategoryAxisModel(dates) },
+            ),//remember(list) { CategoryAxisModel(dates) },
             yAxisModel = rememberFloatLinearAxisModel(
                 if (min == max)
                     min..(min + 1)

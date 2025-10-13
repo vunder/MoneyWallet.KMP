@@ -33,7 +33,7 @@ fun ReportBarChartView(
 
     XYGraph(
         modifier = modifier,
-        xAxisModel = remember { CategoryAxisModel(list.map { it.Title }) },
+        xAxisModel = remember(list) { CategoryAxisModel(list.map { it.Title }) },
         yAxisModel = rememberFloatLinearAxisModel(
             if (min == max)
                 min..(min + 1)

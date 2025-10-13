@@ -91,7 +91,7 @@ fun ProfitAndLossBarChartView(
 
     XYGraph(
         modifier = modifier,
-        xAxisModel = remember { CategoryAxisModel(dates) },
+        xAxisModel = remember(list) { CategoryAxisModel(dates) },
         yAxisModel = rememberFloatLinearAxisModel(
             if (min == max)
                 min..(min + 1)
