@@ -12,6 +12,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.ChartLayout
@@ -133,13 +134,35 @@ fun AccountBalanceLineChartView(
                 minorTickCount = 0
             ),
             xAxisLabels = {
-                dateFormat.format(
+                val text = dateFormat.format(
                     Instant.fromEpochMilliseconds(it)
                         .toLocalDateTime(TimeZone.currentSystemDefault())
                 )
+                Text(
+                    text,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp),
+                    textAlign = TextAlign.Center
+                )
             },
-            xAxisTitle = null,
-            yAxisLabels = { HumanReadable.abbreviation(it) },
+            yAxisLabels = @Composable {
+                val text = HumanReadable.abbreviation(it)
+                Text(
+                    text,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            },
+//            xAxisLabels = {
+//                dateFormat.format(
+//                    Instant.fromEpochMilliseconds(it)
+//                        .toLocalDateTime(TimeZone.currentSystemDefault())
+//                )
+//            },
+//            xAxisTitle = null,
+//            yAxisLabels = { HumanReadable.abbreviation(it) },
             gestureConfig = GestureConfig(
                 panXEnabled = true,
                 panYEnabled = true,

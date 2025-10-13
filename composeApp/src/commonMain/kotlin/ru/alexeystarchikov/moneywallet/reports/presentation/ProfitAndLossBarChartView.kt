@@ -12,6 +12,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.bar.DefaultVerticalBar
@@ -98,13 +99,34 @@ fun ProfitAndLossBarChartView(
                 min..max,
             minorTickCount = 0
         ),
-        yAxisLabels = {
-            val text = HumanReadable.abbreviation(it.absoluteValue)
-            if (it < 0)
-                "-$text"
-            else
-                text
+        xAxisLabels = {
+            Text(
+                it,
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 2.dp),
+                textAlign = TextAlign.Center
+            )
         },
+        yAxisLabels = @Composable {
+            val text = HumanReadable.abbreviation(it.absoluteValue)
+            Text(
+                if (it < 0)
+                    "-$text"
+                else
+                    text,
+                color = MaterialTheme.colorScheme.onBackground,
+                style = MaterialTheme.typography.bodySmall,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        },
+//        yAxisLabels = {
+//            val text = HumanReadable.abbreviation(it.absoluteValue)
+//            if (it < 0)
+//                "-$text"
+//            else
+//                text
+//        },
         gestureConfig = GestureConfig(
             panXEnabled = true,
             panYEnabled = true,

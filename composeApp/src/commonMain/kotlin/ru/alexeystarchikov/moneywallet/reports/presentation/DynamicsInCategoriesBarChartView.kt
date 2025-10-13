@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -12,6 +13,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.bar.DefaultVerticalBar
@@ -77,7 +80,25 @@ fun DynamicsInCategoriesBarChartView(
             modifier = Modifier.fillMaxSize(),
             xAxisModel = remember { CategoryAxisModel(data.map { it.Title }) },
             yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0),
-            yAxisLabels = { HumanReadable.abbreviation(it) },
+            xAxisLabels = {
+                Text(
+                    it,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp),
+                    textAlign = TextAlign.Center
+                )
+            },
+            yAxisLabels = @Composable {
+                val text = HumanReadable.abbreviation(it)
+                Text(
+                    text,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            },
+//            yAxisLabels = { HumanReadable.abbreviation(it) },
             gestureConfig = GestureConfig(
                 panXEnabled = true,
                 panYEnabled = true,
