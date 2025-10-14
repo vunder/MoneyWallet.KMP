@@ -61,7 +61,8 @@ class ShortcutsViewModel(
                     receiverName = database.receiverDao.get(item.transaction.receiverId)?.name,
                     categoryName = database.categoryDao.getFlow(item.transaction.categoryId)
                         .first()?.name,
-                    projectName = database.projectDao.get(item.transaction.projectId)?.name
+                    projectName = database.projectDao.get(item.transaction.projectId)?.name,
+                    tags = item.tags
                 )
             )
             result.add(shortcut)
