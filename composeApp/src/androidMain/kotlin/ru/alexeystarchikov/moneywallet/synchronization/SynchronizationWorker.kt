@@ -13,6 +13,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.app.TaskStackBuilder
 import androidx.core.net.toUri
+import androidx.sqlite.driver.AndroidSQLiteDriver
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
 import androidx.work.Constraints
@@ -332,7 +333,7 @@ class SynchronizationWorker(
         }
 
         val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite").toString()
-        BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
+        AndroidSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
 //            helper.writableDatabase.rawQuery("PRAGMA journal_mode = WAL;", null).close()
 
             val syncSetup = sqliteConnection.fillSyncSetup()
