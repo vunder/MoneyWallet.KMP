@@ -73,21 +73,21 @@ class ActionReceiver : BroadcastReceiver(), KoinComponent {
         }
 
         if (!intent?.extras?.getString(SignInHandlerActivity.SCHEDULE_SYNC, "").isNullOrBlank()) {
+            val syncState = intent.extras?.getString(SignInHandlerActivity.SCHEDULE_SYNC)
             CoroutineScope(Dispatchers.IO).launch {
                 SynchronizationWorker.launchOnce(
                     context!!,
-                    scheduleSyncState = intent?.extras?.getString(SignInHandlerActivity.SCHEDULE_SYNC)
-                        ?: "",
-                    hideEmptyNotification = intent?.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
+                    scheduleSyncState = syncState ?: "",
+                    hideEmptyNotification = intent.extras?.getBoolean(SynchronizationWorker.HIDE_EMPTY_NOTIFICATION)
                         ?: false,
-                    forceHideNotification = intent?.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
+                    forceHideNotification = intent.extras?.getBoolean(SynchronizationWorker.FORCE_HIDE_NOTIFICATION)
                         ?: false,
-                    forceJobType = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) ?: "",
-                    wifiOnly = intent?.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
+                    forceJobType = intent.extras?.getString(SynchronizationWorker.JOB_TYPE) ?: "",
+                    wifiOnly = intent.extras?.getString(SynchronizationWorker.JOB_TYPE) == "auto"
                             && syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
                 )
             }
-            intent?.removeExtra(SignInHandlerActivity.SCHEDULE_SYNC)
+            intent.removeExtra(SignInHandlerActivity.SCHEDULE_SYNC)
         }
     }
 
