@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 
@@ -53,6 +54,10 @@ fun ShortcutsPreferencesScreen(
         ) {
             items(items = shortcuts, key = { it.id }) {
                 ShortcutListItem(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp)
+                        .animateItem(),
                     shortText = it.shortText,
                     longText = it.longText,
                     model = it.transaction,

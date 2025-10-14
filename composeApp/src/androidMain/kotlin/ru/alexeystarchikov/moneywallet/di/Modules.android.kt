@@ -66,6 +66,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.application.AndroidSynchroniz
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.reports.widget.ReportUpdateWorker
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
