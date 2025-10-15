@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.application.IOSBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.IOSCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.IOSFileManager
 import ru.alexeystarchikov.moneywallet.application.IOSPermissionsController
+import ru.alexeystarchikov.moneywallet.application.IOSShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.IOSSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.IOSWidgetHelper
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
@@ -55,8 +56,8 @@ import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.application.IOSSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
-import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
+import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSPaymentService
@@ -94,64 +95,15 @@ actual val platformModule = module {
     factoryOf(::IOSBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
     factoryOf(::IOSLocationObserver).bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
     factoryOf(::IOSScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
-    factory<ShortcutsProvider> {
-        object : ShortcutsProvider {
-            override fun shortcutsSupported(): Boolean {
-                return false
-            }
-
-            override fun pinningSupported(): Boolean {
-                return false
-            }
-
-            override fun getShortcuts(): List<ShortcutsInfo> {
-                return emptyList()
-            }
-
-            override fun getById(id: String): ShortcutsInfo? {
-                return null
-            }
-
-            override fun canAddMoreShortcuts(): Boolean {
-                return false
-            }
-
-            override fun pin(id: String) {
-            }
-
-            override fun add(
-                shortText: String,
-                longText: String,
-                transaction: Transaction,
-                tags: List<String?>?
-            ): String {
-                return ""
-            }
-
-            override fun update(
-                id: String,
-                shortText: String,
-                longText: String,
-                transaction: Transaction,
-                tags: List<String?>?
-            ) {
-            }
-
-            override fun remove(id: String) {
-            }
-
-            override fun installQrCodeScanShortcut() {
-            }
-
-            override fun removeQrCodeScanShortcut() {
-            }
-        }
-    }
+    factoryOf(::IOSShortcutsProvider).bind<ShortcutsProvider>()
     single {
         Connectivity {}
     }.bind<Connectivity>()
     factoryOf(::IOSPaymentService).bind<PaymentService>()
     factoryOf(::IOSPermissionsController).bind<PermissionsController>()
+
+    // Preferences
+    singleOf(::ShortcutsPreferenceSection).bind<PlatformSpecificPreferenceSection>()
 }
 
 actual val databaseModule = module {

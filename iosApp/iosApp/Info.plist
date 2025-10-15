@@ -84,5 +84,21 @@
     <string>$(MEASURE_API_KEY)</string>
     <key>MEASURE_API_URL</key>
     <string>$(MEASURE_API_URL)</string>
+    <key>UIApplicationShortcutItems</key>
+    <array>
+        <dict>
+            <key>UIApplicationShortcutItemType</key>
+            <string>AddTransactionAction</string>
+            <key>UIApplicationShortcutItemTitle</key>
+            <string>Create transaction</string>
+            <key>UIApplicationShortcutItemIconType</key>
+            <string>UIApplicationShortcutIconTypeAdd</string>
+            <key>UIApplicationShortcutItemUserInfo</key>
+            <dict>
+                <key>url</key>
+                <string>mwapp://transaction-edit</string>
+            </dict>
+        </dict>
+    </array>
 </dict>
 </plist>

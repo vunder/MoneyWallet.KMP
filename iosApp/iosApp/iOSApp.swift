@@ -4,17 +4,32 @@ import AppTrackingTransparency
 import MSAL
 import Measure
 
-//class AppDelegate: NSObject, UIApplicationDelegate {
-//    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-//
-//        return true
-//    }
-//}
+class SceneDelegate: UIResponder, UIWindowSceneDelegate, ObservableObject {
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem,
+                     completionHandler: @escaping (Bool) -> Void) {
+        guard let url = shortcutItem.userInfo?["url"] as? String
+        else {
+            completionHandler(true)
+            return
+        }
+        ExternalUriHandler.shared.onNewUri(uri: url)
+        completionHandler(true)
+    }
+}
+
+class AppDelegate: NSObject, UIApplicationDelegate {
+    func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
+                     options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let config = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+        config.delegateClass = SceneDelegate.self
+        return config
+    }
+}
 
 @main
 struct iOSApp: App {
-//    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
-    
+    @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+
     init() {
         IOSAppServicesKt.restartIOSApplicationFunction = {
             restartIOSApplication()
@@ -88,6 +103,34 @@ struct iOSApp: App {
                 }
             }
         }
+
+        IOSShortcutsProviderKt.createShortcut = { (title: String, subtitle: String, data: [String: String]) -> UIApplicationShortcutItem in
+            var info: [String: NSSecureCoding] = [:]
+            for (key, value) in data {
+                info[key] = value as NSSecureCoding
+            }
+            return UIApplicationShortcutItem(
+                type: "AddTransactionAction",
+                localizedTitle: title,
+                localizedSubtitle: subtitle,
+                icon: UIApplicationShortcutIcon(systemImageName: "plus"),
+                userInfo: info
+            )
+        }
+        IOSShortcutsProviderKt.updateShortcut = { (shortcut: UIApplicationShortcutItem, title: String, subtitle: String, data: [String: String]) -> UIApplicationShortcutItem in
+            guard let mutableShortcutItem = shortcut.mutableCopy() as? UIMutableApplicationShortcutItem
+            else {
+                preconditionFailure("Expected a UIMutableApplicationShortcutItem")
+            }
+            mutableShortcutItem.localizedTitle = title
+            mutableShortcutItem.localizedSubtitle = subtitle
+            var info: [String: NSSecureCoding] = [:]
+            for (key, value) in data {
+                info[key] = value as NSSecureCoding
+            }
+            mutableShortcutItem.userInfo = info
+            return mutableShortcutItem
+        }
     }
 
     var body: some Scene {
@@ -116,6 +159,8 @@ struct iOSApp: App {
                         } else {
                             print("code missing")
                         }
+                    } else {
+                        ExternalUriHandler.shared.onNewUri(uri: url.absoluteString)
                     }
                 }
         }
