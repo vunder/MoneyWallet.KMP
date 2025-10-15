@@ -52,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import java.awt.Desktop
 
 @OptIn(FlowPreview::class)
 fun main() {
@@ -148,6 +149,14 @@ fun main() {
                 }
             }
         }
+    }
+
+    if (System.getProperty("os.name").indexOf("Mac") > -1) {
+        Desktop.getDesktop().setOpenURIHandler { uri ->
+            ExternalUriHandler.onNewUri(uri.uri.toString())
+        }
+//    } else {
+//        ExternalUriHandler.onNewUri(args.getOrNull(0).toString())
     }
 
     application {
