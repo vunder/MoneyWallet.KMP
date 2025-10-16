@@ -15,7 +15,6 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberNotification
 import androidx.compose.ui.window.rememberTrayState
 import androidx.compose.ui.window.rememberWindowState
 import androidx.datastore.preferences.core.booleanPreferencesKey
@@ -163,40 +162,21 @@ fun main() {
         FileKit.init(appId = "moneywallet")
 
         val trayState = rememberTrayState()
-        val notification = rememberNotification("Notification", "Message from MyApp!")
 
         Tray(
             icon = painterResource(Res.drawable.ic_icon),
             state = trayState,
-            menu = {
-                Item(
-                    "Foo",
-                    onClick = {
-                        trayState.sendNotification(notification)
-                        GlobalBus.post(
-                            InformationNotification(
-                                title = "tray",
-                                message = "foo"
-                            )
-                        )
-                    }
-                )
-                Item(
-                    "Exit",
-                    onClick = ::exitApplication
-                )
-            }
+//            menu = {
+//                Item(
+//                    "Exit",
+//                    onClick = ::exitApplication
+//                )
+//            }
         )
 
         val trayEventReceiver = remember { EventsReceiver() }
 
         trayEventReceiver.subscribe<InformationNotification> {
-//            val tray = SystemTray.getSystemTray()
-//            val image = Toolkit.getDefaultToolkit().createImage("ic_icon.webp")
-//            val trayIcon = TrayIcon(image, "Desktop Notification")
-//            tray.add(trayIcon)
-//            trayIcon.displayMessage(it.title, it.message, TrayIcon.MessageType.INFO)
-
             Log.d("MAIN", "InformationNotification. Title=${it.title} Message=${it.message}")
             trayState.sendNotification(
                 Notification(
@@ -287,20 +267,6 @@ fun main() {
             icon = painterResource(Res.drawable.ic_icon)
         ) {
             setComposeWindowProvider { window }
-
-//            MenuBar {
-//                Menu("Foo") {
-//                    Item(text = "Test", icon = painterResource(Res.drawable.ic_icon)) {
-//                        trayState.sendNotification(notification)
-//                        GlobalBus.post(
-//                            InformationNotification(
-//                                title = "menu",
-//                                message = "foo"
-//                            )
-//                        )
-//                    }
-//                }
-//            }
 
             val showAnalyticsDialog = remember { mutableStateOf(false) }
             AppAnalyticsDialogWrapper(showAnalyticsDialog)
