@@ -798,44 +798,20 @@ class JVMSynchronizationWorker(
         if (dontShow || (hideEmpty && !syncResult.hasChanges)) {
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
 //            notificationManager.cancel(notificationId)
-//        } else if (ActivityCompat.checkSelfPermission(
-//                applicationContext,
-//                Manifest.permission.POST_NOTIFICATIONS
-//            ) == PackageManager.PERMISSION_GRANTED
-//        ) {
-//            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-//                .setContentTitle(getString(R.string.notifications_sync_title))
-//                .setStyle(
-//                    Notification.BigTextStyle()
-//                        .setBigContentTitle(getString(R.string.notifications_sync_done))
-//                        .bigText(
-//                            getString(
-//                                R.string.notifications_sync_changes,
-//                                syncResult.totalChangesApplied,
-//                                syncResult.totalChangesDownloaded,
-//                                syncResult.totalChangesUploaded,
-//                                syncResult.totalResolvedConflicts
-//                            )
-//                        )
-//                )
-//                .setSubText(
-//                    getString(
-//                        R.string.notifications_sync_duration,
-//                        duration
-//                    )
-//                )
-//                .setAutoCancel(true)
-//            notificationManager.notify(notificationId, builder.build())
         } else {
-//            notificationManager.cancel(notificationId)
-        }
-        GlobalBus.post(ShowSnackbarMessageEvent(message = syncResult.toString(), canDismiss = true))
-        GlobalBus.post(
-            InformationNotification(
-                title = "Synchronizing database",
-                message = "Synchronization successfully complete\n$syncResult"
+            GlobalBus.post(
+                ShowSnackbarMessageEvent(
+                    message = syncResult.toString(),
+                    canDismiss = true
+                )
             )
-        )
+            GlobalBus.post(
+                InformationNotification(
+                    title = "Synchronizing database",
+                    message = "Synchronization successfully complete\n$syncResult"
+                )
+            )
+        }
     }
 
     private fun authErrorNotification() {
