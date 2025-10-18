@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -261,7 +262,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 onGoBack = { navController.navigateUp() }
             ) { innerPaddings ->
                 ShortcutEditPreferencesScreen(
-                    modifier = Modifier.padding(innerPaddings),
+                    modifier = Modifier.padding(innerPaddings).imePadding(),
                     viewModel = shortcutEditViewModel,
                     onCategoryChangeRequest = {
                         navController.navigate(
