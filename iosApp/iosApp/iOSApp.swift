@@ -104,7 +104,7 @@ struct iOSApp: App {
             }
         }
 
-        IOSShortcutsProviderKt.createShortcut = { (title: String, subtitle: String, data: [String: String]) -> UIApplicationShortcutItem in
+        IOSShortcutsProviderKt.createShortcut = { (title: String, subtitle: String?, data: [String: String]) -> UIApplicationShortcutItem in
             var info: [String: NSSecureCoding] = [:]
             for (key, value) in data {
                 info[key] = value as NSSecureCoding
@@ -117,7 +117,7 @@ struct iOSApp: App {
                 userInfo: info
             )
         }
-        IOSShortcutsProviderKt.updateShortcut = { (shortcut: UIApplicationShortcutItem, title: String, subtitle: String, data: [String: String]) -> UIApplicationShortcutItem in
+        IOSShortcutsProviderKt.updateShortcut = { (shortcut: UIApplicationShortcutItem, title: String, subtitle: String?, data: [String: String]) -> UIApplicationShortcutItem in
             guard let mutableShortcutItem = shortcut.mutableCopy() as? UIMutableApplicationShortcutItem
             else {
                 preconditionFailure("Expected a UIMutableApplicationShortcutItem")

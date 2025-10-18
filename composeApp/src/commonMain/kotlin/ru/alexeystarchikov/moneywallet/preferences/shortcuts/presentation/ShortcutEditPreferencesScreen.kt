@@ -63,7 +63,7 @@ fun ShortcutEditPreferencesScreen(
         modifier = modifier,
         floatingActionButton = {
             FloatingActionButton(onClick = {
-                if (shortText.value.isEmpty() || longText.value.isEmpty())
+                if (shortText.value.isEmpty())
                     return@FloatingActionButton
 
                 coroutineScope.launch {

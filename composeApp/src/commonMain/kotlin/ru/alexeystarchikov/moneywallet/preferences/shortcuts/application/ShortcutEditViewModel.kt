@@ -198,10 +198,10 @@ class ShortcutEditViewModel(
 
         var id = savedStateHandle.get<String>("id")
         if (id.isNullOrBlank()) {
-            id = provider.add(shortText, longText, transaction, _tags.value)
+            id = provider.add(shortText, longText.ifBlank { null }, transaction, _tags.value)
             provider.pin(id)
         } else {
-            provider.update(id, shortText, longText, transaction, _tags.value)
+            provider.update(id, shortText, longText.ifBlank { null }, transaction, _tags.value)
         }
     }
 

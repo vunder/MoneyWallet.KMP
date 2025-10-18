@@ -23,7 +23,7 @@ interface ShortcutsProvider {
      */
     fun add(
         shortText: String,
-        longText: String,
+        longText: String?,
         transaction: Transaction,
         tags: List<String?>?
     ): String
@@ -34,7 +34,7 @@ interface ShortcutsProvider {
     fun update(
         id: String,
         shortText: String,
-        longText: String,
+        longText: String?,
         transaction: Transaction,
         tags: List<String?>?
     )

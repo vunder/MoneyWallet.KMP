@@ -45,7 +45,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 @Composable
 fun ShortcutListItem(
     shortText: String,
-    longText: String,
+    longText: String?,
     model: TransactionUiModel.DataUiModel,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -72,12 +72,14 @@ fun ShortcutListItem(
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp
                     )
-                    Text(
-                        style = MaterialTheme.typography.bodyMedium,
-                        text = longText,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
+                    if (longText != null) {
+                        Text(
+                            style = MaterialTheme.typography.bodyMedium,
+                            text = longText,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
+                    }
                 }
                 IconButton(onClick = onDeleteClick) {
                     Icon(Icons.Filled.Delete, null)
@@ -203,6 +205,32 @@ private fun PreviewShortcutListItem() {
         ShortcutListItem(
             "Short title",
             "Long shortcut title",
+            TransactionUiModel.DataUiModel(
+                amount = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
+                memo = "Some notes for transaction",
+                date = TransactionDate.Unknown,
+                hasLocation = true,
+                hasImages = true,
+                isConfirmed = true,
+                accountName = "My cash",
+                receiverName = "Some receiver",
+                categoryName = "Cat1:Cat2",
+                projectName = "Project1:Project2"
+            ),
+            {},
+            {},
+            {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewShortcutListItemNoLongTest() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        ShortcutListItem(
+            "Short title",
+            null,
             TransactionUiModel.DataUiModel(
                 amount = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
                 memo = "Some notes for transaction",

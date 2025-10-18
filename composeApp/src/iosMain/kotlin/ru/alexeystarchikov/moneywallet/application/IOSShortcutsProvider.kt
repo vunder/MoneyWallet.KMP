@@ -40,7 +40,7 @@ class IOSShortcutsProvider : ShortcutsProvider {
             ShortcutsInfo(
                 id,
                 item.localizedTitle,
-                item.localizedSubtitle ?: item.localizedTitle,
+                item.localizedSubtitle,
                 transaction,
                 tags
             )
@@ -58,7 +58,7 @@ class IOSShortcutsProvider : ShortcutsProvider {
             ShortcutsInfo(
                 id,
                 it.localizedTitle,
-                it.localizedSubtitle ?: it.localizedTitle,
+                it.localizedSubtitle,
                 transaction,
                 tags
             )
@@ -73,7 +73,7 @@ class IOSShortcutsProvider : ShortcutsProvider {
 
     override fun add(
         shortText: String,
-        longText: String,
+        longText: String?,
         transaction: Transaction,
         tags: List<String?>?
     ): String {
@@ -94,7 +94,7 @@ class IOSShortcutsProvider : ShortcutsProvider {
     override fun update(
         id: String,
         shortText: String,
-        longText: String,
+        longText: String?,
         transaction: Transaction,
         tags: List<String?>?
     ) {
@@ -180,5 +180,5 @@ class IOSShortcutsProvider : ShortcutsProvider {
     }
 }
 
-lateinit var createShortcut: (title: String, subtitle: String, data: Map<String, String>) -> UIApplicationShortcutItem
-lateinit var updateShortcut: (shortcut: UIApplicationShortcutItem, title: String, subtitle: String, data: Map<String, String>) -> UIApplicationShortcutItem
+lateinit var createShortcut: (title: String, subtitle: String?, data: Map<String, String>) -> UIApplicationShortcutItem
+lateinit var updateShortcut: (shortcut: UIApplicationShortcutItem, title: String, subtitle: String?, data: Map<String, String>) -> UIApplicationShortcutItem

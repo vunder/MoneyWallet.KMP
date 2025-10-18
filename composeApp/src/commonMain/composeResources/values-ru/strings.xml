@@ -146,7 +146,6 @@
     <string name="prefs_shortcuts_edit_short_title">Наименование</string>
     <string name="prefs_shortcuts_edit_short_title_error">Наименование не может быть пустым</string>
     <string name="prefs_shortcuts_edit_long_title">Полное наименование</string>
-    <string name="prefs_shortcuts_edit_long_title_error">Полное наименование не может быть пустым</string>
     <string name="prefs_shortcuts_remove_title">Удалить ярлык</string>
     <string name="prefs_shortcuts_remove_message">Удалить ярлык "%1$s"?</string>
     <string name="prefs_database_description">Операции с базой данных</string>

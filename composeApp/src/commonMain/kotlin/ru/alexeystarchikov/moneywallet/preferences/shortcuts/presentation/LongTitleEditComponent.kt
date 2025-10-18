@@ -9,7 +9,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_shortcuts_edit_long_title
-import moneywallet.composeapp.generated.resources.prefs_shortcuts_edit_long_title_error
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -25,12 +24,7 @@ fun LongTitleEditComponent(
         value = value,
         onValueChange = onChange,
         singleLine = true,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-        isError = value.isEmpty(),
-        supportingText = {
-            if (value.isEmpty())
-                Text(stringResource(Res.string.prefs_shortcuts_edit_long_title_error))
-        }
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences)
     )
 }
 

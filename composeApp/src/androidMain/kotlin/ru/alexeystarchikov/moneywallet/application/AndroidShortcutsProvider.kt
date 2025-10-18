@@ -46,7 +46,7 @@ class AndroidShortcutsProvider(
                     ShortcutsInfo(
                         shortcutInfo.id,
                         shortcutInfo.shortLabel.toString(),
-                        shortcutInfo.longLabel.toString(),
+                        shortcutInfo.longLabel?.ifBlank { null }?.toString(),
                         transaction,
                         ShortcutsHelper.getTags(bundle)
                     )
@@ -106,7 +106,7 @@ class AndroidShortcutsProvider(
 
     override fun add(
         shortText: String,
-        longText: String,
+        longText: String?,
         transaction: Transaction,
         tags: List<String?>?
     ): String {
@@ -123,7 +123,7 @@ class AndroidShortcutsProvider(
     override fun update(
         id: String,
         shortText: String,
-        longText: String,
+        longText: String?,
         transaction: Transaction,
         tags: List<String?>?
     ) {
@@ -161,7 +161,7 @@ class AndroidShortcutsProvider(
         context: Context,
         id: String,
         shortText: String,
-        longText: String,
+        longText: String?,
         transaction: Transaction,
         tags: List<String?>?
     ): ShortcutInfo {
@@ -177,11 +177,13 @@ class AndroidShortcutsProvider(
         ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
 
         ShortcutsHelper.setData(browserIntent, transaction, tags)
-        browserIntent.putExtra(ShortcutsHelper.ID, id)
+        browserIntent.putExtra(ID, id)
 
-        return ShortcutInfo.Builder(context, id)
+        val builder = ShortcutInfo.Builder(context, id)
             .setShortLabel(shortText)
-            .setLongLabel(longText)
+        if (!longText.isNullOrBlank())
+            builder.setLongLabel(longText)
+        return builder
             .setIcon(Icon.createWithResource(context, R.drawable.ic_add_shortcut_24dp))
             .setIntent(browserIntent)
             .build()
