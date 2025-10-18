@@ -227,6 +227,8 @@ kotlin {
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.android)
             implementation(libs.cryptography.jdk)
+
+            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
         }
         commonMain.dependencies {
             // Compose
@@ -303,6 +305,8 @@ kotlin {
             implementation(libs.msal4j)
             implementation(libs.cryptography.jdk)
             implementation(libs.jxmapviewer2)
+
+            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
         }
         appleMain.dependencies {
             implementation(libs.cryptography.apple)

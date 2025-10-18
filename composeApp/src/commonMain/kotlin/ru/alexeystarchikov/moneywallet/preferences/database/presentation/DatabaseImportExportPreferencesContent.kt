@@ -33,6 +33,7 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
@@ -92,11 +93,13 @@ fun DatabaseImportExportPreferencesContent(
                 onDismiss = { showExcelExportDialog = false }
             )
         }
-//        ExportToExcelComponent(
-//            enabled = exportState.isNotInProgress(),
-//            available = hasAccounts,
-//            onClick = { showExcelExportDialog = true }
-//        )
+        val platform = remember { currentPlatform.platform }
+        if (platform != "ios")
+            ExportToExcelComponent(
+                enabled = exportState.isNotInProgress(),
+                available = hasAccounts,
+                onClick = { showExcelExportDialog = true }
+            )
     }
     PrefsDivider()
 

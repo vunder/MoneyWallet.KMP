@@ -34,8 +34,8 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
-import ru.alexeystarchikov.moneywallet.dataExport.ExcelDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
+import ru.alexeystarchikov.moneywallet.dataExport.buildExcelDataExporter
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -359,7 +359,7 @@ class ExportToDataViewModel(
             try {
                 val map = LinkedHashMap<ExportField, Boolean>()
                 fieldsOrder.first().forEach { map[it.first] = it.second }
-                val exporter = ExcelDataExporter(
+                val exporter = buildExcelDataExporter(
                     map,
                     database
                 )

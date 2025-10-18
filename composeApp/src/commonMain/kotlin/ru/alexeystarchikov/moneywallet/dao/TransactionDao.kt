@@ -13,6 +13,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionExportModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionWithLocation
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
@@ -156,4 +157,7 @@ interface TransactionDao {
 
     @Query("SELECT * FROM TransactionImage WHERE ParentTransactionTransactionID=:transactionId")
     suspend fun getImages(transactionId: Uuid): List<TransactionImage>
+
+    @RawQuery(observedEntities = [TransactionExportModel::class])
+    suspend fun getExportTransactions(query: RoomRawQuery): List<TransactionExportModel>
 }
