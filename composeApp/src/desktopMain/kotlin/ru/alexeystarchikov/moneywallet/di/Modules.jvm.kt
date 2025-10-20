@@ -109,7 +109,7 @@ actual val platformModule = module {
 
             override fun add(
                 shortText: String,
-                longText: String,
+                longText: String?,
                 transaction: Transaction,
                 tags: List<String?>?
             ): String {
@@ -120,7 +120,7 @@ actual val platformModule = module {
             override fun update(
                 id: String,
                 shortText: String,
-                longText: String,
+                longText: String?,
                 transaction: Transaction,
                 tags: List<String?>?
             ) {
