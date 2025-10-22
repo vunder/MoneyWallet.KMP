@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/measure-sh/measure.git",
       "state" : {
-        "branch" : "ios-v0.6.0",
-        "revision" : "4ef6a5d46db2d5f502a966f0613fb05f20c387a7"
+        "branch" : "ios-v0.7.0",
+        "revision" : "8bc1dddce3c64229dfa357f7cd94eea027e3d887"
       }
     },
     {
@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/AzureAD/microsoft-authentication-library-for-objc",
       "state" : {
-        "revision" : "a1d61914224f152abf11ba6ce4368bf6ae51c61d",
-        "version" : "2.4.2"
+        "revision" : "6640c149b89bacce0013f8f584560b19f2cf772f",
+        "version" : "2.5.0"
       }
     },
     {
