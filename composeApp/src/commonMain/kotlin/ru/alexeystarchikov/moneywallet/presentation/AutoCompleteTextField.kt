@@ -7,11 +7,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -71,7 +71,7 @@ fun <T> AutoCompleteTextField(
         }
         TextField(
             modifier = Modifier
-                .menuAnchor(MenuAnchorType.PrimaryEditable)
+                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryEditable)
                 .fillMaxWidth()
                 .onKeyEvent {
                     if ((it.key == Key.Enter || it.key == Key.NumPadEnter) && onPressEnter != null) {
@@ -101,7 +101,7 @@ fun <T> AutoCompleteTextField(
                 }
                 if (hasClear) {
                     IconButton(
-//                        modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable),
+//                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
                         onClick = { onValueChange("") }
                     ) {
                         Icon(Icons.Default.Clear, null)

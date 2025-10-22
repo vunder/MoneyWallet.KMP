@@ -93,16 +93,7 @@ fun AccountGroupEditContent(
                     key = { it.id },
                     contentType = { it.type }
                 ) { item ->
-                    val dismissState = rememberSwipeToDismissBoxState(
-                        confirmValueChange = {
-                            if (it == SwipeToDismissBoxValue.EndToStart) {
-                                onDeleteAccount(item)
-                                true
-                            } else {
-                                false
-                            }
-                        }
-                    )
+                    val dismissState = rememberSwipeToDismissBoxState()
                     SwipeToDismissBox(
                         modifier = Modifier.animateItem(),
                         state = dismissState,
@@ -136,6 +127,9 @@ fun AccountGroupEditContent(
                                     .fillMaxWidth(),
                                 item = item
                             )
+                        },
+                        onDismiss = {
+                            onDeleteAccount(item)
                         }
                     )
                 }
