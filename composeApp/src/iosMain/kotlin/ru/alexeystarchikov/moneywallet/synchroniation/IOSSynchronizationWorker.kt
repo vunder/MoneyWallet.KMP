@@ -212,7 +212,7 @@ class IOSSynchronizationWorker(
                 userId = authWrapper.userId
                 authHeader = authWrapper.authHeader
             } catch (exception: Throwable) {
-                Log.e("sync", "Auth init error", exception)
+                CrashesHelper.logError(exception, "sync - Auth init error")
                 if (exception !is CancellationException) {
                     CrashesHelper.logError(exception, "SynchronizationWorker.signin")
 
@@ -266,7 +266,7 @@ class IOSSynchronizationWorker(
                 return
             }
         } catch (exception: Throwable) {
-            Log.e("sync", "License get error", exception)
+            CrashesHelper.logError(exception, "sync - License get error")
             when (exception) {
                 is SocketTimeoutException -> networkErrorNotification(
                     exception
@@ -326,7 +326,6 @@ class IOSSynchronizationWorker(
                             }
                 }
             } catch (exception: Throwable) {
-                Log.e("sync", "Get sync scope", exception)
                 CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
 
 //                if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -350,7 +349,7 @@ class IOSSynchronizationWorker(
             val userData = try {
                 syncService.getUserData(authHeader, scopeId)
             } catch (exception: Throwable) {
-                Log.e("sync", "Get user data error", exception)
+                CrashesHelper.logError(exception, "sync - Get user data error")
                 when (exception) {
                     is SocketTimeoutException -> networkErrorNotification(exception)
 //                    is CancellationException -> notificationManager.cancel(notificationId)
@@ -444,7 +443,7 @@ class IOSSynchronizationWorker(
                         }
                     }
                 } catch (exception: Throwable) {
-                    Log.e("sync", "Unique keys error", exception)
+                    CrashesHelper.logError(exception, "sync - Unique keys error")
 //                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
 //                            .setContentTitle(getString(R.string.notifications_sync_title))
@@ -653,7 +652,7 @@ class IOSSynchronizationWorker(
                     s1 = agent.synchronize(progress = progress)
                 }
             } catch (exception: Throwable) {
-                Log.e("sync", "Sync in-progress error", exception)
+                CrashesHelper.logError(exception, "sync - Sync in-progress error")
                 hasError = true
 
                 when (exception) {
