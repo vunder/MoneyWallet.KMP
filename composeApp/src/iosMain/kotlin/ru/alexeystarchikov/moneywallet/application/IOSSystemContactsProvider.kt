@@ -2,12 +2,14 @@ package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Contacts.CNContact
+import platform.Contacts.CNContactFamilyNameKey
 import platform.Contacts.CNContactGivenNameKey
 import platform.Contacts.CNContactStore
 import platform.Contacts.CNContainer
 import platform.Contacts.predicateForContactsInContainerWithIdentifier
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class IOSSystemContactsProvider : SystemContactsProvider {
     @OptIn(ExperimentalForeignApi::class)
@@ -16,10 +18,10 @@ class IOSSystemContactsProvider : SystemContactsProvider {
         val containers = try {
             store.containersMatchingPredicate(null, null)
         } catch (e: Throwable) {
-            Log.e("", "Error getting containers", e)
+            CrashesHelper.logError(e, "Error getting containers")
             return emptyList()
         } ?: return emptyList()
-        val keysToFetch = listOf(CNContactGivenNameKey)
+        val keysToFetch = listOf(CNContactGivenNameKey, CNContactFamilyNameKey)
         val result = ArrayList<String>()
         containers
             .mapNotNull { it as? CNContainer }
@@ -32,7 +34,7 @@ class IOSSystemContactsProvider : SystemContactsProvider {
                     contacts
                         ?.mapNotNull { it as? CNContact }
                         ?.forEach {
-                            result.add(it.givenName)
+                            result.add("${it.givenName} ${it.familyName}".trim())
                         }
                 } catch (e: Throwable) {
                     Log.e(
