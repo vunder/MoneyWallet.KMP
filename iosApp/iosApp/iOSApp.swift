@@ -136,6 +136,7 @@ struct iOSApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .moniterWithMsr("ContentView")
                 .onOpenURL { url in
                     // Process the URL.
                     guard let components = NSURLComponents(url: url, resolvingAgainstBaseURL: true)
