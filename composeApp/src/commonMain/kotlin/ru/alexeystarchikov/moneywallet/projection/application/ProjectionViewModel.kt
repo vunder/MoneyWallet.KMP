@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -148,7 +149,9 @@ class ProjectionViewModel(
         val rates = mutableMapOf<Uuid, Double>()
         val mainCurrency = database.currencyRepo.mainCurrency.first()
 
-        var prevDate = scheduledTransactions.minOf { it.transaction.nextPayDate }.date.atTime(0, 0)
+        var prevDate =
+            scheduledTransactions.minOfOrNull { it.transaction.nextPayDate }?.date?.atTime(0, 0)
+                ?: LocalDateTime.fromEpochMilliseconds(0)
         val balanceQuery = "SELECT total(Amount * (" +
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(
                     "CurrencyCurrencyID",
