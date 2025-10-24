@@ -4,6 +4,7 @@ import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Contacts.CNContact
 import platform.Contacts.CNContactFamilyNameKey
 import platform.Contacts.CNContactGivenNameKey
+import platform.Contacts.CNContactMiddleNameKey
 import platform.Contacts.CNContactStore
 import platform.Contacts.CNContainer
 import platform.Contacts.predicateForContactsInContainerWithIdentifier
@@ -21,7 +22,11 @@ class IOSSystemContactsProvider : SystemContactsProvider {
             CrashesHelper.logError(e, "Error getting containers")
             return emptyList()
         } ?: return emptyList()
-        val keysToFetch = listOf(CNContactGivenNameKey, CNContactFamilyNameKey)
+        val keysToFetch = listOf(
+            CNContactGivenNameKey,
+            CNContactFamilyNameKey,
+            CNContactMiddleNameKey
+        )
         val result = ArrayList<String>()
         containers
             .mapNotNull { it as? CNContainer }
@@ -34,7 +39,7 @@ class IOSSystemContactsProvider : SystemContactsProvider {
                     contacts
                         ?.mapNotNull { it as? CNContact }
                         ?.forEach {
-                            result.add("${it.givenName} ${it.familyName}".trim())
+                            result.add("${it.givenName} ${it.familyName} ${it.middleName}".trim())
                         }
                 } catch (e: Throwable) {
                     Log.e(
