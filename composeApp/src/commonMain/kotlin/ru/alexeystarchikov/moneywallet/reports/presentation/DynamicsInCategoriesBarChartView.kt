@@ -70,7 +70,12 @@ fun DynamicsInCategoriesBarChartView(
         legend = {
             FlowLegend(
                 itemCount = data[0].months.size,
-                symbol = { Symbol(shape = RectangleShape, fillBrush = SolidColor(colors[it])) },
+                symbol = {
+                    Symbol(
+                        shape = RectangleShape,
+                        fillBrush = SolidColor(colors[it % colors.size])
+                    )
+                },
                 label = { Text(data[0].months[it].Title) }
             )
         },
