@@ -194,7 +194,7 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
     private fun getList(name: String): List<Uuid>? {
         if (preferences.contains(stringSetPreferencesKey(name))) {
             val value = preferences[stringSetPreferencesKey(name)]
-            if (value == null) {
+            if (value.isNullOrEmpty()) {
                 preferences.remove(stringSetPreferencesKey(name))
                 return null
             }
@@ -220,7 +220,7 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
     }
 
     private fun setList(name: String, value: List<Uuid>?) {
-        if (value == null) {
+        if (value.isNullOrEmpty()) {
             preferences.remove(stringSetPreferencesKey(name))
         } else {
             preferences[stringSetPreferencesKey(name)] = value.map { it.asString() }.toSet()
