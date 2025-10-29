@@ -62,6 +62,11 @@ object PreferencesHelper {
                     options = options,
                     database = database
                 )
+
+                "reports_order" -> restoreStandardReportsOrder(
+                    value = value ?: "",
+                    reportsOrderStorage = storageProvider.get("reports_order")
+                )
             }
         }
         for (p in preferencesToRestore) {
@@ -260,7 +265,7 @@ object PreferencesHelper {
                                     try {
                                         Uuid.parse(content)
                                         set.add(content)
-                                    } catch (ignored: IllegalArgumentException) {
+                                    } catch (_: IllegalArgumentException) {
                                     }
                                     ++k
                                 }
@@ -358,6 +363,29 @@ object PreferencesHelper {
         }
     }
 
+    private suspend fun restoreStandardReportsOrder(
+        value: String,
+        reportsOrderStorage: DataStore<Preferences>
+    ) {
+        if (value.isBlank())
+            return
+
+        // Restore order
+        val orderItems = value.split(',')
+            .mapNotNull {
+                val keyValue = it.split('=')
+                if (keyValue.size < 2)
+                    return@mapNotNull null
+
+                keyValue[0] to keyValue[1].toInt()
+            }
+        reportsOrderStorage.edit { preferences ->
+            orderItems.forEach { (k, v) ->
+                preferences[intPreferencesKey(k)] = v
+            }
+        }
+    }
+
     suspend fun backupValues(
         reportEnumerator: ReportEnumerator,
         storageProvider: CustomReportStorageProvider,
@@ -406,6 +434,30 @@ object PreferencesHelper {
                 dao.addOption(reportOptions.apply { id = Uuid.new() })
             } else {
                 dao.update(reportOptions)
+            }
+        }
+        // Saving order
+        val reportsOrderStorage = storageProvider.get("reports_order")
+        backupStandardReportsOrder(reportsOrderStorage, dao)
+    }
+
+    private suspend fun backupStandardReportsOrder(
+        reportsOrderStorage: DataStore<Preferences>,
+        dao: OptionDao
+    ) {
+        val reportsOrderData = reportsOrderStorage.data.first()
+        val orderString =
+            reportsOrderData.asMap().map { "${it.key.name}=${it.value}" }.joinToString(",")
+        if (orderString.isNotBlank()) {
+            var option = dao.find("reports_order")
+            if (option == null) {
+                option = Option(name = "reports_order")
+            }
+            option.value = orderString
+            if (option.id.isEmpty()) {
+                dao.addOption(option.apply { id = Uuid.new() })
+            } else {
+                dao.update(option)
             }
         }
     }
