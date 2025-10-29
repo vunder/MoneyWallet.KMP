@@ -60,7 +60,12 @@ fun FilteringToolbarButton(
         onDismissRequest = { filterMenuOpened = false }
     ) {
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(Res.drawable.ic_filter_none_black_24dp) },
+            leadingIcon = {
+                DrawableResource(
+                    Res.drawable.ic_filter_none_black_24dp,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            },
             text = {
                 Text(
                     stringResource(Res.string.filter_none),
@@ -73,7 +78,12 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(Res.drawable.ic_filter_not_confirmed_black_24dp) },
+            leadingIcon = {
+                DrawableResource(
+                    Res.drawable.ic_filter_not_confirmed_black_24dp,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            },
             text = {
                 Text(
                     stringResource(Res.string.filter_not_confirmed),
@@ -86,7 +96,12 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_filter_confirmed_black_24dp) },
+            leadingIcon = {
+                DrawableResource(
+                    drawableRes = Res.drawable.ic_filter_confirmed_black_24dp,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            },
             text = {
                 Text(
                     stringResource(Res.string.filter_confirmed),
@@ -99,7 +114,12 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_filter_no_transfers_black_24dp) },
+            leadingIcon = {
+                DrawableResource(
+                    drawableRes = Res.drawable.ic_filter_no_transfers_black_24dp,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            },
             text = {
                 Text(
                     stringResource(Res.string.filter_no_transfers),
@@ -112,7 +132,12 @@ fun FilteringToolbarButton(
             }
         )
         DropdownMenuItem(
-            leadingIcon = { DrawableResource(drawableRes = Res.drawable.ic_filter_transfers_only_black_24dp) },
+            leadingIcon = {
+                DrawableResource(
+                    drawableRes = Res.drawable.ic_filter_transfers_only_black_24dp,
+                    tint = MaterialTheme.colorScheme.onSurface
+                )
+            },
             text = {
                 Text(
                     stringResource(Res.string.filter_transfers_only),
