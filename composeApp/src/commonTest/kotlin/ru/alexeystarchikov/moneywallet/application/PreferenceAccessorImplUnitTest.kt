@@ -33,6 +33,10 @@ open class PreferenceAccessorImplUnitTest {
     protected val dataStories = ArrayList<Triple<String, String, DataStore<Preferences>>>()
 
     protected fun createDataStore(name: String): DataStore<Preferences> {
+        val existingStore = dataStories.find { it.first == name }
+        if (existingStore != null)
+            return existingStore.third
+
         val fileName = "PreferenceAccessorUnitTest${Random.nextInt()}.preferences_pb"
         val dataStore = PreferenceDataStoreFactory.createWithPath(
             scope = testScope,

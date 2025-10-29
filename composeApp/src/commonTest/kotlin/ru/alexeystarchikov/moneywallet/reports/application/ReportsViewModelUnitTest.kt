@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
@@ -21,7 +23,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertSame
 
-class ReportsViewModelUnitTest {
+class ReportsViewModelUnitTest : PreferenceAccessorImplUnitTest() {
     private lateinit var enumeratorMock: ReportEnumerator
     private lateinit var storageProviderMock: CustomReportStorageProvider
     private val standardReportsFlow = MutableSharedFlow<List<ReportPresenter>>(1)
@@ -35,7 +37,10 @@ class ReportsViewModelUnitTest {
             every { customReports } returns customReportsFlow
             every { standardReports } returns standardReportsFlow
         }
-        storageProviderMock = mock()
+        storageProviderMock = mock {
+            every { get() } returns dataStoreFactoryMock.create("default")
+            every { get(any()) } calls { (name: String) -> dataStoreFactoryMock.create(name) }
+        }
 
         sut = ReportsViewModel(enumeratorMock, storageProviderMock)
     }
@@ -64,9 +69,6 @@ class ReportsViewModelUnitTest {
 
     @Test
     fun `setReportsOrder should get order storage`() = runTest {
-        val storeMock = mock<DataStore<Preferences>>()
-        everySuspend { storageProviderMock.get(any()) } returns storeMock
-
         sut.setReportsOrder(emptyList())
 
         verifySuspend { storageProviderMock.get("reports_order") }
