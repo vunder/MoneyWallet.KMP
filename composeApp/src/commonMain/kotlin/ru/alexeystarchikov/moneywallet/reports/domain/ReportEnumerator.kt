@@ -6,6 +6,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.UIText
 
 interface ReportEnumerator {
     fun getStandardReports(): List<ReportPresenter>
+    val standardReports: Flow<List<ReportPresenter>>
     val customReports: Flow<List<ReportPresenter>>
     suspend fun addCustomReport(presenter: ReportPresenter)
     suspend fun deleteCustomReport(presenter: ReportPresenter)

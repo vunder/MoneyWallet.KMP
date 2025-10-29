@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
@@ -92,6 +93,21 @@ class ReportEnumeratorImpl(
         )
     )
 
+    override val standardReports: Flow<List<ReportPresenter>> =
+        storageProvider.get("reports_order").data
+            .map { data ->
+                if (data.asMap().isEmpty())
+                    return@map _standardReports
+
+                _standardReports.sortedBy {
+                    val key = intPreferencesKey(it.reportType.name)
+                    if (data.contains(key))
+                        data[key]
+                    else
+                        _standardReports.indexOf(it)
+                }
+            }
+
     override fun getStandardReports(): List<ReportPresenter> = _standardReports
 
     override val customReports: Flow<List<ReportPresenter>> =
@@ -120,7 +136,8 @@ class ReportEnumeratorImpl(
                 description = presenter.description.getText(),
                 order = it.asMap().size
             )
-            it[stringPreferencesKey(getRecordName(presenter))] = Json.encodeToString(descriptor)
+            it[stringPreferencesKey(getRecordName(presenter))] =
+                Json.encodeToString(descriptor)
         }
     }
 
@@ -131,14 +148,18 @@ class ReportEnumeratorImpl(
             val orderedDescriptor = descriptors
                 .mapIndexed { index, reportDescriptor -> reportDescriptor.copy(order = index) }
             orderedDescriptor.forEach {
-                data[stringPreferencesKey("${it.type.name}_${it.config}")] = Json.encodeToString(it)
+                data[stringPreferencesKey("${it.type.name}_${it.config}")] =
+                    Json.encodeToString(it)
             }
         }
         val pn = "Report_${presenter.reportType.name}_${presenter.configName}"
         storageProvider.delete(pn)
     }
 
-    override fun getTitle(reportClassType: ReportClassType, configName: String?): Flow<UIText> {
+    override fun getTitle(
+        reportClassType: ReportClassType,
+        configName: String?
+    ): Flow<UIText> {
         val flow = if (configName.isNullOrBlank() || configName == "Default") {
             flowOf(getStandardReports().firstOrNull { it.reportType == reportClassType }?.name)
         } else {
