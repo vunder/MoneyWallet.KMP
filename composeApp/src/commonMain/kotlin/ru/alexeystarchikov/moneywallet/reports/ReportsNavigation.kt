@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports
 
+//import app.cash.paging.compose.collectAsLazyPagingItems
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -34,8 +36,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.window.core.layout.WindowWidthSizeClass
-//import app.cash.paging.compose.collectAsLazyPagingItems
-import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import moneywallet.composeapp.generated.resources.Res
@@ -44,6 +44,8 @@ import moneywallet.composeapp.generated.resources.title_activity_reports
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
@@ -63,6 +65,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditSc
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
     composable<ReportRoutes.ReportsListScreen> { backStackEntry ->
         val viewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = backStackEntry)
+        var isReordering by remember { mutableStateOf(false) }
 
         Scaffold(
             modifier = Modifier.fillMaxSize(),
@@ -78,6 +81,11 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
                             Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        }
+                    },
+                    actions = {
+                        IconButton(onClick = { isReordering = true }) {
+                            Icon(Icons.Default.Reorder, null)
                         }
                     }
                 )
@@ -97,6 +105,17 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     )
                 }
             )
+            if (isReordering) {
+                ReorderItemsDialog(
+                    items = reports.filter { it.configName.isNullOrBlank() }
+                        .map { it.reportType to it.name.text() },
+                    onDismiss = { isReordering = false },
+                    onConfirm = {
+                        isReordering = false
+                        viewModel.setReportsOrder(it)
+                    }
+                )
+            }
         }
     }
 
@@ -124,7 +143,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             val rootEntry = remember(backStackEntry) {
                 try {
                     navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-                } catch (e: Throwable) {
+                } catch (_: Throwable) {
                     null
                 }
             }
@@ -165,7 +184,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         val entry = remember(backStackEntry) {
             try {
                 navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            } catch (e: Throwable) {
+            } catch (_: Throwable) {
                 backStackEntry
             }
         }
@@ -233,7 +252,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         val entry = remember(backStackEntry) {
             try {
                 navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            } catch (e: Throwable) {
+            } catch (_: Throwable) {
                 backStackEntry
             }
         }
@@ -282,7 +301,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 val rootEntry = remember(backStackEntry) {
                     try {
                         navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-                    } catch (e: Throwable) {
+                    } catch (_: Throwable) {
                         null
                     }
                 }
