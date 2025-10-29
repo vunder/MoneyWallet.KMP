@@ -26,13 +26,12 @@ import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
-import kotlin.uuid.Uuid
 
 @Composable
-fun ReorderItemsDialog(
-    items: List<Pair<Uuid, String>>,
+fun <T : Any> ReorderItemsDialog(
+    items: List<Pair<T, String>>,
     onDismiss: () -> Unit,
-    onConfirm: (List<Uuid>) -> Unit
+    onConfirm: (List<T>) -> Unit
 ) {
     val list = remember { mutableStateListOf(*items.toTypedArray()) }
     AlertDialog(
