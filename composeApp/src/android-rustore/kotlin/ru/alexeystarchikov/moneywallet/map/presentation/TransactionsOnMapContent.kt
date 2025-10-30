@@ -1,0 +1,1 @@
+../../../../../../../android-google/kotlin/ru/alexeystarchikov/moneywallet/map/presentation/TransactionsOnMapContent.kt

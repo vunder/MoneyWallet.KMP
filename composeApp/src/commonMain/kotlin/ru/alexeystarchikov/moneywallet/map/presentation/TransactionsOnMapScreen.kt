@@ -1,0 +1,147 @@
+package ru.alexeystarchikov.moneywallet.map.presentation
+
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconToggleButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.ic_map_heatmap_24
+import moneywallet.composeapp.generated.resources.ic_map_markers_black_24dp
+import moneywallet.composeapp.generated.resources.transactions_on_map
+import moneywallet.composeapp.generated.resources.transactions_on_map_heatmap
+import moneywallet.composeapp.generated.resources.transactions_on_map_markers
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
+import ru.alexeystarchikov.moneywallet.map.domain.MapMode
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TransactionsOnMapScreen(
+    modifier: Modifier = Modifier,
+    viewModel: MapViewModel,
+    onMarkerClick: (Uuid) -> Unit,
+    onGoBack: () -> Unit
+) {
+    Scaffold(
+        modifier = modifier,
+        snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
+        topBar = {
+            TopAppBar(
+                colors = topAppBarColorsDefault(),
+                title = { Text(stringResource(Res.string.transactions_on_map)) },
+                navigationIcon = {
+                    IconButton(onClick = onGoBack) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                    }
+                },
+                actions = {
+                    val mode by viewModel.mode.collectAsState()
+
+                    FilledIconToggleButton(
+                        checked = mode == MapMode.Markers,
+                        onCheckedChange = { viewModel.viewMarkers() }
+                    ) {
+                        Icon(
+                            painterResource(Res.drawable.ic_map_markers_black_24dp),
+                            stringResource(Res.string.transactions_on_map_markers)
+                        )
+                    }
+                    FilledIconToggleButton(
+                        checked = mode == MapMode.Heatmap,
+                        onCheckedChange = { viewModel.viewHeatmap() }
+                    ) {
+                        Icon(
+                            painterResource(Res.drawable.ic_map_heatmap_24),
+                            stringResource(Res.string.transactions_on_map_heatmap)
+                        )
+                    }
+                }
+            )
+        }
+    ) { contentPadding ->
+        var showLocationRationalDialog by rememberSaveable { mutableStateOf(false) }
+        var askedForLocation by rememberSaveable { mutableStateOf(false) }
+        var locationEnabled by rememberSaveable { mutableStateOf(false) }
+        val permissionsController = koinInject<PermissionsController>()
+
+        LaunchedEffect(LocalLifecycleOwner.current.lifecycle) {
+            locationEnabled = permissionsController.hasLocationPermission()
+            viewModel.setCanTrackLocation(locationEnabled)
+        }
+
+        LaunchedEffect(Unit) {
+            if (!permissionsController.hasLocationPermission() && !askedForLocation) {
+                askedForLocation = false
+                showLocationRationalDialog = true
+            } else if (permissionsController.hasLocationPermission())
+                viewModel.setCanTrackLocation(true)
+        }
+        if (showLocationRationalDialog) {
+            LocationPermissionRationaleDialog(
+                onDismiss = { showLocationRationalDialog = false },
+                onRequest = {
+                    showLocationRationalDialog = false
+                    permissionsController.requestLocationPermission(
+                        granted = { viewModel.setCanTrackLocation(true) },
+                        declined = { viewModel.setCanTrackLocation(false) }
+                    )
+                },
+                onDeny = { showLocationRationalDialog = false }
+            )
+        }
+
+        val scrolledToLocation = rememberSaveable { mutableStateOf(false) }
+        val cameraPosition = rememberSaveable { mutableStateOf<Pair<Double, Double>?>(null) }
+
+        if (!scrolledToLocation.value) {
+            LaunchedEffect(Unit) {
+                Log.d("", "LaunchedEffect to get location")
+                viewModel.location.collect {
+                    Log.d("", "got location $it")
+                    cameraPosition.value = it
+                    viewModel.gotLocation()
+                    scrolledToLocation.value = true
+                }
+            }
+        }
+
+        val mode by viewModel.mode.collectAsState()
+        val points by viewModel.data.collectAsState(initial = persistentListOf())
+
+        TransactionsOnMapContent(
+            modifier = Modifier.padding(contentPadding).fillMaxSize(),
+            myLocationEnabled = locationEnabled,
+            cameraPosition = cameraPosition,
+            mode = mode,
+            points = points,
+            onGeoBounds = viewModel::setBounds,
+            onMarkerClick = onMarkerClick
+        )
+    }
+}

@@ -1,0 +1,97 @@
+package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.dialog_ok
+import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.models.BudgetType
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+@Composable
+fun BudgetRangeSelector(
+    type: BudgetType,
+    start: Int,
+    end: Int,
+    onDismiss: () -> Unit,
+    onConfirm: (Int, Int) -> Unit
+) {
+    var pickerValue1 by remember { mutableIntStateOf(start) }
+    var pickerValue2 by remember { mutableIntStateOf(end) }
+    val range = remember(type) {
+        when (type) {
+            BudgetType.Weekly -> 1..7
+            BudgetType.Monthly -> 1..31
+            BudgetType.Yearly -> 1..12
+        }
+    }
+
+    val labels = remember(type) {
+        when (type) {
+            BudgetType.Weekly -> currentPlatform.getWeekNames()
+            BudgetType.Monthly -> (1..31).map { it.toString() }
+            BudgetType.Yearly -> currentPlatform.getMonthNames()
+        }
+    }
+
+    AlertDialog(
+        text = {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                NumberPicker(
+                    label = { labels[it - 1] },
+                    value = pickerValue1,
+                    range = range,
+                    onValueChange = { pickerValue1 = it }
+                )
+                NumberPicker(
+                    label = { labels[it - 1] },
+                    value = pickerValue2,
+                    range = range,
+                    onValueChange = { pickerValue2 = it }
+                )
+            }
+        },
+        onDismissRequest = onDismiss,
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(Res.string.dialog_cancel))
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = { onConfirm(pickerValue1, pickerValue2) }) {
+                Text(stringResource(Res.string.dialog_ok))
+            }
+        }
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewBudgetRangeSelector() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        BudgetRangeSelector(
+            type = BudgetType.Weekly,
+            start = 1,
+            end = 7,
+            onDismiss = {},
+            onConfirm = { _, _ -> }
+        )
+    }
+}

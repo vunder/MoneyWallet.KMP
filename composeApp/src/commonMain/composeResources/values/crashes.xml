@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="crash_confirmation_dialog_title">Unexpected crash found</string>
+    <string name="crash_confirmation_dialog_message">Would you like to send an anonymous report so we can fix the problem?</string>
+
+    <string name="crash_confirmation_dialog_send_button">Send</string>
+    <string name="crash_confirmation_dialog_not_send_button">Don't Send</string>
+    <string name="crash_confirmation_dialog_always_send_button">Always Send</string>
+
+    <string name="crash_before_sending">Sending Crash reports.</string>
+    <string name="crash_sent_succeeded">Crash reports delivered successfully\nCrash ID: %1$s</string>
+    <string name="crash_sent_failed">Failed to deliver Crash reports.</string>
+    <string name="event_before_sending">Sending Event.</string>
+    <string name="event_sent_succeeded">Event delivered successfully.</string>
+    <string name="event_sent_failed">Failed to deliver Event.</string>
+    <string name="page_before_sending">Sending Page.</string>
+    <string name="page_sent_succeeded">Page delivered successfully.</string>
+    <string name="page_sent_failed">Failed to deliver Page.</string>
+
+    <string name="prefs_analytics">Anonymous statistics</string>
+    <string name="prefs_analytics_request">Request AppTracking</string>
+    <string name="prefs_analytics_request_description">App tracking is disabled. Click to open settings</string>
+    <string name="prefs_analytics_collect_warning">Would you like to help developers to improve this app by sending anonymous crash reports and app usage statistics?\n
+App will collect just name of pages you are using and the way you are navigating between them</string>
+    <string name="prefs_analytics_collect">Collect statistics</string>
+    <string name="prefs_analytics_ignore">Ignore</string>
+    <string name="prefs_analytics_description">Crash report and analytics statistics sending preferences</string>
+    <string name="prefs_analytics_crashes">Crash Reports</string>
+    <string name="prefs_analytics_crashes_enabled">Create crash reports</string>
+    <string name="prefs_analytics_analytics">App Usage Statistics</string>
+    <string name="prefs_analytics_analytics_enabled">Create anonymous app usage reports</string>
+</resources>

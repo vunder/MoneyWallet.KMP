@@ -1,0 +1,101 @@
+package ru.alexeystarchikov.moneywallet.models
+
+import ru.alexeystarchikov.moneywallet.helpers.new
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlin.test.*
+import kotlin.uuid.Uuid
+
+class SplitUnitTest {
+    @Test
+    fun not_equals_project_with_null() {
+        val id1 = Uuid.new()
+        val obj1 = Split()
+        obj1.categoryId = id1
+        obj1.amount = BigDecimal.TEN
+        val obj2 = Split()
+        obj2.categoryId = id1
+        obj2.projectId = Uuid.new()
+        obj2.amount = BigDecimal.TEN
+        assertNotEquals(obj1, obj2)
+    }
+
+    @Test
+    fun not_equals_project() {
+        val id1 = Uuid.new()
+
+        val obj1 = Split()
+        obj1.categoryId = id1
+        obj1.projectId = Uuid.new()
+        obj1.amount = BigDecimal.TEN
+        obj1.memo = "foo"
+        val obj2 = Split()
+        obj2.categoryId = id1
+        obj2.projectId = Uuid.new()
+        obj2.amount = BigDecimal.TEN
+        obj2.memo = "foo"
+        assertNotEquals(obj1, obj2)
+    }
+
+    @Test
+    fun not_equals_memo_null_and_non_null() {
+        val id1 = Uuid.new()
+        val id2 = Uuid.new()
+
+        val obj1 = Split()
+        obj1.categoryId = id1
+        obj1.projectId = id2
+        obj1.amount = BigDecimal.TEN
+        val obj2 = Split()
+        obj2.categoryId = id1
+        obj2.projectId = id2
+        obj2.amount = BigDecimal.TEN
+        obj2.memo = "fff"
+        assertNotEquals(obj1, obj2)
+    }
+
+    @Test
+    fun not_equals_memo() {
+        val id1 = Uuid.new()
+        val id2 = Uuid.new()
+
+        val obj1 = Split()
+        obj1.categoryId = id1
+        obj1.projectId = id2
+        obj1.memo = "a b c"
+        val obj2 = Split()
+        obj2.categoryId = id1
+        obj2.projectId = id2
+        obj2.memo = "fff"
+        assertNotEquals(obj1, obj2)
+    }
+
+    @Test
+    fun equals_memo_null() {
+        val id1 = Uuid.new()
+        val id2 = Uuid.new()
+
+        val obj1 = Split()
+        obj1.categoryId = id1
+        obj1.projectId = id2
+        val obj2 = Split()
+        obj2.categoryId = id1
+        obj2.projectId = id2
+        assertEquals(obj1, obj2)
+    }
+
+    @Test
+    fun equals_memo_null_non_null() {
+        val id1 = Uuid.new()
+        val id2 = Uuid.new()
+
+        val obj1 = Split()
+        obj1.categoryId = id1
+        obj1.projectId = id2
+        obj1.memo = "memo N1"
+        val obj2 = Split()
+        obj2.categoryId = id1
+        obj2.projectId = id2
+        obj2.memo = "memo N1"
+        assertEquals(obj1, obj2)
+    }
+}

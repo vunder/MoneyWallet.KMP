@@ -1,0 +1,138 @@
+package ru.alexeystarchikov.moneywallet.calendar.presentation
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
+import com.kizitonwose.calendar.compose.rememberCalendarState
+import com.kizitonwose.calendar.core.now
+import com.kizitonwose.calendar.core.plusMonths
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.YearMonth
+import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
+import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
+import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.presentation.LocalDateSaver
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
+import kotlin.uuid.Uuid
+
+@Composable
+fun CalendarScreen(
+    viewModel: CalendarViewModel,
+    onAddTransaction: (LocalDate) -> Unit,
+    onEditTransaction: (Uuid) -> Unit,
+    onEditScheduledTransaction: (Uuid) -> Unit,
+    onGoBack: () -> Unit
+) {
+    val currentMonth = remember { YearMonth.now() }
+    val startMonth = remember { YearMonth(2000, 1) } // Adjust as needed
+    val endMonth = remember { currentMonth.plusMonths(100) } // Adjust as needed
+
+    val calendarState = rememberCalendarState(
+        startMonth = startMonth,
+        endMonth = endMonth,
+        firstVisibleMonth = currentMonth
+    )
+
+    var openAlertDialogState by remember { mutableStateOf(false) }
+    var currentDate by rememberSaveable(
+        stateSaver = LocalDateSaver
+    ) { mutableStateOf(currentLocalDateTime().date) }
+
+    if (openAlertDialogState)
+        NoAccountsDialog { openAlertDialogState = false }
+
+    Scaffold(
+        modifier = Modifier.imePadding(), // for iOS
+        topBar = {
+            CalendarToolbar(
+                calendarState = calendarState,
+                onGoBack = onGoBack
+            )
+        },
+        floatingActionButton = {
+            val noAccount = viewModel.noAccountsFlow.collectAsState(initial = false)
+            FloatingActionButton(onClick = {
+                if (noAccount.value) {
+                    openAlertDialogState = true
+                } else {
+                    onAddTransaction(currentDate)
+                }
+            }) {
+                Icon(Icons.Filled.Add, "")
+            }
+        }
+    ) { innerPaddings ->
+        val infos = viewModel.infos.collectAsState(emptyMap())
+        val collection =
+            viewModel.listOfTransactionsCollections.collectAsState(TransactionsCollection())
+
+        val screenModifier = Modifier.padding(innerPaddings)
+        val configuration = LocalWindowInfo.current
+        if (configuration.containerSize.width > 1200) {
+            Row(modifier = screenModifier) {
+                Column(modifier = Modifier.weight(0.5f)) {
+                    DaysOfWeekTitle(modifier = Modifier.fillMaxWidth())
+                    CalendarContent(
+                        modifier = Modifier.fillMaxWidth(),
+                        calendarState = calendarState,
+                        infos = infos,
+                        onMonthChange = { viewModel.onEvent(CalendarEvent.MonthScroll(it)) },
+                        onSelectedDateChange = {
+                            currentDate = it
+                            viewModel.onEvent(CalendarEvent.SelectDay(it))
+                        }
+                    )
+                }
+                VerticalDivider(modifier = Modifier.fillMaxHeight().padding(horizontal = 4.dp))
+                TransactionsForDay(
+                    modifier = Modifier.weight(0.5f),
+                    collection = collection,
+                    onEditTransaction = onEditTransaction,
+                    onEditScheduledTransaction = onEditScheduledTransaction
+                )
+            }
+        } else {
+            Column(modifier = screenModifier) {
+                DaysOfWeekTitle(modifier = Modifier.fillMaxWidth())
+                CalendarContent(
+                    modifier = Modifier.fillMaxWidth(),
+                    calendarState = calendarState,
+                    infos = infos,
+                    onMonthChange = { viewModel.onEvent(CalendarEvent.MonthScroll(it)) },
+                    onSelectedDateChange = {
+                        currentDate = it
+                        viewModel.onEvent(CalendarEvent.SelectDay(it))
+                    }
+                )
+                HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp))
+                TransactionsForDay(
+                    modifier = Modifier.fillMaxWidth(),
+                    collection = collection,
+                    onEditTransaction = onEditTransaction,
+                    onEditScheduledTransaction = onEditScheduledTransaction
+                )
+            }
+        }
+    }
+}

@@ -1,0 +1,42 @@
+package ru.alexeystarchikov.moneywallet.models
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.zero
+import kotlin.uuid.Uuid
+
+@Entity(
+    tableName = "ScheduledSplit",
+    indices = [
+        Index(name = "ScheduledSplitTransactionIndex", value = ["ParentTransactionScheduleID"]),
+        Index(name = "ScheduledSplitCategoryIndex", value = ["CategoryCategoryID"]),
+        Index(name = "ScheduledSplitProjectIndex", value = ["ProjectProjectID"]),
+        Index(name = "ScheduledSplitIdIndex", value = ["SplitID"])
+    ]
+)
+@TypeConverters(BigDecimalTypeConverter::class)
+data class ScheduledSplit(
+    @PrimaryKey
+    @ColumnInfo(name = "SplitID")
+    var id: Uuid = emptyGuid(),
+
+    @ColumnInfo(name = "Amount")
+    var amount: BigDecimal = BigDecimal.zero(),
+
+    @ColumnInfo(name = "ProjectProjectID")
+    var projectId: Uuid? = null,
+
+    @ColumnInfo(name = "CategoryCategoryID")
+    var categoryId: Uuid? = null,
+
+    @ColumnInfo(name = "Memo")
+    var memo: String? = null,
+
+    @ColumnInfo(name = "ParentTransactionScheduleID")
+    var transactionId: Uuid = emptyGuid()
+) : SyncModel()

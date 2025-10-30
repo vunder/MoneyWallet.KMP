@@ -1,0 +1,28 @@
+package ru.alexeystarchikov.moneywallet.main_screen.domain
+
+import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
+import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
+
+interface SynchronizationStatusProvider {
+    val workName: String
+    val syncInProgress: Flow<Boolean>
+    val syncRunStatus: Flow<SyncRunStatus>
+
+    val isRunning: Boolean
+
+    /**
+     * User manually press "sync" button
+     */
+    fun manualLaunch(authUserId: String, authHeader: String)
+
+    /**
+     * Run sync when autosync is on and there were changes
+     * Do not keep sync notification
+     */
+    fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String = "", authHeader: String = "")
+    fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean)
+    fun cancelPeriodical()
+
+    fun syncWithOptions(options: NotificationSyncConflictResolution)
+}

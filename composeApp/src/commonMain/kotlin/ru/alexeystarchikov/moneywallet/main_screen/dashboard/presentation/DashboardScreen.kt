@@ -1,0 +1,72 @@
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.atTime
+import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
+import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.toImmutableList
+import kotlin.uuid.Uuid
+
+@Composable
+fun DashboardScreen(
+    dashboardViewModel: DashboardViewModel,
+    scheduleViewModel: ScheduledTransactionsViewModel,
+    budgetsViewModel: BudgetsViewModel,
+    onDashboardTransactions: (ReviewType) -> Unit,
+    onAddTransaction: () -> Unit,
+    onScheduleClick: (Uuid) -> Unit,
+    onEditAndExecuteSchedule: (Uuid) -> Unit,
+    onBudgetClick: (Uuid) -> Unit
+) {
+    val budgets by budgetsViewModel.budgets.collectAsStateWithLifecycle()
+    val filteredBudgets = remember(budgets) {
+        val factor = BigDecimal.fromDouble(0.7)
+        budgets
+            .filter { it.balance.abs() > it.limit.abs() * factor }
+            .toImmutableList()
+    }
+    val schedules by scheduleViewModel.schedules.collectAsStateWithLifecycle()
+    val filteredSchedules = remember(schedules) {
+        val calendar = currentLocalDateTime().date
+            .plus(3, DateTimeUnit.DAY)
+            .atTime(0, 0)
+        schedules
+            .filter { it.date.value < calendar }
+            .toImmutableList()
+    }
+    val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
+    val noAccounts =
+        dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
+
+    DashboardContent(
+        valuesState = dashboardValues,
+        schedules = filteredSchedules,
+        budgets = filteredBudgets,
+        hasNoAccounts = noAccounts,
+        onDashboardTransactions = onDashboardTransactions,
+        onAddTransaction = onAddTransaction,
+        needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
+        executeSchedule = scheduleViewModel::execute,
+        editAndExecuteSchedule = onEditAndExecuteSchedule,
+        skipSchedule = scheduleViewModel::skip,
+        postponeSchedule = scheduleViewModel::postpone,
+        onBudgetClick = onBudgetClick,
+        onScheduleClick = onScheduleClick
+    )
+
+    LaunchedEffect(Unit) {
+        Log.d("DashboardScreen", "DashboardScreen LaunchedEffect->triggerDate")
+        dashboardViewModel.triggerDate()
+    }
+}

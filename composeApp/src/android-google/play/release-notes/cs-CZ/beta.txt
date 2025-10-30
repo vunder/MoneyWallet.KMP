@@ -1,0 +1,11 @@
+Added projection for all accounts
+Show change amount and percentage in NetWorth, Daily Expenses, Account Balance, and Profit&Loss reports
+Context menu to exclude item from reports in: Projects Report, Tags Report and categories reports
+Categories reports, Projects Report, Tags Report by default show "current month" period
+Added ability to set reports order
+Fixed report date range when opening report at the last day of the month
+Fixed recurrent processing when dealing with "days of week" template
+Fixed category full name check within database maintenance
+Fixed dashboard values after phone being idle
+Fixed projection calculation when there are transactions ahead the current date
+Fixes and updates

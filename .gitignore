@@ -18,3 +18,13 @@
 app/.classpath
 .idea
 .kotlin
+.run
+**/Secrets.xcconfig
+google-services.json
+agconnect-services.json
+/composeApp/databases/
+/composeApp/datastore/
+/composeApp/cache/
+google-play-builds-upload-key.json
+/composeApp/huawei-appgallery-builds-upload-key.json
+/composeApp/exportedCinterop/

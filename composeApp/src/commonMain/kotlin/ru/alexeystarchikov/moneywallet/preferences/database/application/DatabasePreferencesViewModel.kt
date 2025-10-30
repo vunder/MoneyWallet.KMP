@@ -1,0 +1,398 @@
+package ru.alexeystarchikov.moneywallet.preferences.database.application
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room.RoomRawQuery
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.take
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
+import kotlinx.io.files.SystemFileSystem
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
+import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
+import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
+import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
+import ru.alexeystarchikov.moneywallet.helpers.disableSync
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.toImmutableList
+
+class DatabasePreferencesViewModel(
+    private val dbPreferenceAccessor: DatabasePreferenceAccessor,
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val authenticator: AuthLayerWrapper,
+    val database: IMoneyWalletDatabase,
+    workDb: IWorkDatabase,
+    private val platform: Platform,
+    private val backupJob: BackupBackgroundJob,
+    private val fileManager: FileManager,
+    private val dbBuilderFactory: MoneyWalletInternalDatabaseBuilderFactory,
+    private val appServices: AppServices,
+    private val backgroundWorkerHelper: BackgroundWorkerHelper,
+    private val customReportStorageProvider: CustomReportStorageProvider,
+    private val preferencesToRestore: List<PreferenceBackupRestore>,
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val widgetHelper: WidgetHelper
+) : ViewModel() {
+    val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
+
+    val hasAccountsFlow = database.accountRepo.all.map { it.isNotEmpty() }
+
+    val autoBackup = dbPreferenceAccessor.autoBackupFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+
+    fun setAutoBackup(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+        dbPreferenceAccessor.setAutoBackup(value)
+    }
+
+    val authProvider = dbPreferenceAccessor.autoBackupAuthProviderFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, AuthProvider.Microsoft)
+    val signedIn = authenticator.state
+        .onEach {
+            Log.d("", "Cloud backup sign-in state=$it")
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, null)
+
+    fun setAuthProvider(value: AuthProvider) = viewModelScope.launch(Dispatchers.IO) {
+        dbPreferenceAccessor.setAutoBackupAuthProvider(value)
+    }
+
+    val autoBackupPeriod = dbPreferenceAccessor.autoBackupPeriodFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, DaysEnum.`3days`)
+
+    fun setAutoBackupPeriod(value: DaysEnum) = viewModelScope.launch(Dispatchers.IO) {
+        dbPreferenceAccessor.setAutoBackupPeriod(value)
+    }
+
+    val lastFinishedWorkFlow =
+        workDb.workDao.lastTaskWork("ru.alexeystarchikov.moneywallet.services.BackupWorker")//BackupWorker::class.java.name)
+            .map { lastFinishedWork ->
+                lastFinishedWork?.let {
+                    LocalDateTime.Format {
+                        day()
+                        char(' ')
+                        monthName(MonthNames(platform.getShortMonthNames()))
+                        char(' ')
+                        year()
+                        char(' ')
+                        hour()
+                        char(':')
+                        minute()
+                        char(':')
+                        second()
+                    }
+                        .format(it.startDate)
+                }
+            }
+
+    suspend fun initCloudStorage(forceSignIn: Boolean = true): Boolean {
+        val channel = Channel<Boolean>()
+        authenticator.initialize(forceSignIn)
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            authenticator.state
+                .filter { it.isDeterministic() }
+                .map { it == AuthState.SignedIn }
+                .take(1)
+                .catch { channel.send(false) }
+                .collect { channel.send(it) }
+        }
+
+        return channel.receive()
+    }
+
+    suspend fun cloudSignOut() = authenticator.signOut().firstOrNull()
+
+    fun launchDatabaseBackup() {
+        backupJob.cancelAllSingle()
+        backupJob.launchOnce(authenticator.authHeader)
+    }
+
+    val autoRunDatabaseCheck = dbPreferenceAccessor.autoRunDatabaseCheckFlow
+        .stateIn(viewModelScope, SharingStarted.Lazily, true)
+
+    fun setAutoRunDatabaseCheck(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
+        dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
+    }
+
+    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
+        val errorHandler = CoroutineExceptionHandler { _, err ->
+            CrashesHelper.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
+            dbRestoreError.update { DatabaseHelper.Error.NotSqlite }
+            onResult(false)
+        }
+        return viewModelScope.launch(Dispatchers.IO + SupervisorJob() + errorHandler) {
+            val databaseFullPath = fileManager.getDatabasePath(path)
+            val error = DatabaseHelper.checkDatabase(
+                databaseFullPath
+            ) { dbBuilderFactory.create(path) }
+            if (error == DatabaseHelper.Error.NoError) {
+                doDatabaseRestore(path)
+            }
+            dbRestoreError.update { error }
+            onResult(error == DatabaseHelper.Error.NoError)
+        }
+    }
+
+    private suspend fun doDatabaseRestore(path: String) {
+        syncPreferenceAccessor.setAutoSyncEnabled(false)
+        syncPreferenceAccessor.setSyncEnabled(false)
+        database.close()
+        SystemFileSystem.delete(fileManager.getDatabasePath("moneywallet.sqlite"))
+        SystemFileSystem.atomicMove(
+            fileManager.getDatabasePath(path),
+            fileManager.getDatabasePath("moneywallet.sqlite")
+        )
+        appPreferenceAccessor.readyToRestore()
+
+        val db = MoneyWalletDatabase(
+            MoneyWalletDatabaseInternal.createInstance(dbBuilderFactory.create("moneywallet.sqlite"))
+        )
+        PreferencesHelper.restoreValues(
+            customReportStorageProvider,
+            db.optionDao.all.first(),
+            db.idReferenceDao,
+            preferencesToRestore,
+            dashboardStorage
+        )
+        widgetHelper.updateAllWidgets(true)
+
+        // Removing temp file and all its leftovers
+        val file = fileManager.getDatabasePath(path)
+        val files = fileManager.listFiles(file.parent?.toString() ?: "")
+            .filter { x -> x.startsWith(path) }
+        files.forEach { x ->
+            SystemFileSystem.delete(fileManager.getDatabasePath(x))
+        }
+
+        appServices.restartApp()
+    }
+
+    private val _savedBackupsFlow = MutableStateFlow(persistentListOf<SavedBackupModel>())
+    val savedBackups = _savedBackupsFlow.asStateFlow()
+
+    fun refreshSavedBackups() {
+        _savedBackupsFlow.update {
+            fileManager.enumerateDatabaseCopies().toImmutableList()
+        }
+    }
+
+    fun launchSavedBackupUpload(filename: String) =
+        backupJob.launchOnce(filename, authenticator.authHeader)
+
+    fun databaseFileSize(): Long =
+        fileManager.getFileSize(fileManager.getDatabasePath("moneywallet.sqlite").toString())
+
+    //    suspend fun shrinkDatabase() = database.serviceDao.vacuum()
+    suspend fun shrinkDatabase() = database.statement("VACUUM") { step() }
+
+    fun setResetSettings(value: String?) = viewModelScope.launch(Dispatchers.IO) {
+        dbPreferenceAccessor.setResetDatabaseSettings(value)
+    }
+
+    val resetSettings = dbPreferenceAccessor.resetDatabaseSettingsFlow
+
+    fun resetDatabase(helper: DatabaseResetHelper) =
+        viewModelScope.launch(Dispatchers.IO) {
+            syncPreferenceAccessor.setSyncEnabled(false)
+            syncPreferenceAccessor.setSyncEnabled(false)
+
+            val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
+            if (helper.allData) {
+                database.close()
+                SystemFileSystem.delete(databaseFullPath)
+            } else if (syncPreferenceAccessor.syncEnabledFlow.first()) {
+                try {
+                    BundledSQLiteDriver().open(databaseFullPath.toString())
+                        .use { sqliteConnection ->
+                            sqliteConnection.disableSync()
+                        }
+                } catch (e: Exception) {
+                    CrashesHelper.logError(
+                        e,
+                        "DatabaseResetPreferenceDialogFragmentCompat.deprovision"
+                    )
+                }
+
+                database.runInTransaction {
+                    if (helper.budgetsData) {
+                        clearTable("BudgetCategory")
+                        clearTable("BudgetAccount")
+                        clearTable("BudgetProject")
+                        clearTable("BudgetReceiver")
+                        clearTable("BudgetTag")
+                        clearTable("Budget")
+                        appPreferenceAccessor.setBudgetsOrder(emptyList())
+                    }
+                    if (helper.categoriesData || helper.projectsData || helper.receiversData) {
+                        if (!helper.transactionsData) {
+                            val sb = StringBuilder()
+                            if (helper.categoriesData) {
+                                sb.append("CategoryCategoryID=NULL")
+                            }
+                            if (helper.projectsData) {
+                                if (sb.isNotEmpty()) {
+                                    sb.append(", ")
+                                }
+                                sb.append("ProjectProjectID=NULL")
+                            }
+                            if (sb.isNotEmpty()) {
+                                database.serviceDao.exec(RoomRawQuery("Update Split SET $sb"))
+                            }
+                            if (helper.receiversData) {
+                                if (sb.isNotEmpty()) {
+                                    sb.append(", ")
+                                }
+                                sb.append("ReceiverReceiverID=NULL")
+                            }
+                            database.serviceDao.exec(
+                                RoomRawQuery("Update `Transaction` SET $sb")
+                            )
+                        }
+                        if (helper.scheduleData) {
+                            val sb = StringBuilder()
+                            if (helper.categoriesData) {
+                                sb.append("CategoryCategoryID=NULL")
+                            }
+                            if (helper.projectsData) {
+                                if (sb.isNotEmpty()) {
+                                    sb.append(", ")
+                                }
+                                sb.append("ProjectProjectID=NULL")
+                            }
+                            if (sb.isNotEmpty()) {
+                                database.serviceDao.exec(RoomRawQuery("Update ScheduledSplit SET $sb"))
+                            }
+                            if (helper.receiversData) {
+                                if (sb.isNotEmpty()) {
+                                    sb.append(", ")
+                                }
+                                sb.append("ReceiverReceiverID=NULL")
+                            }
+                            database.serviceDao.exec(
+                                RoomRawQuery("Update ScheduledTransaction SET $sb")
+                            )
+                        }
+                    }
+                    if (helper.receiversData) {
+                        clearTable("Receiver")
+                    }
+                    if (helper.categoriesData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Category SET ParentCategoryCategoryID=NULL"))
+                        clearTable("Category")
+                    }
+                    if (helper.projectsData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Project SET ParentProjectProjectID=NULL"))
+                        clearTable("Project")
+                    }
+                    if (helper.transactionsData) {
+                        clearTable("TransactionImage")
+                        clearTable("TransactionLocation")
+                        clearTable("Split")
+                        database.serviceDao.exec(RoomRawQuery("UPDATE `Transaction` SET OtherTransactionTransactionID=NULL"))
+                        clearTable("Transaction")
+                    } else {
+                        if (helper.imagesData) {
+                            clearTable("TransactionImage")
+                        }
+                    }
+                    if (helper.scheduleData) {
+                        clearTable("HistoryScheduledSplit")
+                        clearTable("HistoryScheduledTransaction")
+                        clearTable("ScheduledSplit")
+                        clearTable("ScheduledTransaction")
+                    }
+                    if (helper.groupsData) {
+                        clearTable("AccountGroupPair")
+                        clearTable("AccountsGroup")
+                    }
+                    if (helper.accountsData) {
+                        clearTable("Account")
+                        appPreferenceAccessor.setAccountsOrder(emptyList())
+                    }
+                    if (helper.currenciesData) {
+                        clearTable("CurrencyRate")
+                        clearTable("Currency")
+                    }
+                    if (helper.transactionsData && !helper.accountsData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Account SET Balance=NULL;"))
+                    }
+                    if (helper.transactionsData || helper.budgetsData) {
+                        database.serviceDao.exec(RoomRawQuery("UPDATE Budget SET Balance=NULL,BalanceLastUpdate=NULL;"))
+                    }
+//                    database.serviceDao.vacuum()
+                    database.statement("VACUUM") { step() }
+                }
+            }
+            dashboardStorage.reset()
+            appPreferenceAccessor.readyToRestore()
+            appServices.restartApp()
+        }
+
+    private suspend fun clearTable(tableName: String) {
+        database.serviceDao.exec(RoomRawQuery("DELETE FROM `$tableName`"))
+        database.serviceDao.getSequence(tableName)?.let {
+            database.serviceDao.exec(RoomRawQuery("UPDATE sqlite_sequence SET seq=0 WHERE name=?") {
+                it.bindText(1, tableName)
+            })
+        } ?: run {
+            database.serviceDao.exec(
+                RoomRawQuery(
+                    "INSERT INTO sqlite_sequence (name, seq) VALUES (?, 0)"
+                ) {
+                    it.bindText(1, tableName)
+                }
+            )
+        }
+    }
+
+    fun runMaintenance() =
+        backgroundWorkerHelper.runDatabaseMaintenance()
+
+    fun runMaintenancePeriodically() =
+        backgroundWorkerHelper.runDatabaseMaintenancePeriodically()
+
+    fun cancelMaintenancePeriodically() =
+        backgroundWorkerHelper.cancelDatabaseMaintenancePeriodically()
+}

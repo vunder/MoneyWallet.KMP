@@ -1,0 +1,225 @@
+package ru.alexeystarchikov.moneywallet.reports.presentation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import io.github.koalaplot.core.ChartLayout
+import io.github.koalaplot.core.Symbol
+import io.github.koalaplot.core.gestures.GestureConfig
+import io.github.koalaplot.core.legend.FlowLegend
+import io.github.koalaplot.core.legend.LegendLocation
+import io.github.koalaplot.core.line.LinePlot
+import io.github.koalaplot.core.style.LineStyle
+import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.util.generateHueColorPalette
+import io.github.koalaplot.core.xygraph.Point
+import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
+import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format.FormatStringsInDatetimeFormats
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.format.char
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+import nl.jacobras.humanreadable.HumanReadable
+import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import kotlin.time.Instant
+
+@OptIn(ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class)
+@Composable
+fun AccountBalanceLineChartView(
+    modifier: Modifier,
+    frequency: ReportFrequency,
+    list: ImmutableList<ChartItem>,
+    currency: Currency
+) {
+    if (list.isEmpty())
+        return
+
+    val dateFormat = remember {
+        when (frequency) {
+            ReportFrequency.Day, ReportFrequency.Week -> {
+                if (list.first().Date.year == list.last().Date.year)
+                    LocalDateTime.Format {
+                        day()
+                        char('.')
+                        monthNumber()
+                    }
+                else
+                    LocalDateTime.Format { byUnicodePattern(currentPlatform.shortDateFormat) }
+            }
+
+            ReportFrequency.Month -> LocalDateTime.Format {
+                monthName(MonthNames(currentPlatform.getShortMonthNames()))
+                char(' ')
+                yearTwoDigits(2000)
+            }
+
+            ReportFrequency.Year, ReportFrequency.CustomYear -> LocalDateTime.Format { year() }
+        }
+    }
+
+    val data = list.map { it as AccountChartItem }
+    val dates = data
+        .maxBy { it.data.size }
+        .data
+        .map {
+            it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+        }
+        .toMutableList()
+    val averageDifference = dates
+        .mapIndexed { i, date -> if (i > 0) date - dates[i - 1] else 0 }
+        .filter { it > 0 }
+        .average()
+        .toLong() / 2
+    if (averageDifference > 0) {
+        dates.add(0, dates[0] - averageDifference)
+        dates.add(dates.size, dates.last() + averageDifference)
+    }
+
+    val minValue = data.flatMap { it.data }.minOfOrNull { it.Value }?.toFloat() ?: 0f
+    val maxValue = data.flatMap { it.data }.maxOfOrNull { it.Value }?.toFloat() ?: 0f
+    var max = maxValue + (maxValue - minValue) * 0.05f
+    var min = (minValue - (maxValue - minValue) * 0.05f)
+    if (min < 0 && max < 0) {
+        max = 0f
+    } else {
+        min = min.coerceAtLeast(0f)
+    }
+
+    val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
+    val minimumEndXValue = dates.first() + 10
+    ChartLayout(
+        modifier = modifier,
+        legend = {
+            FlowLegend(
+                itemCount = data.size,
+                symbol = { Symbol(shape = RectangleShape, fillBrush = SolidColor(colors[it])) },
+                label = { Text(data[it].Title) }
+            )
+        },
+        legendLocation = LegendLocation.BOTTOM
+    ) {
+        XYGraph(
+            modifier = Modifier.fillMaxSize(),
+            xAxisModel = rememberLongLinearAxisModel(
+                dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
+            ),//remember(list) { CategoryAxisModel(dates) },
+            yAxisModel = rememberFloatLinearAxisModel(
+                if (min == max)
+                    min..(min + 1)
+                else
+                    min..max,
+                minorTickCount = 0
+            ),
+            xAxisLabels = {
+                val text = dateFormat.format(
+                    Instant.fromEpochMilliseconds(it)
+                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                )
+                Text(
+                    text,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp),
+                    textAlign = TextAlign.Center
+                )
+            },
+            yAxisLabels = @Composable {
+                val text = HumanReadable.abbreviation(it)
+                Text(
+                    text,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            },
+//            xAxisLabels = {
+//                dateFormat.format(
+//                    Instant.fromEpochMilliseconds(it)
+//                        .toLocalDateTime(TimeZone.currentSystemDefault())
+//                )
+//            },
+//            xAxisTitle = null,
+//            yAxisLabels = { HumanReadable.abbreviation(it) },
+            gestureConfig = GestureConfig(
+                panXEnabled = true,
+                panYEnabled = true,
+                zoomXEnabled = true,
+                zoomYEnabled = true,
+                independentZoomEnabled = true
+            )
+        ) {
+            data.forEachIndexed { index, account ->
+                LinePlot(
+                    data = account.data.map { item ->
+                        Point(
+                            item.Date.toInstant(TimeZone.currentSystemDefault())
+                                .toEpochMilliseconds(),
+                            item.Value.toFloat()
+                        )
+                    },
+                    lineStyle = LineStyle(
+                        brush = SolidColor(colors[index % colors.size]),
+                        strokeWidth = 3.dp,
+                        pathEffect = PathEffect.cornerPathEffect(30f)
+                    ),
+                    symbol = {
+                        Box(Modifier.drawBehind {
+                            drawCircle(
+                                color = colors[index % colors.size],
+                                radius = 10f,
+                                alpha = 0.4f
+                            )
+                        }) {
+                            Text(
+                                modifier = Modifier
+                                    .padding(bottom = 30.dp)
+                                    .hoverableElement {
+                                        data[index].data.find { x ->
+                                            x.Date.toInstant(TimeZone.currentSystemDefault())
+                                                .toEpochMilliseconds() == it.x
+                                                    && x.amountChangeText.isNotEmpty()
+                                        }?.let { item ->
+                                            Text(
+                                                text = "${item.amountChangeText} (${item.percentageChangeText})",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color =
+                                                    if (item.isPositive)
+                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                    else
+                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                                            )
+                                        }
+                                    },
+                                text = currency.amountToText(BigDecimal.fromFloat(it.y)),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
+                    }
+                )
+            }
+        }
+    }
+}

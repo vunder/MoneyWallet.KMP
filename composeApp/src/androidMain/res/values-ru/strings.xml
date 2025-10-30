@@ -1,0 +1,198 @@
+<resources>
+    <string name="app_name">Money Wallet</string>
+
+    <string name="transfer_source">из [%1$s]</string>
+    <string name="transfer_dest">в [%1$s]</string>
+
+    <string name="has_splits_text">&lt;Разделенный&gt;</string>
+    <string name="transfer_from_debt_to_account_positive">Возврат долга</string>
+    <string name="transfer_from_debt_to_account_negative">Заняли в долг</string>
+    <string name="transfer_from_account_to_debt_positive">Возврат долга</string>
+    <string name="transfer_from_account_to_debt_negative">Дали в долг</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Отмена</string>
+    <string name="dialog_save">Сохранить</string>
+    <string name="dialog_ignore">Пропустить</string>
+    <string name="dialog_contact_support">Обратиться в поддержку</string>
+
+    <string name="account_type_loan">Заем/Одалживание</string>
+    <string name="account_type_deposit">Депозит</string>
+    <string name="account_type_other">Другое</string>
+    <string name="account_type_investments">Инвестиции</string>
+    <string name="account_type_debitcard">Дебетовая карта</string>
+    <string name="account_type_creditcard">Кредитная карта</string>
+    <string name="account_type_credit">Кредит</string>
+    <string name="account_type_cash">Наличные</string>
+    <string name="account_type_bankaccount">Банковский счет</string>
+
+    <string name="prefs_sync_support_request">Обратиться в поддержку</string>
+    <string name="prefs_sync_buy_description">Купить подписку</string>
+    <string name="prefs_sync_signing_in">Вход в облачную учетную запись…</string>
+    <string name="prefs_sync_license_getting_data">Получение информации о лицензии…</string>
+    <string name="prefs_sync_license_finishing_google_purchase">Завершение покупки Google…</string>
+    <string name="prefs_sync_license_finishing_huawei_purchase">Завершение покупки Huawei…</string>
+    <string name="prefs_sync_license_finishing_rustore_purchase">Завершение покупки RuStore…</string>
+
+    <string name="prefs_transactions">Платежи</string>
+
+    <string name="prefs_confirmations_app_exit_toast">Нажмите "назад" еще раз, чтобы выйти</string>
+
+    <string name="prefs_shortcuts">Ярлыки</string>
+    <string name="prefs_shortcuts_description">Ярлыки быстрых платежей</string>
+
+    <string name="prefs_notifications">Уведомления</string>
+    <string name="prefs_notifications_description">Проверить параметры уведомлений приложения</string>
+    <string name="prefs_notifications_help">Данный раздел позволяет вам проверить, какие уведомления может отображать приложения
+Вы не можете управлять параметрами уведомлений из этого раздела</string>
+    <string name="prefs_notifications_specific">Отдельные уведомления</string>
+    <string name="prefs_notifications_specific_never_show">Прежде не отображались</string>
+    <string name="prefs_notifications_tap_to_open_settings">Нажмите, чтобы открыть системные настройки уведомлений</string>
+
+    <string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
+
+    <string name="transaction_create_title">Новый платеж</string>
+
+    <string name="account_details_no_transactions">нет платежей</string>
+
+    <!-- QR Scanner -->
+    <string name="qrcode_scan">Сканировать</string>
+
+    <string name="reports_group_standard">Стандартные</string>
+    <string name="reports_group_custom">Пользовательские</string>
+
+    <!-- Accounts widget -->
+    <string name="widget_accounts_label">Список счетов</string>
+    <string name="widget_accounts_title">Параметры виджета списка счетов</string>
+    <string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
+    <string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
+
+    <!-- Backup notifications -->
+    <string name="notifications_backup_channel_name">Архивация базы данных</string>
+    <string name="notifications_backup_channel_description">Уведомления об автоматической архивации базы данных</string>
+    <string name="notifications_backup_title">Создание архивной копии</string>
+    <string name="notifications_backup_preparing">Подготовка</string>
+    <string name="notifications_backup_sending_file">Отправка файла…</string>
+    <string name="notifications_backup_error_need_to_sign_in">Необходимо выполнить вход в облачное хранилище %1$s</string>
+    <string name="notifications_backup_error_sign_in_error">Ошибка входа в облачный сервис %1$s</string>
+    <string name="notifications_backup_error_sign_in_request_error">Ошибка при отправке запроса на вход в облачное хранилище</string>
+    <string name="notifications_backup_error_database_prepare">Ошибка при подготовке файла архива базы данных</string>
+    <string name="notifications_backup_error_session_request_error">Ошибка при отправке запроса на инициализацию выгрузки файла</string>
+    <string name="notifications_backup_error_session_response_error">Ошибка инициализации выгрузки файла</string>
+    <string name="notifications_backup_error_send_part_request_error">Ошибка при отправке запроса на выгрузку файла</string>
+    <string name="notifications_backup_error_send_part_response_error">Ошибка выгрузки файла</string>
+    <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
+    <string name="notifications_backup_error_session_info_error">Ошибка получения информации о сессии выгрузки файла</string>
+    <string name="notifications_backup_done">Архивация успешно завершена</string>
+    <string name="notifications_backup_done_status">Выгружено %1$.2fМб в файл "%2$s"</string>
+    <string name="notifications_backup_signin">Выполнить вход</string>
+    <string name="notifications_backup_quota_issue">Недостаточно места для выполнения архивации.\n
+Требуется %1$.2fМб, доступно %2$.2fМб</string>
+    <string name="notifications_backup_quota_control">Управление хранилищем</string>
+
+    <!-- Schedule execution notifications -->
+    <string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
+    <string name="notifications_schedule_execution_channel_description">Автоматическое выполнение запланированных платежей</string>
+    <string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
+    <string name="notifications_schedule_execution_message">Выполнен платеж с суммой %1$s</string>
+    <string name="notifications_schedule_interest_memo">Проценты на остаток\n%1$.2f%%</string>
+    <string name="notifications_schedule_interest_tax_memo">Подоходный налог\n%1$.2f%%</string>
+    <string name="notifications_schedule_interest_title">Проценты на остаток</string>
+    <string name="notifications_schedule_interest_message">Добавлен платеж с процентами на остаток по счету, сумма %1$s</string>
+    <string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>
+    <string name="notifications_schedule_reminder_expired_count">%1$d просрочено</string>
+    <string name="notifications_schedule_reminder_today_count">%1$d сегодня</string>
+    <string name="notifications_schedule_reminder_execute_count">%1$d позже</string>
+    <string name="notifications_schedule_reminder_yesterday">Вчера</string>
+    <string name="notifications_schedule_reminder_day_before_yesterday">Позавчера</string>
+    <string name="notifications_schedule_reminder_days_ago">%1$d дней назад</string>
+    <string name="notifications_schedule_reminder_today">Сегодня</string>
+    <string name="notifications_schedule_reminder_tomorrow">Завтра</string>
+    <string name="notifications_schedule_reminder_day_after_tomorrow">Послезавтра</string>
+    <string name="notifications_schedule_reminder_days_later">%1$d дней спустя</string>
+
+    <!-- Database check notifications -->
+    <string name="notifications_database_check_channel_name">Проверка базы данных</string>
+    <string name="notifications_database_check_channel_description">Уведомления о проверке целостности базы данных</string>
+    <string name="notifications_database_check_splits_title">Ошибка суммы сплитов</string>
+    <string name="notifications_database_check_splits_message">Сумма сплитов не совпадает с суммой платежа</string>
+    <string name="notifications_database_check_splits_message_details">Сумма сплитов %1$.2f. Сумма платежа %2$.2f. Эти значения должны совпадать</string>
+    <string name="notifications_database_check_transfer_title">Ошибка в переводе</string>
+    <string name="notifications_database_check_transfer_message">Перевод несогласован: парный платеж не существует</string>
+    <string name="notifications_database_check_transfer_message_details">Перевод от %1$s с суммой %2$s указыват на несуществующую транзакцию</string>
+    <string name="notifications_database_check_transaction_account_title">Ошибка в транзакции</string>
+    <string name="notifications_database_check_transaction_account_message">Данные транзакции не согласованы: связанный счет не существует</string>
+    <string name="notifications_database_check_transaction_account_message_details">Транзакция от %1$s с суммой %2$s указывает на несуществующий счет</string>
+    <string name="notifications_database_check_scheduled_transaction_account_title">Ошибка в плановом платеже</string>
+    <string name="notifications_database_check_scheduled_transaction_account_message">Данные планового платежа не согласованы: связанный счет не существует</string>
+    <string name="notifications_database_check_scheduled_transaction_account_message_details">Плановый платеж от %1$s с суммой %2$s указывает на несуществующий счет</string>
+    <string name="notifications_database_check_account_title">Ошибка в счете</string>
+    <string name="notifications_database_check_account_message">Данные счета не согласованы: связанная валюта не существует</string>
+    <string name="notifications_database_check_account_message_details">Счет [%1$s] указывает на несуществующeю валюту</string>
+    <string name="notifications_database_check_transaction_location_duplication_title">Ошибка в данным по координатам платежей</string>
+    <string name="notifications_database_check_transaction_location_duplication_message">Данные координат платежей содержали %1$d дубликата(ов). Они были удалены для предотвращения некорректной работы приложения</string>
+    <string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
+    <string name="notifications_database_check_running_reindex">Обнаружена ошибка индексов базы данных. Выполняется операция восстановления целостности</string>
+
+    <!-- Sync notifications -->
+    <string name="notifications_sync_channel_name">Синхронизация базы данных</string>
+    <string name="notifications_sync_channel_description">Уведомления о синхронизации базы данных</string>
+    <string name="notifications_sync_important_channel_name">Уведомления синхронизации</string>
+    <string name="notifications_sync_important_channel_description">Важные уведомления синхронизации</string>
+    <string name="notifications_sync_title">Синхронизация базы банных</string>
+    <string name="notifications_sync_done">Синхронизация успешно завершена</string>
+    <string name="notifications_sync_failed">Ошибка синхронизации</string>
+    <string name="notifications_sync_failed_auth">Для выполнения синхронизации необходимо выполнить вход в учетную запись Microsoft</string>
+    <string name="notifications_sync_failed_auth_click">Нажмите для входа</string>
+    <string name="notifications_sync_failed_auth_error">Ошибка вызова API входа в аккаунт</string>
+    <string name="notifications_sync_failed_license_check">Текущая лицензия недействительна</string>
+    <string name="notifications_sync_failed_license_check_license_invalid">Серверная лицензия недействительна</string>
+    <string name="notifications_sync_failed_license_check_no_license">У текущего пользователя нет лицензии</string>
+    <string name="notifications_sync_failed_license_check_error">Ошибка проверки лицензии</string>
+    <string name="notifications_sync_failed_api_call_error">Ошибка вызова API проверки лицензии</string>
+    <string name="notifications_sync_failed_network_issue">Невозможно подключиться к серверу синхронизации</string>
+    <string name="notifications_sync_failed_sync">Ошибка во время синхронизации базы данных</string>
+    <string name="notifications_sync_getting_user_data">Получение данных пользователя…</string>
+    <string name="notifications_sync_progress">Обработка данных…</string>
+    <string name="notifications_sync_progress_preparing_changes">Формирование списка изменений…</string>
+    <string name="notifications_sync_failed_scope_info">Ошибка при получении информации о синхронизации</string>
+    <string name="notifications_sync_failed_get_user_data">Ошибка при получении данных пользователя</string>
+    <string name="notifications_sync_changes">Всего изменений применено: %1$d\n
+Всего записей загружено: %2$d\n
+Всего записей выгружено: %3$d\n
+Всего исправлено конфликтов: %4$d</string>
+    <string name="notifications_sync_duration">Длительность: %s</string>
+    <string name="notifications_sync_data">Есть данные на сервере и клиента\n
+Вы можете продолжить синхронизацию, но это займет какое-то время\n
+Либо вы можете заменить текущие данные на данные с сервера</string>
+    <string name="notifications_sync_data_conflict">Конфликт данных</string>
+    <string name="notifications_sync_data_normal_sync">Продолжить</string>
+    <string name="notifications_sync_data_replace_data_from_server">Восстановить с сервера</string>
+
+    <!-- Database error notifications -->
+    <string name="notifications_db_error_channel_name">Ошибки базы данных</string>
+    <string name="notifications_db_error_channel_description">Сообщения при загрузке базы данных или проверке ее целостности</string>
+    <string name="notifications_db_error_load_title">Ошибка загрузки базы данных</string>
+    <string name="notifications_db_error_load_message">При проверке базы данных произошла ошибка.\nПриложение создаст новую базу данных. Текущие данные будут сохранены во внутреннем хранилище. Вы можете найти копию данных в настройках приложения, раздел "База данных", подпункт "Копии базы данных"</string>
+    <string name="notifications_db_error_load_again_message">Произошла ошибка при пересоздании базы данных. Работа приложение была прервана</string>
+
+    <string name="onedrive_insufficient_space_title">Недостаточно свободного места</string>
+    <string name="onedrive_insufficient_space_message">ВНИМАНИЕ!\n
+На Вашем OneDrive-аккаунте недостаточно свободного места (доступно %1$.1fМб)\n
+Удалите неиспользуемые файлы или увеличьте объем хранилища</string>
+    <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
+
+    <!-- Report widget -->
+    <string name="widget_report_label">Отчеты</string>
+    <string name="widget_report_title">Параметры виджета отчета</string>
+
+    <!-- Account widget -->
+    <string name="widget_account_label">Счет</string>
+    <string name="widget_account_title">Параметры виджета счета</string>
+
+    <!-- Transactions widget -->
+    <string name="transactions_widget_title">Платежи</string>
+    <string name="transactions_widget_loading">Загрузка данных</string>
+    <string name="transactions_widget_see_more">Другие платежи</string>
+
+</resources>

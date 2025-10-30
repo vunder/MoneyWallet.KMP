@@ -1,0 +1,155 @@
+package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
+
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import ru.alexeystarchikov.moneywallet.models.Currency
+import kotlin.math.abs
+
+class AccountUiModelFactoryImpl(
+    private val database: IMoneyWalletDatabase,
+    private val accountDetailsFactory: AccountDetailsUseCaseFactory
+) : AccountUiModelFactory {
+    override suspend fun create(account: Account, currency: Currency): AccountUiModel {
+        val hasProjection = database.accountDao.hasProjection(account.id).first()
+        val interestRate =
+            AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
+        val hasInterest = account.type == AccountType.BankAccount && abs(interestRate) > 1e-6
+        val useCase = accountDetailsFactory.get(account.type)
+        val details = useCase(account, currency)
+        val balance = account.balance ?: BigDecimal.zero()
+
+        return when (account.type) {
+            AccountType.CreditCard -> {
+                val creditLimit = AccountHelper.getValue(
+                    account.additionalInfo,
+                    Account.CREDIT_LIMIT_INFO,
+                    BigDecimal.zero()
+                )
+                val hasCreditLimit = creditLimit.abs().toDouble() > 1e-6
+                val available =
+                    (account.balance ?: BigDecimal.zero()).subtract(creditLimit)
+
+                AccountUiModel.CreditCardAccountUiModel(
+                    id = account.id,
+                    name = account.name,
+                    image = account.image,
+                    balance = AccountBalance(
+                        account.balance ?: BigDecimal.zero(),
+                        currency.amountToText(account.balance)
+                    ),
+                    available = if (hasCreditLimit)
+                        AccountBalance(available, currency.amountToText(available))
+                    else
+                        AccountBalance.ZERO,
+                    creditUsage = if (hasCreditLimit)
+                        try {
+                            available
+                                .divide(creditLimit, BigDecimalTypeConverter.DECIMAL_MODE)
+                                .scale(currency.digits.toLong())
+                                .abs()
+                                .toFloat()
+                        } catch (ex: Throwable) {
+                            CrashesHelper.logError(
+                                ex,
+                                "AccountUiModelFactoryImpl.CreditCard",
+                                mutableMapOf(
+                                    "info" to (account.additionalInfo ?: ""),
+                                    "currency.digits" to currency.digits.toString(),
+                                    "account.balance" to (account.balance?.convertToString() ?: "")
+                                )
+                            )
+                            null
+                        }
+                    else
+                        null,
+                    isOpen = account.isOpen,
+                    hasProjection = hasProjection,
+                    hasInterest = hasInterest,
+                    currencyCode = currency.isoCode,
+                    details = details
+                )
+            }
+
+            AccountType.DebitCard -> {
+                val overdraft = AccountHelper.getValue(
+                    account.additionalInfo,
+                    Account.OVERDRAFT_INFO,
+                    BigDecimal.ZERO
+                )
+                val hasOverdraft = overdraft.abs().toDouble() > 1e-6
+                val available = balance.add(overdraft)
+                AccountUiModel.DebitCardAccountUiModel(
+                    id = account.id,
+                    name = account.name,
+                    image = account.image,
+                    balance = AccountBalance(
+                        balance,
+                        currency.amountToText(account.balance)
+                    ),
+                    available = if (hasOverdraft)
+                        AccountBalance(available, currency.amountToText(available))
+                    else
+                        AccountBalance.ZERO,
+                    isOpen = account.isOpen,
+                    hasProjection = hasProjection,
+                    hasInterest = hasInterest,
+                    currencyCode = currency.isoCode,
+                    details = details
+                )
+            }
+
+            AccountType.Loan -> {
+                AccountUiModel.LoanAccountUiModel(
+                    id = account.id,
+                    name = account.name,
+                    image = account.image,
+                    balance = AccountBalance(
+                        account.balance ?: BigDecimal.zero(),
+                        currency.amountToText(account.balance)
+                    ),
+                    isOpen = account.isOpen,
+                    hasProjection = hasProjection,
+                    hasInterest = hasInterest,
+                    currencyCode = currency.isoCode,
+                    details = details,
+                    owe = when {
+                        balance.abs().toDouble() < 1e-6 -> null
+                        balance > BigDecimal.ZERO -> true
+                        balance < BigDecimal.ZERO -> false
+                        else -> null
+                    }
+                )
+            }
+
+            else -> AccountUiModel.GenericAccountUiModel(
+                id = account.id,
+                name = account.name,
+                type = account.type,
+                image = account.image,
+                balance = AccountBalance(
+                    account.balance ?: BigDecimal.zero(),
+                    currency.amountToText(account.balance)
+                ),
+                isOpen = account.isOpen,
+                hasProjection = hasProjection,
+                hasInterest = hasInterest,
+                currencyCode = currency.isoCode,
+                details = details
+            )
+        }
+    }
+}

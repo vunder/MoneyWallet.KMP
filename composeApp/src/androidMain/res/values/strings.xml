@@ -1,0 +1,197 @@
+<resources>
+    <string name="app_name">Money Wallet</string>
+
+    <string name="transfer_source">from [%1$s]</string>
+    <string name="transfer_dest">to [%1$s]</string>
+
+    <string name="has_splits_text">&lt;Split&gt;</string>
+    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
+    <string name="transfer_from_debt_to_account_negative">Debt borrow</string>
+    <string name="transfer_from_account_to_debt_positive">Debt borrow</string>
+    <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_save">Save</string>
+    <string name="dialog_ignore">Ignore</string>
+    <string name="dialog_contact_support">Contact support</string>
+
+    <string name="account_type_bankaccount">Bank account</string>
+    <string name="account_type_cash">Cash</string>
+    <string name="account_type_credit">Bank loan</string>
+    <string name="account_type_creditcard">Credit card</string>
+    <string name="account_type_debitcard">Debit card</string>
+    <string name="account_type_investments">Investments</string>
+    <string name="account_type_loan">Loan</string>
+    <string name="account_type_deposit">Deposit</string>
+    <string name="account_type_other">Other</string>
+
+    <string name="prefs_transactions">Transactions</string>
+
+    <string name="prefs_confirmations_app_exit_toast">Press \"back\" again to exit</string>
+
+    <string name="prefs_shortcuts">Shortcuts</string>
+    <string name="prefs_shortcuts_description">Quick payment shortcuts</string>
+
+    <string name="prefs_notifications">Notifications</string>
+    <string name="prefs_notifications_description">Check application notifications preferences</string>
+    <string name="prefs_notifications_help">This section allows you to check what notifications can be shows by the app
+You cannot control any notification preferences from here</string>
+    <string name="prefs_notifications_specific">Specific notifications</string>
+    <string name="prefs_notifications_specific_never_show">Never shown before</string>
+    <string name="prefs_notifications_tap_to_open_settings">Tap to open system notification preferences</string>
+
+    <string name="prefs_sync_support_request">Support request</string>
+    <string name="prefs_sync_buy_description">Buy subscription</string>
+    <string name="prefs_sync_signing_in">Signing into cloud account…</string>
+    <string name="prefs_sync_license_getting_data">Getting license information…</string>
+    <string name="prefs_sync_license_finishing_google_purchase">Finishing Google purchase…</string>
+    <string name="prefs_sync_license_finishing_huawei_purchase">Finishing Huawei purchase…</string>
+    <string name="prefs_sync_license_finishing_rustore_purchase">Finishing RuStore purchase…</string>
+
+    <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
+
+    <string name="transaction_create_title">Create transaction</string>
+
+    <string name="account_details_no_transactions">no transactions</string>
+
+    <string name="reports_group_standard">Standard</string>
+    <string name="reports_group_custom">Custom</string>
+
+    <string name="qrcode_scan">Scan</string>
+
+    <!-- Backup notifications -->
+    <string name="notifications_backup_channel_name">Database backup</string>
+    <string name="notifications_backup_channel_description">Automatic database backup notifications</string>
+    <string name="notifications_backup_title">Creating database backup</string>
+    <string name="notifications_backup_preparing">Preparing</string>
+    <string name="notifications_backup_sending_file">Sending file…</string>
+    <string name="notifications_backup_error_need_to_sign_in">Need to sign in to %1$s cloud storage</string>
+    <string name="notifications_backup_error_sign_in_error">Error while signing in to %1$s cloud storage</string>
+    <string name="notifications_backup_error_sign_in_request_error">Error while sending sing-in request</string>
+    <string name="notifications_backup_error_database_prepare">Error while preparing database backup file</string>
+    <string name="notifications_backup_error_session_request_error">Error while sending initial upload request</string>
+    <string name="notifications_backup_error_session_response_error">Error while initializing upload</string>
+    <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>
+    <string name="notifications_backup_error_send_part_response_error">Error while sending file</string>
+    <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
+    <string name="notifications_backup_error_session_info_error">Error while getting session information</string>
+    <string name="notifications_backup_done">Backup successfully complete</string>
+    <string name="notifications_backup_done_status">Uploaded %1$.2fMb to "%2$s" file</string>
+    <string name="notifications_backup_signin">Sign in</string>
+    <string name="notifications_backup_quota_issue">Insufficient space to complete the backup.\n
+Required %1$.2fMb, available %2$.2fMb</string>
+    <string name="notifications_backup_quota_control">Sign in</string>
+
+    <!-- Schedule execution notifications -->
+    <string name="notifications_schedule_execution_channel_name">Schedule execution</string>
+    <string name="notifications_schedule_execution_channel_description">Scheduled transactions automatic execution</string>
+    <string name="notifications_schedule_execution_title">Executed scheduled transaction</string>
+    <string name="notifications_schedule_execution_message">Executed transaction with amount %1$s</string>
+    <string name="notifications_schedule_interest_memo">Interest on the balance\n%1$.2f%%</string>
+    <string name="notifications_schedule_interest_tax_memo">Income tax\n%1$.2f%%</string>
+    <string name="notifications_schedule_interest_title">Interest on balance</string>
+    <string name="notifications_schedule_interest_message">Executed transaction with interest on account\'s balance with amount %1$s</string>
+    <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
+    <string name="notifications_schedule_reminder_expired_count">%1$d expired</string>
+    <string name="notifications_schedule_reminder_today_count">%1$d today</string>
+    <string name="notifications_schedule_reminder_execute_count">%1$d later</string>
+    <string name="notifications_schedule_reminder_yesterday">Yesterday</string>
+    <string name="notifications_schedule_reminder_day_before_yesterday">The day before yesterday</string>
+    <string name="notifications_schedule_reminder_days_ago">%1$d days ago</string>
+    <string name="notifications_schedule_reminder_today">Today</string>
+    <string name="notifications_schedule_reminder_tomorrow">Tomorrow</string>
+    <string name="notifications_schedule_reminder_day_after_tomorrow">The day after tomorrow</string>
+    <string name="notifications_schedule_reminder_days_later">%1$d days later</string>
+
+    <!-- Database check notifications -->
+    <string name="notifications_database_check_channel_name">Database check</string>
+    <string name="notifications_database_check_channel_description">Database integrity notifications</string>
+    <string name="notifications_database_check_splits_title">Splits sum error</string>
+    <string name="notifications_database_check_splits_message">Splits sum do not match transaction amount</string>
+    <string name="notifications_database_check_splits_message_details">Splits sum is %1$.2f. Transaction amount is %2$.2f. You need to match those values</string>
+    <string name="notifications_database_check_transfer_title">Error in transfer</string>
+    <string name="notifications_database_check_transfer_message">Transfer is inconsistent: paired transaction does not exists</string>
+    <string name="notifications_database_check_transfer_message_details">Transfer from %1$s with amount %2$s is pointing to transaction that does not exists</string>
+    <string name="notifications_database_check_transaction_account_title">Error in transaction</string>
+    <string name="notifications_database_check_transaction_account_message">Transaction is inconsistent: linked account is not present in current database</string>
+    <string name="notifications_database_check_transaction_account_message_details">Transaction from %1$s with amount %2$s is pointing to account that does not exists</string>
+    <string name="notifications_database_check_scheduled_transaction_account_title">Error in scheduled transaction</string>
+    <string name="notifications_database_check_scheduled_transaction_account_message">Scheduled transaction is inconsistent: linked account is not present in current database</string>
+    <string name="notifications_database_check_scheduled_transaction_account_message_details">Scheduled transaction from %1$s with amount %2$s is pointing to account that does not exists</string>
+    <string name="notifications_database_check_account_title">Error in account</string>
+    <string name="notifications_database_check_account_message">Account is inconsistent: linked currency is not present in the current database</string>
+    <string name="notifications_database_check_account_message_details">Account [%1$s] is pointing to the currency that does not exists</string>
+    <string name="notifications_database_check_transaction_location_duplication_title">Error in transaction locations</string>
+    <string name="notifications_database_check_transaction_location_duplication_message">Transaction locations contained %1$d duplicates. They were removed to prevent errors in the application</string>
+    <string name="notifications_database_check_no_error">No error found</string>
+    <string name="notifications_database_check_running_reindex">Found error in database indices. Running recovery operation</string>
+
+    <!-- Sync notifications -->
+    <string name="notifications_sync_channel_name">Database synchronization</string>
+    <string name="notifications_sync_channel_description">Database synchronization notifications</string>
+    <string name="notifications_sync_important_channel_name">Synchronization notifications</string>
+    <string name="notifications_sync_important_channel_description">Important synchronization notifications</string>
+    <string name="notifications_sync_title">Synchronizing database</string>
+    <string name="notifications_sync_done">Synchronization successfully complete</string>
+    <string name="notifications_sync_failed">Synchronization failed</string>
+    <string name="notifications_sync_failed_auth">Synchronization requires to sign-in to Microsoft account</string>
+    <string name="notifications_sync_failed_auth_click">Click to sign-in</string>
+    <string name="notifications_sync_failed_auth_error">Sign-in API call error</string>
+    <string name="notifications_sync_failed_license_check">Current license is invalid</string>
+    <string name="notifications_sync_failed_license_check_license_invalid">Server license is invalid</string>
+    <string name="notifications_sync_failed_license_check_no_license">No license found for current user</string>
+    <string name="notifications_sync_failed_license_check_error">Error while checking license</string>
+    <string name="notifications_sync_failed_api_call_error">License API call error</string>
+    <string name="notifications_sync_failed_sync">Error while database synchronization</string>
+    <string name="notifications_sync_failed_network_issue">Cannot connect to sync server</string>
+    <string name="notifications_sync_getting_user_data">Getting user data…</string>
+    <string name="notifications_sync_progress">Processing data…</string>
+    <string name="notifications_sync_progress_preparing_changes">Preparing database changes</string>
+    <string name="notifications_sync_failed_scope_info">Error while getting local sync status</string>
+    <string name="notifications_sync_failed_get_user_data">Error while getting user data</string>
+    <string name="notifications_sync_changes">Total changes applied: %1$d\n
+Total changes downloaded: %2$d\n
+Total changes uploaded: %3$d\n
+Total resolved conflicts: %4$d</string>
+    <string name="notifications_sync_duration">Duration: %s</string>
+    <string name="notifications_sync_data">There are data on server and client\n
+You can process sync, but that would take a lot of time\n
+Or you can restore all data from server</string>
+    <string name="notifications_sync_data_conflict">Data conflict</string>
+    <string name="notifications_sync_data_normal_sync">Process sync</string>
+    <string name="notifications_sync_data_replace_data_from_server">Restore from server</string>
+
+    <!-- Database error notifications -->
+    <string name="notifications_db_error_channel_name">Database errors</string>
+    <string name="notifications_db_error_channel_description">Errors while loading database or checking database integrity</string>
+    <string name="notifications_db_error_load_title">Database load error</string>
+    <string name="notifications_db_error_load_message">There was an error while checking database integrity.\nApplication will create new clean database. You current database will be save into internal storage. You may get it from settings, "Database" section, "Saved backups" item</string>
+    <string name="notifications_db_error_load_again_message">There was an error while crying to re-create database. Application was interrupted</string>
+
+    <string name="onedrive_insufficient_space_title">Not enough free space</string>
+    <string name="onedrive_insufficient_space_message">WARNING!\n
+Insufficient free space on your OneDrive account (%1$.1fMb available)\n
+Delete unused files or increase storage capacity</string>
+    <string name="onedrive_insufficient_space_button">Open OneDrive</string>
+
+    <!-- Accounts widget -->
+    <string name="widget_accounts_label">List of accounts</string>
+    <string name="widget_accounts_title">Accounts widget config</string>
+    <string name="widget_accounts_not_more_than_tree">You cannot select more than three accounts</string>
+    <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
+
+    <!-- Report widget -->
+    <string name="widget_report_label">Reports</string>
+    <string name="widget_report_title">Report widget config</string>
+
+    <!-- Account widget -->
+    <string name="widget_account_label">Account</string>
+    <string name="widget_account_title">Account widget config</string>
+
+    <!-- Transactions widget -->
+    <string name="transactions_widget_title">Transactions</string>
+    <string name="transactions_widget_loading">Loading data…</string>
+    <string name="transactions_widget_see_more">Other transactions</string>
+
+</resources>

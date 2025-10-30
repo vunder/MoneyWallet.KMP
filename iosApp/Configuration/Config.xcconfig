@@ -1,0 +1,6 @@
+#include "secrets.xcconfig"
+#include "Version.xcconfig"
+
+TEAM_ID=
+BUNDLE_ID=ru.alexeystarchikov.moneywallet
+APP_NAME = MoneyWallet

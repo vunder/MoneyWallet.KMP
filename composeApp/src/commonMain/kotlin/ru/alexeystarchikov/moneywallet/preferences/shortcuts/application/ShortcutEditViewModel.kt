@@ -1,0 +1,224 @@
+package ru.alexeystarchikov.moneywallet.preferences.shortcuts.application
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import ru.alexeystarchikov.moneywallet.toImmutableList
+import kotlin.uuid.Uuid
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ShortcutEditViewModel(
+    private val savedStateHandle: SavedStateHandle,
+    private val database: IMoneyWalletDatabase,
+    private val preferenceAccessor: ApplicationPreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    private val provider: ShortcutsProvider,
+    private val contactsReader: SystemContactsProvider
+) : ViewModel() {
+    //    private val categoryId = savedStateHandle.getStateFlow<String?>("categoryId", null)
+//    .map { it?.toUUID() }
+    private val accountId = savedStateHandle.getStateFlow<String?>("accountId", null)
+        .map { it?.toUUID() }
+        .flatMapLatest {
+            if (it != null)
+                flowOf(it)
+            else
+                preferenceAccessor.lastUsedAccountIdFlow
+        }
+    private val categoryIdOrAccountId =
+        savedStateHandle.getStateFlow("categoryOrAccount", "category")
+    private val _tags = savedStateHandle.getStateFlow<List<String>>("tags", emptyList())
+
+    val shortText get() = savedStateHandle.get<String>("shortText") ?: ""
+    val longText get() = savedStateHandle.get<String>("longText") ?: ""
+
+    //    val category = categoryId
+//        .flatMapLatest { id ->
+//            id?.let { database.categoryDao.getFlow(id) } ?: run { flowOf(null) }
+//        }
+    val categoryText = categoryIdOrAccountId
+        .flatMapLatest { type ->
+            Log.d("", "categoryIdOrAccountId $type")
+            if (type == "category") {
+                savedStateHandle.getStateFlow<String?>("categoryId", null)
+                    .map { it?.toUUID() }
+                    .flatMapLatest { id ->
+                        if (id != null)
+                            database.categoryDao.getFlow(id).map { it?.fullName }
+                        else
+                            flowOf(null)
+                    }
+            } else {
+                savedStateHandle.getStateFlow<String?>("transferAccountId", null)
+                    .map { it?.toUUID() }
+                    .flatMapLatest { id ->
+                        if (id != null)
+                            database.accountDao.getLive(id).map { it?.name?.let { t -> "[$t]" } }
+                        else
+                            flowOf(null)
+                    }
+            }
+        }
+    val account = accountId
+        .flatMapLatest { id ->
+            if (id != null)
+                database.accountDao.getLive(id).onEach {
+                    if (savedStateHandle.get<String?>("accountId")?.toUUID()
+                            ?.isNotEmpty() != true && it != null
+                    )
+                        savedStateHandle["accountId"] = it.id.asString()
+                }
+            else
+                database.accountDao.firstFlow().onEach {
+                    savedStateHandle["accountId"] = it.id.asString()
+                }
+        }
+        .filterNotNull()
+        .distinctUntilChangedBy { it.id }
+        .flatMapLatest { account ->
+            database.currencyDao.byId(account.currencyId).filterNotNull().map { account to it }
+        }
+    val amountText = combine(
+        account,
+        savedStateHandle.getStateFlow("amount", BigDecimal.zero().convertToString())
+            .map { it.convertToBigDecimal() }
+    ) { account, amount ->
+        account.second.amountToText(amount)
+    }
+    val receiverText = savedStateHandle.getStateFlow<String?>("receiverId", null)
+        .map { it?.toUUID() }
+        .map { if (it != null) database.receiverDao.get(it) else null }
+        .map { it?.name }
+    val projectText = savedStateHandle.getStateFlow<String?>("projectId", null)
+        .map { it?.toUUID() }
+        .map { if (it != null) database.projectDao.get(it) else null }
+        .map { it?.fullName }
+    val isConfirmed get() = savedStateHandle.get<Boolean>("confirmation") ?: false
+    val memoText get() = savedStateHandle.get<String>("memo") ?: ""
+    val contactText get() = savedStateHandle.get<String>("contact") ?: ""
+    private val _canReadContacts = savedStateHandle.getStateFlow("can-read-contacts", false)
+    val systemContacts = _canReadContacts
+        .filter { it }
+        .map { contactsReader.getContacts().toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
+
+    val tags = _tags
+        .map { it.toImmutableList() }
+        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, persistentListOf())
+    val allTags = database.tagDao.allNamesFlow()
+        .map { it.toImmutableList() }
+        .stateIn(CoroutineScope(Dispatchers.Default), SharingStarted.Lazily, persistentListOf())
+
+    fun setShortcutId(value: String?) {
+        val info = value?.let { provider.getById(it) } ?: return
+
+        savedStateHandle["id"] = value
+        savedStateHandle["shortText"] = info.shortText
+        savedStateHandle["longText"] = info.longText
+        setAmount(info.transaction.amount)
+        info.transaction.categoryId?.let { setCategoryId(it) }
+        setAccountId(info.transaction.accountId)
+        info.transaction.receiverId?.let { setReceiverId(it) }
+        info.transaction.projectId?.let { setProjectId(it) }
+        savedStateHandle["confirmation"] = info.transaction.isConfirmed
+        savedStateHandle["memo"] = info.transaction.memo
+        savedStateHandle["contact"] = info.transaction.contact
+        info.tags?.let { savedStateHandle["tags"] = it }
+    }
+
+    val amount: BigDecimal
+        get() = savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
+
+    fun setAmount(value: BigDecimal) = savedStateHandle.set("amount", value.convertToString())
+
+    fun setCategoryId(value: Uuid?) {
+        savedStateHandle.remove<String?>("transferAccountId")
+        savedStateHandle["categoryId"] = value?.asString()
+        savedStateHandle["categoryOrAccount"] = "category"
+    }
+
+    fun setTransferAccountId(value: Uuid?) {
+        savedStateHandle.remove<String?>("categoryId")
+        savedStateHandle["transferAccountId"] = value?.asString()
+        savedStateHandle["categoryOrAccount"] = "account"
+    }
+
+    fun setReceiverId(value: Uuid?) = savedStateHandle.set("receiverId", value?.asString())
+
+    fun setAccountId(value: Uuid) = savedStateHandle.set("accountId", value.asString())
+
+    fun setProjectId(value: Uuid?) = savedStateHandle.set("projectId", value?.asString())
+
+    fun saveShortcut(
+        shortText: String,
+        longText: String,
+        memoText: String,
+        contactText: String
+    ) {
+        val transaction = Transaction().apply {
+            accountId = savedStateHandle.get<String>("accountId")?.toUUID() ?: emptyGuid()
+            amount =
+                savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
+            categoryId = savedStateHandle.get<String>("categoryId")?.toUUID()
+            projectId = savedStateHandle.get<String>("projectId")?.toUUID()
+            receiverId = savedStateHandle.get<String>("receiverId")?.toUUID()
+            memo = memoText.trim().ifBlank { null }
+            isConfirmed = this@ShortcutEditViewModel.isConfirmed
+            contact = contactText.trim().ifBlank { null }
+        }
+
+        var id = savedStateHandle.get<String>("id")
+        if (id.isNullOrBlank()) {
+            id = provider.add(shortText, longText.ifBlank { null }, transaction, _tags.value)
+            provider.pin(id)
+        } else {
+            provider.update(id, shortText, longText.ifBlank { null }, transaction, _tags.value)
+        }
+    }
+
+    fun getReceiverId(): Uuid? = savedStateHandle.get<String>("receiverId")?.toUUID()
+    fun getCategoryId(): Uuid? = savedStateHandle.get<String>("categoryId")?.toUUID()
+    fun getProjectId(): Uuid? = savedStateHandle.get<String>("projectId")?.toUUID()
+    fun getAccountId(): Uuid? = savedStateHandle.get<String>("accountId")?.toUUID()
+
+    fun addTag(value: String) {
+        savedStateHandle["tags"] = _tags.value + listOf(value)
+    }
+
+    fun removeTag(value: String) {
+        savedStateHandle["tags"] = _tags.value - setOf(value)
+    }
+
+    fun setCanReadContacts(value: Boolean) = savedStateHandle.set("can-read-contacts", value)
+
+    val useContacts = transactionPreferenceAccessor.useContactsFlow
+}

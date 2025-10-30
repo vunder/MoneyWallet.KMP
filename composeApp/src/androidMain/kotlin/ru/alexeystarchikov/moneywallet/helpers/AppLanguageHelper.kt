@@ -1,0 +1,96 @@
+package ru.alexeystarchikov.moneywallet.helpers
+
+import android.app.LocaleManager
+import android.content.Context
+import android.content.res.Configuration
+import android.os.Build
+import android.os.LocaleList
+import android.util.Log
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
+import java.util.Locale
+
+object AppLanguageHelper {
+    fun changeLanguage(
+        context: Context,
+        lang: String,
+        onLanguageChange: (String?) -> Unit
+    ): Context {
+        var language = lang
+        Log.d("AppLanguageHelper", "Prefs language is $language")
+        if (language != "System") {
+            if (language == "Default") {
+                onLanguageChange(null)
+                return context
+            }
+            if (language.length == 2) {
+                language = when (language) {
+                    "ru" -> {
+                        "ru-RU"
+                    }
+
+                    "en" -> {
+                        "en-US"
+                    }
+
+                    else -> {
+                        "System"
+                    }
+                }
+                onLanguageChange(language)
+                return context
+            }
+
+            if (language.isBlank())
+                return context
+
+            try {
+                Log.d("AppLanguageHelper", "Set locale from $language")
+                //truncating language to first two chart to get language only, without region information
+                return setLocale(context, language.substring(0, 2))
+            } catch (exception: Exception) {
+                val props = hashMapOf("Lang" to language)
+                CrashesHelper.logError(exception, "AppLanguageHelper.changeLanguage", props)
+            }
+        }
+        return context
+    }
+
+    private fun setLocale(context: Context, language: String): Context {
+        Log.d("AppLanguageHelper", "trying to set locale to $language")
+
+        val locale = Locale.getAvailableLocales().firstOrNull { it.toLanguageTag() == language }
+            ?.let {
+                Log.d("AppLanguageHelper", "selected locale for $language: $it")
+                it
+            } ?: run {
+            val defLocale = Locale(language)
+            Log.d(
+                "AppLanguageHelper",
+                "did not found locale for $language, creating new: $defLocale"
+            )
+            defLocale
+        }
+        Locale.setDefault(locale)
+
+        // updating the language for devices above android nougat
+        return updateResources(context, locale)
+    }
+
+    // the method is used update the language of application by creating
+    // object of inbuilt Locale class and passing language argument to it
+    private fun updateResources(context: Context, locale: Locale): Context {
+        val appLocale: LocaleListCompat = LocaleListCompat.forLanguageTags(locale.toLanguageTag())
+        // Call this on the main thread as it may require Activity.restart()
+        AppCompatDelegate.setApplicationLocales(appLocale)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+            context.getSystemService(LocaleManager::class.java).applicationLocales =
+                LocaleList(locale)
+
+        val configuration = Configuration(context.resources.configuration)
+        configuration.setLocale(locale)
+        configuration.setLayoutDirection(locale)
+        return context.createConfigurationContext(configuration)
+    }
+}

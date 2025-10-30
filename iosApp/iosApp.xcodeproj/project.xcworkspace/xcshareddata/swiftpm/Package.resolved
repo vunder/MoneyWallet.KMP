@@ -1,0 +1,33 @@
+{
+  "originHash" : "c0cead782cd5640906f17be2c359c376e7b1cd4cf44c0e3211226e5118e04dea",
+  "pins" : [
+    {
+      "identity" : "measure",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/measure-sh/measure.git",
+      "state" : {
+        "branch" : "ios-v0.7.1",
+        "revision" : "f44f2a64c272c307b1d5685d4cad5d56cdf5b95b"
+      }
+    },
+    {
+      "identity" : "microsoft-authentication-library-for-objc",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/AzureAD/microsoft-authentication-library-for-objc",
+      "state" : {
+        "revision" : "b2234526b486aba2e27fb4d1d707099d5624f9a6",
+        "version" : "2.5.1"
+      }
+    },
+    {
+      "identity" : "plcrashreporter",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/microsoft/plcrashreporter.git",
+      "state" : {
+        "revision" : "8c61e5e38e9f737dd68512ed1ea5ab081244ad65",
+        "version" : "1.12.0"
+      }
+    }
+  ],
+  "version" : 3
+}

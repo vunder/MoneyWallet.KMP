@@ -1,0 +1,311 @@
+package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.room.RoomRawQuery
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.runningFold
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
+import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import kotlin.time.Instant
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class DashboardViewModel(
+    private val database: MoneyWalletDatabase,
+    private val savedStateHandle: SavedStateHandle,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    private val appPreferenceAccessor: ApplicationPreferenceAccessor,
+    private val dashboardStorage: DashboardTotalsStorage,
+    private val platform: Platform
+) : ViewModel() {
+    private val dailyFormat = LocalDate.Format {
+        day()
+        char(' ')
+        monthName(MonthNames(platform.getShortMonthNames()))
+    }
+    private val monthlyFormat = LocalDate.Format {
+        monthName(MonthNames(platform.getShortMonthNames()))
+        char(' ')
+        year()
+    }
+    private val yearlyFormat = LocalDate.Format {
+        year()
+    }
+    private val dateFormat = LocalDate.Format {
+        day()
+        char('.')
+        monthNumber()
+        char('.')
+        year()
+    }
+
+    private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
+    private val _currentDate = savedStateHandle.getStateFlow(
+        "Date",
+        dateFormat.format(currentLocalDateTime().date)
+    ).onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
+
+    private val _initialDashboardState = combine(
+        database.currencyRepo.mainCurrency,
+        transactionPreferenceAccessor.preserveDecimalsFlow,
+        appPreferenceAccessor.yearlyDashboardValuesFlow
+    ) { currency, preserveDecimals, showYearlyValues ->
+        currency.setPreserveDecimals(preserveDecimals)
+        _valuesState.value.copy(
+            currency = currency,
+            showAnnualValue = showYearlyValues
+        )
+    }
+        .map { state ->
+            val today = currentLocalDateTime().date
+            val dailyText = dailyFormat.format(today)
+            val monthlyText = monthlyFormat.format(today)
+            val yearlyText = yearlyFormat.format(today)
+
+            state.copy(
+                dailyTitle = dailyText,
+                weekNumber = today.isoWeekNumber(),
+                monthTitle = monthlyText,
+                yearlyTitle = yearlyText
+            )
+        }
+
+    val totalValues = _initialDashboardState
+        .flatMapLatest { state ->
+            dashboardStorage.data
+                .map {
+                    if (it == null) {
+                        Log.d("DashboardViewModel", "null total values: triggering updates")
+                        updateValues(forceUpdate = true)
+                    }
+                    it
+                }
+                .filterNotNull()
+                .runningFold(
+                    initial = state,
+                    operation = { accumulator, new ->
+                        accumulator.copy(
+                            dailyIncome = accumulator.dailyIncome.mutateWith(
+                                new.dailyIncome,
+                                new.isNew
+                            ),
+                            dailyExpense = accumulator.dailyExpense.mutateWith(
+                                new.dailyExpense,
+                                new.isNew
+                            ),
+                            weeklyIncome = accumulator.weeklyIncome.mutateWith(
+                                new.weeklyIncome,
+                                new.isNew
+                            ),
+                            weeklyExpense = accumulator.weeklyExpense.mutateWith(
+                                new.weeklyExpense,
+                                new.isNew
+                            ),
+                            monthlyIncome = accumulator.monthlyIncome.mutateWith(
+                                new.monthlyIncome,
+                                new.isNew
+                            ),
+                            monthlyExpense = accumulator.monthlyExpense.mutateWith(
+                                new.monthlyExpense,
+                                new.isNew
+                            ),
+                            yearlyIncome = accumulator.yearlyIncome.mutateWith(
+                                new.yearlyIncome,
+                                new.isNew
+                            ),
+                            yearlyExpense = accumulator.yearlyExpense.mutateWith(
+                                new.yearlyExpense,
+                                new.isNew
+                            ),
+                            total = accumulator.total.mutateWith(new.total, new.isNew)
+                        )
+                    }
+                )
+                .onEach { x -> _valuesState.update { x } }
+        }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            DashboardValuesState.Empty.copy(showAnnualValue = false)
+        )
+
+    val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
+
+    fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(currentLocalDateTime().date))
+
+    private suspend fun updateValues(forceUpdate: Boolean) {
+        Log.d("DashboardViewModel", "updateValues $forceUpdate")
+        val month = appPreferenceAccessor.yearlyDashboardValuesMonthFlow.first()
+        dashboardStorage.update { accessor ->
+            Log.d(
+                "DashboardViewModel",
+                "updateValues -> dashboardStorage.update accessor.lastUpdateDate=${
+                    Instant.fromEpochMilliseconds(accessor.lastUpdateDate).toLocalDateTime(
+                        TimeZone.currentSystemDefault()
+                    ).date
+                }"
+            )
+            val calendar = LocalDateTime.fromEpochMilliseconds(accessor.lastUpdateDate)
+            val reviewHelper = DashboardHelper(month)
+            if (forceUpdate
+                || accessor.lastUpdateDate == 0L
+                || calendar < reviewHelper.dayStart
+                || calendar > reviewHelper.dayEnd
+                || calendar < reviewHelper.weekStart
+                || calendar > reviewHelper.weekEnd
+                || calendar < reviewHelper.monthStart
+                || calendar > reviewHelper.monthEnd
+                || calendar < reviewHelper.yearStart
+                || calendar > reviewHelper.yearEnd
+            ) {
+                val incomesQuery = StringBuilder()
+                    .append("SELECT total(\"Transaction\".Amount * (")
+                    .append(SQLQueryHelper.currencyRateStatement)
+                    .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount > 0)")
+                val expensesQuery = StringBuilder()
+                    .append("SELECT total(\"Transaction\".Amount * (")
+                    .append(SQLQueryHelper.currencyRateStatement)
+                    .append(")) FROM \"Transaction\" JOIN Account ON AccountID=AccountAccountID WHERE (Date>=?) AND (Date<?) AND (ConsiderBalance=1) AND (OtherTransactionTransactionID IS NULL) AND (Amount < 0)")
+                if (forceUpdate
+                    || calendar < reviewHelper.dayStart
+                    || calendar > reviewHelper.dayEnd
+                ) {
+                    val dailyIncomeValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(incomesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.dayStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.dayEnd))
+                        }
+                    )
+                    accessor.updateDailyIncome { dailyIncomeValue }
+
+                    val dailyExpenseValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(expensesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.dayStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.dayEnd))
+                        }
+                    )
+                    accessor.updateDailyExpense { dailyExpenseValue }
+                }
+                if (forceUpdate
+                    || calendar < reviewHelper.weekStart
+                    || calendar > reviewHelper.weekEnd
+                ) {
+                    val weeklyIncomeValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(incomesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.weekStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.weekEnd))
+                        }
+                    )
+                    accessor.updateWeeklyIncome { weeklyIncomeValue }
+
+                    val weeklyExpenseValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(expensesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.weekStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.weekEnd))
+                        }
+                    )
+                    accessor.updateWeeklyExpense { weeklyExpenseValue }
+                }
+                if (forceUpdate
+                    || calendar < reviewHelper.monthStart
+                    || calendar > reviewHelper.monthEnd
+                ) {
+                    val monthlyIncomeValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(incomesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.monthStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.monthEnd))
+                        }
+                    )
+                    accessor.updateMonthlyIncome { monthlyIncomeValue }
+
+                    val monthlyExpenseValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(expensesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.monthStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.monthEnd))
+                        }
+                    )
+                    accessor.updateMonthlyExpense { monthlyExpenseValue }
+                }
+                if (forceUpdate
+                    || calendar < reviewHelper.yearStart
+                    || calendar > reviewHelper.yearEnd
+                ) {
+                    val yearlyIncomeValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(incomesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.yearStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.yearEnd))
+                        }
+                    )
+                    accessor.updateYearlyIncome { yearlyIncomeValue }
+
+                    val yearlyExpenseValue = database.transactionDao.sumTransactions(
+                        RoomRawQuery(expensesQuery.toString()) {
+                            it.bindText(1, DateTypeConverter.toString(reviewHelper.yearStart))
+                            it.bindText(2, DateTypeConverter.toString(reviewHelper.yearEnd))
+                        }
+                    )
+                    accessor.updateYearlyExpense { yearlyExpenseValue }
+                }
+                //Total amount
+                val totalBalanceQuery = "SELECT total(Amount * (" +
+                        SQLQueryHelper.getCurrencyRateStatementForCurrency(
+                            "CurrencyCurrencyID",
+                            "'now'"
+                        ) +
+                        ")) FROM " +
+                        "(SELECT AccountAccountID, total(Amount) AS \"Amount\", Account.CurrencyCurrencyID AS CurrencyCurrencyID FROM \"Transaction\" " +
+                        "INNER JOIN Account ON Account.AccountID=\"Transaction\".AccountAccountID " +
+                        "WHERE Account.ConsiderBalance=1 " +
+                        "GROUP BY AccountAccountID)"
+                val totalValue =
+                    database.transactionDao.sumTransactions(RoomRawQuery(totalBalanceQuery))
+                accessor.updateTotal { totalValue }
+            }
+        }
+    }
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            combine(_currentDate, appPreferenceAccessor.yearlyDashboardValuesMonthFlow) { _, _ -> }
+                .collect {
+                    Log.d(
+                        "DashboardViewModel",
+                        "_currentDate or yearlyDashboardValuesMonthFlow: triggering updates"
+                    )
+                    updateValues(forceUpdate = false)
+                }
+        }
+    }
+}
