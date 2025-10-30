@@ -273,7 +273,8 @@ class ProjectsReportCalculator(
     ) {
         list.firstOrNull { it.Id == project.id }?.let { item ->
             list.remove(item)
-            list.add(index[0]++, item)
+            list.add(index[0].coerceAtMost(list.size), item)
+            ++index[0]
             val level = database.projectDao.getLevel(project.id)
             val prefix = CharArray(level * 5) { ' ' }.concatToString()
             item.Title = prefix + item.Title

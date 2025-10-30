@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 
 object AccountHelper {
     @Suppress("UNCHECKED_CAST")
@@ -12,7 +13,10 @@ object AccountHelper {
 
         return when (defaultValue) {
             is BigDecimal -> {
-                BigDecimal.fromDouble(valueToken.toDouble()) as T
+                BigDecimal.fromDouble(
+                    valueToken.toDouble(),
+                    BigDecimalTypeConverter.DECIMAL_MODE
+                ) as T
             }
 
             is Float -> {

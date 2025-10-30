@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.helpers.zero
@@ -65,7 +66,11 @@ class AccountUiModelFactoryImpl(
                             CrashesHelper.logError(
                                 ex,
                                 "AccountUiModelFactoryImpl.CreditCard",
-                                mutableMapOf("info" to (account.additionalInfo ?: ""))
+                                mutableMapOf(
+                                    "info" to (account.additionalInfo ?: ""),
+                                    "currency.digits" to currency.digits.toString(),
+                                    "account.balance" to (account.balance?.convertToString() ?: "")
+                                )
                             )
                             null
                         }

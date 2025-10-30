@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import androidx.compose.ui.util.fastCoerceAtMost
 import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
@@ -282,7 +283,8 @@ abstract class CategoriesReportCalculatorBase(
     ) {
         list.firstOrNull { it.Id == category.id }?.let { item ->
             list.remove(item)
-            list.add(index[0]++, item)
+            list.add(index[0].fastCoerceAtMost(list.size), item)
+            ++index[0]
             val level = database.categoryDao.getLevel(category.id)
             item.Title = CharArray(level * 5) { ' ' }.concatToString() + item.Title
             val subCategories = database.categoryDao.getSubcategories(category.id)
