@@ -204,24 +204,22 @@ struct iOSApp: App {
         let calendar = Calendar.current
         let minute = calendar.component(.minute, from: date)
         let second = calendar.component(.second, from: date)
+        let hour = calendar.component(.hour, from: date)
+        let hourFraction = Int(3600 * 0.8) // 0.8 hour
         let secondsToNextHour = (60 - minute) * 60 + (60 - second)
-        print("Will schedule in \(secondsToNextHour) seconds")
-        request.earliestBeginDate = .now.addingTimeInterval(TimeInterval(secondsToNextHour))
-        // request.earliestBeginDate = .now.addingTimeInterval(timeInterval: 10)
+        var hoursToSkipInSeconds = 0
+        if (hour > 21) {
+            // After 21 - scheduling to 8.8 next day
+            hoursToSkipInSeconds = (hour - 22 + 8) * 3600 + hourFraction
+        } else if (hour < 8) {
+            // Before 8 - scheduling to 8.8
+            hoursToSkipInSeconds = (hour - 7) * 3600 + hourFraction
+        }
+        let timeWhenStart = Date.now.addingTimeInterval(TimeInterval(secondsToNextHour + hoursToSkipInSeconds))
+        print("Will run in \(secondsToNextHour) + \(hoursToSkipInSeconds) seconds: \(timeWhenStart)")
+        request.earliestBeginDate = timeWhenStart
         do {
             try BGTaskScheduler.shared.submit(request)
-
-            let content = UNMutableNotificationContent()
-            content.title = "scheduled notifications"
-            content.body = "Will schedule in \(secondsToNextHour) seconds"
-
-            // show this notification five seconds from now
-            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5.0, repeats: false)
-            let request = UNNotificationRequest(identifier: "reminderNotification", content: content, trigger: trigger)
-
-            // add our notification request
-            UNUserNotificationCenter.current().add(request)
-
         } catch {
             print("Could not schedule scheduled transactions notifications task: \(error)")
         }
