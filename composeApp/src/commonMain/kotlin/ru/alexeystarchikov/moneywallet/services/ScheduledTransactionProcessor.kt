@@ -325,7 +325,7 @@ class ScheduledTransactionProcessor(
         lastRunDateTime: LocalDateTime
     ): Boolean {
         val currentHour = currentDateTime.hour
-        if (expired + execute + today < 0 || currentHour < 8 || currentHour > 21)
+        if (expired + execute + today < 0 || currentHour < 7 || currentHour > 21)
             return false
 
         val anHourAhead = lastRunDateTime.time.apply { LocalTime((hour + 1) % 24, minute, second) }

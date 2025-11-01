@@ -31,7 +31,7 @@ class ScheduledTransactionsWorker(
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     override suspend fun canDoWork(lastWork: Work?): Boolean {
         val hour = currentLocalDateTime().hour
-        return hour in 8..22
+        return hour in 8..21
     }
 
     override fun getLaunchType(): LaunchType = LaunchType.Periodical
