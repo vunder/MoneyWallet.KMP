@@ -14,7 +14,6 @@ import androidx.core.app.TaskStackBuilder
 import androidx.core.net.toUri
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import kotlin.random.Random
 import kotlin.uuid.Uuid
 
@@ -22,7 +21,6 @@ class AndroidScheduledTransactionsNotifier(
     private val applicationContext: Context
 ) : ScheduledTransactionsNotifier {
     private val notificationId = Random.nextInt()
-    private val CHANNEL_ID = "schedule_execution_channel"
 
     override fun init() {
         val name =
@@ -163,5 +161,9 @@ class AndroidScheduledTransactionsNotifier(
         )
             NotificationManagerCompat.from(applicationContext)
                 .notify(notificationId, builder.build())
+    }
+
+    companion object {
+        private const val CHANNEL_ID = "schedule_execution_channel"
     }
 }
