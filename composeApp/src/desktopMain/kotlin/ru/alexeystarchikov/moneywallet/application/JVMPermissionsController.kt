@@ -1,11 +1,15 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 
 class JVMPermissionsController : PermissionsController {
     override fun openAppSettings() {
 //        TODO("Not yet implemented")
     }
+
+    override fun canShowNotifications(): Flow<Boolean> = flowOf(true)
 
     override fun requestNotificationsPermissions() {
 //        TODO("Not yet implemented")
