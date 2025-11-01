@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.application.IOSBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.IOSCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.IOSFileManager
 import ru.alexeystarchikov.moneywallet.application.IOSPermissionsController
+import ru.alexeystarchikov.moneywallet.application.IOSScheduledTransactionsNotifier
 import ru.alexeystarchikov.moneywallet.application.IOSShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.IOSSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.IOSWidgetHelper
@@ -49,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.IOSScanQrCodeLauncher
@@ -104,6 +106,8 @@ actual val platformModule = module {
 
     // Preferences
     singleOf(::ShortcutsPreferenceSection).bind<PlatformSpecificPreferenceSection>()
+
+    singleOf(::IOSScheduledTransactionsNotifier).bind<ScheduledTransactionsNotifier>()
 }
 
 actual val databaseModule = module {
