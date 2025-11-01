@@ -1,3 +1,4 @@
+import BackgroundTasks
 import SwiftUI
 import ComposeApp
 import AppTrackingTransparency
@@ -16,6 +17,10 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate, ObservableObject {
         completionHandler(true)
     }
 }
+
+let oneTimeSyncTaskId = "ru.alexeystarchikov.moneywallet.database_synchronization_once"
+let periodicSyncTaskId = "ru.alexeystarchikov.moneywallet.database_synchronization"
+let scheduledTransactionsAppRefresh = "ru.alexeystarchikov.moneywallet.scheduled_transactions"
 
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
@@ -131,7 +136,24 @@ struct iOSApp: App {
             mutableShortcutItem.userInfo = info
             return mutableShortcutItem
         }
+        registerBackgroundTasks()
+        IOSSynchronizationStatusProviderKt.triggerOnetimeSync = {
+            print("calling triggerOnetimeSync in swift")
+            let request = BGProcessingTaskRequest(identifier: oneTimeSyncTaskId)
+            // Fetch no earlier than 15 minutes from now.
+            //        request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+//            request.earliestBeginDate = Date(timeIntervalSinceNow: 5)
+//            request.requiresNetworkConnectivity = true
+            do {
+                try BGTaskScheduler.shared.submit(request)
+            } catch {
+                print("Could not schedule processing task: \(error)")
+            }
+
+        }
     }
+
+    @Environment(\.scenePhase) private var phase
 
     var body: some Scene {
         WindowGroup {
@@ -165,6 +187,96 @@ struct iOSApp: App {
                     }
                 }
         }
+        .onChange(of: phase) { newPhase in
+            switch newPhase {
+            case .background:
+                print(".onChange .background")
+                scheduleScheduledTransactionsNotifications()
+            default: break
+            }
+        }
+    }
+
+    func scheduleScheduledTransactionsNotifications() {
+        let request = BGAppRefreshTaskRequest(identifier: scheduledTransactionsAppRefresh)
+        // Every hour
+        let date = Date.now
+        let calendar = Calendar.current
+        let minute = calendar.component(.minute, from: date)
+        let second = calendar.component(.second, from: date)
+        let secondsToNextHour = (60 - minute) * 60 + (60 - second)
+        print("Will schedule in \(secondsToNextHour) seconds")
+        request.earliestBeginDate = .now.addingTimeInterval(TimeInterval(secondsToNextHour))
+        // request.earliestBeginDate = .now.addingTimeInterval(timeInterval: 10)
+        do {
+            try BGTaskScheduler.shared.submit(request)
+
+            let content = UNMutableNotificationContent()
+            content.title = "scheduled notifications"
+            content.body = "Will schedule in \(secondsToNextHour) seconds"
+
+            // show this notification five seconds from now
+            let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 5.0, repeats: false)
+            let request = UNNotificationRequest(identifier: "reminderNotification", content: content, trigger: trigger)
+
+            // add our notification request
+            UNUserNotificationCenter.current().add(request)
+
+        } catch {
+            print("Could not schedule scheduled transactions notifications task: \(error)")
+        }
+    }
+
+    private func registerBackgroundTasks() {
+        print("Registering background task handlers")
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: oneTimeSyncTaskId, using: nil) { task in
+            print("[BGTASK] Perform bg processing \(task.identifier)")
+            guard let task = task as? BGProcessingTask else {
+                return
+            }
+            handleSyncBackgroundTask(task: task)
+        }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: periodicSyncTaskId, using: nil) { task in
+            print("[BGTASK] Perform bg processing \(task.identifier)")
+            guard let task = task as? BGProcessingTask else {
+                return
+            }
+            handleSyncBackgroundTask(task: task)
+        }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: scheduledTransactionsAppRefresh, using: nil) { task in
+            print("[BGTASK] Perform bg processing \(task.identifier)")
+            guard let task = task as? BGAppRefreshTask else {
+                return
+            }
+            ScheduledTransactionProcessorRunnerKt.run()
+            task.setTaskCompleted(success: true)
+            scheduleScheduledTransactionsNotifications()
+        }
+    }
+
+    private func scheduleOnetimeSyncTask() {
+        print("scheduling onetime task")
+        let request = BGProcessingTaskRequest(identifier: oneTimeSyncTaskId)
+        // Fetch no earlier than 15 minutes from now.
+//        request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 10)
+        request.requiresNetworkConnectivity = true
+
+        do {
+            try BGTaskScheduler.shared.submit(request)
+        } catch {
+            print("Could not schedule processing task: \(error)")
+        }
+    }
+
+    func handleSyncBackgroundTask(task: BGProcessingTask) {
+        print("handleSyncBackgroundTask: \(task)")
+        task.expirationHandler = {
+
+        }
+        IOSSynchronizationStatusProviderKt.processOnetimeSync()
+        task.setTaskCompleted(success: true)
+        scheduleOnetimeSyncTask()
     }
 }
 
