@@ -237,13 +237,13 @@ struct iOSApp: App {
                 let hourFraction = Int(3600 * 0.8) // 0.8 hour
                 let secondsToNextHour = (59 - minute) * 60 + (60 - second)
                 var hoursToSkipInSeconds = 0
-                if (hour > 21) {
-                    // After 21 - scheduling to 8.8 next day
-                    hoursToSkipInSeconds = (hour - 22 + 8) * 3600 + hourFraction
-                } else if (hour < 8) {
-                    // Before 8 - scheduling to 8.8
-                    hoursToSkipInSeconds = (hour - 7) * 3600 + hourFraction
-                }
+//                if (hour > 21) {
+//                    // After 21 - scheduling to 8.8 next day
+//                    hoursToSkipInSeconds = (hour - 22 + 8) * 3600 + hourFraction
+//                } else if (hour < 8) {
+//                    // Before 8 - scheduling to 8.8
+//                    hoursToSkipInSeconds = (hour - 7) * 3600 + hourFraction
+//                }
                 let timeWhenStart = Date.now.addingTimeInterval(TimeInterval(secondsToNextHour + hoursToSkipInSeconds))
                 print("Will run in \(secondsToNextHour) + \(hoursToSkipInSeconds) seconds: \(timeWhenStart)")
                 request.earliestBeginDate = timeWhenStart
