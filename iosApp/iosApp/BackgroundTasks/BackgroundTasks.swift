@@ -22,21 +22,6 @@ func registerBackgroundTasks() {
     }
 
     registerScheduledTransactionsNotifications()
-
-    IOSSynchronizationStatusProviderKt.triggerOnetimeSync = {
-        print("calling triggerOnetimeSync in swift")
-        let request = BGProcessingTaskRequest(identifier: oneTimeSyncTaskId)
-        // Fetch no earlier than 15 minutes from now.
-        //        request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
-//            request.earliestBeginDate = Date(timeIntervalSinceNow: 5)
-//            request.requiresNetworkConnectivity = true
-        do {
-            try BGTaskScheduler.shared.submit(request)
-        } catch {
-            print("Could not schedule processing task: \(error)")
-        }
-
-    }
 }
 
 private func scheduleOnetimeSyncTask() {
@@ -59,7 +44,7 @@ private func handleSyncBackgroundTask(task: BGProcessingTask) {
     task.expirationHandler = {
 
     }
-    IOSSynchronizationStatusProviderKt.processOnetimeSync()
+//    IOSSynchronizationStatusProviderKt.processOnetimeSync()
     task.setTaskCompleted(success: true)
     scheduleOnetimeSyncTask()
 }
