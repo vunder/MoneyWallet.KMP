@@ -192,6 +192,7 @@ fun MainNavigation(
                     navController.currentBackStackEntryFlow.collect {
                         if (it.destination.route == "main") {
                             Log.d("main-navigation", "subscribe")
+                            e.unsubscribe(ReceiptInfo.Success::class)
                             e.subscribe<ReceiptInfo.Success> { r ->
                                 GlobalBus.dropEvent(r::class)
 //                            delay(300)
