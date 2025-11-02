@@ -18,7 +18,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     // Received notification when app is in the foreground - forward to notification center
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         print("Showed notification with: \(notification.request.content.targetContentIdentifier)")
-        completionHandler(UNNotificationPresentationOptions.badge)
+        switch notification.request.content.targetContentIdentifier {
+        case "schedule": completionHandler(UNNotificationPresentationOptions.banner)
+        default: completionHandler(UNNotificationPresentationOptions.list)
+        }
     }
 
     // Handle notification action

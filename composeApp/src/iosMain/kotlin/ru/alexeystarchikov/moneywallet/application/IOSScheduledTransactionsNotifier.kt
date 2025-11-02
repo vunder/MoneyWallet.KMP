@@ -38,7 +38,7 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
             setBody(message)
             setSound(UNNotificationSound.defaultSound)
             setUserInfo(mapOf("deeplink" to deeplinkUrl))
-            setTargetContentIdentifier(deeplinkUrl)
+            setTargetContentIdentifier("schedule-auto-execute")
 //            setLaunchImageName(R.drawable.ic_stat_tile)
         }
 
@@ -64,7 +64,7 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
             setBody(message)
             setSound(UNNotificationSound.defaultSound)
             setUserInfo(mapOf("deeplink" to deeplinkUrl))
-            setTargetContentIdentifier(deeplinkUrl)
+            setTargetContentIdentifier("schedule-account-interest")
 //            setLaunchImageName(R.drawable.ic_stat_tile)
         }
 
@@ -94,7 +94,7 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
             setSubtitle(subMessage)
             setSound(UNNotificationSound.defaultSound)
             setUserInfo(mapOf("deeplink" to deeplinkUrl))
-            setTargetContentIdentifier(deeplinkUrl)
+            setTargetContentIdentifier("schedule")
 //            setLaunchImageName(R.drawable.ic_stat_tile)
         }
 
