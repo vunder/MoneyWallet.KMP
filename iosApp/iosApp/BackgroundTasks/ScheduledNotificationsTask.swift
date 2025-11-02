@@ -16,10 +16,10 @@ func scheduleScheduledTransactionsNotifications() {
             let calendar = Calendar.current
             let minute = calendar.component(.minute, from: date)
             let second = calendar.component(.second, from: date)
-            let hour = calendar.component(.hour, from: date)
-            let hourFraction = Int(3600 * 0.8) // 0.8 hour
+//            let hour = calendar.component(.hour, from: date)
+//            let hourFraction = Int(3600 * 0.8) // 0.8 hour
             let secondsToNextHour = (59 - minute) * 60 + (60 - second)
-            var hoursToSkipInSeconds = 0
+            let hoursToSkipInSeconds = 0
 //                if (hour > 21) {
 //                    // After 21 - scheduling to 8.8 next day
 //                    hoursToSkipInSeconds = (hour - 22 + 8) * 3600 + hourFraction
