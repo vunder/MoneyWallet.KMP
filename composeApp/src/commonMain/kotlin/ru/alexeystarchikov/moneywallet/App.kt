@@ -28,6 +28,8 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
@@ -58,6 +60,13 @@ fun App() {
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
         theme = appPrefs.themeFlow.first()
     }
+
+    CoroutineScope(Dispatchers.IO).launch {
+        val databasePreferenceAccessor = koin.get<DatabasePreferenceAccessor>()
+        if (databasePreferenceAccessor.autoRunDatabaseCheckFlow.first())
+            koin.get<BackgroundWorkerHelper>().runDatabaseMaintenancePeriodically()
+    }
+//    ScheduledTransactionsWorker.runPeriodically(this)
 
     AppTheme(useDarkTheme = theme?.toBool()) {
         koinInject<PermissionsController>().requestNotificationsPermissions()

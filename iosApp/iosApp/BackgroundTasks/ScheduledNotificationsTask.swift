@@ -2,7 +2,7 @@ import BackgroundTasks
 import SwiftUI
 import ComposeApp
 
-let scheduledTransactionsAppRefresh = "ru.alexeystarchikov.moneywallet.scheduled_transactions"
+private let scheduledTransactionsAppRefresh = "ru.alexeystarchikov.moneywallet.scheduled_transactions"
 
 func scheduleScheduledTransactionsNotifications() {
     BGTaskScheduler.shared.getPendingTaskRequests { requests in
@@ -50,10 +50,10 @@ func scheduleScheduledTransactionsNotifications() {
             return
         }
 
-        print("Request for \(scheduledTransactionsAppRefresh) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")")
+        print("Request for \(item?.identifier) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")")
         let content = UNMutableNotificationContent()
         content.title = "scheduled notifications"
-        content.body = "Request for \(scheduledTransactionsAppRefresh) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")"
+        content.body = "Request for \(item?.identifier) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")"
         content.targetContentIdentifier = "already - \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0)"
         content.userInfo["deeplink"] = "mwapp://main/schedule"
 

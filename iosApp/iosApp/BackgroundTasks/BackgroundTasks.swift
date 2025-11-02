@@ -22,6 +22,7 @@ func registerBackgroundTasks() {
     }
 
     registerScheduledTransactionsNotifications()
+    registerDatabaseMaintenance()
 
     IOSSynchronizationStatusProviderKt.triggerOnetimeSync = {
         print("calling triggerOnetimeSync in swift")
