@@ -28,7 +28,7 @@ func scheduleScheduledTransactionsNotifications() {
 //                    hoursToSkipInSeconds = (hour - 7) * 3600 + hourFraction
 //                }
             let timeWhenStart = Date.now.addingTimeInterval(TimeInterval(secondsToNextHour + hoursToSkipInSeconds))
-            print("Will run in \(secondsToNextHour) + \(hoursToSkipInSeconds) seconds: \(timeWhenStart)")
+            print("Scheduned transactions will run in \(secondsToNextHour) + \(hoursToSkipInSeconds) seconds: \(timeWhenStart)")
             request.earliestBeginDate = timeWhenStart
             do {
                 try BGTaskScheduler.shared.submit(request)

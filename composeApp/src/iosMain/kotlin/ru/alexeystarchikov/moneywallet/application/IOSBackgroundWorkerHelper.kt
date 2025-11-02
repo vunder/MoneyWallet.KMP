@@ -8,10 +8,13 @@ class IOSBackgroundWorkerHelper : BackgroundWorkerHelper {
     }
 
     override fun runDatabaseMaintenancePeriodically() {
-//        TODO("Not yet implemented")
+        scheduleDatabaseMaintenanceFunction()
     }
 
     override fun cancelDatabaseMaintenancePeriodically() {
-//        TODO("Not yet implemented")
+        cancelDatabaseMaintenanceFunction()
     }
 }
+
+lateinit var scheduleDatabaseMaintenanceFunction: () -> Unit
+lateinit var cancelDatabaseMaintenanceFunction: () -> Unit

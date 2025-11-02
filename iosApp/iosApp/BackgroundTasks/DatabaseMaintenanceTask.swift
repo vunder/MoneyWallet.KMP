@@ -4,7 +4,7 @@ import ComposeApp
 
 private let databaseMaintenanceAppRefresh = "ru.alexeystarchikov.moneywallet.database_maintenance"
 
-func scheduleDatabaseMaintenance() {
+private func scheduleDatabaseMaintenance() {
     BGTaskScheduler.shared.getPendingTaskRequests { requests in
         let item = requests.first {
             $0.identifier == databaseMaintenanceAppRefresh
@@ -24,7 +24,7 @@ func scheduleDatabaseMaintenance() {
                 hour: 12
             )
             let timeWhenStart = components.date!.advanced(by: 3600 * 24 * 2) // two days
-            print("Will run at: \(timeWhenStart.formatted())")
+            print("Maintenance will run at: \(timeWhenStart.formatted())")
             request.earliestBeginDate = timeWhenStart
             do {
                 try BGTaskScheduler.shared.submit(request)
@@ -59,6 +59,10 @@ func scheduleDatabaseMaintenance() {
     }
 }
 
+private func cancelDatabaseMaintenance() {
+    BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: databaseMaintenanceAppRefresh)
+}
+
 func registerDatabaseMaintenance() {
     BGTaskScheduler.shared.register(forTaskWithIdentifier: databaseMaintenanceAppRefresh, using: nil) { task in
         print("[BGTASK] Perform bg processing \(task.identifier)")
@@ -68,5 +72,11 @@ func registerDatabaseMaintenance() {
         IOSBackgroundRunnersKt.runDatabaseMaintenance()
         task.setTaskCompleted(success: true)
         scheduleDatabaseMaintenance()
+    }
+    IOSBackgroundWorkerHelperKt.scheduleDatabaseMaintenanceFunction = {
+        scheduleDatabaseMaintenance()
+    }
+    IOSBackgroundWorkerHelperKt.cancelDatabaseMaintenanceFunction = {
+        cancelDatabaseMaintenance()
     }
 }
