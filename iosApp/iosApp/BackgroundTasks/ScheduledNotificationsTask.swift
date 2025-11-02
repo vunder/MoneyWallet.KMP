@@ -32,18 +32,6 @@ func scheduleScheduledTransactionsNotifications() {
             request.earliestBeginDate = timeWhenStart
             do {
                 try BGTaskScheduler.shared.submit(request)
-
-                let content = UNMutableNotificationContent()
-                content.title = "scheduled notifications"
-                content.body = "Will run in \(secondsToNextHour) + \(hoursToSkipInSeconds) seconds: \(timeWhenStart)"
-                content.targetContentIdentifier = "request - \(secondsToNextHour)"
-
-                // show this notification five seconds from now
-                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 10.0, repeats: false)
-                let request = UNNotificationRequest(identifier: "reminderNotification", content: content, trigger: trigger)
-
-                // add our notification request
-                UNUserNotificationCenter.current().add(request)
             } catch {
                 print("Could not schedule scheduled transactions notifications task: \(error)")
             }
@@ -51,18 +39,6 @@ func scheduleScheduledTransactionsNotifications() {
         }
 
         print("Request for \(item?.identifier) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")")
-        let content = UNMutableNotificationContent()
-        content.title = "scheduled notifications"
-        content.body = "Request for \(item?.identifier) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")"
-        content.targetContentIdentifier = "already - \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0)"
-        content.userInfo["deeplink"] = "mwapp://main/schedule"
-
-        // show this notification five seconds from now
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 15.0, repeats: false)
-        let request = UNNotificationRequest(identifier: "reminderNotification", content: content, trigger: trigger)
-
-        // add our notification request
-        UNUserNotificationCenter.current().add(request)
     }
 }
 
