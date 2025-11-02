@@ -72,7 +72,7 @@ func registerScheduledTransactionsNotifications() {
         guard let task = task as? BGAppRefreshTask else {
             return
         }
-        ScheduledTransactionProcessorRunnerKt.run()
+        IOSBackgroundRunnersKt.runScheduledTransactions()
         task.setTaskCompleted(success: true)
         scheduleScheduledTransactionsNotifications()
     }
