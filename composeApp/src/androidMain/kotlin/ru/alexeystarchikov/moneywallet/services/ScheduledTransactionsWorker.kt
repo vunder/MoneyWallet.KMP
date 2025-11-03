@@ -9,7 +9,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -26,7 +25,6 @@ class ScheduledTransactionsWorker(
     context: Context,
     workerParams: WorkerParameters,
     wdb: IWorkDatabase,
-    private val database: MoneyWalletDatabase,
     private val scheduledTransactionProcessor: ScheduledTransactionProcessor
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     override suspend fun canDoWork(lastWork: Work?): Boolean {
@@ -39,7 +37,7 @@ class ScheduledTransactionsWorker(
     override suspend fun processWork(wdb: IWorkDatabase, work: Work): Result {
         setProgress(resultData)
         val lastRun = wdb.workDao.getLastRun(this::class.simpleName ?: "")
-        val notificationShowed = scheduledTransactionProcessor.process(database, lastRun)
+        val notificationShowed = scheduledTransactionProcessor.process(lastRun)
         if (notificationShowed)
             wdb.worklogDao.add(
                 Worklog(
