@@ -7,9 +7,6 @@ import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.new
-import kotlin.uuid.Uuid
 
 class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
     override fun init() {
@@ -37,6 +34,7 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
             setBody(message)
             setSound(UNNotificationSound.defaultSound)
             setUserInfo(mapOf("deeplink" to deeplinkUrl))
+            setThreadIdentifier("schedule")
 //            setLaunchImageName(R.drawable.ic_stat_tile)
         }
 
@@ -63,13 +61,13 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
             setSubtitle(summary)
             setSound(UNNotificationSound.defaultSound)
             setUserInfo(mapOf("deeplink" to deeplinkUrl))
+            setThreadIdentifier("schedule")
 //            setLaunchImageName(R.drawable.ic_stat_tile)
         }
 
         // show this notification five seconds from now
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(5.0, false)
-        val request =
-            UNNotificationRequest.requestWithIdentifier(Uuid.new().asString(), content, trigger)
+        val request = UNNotificationRequest.requestWithIdentifier(deeplinkUrl, content, trigger)
 
         // add our notification request
         UNUserNotificationCenter.currentNotificationCenter()
