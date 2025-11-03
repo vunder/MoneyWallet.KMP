@@ -43,6 +43,13 @@ class AndroidScheduledTransactionsNotifier(
         title: String,
         message: String
     ) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        )
+            return
+
         val activityIntent = Intent(
             Intent.ACTION_VIEW,
             deeplinkUrl.toUri()
@@ -63,13 +70,8 @@ class AndroidScheduledTransactionsNotifier(
             .setAutoCancel(true)
             .setContentText(message)
             .setContentIntent(contentIntent)
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-        )
-            NotificationManagerCompat.from(applicationContext)
-                .notify(id.hashCode(), builder.build())
+        NotificationManagerCompat.from(applicationContext)
+            .notify(id.hashCode(), builder.build())
     }
 
     private fun createNotificationBuilder(
@@ -93,6 +95,13 @@ class AndroidScheduledTransactionsNotifier(
         title: String,
         message: String
     ) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        )
+            return
+
         val activityIntent = Intent(
             Intent.ACTION_VIEW,
             deeplinkUrl.toUri()
@@ -113,13 +122,8 @@ class AndroidScheduledTransactionsNotifier(
             .setAutoCancel(true)
             .setContentText(message)
             .setContentIntent(contentIntent)
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-        )
-            NotificationManagerCompat.from(applicationContext)
-                .notify(id.hashCode(), builder.build())
+        NotificationManagerCompat.from(applicationContext)
+            .notify(id.hashCode(), builder.build())
     }
 
     override fun notifySchedule(
@@ -128,6 +132,13 @@ class AndroidScheduledTransactionsNotifier(
         message: String,
         subMessage: String
     ) {
+        if (ActivityCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        )
+            return
+
         // Create an Intent for the activity you want to start
         val resultIntent = Intent(Intent.ACTION_VIEW).apply {
             setData(deeplinkUrl.toUri())
@@ -154,13 +165,8 @@ class AndroidScheduledTransactionsNotifier(
                 Notification.BigTextStyle()
                     .bigText(message)
             )
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-        )
-            NotificationManagerCompat.from(applicationContext)
-                .notify(notificationId, builder.build())
+        NotificationManagerCompat.from(applicationContext)
+            .notify(notificationId, builder.build())
     }
 
     companion object {
