@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.application.AndroidAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.AndroidBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.AndroidBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.AndroidCustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.application.AndroidDatabaseMaintenanceNotifier
 import ru.alexeystarchikov.moneywallet.application.AndroidFileManager
 import ru.alexeystarchikov.moneywallet.application.AndroidPermissionsController
 import ru.alexeystarchikov.moneywallet.application.AndroidScheduledTransactionsNotifier
@@ -59,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DatabaseMaintenanceNotifier
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
@@ -104,6 +106,7 @@ actual val platformModule = module {
     singleOf(::NotificationsPreferencesSection).bind<PlatformSpecificPreferenceSection>()
 
     singleOf(::AndroidScheduledTransactionsNotifier).bind<ScheduledTransactionsNotifier>()
+    singleOf(::AndroidDatabaseMaintenanceNotifier).bind<DatabaseMaintenanceNotifier>()
 
     includes(androidModule)
 }
