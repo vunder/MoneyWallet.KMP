@@ -37,8 +37,7 @@ class AndroidScheduledTransactionsNotifier(
         notificationManager.createNotificationChannel(channel)
     }
 
-    override fun notifyAutoExecutedTransaction(
-        id: Uuid,
+    override fun notify(
         deeplinkUrl: String,
         title: String,
         message: String
@@ -59,7 +58,7 @@ class AndroidScheduledTransactionsNotifier(
         // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
         val contentIntent = PendingIntent.getActivity(
             applicationContext,
-            id.hashCode(),
+            deeplinkUrl.hashCode(),
             activityIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
@@ -71,7 +70,7 @@ class AndroidScheduledTransactionsNotifier(
             .setContentText(message)
             .setContentIntent(contentIntent)
         NotificationManagerCompat.from(applicationContext)
-            .notify(id.hashCode(), builder.build())
+            .notify(deeplinkUrl.hashCode(), builder.build())
     }
 
     private fun createNotificationBuilder(
@@ -89,48 +88,11 @@ class AndroidScheduledTransactionsNotifier(
         return builder
     }
 
-    override fun notifyAutoExecutedInterestTransaction(
-        id: Uuid,
+    override fun notifyBigText(
         deeplinkUrl: String,
         title: String,
-        message: String
-    ) {
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        )
-            return
-
-        val activityIntent = Intent(
-            Intent.ACTION_VIEW,
-            deeplinkUrl.toUri()
-        )
-        // Using different requestCode to avoid the same intent for all notifications
-        // Other way - set different action for activityIntent
-        // https://medium.com/@krossovochkin/android-notifications-overview-and-pitfalls-517d1118ec83
-        val contentIntent = PendingIntent.getActivity(
-            applicationContext,
-            id.hashCode(),
-            activityIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val builder = createNotificationBuilder(CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(title)
-            .setAutoCancel(true)
-            .setContentText(message)
-            .setContentIntent(contentIntent)
-        NotificationManagerCompat.from(applicationContext)
-            .notify(id.hashCode(), builder.build())
-    }
-
-    override fun notifySchedule(
-        deeplinkUrl: String,
-        title: String,
-        message: String,
-        subMessage: String
+        summary: String,
+        text: String
     ) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
@@ -158,12 +120,11 @@ class AndroidScheduledTransactionsNotifier(
             .setSmallIcon(R.drawable.ic_stat_tile)
             .setContentTitle(title)
             .setAutoCancel(true)
-            .setContentText(message)
-            .setSubText(subMessage)
             .setContentIntent(resultPendingIntent)
             .setStyle(
                 Notification.BigTextStyle()
-                    .bigText(message)
+                    .setSummaryText(summary)
+                    .bigText(text)
             )
         NotificationManagerCompat.from(applicationContext)
             .notify(notificationId, builder.build())

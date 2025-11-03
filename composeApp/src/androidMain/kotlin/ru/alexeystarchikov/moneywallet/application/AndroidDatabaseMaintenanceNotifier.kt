@@ -13,7 +13,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.DatabaseMaintenanceNotifier
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import kotlin.random.Random
 
 class AndroidDatabaseMaintenanceNotifier(
@@ -55,7 +54,7 @@ class AndroidDatabaseMaintenanceNotifier(
             activityIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val builder = createNotificationBuilder(DatabaseMaintenanceWorker.Companion.CHANNEL_ID)
+        val builder = createNotificationBuilder(CHANNEL_ID)
             .setContentTitle(title)
             .setAutoCancel(true)
             .setStyle(
@@ -74,7 +73,7 @@ class AndroidDatabaseMaintenanceNotifier(
             ) != PackageManager.PERMISSION_GRANTED
         ) return
 
-        val builder = createNotificationBuilder(DatabaseMaintenanceWorker.CHANNEL_ID)
+        val builder = createNotificationBuilder(CHANNEL_ID)
             .setContentTitle(title)
             .setContentText(message)
             .setAutoCancel(true)

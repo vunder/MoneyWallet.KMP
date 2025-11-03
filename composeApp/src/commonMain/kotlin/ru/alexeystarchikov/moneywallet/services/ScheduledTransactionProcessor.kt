@@ -87,8 +87,7 @@ class ScheduledTransactionProcessor(
         val transaction = database.transactionDao.get(id)
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
-        notifier.notifyAutoExecutedTransaction(
-            id,
+        notifier.notify(
             "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}",
             getString(Res.string.notifications_schedule_execution_title),
             getString(
@@ -176,8 +175,7 @@ class ScheduledTransactionProcessor(
         val transaction = database.transactionDao.get(id)
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
-        notifier.notifyAutoExecutedTransaction(
-            id,
+        notifier.notify(
             "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}",
             getString(Res.string.notifications_schedule_interest_title),
             getString(
@@ -305,11 +303,11 @@ class ScheduledTransactionProcessor(
             }
 
             val summary = titles.joinToString("; ") { "$it ${messages[it]!!.joinToString(", ")}" }
-            notifier.notifySchedule(
+            notifier.notifyBigText(
                 "mwapp://main/schedule",
                 getString(Res.string.notifications_schedule_reminder_title),
-                summary,
-                info.joinToString(", ")
+                info.joinToString(", "),
+                summary
             )
             return true
         }

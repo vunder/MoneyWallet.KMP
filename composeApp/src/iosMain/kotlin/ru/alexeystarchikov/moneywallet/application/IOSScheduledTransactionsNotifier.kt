@@ -27,8 +27,7 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
 //        notificationManager.createNotificationChannel(channel)
     }
 
-    override fun notifyAutoExecutedTransaction(
-        id: Uuid,
+    override fun notify(
         deeplinkUrl: String,
         title: String,
         message: String
@@ -38,63 +37,32 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
             setBody(message)
             setSound(UNNotificationSound.defaultSound)
             setUserInfo(mapOf("deeplink" to deeplinkUrl))
-            setTargetContentIdentifier("schedule-auto-execute")
 //            setLaunchImageName(R.drawable.ic_stat_tile)
         }
 
         // show this notification five seconds from now
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(5.0, false)
-        val request = UNNotificationRequest.requestWithIdentifier(id.asString(), content, trigger)
+        val request = UNNotificationRequest.requestWithIdentifier(deeplinkUrl, content, trigger)
 
         // add our notification request
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
-                Log.e("IOSScheduledTransactionsNotifier", "notifyAutoExecutedTransaction: $error")
+                Log.e("IOSScheduledTransactionsNotifier", "notify: $error")
             }
     }
 
-    override fun notifyAutoExecutedInterestTransaction(
-        id: Uuid,
+    override fun notifyBigText(
         deeplinkUrl: String,
         title: String,
-        message: String
+        summary: String,
+        text: String
     ) {
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
-            setBody(message)
+            setBody(text)
+            setSubtitle(summary)
             setSound(UNNotificationSound.defaultSound)
             setUserInfo(mapOf("deeplink" to deeplinkUrl))
-            setTargetContentIdentifier("schedule-account-interest")
-//            setLaunchImageName(R.drawable.ic_stat_tile)
-        }
-
-        // show this notification five seconds from now
-        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(5.0, false)
-        val request = UNNotificationRequest.requestWithIdentifier(id.asString(), content, trigger)
-
-        // add our notification request
-        UNUserNotificationCenter.currentNotificationCenter()
-            .addNotificationRequest(request) { error ->
-                Log.e(
-                    "IOSScheduledTransactionsNotifier",
-                    "notifyAutoExecutedInterestTransaction: $error"
-                )
-            }
-    }
-
-    override fun notifySchedule(
-        deeplinkUrl: String,
-        title: String,
-        message: String,
-        subMessage: String
-    ) {
-        val content = UNMutableNotificationContent().apply {
-            setTitle(title)
-            setBody(message)
-            setSubtitle(subMessage)
-            setSound(UNNotificationSound.defaultSound)
-            setUserInfo(mapOf("deeplink" to deeplinkUrl))
-            setTargetContentIdentifier("schedule")
 //            setLaunchImageName(R.drawable.ic_stat_tile)
         }
 
@@ -106,7 +74,7 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
         // add our notification request
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
-                Log.e("IOSScheduledTransactionsNotifier", "notifySchedule: $error")
+                Log.e("IOSScheduledTransactionsNotifier", "notifyBigText: $error")
             }
     }
 }

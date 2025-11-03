@@ -4,13 +4,6 @@ import kotlin.uuid.Uuid
 
 interface ScheduledTransactionsNotifier {
     fun init()
-    fun notifyAutoExecutedTransaction(id: Uuid, deeplinkUrl: String, title: String, message: String)
-    fun notifyAutoExecutedInterestTransaction(
-        id: Uuid,
-        deeplinkUrl: String,
-        title: String,
-        message: String
-    )
-
-    fun notifySchedule(deeplinkUrl: String, title: String, message: String, subMessage: String)
+    fun notify(deeplinkUrl: String, title: String, message: String)
+    fun notifyBigText(deeplinkUrl: String, title: String, summary: String, text: String)
 }
