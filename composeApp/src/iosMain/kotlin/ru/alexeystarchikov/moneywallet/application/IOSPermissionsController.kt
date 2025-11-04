@@ -1,5 +1,11 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
 import platform.AppTrackingTransparency.ATTrackingManager
 import platform.Contacts.CNAuthorizationStatus
 import platform.Contacts.CNAuthorizationStatusAuthorized
@@ -25,10 +31,12 @@ import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionCarPlay
 import platform.UserNotifications.UNAuthorizationOptionSound
+import platform.UserNotifications.UNAuthorizationStatusAuthorized
 import platform.UserNotifications.UNAuthorizationStatusNotDetermined
 import platform.UserNotifications.UNUserNotificationCenter
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+import kotlin.coroutines.CoroutineContext
 
 enum class PermissionState {
 
@@ -60,6 +68,18 @@ class IOSPermissionsController : PermissionsController, AutoCloseable {
     override fun openAppSettings() {
         val settingsUrl: NSURL = NSURL.URLWithString(UIApplicationOpenSettingsURLString)!!
         UIApplication.sharedApplication.openURL(settingsUrl, mapOf<Any?, Any>(), null)
+    }
+
+    override fun canShowNotifications(): Flow<Boolean> {
+        val channel = Channel<Boolean>()
+        UNUserNotificationCenter.currentNotificationCenter()
+            .getNotificationSettingsWithCompletionHandler { status ->
+                val statusResult = status?.authorizationStatus ?: UNAuthorizationStatusNotDetermined
+                CoroutineScope(Dispatchers.Unconfined).launch {
+                    channel.send(statusResult == UNAuthorizationStatusAuthorized)
+                }
+            }
+        return channel.receiveAsFlow()
     }
 
     override fun requestNotificationsPermissions() {

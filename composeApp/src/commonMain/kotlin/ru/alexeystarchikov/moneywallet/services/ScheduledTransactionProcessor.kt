@@ -1,0 +1,410 @@
+package ru.alexeystarchikov.moneywallet.services
+
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.flow.first
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.atTime
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import me.kosert.flowbus.GlobalBus
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.notifications_schedule_execution_message
+import moneywallet.composeapp.generated.resources.notifications_schedule_execution_title
+import moneywallet.composeapp.generated.resources.notifications_schedule_interest_memo
+import moneywallet.composeapp.generated.resources.notifications_schedule_interest_message
+import moneywallet.composeapp.generated.resources.notifications_schedule_interest_tax_memo
+import moneywallet.composeapp.generated.resources.notifications_schedule_interest_title
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_day_after_tomorrow
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_day_before_yesterday
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_days_ago
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_days_later
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_execute_count
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_expired_count
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_title
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_today
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_today_count
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_tomorrow
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_yesterday
+import org.jetbrains.compose.resources.getString
+import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.PermissionsController
+import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.execute
+import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.roundBy
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
+import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import kotlin.math.abs
+import kotlin.math.roundToInt
+import kotlin.uuid.Uuid
+
+class ScheduledTransactionProcessor(
+    private val memoProcessor: MemoProcessor,
+    private val calculateInterestUseCase: CalculateInterestUseCase,
+    private val widgetHelper: WidgetHelper,
+    private val notifier: ScheduledTransactionsNotifier,
+    private val permissionsController: PermissionsController
+) {
+    private val minDateTime = LocalDateTime(1900, 1, 1, 0, 0)
+
+    suspend fun process(database: IMoneyWalletDatabase, lastRun: LocalDateTime?): Boolean {
+        notifier.init()
+        processAutoExecution(database)
+        processAccountInterestExecution(database)
+        return processScheduleNotifications(database, lastRun ?: minDateTime)
+    }
+
+    private suspend fun processAutoExecution(database: IMoneyWalletDatabase) {
+        // Shifting to one day ahead to get rid of time o day comparison
+        val tomorrow = currentLocalDateTime().date
+            .plus(1, DateTimeUnit.DAY)
+            .atTime(0, 0)
+        val schedules = database.scheduledTransactionDao.getSchedule()
+        for (scheduledTransaction in schedules) {
+            if (scheduledTransaction.nextPayDate > tomorrow || !scheduledTransaction.isExecuteAutomatically)
+                continue
+
+            val id = scheduledTransaction.execute(database, memoProcessor, automatically = true)
+            val transactionNotification =
+                ModelFactory.toNotification(database, database.transactionDao.get(id))!!
+            GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
+            notifyAutoExecutedTransaction(id, database)
+        }
+    }
+
+    private suspend fun notifyAutoExecutedTransaction(id: Uuid, database: IMoneyWalletDatabase) {
+        val transaction = database.transactionDao.get(id)
+        val currency =
+            database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
+        notifier.notifyAutoExecutedTransaction(
+            id,
+            "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}",
+            getString(Res.string.notifications_schedule_execution_title),
+            getString(
+                Res.string.notifications_schedule_execution_message,
+                currency.amountToText(transaction.amount)
+            )
+        )
+    }
+
+    private suspend fun processAccountInterestExecution(database: IMoneyWalletDatabase) {
+        val schedules = database.scheduledTransactionDao.getAccountInterestSchedule()
+        for (scheduledTransaction in schedules) {
+            val account =
+                database.accountDao.get(scheduledTransaction.accountId) ?: Account.UNKNOWN
+            // Interest payment
+            val interestRate =
+                AccountHelper.getValue(
+                    account.additionalInfo,
+                    Account.INTEREST_RATE_INFO,
+                    .0
+                )
+            val prevDate = scheduledTransaction.nextPayDate.date.minus(1, DateTimeUnit.MONTH)
+            val interest = calculateInterestUseCase(
+                scheduledTransaction.accountId,
+                interestRate,
+                prevDate,
+                scheduledTransaction.nextPayDate.date.plus(1, DateTimeUnit.DAY)
+            )
+            val currency = database.currencyDao.getForAccount(scheduledTransaction.accountId)
+                ?: Currency.UNKNOWN
+            val scheduleToExecute = scheduledTransaction.copy(
+                amount = interest.roundBy(currency.digits),
+                memo = getString(Res.string.notifications_schedule_interest_memo, interestRate)
+            )
+            val id = scheduleToExecute.execute(
+                database,
+                memoProcessor,
+                automatically = true,
+                mutator = { it.date = scheduleToExecute.nextPayDate }
+            )
+            val interestTransaction = database.transactionDao.get(id)!!
+            val transactionNotification =
+                ModelFactory.toNotification(database, interestTransaction)!!
+            GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
+            // Tax payment
+            val incomeTax =
+                AccountHelper.getValue(account.additionalInfo, Account.INCOME_TAX, .0)
+            if (abs(incomeTax) > 1e-6) {
+                val taxesTransaction = TransactionFactory
+                    .fromScheduledTransaction(scheduledTransaction, database, memoProcessor)
+                    .copy(
+                        date = interestTransaction.date.date
+                            .atTime(
+                                LocalTime.fromSecondOfDay(
+                                    interestTransaction.date.time.toSecondOfDay() + 1
+                                )
+                            ),
+                        amount = interest.abs().negate()
+                            .multiply(BigDecimal.fromDouble(incomeTax / 100.0))
+                            .roundBy(currency.digits),
+                        memo = getString(
+                            Res.string.notifications_schedule_interest_tax_memo,
+                            incomeTax
+                        )
+                    ).apply {
+                        this.id = Uuid.new()
+                    }
+                database.transactionDao.add(taxesTransaction)
+                val taxesTransactionNotification =
+                    ModelFactory.toNotification(database, taxesTransaction)!!
+                GlobalBus.post(TransactionNotificationPair(null, taxesTransactionNotification))
+            }
+
+            notifyAutoExecutedInterestTransaction(id, database)
+        }
+        if (schedules.isNotEmpty()) {
+            widgetHelper.updateAllWidgets(updateAccounts = true)
+        }
+    }
+
+    private suspend fun notifyAutoExecutedInterestTransaction(
+        id: Uuid,
+        database: IMoneyWalletDatabase
+    ) {
+        val transaction = database.transactionDao.get(id)
+        val currency =
+            database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
+        notifier.notifyAutoExecutedTransaction(
+            id,
+            "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}",
+            getString(Res.string.notifications_schedule_interest_title),
+            getString(
+                Res.string.notifications_schedule_interest_message,
+                currency.amountToText(transaction.amount)
+            )
+        )
+    }
+
+    /**
+     * @return True if some notification was issued
+     */
+    private suspend fun processScheduleNotifications(
+        database: IMoneyWalletDatabase,
+        lastRun: LocalDateTime
+    ): Boolean {
+        if (!permissionsController.canShowNotifications().first())
+            return false
+
+        // Do not process when time is not good
+        if (!isTimeForScheduledNotification(1, 0, 0, currentLocalDateTime(), lastRun))
+            return false
+
+        val now = currentLocalDateTime()
+        val today = now.date.atTime(0, 0)
+
+        // Shifting to one day ahead to get rid of time o day comparison
+        val tomorrow = now.date.plus(1, DateTimeUnit.DAY).atTime(0, 0)
+
+        // Shifting to two days ahead to get rid of time o day comparison
+        val futureDate = tomorrow.date.plus(2, DateTimeUnit.DAY).atTime(0, 0)
+
+        val todayLocal = currentLocalDateTime().date
+
+        val schedules =
+            database.scheduledTransactionDao.getSchedule().filter { it.nextPayDate < futureDate }
+        var expiredCount = 0
+        var executeCount = 0
+        var todayCount = 0
+        val messages = HashMap<String, MutableList<String>>()
+        val titles = mutableListOf<String>()
+        for (schedule in schedules) {
+            when {
+                schedule.nextPayDate > tomorrow ->
+                    ++executeCount
+
+                schedule.nextPayDate > today ->
+                    // Today's transaction
+                    ++todayCount
+
+                else ->
+                    // Expired transaction
+                    ++expiredCount
+            }
+
+            val currency =
+                database.currencyDao.getForAccount(schedule.accountId) ?: Currency.UNKNOWN
+            //
+            val days = todayLocal.daysUntil(schedule.nextPayDate.date)
+            //
+            val title = when {
+                days < -2 ->
+                    // %d days expired
+                    getString(Res.string.notifications_schedule_reminder_days_ago, abs(days))
+
+                days == -2 ->
+                    getString(Res.string.notifications_schedule_reminder_day_before_yesterday)
+
+                days == -1 ->
+                    getString(Res.string.notifications_schedule_reminder_yesterday)
+
+                days == 0 ->
+                    getString(Res.string.notifications_schedule_reminder_today)
+
+                days == 1 ->
+                    getString(Res.string.notifications_schedule_reminder_tomorrow)
+
+                days == 2 ->
+                    getString(Res.string.notifications_schedule_reminder_day_after_tomorrow)
+
+                else ->
+                    getString(Res.string.notifications_schedule_reminder_days_later, days)
+            }
+            val amount = currency.amountToText(schedule.amount)
+            var list = messages[title]
+            if (list == null) {
+                list = mutableListOf()
+                titles.add(title)
+                messages[title] = list
+            }
+            list.add(amount)
+        }
+        if (isTimeForScheduledNotification(
+                expiredCount,
+                executeCount,
+                todayCount,
+                now,
+                lastRun
+            ) && messages.isNotEmpty()
+        ) {
+            val info = ArrayList<String>()
+            if (expiredCount > 0) {
+                info.add(
+                    getString(
+                        Res.string.notifications_schedule_reminder_expired_count,
+                        expiredCount
+                    )
+                )
+            }
+            if (todayCount > 0) {
+                info.add(
+                    getString(
+                        Res.string.notifications_schedule_reminder_today_count,
+                        todayCount
+                    )
+                )
+            }
+            if (executeCount > 0) {
+                info.add(
+                    getString(
+                        Res.string.notifications_schedule_reminder_execute_count,
+                        executeCount
+                    )
+                )
+            }
+
+            val summary = titles.joinToString("; ") { "$it ${messages[it]!!.joinToString(", ")}" }
+            notifier.notifySchedule(
+                "mwapp://main/schedule",
+                getString(Res.string.notifications_schedule_reminder_title),
+                summary,
+                info.joinToString(", ")
+            )
+            return true
+        }
+
+        return false
+    }
+
+    private fun isTimeForScheduledNotification(
+        expired: Int,
+        execute: Int,
+        today: Int,
+        currentDateTime: LocalDateTime,
+        lastRunDateTime: LocalDateTime
+    ): Boolean {
+        val currentHour = currentDateTime.hour
+        if (expired + execute + today < 0 || currentHour < 7 || currentHour > 21)
+            return false
+
+        val anHourAhead = lastRunDateTime.time.apply { LocalTime((hour + 1) % 24, minute, second) }
+        if (lastRunDateTime != minDateTime
+            && anHourAhead > currentDateTime.time
+            && isTheBestForScheduledNotification(expired, execute, today, lastRunDateTime)
+        ) {
+            //Last time there was notification
+            return false
+        } else if (isTheBestForScheduledNotification(expired, execute, today, currentDateTime)) {
+            //Now fits is half-hour around necessary hour values
+            return true
+        } else if (lastRunDateTime != minDateTime
+            && isNecessaryForScheduledNotification(expired, execute, today, currentDateTime)
+            && isNecessaryForScheduledNotification(expired, execute, today, lastRunDateTime)
+            && anHourAhead > currentDateTime.time
+        ) //No execution last time, no execution right now, but both times are around necessary hour value
+        {
+            return true
+        }
+        return false
+    }
+
+    private fun isTheBestForScheduledNotification(
+        expired: Int,
+        execute: Int,
+        today: Int,
+        date: LocalDateTime
+    ): Boolean {
+        val hours = date.hour + date.minute / 60.0
+        val limit = 0.5 //30 minutes interval
+
+        return when {
+            expired > 0 ->
+                //9:00, 12:00, 15:00, 18:00, 21:00
+                abs(hours - 9) < limit
+                        || abs(hours - 12) < limit
+                        || abs(hours - 15) < limit
+                        || abs(hours - 18) < limit
+                        || abs(hours - 21) < limit
+
+            today > 0 ->
+                //12:00, 18:00
+                abs(hours - 12) < limit || abs(hours - 18) < limit
+
+            execute > 0 ->
+                //12:00
+                abs(hours - 12) < limit
+
+            else -> false
+        }
+    }
+
+    private fun isNecessaryForScheduledNotification(
+        expired: Int,
+        execute: Int,
+        today: Int,
+        date: LocalDateTime
+    ): Boolean {
+        // Getting hours rounding by 30 minutes
+        //   18:30 -> 19:00
+        //   19:29 -> 19:00
+        val hours =
+            (date.hour + date.minute / 60.0).roundToInt()
+
+        return when {
+            expired > 0 ->
+                //9:00, 12:00, 15:00, 18:00, 21:00
+                hours == 9 || hours == 12 || hours == 15 || hours == 18 || hours == 21
+
+            today > 0 ->
+                //12:00, 15:00, 18:00
+                hours == 12 || hours == 18
+
+            execute > 0 ->
+                //12:00
+                hours == 12
+
+            else -> false
+        }
+    }
+}

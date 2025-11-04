@@ -12,6 +12,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import kotlin.uuid.Uuid
@@ -26,6 +28,14 @@ class AndroidPermissionsController(
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         context.startActivity(intent)
+    }
+
+    override fun canShowNotifications(): Flow<Boolean> {
+        val notificationsAllowed = ActivityCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) != PackageManager.PERMISSION_GRANTED
+        return flowOf(notificationsAllowed)
     }
 
     override fun requestNotificationsPermissions() {

@@ -1,8 +1,11 @@
 package ru.alexeystarchikov.moneywallet.domain
 
+import kotlinx.coroutines.flow.Flow
+
 interface PermissionsController {
     fun openAppSettings()
 
+    fun canShowNotifications(): Flow<Boolean>
     fun requestNotificationsPermissions()
 
     fun hasContactsPermission(): Boolean

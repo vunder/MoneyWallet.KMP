@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>BGTaskSchedulerPermittedIdentifiers</key>
+    <array>
+        <string>ru.alexeystarchikov.moneywallet.database_synchronization</string>
+        <string>ru.alexeystarchikov.moneywallet.database_synchronization_once</string>
+        <string>ru.alexeystarchikov.moneywallet.scheduled_transactions</string>
+    </array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -20,10 +26,6 @@
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
     <string>$(APP_VERSION_SHORT)</string>
-    <key>CFBundleVersion</key>
-    <string>$(APP_VERSION)</string>
-    <key>NSHumanReadableCopyright</key>
-    <string>$(APP_COPYRIGHT)</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>
@@ -34,6 +36,8 @@
 			</array>
 		</dict>
 	</array>
+    <key>CFBundleVersion</key>
+    <string>$(APP_VERSION)</string>
     <key>LSApplicationQueriesSchemes</key>
     <array>
         <string>msauthv2</string>
@@ -41,17 +45,23 @@
     </array>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+    <key>MEASURE_API_KEY</key>
+    <string>$(MEASURE_API_KEY)</string>
+    <key>MEASURE_API_URL</key>
+    <string>$(MEASURE_API_URL)</string>
+    <key>NSCameraUsageDescription</key>
+    <string>Requires Camera for QR-Code Scanning</string>
 	<key>NSContactsUsageDescription</key>
-    <string>So the user can select payment contact&apos;s name from the existing address book
+    <string>So the user can select payment contact's name from the existing address book
     </string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>So the user can restrict access to the app</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>$(APP_COPYRIGHT)</string>
 	<key>NSLocationUsageDescription</key>
 	<string>So the user can add information at what place the payment was made</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>So the user can add information at what place the payment was made</string>
-    <key>NSCameraUsageDescription</key>
-    <string>Requires Camera for QR-Code Scanning</string>
     <key>NSUserTrackingUsageDescription</key>
     <string>Collect app usage to improve user experience</string>
 	<key>UIApplicationSceneManifest</key>
@@ -59,6 +69,29 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+    <key>UIApplicationShortcutItems</key>
+    <array>
+        <dict>
+            <key>UIApplicationShortcutItemIconType</key>
+            <string>UIApplicationShortcutIconTypeAdd</string>
+            <key>UIApplicationShortcutItemTitle</key>
+            <string>Create transaction</string>
+            <key>UIApplicationShortcutItemType</key>
+            <string>AddTransactionAction</string>
+            <key>UIApplicationShortcutItemUserInfo</key>
+            <dict>
+                <key>url</key>
+                <string>mwapp://transaction-edit</string>
+            </dict>
+        </dict>
+    </array>
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>processing</string>
+        <string>fetch</string>
+    </array>
+    <key>UIFileSharingEnabled</key>
+    <true />
 	<key>UILaunchScreen</key>
 	<dict/>
 	<key>UIRequiredDeviceCapabilities</key>
@@ -78,27 +111,5 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
-    <key>UIFileSharingEnabled</key>
-    <true />
-    <key>MEASURE_API_KEY</key>
-    <string>$(MEASURE_API_KEY)</string>
-    <key>MEASURE_API_URL</key>
-    <string>$(MEASURE_API_URL)</string>
-    <key>UIApplicationShortcutItems</key>
-    <array>
-        <dict>
-            <key>UIApplicationShortcutItemType</key>
-            <string>AddTransactionAction</string>
-            <key>UIApplicationShortcutItemTitle</key>
-            <string>Create transaction</string>
-            <key>UIApplicationShortcutItemIconType</key>
-            <string>UIApplicationShortcutIconTypeAdd</string>
-            <key>UIApplicationShortcutItemUserInfo</key>
-            <dict>
-                <key>url</key>
-                <string>mwapp://transaction-edit</string>
-            </dict>
-        </dict>
-    </array>
 </dict>
 </plist>

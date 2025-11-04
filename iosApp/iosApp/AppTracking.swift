@@ -1,0 +1,74 @@
+import ComposeApp
+import AppTrackingTransparency
+import Measure
+
+func registerAppTracking() {
+    guard let pListDict: [String: Any] = Bundle.main.infoDictionary else {
+        fatalError("PList file not found")
+    }
+
+    AppTracker.shared.setMeasureStop(callback: {
+        Measure.stop()
+    })
+    AppTracker.shared.setMeasureStart(callback: {
+        Measure.start()
+    })
+    AppTracker.shared.setMeasureInit(callback: { (analyticReports: KotlinBoolean, crashReports: KotlinBoolean) -> Void in
+        let config = BaseMeasureConfig(
+            enableLogging: true,
+            samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
+            traceSamplingRate: 1,
+            trackHttpHeaders: true,
+            trackHttpBody: true,
+            autoStart: crashReports.boolValue,
+            trackViewControllerLoadTime: true,
+            screenshotMaskLevel: ScreenshotMaskLevel.allTextAndMedia
+        )
+        let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
+        let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
+        let clientInfo = ClientInfo(apiKey: measureApiKey, apiUrl: measureApiUrl)
+        Measure.initialize(with: clientInfo, config: config)
+    })
+    AppTracker.shared.setTrackEventWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
+        var attrs: [String: AttributeValue] = [:]
+        for (key, value) in attributes {
+            attrs[key] = AttributeValue.string(value)
+        }
+        Measure.trackEvent(
+            name: name,
+            attributes: attrs
+        )
+    })
+    AppTracker.shared.setTrackErrorWithMeasure(callback: { (error: KotlinThrowable, attributes: [String: String]) -> Void in
+        var attrs: [String: AttributeValue] = [:]
+        for (key, value) in attributes {
+            attrs[key] = AttributeValue.string(value)
+        }
+        Measure.trackError(
+            error.asError(),
+            attributes: attrs,
+            collectStackTraces: true
+        )
+    })
+    AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
+        var attrs: [String: AttributeValue] = [:]
+        for (key, value) in attributes {
+            attrs[key] = AttributeValue.string(value)
+        }
+        Measure.trackScreenView(name, attributes: attrs)
+    })
+    IOSPermissionsControllerKt.requestAppTracking = { (callback: @escaping (KotlinBoolean?) -> KotlinUnit) -> Void in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            print("[ATTrackingManager] will request permission")
+            ATTrackingManager.requestTrackingAuthorization { status in
+                print("[ATTrackingManager] request result is \(status)")
+                if (status == .notDetermined) {
+                    let _ = callback(nil)
+                } else {
+                    let allowed = status == .authorized
+                    let _ = callback(KotlinBoolean(bool: allowed))
+                }
+            }
+        }
+    }
+}
