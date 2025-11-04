@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.coroutines.runBlocking
+import ru.alexeystarchikov.moneywallet.IOSPlatform
 import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -53,6 +54,7 @@ fun runDatabaseMaintenance() {
     )
     val widgetHelper = IOSWidgetHelper()
     val notifier = IOSDatabaseMaintenanceNotifier()
+    val platform = IOSPlatform()
     print("IOSBackgroundRunners.runDatabaseMaintenance()")
     runBlocking {
         DatabaseMaintenanceProcessor(
@@ -60,6 +62,7 @@ fun runDatabaseMaintenance() {
             dashboardStorage,
             widgetHelper,
             notifier,
-        ).process()
+            platform
+        ).process(false)
     }
 }
