@@ -17,16 +17,17 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
     // Received notification when app is in the foreground - forward to notification center
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        print("Showed notification with: \(notification.request.content.targetContentIdentifier)")
-        switch notification.request.content.targetContentIdentifier {
+        print("Showed notification with: \(notification.request.content.threadIdentifier)")
+        switch notification.request.content.threadIdentifier {
         case "schedule": completionHandler(UNNotificationPresentationOptions.banner)
+        case "database-maintenance": completionHandler(UNNotificationPresentationOptions.banner)
         default: completionHandler(UNNotificationPresentationOptions.list)
         }
     }
 
     // Handle notification action
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-        print("Received notification with: \(response.notification.request.content.targetContentIdentifier)")
+        print("Received notification with: \(response.notification.request.content.threadIdentifier)")
         guard let deepLink = response.notification.request.content.userInfo["deeplink"] as? String else {
             completionHandler()
             return

@@ -25,7 +25,7 @@ class IOSDatabaseMaintenanceNotifier() : DatabaseMaintenanceNotifier {
         }
 
         // show this notification five seconds from now
-        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(5.0, false)
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
         val request = UNNotificationRequest.requestWithIdentifier(
             Random.nextInt().toString(),
             content,
@@ -52,7 +52,7 @@ class IOSDatabaseMaintenanceNotifier() : DatabaseMaintenanceNotifier {
         }
 
         // show this notification five seconds from now
-        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(5.0, false)
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
         val request = UNNotificationRequest.requestWithIdentifier(deeplink, content, trigger)
 
         // add our notification request

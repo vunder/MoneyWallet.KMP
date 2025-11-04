@@ -39,7 +39,7 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
         }
 
         // show this notification five seconds from now
-        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(5.0, false)
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(1.0, false)
         val request = UNNotificationRequest.requestWithIdentifier(deeplinkUrl, content, trigger)
 
         // add our notification request
@@ -66,7 +66,7 @@ class IOSScheduledTransactionsNotifier() : ScheduledTransactionsNotifier {
         }
 
         // show this notification five seconds from now
-        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(5.0, false)
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(1.0, false)
         val request = UNNotificationRequest.requestWithIdentifier(deeplinkUrl, content, trigger)
 
         // add our notification request
