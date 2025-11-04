@@ -1,7 +1,8 @@
 import BackgroundTasks
+import SwiftUI
 import ComposeApp
 
-let scheduledTransactionsAppRefresh = "ru.alexeystarchikov.moneywallet.scheduled_transactions"
+private let scheduledTransactionsAppRefresh = "ru.alexeystarchikov.moneywallet.scheduled_transactions"
 
 func scheduleScheduledTransactionsNotifications() {
     BGTaskScheduler.shared.getPendingTaskRequests { requests in
@@ -15,10 +16,10 @@ func scheduleScheduledTransactionsNotifications() {
             let calendar = Calendar.current
             let minute = calendar.component(.minute, from: date)
             let second = calendar.component(.second, from: date)
-            let hour = calendar.component(.hour, from: date)
-            let hourFraction = Int(3600 * 0.8) // 0.8 hour
+//            let hour = calendar.component(.hour, from: date)
+//            let hourFraction = Int(3600 * 0.8) // 0.8 hour
             let secondsToNextHour = (59 - minute) * 60 + (60 - second)
-            var hoursToSkipInSeconds = 0
+            let hoursToSkipInSeconds = 0
 //                if (hour > 21) {
 //                    // After 21 - scheduling to 8.8 next day
 //                    hoursToSkipInSeconds = (hour - 22 + 8) * 3600 + hourFraction
@@ -27,7 +28,7 @@ func scheduleScheduledTransactionsNotifications() {
 //                    hoursToSkipInSeconds = (hour - 7) * 3600 + hourFraction
 //                }
             let timeWhenStart = Date.now.addingTimeInterval(TimeInterval(secondsToNextHour + hoursToSkipInSeconds))
-            print("Will run in \(secondsToNextHour) + \(hoursToSkipInSeconds) seconds: \(timeWhenStart)")
+            print("Scheduled transactions will run in \(secondsToNextHour) + \(hoursToSkipInSeconds) seconds: \(timeWhenStart)")
             request.earliestBeginDate = timeWhenStart
             do {
                 try BGTaskScheduler.shared.submit(request)
@@ -37,7 +38,7 @@ func scheduleScheduledTransactionsNotifications() {
             return
         }
 
-        print("Request for \(scheduledTransactionsAppRefresh) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")")
+        print("Request for \(item?.identifier) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")")
     }
 }
 
@@ -47,7 +48,7 @@ func registerScheduledTransactionsNotifications() {
         guard let task = task as? BGAppRefreshTask else {
             return
         }
-        ScheduledTransactionProcessorRunnerKt.run()
+        IOSBackgroundRunnersKt.runScheduledTransactions()
         task.setTaskCompleted(success: true)
         scheduleScheduledTransactionsNotifications()
     }

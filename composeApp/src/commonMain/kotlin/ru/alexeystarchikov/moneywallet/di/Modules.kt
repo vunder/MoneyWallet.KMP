@@ -93,6 +93,7 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.S
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
+import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.LicenseServiceImpl
@@ -173,6 +174,7 @@ val sharedModule = module {
     }
     factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
     factoryOf(::ScheduledTransactionProcessor)
+    factoryOf(::DatabaseMaintenanceProcessor)
 }
 
 val transactionProcessingModule = module {

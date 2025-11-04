@@ -17,13 +17,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.app.NotificationManagerCompat
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.AndroidDatabaseMaintenanceNotifier
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.BackupWorker
-import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 
@@ -38,7 +38,7 @@ fun NotificationsPreferencesContent(modifier: Modifier = Modifier) {
     val synchronization =
         notificationsManager.getNotificationChannel(SynchronizationWorker.CHANNEL_ID)
     val databaseCheck =
-        notificationsManager.getNotificationChannel(DatabaseMaintenanceWorker.CHANNEL_ID)
+        notificationsManager.getNotificationChannel(AndroidDatabaseMaintenanceNotifier.CHANNEL_ID)
     val databaseErrors =
         notificationsManager.getNotificationChannel(MoneyWalletDatabaseInternal.CHANNEL_ID)
 

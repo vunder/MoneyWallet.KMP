@@ -50,6 +50,7 @@ import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 
 class ScheduledTransactionProcessor(
+    private val database: IMoneyWalletDatabase,
     private val memoProcessor: MemoProcessor,
     private val calculateInterestUseCase: CalculateInterestUseCase,
     private val widgetHelper: WidgetHelper,
@@ -58,14 +59,14 @@ class ScheduledTransactionProcessor(
 ) {
     private val minDateTime = LocalDateTime(1900, 1, 1, 0, 0)
 
-    suspend fun process(database: IMoneyWalletDatabase, lastRun: LocalDateTime?): Boolean {
+    suspend fun process(lastRun: LocalDateTime?): Boolean {
         notifier.init()
-        processAutoExecution(database)
-        processAccountInterestExecution(database)
-        return processScheduleNotifications(database, lastRun ?: minDateTime)
+        processAutoExecution()
+        processAccountInterestExecution()
+        return processScheduleNotifications(lastRun ?: minDateTime)
     }
 
-    private suspend fun processAutoExecution(database: IMoneyWalletDatabase) {
+    private suspend fun processAutoExecution() {
         // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = currentLocalDateTime().date
             .plus(1, DateTimeUnit.DAY)
@@ -87,8 +88,7 @@ class ScheduledTransactionProcessor(
         val transaction = database.transactionDao.get(id)
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
-        notifier.notifyAutoExecutedTransaction(
-            id,
+        notifier.notify(
             "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}",
             getString(Res.string.notifications_schedule_execution_title),
             getString(
@@ -98,7 +98,7 @@ class ScheduledTransactionProcessor(
         )
     }
 
-    private suspend fun processAccountInterestExecution(database: IMoneyWalletDatabase) {
+    private suspend fun processAccountInterestExecution() {
         val schedules = database.scheduledTransactionDao.getAccountInterestSchedule()
         for (scheduledTransaction in schedules) {
             val account =
@@ -176,8 +176,7 @@ class ScheduledTransactionProcessor(
         val transaction = database.transactionDao.get(id)
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
-        notifier.notifyAutoExecutedTransaction(
-            id,
+        notifier.notify(
             "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}",
             getString(Res.string.notifications_schedule_interest_title),
             getString(
@@ -190,10 +189,7 @@ class ScheduledTransactionProcessor(
     /**
      * @return True if some notification was issued
      */
-    private suspend fun processScheduleNotifications(
-        database: IMoneyWalletDatabase,
-        lastRun: LocalDateTime
-    ): Boolean {
+    private suspend fun processScheduleNotifications(lastRun: LocalDateTime): Boolean {
         if (!permissionsController.canShowNotifications().first())
             return false
 
@@ -305,11 +301,11 @@ class ScheduledTransactionProcessor(
             }
 
             val summary = titles.joinToString("; ") { "$it ${messages[it]!!.joinToString(", ")}" }
-            notifier.notifySchedule(
+            notifier.notifyBigText(
                 "mwapp://main/schedule",
                 getString(Res.string.notifications_schedule_reminder_title),
-                summary,
-                info.joinToString(", ")
+                info.joinToString(", "),
+                summary
             )
             return true
         }
