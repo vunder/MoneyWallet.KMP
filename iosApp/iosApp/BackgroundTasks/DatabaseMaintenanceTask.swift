@@ -28,17 +28,6 @@ private func scheduleDatabaseMaintenance() {
             request.earliestBeginDate = timeWhenStart
             do {
                 try BGTaskScheduler.shared.submit(request)
-
-                let content = UNMutableNotificationContent()
-                content.title = "database maintenance"
-                content.body = "Will run at: \(timeWhenStart.formatted())"
-
-                // show this notification five seconds from now
-                let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 10.0, repeats: false)
-                let request = UNNotificationRequest(identifier: "maintenanceReminderNotification", content: content, trigger: trigger)
-
-                // add our notification request
-                UNUserNotificationCenter.current().add(request)
             } catch {
                 print("Could not schedule database maintenance task: \(error)")
             }
@@ -46,16 +35,6 @@ private func scheduleDatabaseMaintenance() {
         }
 
         print("Request for \(item?.identifier) already scheduled at \(item?.earliestBeginDate?.formatted() ?? "?")")
-        let content = UNMutableNotificationContent()
-        content.title = "database maintenance"
-        content.body = "Request for \(item?.identifier) already scheduled at \(item?.earliestBeginDate?.formatted() ?? "?")"
-
-        // show this notification five seconds from now
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 15.0, repeats: false)
-        let request = UNNotificationRequest(identifier: "maintenanceReminderNotification", content: content, trigger: trigger)
-
-        // add our notification request
-        UNUserNotificationCenter.current().add(request)
     }
 }
 
