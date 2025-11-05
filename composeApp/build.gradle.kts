@@ -68,7 +68,7 @@ val appFullVersion = getFullVersion()
 fun getSemanticVersion(): String {
     try {
         val index = appFullVersion.indexOfLast { it == '-' }
-        val semanticVersion = appFullVersion.substring(0, index).replace('-', '.')
+        val semanticVersion = appFullVersion.take(index).replace('-', '.')
         println("SemanticVersion: $semanticVersion")
         return semanticVersion
     } catch (_: Exception) {
