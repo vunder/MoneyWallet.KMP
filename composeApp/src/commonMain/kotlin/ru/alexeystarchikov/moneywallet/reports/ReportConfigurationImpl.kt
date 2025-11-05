@@ -201,6 +201,7 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
             if (value.isEmpty())
                 return emptyList()
             return value
+                .filter { it.isNotBlank() }
                 .mapNotNull {
                     try {
                         it.toUUID()
