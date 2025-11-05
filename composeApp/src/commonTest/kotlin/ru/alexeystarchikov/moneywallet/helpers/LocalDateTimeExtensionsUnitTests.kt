@@ -80,4 +80,16 @@ class LocalDateTimeExtensionsUnitTests {
 
         assertEquals("2022-12-01", result.toString())
     }
+
+    @Test
+    fun `backToMonth should consider days in month`() {
+        listOf(
+            Triple(LocalDate(2025, 8, 31), 4, "2025-04-30"),
+            Triple(LocalDate(2025, 9, 30), 2, "2025-02-28")
+        ).forEach { (now, month, expected) ->
+            val result = now.backToMonth(month)
+
+            assertEquals(expected, result.toString())
+        }
+    }
 }

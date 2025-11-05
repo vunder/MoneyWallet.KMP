@@ -37,10 +37,13 @@ fun LocalDate.atEndOfDay() = atTime(23, 59, 59, 999_999_999)
 fun LocalDate.backToMonth(month: Int): LocalDate =
     if (this.month.number == month)
         this
-    else if (this.month.number > month)
-        LocalDate(year, month, day)
-    else
-        LocalDate(year, month, day).minus(1, DateTimeUnit.YEAR)
+    else {
+        val maxDay = day.coerceAtMost(LocalDate(year, month, 1).daysInMonth())
+        if (this.month.number > month)
+            LocalDate(year, month, maxDay)
+        else
+            LocalDate(year, month, maxDay).minus(1, DateTimeUnit.YEAR)
+    }
 
 fun LocalDate.toEpochMilliseconds() =
     this.atTime(0, 0)
