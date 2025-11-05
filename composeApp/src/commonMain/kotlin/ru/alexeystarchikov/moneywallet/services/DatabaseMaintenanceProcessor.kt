@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -256,7 +257,7 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
                     Res.string.notifications_database_check_transaction_account_message_details,
                     localDateFormat.format(item.date),
                     platform.formatNumber(
-                        item.amount.scale(mainCurrency.digits.toLong()).toDouble()
+                        item.amount.roundBy(mainCurrency.digits).toDouble()
                     )
                 )
             )
@@ -277,7 +278,7 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
                     Res.string.notifications_database_check_scheduled_transaction_account_message_details,
                     localDateFormat.format(item.nextPayDate),
                     platform.formatNumber(
-                        item.amount.scale(mainCurrency.digits.toLong()).toDouble()
+                        item.amount.roundBy(mainCurrency.digits).toDouble()
                     )
                 )
             )

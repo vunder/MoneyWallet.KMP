@@ -8,6 +8,7 @@ import androidx.room.PrimaryKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
@@ -65,7 +66,7 @@ data class Currency(
         val stringAmount = StringBuilder(
             currentPlatform.formatNumber(
                 try {
-                    amountValue.scale(digits.toLong()).toDouble()
+                    amountValue.roundBy(digits).toDouble()
                 } catch (e: Throwable) {
                     amountValue.toDouble()
                 },

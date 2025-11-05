@@ -59,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
+import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.stripTrailingZeros
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
@@ -541,7 +542,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
         val difference = value.subtract(account.first.balance!!)
         val diff = difference
-            .scale(account.second.digits.toLong())
+            .roundBy(account.second.digits)
             .abs()
         if (diff > BigDecimal.ONE) {
             val accountDetailsMatchingBalanceString =
