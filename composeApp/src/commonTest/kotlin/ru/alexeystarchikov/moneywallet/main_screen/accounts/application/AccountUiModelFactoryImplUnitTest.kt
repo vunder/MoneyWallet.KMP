@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
+import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -305,5 +306,34 @@ class AccountUiModelFactoryImplUnitTest {
 
         assertNotNull(result.creditUsage)
         assertEquals(0.333, result.creditUsage.toDouble(), 0.01)
+    }
+
+    @Test
+    fun `should create credit card`() = runTest {
+        listOf(
+            Triple(
+                "{\"significand\":{\"magnitude\":[8788701000000000],\"sign\":\"NEGATIVE\"},\"exponent\":5,\"decimalMode\":{\"decimalPrecision\":16,\"roundingMode\":\"ROUND_HALF_AWAY_FROM_ZERO\",\"scale\":10}}",
+                "CreditLimit=-900000.0&GracePeriod=180",
+                0.02f
+            ),
+            Triple(
+                "{\"significand\":{\"magnitude\":[1506558700000000],\"sign\":\"NEGATIVE\"},\"exponent\":5,\"decimalMode\":{\"decimalPrecision\":16,\"roundingMode\":\"ROUND_HALF_AWAY_FROM_ZERO\",\"scale\":10}}",
+                "CreditLimit=-166000.0&GracePeriod=120",
+                0.09f
+            ),
+        ).forEach { (jsonBalance, info, expected) ->
+            val accountBalance = jsonBalance.convertToBigDecimal()
+            val result = sut.create(
+                Account(
+                    type = AccountType.CreditCard,
+                    balance = accountBalance,
+                    additionalInfo = info
+                ),
+                Currency.UNKNOWN.copy(isMain = true, digits = 2)
+            ) as AccountUiModel.CreditCardAccountUiModel
+
+            assertNotNull(result.creditUsage)
+            assertEquals(expected, result.creditUsage, 1e-4f)
+        }
     }
 }

@@ -6,6 +6,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.helpers.zero
@@ -59,7 +60,7 @@ class AccountUiModelFactoryImpl(
                         try {
                             available
                                 .divide(creditLimit, BigDecimalTypeConverter.DECIMAL_MODE)
-                                .scale(currency.digits.toLong())
+                                .roundBy(currency.digits)
                                 .abs()
                                 .toFloat()
                         } catch (ex: Throwable) {
