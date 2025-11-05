@@ -236,4 +236,12 @@ class BudgetTypeHelperUnitTest {
             "Wrong end date 09.04.2017, 0-6"
         )
     }
+
+    @Test
+    fun `should consider max days in month for monthly budget`() {
+        val helper =
+            BudgetTypeHelper(BudgetType.Monthly, 31, 31, LocalDateTime(2025, 9, 30, 0, 0), mLocale)
+        assertEquals("2025-09-30", helper.dateStart.date.toString(), "Wrong start date")
+        assertEquals("2025-09-30", helper.dateEnd.date.toString(), "Wrong end date")
+    }
 }
