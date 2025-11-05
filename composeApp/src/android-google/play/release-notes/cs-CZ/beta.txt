@@ -1,2 +1,3 @@
 Added scheduled transactions notifications on iOS
 Added database maintenance on iOS
+Fixes in budget calculations
