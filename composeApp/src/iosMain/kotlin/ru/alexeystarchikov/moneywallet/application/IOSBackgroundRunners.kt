@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.IOSPlatform
 import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
@@ -10,7 +11,6 @@ import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsAccessorFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
 
@@ -65,4 +65,29 @@ fun runDatabaseMaintenance() {
             platform
         ).process(false)
     }
+}
+
+fun runDatabaseBackup(): Int {
+    val database = MoneyWalletDatabase(
+        MoneyWalletDatabaseInternal.createInstance(
+            getMoneyWalletDatabaseInternalBuilder("moneywallet.sqlite")
+        )
+    )
+    val dataStoreFactory = DataStoreFactoryImpl(IOSFileManager())
+    val dashboardStorage = DashboardTotalsStorageImpl(
+        dataStoreFactory,
+        DashboardTotalsAccessorFactoryImpl()
+    )
+    val platform = IOSPlatform()
+    print("IOSBackgroundRunners.runDatabaseBackup()")
+    runBlocking {
+//        DatabaseBackupProcessor(
+//            database,
+//            dashboardStorage,
+//            notifier,
+//            platform
+//        ).process()
+    }
+    val databasePreferences = DatabasePreferenceAccessorImpl(dataStoreFactory)
+    return runBlocking { databasePreferences.autoBackupPeriodFlow.first().days }
 }
