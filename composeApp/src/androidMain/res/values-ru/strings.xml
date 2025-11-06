@@ -93,23 +93,6 @@
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
     <string name="notifications_schedule_execution_channel_description">Автоматическое выполнение запланированных платежей</string>
-    <string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
-    <string name="notifications_schedule_execution_message">Выполнен платеж с суммой %1$s</string>
-    <string name="notifications_schedule_interest_memo">Проценты на остаток\n%1$.2f%%</string>
-    <string name="notifications_schedule_interest_tax_memo">Подоходный налог\n%1$.2f%%</string>
-    <string name="notifications_schedule_interest_title">Проценты на остаток</string>
-    <string name="notifications_schedule_interest_message">Добавлен платеж с процентами на остаток по счету, сумма %1$s</string>
-    <string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>
-    <string name="notifications_schedule_reminder_expired_count">%1$d просрочено</string>
-    <string name="notifications_schedule_reminder_today_count">%1$d сегодня</string>
-    <string name="notifications_schedule_reminder_execute_count">%1$d позже</string>
-    <string name="notifications_schedule_reminder_yesterday">Вчера</string>
-    <string name="notifications_schedule_reminder_day_before_yesterday">Позавчера</string>
-    <string name="notifications_schedule_reminder_days_ago">%1$d дней назад</string>
-    <string name="notifications_schedule_reminder_today">Сегодня</string>
-    <string name="notifications_schedule_reminder_tomorrow">Завтра</string>
-    <string name="notifications_schedule_reminder_day_after_tomorrow">Послезавтра</string>
-    <string name="notifications_schedule_reminder_days_later">%1$d дней спустя</string>
 
     <!-- Database check notifications -->
     <string name="notifications_database_check_channel_name">Проверка базы данных</string>

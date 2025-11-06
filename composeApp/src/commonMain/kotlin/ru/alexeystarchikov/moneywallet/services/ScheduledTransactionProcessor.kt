@@ -38,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.execute
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -121,7 +122,10 @@ class ScheduledTransactionProcessor(
                 ?: Currency.UNKNOWN
             val scheduleToExecute = scheduledTransaction.copy(
                 amount = interest.roundBy(currency.digits),
-                memo = getString(Res.string.notifications_schedule_interest_memo, interestRate)
+                memo = getString(
+                    Res.string.notifications_schedule_interest_memo,
+                    interestRate.format(2)
+                )
             )
             val id = scheduleToExecute.execute(
                 database,
@@ -151,7 +155,7 @@ class ScheduledTransactionProcessor(
                             .roundBy(currency.digits),
                         memo = getString(
                             Res.string.notifications_schedule_interest_tax_memo,
-                            incomeTax
+                            incomeTax.format(2)
                         )
                     ).apply {
                         this.id = Uuid.new()

@@ -929,8 +929,8 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_schedule_execution_channel_description">Scheduled transactions automatic execution</string>
     <string name="notifications_schedule_execution_title">Executed scheduled transaction</string>
     <string name="notifications_schedule_execution_message">Executed transaction with amount %1$s</string>
-    <string name="notifications_schedule_interest_memo">Interest on the balance\n%1$.2f%%</string>
-    <string name="notifications_schedule_interest_tax_memo">Srážková daň\n%1$.2f%%</string>
+    <string name="notifications_schedule_interest_memo">Interest on the balance\n%1$s%</string>
+    <string name="notifications_schedule_interest_tax_memo">Srážková daň\n%1$s%</string>
     <string name="notifications_schedule_interest_title">Interest on balance</string>
     <string name="notifications_schedule_interest_message">Executed transaction with interest on account's balance with amount %1$s</string>
     <string name="notifications_schedule_reminder_title">Scheduled payments reminder</string>
