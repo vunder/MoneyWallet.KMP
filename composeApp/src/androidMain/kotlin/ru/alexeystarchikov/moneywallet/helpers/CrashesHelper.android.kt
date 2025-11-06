@@ -61,6 +61,7 @@ actual object CrashesHelper {
                 StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
             }
         )
+        Measure.trackBugReport("logError-HttpResponse", attributes = attributes)
     }
 
     @JvmStatic
@@ -117,6 +118,7 @@ actual object CrashesHelper {
                 StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
             }
         )
+        Measure.trackBugReport("logError-Throwable", attributes = attributes)
     }
 
     private suspend fun logResponse(

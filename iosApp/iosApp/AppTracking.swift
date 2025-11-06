@@ -49,6 +49,7 @@ func registerAppTracking() {
             attributes: attrs,
             collectStackTraces: true
         )
+        Measure.trackBugReport(description: error.message ?? "error", attributes: attrs)
     })
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         var attrs: [String: AttributeValue] = [:]

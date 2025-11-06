@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
-import io.ktor.http.content.OutgoingContent
 import ru.alexeystarchikov.moneywallet.Log
 
 actual object CrashesHelper {
@@ -51,6 +49,7 @@ actual object CrashesHelper {
 //                StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
 //            }
 //        )
+//        Measure.trackBugReport("logError-HttpResponse", attributes = attributes)
     }
 
     @JvmStatic
@@ -98,6 +97,7 @@ actual object CrashesHelper {
 //                StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
 //            }
 //        )
+//        Measure.trackBugReport("logError-Throwable", attributes = attributes)
     }
 
 //    private suspend fun logResponse(
