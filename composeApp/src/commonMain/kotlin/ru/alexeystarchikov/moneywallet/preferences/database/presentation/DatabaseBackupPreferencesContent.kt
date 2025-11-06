@@ -63,7 +63,6 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
-import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -170,27 +169,16 @@ fun DatabaseBackupPreferencesContent() {
         }
 
         val lastFinishedWork = viewModel.lastFinishedWorkFlow.collectAsState(initial = null)
-        val backupBackgroundJob = koinInject<BackupBackgroundJob>()
         AutoBackupComponent(
             value = autoBackup,
             lastFinishedWork = lastFinishedWork,
-            onChange = {
-                viewModel.setAutoBackup(it)
-                if (it)
-                    backupBackgroundJob.launchPeriodically(viewModel.autoBackupPeriod.value.days)
-                else
-                    backupBackgroundJob.cancelPeriodically()
-            }
+            onChange = viewModel::setAutoBackup
         )
 
         AutoBackupPeriodComponent(
             value = autoBackupPeriod,
             enabled = autoBackup,
-            onChange = {
-                viewModel.setAutoBackupPeriod(it)
-                if (viewModel.autoBackup.value)
-                    backupBackgroundJob.launchPeriodically(it.days)
-            }
+            onChange = viewModel::setAutoBackupPeriod
         )
     }
     PrefsDivider()
@@ -361,7 +349,7 @@ private suspend fun backupToOtherApp(
     val backupFolder = fileManager.getBackupsFolder()
     try {
         SystemFileSystem.createDirectories(backupFolder)
-    } catch (ex: Throwable) {
+    } catch (_: Throwable) {
     }
 
     try {
@@ -369,7 +357,7 @@ private suspend fun backupToOtherApp(
         for (file in files) {
             SystemFileSystem.delete(Path(backupFolder, file), false)
         }
-    } catch (ex: Throwable) {
+    } catch (_: Throwable) {
     }
 
     val filename = LocalDateTime.Format {
@@ -445,6 +433,7 @@ private fun PreviewAutoBackupComponent() {
     }
 }
 
+@Preview
 @Composable
 private fun PreviewBackupProviderComponent_Microsoft() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
@@ -457,6 +446,7 @@ private fun PreviewBackupProviderComponent_Microsoft() {
     }
 }
 
+@Preview
 @Composable
 private fun PreviewBackupProviderComponent_Yandex() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
