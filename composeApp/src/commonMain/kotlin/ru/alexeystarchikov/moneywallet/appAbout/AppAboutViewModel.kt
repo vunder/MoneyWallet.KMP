@@ -18,6 +18,9 @@ class AppAboutViewModel(
     private val appServices: AppServices,
     private val platform: Platform
 ) : ViewModel() {
+    val storeName
+        get() = platform.store
+
     fun sendEmail() {
         val subject = "#MoneyWallet ${BuildKonfig.VERSION_NAME} support request"
         val body = buildString(500) {
@@ -26,7 +29,7 @@ class AppAboutViewModel(
             appendLine(platform.name)
             appendLine(platform.deviceName)
             appendLine("Platform ${platform.platform} ")
-            append("Flavor=").appendLine(BuildKonfig.FLAVOR)
+            append("Flavor=").appendLine(platform.store)
             append("DB_VERSION=").appendLine(DB_VERSION)
             append("Country=").appendLine(platform.country)
             append("Language=").appendLine(platform.language)

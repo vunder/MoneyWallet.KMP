@@ -5,6 +5,7 @@ interface Platform {
     val deviceName: String
     val platform: String
     val isDebug: Boolean
+    val store: String
 
     val language: String
     val country: String

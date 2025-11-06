@@ -233,7 +233,7 @@ class SynchronizationPreferencesViewModel(
             .appendLine(BuildKonfig.VERSION_CODE)
             .appendLine(platform.name)
             .appendLine(platform.deviceName)
-            .append("Flavor=").appendLine(BuildKonfig.FLAVOR)
+            .append("Flavor=").appendLine(platform.store)
             .appendLine("DB_VERSION=$DB_VERSION")
             .append("Country=").appendLine(platform.country)
             .append("Language=").appendLine(platform.language)

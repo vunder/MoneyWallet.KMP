@@ -13,7 +13,7 @@ class StoreCheck : AppStoreCheck {
 //        val get = clazz.getMethod("getInt", String::class.java, Int::class.java)
 //        val currentApiLevel = get.invoke(clazz, EMUI_API, UNKNOWN_API_LEVEL) as Int
 
-        return BuildKonfig.FLAVOR.lowercase() == "huawei"
+        return BuildConfig.FLAVOR.lowercase() == "huawei"
                 //&& currentApiLevel > 0
                 && HuaweiApiAvailability.getInstance()
             .isHuaweiMobileServicesAvailable(context) == com.huawei.hms.api.ConnectionResult.SUCCESS

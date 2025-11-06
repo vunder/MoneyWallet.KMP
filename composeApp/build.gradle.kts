@@ -505,7 +505,6 @@ buildkonfig {
 
     defaultConfigs {
         buildConfigField(FieldSpec.Type.STRING, "APPLICATION_ID", "ru.alexeystarchikov.moneywallet")
-        buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "google")
         buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", appFullVersion)
         buildConfigField(FieldSpec.Type.INT, "VERSION_CODE", appVersionCode.toString())
         /*
@@ -540,24 +539,6 @@ buildkonfig {
         create("android") {
             val appCenterSecret = project.properties["APP_CENTER_SECRET_ANDROID"] as String
             buildConfigField(FieldSpec.Type.STRING, "APP_CENTER_SECRET", appCenterSecret)
-        }
-
-        create("iosX64") {
-            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
-        }
-        create("iosArm64") {
-            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
-        }
-        create("iosSimulatorArm64") {
-            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "ios")
-        }
-
-//        create("macosArm64") {
-//            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "osx")
-//        }
-
-        create("desktop") {
-            buildConfigField(FieldSpec.Type.STRING, "FLAVOR", "jvm")
         }
     }
 }

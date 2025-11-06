@@ -233,6 +233,7 @@ fun MainNavigation(
                 val viewModel = koinViewModel<AppAboutViewModel>()
 
                 AppAboutContent(
+                    storeName = viewModel.storeName,
                     isRussian = mainViewModel.isRussian,
                     onSendEmail = viewModel::sendEmail,
                     onSendIconAuthorEmail = viewModel::sendIconAuthorEmail,

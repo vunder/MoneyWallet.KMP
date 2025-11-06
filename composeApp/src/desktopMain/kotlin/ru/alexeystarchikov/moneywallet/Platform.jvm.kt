@@ -28,6 +28,8 @@ class JVMPlatform : Platform {
     }
     override val isDebug: Boolean
         get() = BuildKonfig.IS_DEBUG_GRADLE_TASK
+    override val store: String
+        get() = "jvm"
 
     override val language: String
         get() = Locale.getDefault().language

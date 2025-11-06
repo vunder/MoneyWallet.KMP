@@ -56,6 +56,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 @Composable
 fun AppAboutContent(
     modifier: Modifier = Modifier,
+    storeName: String,
     isRussian: Boolean,
     onSendEmail: () -> Unit = {},
     onSendIconAuthorEmail: () -> Unit = {},
@@ -142,7 +143,7 @@ fun AppAboutContent(
                         Row {
                             Text(
                                 style = MaterialTheme.typography.bodySmall,
-                                text = "Build for: ${BuildKonfig.FLAVOR}"
+                                text = "Build for: $storeName"
                             )
                         }
                         Text(
@@ -212,6 +213,7 @@ fun AppAboutContent(
 private fun PreviewAppAboutEng() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AppAboutContent(
+            storeName = "simulator",
             isRussian = false,
             onGoBack = {}
         )
@@ -223,6 +225,7 @@ private fun PreviewAppAboutEng() {
 private fun PreviewAppAboutRus() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AppAboutContent(
+            storeName = "simulator",
             isRussian = true,
             onGoBack = {}
         )

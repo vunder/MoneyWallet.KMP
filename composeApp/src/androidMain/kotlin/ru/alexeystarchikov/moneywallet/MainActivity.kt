@@ -101,13 +101,13 @@ class MainActivity : ComposableActivityBase() {
         if (!appStoreCheck.checkCurrentStore(this)) {
             AlertDialog.Builder(this)
                 .setTitle("App store is invalid")
-                .setMessage("Looks like application was installed from the wrong application store. You need to install it from the ${BuildKonfig.FLAVOR} store\nPlease create database backup before reinstalling the app")
+                .setMessage("Looks like application was installed from the wrong application store. You need to install it from the ${BuildConfig.FLAVOR} store\nPlease create database backup before reinstalling the app")
                 .setPositiveButton("Reinstall") { _, _ ->
-                    val prefix = if (BuildKonfig.FLAVOR.lowercase() == "huawei")
+                    val prefix = if (BuildConfig.FLAVOR.lowercase() == "huawei")
                         "appmarket"
                     else
                         "market"
-                    val intentPackage = if (BuildKonfig.FLAVOR.lowercase() == "huawei")
+                    val intentPackage = if (BuildConfig.FLAVOR.lowercase() == "huawei")
                         "com.huawei.appmarket"
                     else
                         "com.android.vending"

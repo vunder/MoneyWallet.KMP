@@ -19,6 +19,8 @@ class IOSPlatform : Platform {
     override val platform: String = "ios"
     override val isDebug: Boolean
         get() = kotlin.native.Platform.isDebugBinary
+    override val store: String
+        get() = "apple-store"
 
     override val language: String
         get() {
