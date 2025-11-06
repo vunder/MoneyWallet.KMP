@@ -15,7 +15,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import io.github.koalaplot.core.bar.DefaultVerticalBar
+import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.line.AreaBaseline
@@ -137,8 +137,8 @@ fun ProfitAndLossBarChartView(
     ) {
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
-                item(date, 0f, data[dateIndex].profit.floatValue(false)) {
-                    DefaultVerticalBar(
+                item(date, 0f, data[dateIndex].profit.floatValue(false)) { _, _, _ ->
+                    DefaultBar(
                         brush = SolidColor(PROFIT_COLOR),
                         shape = RectangleShape,
                         hoverElement = {
@@ -153,8 +153,8 @@ fun ProfitAndLossBarChartView(
         }
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
-                item(date, 0f, data[dateIndex].loss.floatValue(false)) {
-                    DefaultVerticalBar(
+                item(date, 0f, data[dateIndex].loss.floatValue(false)) { _, _, _ ->
+                    DefaultBar(
                         brush = SolidColor(LOSS_COLOR),
                         shape = RectangleShape,
                         hoverElement = {

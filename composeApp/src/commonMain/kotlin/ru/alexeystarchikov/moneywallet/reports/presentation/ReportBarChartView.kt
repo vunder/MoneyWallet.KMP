@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
-import io.github.koalaplot.core.bar.DefaultVerticalBar
+import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
@@ -46,8 +46,8 @@ fun ReportBarChartView(
         VerticalBarPlot(
             xData = list.map { it.Title },
             yData = list.map { it.Value.toFloat() },
-            bar = {
-                DefaultVerticalBar(SolidColor(colors[it % colors.size]))
+            bar = { _, index, _ ->
+                DefaultBar(SolidColor(colors[index % colors.size]))
             }
         )
     }
