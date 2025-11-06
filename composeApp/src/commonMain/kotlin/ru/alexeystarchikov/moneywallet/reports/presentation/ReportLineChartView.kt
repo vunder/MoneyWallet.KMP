@@ -95,6 +95,11 @@ fun ReportLineChartView(
     val maxValue = list.maxOfOrNull { it.Value }?.toFloat() ?: 0f
     var max = maxValue + (maxValue - minValue) * 0.05f
     var min = (minValue - (maxValue - minValue) * 0.05f).coerceAtLeast(0f)
+    if (min > max) {
+        val x = max
+        max = min
+        min = x
+    }
     if (min < 0 && max < 0) {
         max = 0f
     } else {
