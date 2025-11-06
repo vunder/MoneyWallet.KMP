@@ -122,7 +122,7 @@ fun DynamicsInCategoriesBarChartView(
                                 categoryItem.months[monthIndex].Value.abs().toFloat()
                             ) {
                                 DefaultVerticalBar(
-                                    brush = SolidColor(colors[monthIndex]),
+                                    brush = SolidColor(colors[monthIndex % colors.size]),
                                     shape = RectangleShape,
                                     hoverElement = {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
