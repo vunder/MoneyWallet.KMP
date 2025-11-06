@@ -110,7 +110,9 @@ class CsvColumnAnalyzer {
         val regex = "^[\\s\\S]+\\[([\\s\\S]+)\\]$".toRegex()
         var rowsCount = 0
         val dbAccounts = database.accountDao.all()
-        val dbFirstAccount = database.accountDao.first()
+        if (dbAccounts.isEmpty())
+            return Pair(emptyList(), 0)
+        val dbFirstAccount = dbAccounts.first()
         val dbCurrencies = database.currencyRepo.observeAll.first()
 
         val csv = CsvWithHeader.fromCsvText(source.readText())

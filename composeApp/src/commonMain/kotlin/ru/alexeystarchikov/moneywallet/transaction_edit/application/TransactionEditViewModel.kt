@@ -725,7 +725,7 @@ ${item.name}"""
             savedStateHandle["account"] = (
                     transaction?.accountId
                         ?: appPreferenceAccessor.lastUsedAccountIdFlow.first().ifNullOrEmpty {
-                            database.accountDao.firstOpenId() ?: database.accountDao.first()?.id
+                            database.accountDao.firstOpenId() ?: database.accountDao.firstId()
                         } ?: emptyGuid()
                     ).asString()
         }

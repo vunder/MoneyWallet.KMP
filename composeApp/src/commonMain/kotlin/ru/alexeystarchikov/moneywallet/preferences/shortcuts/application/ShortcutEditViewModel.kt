@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
@@ -90,17 +91,22 @@ class ShortcutEditViewModel(
         }
     val account = accountId
         .flatMapLatest { id ->
-            if (id != null)
+            if (id != null) {
                 database.accountDao.getLive(id).onEach {
                     if (savedStateHandle.get<String?>("accountId")?.toUUID()
                             ?.isNotEmpty() != true && it != null
                     )
                         savedStateHandle["accountId"] = it.id.asString()
                 }
-            else
-                database.accountDao.firstFlow().onEach {
-                    savedStateHandle["accountId"] = it.id.asString()
-                }
+            } else {
+                database.accountDao.all
+                    .map { it.firstOrNull() }
+                    .onEach {
+                        if (it != null)
+                            savedStateHandle["accountId"] = it.id.asString()
+                    }
+                    .map { it ?: Account.UNKNOWN }
+            }
         }
         .filterNotNull()
         .distinctUntilChangedBy { it.id }
