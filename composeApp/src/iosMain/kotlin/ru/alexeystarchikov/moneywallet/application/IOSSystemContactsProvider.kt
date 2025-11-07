@@ -49,6 +49,6 @@ class IOSSystemContactsProvider : SystemContactsProvider {
                     )
                 }
             }
-        return result
+        return result.distinct()
     }
 }
