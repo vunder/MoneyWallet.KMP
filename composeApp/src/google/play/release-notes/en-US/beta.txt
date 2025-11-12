@@ -1,4 +1,5 @@
 Added scheduled transactions notifications on iOS
 Added database maintenance on iOS
+If account's currency is not default, show sum of selected items in account's and main currency
 Fixes in budget calculations
 Fixed issues in reports

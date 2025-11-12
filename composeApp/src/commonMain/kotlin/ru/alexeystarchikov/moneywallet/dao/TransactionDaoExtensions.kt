@@ -265,6 +265,17 @@ fun TransactionDao.getSumForAccount(
     return sumTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
 }
 
+suspend fun TransactionDao.sumAccountTransactions(ids: Iterable<Uuid>): BigDecimal {
+    val idString = ids.joinToString(",") { "'${it.asString()}'" }
+    val query = """
+        SELECT
+            TOTAL(`Transaction`.Amount)
+        FROM `Transaction`
+        WHERE `Transaction`.TransactionID IN (${idString})
+    """
+    return sumTransactions(RoomRawQuery(query))
+}
+
 fun TransactionDao.getCountForAccount(
     accountId: Uuid,
     filters: List<TransactionFilter>

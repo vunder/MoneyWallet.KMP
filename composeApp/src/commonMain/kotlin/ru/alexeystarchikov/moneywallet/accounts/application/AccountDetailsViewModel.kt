@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.dao.TransactionFilter
 import ru.alexeystarchikov.moneywallet.dao.getCountForAccount
 import ru.alexeystarchikov.moneywallet.dao.getForAccount
 import ru.alexeystarchikov.moneywallet.dao.getSumForAccount
+import ru.alexeystarchikov.moneywallet.dao.sumAccountTransactions
 import ru.alexeystarchikov.moneywallet.dao.sumTransactions
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
@@ -255,11 +256,20 @@ class AccountDetailsViewModel(
         }
 
     val selectedAmountText = combine(
+        _accountFlow.map { (_, currency) -> currency },
         database.currencyRepo.mainCurrency,
-        _selectedIds
-    ) { currency, ids ->
-        val amount = database.transactionDao.sumTransactions(ids.map { it.toUUID() })
-        currency.amountToText(amount)
+        _selectedIds.map { list -> list.map { it.toUUID() } }
+    ) { currency, mainCurrency, ids ->
+        val amountInMainCurrency = database.transactionDao.sumTransactions(ids)
+        return@combine if (currency.id != mainCurrency.id) {
+            val amountInAccountsCurrency =
+                database.transactionDao.sumAccountTransactions(ids)
+            mainCurrency.amountToText(amountInMainCurrency) + " [" + currency.amountToText(
+                amountInAccountsCurrency
+            ) + "]"
+        } else {
+            mainCurrency.amountToText(amountInMainCurrency)
+        }
     }
 
     val filterPanelText = commonParameters
@@ -277,8 +287,8 @@ class AccountDetailsViewModel(
                         it.first,
                         it.second
                     )
-                ) { currency, amount, count ->
-                    currency.amountToText(amount) to count
+                ) { mainCurrency, amount, count ->
+                    mainCurrency.amountToText(amount) to count
                 }
         }
 
