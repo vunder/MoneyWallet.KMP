@@ -29,9 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
-import kotlinx.datetime.format.byUnicodePattern
 import moneywallet.composeapp.generated.resources.EmptyText
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
@@ -41,6 +39,8 @@ import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.getSafeDateFormat
+import ru.alexeystarchikov.moneywallet.helpers.getSafeTimeFormat
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.AccountComponent
 import ru.alexeystarchikov.moneywallet.presentation.AmountComponent
@@ -141,10 +141,10 @@ private fun ItemContent(modifier: Modifier = Modifier, item: String) {
                 mutableStateOf(
                     TransactionDate(
                         null,
-                        dateText = LocalDateTime.Format { byUnicodePattern(currentPlatform.shortDateFormat) }
-                            .format(currentLocalDateTime()),
-                        timeText = LocalDateTime.Format { byUnicodePattern(currentPlatform.shortTimeFormat) }
-                            .format(currentLocalDateTime()),
+                        dateText = currentPlatform.shortDateFormat.getSafeDateFormat()
+                            .format(currentLocalDateTime().date),
+                        timeText = currentPlatform.shortTimeFormat.getSafeTimeFormat()
+                            .format(currentLocalDateTime().time),
                         currentLocalDateTime()
                     )
                 )

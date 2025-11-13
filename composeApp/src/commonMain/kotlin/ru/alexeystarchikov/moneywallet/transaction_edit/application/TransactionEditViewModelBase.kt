@@ -44,6 +44,8 @@ import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.getSafeDateFormat
+import ru.alexeystarchikov.moneywallet.helpers.getSafeTimeFormat
 import ru.alexeystarchikov.moneywallet.helpers.ifEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
@@ -94,8 +96,8 @@ abstract class TransactionEditViewModelBase(
 
     private val _hasChanges = savedStateHandle.getStateFlow("changed", false)
     protected val _date = savedStateHandle.getStateFlow("date", currentLocalDateTime().toString())
-    private lateinit var _dateFormat: DateTimeFormat<LocalDate>
-    private lateinit var _timeFormat: DateTimeFormat<LocalTime>
+    private val _dateFormat = platform.shortDateFormat.getSafeDateFormat()
+    private val _timeFormat = platform.shortTimeFormat.getSafeTimeFormat()
     protected val _amount =
         savedStateHandle.getStateFlow("amount", BigDecimal.ZERO.convertToString())
     protected val _otherAmount =
@@ -743,33 +745,6 @@ abstract class TransactionEditViewModelBase(
     }
 
     init {
-        val df = platform.shortDateFormat
-        val df1 = df.replace(" a", "").trim()
-        val tf = platform.shortTimeFormat
-        val tf1 = tf
-            .replace('h', 'H')
-            .replace(" a", "").trim()
-        try {
-            _dateFormat = LocalDate.Format { byUnicodePattern(df) }
-        } catch (ex: Throwable) {
-            CrashesHelper.logError(
-                ex,
-                "Apply date format",
-                mutableMapOf("DateFormat" to df, "DateFormat1" to df1)
-            )
-            _dateFormat = LocalDate.Format { byUnicodePattern("dd.MM.y") }
-        }
-        try {
-            _timeFormat = LocalTime.Format { byUnicodePattern(tf1) }
-        } catch (ex: Throwable) {
-//            CrashesHelper.logError(
-//                ex,
-//                "Apply time format",
-//                mutableMapOf("TimeFormat" to tf, "TimeFormat1" to tf1)
-//            )
-            _timeFormat = LocalTime.Format { byUnicodePattern("HH:mm") }
-        }
-
         viewModelScope.launch(Dispatchers.IO) {
             savedStateHandle["auto-generate-number"] =
                 transactionPreferenceAccessor.generateTransactionNumberFlow.first()
