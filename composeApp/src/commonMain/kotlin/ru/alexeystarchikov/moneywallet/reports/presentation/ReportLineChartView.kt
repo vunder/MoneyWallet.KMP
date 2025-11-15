@@ -2,8 +2,14 @@ package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -14,7 +20,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.gestures.GestureConfig
-import io.github.koalaplot.core.line.LinePlot
+import io.github.koalaplot.core.line.LinePlot2
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
@@ -41,7 +47,10 @@ import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.time.Instant
 
-@OptIn(ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class)
+@OptIn(
+    ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class,
+    ExperimentalMaterial3Api::class
+)
 @Composable
 fun ReportLineChartView(
     modifier: Modifier = Modifier,
@@ -158,7 +167,7 @@ fun ReportLineChartView(
             independentZoomEnabled = true
         )
     ) {
-        LinePlot(
+        LinePlot2(
             data = list.map {
                 Point(
                     it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
@@ -174,35 +183,42 @@ fun ReportLineChartView(
                 Box(Modifier.drawBehind {
                     drawCircle(color = color, radius = 10f, alpha = 0.5f)
                 }) {
-                    var textModifier = Modifier.padding(bottom = 30.dp)
-                    if (list.isNotEmpty() && list.first() is IPercentageChange) {
-                        textModifier = textModifier
-                            .hoverableElement {
-                                list
-                                    .find { x ->
-                                        x.Date.toInstant(TimeZone.currentSystemDefault())
-                                            .toEpochMilliseconds() == it.x
-                                                && x is IPercentageChange
-                                                && x.amountChangeText.isNotEmpty()
-                                    }
-                                    ?.let { item ->
-                                        Text(
-                                            text = "${(item as IPercentageChange).amountChangeText} (${item.percentageChangeText})",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color =
-                                                if (item.isPositive)
-                                                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
-                                                else
-                                                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
-                                        )
-                                    }
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            TooltipAnchorPosition.Above
+                        ),
+                        tooltip = {
+                            PlainTooltip {
+                                if (list.isNotEmpty() && list.first() is IPercentageChange) {
+                                    list
+                                        .find { x ->
+                                            x.Date.toInstant(TimeZone.currentSystemDefault())
+                                                .toEpochMilliseconds() == it.x
+                                                    && x is IPercentageChange
+                                                    && x.amountChangeText.isNotEmpty()
+                                        }
+                                        ?.let { item ->
+                                            Text(
+                                                text = "${(item as IPercentageChange).amountChangeText} (${item.percentageChangeText})",
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color =
+                                                    if (item.isPositive)
+                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                    else
+                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+                                            )
+                                        }
+                                }
                             }
+                        },
+                        state = rememberTooltipState()
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(bottom = 30.dp),
+                            text = currency.amountToText(BigDecimal.fromFloat(it.y)),
+                            style = MaterialTheme.typography.bodySmall
+                        )
                     }
-                    Text(
-                        modifier = textModifier,
-                        text = currency.amountToText(BigDecimal.fromFloat(it.y)),
-                        style = MaterialTheme.typography.bodySmall
-                    )
                 }
             }
         )

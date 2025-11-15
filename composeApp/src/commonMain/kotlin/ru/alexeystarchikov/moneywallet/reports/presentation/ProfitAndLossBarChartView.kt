@@ -19,7 +19,7 @@ import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.line.AreaBaseline
-import io.github.koalaplot.core.line.AreaPlot
+import io.github.koalaplot.core.line.AreaPlot2
 import io.github.koalaplot.core.style.AreaStyle
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -169,7 +169,7 @@ fun ProfitAndLossBarChartView(
         }
 
         val areaData = dates.mapIndexed { index, s -> Point(s, data[index].Value.toFloat()) }
-        AreaPlot(
+        AreaPlot2(
             data = areaData,
             lineStyle = LineStyle(
                 brush = SolidColor(DIFF_COLOR),
