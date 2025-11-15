@@ -4,3 +4,4 @@ If account's currency is not default, show sum of selected items in account's an
 Fixes in budget calculations
 Fixed issues in reports
 Fixed error in transaction fields reorder dialog
+Fixed projection calculation for "Every day" pattern

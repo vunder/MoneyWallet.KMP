@@ -20,13 +20,14 @@ fun ScheduleType.getNextPayDate(
     locale: String
 ): LocalDateTime {
     var nextPayDate = lastDate
-    var maxPeriodDate = currentLocalDateTime().let {
+    var maxPeriodDate = lastDate.let {
         LocalDate(it.year, it.month, it.date.daysInMonth()).atTime(it.time)
     }
     var startCalendar = startDate
     if (this === ScheduleType.EveryDay) {
         if (payedCount > 0)
             nextPayDate = nextPayDate.date.plus(1, DateTimeUnit.DAY).atTime(nextPayDate.time)
+        maxPeriodDate = maxPeriodDate.date.plus(1, DateTimeUnit.MONTH).atTime(maxPeriodDate.time)
     } else if (this === ScheduleType.EveryNDays) {
         if (payedCount > 0)
             nextPayDate =

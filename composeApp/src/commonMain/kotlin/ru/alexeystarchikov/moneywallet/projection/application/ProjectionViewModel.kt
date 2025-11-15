@@ -98,6 +98,7 @@ class ProjectionViewModel(
                     forecast.add(schedule)
                 } else {
                     var first = true
+                    var lastNextPayDate: LocalDateTime? = null
                     while (schedule.transaction.nextPayDate < maxDate && (schedule.transaction.repeatCount == null || schedule.transaction.payedCount < schedule.transaction.repeatCount!!)) {
                         forecast.add(schedule.copy(transaction = schedule.transaction.copy(date = schedule.transaction.nextPayDate)))
                         ++schedule.transaction.payedCount
@@ -112,6 +113,10 @@ class ProjectionViewModel(
                                     schedule.transaction.getNextPayDate()
                         } else {
                             schedule.transaction.nextPayDate = schedule.transaction.getNextPayDate()
+                            if (lastNextPayDate == schedule.transaction.nextPayDate) {
+                                break
+                            }
+                            lastNextPayDate = schedule.transaction.nextPayDate
                         }
                         first = false
                     }
