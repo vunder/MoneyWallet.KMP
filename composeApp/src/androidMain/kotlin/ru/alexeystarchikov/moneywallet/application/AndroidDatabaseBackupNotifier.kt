@@ -12,6 +12,14 @@ import android.graphics.drawable.Icon
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dialog_cancel
+import moneywallet.composeapp.generated.resources.notifications_backup_channel_description
+import moneywallet.composeapp.generated.resources.notifications_backup_channel_name
+import moneywallet.composeapp.generated.resources.notifications_backup_quota_control
+import moneywallet.composeapp.generated.resources.notifications_backup_signin
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.domain.DatabaseBackupNotifier
@@ -25,9 +33,8 @@ class AndroidDatabaseBackupNotifier(
     private val notificationId = Random.nextInt()
 
     override suspend fun init() {
-        val name = applicationContext.getString(R.string.notifications_backup_channel_name)
-        val descriptionText =
-            applicationContext.getString(R.string.notifications_backup_channel_description)
+        val name = getString(Res.string.notifications_backup_channel_name)
+        val descriptionText = getString(Res.string.notifications_backup_channel_description)
         val importance = NotificationManager.IMPORTANCE_DEFAULT
         val channel = NotificationChannel(CHANNEL_ID, name, importance)
         channel.setShowBadge(false)
@@ -40,7 +47,7 @@ class AndroidDatabaseBackupNotifier(
         notificationManager = NotificationManagerCompat.from(applicationContext)
     }
 
-    override fun update(title: String, text: String, p: Any) {
+    override suspend fun update(title: String, text: String, p: Any) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -56,14 +63,14 @@ class AndroidDatabaseBackupNotifier(
             .setOnlyAlertOnce(true)
             .addAction(
                 createNotificationAction(
-                    R.string.dialog_cancel,
+                    Res.string.dialog_cancel,
                     p as PendingIntent
                 )
             )
         notificationManager?.notify(notificationId, builder.build())
     }
 
-    override fun progress(title: String, text: String, progress: Int, max: Int, p: Any) {
+    override suspend fun progress(title: String, text: String, progress: Int, max: Int, p: Any) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -79,7 +86,7 @@ class AndroidDatabaseBackupNotifier(
             .setOnlyAlertOnce(true)
             .addAction(
                 createNotificationAction(
-                    R.string.dialog_cancel,
+                    Res.string.dialog_cancel,
                     p as PendingIntent
                 )
             )
@@ -106,7 +113,7 @@ class AndroidDatabaseBackupNotifier(
         notificationManager?.notify(notificationId, builder.build())
     }
 
-    override fun quotaError(title: String, text: String) {
+    override suspend fun quotaError(title: String, text: String) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -137,14 +144,14 @@ class AndroidDatabaseBackupNotifier(
             .setContentIntent(pendingIntent)
             .addAction(
                 createNotificationAction(
-                    R.string.notifications_backup_quota_control,
+                    Res.string.notifications_backup_quota_control,
                     pendingIntent
                 )
             )
         notificationManager?.notify(notificationId, builder.build())
     }
 
-    override fun signinError(title: String, text: String) {
+    override suspend fun signinError(title: String, text: String) {
         if (ActivityCompat.checkSelfPermission(
                 applicationContext,
                 Manifest.permission.POST_NOTIFICATIONS
@@ -175,7 +182,7 @@ class AndroidDatabaseBackupNotifier(
             .setContentIntent(pendingIntent)
             .addAction(
                 createNotificationAction(
-                    R.string.notifications_backup_signin,
+                    Res.string.notifications_backup_signin,
                     pendingIntent
                 )
             )
@@ -190,10 +197,9 @@ class AndroidDatabaseBackupNotifier(
         )
             return
 
-
         val builder = createNotificationBuilder()
-            .setContentTitle(title)
-            .setSubText(subText)
+            .setContentTitle(subText)
+            .setSubText(title)
             .setContentText(text)
             .setOngoing(false)
             .setOnlyAlertOnce(false)
@@ -215,13 +221,13 @@ class AndroidDatabaseBackupNotifier(
         return builder
     }
 
-    private fun createNotificationAction(
-        buttonText: Int,
+    private suspend fun createNotificationAction(
+        buttonText: StringResource,
         intent: PendingIntent
     ): Notification.Action =
         Notification.Action.Builder(
             Icon.createWithResource(applicationContext, 0),
-            applicationContext.getString(buttonText),
+            getString(buttonText),
             intent
         ).build()
 

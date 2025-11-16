@@ -73,7 +73,7 @@ class IOSDatabaseBackupNotifier(
             .setNotificationCategories(setOf(signinCategory, quotaCategory, cancelCategory))
     }
 
-    override fun update(title: String, text: String, p: Any) {
+    override suspend fun update(title: String, text: String, p: Any) {
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
@@ -97,7 +97,7 @@ class IOSDatabaseBackupNotifier(
             }
     }
 
-    override fun progress(title: String, text: String, progress: Int, max: Int, p: Any) {
+    override suspend fun progress(title: String, text: String, progress: Int, max: Int, p: Any) {
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
@@ -147,7 +147,7 @@ class IOSDatabaseBackupNotifier(
             }
     }
 
-    override fun quotaError(title: String, text: String) {
+    override suspend fun quotaError(title: String, text: String) {
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
@@ -171,7 +171,7 @@ class IOSDatabaseBackupNotifier(
             }
     }
 
-    override fun signinError(title: String, text: String) {
+    override suspend fun signinError(title: String, text: String) {
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)

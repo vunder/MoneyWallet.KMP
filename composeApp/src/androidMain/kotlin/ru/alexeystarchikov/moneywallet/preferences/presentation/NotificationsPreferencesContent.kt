@@ -16,6 +16,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.app.NotificationManagerCompat
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.notifications_backup_channel_name
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.application.AndroidDatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.application.AndroidDatabaseMaintenanceNotifier
@@ -109,7 +111,7 @@ fun DatabaseBackupComponent(
     channel: NotificationChannel?
 ) {
     SettingsSwitch(
-        name = stringResource(id = R.string.notifications_backup_channel_name),
+        name = org.jetbrains.compose.resources.stringResource(Res.string.notifications_backup_channel_name),
         description = if (channel == null) stringResource(id = R.string.prefs_notifications_specific_never_show) else null,
         state = remember { mutableStateOf(channel != null) },
         enabled = channel != null && channel.importance > NotificationManager.IMPORTANCE_NONE,

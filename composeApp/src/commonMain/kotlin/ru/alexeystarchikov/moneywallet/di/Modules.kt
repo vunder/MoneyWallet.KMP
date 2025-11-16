@@ -310,7 +310,8 @@ val sharedCloudBackupModule = module {
             reportEnumerator = get(),
             storageProvider = get(),
             syncPreferences = get(),
-            preferencesToBackup = getAll()
+            preferencesToBackup = getAll(),
+            platform = get()
         )
     }.bind<DatabaseBackupProcessor>()
 }

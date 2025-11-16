@@ -35,6 +35,7 @@ import moneywallet.composeapp.generated.resources.notifications_backup_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
@@ -66,6 +67,7 @@ class DatabaseBackupProcessor(
     private val storageProvider: CustomReportStorageProvider,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val preferencesToBackup: List<PreferenceBackupRestore>,
+    private val platform: Platform
 ) {
     suspend fun process(
         authenticationHeader: String?,
@@ -345,7 +347,7 @@ class DatabaseBackupProcessor(
             getString(Res.string.notifications_backup_title),
             getString(
                 Res.string.notifications_backup_done_status,
-                size / (1024 * 1024).toFloat(),
+                platform.formatNumber(size / (1024 * 1024).toFloat(), 2),
                 filename
             ),
             getString(Res.string.notifications_backup_done)
