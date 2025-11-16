@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.models.Option
 import kotlin.test.BeforeTest

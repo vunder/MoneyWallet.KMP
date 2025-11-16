@@ -163,7 +163,7 @@ class TransactionPreferenceAccessorImpl(
                 ?.let {
                     try {
                         data[TRANSACTION_TEMPLATE_FIELDS] = it.value!!.toInt()
-                    } catch (ex: Throwable) {
+                    } catch (_: Throwable) {
                         data.safeDelete(TRANSACTION_TEMPLATE_FIELDS)
                     }
                 }
@@ -197,12 +197,11 @@ class TransactionPreferenceAccessorImpl(
             )
             for (fieldName in all.keys) {
                 // TODO: from PreferenceHelper.fillContainer
-                fillContainer(
+                fillInt32Container(
                     builder,
                     fieldName.name,
                     "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                            "&lt;int&gt;" + (data[fieldName] ?: 0) + "&lt;/int&gt;",
-                    "System.Int32"
+                            "&lt;int&gt;" + (data[fieldName] ?: 0) + "&lt;/int&gt;"
                 )
             }
             builder.append("</ArrayOfContainerValue>")
@@ -214,11 +213,11 @@ class TransactionPreferenceAccessorImpl(
         return null
     }
 
-    private fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
+    private fun fillInt32Container(builder: StringBuilder, name: String, value: String) {
         builder.appendLine("<ContainerValue>")
             .appendLine(tagValue("Name", name))
             .appendLine(tagValue("Value", value))
-            .appendLine(tagValue("ValueType", type))
+            .appendLine(tagValue("ValueType", "System.Int32"))
             .appendLine("</ContainerValue>")
     }
 
