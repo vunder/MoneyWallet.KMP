@@ -1,16 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import android.Manifest
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Context
-import android.content.Intent
-import android.content.pm.PackageManager
 import android.util.Log
-import androidx.core.app.ActivityCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.net.toUri
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.CancellationException
@@ -29,12 +20,12 @@ import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
@@ -51,10 +42,8 @@ import java.io.File
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.util.Date
 import kotlin.math.absoluteValue
 import kotlin.math.min
-import kotlin.random.Random
 import kotlin.uuid.Uuid
 
 class BackupWorker(
@@ -70,11 +59,9 @@ class BackupWorker(
     private val preferences: DatabasePreferenceAccessor,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    private val notifier: DatabaseBackupNotifier
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
-    private var notificationManager: NotificationManagerCompat? = null
-    private val notificationId = Random.nextInt()
-
     override fun getLaunchType(): LaunchType {
         return if (tags.contains(JOB_UNIQUE_NAME))
             LaunchType.Manual
@@ -90,8 +77,7 @@ class BackupWorker(
 
         setProgress(resultData)
         //Creating notification
-        createNotificationChannel()
-        notificationManager = NotificationManagerCompat.from(applicationContext)
+        notifier.init()
         updateNotification(R.string.notifications_backup_preparing)
 
         var authHeader = inputData.getString(AUTH_HEADER)
@@ -187,7 +173,7 @@ class BackupWorker(
             } catch (e: Throwable) {
                 file.delete()
                 if (e is CancellationException)
-                    notificationManager?.cancel(notificationId)
+                    notifier.cancel()
                 else
                     errorNotification(
                         R.string.notifications_backup_error_session_request_error,
@@ -219,7 +205,7 @@ class BackupWorker(
                         )
                     } catch (_: CancellationException) {
                         file.delete()
-                        notificationManager?.cancel(notificationId)
+                        notifier.cancel()
                         wrapper.cancelUploadSession(uploadSession.url)
                         finishWithError(wdb, work, "backup", "Task was cancelled")
                         Log.d("backup", "CancellationException during session upload")
@@ -314,7 +300,7 @@ class BackupWorker(
                     wrapper.cancelUploadSession(uploadUrl)
                 when (exception) {
                     is CancellationException -> {
-                        notificationManager?.cancel(notificationId)
+                        notifier.cancel()
                         if (uploadUrl.isNotBlank())
                             wrapper.cancelUploadSession(uploadUrl)
                         finishWithError(wdb, work, "task", "Task was cancelled")
@@ -325,23 +311,11 @@ class BackupWorker(
                         if (exception !is SocketTimeoutException && exception !is ConnectException)
                             CrashesHelper.logError(exception, "BackupWorker.exception")
 
-                        if (ActivityCompat.checkSelfPermission(
-                                applicationContext,
-                                Manifest.permission.POST_NOTIFICATIONS
-                            ) == PackageManager.PERMISSION_GRANTED
-                        ) {
-                            val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-                                .setContentTitle(getString(R.string.notifications_backup_title))
-                                .setContentText("Unknown error: ${exception.message}")
-                                .setOngoing(false)
-                                .setOnlyAlertOnce(false)
-                                .setAutoCancel(true)
-                                .setGroup("auto_backup")
-
-                            notificationManager?.notify(notificationId, builder.build())
-                        } else {
-                            notificationManager?.cancel(notificationId)
-                        }
+                        notifier.genericError(
+                            getString(R.string.notifications_backup_title),
+                            "Unknown error: ${exception.message}",
+                            ""
+                        )
                     }
                 }
             }
@@ -349,207 +323,64 @@ class BackupWorker(
         }
     }
 
-    private fun createNotificationChannel() {
-        val name = getString(R.string.notifications_backup_channel_name)
-        val descriptionText = getString(R.string.notifications_backup_channel_description)
-        val importance = NotificationManager.IMPORTANCE_DEFAULT
-        val channel = NotificationChannel(CHANNEL_ID, name, importance)
-        channel.setShowBadge(false)
-        channel.description = descriptionText
-        // Register the channel with the system
-        val notificationManager =
-            applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.createNotificationChannel(channel)
-    }
-
     private fun updateNotification(messageId: Int) {
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationManager?.cancel(notificationId)
-            return
-        }
-
-        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-            .setContentTitle(getString(R.string.notifications_backup_title))
-            .setContentText(getString(messageId))
-            .setProgress(0, 0, true)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .addAction(
-                createNotificationAction(
-                    0,
-                    R.string.dialog_cancel,
-                    createCancelIndent()
-                )
-            )
-        notificationManager!!.notify(notificationId, builder.build())
+        notifier.update(
+            getString(R.string.notifications_backup_title),
+            getString(messageId),
+            createCancelIndent()
+        )
     }
 
     private fun createCancelIndent() =
         WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
 
     private fun progressNotification(progress: Int, max: Int) {
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationManager?.cancel(notificationId)
-            return
-        }
-
-        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-            .setContentTitle(getString(R.string.notifications_backup_title))
-            .setContentText(getString(R.string.notifications_backup_sending_file))
-            .setProgress(max, progress, false)
-            .setOngoing(true)
-            .setOnlyAlertOnce(true)
-            .addAction(
-                createNotificationAction(
-                    0,
-                    R.string.dialog_cancel,
-                    createCancelIndent()
-                )
-            )
-        notificationManager!!.notify(notificationId, builder.build())
+        notifier.progress(
+            getString(R.string.notifications_backup_title),
+            getString(R.string.notifications_backup_sending_file),
+            progress,
+            max,
+            createCancelIndent()
+        )
     }
 
     private fun finishNotification(filename: String, size: Int) {
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationManager?.cancel(notificationId)
-            return
-        }
-
-        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-            .setContentTitle(getString(R.string.notifications_backup_title))
-            .setSubText(getString(R.string.notifications_backup_done))
-            .setContentText(
-                applicationContext.getString(
-                    R.string.notifications_backup_done_status,
-                    size / (1024 * 1024).toFloat(),
-                    filename
-                )
-            )
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(true)
-        notificationManager!!.notify(notificationId, builder.build())
+        notifier.finish(
+            getString(R.string.notifications_backup_title),
+            applicationContext.getString(
+                R.string.notifications_backup_done_status,
+                size / (1024 * 1024).toFloat(),
+                filename
+            ),
+            getString(R.string.notifications_backup_done)
+        )
     }
 
     private fun errorNotification(messageId: Int, additionalText: String = "") {
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationManager?.cancel(notificationId)
-            return
-        }
-
-        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-            .setContentTitle(getString(R.string.notifications_backup_title))
-            .setContentText(getString(messageId))
-            .apply { if (additionalText.isNotBlank()) setSubText(additionalText) }
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(true)
-        notificationManager!!.notify(notificationId, builder.build())
+        notifier.genericError(
+            getString(R.string.notifications_backup_title),
+            getString(messageId),
+            additionalText
+        )
     }
 
     private fun signInErrorNotification(messageId: Int, backupProvider: String) {
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationManager?.cancel(notificationId)
-            return
-        }
-
-        val pendingIntent = PendingIntent.getActivity(
-            applicationContext,
-            Date().time.toInt(),
-            Intent(applicationContext, SignInHandlerActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                putExtra(SignInHandlerActivity.BACKUP_SIGN_IN, true)
-                putExtra(SignInHandlerActivity.NOTIFICATION_GROUP, "auto_backup")
-                putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-            },
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        notifier.signinError(
+            getString(R.string.notifications_backup_title),
+            getString(messageId, backupProvider)
         )
-
-        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_backup_title))
-            .setContentText(getString(messageId, backupProvider))
-            .setProgress(0, 0, false)
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(false)
-            .setGroup("auto_backup")
-            .setContentIntent(pendingIntent)
-            .addAction(
-                createNotificationAction(
-                    0,
-                    R.string.notifications_backup_signin,
-                    pendingIntent
-                )
-            )
-        notificationManager!!.notify(notificationId, builder.build())
     }
 
     private fun quotaReachedErrorNotification(required: Int, available: Long) {
-        if (ActivityCompat.checkSelfPermission(
-                applicationContext,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) != PackageManager.PERMISSION_GRANTED
-        ) {
-            notificationManager?.cancel(notificationId)
-            return
-        }
-
-        val pendingIntent = PendingIntent.getActivity(
-            applicationContext,
-            Date().time.toInt(),
-            Intent(
-                Intent.ACTION_VIEW,
-                "https://onedrive.live.com/?ocid=PROD%5FOneDrive%2DWeb%5FSuiteNav%5FNormal%5FHeaderDiamond&v=managestorage".toUri()
-            ),
-            PendingIntent.FLAG_IMMUTABLE
-        )
-
         val megabytesDivider = 1024.0 * 1024.0
-        val builder = createNotificationBuilder(CHANNEL_ID, "auto_backup")
-            .setSmallIcon(R.drawable.ic_stat_tile)
-            .setContentTitle(getString(R.string.notifications_backup_title))
-            .setContentText(
-                getString(
-                    R.string.notifications_backup_quota_issue,
-                    required / megabytesDivider,
-                    available / megabytesDivider
-                )
+        notifier.quotaError(
+            getString(R.string.notifications_backup_title),
+            getString(
+                R.string.notifications_backup_quota_issue,
+                required / megabytesDivider,
+                available / megabytesDivider
             )
-            .setProgress(0, 0, false)
-            .setOngoing(false)
-            .setOnlyAlertOnce(false)
-            .setAutoCancel(false)
-            .setGroup("auto_backup")
-            .setContentIntent(pendingIntent)
-            .addAction(
-                createNotificationAction(
-                    0,
-                    R.string.notifications_backup_quota_control,
-                    pendingIntent
-                )
-            )
-        notificationManager!!.notify(notificationId, builder.build())
+        )
     }
 
     private suspend fun initCloudStorage(): Boolean {
