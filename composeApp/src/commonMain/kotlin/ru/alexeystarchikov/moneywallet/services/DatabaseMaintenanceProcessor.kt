@@ -69,20 +69,20 @@ class DatabaseMaintenanceProcessor(
         second()
     }
 
-//    suspend fun process(shouldShowSuccess: Boolean) {
-//        notifier.init()
-//        var hasError = false
-//        val integrityCheckError = integrityCheck { }
-//        if (integrityCheckError.isNotBlank()) {
-//            hasError = true
-//        }
-//
-//        hasError = !databaseCheck {} || hasError
-//
-//        if (!hasError && shouldShowSuccess) {
-//            notifySuccess()
-//        }
-//    }
+    suspend fun process(shouldShowSuccess: Boolean) {
+        notifier.init()
+        var hasError = false
+        val integrityCheckError = integrityCheck { }
+        if (integrityCheckError.isNotBlank()) {
+            hasError = true
+        }
+
+        hasError = !databaseCheck {} || hasError
+
+        if (!hasError && shouldShowSuccess) {
+            notifySuccess()
+        }
+    }
 
     suspend fun integrityCheck(log: suspend (String) -> Unit): String {
         notifier.init()
