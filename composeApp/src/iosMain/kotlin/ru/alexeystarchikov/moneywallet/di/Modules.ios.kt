@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.application.IOSAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.IOSBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.IOSBackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.application.IOSCustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.application.IOSDatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.application.IOSDatabaseMaintenanceNotifier
 import ru.alexeystarchikov.moneywallet.application.IOSFileManager
 import ru.alexeystarchikov.moneywallet.application.IOSPermissionsController
@@ -49,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.domain.DatabaseMaintenanceNotifier
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
@@ -111,6 +113,7 @@ actual val platformModule = module {
 
     singleOf(::IOSScheduledTransactionsNotifier).bind<ScheduledTransactionsNotifier>()
     singleOf(::IOSDatabaseMaintenanceNotifier).bind<DatabaseMaintenanceNotifier>()
+    singleOf(::IOSDatabaseBackupNotifier).bind<DatabaseBackupNotifier>()
 }
 
 actual val databaseModule = module {
