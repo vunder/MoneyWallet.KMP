@@ -17,14 +17,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.app.NotificationManagerCompat
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.application.AndroidDatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.application.AndroidDatabaseMaintenanceNotifier
+import ru.alexeystarchikov.moneywallet.application.AndroidScheduledTransactionsNotifier
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.services.BackupWorker
-import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 
 @Composable
@@ -33,8 +33,9 @@ fun NotificationsPreferencesContent(modifier: Modifier = Modifier) {
     val notificationsManager = NotificationManagerCompat.from(localContext)
     val notifications = remember { mutableStateOf(notificationsManager.areNotificationsEnabled()) }
     val scheduledTransaction =
-        notificationsManager.getNotificationChannel(ScheduledTransactionsWorker.CHANNEL_ID)
-    val databaseBackup = notificationsManager.getNotificationChannel(BackupWorker.CHANNEL_ID)
+        notificationsManager.getNotificationChannel(AndroidScheduledTransactionsNotifier.CHANNEL_ID)
+    val databaseBackup =
+        notificationsManager.getNotificationChannel(AndroidDatabaseBackupNotifier.CHANNEL_ID)
     val synchronization =
         notificationsManager.getNotificationChannel(SynchronizationWorker.CHANNEL_ID)
     val databaseCheck =

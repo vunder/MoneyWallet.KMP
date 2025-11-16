@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.services
 
 import android.content.Context
+import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
@@ -30,7 +31,8 @@ class BackupWorker(
         val result = processor.process(
             inputData.getString(AUTH_HEADER),
             inputData.getString(FILENAME),
-            tags.contains(PERIODIC_JOB_UNIQUE_NAME)
+            tags.contains(PERIODIC_JOB_UNIQUE_NAME),
+            { createCancelIndent() }
         )
         return when (result) {
             true -> Result.success()
@@ -38,6 +40,10 @@ class BackupWorker(
             else -> Result.retry()
         }
     }
+
+    private fun createCancelIndent() =
+        WorkManager.getInstance(applicationContext).createCancelPendingIntent(id)
+
 
     companion object {
         const val PERIODIC_JOB_UNIQUE_NAME = "periodic_autoBackup"

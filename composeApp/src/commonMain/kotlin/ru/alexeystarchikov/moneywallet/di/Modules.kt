@@ -176,7 +176,6 @@ val sharedModule = module {
     factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
     factoryOf(::ScheduledTransactionProcessor)
     factoryOf(::DatabaseMaintenanceProcessor)
-    factoryOf(::DatabaseBackupProcessor)
 }
 
 val transactionProcessingModule = module {
@@ -299,6 +298,21 @@ expect val cloudBackupModule: Module
 
 val sharedCloudBackupModule = module {
     factoryOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
+    factory {
+        DatabaseBackupProcessor(
+            notifier = get(),
+            authenticator = get(named("GenericCloudStorageAuthenticator")),
+            preferences = get(),
+            cloudStorageFactory = get(),
+            timeService = get(),
+            fileManager = get(),
+            database = get(),
+            reportEnumerator = get(),
+            storageProvider = get(),
+            syncPreferences = get(),
+            preferencesToBackup = getAll()
+        )
+    }.bind<DatabaseBackupProcessor>()
 }
 
 val calendarModule = module {

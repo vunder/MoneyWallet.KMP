@@ -70,10 +70,11 @@ class DatabaseBackupProcessor(
     suspend fun process(
         authenticationHeader: String?,
         sourceFilename: String?,
-        isPeriodicBackup: Boolean
+        isPeriodicBackup: Boolean,
+        cancellationParamGetter: () -> Any
     ): Boolean? {
         notifier.init()
-        updateNotification(Res.string.notifications_backup_preparing)
+        updateNotification(Res.string.notifications_backup_preparing, cancellationParamGetter())
 
         var authHeader = authenticationHeader
         if (authHeader.isNullOrBlank()) {
@@ -148,7 +149,10 @@ class DatabaseBackupProcessor(
             wrapper.createFolder("/MoneyWallet/Backup")
 
             //Uploading file
-            updateNotification(Res.string.notifications_backup_sending_file)
+            updateNotification(
+                Res.string.notifications_backup_sending_file,
+                cancellationParamGetter()
+            )
             val filename = if (isPeriodicBackup)
                 "$timestamp-auto.sqlite"
             else
@@ -260,7 +264,11 @@ class DatabaseBackupProcessor(
                             }
                             position = chunks[0]
                         }
-                        progressNotification(position + length, fileLength)
+                        progressNotification(
+                            position + length,
+                            fileLength,
+                            cancellationParamGetter()
+                        )
 //                    setProgress(
 //                        resultDataBuilder
 //                            .putInt(PROGRESS, uploadPercentage)
@@ -314,21 +322,21 @@ class DatabaseBackupProcessor(
         }
     }
 
-    private suspend fun updateNotification(messageId: StringResource) {
+    private suspend fun updateNotification(messageId: StringResource, p: Any) {
         notifier.update(
             getString(Res.string.notifications_backup_title),
             getString(messageId),
-            0
+            p
         )
     }
 
-    private suspend fun progressNotification(progress: Int, max: Int) {
+    private suspend fun progressNotification(progress: Int, max: Int, p: Any) {
         notifier.progress(
             getString(Res.string.notifications_backup_title),
             getString(Res.string.notifications_backup_sending_file),
             progress,
             max,
-            0
+            p
         )
     }
 
