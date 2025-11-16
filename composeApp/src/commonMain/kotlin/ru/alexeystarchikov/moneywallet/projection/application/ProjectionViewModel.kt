@@ -93,10 +93,23 @@ class ProjectionViewModel(
     ): List<ScheduleDetails> {
         val forecast = mutableListOf<ScheduleDetails>()
         for (schedule in scheduledTransactions) {
-            if (schedule.transaction.type != ScheduleType.None && schedule.transaction.nextPayDate < maxDate) {
+            if (schedule.transaction.type >= ScheduleType.None && schedule.transaction.nextPayDate < maxDate) {
                 if (schedule.transaction.type == ScheduleType.Once) {
                     forecast.add(schedule)
                 } else {
+                    if (schedule.transaction.type == ScheduleType.None) {
+                        database.scheduledTransactionDao.getOther(schedule.transaction.id)
+                            ?.let { otherSchedule ->
+                                schedule.transaction.id = otherSchedule.id
+                                schedule.transaction.type = otherSchedule.type
+                                schedule.transaction.repeatCount = otherSchedule.repeatCount
+                                schedule.transaction.repeatPeriod = otherSchedule.repeatPeriod
+                                schedule.transaction.nextPayDate = otherSchedule.nextPayDate
+                                schedule.transaction.payedCount = otherSchedule.payedCount
+                                schedule.transaction.isBusinessDaysOnly =
+                                    otherSchedule.isBusinessDaysOnly
+                            }
+                    }
                     var first = true
                     var lastNextPayDate: LocalDateTime? = null
                     while (schedule.transaction.nextPayDate < maxDate && (schedule.transaction.repeatCount == null || schedule.transaction.payedCount < schedule.transaction.repeatCount!!)) {

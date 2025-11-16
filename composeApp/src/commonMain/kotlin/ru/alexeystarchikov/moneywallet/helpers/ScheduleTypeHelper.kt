@@ -20,7 +20,13 @@ fun ScheduleType.getNextPayDate(
     locale: String
 ): LocalDateTime {
     var nextPayDate = lastDate
-    var maxPeriodDate = lastDate.let {
+    val dateForMaxDate = currentLocalDateTime().let {
+        if (it > lastDate)
+            it
+        else
+            lastDate
+    }
+    var maxPeriodDate = dateForMaxDate.let {
         LocalDate(it.year, it.month, it.date.daysInMonth()).atTime(it.time)
     }
     var startCalendar = startDate

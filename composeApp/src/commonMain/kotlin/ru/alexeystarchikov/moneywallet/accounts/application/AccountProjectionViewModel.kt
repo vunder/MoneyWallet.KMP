@@ -75,9 +75,21 @@ class AccountProjectionViewModel(
         val list = mutableListOf<ScheduleDetails>()
         for (schedule in schedules) {
             val item = schedule.copy(transaction = schedule.transaction.copy())
-            if (item.transaction.type == ScheduleType.None || item.transaction.type == ScheduleType.Once) {
+            if (item.transaction.type == ScheduleType.Once) {
                 list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
                 continue
+            } else if (item.transaction.type == ScheduleType.None) {
+                database.scheduledTransactionDao.getOther(schedule.transaction.id)
+                    ?.let { otherSchedule ->
+                        schedule.transaction.id = otherSchedule.id
+                        schedule.transaction.type = otherSchedule.type
+                        schedule.transaction.repeatCount = otherSchedule.repeatCount
+                        schedule.transaction.repeatPeriod = otherSchedule.repeatPeriod
+                        schedule.transaction.nextPayDate = otherSchedule.nextPayDate
+                        schedule.transaction.payedCount = otherSchedule.payedCount
+                        schedule.transaction.isBusinessDaysOnly =
+                            otherSchedule.isBusinessDaysOnly
+                    }
             }
             var first = true
             while (item.transaction.nextPayDate < maxDate && !item.transaction.isNothingToExecute()) {

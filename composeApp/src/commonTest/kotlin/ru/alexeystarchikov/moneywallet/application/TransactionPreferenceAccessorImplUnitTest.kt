@@ -17,17 +17,15 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 class TransactionPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest() {
-    private lateinit var platformMock: Platform
     private lateinit var cryptoMock: Crypto
 
     private lateinit var sut: TransactionPreferenceAccessorImpl
 
     @BeforeTest
     fun setup() {
-        platformMock = mock()
         cryptoMock = mock()
 
-        sut = TransactionPreferenceAccessorImpl(dataStoreFactoryMock, platformMock, cryptoMock)
+        sut = TransactionPreferenceAccessorImpl(dataStoreFactoryMock, cryptoMock)
     }
 
     @Test
