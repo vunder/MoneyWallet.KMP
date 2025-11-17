@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/AzureAD/microsoft-authentication-library-for-objc",
       "state" : {
-        "revision" : "b2234526b486aba2e27fb4d1d707099d5624f9a6",
-        "version" : "2.5.1"
+        "revision" : "231af305ec9c4634f32af0d43a3765b5b00e261d",
+        "version" : "2.6.0"
       }
     },
     {
