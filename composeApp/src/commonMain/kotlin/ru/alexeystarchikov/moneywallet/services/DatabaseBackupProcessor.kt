@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
 import kotlinx.io.buffered
@@ -204,7 +206,10 @@ class DatabaseBackupProcessor(
                             } catch (_: CancellationException) {
                                 SystemFileSystem.delete(Path(filePath))
                                 notifier.cancel()
-                                wrapper.cancelUploadSession(uploadSession.url)
+                                runBlocking(Dispatchers.IO + SupervisorJob()) {
+                                    wrapper.cancelUploadSession(uploadSession.url)
+                                    uploadUrl = ""
+                                }
                                 Log.d("backup", "CancellationException during session upload")
                                 return false
                             } catch (e: SocketTimeoutException) {
@@ -220,7 +225,10 @@ class DatabaseBackupProcessor(
                                     )
                                     CrashesHelper.logError(e, properties)
                                     SystemFileSystem.delete(Path(filePath))
-                                    wrapper.cancelUploadSession(uploadSession.url)
+                                    runBlocking(Dispatchers.IO + SupervisorJob()) {
+                                        wrapper.cancelUploadSession(uploadSession.url)
+                                        uploadUrl = ""
+                                    }
                                     return null//retry
                                 } else {
                                     uploadSuccess = false
@@ -243,7 +251,10 @@ class DatabaseBackupProcessor(
                                         Res.string.notifications_backup_error_send_part_request_error,
                                         e.message ?: e.toString()
                                     )
-                                    wrapper.cancelUploadSession(uploadSession.url)
+                                    runBlocking(Dispatchers.IO + SupervisorJob()) {
+                                        wrapper.cancelUploadSession(uploadSession.url)
+                                        uploadUrl = ""
+                                    }
                                     SystemFileSystem.delete(Path(filePath))
                                     return null//retry
                                 } else {
@@ -299,13 +310,14 @@ class DatabaseBackupProcessor(
                     preferences.autoBackupAuthProviderFlow.first().name
                 )
             } else {
-                if (uploadUrl.isNotBlank())
-                    wrapper.cancelUploadSession(uploadUrl)
+                if (uploadUrl.isNotBlank()) {
+                    runBlocking(Dispatchers.IO + SupervisorJob()) {
+                        wrapper.cancelUploadSession(uploadUrl)
+                    }
+                }
                 when (exception) {
                     is CancellationException -> {
                         notifier.cancel()
-                        if (uploadUrl.isNotBlank())
-                            wrapper.cancelUploadSession(uploadUrl)
                     }
 
                     !is CancellationException -> {
