@@ -22,7 +22,7 @@ func registerAppTracking() {
             trackHttpBody: true,
             autoStart: crashReports.boolValue,
             trackViewControllerLoadTime: true,
-            screenshotMaskLevel: ScreenshotMaskLevel.allTextAndMedia
+            screenshotMaskLevel: ScreenshotMaskLevel.sensitiveFieldsOnly
         )
         let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
         let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
