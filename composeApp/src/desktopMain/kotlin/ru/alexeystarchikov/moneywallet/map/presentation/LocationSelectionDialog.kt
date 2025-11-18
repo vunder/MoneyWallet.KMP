@@ -58,7 +58,8 @@ actual fun LocationSelectionDialog(
     Icons.Default.LocationOn
     val map = remember {
         JXMapKit().apply {
-            val info: TileFactoryInfo = OSMTileFactoryInfo()
+            val info: TileFactoryInfo =
+                OSMTileFactoryInfo("OpenStreetMap", "https://tile.openstreetmap.org")
             val tileFactory = DefaultTileFactory(info)
             val cacheDir =
                 File(System.getProperty("user.home") + File.separator + ".jxmapviewer2")
