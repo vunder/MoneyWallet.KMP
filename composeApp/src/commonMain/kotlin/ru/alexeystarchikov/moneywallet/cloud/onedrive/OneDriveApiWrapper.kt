@@ -134,9 +134,14 @@ class OneDriveApiWrapper(
     }
 
     override suspend fun cancelUploadSession(sessionUrl: String): Boolean {
-        val response = client.delete(sessionUrl) {
+        try {
+            val response = client.delete(sessionUrl) {
 //            headers.append(HttpHeaders.Authorization, authHeader)
+            }
+            return response.status.value == 204
+        } catch (ex: Throwable) {
+            CrashesHelper.logError(ex, "OneDriveApiWrapper.cancelUploadSession")
+            return false
         }
-        return response.status.value == 204
     }
 }
