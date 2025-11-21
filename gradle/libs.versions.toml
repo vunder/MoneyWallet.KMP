@@ -75,6 +75,7 @@ compose-multiplatform = "1.9.3"
 compose-hotreload = "1.0.0-rc03"
 androidx-lifecycle = "2.9.6"
 kotlinx-coroutines = "1.10.2"
+stability-analyzer = "0.5.3"
 
 kover = "0.9.3"
 mokkery = "2.10.2"
@@ -198,6 +199,7 @@ composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-mu
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 composeHotReload = { id = "org.jetbrains.compose.hot-reload", version.ref = "compose-hotreload" }
+stability-analyzer = { id = "com.github.skydoves.compose.stability.analyzer", version.ref = "stability-analyzer" }
 
 buildKonfig = { id = "com.codingfeline.buildkonfig", version.ref = "build-konfig" }
 googlePublish = { id = "com.github.triplet.play", version.ref = "google-publish" }

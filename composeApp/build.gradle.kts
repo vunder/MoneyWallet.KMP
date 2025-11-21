@@ -19,6 +19,7 @@ plugins {
     alias(libs.plugins.buildKonfig)
     alias(libs.plugins.spmForKmp)
     alias(libs.plugins.composeHotReload)
+    alias(libs.plugins.stability.analyzer)
 
     alias(libs.plugins.gradleVersions)
     alias(libs.plugins.googlePublish)
