@@ -54,7 +54,6 @@ struct iOSApp: App {
             switch newPhase {
             case .background:
                 print(".onChange .background")
-                //scheduleScheduledTransactionsNotifications()
             default: break
             }
         }
