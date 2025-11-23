@@ -95,7 +95,4 @@ func registerSingleDatabaseBackup() {
         }
         task.setTaskCompleted(success: true)
     }
-    IOSBackupBackgroundJobKt.launchDatabaseBackupFunction = {
-        launchBackup()
-    }
 }
