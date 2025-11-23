@@ -82,8 +82,7 @@ class IOSBackupBackgroundJob(
     }
 
     override fun launchPeriodically(daysPeriod: Int) {
-        cancelDatabaseBackupFunction()
-        scheduleDatabaseBackupFunction(daysPeriod)
+        scheduleDatabaseBackupFunction(0)
     }
 }
 

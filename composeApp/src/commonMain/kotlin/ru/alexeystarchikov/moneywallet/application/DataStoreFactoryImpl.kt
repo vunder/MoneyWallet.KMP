@@ -11,7 +11,16 @@ class DataStoreFactoryImpl(
     private val fileManager: FileManager
 ) : DataStoreFactory {
     override fun create(storageName: String): DataStore<Preferences> =
-        PreferenceDataStoreFactory.createWithPath(
-            produceFile = { fileManager.getPreferencePath(storageName).toString().toPath() }
+        cache.getOrPut(
+            key = storageName,
+            defaultValue = {
+                PreferenceDataStoreFactory.createWithPath(
+                    produceFile = { fileManager.getPreferencePath(storageName).toString().toPath() }
+                )
+            }
         )
+
+    private companion object {
+        val cache = mutableMapOf<String, DataStore<Preferences>>()
+    }
 }

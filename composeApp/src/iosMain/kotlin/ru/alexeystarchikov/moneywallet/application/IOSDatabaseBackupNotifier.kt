@@ -79,7 +79,7 @@ class IOSDatabaseBackupNotifier(
             setBody(text)
             setSound(UNNotificationSound.defaultSound)
             setThreadIdentifier("database-backup")
-            setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
+            setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
             setCategoryIdentifier(CANCEL_CATEGORY)
         }
@@ -93,7 +93,7 @@ class IOSDatabaseBackupNotifier(
 
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
-                Log.e("IOSDatabaseBackupNotifier", "notify: $error")
+                Log.e("IOSDatabaseBackupNotifier", "notify update: $error")
             }
     }
 
@@ -101,10 +101,10 @@ class IOSDatabaseBackupNotifier(
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
-            setSubtitle(platform.formatNumber(progress / max.toFloat() * 100.0, 0) + "%")
+            setSubtitle(platform.formatNumber(progress / max.toFloat() * 100.0, 2) + "%")
             setSound(UNNotificationSound.defaultSound)
             setThreadIdentifier("database-backup")
-            setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
+            setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
             setCategoryIdentifier(CANCEL_CATEGORY)
         }
@@ -118,7 +118,7 @@ class IOSDatabaseBackupNotifier(
 
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
-                Log.e("IOSDatabaseBackupNotifier", "notify: $error")
+                Log.e("IOSDatabaseBackupNotifier", "notify progress: $error")
             }
     }
 
@@ -143,7 +143,7 @@ class IOSDatabaseBackupNotifier(
 
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
-                Log.e("IOSDatabaseBackupNotifier", "notify: $error")
+                Log.e("IOSDatabaseBackupNotifier", "notify genericError: $error")
             }
     }
 
@@ -167,7 +167,7 @@ class IOSDatabaseBackupNotifier(
 
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
-                Log.e("IOSDatabaseBackupNotifier", "notify: $error")
+                Log.e("IOSDatabaseBackupNotifier", "notify quotaError: $error")
             }
     }
 
@@ -191,7 +191,7 @@ class IOSDatabaseBackupNotifier(
 
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
-                Log.e("IOSDatabaseBackupNotifier", "notify: $error")
+                Log.e("IOSDatabaseBackupNotifier", "notify signinError: $error")
             }
     }
 
@@ -216,7 +216,7 @@ class IOSDatabaseBackupNotifier(
 
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
-                Log.e("IOSDatabaseBackupNotifier", "notify: $error")
+                Log.e("IOSDatabaseBackupNotifier", "notify finish: $error")
             }
     }
 
