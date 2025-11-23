@@ -30,9 +30,10 @@ class IOSDatabaseBackupNotifier(
     override suspend fun init() {
         notificationId = Uuid.new().asString()
 
+        val signinActionText = getString(Res.string.notifications_backup_signin)
         val signinAction = UNNotificationAction.actionWithIdentifier(
             SIGNIN_ACTION,
-            getString(Res.string.notifications_backup_signin),
+            signinActionText,
             UNNotificationActionOptionNone
         )
         val signinCategory = UNNotificationCategory.categoryWithIdentifier(
@@ -43,9 +44,10 @@ class IOSDatabaseBackupNotifier(
             UNNotificationCategoryOptionCustomDismissAction
         )
 
+        val quotaActionText = getString(Res.string.notifications_backup_quota_control)
         val quotaAction = UNNotificationAction.actionWithIdentifier(
             QUOTA_ACTION,
-            getString(Res.string.notifications_backup_quota_control),
+            quotaActionText,
             UNNotificationActionOptionNone
         )
         val quotaCategory = UNNotificationCategory.categoryWithIdentifier(
@@ -56,9 +58,10 @@ class IOSDatabaseBackupNotifier(
             UNNotificationCategoryOptionCustomDismissAction
         )
 
+        val cancelActionText = getString(Res.string.dialog_cancel)
         val cancelAction = UNNotificationAction.actionWithIdentifier(
             CANCEL_ACTION,
-            getString(Res.string.dialog_cancel),
+            cancelActionText,
             UNNotificationActionOptionNone
         )
         val cancelCategory = UNNotificationCategory.categoryWithIdentifier(
