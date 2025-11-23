@@ -27,6 +27,7 @@ import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -39,6 +40,8 @@ import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
 import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
 import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -58,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewMode
 import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
@@ -282,6 +286,21 @@ fun MainNavigation(
                     viewModel = viewModel,
                     onGoBack = onGoBack
                 )
+            }
+
+            composable(
+                route = "quota-error",
+                deepLinks = listOf(navDeepLink { uriPattern = "mwapp://quota-error" })
+            ) {
+                val appServices = koinInject<AppServices>()
+                val databasePreferences = koinInject<DatabasePreferenceAccessor>()
+                LaunchedEffect(Unit) {
+                    val provider = databasePreferences.autoBackupAuthProviderFlow.first()
+                    when (provider) {
+                        AuthProvider.Microsoft -> appServices.openUrl("https://onedrive.live.com/?v=managestorage")
+                        AuthProvider.Yandex -> appServices.openUrl("https://disk.yandex.ru/client/memory-management")
+                    }
+                }
             }
         }
     }

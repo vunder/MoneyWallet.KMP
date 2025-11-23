@@ -1,10 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
-import kotlinx.coroutines.flow.first
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
-import moneywallet.composeapp.generated.resources.notifications_backup_quota_control
-import moneywallet.composeapp.generated.resources.notifications_backup_signin
 import org.jetbrains.compose.resources.getString
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationAction
@@ -24,41 +21,12 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
 
 class IOSDatabaseBackupNotifier(
-    private val platform: Platform,
-    private val databasePreferences: DatabasePreferenceAccessor
+    private val platform: Platform
 ) : DatabaseBackupNotifier {
     private lateinit var notificationId: String
 
     override suspend fun init() {
         notificationId = Uuid.new().asString()
-
-        val signinActionText = getString(Res.string.notifications_backup_signin)
-        val signinAction = UNNotificationAction.actionWithIdentifier(
-            SIGNIN_ACTION,
-            signinActionText,
-            UNNotificationActionOptionNone
-        )
-        val signinCategory = UNNotificationCategory.categoryWithIdentifier(
-            SIGNIN_CATEGORY,
-            listOf(signinAction),
-            emptyList<String>(),
-            "",
-            UNNotificationCategoryOptionCustomDismissAction
-        )
-
-        val quotaActionText = getString(Res.string.notifications_backup_quota_control)
-        val quotaAction = UNNotificationAction.actionWithIdentifier(
-            QUOTA_ACTION,
-            quotaActionText,
-            UNNotificationActionOptionNone
-        )
-        val quotaCategory = UNNotificationCategory.categoryWithIdentifier(
-            QUOTA_CATEGORY,
-            listOf(quotaAction),
-            emptyList<String>(),
-            "",
-            UNNotificationCategoryOptionCustomDismissAction
-        )
 
         val cancelActionText = getString(Res.string.dialog_cancel)
         val cancelAction = UNNotificationAction.actionWithIdentifier(
@@ -75,7 +43,7 @@ class IOSDatabaseBackupNotifier(
         )
 
         UNUserNotificationCenter.currentNotificationCenter()
-            .setNotificationCategories(setOf(signinCategory, quotaCategory, cancelCategory))
+            .setNotificationCategories(setOf(cancelCategory))
     }
 
     override suspend fun update(title: String, text: String, p: Any) {
@@ -103,10 +71,15 @@ class IOSDatabaseBackupNotifier(
     }
 
     override suspend fun progress(title: String, text: String, progress: Int, max: Int, p: Any) {
+        val progressText = platform.formatNumber(
+            (progress / max.toFloat() * 100.0).coerceAtMost(100.0),
+            2
+        ) + "%"
+
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
-            setSubtitle(platform.formatNumber(progress / max.toFloat() * 100.0, 2) + "%")
+            setSubtitle(progressText)
             setSound(UNNotificationSound.defaultSound)
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
@@ -160,10 +133,7 @@ class IOSDatabaseBackupNotifier(
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
-            if (databasePreferences.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
-                setUserInfo(mapOf("deeplink" to "https://onedrive.live.com/?v=managestorage"))
-            else
-                setUserInfo(mapOf("deeplink" to "https://disk.yandex.ru/client/memory-management"))
+            setUserInfo(mapOf("deeplink" to "mwapp://quota-error"))
         }
 
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
@@ -187,7 +157,7 @@ class IOSDatabaseBackupNotifier(
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
-            setCategoryIdentifier(SIGNIN_CATEGORY)
+            setUserInfo(mapOf("deeplink" to "mwapp://prefs/database_preferences"))
         }
 
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
@@ -234,10 +204,6 @@ class IOSDatabaseBackupNotifier(
     }
 
     companion object {
-        const val SIGNIN_ACTION = "BACKUP_SIGNIN_ACTION"
-        const val SIGNIN_CATEGORY = "BACKUP_SIGNIN"
-        const val QUOTA_ACTION = "BACKUP_QUOTA_ACTION"
-        const val QUOTA_CATEGORY = "BACKUP_QUOTA"
         const val CANCEL_ACTION = "BACKUP_CANCEL_ACTION"
         const val CANCEL_CATEGORY = "BACKUP_CANCEL"
     }

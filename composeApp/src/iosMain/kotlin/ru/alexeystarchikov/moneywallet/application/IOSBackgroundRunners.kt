@@ -100,7 +100,7 @@ fun runDatabaseBackup(periodic: Boolean): Int {
         val fileManager = IOSFileManager()
         val dataStoreFactory = DataStoreFactoryImpl(fileManager)
         val databasePreferenceAccessor = DatabasePreferenceAccessorImpl(dataStoreFactory)
-        val notifier = IOSDatabaseBackupNotifier(platform, databasePreferenceAccessor)
+        val notifier = IOSDatabaseBackupNotifier(platform)
         val timeService = TimeServiceImpl()
         val json = Json {
             ignoreUnknownKeys = true
