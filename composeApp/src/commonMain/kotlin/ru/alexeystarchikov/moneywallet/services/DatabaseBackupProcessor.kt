@@ -387,8 +387,8 @@ class DatabaseBackupProcessor(
             getString(Res.string.notifications_backup_title),
             getString(
                 Res.string.notifications_backup_quota_issue,
-                required / megabytesDivider,
-                available / megabytesDivider
+                platform.formatNumber(required / megabytesDivider, 2),
+                platform.formatNumber(available / megabytesDivider, 2)
             )
         )
     }

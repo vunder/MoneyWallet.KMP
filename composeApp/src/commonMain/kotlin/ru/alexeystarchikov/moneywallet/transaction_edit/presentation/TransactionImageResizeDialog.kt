@@ -30,6 +30,7 @@ import moneywallet.composeapp.generated.resources.transaction_editor_images_need
 import moneywallet.composeapp.generated.resources.transaction_editor_images_need_to_resize_title
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -56,9 +57,9 @@ fun TransactionImageResizeDialog(
                     Text(
                         stringResource(
                             Res.string.transaction_editor_images_need_to_resize_message,
-                            currentSize.value / 1024f / 1024f,
-                            IMAGE_RECOMMENDED_SIZE / 1024f,
-                            IMAGE_MAX_SIZE / 1024f / 1024f
+                            (currentSize.value / 1024f / 1024f).format(2),
+                            (IMAGE_RECOMMENDED_SIZE / 1024f).format(0),
+                            (IMAGE_MAX_SIZE / 1024f / 1024f).format(2)
                         )
                     )
                     Spacer(Modifier.size(16.dp))

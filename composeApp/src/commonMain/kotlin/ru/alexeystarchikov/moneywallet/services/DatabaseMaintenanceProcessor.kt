@@ -200,8 +200,8 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
                 getString(Res.string.notifications_database_check_splits_message),
                 getString(
                     Res.string.notifications_database_check_splits_message_details,
-                    item.splitSum,
-                    item.transactionAmount
+                    platform.formatNumber(item.splitSum, 2),
+                    platform.formatNumber(item.transactionAmount)
                 )
             )
             ++errorCount

@@ -191,11 +191,11 @@
     <string name="transaction_editor_no_accounts_message">Application has no accounts. You need to create at least one to create transactions</string>
     <string name="transaction_editor_images">Images</string>
     <string name="transaction_editor_images_need_to_resize_title">Current image is too big</string>
-    <string name="transaction_editor_images_need_to_resize_message">Current image is %1$.2fMb. It is more that recommended limit %2$.2fKb (maximum limit is %3$.2fMb)</string>
+    <string name="transaction_editor_images_need_to_resize_message">Current image is %1$sMb. It is more that recommended limit %2$sKb (maximum limit is %3$sMb)</string>
     <string name="transaction_editor_images_need_to_resize_resize_max">Resize to %.0fMb</string>
     <string name="transaction_editor_images_need_to_resize_resize_rec">Resize to %.0fKb</string>
     <string name="transaction_editor_images_need_to_resize_reject">Do not add</string>
-    <string name="transaction_editor_images_need_to_resize_resized">Image was resized to %1$.2fMb</string>
+    <string name="transaction_editor_images_need_to_resize_resized">Image was resized to %1$sMb</string>
     <string name="transaction_editor_images_delete_title">Delete images</string>
     <string name="transaction_editor_images_delete_message">Delete selected %1$d image(s)</string>
     <string name="transaction_editor_reorder_fields">Reorder fields</string>
@@ -933,7 +933,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="notifications_backup_done_status">Uploaded %1$sMb to "%2$s" file</string>
     <string name="notifications_backup_signin">Sign in</string>
     <string name="notifications_backup_quota_issue">Insufficient space to complete the backup.\n
-Required %1$.2fMb, available %2$.2fMb</string>
+Required %1$sMb, available %2$sMb</string>
     <string name="notifications_backup_quota_control">Sign in</string>
 
     <!-- Schedule execution notifications -->
@@ -962,7 +962,7 @@ Required %1$.2fMb, available %2$.2fMb</string>
     <string name="notifications_database_check_channel_description">Database integrity notifications</string>
     <string name="notifications_database_check_splits_title">Splits sum error</string>
     <string name="notifications_database_check_splits_message">Splits sum do not match transaction amount</string>
-    <string name="notifications_database_check_splits_message_details">Splits sum is %1$.2f. Transaction amount is %2$.2f. You need to match those values</string>
+    <string name="notifications_database_check_splits_message_details">Splits sum is %1$s. Transaction amount is %2$s. You need to match those values</string>
     <string name="notifications_database_check_transfer_title">Error in transfer</string>
     <string name="notifications_database_check_transfer_message">Transfer is inconsistent: paired transaction does not exists</string>
     <string name="notifications_database_check_transfer_message_details">Transfer from %1$s with amount %2$s is pointing to transaction that does not exists</string>
