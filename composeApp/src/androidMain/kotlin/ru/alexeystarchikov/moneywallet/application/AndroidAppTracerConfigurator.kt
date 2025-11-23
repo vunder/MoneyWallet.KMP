@@ -36,17 +36,17 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
             )
         )
         if (crashReports) {
-            Measure.setShakeListener(object : MsrShakeListener {
-                override fun onShake() {
-                    val attributes = AttributesBuilder().apply {
-                        mutableMapOf<String, String>()
-                            .apply { this.fillDeviceProperties() }
-                            .filter { it.value.isNotBlank() }
-                            .forEach { this.put(it.key, it.value) }
-                    }.build()
-                    Measure.launchBugReportActivity(takeScreenshot = true, attributes = attributes)
-                }
-            })
+//            Measure.setShakeListener(object : MsrShakeListener {
+//                override fun onShake() {
+//                    val attributes = AttributesBuilder().apply {
+//                        mutableMapOf<String, String>()
+//                            .apply { this.fillDeviceProperties() }
+//                            .filter { it.value.isNotBlank() }
+//                            .forEach { this.put(it.key, it.value) }
+//                    }.build()
+//                    Measure.launchBugReportActivity(takeScreenshot = true, attributes = attributes)
+//                }
+//            })
         } else {
             Measure.setShakeListener(null)
         }

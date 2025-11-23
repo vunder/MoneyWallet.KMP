@@ -37,9 +37,9 @@ func registerAppTracking() {
                 let value = (v as? String) ?? ""
                 attrs[key] = AttributeValue.string(value)
             }
-            Measure.onShake {
-                Measure.launchBugReport(takeScreenshot: true, bugReportConfig: BugReportConfig.default, attributes: attrs)
-            }
+            // Measure.onShake {
+            //     Measure.launchBugReport(takeScreenshot: true, bugReportConfig: BugReportConfig.default, attributes: attrs)
+            // }
         } else {
             Measure.onShake(nil)
         }
