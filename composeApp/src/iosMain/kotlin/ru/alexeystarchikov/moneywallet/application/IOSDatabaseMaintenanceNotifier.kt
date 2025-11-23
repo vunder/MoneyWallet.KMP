@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.domain.DatabaseMaintenanceNotifier
 import kotlin.random.Random
 
 class IOSDatabaseMaintenanceNotifier() : DatabaseMaintenanceNotifier {
-    override fun init() {
+    override suspend fun init() {
     }
 
     override fun notify(title: String, message: String) {

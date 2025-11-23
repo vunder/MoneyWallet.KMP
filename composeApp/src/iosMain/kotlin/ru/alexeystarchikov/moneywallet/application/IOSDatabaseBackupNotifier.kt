@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import kotlinx.coroutines.flow.first
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.notifications_backup_quota_control
@@ -23,7 +24,8 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
 
 class IOSDatabaseBackupNotifier(
-    private val platform: Platform
+    private val platform: Platform,
+    private val databasePreferences: DatabasePreferenceAccessor
 ) : DatabaseBackupNotifier {
     private lateinit var notificationId: String
 
@@ -158,7 +160,10 @@ class IOSDatabaseBackupNotifier(
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
-            setCategoryIdentifier(QUOTA_CATEGORY)
+            if (databasePreferences.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
+                setUserInfo(mapOf("deeplink" to "https://onedrive.live.com/?v=managestorage"))
+            else
+                setUserInfo(mapOf("deeplink" to "https://disk.yandex.ru/client/memory-management"))
         }
 
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
