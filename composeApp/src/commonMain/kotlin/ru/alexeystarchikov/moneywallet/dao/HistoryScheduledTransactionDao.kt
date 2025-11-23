@@ -38,7 +38,7 @@ LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
 WHERE
   hst.ParentScheduledTransactionID=:scheduledTransactionId
   AND hst.Type>0
-ORDER BY ProcessingDate DESC
+ORDER BY ProcessingDate DESC, PayedCount DESC
     """
     )
     @TypeConverters(UUIDTypeConverter::class)
@@ -46,7 +46,7 @@ ORDER BY ProcessingDate DESC
     fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
 
     //4 - ScheduleEditHistory.Postpone
-    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC LIMIT 1")
+    @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC, PayedCount DESC LIMIT 1")
     fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
 
     @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")

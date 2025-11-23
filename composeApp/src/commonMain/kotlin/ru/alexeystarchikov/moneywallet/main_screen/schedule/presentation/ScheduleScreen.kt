@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
-import ru.alexeystarchikov.moneywallet.persistentListOf
 import kotlin.uuid.Uuid
 
 @Composable
@@ -29,6 +28,7 @@ fun ScheduleScreen(
         onScheduleHistory = onScheduleHistory,
         needAskScheduleExecution = viewModel::needAskScheduleExecution,
         executeSchedule = viewModel::execute,
+        getNextPayDate = viewModel::getNextPayDate,
         skipSchedule = viewModel::skip,
         postponeSchedule = viewModel::postpone,
         deleteSchedule = viewModel::delete

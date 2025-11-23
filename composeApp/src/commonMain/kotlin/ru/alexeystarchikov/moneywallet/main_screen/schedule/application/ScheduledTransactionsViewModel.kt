@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
+import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
@@ -201,19 +202,34 @@ class ScheduledTransactionsViewModel(
         }
     }
 
-    fun skip(scheduleId: Uuid) = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
-        database.runInTransaction {
-            database.scheduledTransactionDao.get(scheduleId)?.let {
-                skip(it, database.scheduledTransactionDao.getOther(scheduleId))
-            }
+    suspend fun getNextPayDate(scheduleId: Uuid, skipCount: Int): String {
+        val schedule = database.scheduledTransactionDao.get(scheduleId) ?: return ""
+        (1..skipCount).forEach { _ ->
+            ++schedule.payedCount
+            schedule.nextPayDate = schedule.getNextPayDate()
         }
+        return schedule.nextPayDate.date.toString()
     }
 
-    fun skip(transaction: ScheduledTransaction, otherTransaction: ScheduledTransaction?) =
+    fun skip(scheduleId: Uuid, skipCount: Int) =
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
-            //Skipping item
-            val scheduledSplits = database.scheduledTransactionDao.getSplits(transaction.id)
-            val scheduledTags = database.tagDao.getScheduledTags(transaction.id)
+            database.runInTransaction {
+                database.scheduledTransactionDao.get(scheduleId)?.let {
+                    skip(it, database.scheduledTransactionDao.getOther(scheduleId), skipCount)
+                }
+            }
+        }
+
+    private suspend fun skip(
+        transaction: ScheduledTransaction,
+        otherTransaction: ScheduledTransaction?,
+        skipCount: Int
+    ) {
+        //Skipping item
+        val scheduledSplits = database.scheduledTransactionDao.getSplits(transaction.id)
+        val scheduledTags = database.tagDao.getScheduledTags(transaction.id)
+        var i = 0
+        while (i++ < skipCount) {
             transaction.skip(database, otherTransaction)
             //Updating history
             transaction.updateHistory(
@@ -233,14 +249,16 @@ class ScheduledTransactionsViewModel(
                     ScheduleEditHistory.NothingToExecute,
                     increaseTime = true
                 )
+                break
             }
-            GlobalBus.post(
-                DataChangeNotification(
-                    "ScheduledTransaction",
-                    transaction
-                )
-            )
         }
+        GlobalBus.post(
+            DataChangeNotification(
+                "ScheduledTransaction",
+                transaction
+            )
+        )
+    }
 
     fun postpone(id: Uuid, date: LocalDateTime) =
         viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
