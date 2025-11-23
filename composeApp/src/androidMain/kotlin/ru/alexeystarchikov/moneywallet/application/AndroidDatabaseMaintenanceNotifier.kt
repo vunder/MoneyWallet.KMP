@@ -11,6 +11,10 @@ import android.content.pm.PackageManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.net.toUri
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.notifications_database_check_channel_description
+import moneywallet.composeapp.generated.resources.notifications_database_check_channel_name
+import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.DatabaseMaintenanceNotifier
 import kotlin.random.Random
@@ -18,10 +22,9 @@ import kotlin.random.Random
 class AndroidDatabaseMaintenanceNotifier(
     private val applicationContext: Context
 ) : DatabaseMaintenanceNotifier {
-    override fun init() {
-        val name = applicationContext.getString(R.string.notifications_database_check_channel_name)
-        val descriptionText =
-            applicationContext.getString(R.string.notifications_database_check_channel_description)
+    override suspend fun init() {
+        val name = getString(Res.string.notifications_database_check_channel_name)
+        val descriptionText = getString(Res.string.notifications_database_check_channel_description)
         val importance = NotificationManager.IMPORTANCE_HIGH
         val channel = NotificationChannel(CHANNEL_ID, name, importance)
         channel.setShowBadge(false)
