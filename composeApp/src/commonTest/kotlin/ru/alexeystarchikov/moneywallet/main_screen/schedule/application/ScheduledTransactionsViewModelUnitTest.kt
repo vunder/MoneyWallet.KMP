@@ -151,7 +151,7 @@ class ScheduledTransactionsViewModelUnitTest {
     fun `skip should get item`() = runTest {
         val id = Uuid.random()
 
-        sut.skip(id, 1)
+        sut.skip(id, 1).join()
 
         verifySuspend { scheduleDaoMock.get(id) }
     }
