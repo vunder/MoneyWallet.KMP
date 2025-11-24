@@ -70,7 +70,7 @@ jxmapviewer2 = "2.8"
 coil = "3.3.0"
 
 kotlin = "2.2.21"
-kotlin-ksp = "2.2.21-2.0.4"
+kotlin-ksp = "2.3.3"
 compose-multiplatform = "1.9.3"
 compose-hotreload = "1.0.0-rc04"
 androidx-lifecycle = "2.9.6"
