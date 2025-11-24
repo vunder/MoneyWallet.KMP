@@ -17,7 +17,7 @@ private func scheduleDatabaseBackup(days: Int) {
             if (days > 0) {
                 timeWhenStart.addTimeInterval(3600 * 24 * Double(days)) // days after
             } else {
-                timeWhenStart.addTimeInterval(5 * 60) // run in 5 minutes
+                timeWhenStart.addTimeInterval(5 * 60) // run in 5 minutes to retry on error or for the first run
             }
             print("Backup will run at: \(timeWhenStart.formatted())")
             request.earliestBeginDate = timeWhenStart
@@ -63,7 +63,7 @@ private func cancelDatabaseBackup() {
     BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: databaseBackupProcessing)
 }
 
-func registerDatabaseBackup() {
+func registerPeriodicDatabaseBackup() {
     BGTaskScheduler.shared.register(forTaskWithIdentifier: databaseBackupProcessing, using: nil) { task in
         print("[BGTASK] Perform bg processing \(task.identifier)")
         guard let task = task as? BGProcessingTask else {
@@ -71,7 +71,7 @@ func registerDatabaseBackup() {
         }
         let daysToNextRun = IOSBackgroundRunnersKt.runDatabaseBackup(periodic: true)
         task.setTaskCompleted(success: daysToNextRun > 0)
-        scheduleDatabaseBackup(days: Int(abs(daysToNextRun)))
+        scheduleDatabaseBackup(days: Int(daysToNextRun))
     }
     IOSBackupBackgroundJobKt.scheduleDatabaseBackupFunction = { (days: KotlinInt) in
         scheduleDatabaseBackup(days: days.intValue)

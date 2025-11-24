@@ -68,7 +68,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.DashboardScreen
-import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoute
+import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.ScanQrButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
@@ -225,7 +225,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.projection)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoute.Projection)
+                                    navController.navigate(MainRoutes.Projection)
                                 }
                             )
                             DropdownMenuItem(
@@ -274,7 +274,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.prefs_about)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate("about")
+                                    navController.navigate(MainRoutes.AppAbout)
                                 }
                             )
                             // Other actions

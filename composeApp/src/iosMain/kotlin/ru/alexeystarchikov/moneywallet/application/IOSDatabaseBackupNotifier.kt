@@ -157,7 +157,7 @@ class IOSDatabaseBackupNotifier(
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
-            setUserInfo(mapOf("deeplink" to "mwapp://prefs/database_preferences"))
+            setUserInfo(mapOf("deeplink" to "mwapp://backup-sign-in-error"))
         }
 
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
