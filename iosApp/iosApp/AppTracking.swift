@@ -18,12 +18,15 @@ func registerAppTracking() {
         let config = BaseMeasureConfig(
             enableLogging: false,
             samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
-            traceSamplingRate: 1,
+            traceSamplingRate: analyticReports.boolValue ? 1 : 0,
+            coldLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            warmLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            hotLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            userJourneysSamplingRate: analyticReports.boolValue ? 1 : 0,
             trackHttpHeaders: true,
             trackHttpBody: true,
             autoStart: crashReports.boolValue,
-            trackViewControllerLoadTime: true,
-            screenshotMaskLevel: ScreenshotMaskLevel.sensitiveFieldsOnly
+            screenshotMaskLevel: ScreenshotMaskLevel.sensitiveFieldsOnly,            
         )
         let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
         let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
