@@ -5,7 +5,7 @@ import ComposeApp
 private let databaseBackupProcessing = "ru.alexeystarchikov.moneywallet.database_backup"
 private let databaseBackupOnce = "ru.alexeystarchikov.moneywallet.database_backup_once"
 
-private func scheduleDatabaseBackup(days: Int) {
+private func schedulePeriodicDatabaseBackup(days: Int) {
     BGTaskScheduler.shared.getPendingTaskRequests { requests in
         let item = requests.first {
             $0.identifier == databaseBackupProcessing
@@ -13,18 +13,16 @@ private func scheduleDatabaseBackup(days: Int) {
         guard (item != nil) else {
             let request = BGProcessingTaskRequest(identifier: databaseBackupProcessing)
             request.requiresNetworkConnectivity = true
-            var timeWhenStart = Date.now
             if (days > 0) {
-                timeWhenStart.addTimeInterval(3600 * 24 * Double(days)) // days after
+                request.earliestBeginDate = Date(timeIntervalSinceNow: 3600 * 24 * Double(days)) // days after
             } else {
-                timeWhenStart.addTimeInterval(5 * 60) // run in 5 minutes to retry on error or for the first run
+                request.earliestBeginDate = Date(timeIntervalSinceNow: 5 * 60) // run in 5 minutes to retry on error or for the first run
             }
-            print("Backup will run at: \(timeWhenStart.formatted())")
-            request.earliestBeginDate = timeWhenStart
+            print("Periodic backup will run at: \(request.earliestBeginDate!.formatted())")
             do {
                 try BGTaskScheduler.shared.submit(request)
             } catch {
-                print("Could not schedule database backup task: \(error)")
+                print("Could not schedule periodic database backup task: \(error)")
             }
             return
         }
@@ -59,7 +57,7 @@ private func launchBackup() {
     }
 }
 
-private func cancelDatabaseBackup() {
+private func cancelPeriodicDatabaseBackup() {
     BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: databaseBackupProcessing)
 }
 
@@ -69,15 +67,19 @@ func registerPeriodicDatabaseBackup() {
         guard let task = task as? BGProcessingTask else {
             return
         }
+        task.expirationHandler = {
+            task.setTaskCompleted(success: false)
+            schedulePeriodicDatabaseBackup(days: -1)
+        }
         let daysToNextRun = IOSBackgroundRunnersKt.runDatabaseBackup(periodic: true)
         task.setTaskCompleted(success: daysToNextRun > 0)
-        scheduleDatabaseBackup(days: Int(daysToNextRun))
+        schedulePeriodicDatabaseBackup(days: Int(daysToNextRun))
     }
     IOSBackupBackgroundJobKt.scheduleDatabaseBackupFunction = { (days: KotlinInt) in
-        scheduleDatabaseBackup(days: days.intValue)
+        schedulePeriodicDatabaseBackup(days: days.intValue)
     }
     IOSBackupBackgroundJobKt.cancelDatabaseBackupFunction = {
-        cancelDatabaseBackup()
+        cancelPeriodicDatabaseBackup()
     }
     registerSingleDatabaseBackup()
 }

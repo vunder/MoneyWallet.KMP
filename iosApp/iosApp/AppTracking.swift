@@ -14,8 +14,9 @@ func registerAppTracking() {
         Measure.start()
     })
     AppTracker.shared.setMeasureInit(callback: { (analyticReports: KotlinBoolean, crashReports: KotlinBoolean) -> Void in
+        print("[Measure.init]: analyticReports=\(analyticReports) crashReports=\(crashReports)")
         let config = BaseMeasureConfig(
-            enableLogging: true,
+            enableLogging: false,
             samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
             traceSamplingRate: 1,
             trackHttpHeaders: true,
