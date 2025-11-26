@@ -21,6 +21,8 @@ import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -104,6 +106,15 @@ fun MainViewController() = ComposeUIViewController(
                 Log.d("", "request iteration - closing channel")
                 channel.close()
             }
+        }
+    }
+
+    val databasePreferences = koinInject<DatabasePreferenceAccessor>()
+    val backupBackgroundJob = koinInject<BackupBackgroundJob>()
+    LaunchedEffect(Unit) {
+        val autoBackup = databasePreferences.autoBackupFlow.first()
+        if (autoBackup) {
+            backupBackgroundJob.launchPeriodically(databasePreferences.autoBackupPeriodFlow.first().days)
         }
     }
 

@@ -93,6 +93,7 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.S
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
+import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -297,6 +298,22 @@ expect val cloudBackupModule: Module
 
 val sharedCloudBackupModule = module {
     factoryOf(::CloudStorageFactoryImpl).bind<CloudStorageFactory>()
+    factory {
+        DatabaseBackupProcessor(
+            notifier = get(),
+            authenticator = get(named("GenericCloudStorageAuthenticator")),
+            preferences = get(),
+            cloudStorageFactory = get(),
+            timeService = get(),
+            fileManager = get(),
+            database = get(),
+            reportEnumerator = get(),
+            storageProvider = get(),
+            syncPreferences = get(),
+            preferencesToBackup = getAll(),
+            platform = get()
+        )
+    }.bind<DatabaseBackupProcessor>()
 }
 
 val calendarModule = module {

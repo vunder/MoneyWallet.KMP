@@ -131,6 +131,6 @@ class AndroidScheduledTransactionsNotifier(
     }
 
     companion object {
-        private const val CHANNEL_ID = "schedule_execution_channel"
+        const val CHANNEL_ID = "schedule_execution_channel"
     }
 }

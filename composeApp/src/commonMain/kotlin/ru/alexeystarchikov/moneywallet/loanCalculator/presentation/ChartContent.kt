@@ -6,7 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import io.github.koalaplot.core.bar.DefaultVerticalBar
+import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
@@ -55,15 +55,15 @@ fun ChartContent(
         VerticalBarPlot(
             xData = periods,
             yData = entries.data.map { it.amountLeft.toFloat() },
-            bar = {
-                DefaultVerticalBar(SolidColor(Color(107, 212, 224)))
+            bar = { _, _, _ ->
+                DefaultBar(SolidColor(Color(107, 212, 224)))
             }
         )
         VerticalBarPlot(
             xData = periods,
             yData = entries.data.map { it.amount.toFloat() },
-            bar = {
-                DefaultVerticalBar(SolidColor(Color(18, 143, 181)))
+            bar = { _, _, _ ->
+                DefaultBar(SolidColor(Color(18, 143, 181)))
             }
         )
     }

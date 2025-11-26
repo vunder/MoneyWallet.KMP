@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
@@ -96,7 +97,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                         PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
                         PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
                         PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
-                        PreferenceScreen.AppAbout -> navController.navigate("about")
+                        PreferenceScreen.AppAbout -> navController.navigate(MainRoutes.AppAbout)
                         else ->
                             if (it is PreferenceScreen.Custom) {
                                 navController.navigate(it.route)

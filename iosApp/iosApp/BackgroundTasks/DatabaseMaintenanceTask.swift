@@ -34,7 +34,7 @@ private func scheduleDatabaseMaintenance() {
             return
         }
 
-        print("Request for \(item?.identifier) already scheduled at \(item?.earliestBeginDate?.formatted() ?? "?")")
+        print("Request for \(item?.identifier ?? "?") already scheduled at \(item?.earliestBeginDate?.formatted() ?? "?")")
     }
 }
 

@@ -31,6 +31,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -196,7 +197,11 @@ class JVMYALAuthLayer(
     }
 
     private fun getDeviceIdAndName(): String =
-        "device_id=${getDeviceId()}&device_name=${getComputerName()}"
+        "device_id=${UrlEncoderUtil.encode(getDeviceId())}&device_name=${
+            UrlEncoderUtil.encode(
+                getComputerName() ?: ""
+            )
+        }"
 
     private fun getComputerName(): String? {
         val env = System.getenv()

@@ -21,6 +21,7 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         switch notification.request.content.threadIdentifier {
         case "schedule": completionHandler(UNNotificationPresentationOptions.banner)
         case "database-maintenance": completionHandler(UNNotificationPresentationOptions.banner)
+        case "database-backup": completionHandler(UNNotificationPresentationOptions.banner)
         default: completionHandler(UNNotificationPresentationOptions.list)
         }
     }

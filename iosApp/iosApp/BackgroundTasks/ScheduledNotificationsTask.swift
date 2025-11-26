@@ -38,7 +38,7 @@ func scheduleScheduledTransactionsNotifications() {
             return
         }
 
-        print("Request for \(item?.identifier) already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")")
+        print("Request for \(item?.identifier ?? "?") already scheduled for \(item?.earliestBeginDate?.timeIntervalSinceNow ?? 0) \(item?.earliestBeginDate?.formatted() ?? "?")")
     }
 }
 

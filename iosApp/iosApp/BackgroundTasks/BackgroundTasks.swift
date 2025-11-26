@@ -23,6 +23,7 @@ func registerBackgroundTasks() {
 
     registerScheduledTransactionsNotifications()
     registerDatabaseMaintenance()
+    registerPeriodicDatabaseBackup()
 }
 
 private func scheduleOnetimeSyncTask() {

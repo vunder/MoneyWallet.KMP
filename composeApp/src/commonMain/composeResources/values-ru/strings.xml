@@ -322,11 +322,11 @@
     <string name="transaction_editor_no_accounts_message">В приложении нет счетов. Необходимо создать хотя бы один, чтобы добавлять платежи</string>
     <string name="transaction_editor_images">Картинки</string>
     <string name="transaction_editor_images_need_to_resize_title">Изображение слишком большое</string>
-    <string name="transaction_editor_images_need_to_resize_message">Размер текущего изображения %1$.2fМб. Это превышает рекомендуемый размер в %2$.0fКб (максимально допустимый размер - %3$.0fМб)</string>
+    <string name="transaction_editor_images_need_to_resize_message">Размер текущего изображения %1$sМб. Это превышает рекомендуемый размер в %2$sКб (максимально допустимый размер - %3$sМб)</string>
     <string name="transaction_editor_images_need_to_resize_resize_max">Уменьшить до %.0fМб</string>
     <string name="transaction_editor_images_need_to_resize_resize_rec">Уменьшить до %.0fКб</string>
     <string name="transaction_editor_images_need_to_resize_reject">Не добавлять</string>
-    <string name="transaction_editor_images_need_to_resize_resized">Изображение уменьшено до %1$.2fМб</string>
+    <string name="transaction_editor_images_need_to_resize_resized">Изображение уменьшено до %1$sМб</string>
     <string name="transaction_editor_images_delete_title">Удалить изображения</string>
     <string name="transaction_editor_images_delete_message">Удалить %1$d выбранных изображений?</string>
     <string name="transaction_editor_reorder_fields">Изменить порядок полей</string>
@@ -918,10 +918,10 @@
     <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
     <string name="notifications_backup_error_session_info_error">Ошибка получения информации о сессии выгрузки файла</string>
     <string name="notifications_backup_done">Архивация успешно завершена</string>
-    <string name="notifications_backup_done_status">Выгружено %1$.2fМб в файл "%2$s"</string>
+    <string name="notifications_backup_done_status">Выгружено %1$sМб в файл "%2$s"</string>
     <string name="notifications_backup_signin">Выполнить вход</string>
     <string name="notifications_backup_quota_issue">Недостаточно места для выполнения архивации.\n
-Требуется %1$.2fМб, доступно %2$.2fМб</string>
+Требуется %1$sМб, доступно %2$sМб</string>
     <string name="notifications_backup_quota_control">Управление хранилищем</string>
 
     <!-- Schedule execution notifications -->
@@ -929,8 +929,8 @@
     <string name="notifications_schedule_execution_channel_description">Автоматическое выполнение запланированных платежей</string>
     <string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
     <string name="notifications_schedule_execution_message">Выполнен платеж с суммой %1$s</string>
-    <string name="notifications_schedule_interest_memo">Проценты на остаток\n%1$.2f%%</string>
-    <string name="notifications_schedule_interest_tax_memo">Подоходный налог\n%1$.2f%%</string>
+    <string name="notifications_schedule_interest_memo">Проценты на остаток\n%1$s%</string>
+    <string name="notifications_schedule_interest_tax_memo">Подоходный налог\n%1$s%</string>
     <string name="notifications_schedule_interest_title">Проценты на остаток</string>
     <string name="notifications_schedule_interest_message">Добавлен платеж с процентами на остаток по счету, сумма %1$s</string>
     <string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>
@@ -950,7 +950,7 @@
     <string name="notifications_database_check_channel_description">Уведомления о проверке целостности базы данных</string>
     <string name="notifications_database_check_splits_title">Ошибка суммы сплитов</string>
     <string name="notifications_database_check_splits_message">Сумма сплитов не совпадает с суммой платежа</string>
-    <string name="notifications_database_check_splits_message_details">Сумма сплитов %1$.2f. Сумма платежа %2$.2f. Эти значения должны совпадать</string>
+    <string name="notifications_database_check_splits_message_details">Сумма сплитов %1$s. Сумма платежа %2$s. Эти значения должны совпадать</string>
     <string name="notifications_database_check_transfer_title">Ошибка в переводе</string>
     <string name="notifications_database_check_transfer_message">Перевод несогласован: парный платеж не существует</string>
     <string name="notifications_database_check_transfer_message_details">Перевод от %1$s с суммой %2$s указыват на несуществующую транзакцию</string>

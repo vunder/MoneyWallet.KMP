@@ -17,7 +17,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.Symbol
-import io.github.koalaplot.core.bar.DefaultVerticalBar
+import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.GroupedVerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.legend.FlowLegend
@@ -120,9 +120,9 @@ fun DynamicsInCategoriesBarChartView(
                                 categoryItem.Title,
                                 0f,
                                 categoryItem.months[monthIndex].Value.abs().toFloat()
-                            ) {
-                                DefaultVerticalBar(
-                                    brush = SolidColor(colors[monthIndex]),
+                            ) { _, _, _ ->
+                                DefaultBar(
+                                    brush = SolidColor(colors[monthIndex % colors.size]),
                                     shape = RectangleShape,
                                     hoverElement = {
                                         Column(horizontalAlignment = Alignment.CenterHorizontally) {

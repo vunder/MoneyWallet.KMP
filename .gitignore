@@ -28,3 +28,5 @@ agconnect-services.json
 google-play-builds-upload-key.json
 /composeApp/huawei-appgallery-builds-upload-key.json
 /composeApp/exportedCinterop/
+/composeApp/gradle.properties
+/composeApp/moneywallet.android.jks

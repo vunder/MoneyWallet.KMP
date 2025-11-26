@@ -25,6 +25,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -72,7 +73,8 @@ fun DashboardContent(
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (Uuid) -> Unit,
     editAndExecuteSchedule: (Uuid) -> Unit,
-    skipSchedule: (Uuid) -> Unit,
+    getNextPayDate: suspend (Uuid, Int) -> String,
+    skipSchedule: (Uuid, Int) -> Unit,
     postponeSchedule: (Uuid, LocalDateTime) -> Unit,
     onScheduleClick: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit
@@ -97,11 +99,20 @@ fun DashboardContent(
 
     var scheduleSkipConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleSkipConfirmation != ScheduleUiModel.EMPTY) {
+        val counter = remember { mutableStateOf(1) }
+        val nextDate = remember { mutableStateOf("") }
+        LaunchedEffect(counter.value) {
+            nextDate.value = getNextPayDate(scheduleSkipConfirmation.id, counter.value)
+        }
         ScheduleSkipDialog(
             date = scheduleSkipConfirmation.date.dateText,
             amount = scheduleSkipConfirmation.amount.text,
+            skipCount = counter,
+            onIncSkip = { counter.value += 1 },
+            onDecSkip = { counter.value = (counter.value - 1).coerceAtLeast(1) },
+            nextDate = nextDate,
             onConfirm = {
-                skipSchedule(scheduleSkipConfirmation.id)
+                skipSchedule(scheduleSkipConfirmation.id, counter.value)
                 scheduleSkipConfirmation = ScheduleUiModel.EMPTY
             },
             onDismiss = { scheduleSkipConfirmation = ScheduleUiModel.EMPTY }
@@ -314,7 +325,8 @@ private fun PreviewDashboardScreen() {
             needAskScheduleExecution = { false },
             executeSchedule = {},
             editAndExecuteSchedule = {},
-            skipSchedule = {},
+            getNextPayDate = { _, _ -> "" },
+            skipSchedule = { _, _ -> },
             postponeSchedule = { _, _ -> },
             onScheduleClick = {},
             onBudgetClick = {}

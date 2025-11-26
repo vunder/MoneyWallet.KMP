@@ -114,18 +114,22 @@ class IOSPlatform : Platform {
             setLocale(NSLocale(language))
             setNumberStyle(1u) //Decimal
         }
-        if (digits != null)
-            numberFormat.setMinimumFractionDigits(digits.toULong())
+        if (digits != null) {
+            numberFormat.minimumFractionDigits = 0u
+            numberFormat.maximumFractionDigits = digits.toULong()
+        }
         return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
     }
 
     override fun formatNumber(value: Double, digits: Int?): String {
-        val numberFormat = NSNumberFormatter.new()!!.apply {
+        val numberFormat = NSNumberFormatter().apply {
             setLocale(NSLocale(language))
             setNumberStyle(1u) //Decimal
         }
-        if (digits != null)
-            numberFormat.setMinimumFractionDigits(digits.toULong())
+        if (digits != null) {
+            numberFormat.minimumFractionDigits = 0u
+            numberFormat.maximumFractionDigits = digits.toULong()
+        }
         return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
     }
 

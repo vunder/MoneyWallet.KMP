@@ -54,7 +54,6 @@ class ScheduledTransactionsWorker(
     companion object {
         private const val JOB_UNIQUE_NAME = "ScheduledTransactions"
         private const val JOB_TAG = "ScheduledTransactions_NotificationsTag"
-        const val CHANNEL_ID = "schedule_execution_channel"
 
         fun runPeriodically(context: Context) {
             var policy = ExistingPeriodicWorkPolicy.KEEP

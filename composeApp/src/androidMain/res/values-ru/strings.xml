@@ -67,72 +67,9 @@
     <string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
     <string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
 
-    <!-- Backup notifications -->
-    <string name="notifications_backup_channel_name">Архивация базы данных</string>
-    <string name="notifications_backup_channel_description">Уведомления об автоматической архивации базы данных</string>
-    <string name="notifications_backup_title">Создание архивной копии</string>
-    <string name="notifications_backup_preparing">Подготовка</string>
-    <string name="notifications_backup_sending_file">Отправка файла…</string>
-    <string name="notifications_backup_error_need_to_sign_in">Необходимо выполнить вход в облачное хранилище %1$s</string>
-    <string name="notifications_backup_error_sign_in_error">Ошибка входа в облачный сервис %1$s</string>
-    <string name="notifications_backup_error_sign_in_request_error">Ошибка при отправке запроса на вход в облачное хранилище</string>
-    <string name="notifications_backup_error_database_prepare">Ошибка при подготовке файла архива базы данных</string>
-    <string name="notifications_backup_error_session_request_error">Ошибка при отправке запроса на инициализацию выгрузки файла</string>
-    <string name="notifications_backup_error_session_response_error">Ошибка инициализации выгрузки файла</string>
-    <string name="notifications_backup_error_send_part_request_error">Ошибка при отправке запроса на выгрузку файла</string>
-    <string name="notifications_backup_error_send_part_response_error">Ошибка выгрузки файла</string>
-    <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
-    <string name="notifications_backup_error_session_info_error">Ошибка получения информации о сессии выгрузки файла</string>
-    <string name="notifications_backup_done">Архивация успешно завершена</string>
-    <string name="notifications_backup_done_status">Выгружено %1$.2fМб в файл "%2$s"</string>
-    <string name="notifications_backup_signin">Выполнить вход</string>
-    <string name="notifications_backup_quota_issue">Недостаточно места для выполнения архивации.\n
-Требуется %1$.2fМб, доступно %2$.2fМб</string>
-    <string name="notifications_backup_quota_control">Управление хранилищем</string>
-
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
     <string name="notifications_schedule_execution_channel_description">Автоматическое выполнение запланированных платежей</string>
-    <string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
-    <string name="notifications_schedule_execution_message">Выполнен платеж с суммой %1$s</string>
-    <string name="notifications_schedule_interest_memo">Проценты на остаток\n%1$.2f%%</string>
-    <string name="notifications_schedule_interest_tax_memo">Подоходный налог\n%1$.2f%%</string>
-    <string name="notifications_schedule_interest_title">Проценты на остаток</string>
-    <string name="notifications_schedule_interest_message">Добавлен платеж с процентами на остаток по счету, сумма %1$s</string>
-    <string name="notifications_schedule_reminder_title">Напоминание о запланированных платежах</string>
-    <string name="notifications_schedule_reminder_expired_count">%1$d просрочено</string>
-    <string name="notifications_schedule_reminder_today_count">%1$d сегодня</string>
-    <string name="notifications_schedule_reminder_execute_count">%1$d позже</string>
-    <string name="notifications_schedule_reminder_yesterday">Вчера</string>
-    <string name="notifications_schedule_reminder_day_before_yesterday">Позавчера</string>
-    <string name="notifications_schedule_reminder_days_ago">%1$d дней назад</string>
-    <string name="notifications_schedule_reminder_today">Сегодня</string>
-    <string name="notifications_schedule_reminder_tomorrow">Завтра</string>
-    <string name="notifications_schedule_reminder_day_after_tomorrow">Послезавтра</string>
-    <string name="notifications_schedule_reminder_days_later">%1$d дней спустя</string>
-
-    <!-- Database check notifications -->
-    <string name="notifications_database_check_channel_name">Проверка базы данных</string>
-    <string name="notifications_database_check_channel_description">Уведомления о проверке целостности базы данных</string>
-    <string name="notifications_database_check_splits_title">Ошибка суммы сплитов</string>
-    <string name="notifications_database_check_splits_message">Сумма сплитов не совпадает с суммой платежа</string>
-    <string name="notifications_database_check_splits_message_details">Сумма сплитов %1$.2f. Сумма платежа %2$.2f. Эти значения должны совпадать</string>
-    <string name="notifications_database_check_transfer_title">Ошибка в переводе</string>
-    <string name="notifications_database_check_transfer_message">Перевод несогласован: парный платеж не существует</string>
-    <string name="notifications_database_check_transfer_message_details">Перевод от %1$s с суммой %2$s указыват на несуществующую транзакцию</string>
-    <string name="notifications_database_check_transaction_account_title">Ошибка в транзакции</string>
-    <string name="notifications_database_check_transaction_account_message">Данные транзакции не согласованы: связанный счет не существует</string>
-    <string name="notifications_database_check_transaction_account_message_details">Транзакция от %1$s с суммой %2$s указывает на несуществующий счет</string>
-    <string name="notifications_database_check_scheduled_transaction_account_title">Ошибка в плановом платеже</string>
-    <string name="notifications_database_check_scheduled_transaction_account_message">Данные планового платежа не согласованы: связанный счет не существует</string>
-    <string name="notifications_database_check_scheduled_transaction_account_message_details">Плановый платеж от %1$s с суммой %2$s указывает на несуществующий счет</string>
-    <string name="notifications_database_check_account_title">Ошибка в счете</string>
-    <string name="notifications_database_check_account_message">Данные счета не согласованы: связанная валюта не существует</string>
-    <string name="notifications_database_check_account_message_details">Счет [%1$s] указывает на несуществующeю валюту</string>
-    <string name="notifications_database_check_transaction_location_duplication_title">Ошибка в данным по координатам платежей</string>
-    <string name="notifications_database_check_transaction_location_duplication_message">Данные координат платежей содержали %1$d дубликата(ов). Они были удалены для предотвращения некорректной работы приложения</string>
-    <string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
-    <string name="notifications_database_check_running_reindex">Обнаружена ошибка индексов базы данных. Выполняется операция восстановления целостности</string>
 
     <!-- Sync notifications -->
     <string name="notifications_sync_channel_name">Синхронизация базы данных</string>
@@ -168,13 +105,6 @@
     <string name="notifications_sync_data_conflict">Конфликт данных</string>
     <string name="notifications_sync_data_normal_sync">Продолжить</string>
     <string name="notifications_sync_data_replace_data_from_server">Восстановить с сервера</string>
-
-    <!-- Database error notifications -->
-    <string name="notifications_db_error_channel_name">Ошибки базы данных</string>
-    <string name="notifications_db_error_channel_description">Сообщения при загрузке базы данных или проверке ее целостности</string>
-    <string name="notifications_db_error_load_title">Ошибка загрузки базы данных</string>
-    <string name="notifications_db_error_load_message">При проверке базы данных произошла ошибка.\nПриложение создаст новую базу данных. Текущие данные будут сохранены во внутреннем хранилище. Вы можете найти копию данных в настройках приложения, раздел "База данных", подпункт "Копии базы данных"</string>
-    <string name="notifications_db_error_load_again_message">Произошла ошибка при пересоздании базы данных. Работа приложение была прервана</string>
 
     <string name="onedrive_insufficient_space_title">Недостаточно свободного места</string>
     <string name="onedrive_insufficient_space_message">ВНИМАНИЕ!\n

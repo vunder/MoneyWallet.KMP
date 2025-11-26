@@ -145,10 +145,8 @@ actual object CrashesHelper {
     }
 }
 
-internal fun MutableMap<String, String>.fillDeviceProperties() {
-    this["StoreFlavor"] = ru.alexeystarchikov.moneywallet.BuildKonfig.FLAVOR
-
-
+fun MutableMap<String, String>.fillDeviceProperties() {
+    this["StoreFlavor"] = "apple-store"
     this["DeviceName"] = UIDevice.currentDevice.name
     this["DeviceDescription"] = UIDevice.currentDevice.description ?: ""
     this["DeviceModel"] = UIDevice.currentDevice.model

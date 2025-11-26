@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
+//import app.cash.paging.compose.LazyPagingItems
+//import app.cash.paging.compose.collectAsLazyPagingItems
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,30 +16,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.paging.PagingData
-//import app.cash.paging.compose.LazyPagingItems
-//import app.cash.paging.compose.collectAsLazyPagingItems
-import ru.alexeystarchikov.moneywallet.paging.LazyPagingItems
-import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
-import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toInstant
 import org.jetbrains.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.getSafeDateFormat
+import ru.alexeystarchikov.moneywallet.helpers.getSafeTimeFormat
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
+import ru.alexeystarchikov.moneywallet.paging.LazyPagingItems
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -72,11 +74,11 @@ fun SynchronizationLogContent(
     logItems: LazyPagingItems<Work>,
     onItemClick: (Uuid) -> Unit
 ) {
+    val dateFormat = remember { currentPlatform.shortDateFormat.getSafeDateFormat() }
+    val timeFormat = remember { currentPlatform.shortTimeFormat.getSafeTimeFormat() }
     LazyColumn(
         modifier = modifier.fillMaxSize()
     ) {
-        val format =
-            LocalDateTime.Format { byUnicodePattern(currentPlatform.shortDateFormat + " " + currentPlatform.shortTimeFormat) }
         items(
             count = logItems.itemCount,
             key = { logItems[it]?.id ?: Uuid.new() }
@@ -84,7 +86,9 @@ fun SynchronizationLogContent(
             logItems[index]?.let { logItem ->
                 LogItem(
                     data = logItem,
-                    dateFormatProvider = format::format,
+                    dateFormatProvider = {
+                        "${dateFormat.format(it.date)} ${timeFormat.format(it.time)}"
+                    },
                     onClick = { id -> onItemClick(id) }
                 )
             }

@@ -2,8 +2,10 @@ package ru.alexeystarchikov.moneywallet.main_screen
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -22,12 +24,27 @@ import androidx.navigation.compose.navigation
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.savedstate.read
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.notifications_backup_error_sign_in_request_error
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
@@ -39,6 +56,8 @@ import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
 import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
 import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -47,7 +66,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoute
+import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
@@ -58,6 +77,9 @@ import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewMode
 import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
@@ -66,6 +88,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
+import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun MainNavigation(
@@ -227,7 +250,7 @@ fun MainNavigation(
 
             budgetsNavigation(navController = navController)
 
-            composable(route = "about") { backStackEntry ->
+            composable<MainRoutes.AppAbout> { backStackEntry ->
                 val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
                 val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
                 val viewModel = koinViewModel<AppAboutViewModel>()
@@ -276,12 +299,84 @@ fun MainNavigation(
 
             reportsNavigation(navController)
 
-            composable<MainRoute.Projection> {
+            composable<MainRoutes.Projection> {
                 val viewModel = koinViewModel<ProjectionViewModel>()
                 ProjectionScreen(
                     viewModel = viewModel,
                     onGoBack = onGoBack
                 )
+            }
+
+            composable<MainRoutes.BackupSignInError>(
+                deepLinks = listOf(navDeepLink { uriPattern = "mwapp://backup-sign-in-error" })
+            ) {
+                val authLayer =
+                    koinInject<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator"))
+                LaunchedEffect(Unit) {
+
+                    if (!authLayer.initialize(true)) {
+                        Log.d("MainNavigation", "Resign-in: starting sign-in scope")
+                        val channel = Channel<AuthState>()
+                        val job = Job()
+                        val scope = CoroutineScope(Dispatchers.IO + job)
+                        scope.launch {
+                            authLayer.state
+                                .onEach { Log.d("MainNavigation", "Resign-in: wrapper.state=$it") }
+                                .filter { it.isDeterministic() }
+                                .collect { state ->
+                                    channel.send(state)
+                                    Log.d("", "cancelling collect")
+                                    cancel()
+                                }
+                        }
+                        scope.launch {
+                            Log.d("MainNavigation", "Resign-in: receiving state in channel")
+                            if (channel.receive() == AuthState.SignedIn) {
+                                Log.d("MainNavigation", "Resign-in: calling callback")
+                                navController.navigateUp()
+                                Log.d("MainNavigation", "Resign-in: stopping scope by cancelling")
+                                scope.cancel()
+                            }
+                        }
+                        scope.launch {
+                            delay(60.seconds)
+                            Log.d("MainNavigation", "Resign-in: cancelling await due to timeout")
+                            scope.cancel()
+                        }
+                        Log.d(
+                            "MainNavigation",
+                            "Resign-in: starting to wait for sign-in to complete..."
+                        )
+                        try {
+                            job.join()
+                        } catch (e: Throwable) {
+                            Log.d("MainNavigation", "Resign-in: error job wait - ${e.message}")
+                        }
+                        Log.d("MainNavigation", "Resign-in: sign-in to completed!")
+                    } else {
+                        navController.navigateUp()
+                    }
+                    Log.d("MainNavigation", "Resign-in: finishing activity")
+                }
+
+                Text(
+                    text = stringResource(Res.string.notifications_backup_error_sign_in_request_error),
+                    style = MaterialTheme.typography.bodyLarge
+                )
+            }
+
+            composable<MainRoutes.QuotaError>(
+                deepLinks = listOf(navDeepLink { uriPattern = "mwapp://quota-error" })
+            ) {
+                val appServices = koinInject<AppServices>()
+                val databasePreferences = koinInject<DatabasePreferenceAccessor>()
+                LaunchedEffect(Unit) {
+                    val provider = databasePreferences.autoBackupAuthProviderFlow.first()
+                    when (provider) {
+                        AuthProvider.Microsoft -> appServices.openUrl("https://onedrive.live.com/?v=managestorage")
+                        AuthProvider.Yandex -> appServices.openUrl("https://disk.yandex.ru/client/memory-management")
+                    }
+                }
             }
         }
     }

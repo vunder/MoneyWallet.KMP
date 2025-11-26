@@ -5,6 +5,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 data class FileUploadResponse(
+    @SerialName("operation_id")
+    val operationId: String,
+
     @SerialName("href")
     val url: String,
 

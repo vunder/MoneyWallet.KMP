@@ -85,6 +85,10 @@ class DatabasePreferencesViewModel(
 
     fun setAutoBackup(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setAutoBackup(value)
+        if (value)
+            backupJob.launchPeriodically(dbPreferenceAccessor.autoBackupPeriodFlow.first().days)
+        else
+            backupJob.cancelPeriodically()
     }
 
     val authProvider = dbPreferenceAccessor.autoBackupAuthProviderFlow
@@ -104,6 +108,7 @@ class DatabasePreferencesViewModel(
 
     fun setAutoBackupPeriod(value: DaysEnum) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setAutoBackupPeriod(value)
+        backupJob.launchPeriodically(value.days)
     }
 
     val lastFinishedWorkFlow =

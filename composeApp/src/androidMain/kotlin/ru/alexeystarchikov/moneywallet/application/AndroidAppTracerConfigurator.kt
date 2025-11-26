@@ -4,8 +4,11 @@ import android.content.Context
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.helpers.fillDeviceProperties
 import sh.measure.android.BuildConfig
 import sh.measure.android.Measure
+import sh.measure.android.attributes.AttributesBuilder
+import sh.measure.android.bugreport.MsrShakeListener
 import sh.measure.android.config.MeasureConfig
 import sh.measure.android.config.ScreenshotMaskLevel
 
@@ -20,11 +23,7 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
             MeasureConfig(
                 enableLogging = false,
                 trackScreenshotOnCrash = true,
-                screenshotMaskLevel = if (BuildConfig.DEBUG) {
-                    ScreenshotMaskLevel.SensitiveFieldsOnly
-                } else {
-                    ScreenshotMaskLevel.AllTextAndMedia
-                },
+                screenshotMaskLevel = ScreenshotMaskLevel.SensitiveFieldsOnly,
                 trackHttpHeaders = true,
                 trackHttpBody = true,
                 trackActivityIntentData = true,
@@ -36,6 +35,21 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
                 autoStart = crashReports
             )
         )
+        if (crashReports) {
+//            Measure.setShakeListener(object : MsrShakeListener {
+//                override fun onShake() {
+//                    val attributes = AttributesBuilder().apply {
+//                        mutableMapOf<String, String>()
+//                            .apply { this.fillDeviceProperties() }
+//                            .filter { it.value.isNotBlank() }
+//                            .forEach { this.put(it.key, it.value) }
+//                    }.build()
+//                    Measure.launchBugReportActivity(takeScreenshot = true, attributes = attributes)
+//                }
+//            })
+        } else {
+            Measure.setShakeListener(null)
+        }
     }
 
     override fun stop() {

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
+import androidx.compose.runtime.Stable
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
@@ -11,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import kotlin.uuid.Uuid
 
+@Stable
 data class ProjectionUiModel(
     @Serializable(with = UuidSerializer::class)
     val id: Uuid = emptyGuid(),

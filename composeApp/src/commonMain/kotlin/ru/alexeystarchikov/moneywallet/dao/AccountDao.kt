@@ -100,18 +100,14 @@ interface AccountDao {
     @TypeConverters(BigDecimalTypeConverter::class)
     fun getConfirmedBalance(accountId: Uuid): Flow<BigDecimal>
 
-
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
     suspend fun isConsidered(accountId: Uuid): Boolean
 
-    @Query("SELECT * FROM Account LIMIT 1")
-    suspend fun first(): Account?
-
-    @Query("SELECT * FROM Account LIMIT 1")
-    fun firstFlow(): Flow<Account>
-
     @Query("SELECT AccountID FROM Account WHERE IsOpen=1 ORDER BY Name LIMIT 1")
     suspend fun firstOpenId(): Uuid?
+
+    @Query("SELECT AccountID FROM Account ORDER BY Name LIMIT 1")
+    suspend fun firstId(): Uuid?
 
     @get:Query("SELECT * FROM AccountsGroup")
     val groups: Flow<List<AccountsGroup>>

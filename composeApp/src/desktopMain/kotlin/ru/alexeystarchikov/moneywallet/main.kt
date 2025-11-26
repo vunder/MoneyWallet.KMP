@@ -64,7 +64,6 @@ fun main() {
             val parts = language.split('-')
             java.util.Locale.setDefault(java.util.Locale(parts[0], parts[1]))
         }
-
     }
 
 //    System.setProperty(

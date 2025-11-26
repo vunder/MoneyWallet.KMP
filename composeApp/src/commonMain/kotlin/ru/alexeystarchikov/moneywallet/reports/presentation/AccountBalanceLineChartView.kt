@@ -1,14 +1,22 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.SolidColor
@@ -20,7 +28,7 @@ import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.legend.FlowLegend
 import io.github.koalaplot.core.legend.LegendLocation
-import io.github.koalaplot.core.line.LinePlot
+import io.github.koalaplot.core.line.LinePlot2
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
@@ -46,7 +54,10 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.time.Instant
 
-@OptIn(ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class)
+@OptIn(
+    ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class,
+    ExperimentalMaterial3Api::class
+)
 @Composable
 fun AccountBalanceLineChartView(
     modifier: Modifier,
@@ -172,7 +183,7 @@ fun AccountBalanceLineChartView(
             )
         ) {
             data.forEachIndexed { index, account ->
-                LinePlot(
+                LinePlot2(
                     data = account.data.map { item ->
                         Point(
                             item.Date.toInstant(TimeZone.currentSystemDefault())
@@ -193,29 +204,39 @@ fun AccountBalanceLineChartView(
                                 alpha = 0.4f
                             )
                         }) {
-                            Text(
-                                modifier = Modifier
-                                    .padding(bottom = 30.dp)
-                                    .hoverableElement {
+                            TooltipBox(
+                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                    TooltipAnchorPosition.Above
+                                ),
+                                tooltip = {
+                                    PlainTooltip {
                                         data[index].data.find { x ->
                                             x.Date.toInstant(TimeZone.currentSystemDefault())
                                                 .toEpochMilliseconds() == it.x
                                                     && x.amountChangeText.isNotEmpty()
                                         }?.let { item ->
                                             Text(
+                                                modifier = Modifier.background(Color.Transparent),
                                                 text = "${item.amountChangeText} (${item.percentageChangeText})",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color =
                                                     if (item.isPositive)
                                                         ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
                                                     else
-                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
                                             )
                                         }
-                                    },
-                                text = currency.amountToText(BigDecimal.fromFloat(it.y)),
-                                style = MaterialTheme.typography.bodySmall
-                            )
+                                    }
+                                },
+                                state = rememberTooltipState()
+                            ) {
+                                Text(
+                                    modifier = Modifier
+                                        .padding(bottom = 30.dp),
+                                    text = currency.amountToText(BigDecimal.fromFloat(it.y)),
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
                         }
                     }
                 )

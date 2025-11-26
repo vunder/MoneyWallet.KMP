@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
-import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.models.Option
 import kotlin.test.BeforeTest
@@ -17,17 +16,15 @@ import kotlin.test.assertTrue
 import kotlin.test.fail
 
 class TransactionPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest() {
-    private lateinit var platformMock: Platform
     private lateinit var cryptoMock: Crypto
 
     private lateinit var sut: TransactionPreferenceAccessorImpl
 
     @BeforeTest
     fun setup() {
-        platformMock = mock()
         cryptoMock = mock()
 
-        sut = TransactionPreferenceAccessorImpl(dataStoreFactoryMock, platformMock, cryptoMock)
+        sut = TransactionPreferenceAccessorImpl(dataStoreFactoryMock, cryptoMock)
     }
 
     @Test

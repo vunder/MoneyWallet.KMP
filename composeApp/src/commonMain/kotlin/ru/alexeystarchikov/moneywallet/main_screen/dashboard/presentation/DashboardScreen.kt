@@ -59,6 +59,7 @@ fun DashboardScreen(
         needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
         executeSchedule = scheduleViewModel::execute,
         editAndExecuteSchedule = onEditAndExecuteSchedule,
+        getNextPayDate = scheduleViewModel::getNextPayDate,
         skipSchedule = scheduleViewModel::skip,
         postponeSchedule = scheduleViewModel::postpone,
         onBudgetClick = onBudgetClick,

@@ -10,7 +10,6 @@ import com.fleeksoft.ksoup.parser.Parser
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -21,7 +20,6 @@ import ru.alexeystarchikov.moneywallet.models.Option
 
 class TransactionPreferenceAccessorImpl(
     dataStoreFactory: DataStoreFactory,
-    private val platform: Platform,
     private val crypto: Crypto
 ) : TransactionPreferenceAccessor {
     private val _preferences = dataStoreFactory.create(TRANSACTION_PREFS_NAME)
@@ -165,7 +163,7 @@ class TransactionPreferenceAccessorImpl(
                 ?.let {
                     try {
                         data[TRANSACTION_TEMPLATE_FIELDS] = it.value!!.toInt()
-                    } catch (ex: Throwable) {
+                    } catch (_: Throwable) {
                         data.safeDelete(TRANSACTION_TEMPLATE_FIELDS)
                     }
                 }
@@ -199,12 +197,11 @@ class TransactionPreferenceAccessorImpl(
             )
             for (fieldName in all.keys) {
                 // TODO: from PreferenceHelper.fillContainer
-                fillContainer(
+                fillInt32Container(
                     builder,
                     fieldName.name,
                     "&lt;?xml version=\"1.0\" encoding=\"utf-16\"?&gt;" +
-                            "&lt;int&gt;" + (data[fieldName] ?: 0) + "&lt;/int&gt;",
-                    "System.Int32"
+                            "&lt;int&gt;" + (data[fieldName] ?: 0) + "&lt;/int&gt;"
                 )
             }
             builder.append("</ArrayOfContainerValue>")
@@ -216,11 +213,11 @@ class TransactionPreferenceAccessorImpl(
         return null
     }
 
-    private fun fillContainer(builder: StringBuilder, name: String, value: String, type: String) {
+    private fun fillInt32Container(builder: StringBuilder, name: String, value: String) {
         builder.appendLine("<ContainerValue>")
             .appendLine(tagValue("Name", name))
             .appendLine(tagValue("Value", value))
-            .appendLine(tagValue("ValueType", type))
+            .appendLine(tagValue("ValueType", "System.Int32"))
             .appendLine("</ContainerValue>")
     }
 

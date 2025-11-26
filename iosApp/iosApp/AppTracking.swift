@@ -14,20 +14,39 @@ func registerAppTracking() {
         Measure.start()
     })
     AppTracker.shared.setMeasureInit(callback: { (analyticReports: KotlinBoolean, crashReports: KotlinBoolean) -> Void in
+        print("[Measure.init]: analyticReports=\(analyticReports) crashReports=\(crashReports)")
         let config = BaseMeasureConfig(
-            enableLogging: true,
+            enableLogging: false,
             samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
-            traceSamplingRate: 1,
+            traceSamplingRate: analyticReports.boolValue ? 1 : 0,
+            coldLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            warmLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            hotLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            userJourneysSamplingRate: analyticReports.boolValue ? 1 : 0,
             trackHttpHeaders: true,
             trackHttpBody: true,
             autoStart: crashReports.boolValue,
-            trackViewControllerLoadTime: true,
-            screenshotMaskLevel: ScreenshotMaskLevel.allTextAndMedia
+            screenshotMaskLevel: ScreenshotMaskLevel.sensitiveFieldsOnly,            
         )
         let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
         let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
         let clientInfo = ClientInfo(apiKey: measureApiKey, apiUrl: measureApiUrl)
         Measure.initialize(with: clientInfo, config: config)
+        if (crashReports.boolValue) {
+            let foo: KotlinMutableDictionary<NSString, NSString> = [:]
+            CrashesHelper_iosKt.fillDeviceProperties(foo)
+            var attrs: [String: AttributeValue] = [:]
+            for (k, v) in foo {
+                let key = (k as? String) ?? ""
+                let value = (v as? String) ?? ""
+                attrs[key] = AttributeValue.string(value)
+            }
+            // Measure.onShake {
+            //     Measure.launchBugReport(takeScreenshot: true, bugReportConfig: BugReportConfig.default, attributes: attrs)
+            // }
+        } else {
+            Measure.onShake(nil)
+        }
     })
     AppTracker.shared.setTrackEventWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         var attrs: [String: AttributeValue] = [:]
@@ -49,6 +68,7 @@ func registerAppTracking() {
             attributes: attrs,
             collectStackTraces: true
         )
+        Measure.trackBugReport(description: error.message ?? "error", attributes: attrs)
     })
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         var attrs: [String: AttributeValue] = [:]

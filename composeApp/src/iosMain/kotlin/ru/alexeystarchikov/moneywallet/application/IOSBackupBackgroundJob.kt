@@ -5,7 +5,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.IOSBackupWorker
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -15,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
-import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
@@ -40,7 +38,7 @@ class IOSBackupBackgroundJob(
     }
 
     override fun cancelPeriodically() {
-//        TODO("IOSBackupBackgroundJob.cancelPeriodically: Not yet implemented")
+        cancelDatabaseBackupFunction()
     }
 
     override fun launchOnce(authHeader: String) {
@@ -84,6 +82,9 @@ class IOSBackupBackgroundJob(
     }
 
     override fun launchPeriodically(daysPeriod: Int) {
-        GlobalBus.post(ShowSnackbarMessageEvent("Periodical backup is not available yet on iOS"))
+        scheduleDatabaseBackupFunction(0)
     }
 }
+
+lateinit var scheduleDatabaseBackupFunction: (Int) -> Unit
+lateinit var cancelDatabaseBackupFunction: () -> Unit

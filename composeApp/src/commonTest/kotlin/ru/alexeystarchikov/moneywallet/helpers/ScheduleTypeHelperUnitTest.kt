@@ -1,7 +1,12 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlinx.datetime.format.char
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import kotlin.test.*
 
@@ -1347,5 +1352,36 @@ class ScheduleTypeHelperUnitTest {
             mLocale
         )
         assertEquals("29.06.2018", sdf.format(date))
+    }
+
+    @Test
+    fun `getNextPayDate on EveryDate with BusinessDays allow to jump to next month`() {
+        val calendar = LocalDateTime(2025, 11, 28, 0, 0)
+        val date = ScheduleType.EveryDay.getNextPayDate(
+            calendar,
+            calendar,
+            1,
+            null,
+            true,
+            mLocale
+        )
+        assertEquals("01.12.2025", sdf.format(date))
+    }
+
+    @Test
+    fun `getNextPayDate on EveryDate with BusinessDays allow to jump to next month when date is behind current date`() {
+        var calendar = currentLocalDateTime().date.plus(3, DateTimeUnit.MONTH).atTime(0, 0)
+        while (calendar.dayOfWeek != DayOfWeek.FRIDAY)
+            calendar = calendar.date.plus(1, DateTimeUnit.DAY).atTime(calendar.time)
+
+        val date = ScheduleType.EveryDay.getNextPayDate(
+            calendar,
+            calendar,
+            1,
+            null,
+            true,
+            mLocale
+        )
+        assertEquals(calendar.date.plus(3, DateTimeUnit.DAY).toString(), date.date.toString())
     }
 }
