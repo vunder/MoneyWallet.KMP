@@ -1,4 +1,8 @@
+@file:OptIn(ExperimentalSpmForKmpFeature::class)
+
 import com.codingfeline.buildkonfig.compiler.FieldSpec
+import io.github.frankois944.spmForKmp.swiftPackageConfig
+import io.github.frankois944.spmForKmp.utils.ExperimentalSpmForKmpFeature
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.net.URI
@@ -152,11 +156,23 @@ kotlin {
             // Required when using NativeSQLiteDriver
             linkerOpts.add("-lsqlite3")
         }
-        iosTarget.compilations {
-            val main by getting {
-                cinterops.create("cinterop")
+        iosTarget.swiftPackageConfig(cinteropName = "cinterop") {
+            minIos = "15.0"
+            dependency {
+                remotePackageVersion(
+                    url = URI("https://github.com/AzureAD/microsoft-authentication-library-for-objc"),
+                    products = {
+                        add("MSAL", exportToKotlin = true)
+                    },
+                    version = "2.6.0"
+                )
             }
         }
+//        iosTarget.compilations {
+//            val main by getting {
+////                cinterops.create("cinterop")
+//            }
+//        }
     }
 //    listOf(
 //        macosArm64(),
@@ -329,21 +345,6 @@ kotlin {
 //            @OptIn(ExperimentalComposeLibrary::class)
 //            implementation(compose.uiTest)
             }
-        }
-    }
-}
-
-swiftPackageConfig {
-    create("cinterop") {
-        minIos = "15.0"
-        dependency {
-            remotePackageVersion(
-                url = URI("https://github.com/AzureAD/microsoft-authentication-library-for-objc"),
-                products = {
-                    add("MSAL", exportToKotlin = true)
-                },
-                version = "2.4.0"
-            )
         }
     }
 }
