@@ -36,7 +36,7 @@ func registerBackupTokenRefresh() {
         guard let task = task as? BGAppRefreshTask else {
             return
         }
-        IOSBackgroundRunnersKt.runDatabaseMaintenance()
+        IOSBackgroundRunnersKt.runBackupTokenRefresh()
         task.setTaskCompleted(success: true)
         scheduleBackupTokenRefresh()
     }
