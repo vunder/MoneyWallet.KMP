@@ -81,6 +81,7 @@ import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.TokenRefreshWorker
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.YALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
@@ -231,6 +232,13 @@ actual val cloudBackupModule = module {
             workerParams = get(),
             wdb = get(),
             processor = get()
+        )
+    }
+    worker {
+        TokenRefreshWorker(
+            context = get(),
+            workerParams = get(),
+            wrapper = get(named("GenericCloudStorageAuthenticator"))
         )
     }
 }

@@ -201,6 +201,8 @@ class YALWrapperImpl(
         onTokenExpired()
         updateState(AuthState.SignedOut)
         emit(true)
+        Log.d("YALWrapperImpl", "Stopping token refresh worker")
+        TokenRefreshWorker.cancel(context)
     }
 
     override suspend fun getTokenExpiration(): LocalDateTime? {
@@ -292,6 +294,8 @@ class YALWrapperImpl(
                 userInfo = getUserInfo(tokenResponse.value)
                 saveToken()
                 updateState(AuthState.SignedIn)
+                Log.d("YALWrapperImpl", "Launching token refresh worker")
+                TokenRefreshWorker.launchPeriodically(context)
             } else {
                 Log.e(TAG, "JWT error: ${jwtResponse.status}. ${jwtResponse.bodyAsText()}")
                 resetState()
