@@ -259,7 +259,7 @@ class MSALWrapperImpl(
                 authenticationResult = null
                 commitState(AuthState.SignedOut)
                 channel.trySend(true)
-                Log.d("YALWrapperImpl", "Stopping token refresh worker")
+                Log.d("MSALWrapperImpl", "Stopping token refresh worker")
                 TokenRefreshWorker.cancel(context)
             }
 

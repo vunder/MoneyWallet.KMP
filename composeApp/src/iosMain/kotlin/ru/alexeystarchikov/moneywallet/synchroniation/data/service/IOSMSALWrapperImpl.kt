@@ -127,9 +127,11 @@ class IOSMSALWrapperImpl(
                             resetState()
                         } else {
                             authenticationResult = result
-                            if (authenticationResult != null)
+                            if (authenticationResult != null) {
                                 commitState(AuthState.SignedIn)
-                            else {
+                                Log.d("IOSMSALWrapperImpl", "Launching token refresh worker")
+                                scheduleBackupTokenRefreshFunction()
+                            } else {
                                 resetState()
                             }
                         }
@@ -168,9 +170,14 @@ class IOSMSALWrapperImpl(
                                             resetState()
                                         } else {
                                             authenticationResult = interactiveResult
-                                            if (authenticationResult != null)
+                                            if (authenticationResult != null) {
                                                 commitState(AuthState.SignedIn)
-                                            else {
+                                                Log.d(
+                                                    "IOSMSALWrapperImpl",
+                                                    "Launching token refresh worker"
+                                                )
+                                                scheduleBackupTokenRefreshFunction()
+                                            } else {
                                                 resetState()
                                             }
                                         }
@@ -186,10 +193,13 @@ class IOSMSALWrapperImpl(
                             }
                         } else {
                             authenticationResult = silentResult
-                            if (authenticationResult != null)
+                            if (authenticationResult != null) {
                                 commitState(AuthState.SignedIn)
-                            else
+                                Log.d("IOSMSALWrapperImpl", "Launching token refresh worker")
+                                scheduleBackupTokenRefreshFunction()
+                            } else {
                                 resetState()
+                            }
                         }
                     }
                 )
@@ -227,6 +237,8 @@ class IOSMSALWrapperImpl(
             }
         }
         commitState(AuthState.SignedOut)
+        Log.d("IOSMSALWrapperImpl", "Stopping token refresh worker")
+        cancelBackupTokenRefreshFunction()
         return channel.consumeAsFlow()
     }
 

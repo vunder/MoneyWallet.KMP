@@ -5,7 +5,17 @@ import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.cookies.HttpCookies
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
@@ -30,6 +40,8 @@ import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSYALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import kotlin.time.Duration.Companion.seconds
 
 fun runScheduledTransactions() {
     try {
@@ -183,5 +195,101 @@ fun runDatabaseBackup(periodic: Boolean): Int {
     } catch (ex: Throwable) {
         CrashesHelper.logError(ex, "IOSBackgroundRunners.runDatabaseBackup")
         return -1
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+fun runBackupTokenRefresh() {
+    try {
+        val fileManager = IOSFileManager()
+        val dataStoreFactory = DataStoreFactoryImpl(fileManager)
+        val databasePreferenceAccessor = DatabasePreferenceAccessorImpl(dataStoreFactory)
+        val timeService = TimeServiceImpl()
+        val json = Json {
+            ignoreUnknownKeys = true
+            isLenient = true
+            allowStructuredMapKeys = true
+            coerceInputValues = true
+            useArrayPolymorphism = true
+            prettyPrint = true
+            encodeDefaults = true
+            allowTrailingComma = true
+        }
+        val httpClient = HttpClient(Darwin.create()) {
+            install(ContentNegotiation) {
+                json(json)
+            }
+            install(HttpCookies)
+//        install(HttpRequestRetry) {
+//            maxRetries = 5
+//            retryOnExceptionIf { request, cause ->
+//                cause is SocketTimeoutException
+//                        || cause is HttpRequestTimeoutException
+//            }
+//            exponentialDelay()
+//        }
+        }
+        val wrapper = GenericCloudStorageALWrapperImpl(
+            preferenceAccessor = databasePreferenceAccessor,
+            msalWrapper = IOSMSALWrapperImpl(
+                "OneDriveStorageALWrapper",
+                arrayOf("files.readwrite"),
+                timeService
+            ),
+            yalWrapper = IOSYALWrapperImpl(
+                clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+                scopes = emptyArray(),
+                jwtResult = false,
+                dataStoreFactory = dataStoreFactory,
+                client = httpClient,
+                json = json,
+                timeService
+            )
+        )
+
+        runBlocking {
+            if (!wrapper.initialize()) {
+                Log.d("TokenRefreshWorker", "starting sign-in scope")
+                val channel = Channel<AuthState>()
+                val job = Job()
+                val scope = CoroutineScope(Dispatchers.IO + job)
+                scope.launch {
+                    wrapper.state
+                        .onEach { Log.d("TokenRefreshWorker", "wrapper.state=$it") }
+                        .filter { it.isDeterministic() }
+                        .collect { state ->
+                            channel.send(state)
+                            Log.d("TokenRefreshWorker", "cancelling collect")
+                            cancel()
+                        }
+                }
+                scope.launch {
+                    Log.d("TokenRefreshWorker", "receiving state in channel")
+                    if (channel.receive() == AuthState.SignedIn) {
+                        Log.d("TokenRefreshWorker", "signed-in")
+                        scope.cancel()
+                    }
+                }
+                scope.launch {
+                    delay(60.seconds)
+                    Log.d("TokenRefreshWorker", "cancelling await due to timeout")
+                    scope.cancel()
+                }
+                Log.d("TokenRefreshWorker", "starting to wait for sign-in to complete...")
+                try {
+                    job.join()
+                } catch (e: Throwable) {
+                    Log.d("TokenRefreshWorker", "error job wait - ${e.message}")
+                }
+                Log.d("TokenRefreshWorker", "sign-in to completed!")
+            } else {
+                Log.d("TokenRefreshWorker", "already signed-in")
+            }
+            Log.d("TokenRefreshWorker", "finishing worker")
+        }
+
+    } catch (ex: Throwable) {
+        CrashesHelper.logError(ex, "IOSBackgroundRunners.runBackupTokenRefresh")
     }
 }
