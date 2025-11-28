@@ -9,6 +9,7 @@
         <string>ru.alexeystarchikov.moneywallet.scheduled_transactions</string>
         <string>ru.alexeystarchikov.moneywallet.database_maintenance</string>
         <string>ru.alexeystarchikov.moneywallet.database_backup</string>
+        <string>ru.alexeystarchikov.moneywallet.database_backup.token_refresh</string>
     </array>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>

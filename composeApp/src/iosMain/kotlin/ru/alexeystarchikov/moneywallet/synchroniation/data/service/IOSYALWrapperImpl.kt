@@ -204,6 +204,8 @@ class IOSYALWrapperImpl(
         onTokenExpired()
         updateState(AuthState.SignedOut)
         emit(true)
+        Log.d("IOSYALWrapperImpl", "Stopping token refresh worker")
+        cancelBackupTokenRefreshFunction()
     }
 
     override suspend fun getTokenExpiration(): LocalDateTime? {
@@ -295,6 +297,8 @@ class IOSYALWrapperImpl(
                 userInfo = getUserInfo(tokenResponse.value)
                 saveToken()
                 updateState(AuthState.SignedIn)
+                Log.d("IOSYALWrapperImpl", "Launching token refresh worker")
+                scheduleBackupTokenRefreshFunction()
             } else {
                 Log.e(TAG, "JWT error: ${jwtResponse.status}. ${jwtResponse.bodyAsText()}")
                 resetState()
