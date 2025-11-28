@@ -184,6 +184,8 @@ class MSALWrapperImpl(
             override fun onSuccess(authenticationResult: IAuthenticationResult) {
                 this@MSALWrapperImpl.authenticationResult = authenticationResult
                 commitState(AuthState.SignedIn)
+                Log.d("MSALWrapperImpl", "Launching token refresh worker")
+                TokenRefreshWorker.launchPeriodically(context)
             }
 
             override fun onError(exception: MsalException) {
@@ -218,6 +220,8 @@ class MSALWrapperImpl(
             override fun onSuccess(authenticationResult: IAuthenticationResult) {
                 this@MSALWrapperImpl.authenticationResult = authenticationResult
                 commitState(AuthState.SignedIn)
+                Log.d("MSALWrapperImpl", "Launching token refresh worker")
+                TokenRefreshWorker.launchPeriodically(context)
             }
 
             override fun onError(exception: MsalException) {
@@ -255,6 +259,8 @@ class MSALWrapperImpl(
                 authenticationResult = null
                 commitState(AuthState.SignedOut)
                 channel.trySend(true)
+                Log.d("YALWrapperImpl", "Stopping token refresh worker")
+                TokenRefreshWorker.cancel(context)
             }
 
             override fun onError(exception: MsalException) {

@@ -58,10 +58,10 @@ fun ScheduleSkipDialog(
                 val isOpen = remember { mutableStateOf(false) }
                 Row(
                     modifier = Modifier
-                        .padding(vertical = 8.dp)
                         .clickable(skipCount.value == 1) {
                             isOpen.value = !isOpen.value || skipCount.value > 1
                         }
+                        .padding(vertical = 8.dp)
                 ) {
                     Text(
                         modifier = Modifier.weight(1f),
