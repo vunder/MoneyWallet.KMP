@@ -81,7 +81,7 @@ func registerPeriodicDatabaseBackup() {
     IOSBackupBackgroundJobKt.cancelDatabaseBackupFunction = {
         cancelPeriodicDatabaseBackup()
     }
-    registerSingleDatabaseBackup()
+    // registerSingleDatabaseBackup()
 }
 
 func registerSingleDatabaseBackup() {
