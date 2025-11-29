@@ -76,9 +76,11 @@ fun MainViewController() = ComposeUIViewController(
         while (!channel.isClosedForReceive) {
             Log.d("", "request iteration")
             when (ATTrackingManager.trackingAuthorizationStatus) {
-                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined ->
+                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined -> {
+                    Log.d("", "tracking not determined, making request")
                     CoroutineScope(Dispatchers.Main).launch {
                         requestAppTracking {
+                            Log.d("", "tracking request result $it")
                             if (it == true) {
                                 appTracerConfigurator.init(analyticReports, crashReports)
                             }
@@ -87,18 +89,25 @@ fun MainViewController() = ComposeUIViewController(
                             }
                         }
                     }
+                }
 
-                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusAuthorized ->
+                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusAuthorized -> {
+                    Log.d("", "tracking allowed")
                     CoroutineScope(Dispatchers.Default).launch {
                         appTracerConfigurator.init(analyticReports, crashReports)
                         channel.send(true)
                     }
+                    }
 
-                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined ->
+                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusRestricted,
+                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusDenied -> {
+                    Log.d("", "tracking not allowed")
                     CoroutineScope(Dispatchers.Default).launch {
                         delay(1000)
+                        appTracerConfigurator.stop()
                         channel.send(false)
                     }
+                }
             }
             val trackingRequestedOrAllowed = channel.receive()
             Log.d("", "request iteration - result $trackingRequestedOrAllowed")

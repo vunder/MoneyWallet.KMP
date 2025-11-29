@@ -4,7 +4,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 
 class IOSAppTracerConfigurator : AppTracerConfigurator {
     override fun init(analyticReports: Boolean, crashReports: Boolean) {
-        AppTracker.measureStop()
         AppTracker.measureInit(analyticReports, crashReports)
     }
 

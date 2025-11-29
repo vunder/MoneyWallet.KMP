@@ -13,7 +13,6 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
         AppCenter.setEnabled(analyticReports && crashReports)
         Crashes.setEnabled(crashReports)
 
-        Measure.stop()
         Measure.init(
             context,
             MeasureConfig(

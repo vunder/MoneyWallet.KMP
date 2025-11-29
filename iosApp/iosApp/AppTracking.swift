@@ -8,15 +8,21 @@ func registerAppTracking() {
     }
 
     AppTracker.shared.setMeasureStop(callback: {
+        print("[Measure.stop]")
         Measure.stop()
     })
     AppTracker.shared.setMeasureStart(callback: {
+        print("[Measure.start]")
         Measure.start()
     })
     AppTracker.shared.setMeasureInit(callback: { (analyticReports: KotlinBoolean, crashReports: KotlinBoolean) -> Void in
         print("[Measure.init]: analyticReports=\(analyticReports) crashReports=\(crashReports)")
+        if (!analyticReports.boolValue || !crashReports.boolValue) {
+            print("[Measure.init]: stop to reconfigure")
+            Measure.stop()
+        }
         let config = BaseMeasureConfig(
-            enableLogging: false,
+            enableLogging: true,
             samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
             traceSamplingRate: analyticReports.boolValue ? 1 : 0,
             coldLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
@@ -71,6 +77,7 @@ func registerAppTracking() {
         Measure.trackBugReport(description: error.message ?? "error", attributes: attrs)
     })
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
+        print("TrackScreenWithMeasure \(name)")
         var attrs: [String: AttributeValue] = [:]
         for (key, value) in attributes {
             attrs[key] = AttributeValue.string(value)
