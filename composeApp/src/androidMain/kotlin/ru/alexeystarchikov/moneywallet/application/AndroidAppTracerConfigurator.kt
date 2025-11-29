@@ -16,7 +16,7 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
         Measure.init(
             context,
             MeasureConfig(
-                enableLogging = true,
+                enableLogging = false,
                 trackScreenshotOnCrash = true,
                 screenshotMaskLevel = ScreenshotMaskLevel.SensitiveFieldsOnly,
                 trackHttpHeaders = true,
@@ -27,6 +27,11 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
                 //            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
 
                 samplingRateForErrorFreeSessions = if (analyticReports) 1f else 0f,
+                traceSamplingRate = if (analyticReports) 1f else 0f,
+                coldLaunchSamplingRate = if (analyticReports) 1f else 0f,
+                warmLaunchSamplingRate = if (analyticReports) 1f else 0f,
+                hotLaunchSamplingRate = if (analyticReports) 1f else 0f,
+                journeySamplingRate = if (analyticReports) 1f else 0f,
                 autoStart = crashReports
             )
         )

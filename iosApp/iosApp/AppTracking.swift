@@ -26,7 +26,7 @@ func registerAppTracking() {
             return
         }
         let config = BaseMeasureConfig(
-            enableLogging: true,
+            enableLogging: false,
             samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
             traceSamplingRate: analyticReports.boolValue ? 1 : 0,
             coldLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
@@ -36,8 +36,18 @@ func registerAppTracking() {
             trackHttpHeaders: true,
             trackHttpBody: true,
             autoStart: crashReports.boolValue,
-            screenshotMaskLevel: ScreenshotMaskLevel.sensitiveFieldsOnly,
+            screenshotMaskLevel: ScreenshotMaskLevel.sensitiveFieldsOnly
         )
+        print("""
+              [Measure.init]: config=
+              samplingRateForErrorFreeSessions: \(config.samplingRateForErrorFreeSessions),
+              traceSamplingRate: \(config.traceSamplingRate),
+              coldLaunchSamplingRate: \(config.coldLaunchSamplingRate),
+              warmLaunchSamplingRate: \(config.warmLaunchSamplingRate),
+              hotLaunchSamplingRate: \(config.hotLaunchSamplingRate),
+              userJourneysSamplingRate: \(config.userJourneysSamplingRate),
+              autoStart: \(config.autoStart)
+              """)
         let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
         let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
         let clientInfo = ClientInfo(apiKey: measureApiKey, apiUrl: measureApiUrl)
