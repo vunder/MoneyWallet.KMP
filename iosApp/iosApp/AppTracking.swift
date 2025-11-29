@@ -40,13 +40,13 @@ func registerAppTracking() {
         )
         print("""
               [Measure.init]: config=
-              samplingRateForErrorFreeSessions: \(config.samplingRateForErrorFreeSessions),
-              traceSamplingRate: \(config.traceSamplingRate),
-              coldLaunchSamplingRate: \(config.coldLaunchSamplingRate),
-              warmLaunchSamplingRate: \(config.warmLaunchSamplingRate),
-              hotLaunchSamplingRate: \(config.hotLaunchSamplingRate),
-              userJourneysSamplingRate: \(config.userJourneysSamplingRate),
-              autoStart: \(config.autoStart)
+              samplingRateForErrorFreeSessions: \(analyticReports.boolValue ? 1 : 0),
+              traceSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              coldLaunchSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              warmLaunchSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              hotLaunchSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              userJourneysSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              autoStart: \(crashReports.boolValue,
               """)
         let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
         let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
