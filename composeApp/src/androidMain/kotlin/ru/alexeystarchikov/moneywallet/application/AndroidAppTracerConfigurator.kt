@@ -16,7 +16,7 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
         Measure.init(
             context,
             MeasureConfig(
-                enableLogging = false,
+                enableLogging = true,
                 trackScreenshotOnCrash = true,
                 screenshotMaskLevel = ScreenshotMaskLevel.SensitiveFieldsOnly,
                 trackHttpHeaders = true,

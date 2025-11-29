@@ -26,7 +26,7 @@ func registerAppTracking() {
             return
         }
         let config = BaseMeasureConfig(
-            enableLogging: false,
+            enableLogging: true,
             samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
             traceSamplingRate: analyticReports.boolValue ? 1 : 0,
             coldLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
