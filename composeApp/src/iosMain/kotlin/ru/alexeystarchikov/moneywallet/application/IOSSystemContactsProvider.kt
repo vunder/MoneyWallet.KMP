@@ -39,7 +39,8 @@ class IOSSystemContactsProvider : SystemContactsProvider {
                     contacts
                         ?.mapNotNull { it as? CNContact }
                         ?.forEach {
-                            result.add("${it.givenName} ${it.familyName} ${it.middleName}".trim())
+                            val nameAndMiddleName = "${it.givenName} ${it.middleName}".trim()
+                            result.add("$nameAndMiddleName ${it.familyName}".trim())
                         }
                 } catch (e: Throwable) {
                     Log.e(
