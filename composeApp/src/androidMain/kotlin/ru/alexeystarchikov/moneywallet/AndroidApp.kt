@@ -10,7 +10,9 @@ import com.microsoft.appcenter.crashes.AbstractCrashesListener
 import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.workmanager.koin.workManagerFactory
 import org.koin.core.component.KoinComponent
@@ -23,6 +25,8 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -48,6 +52,8 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
     private val trnPreferenceAccessor: TransactionPreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val syncStatusProvider: SynchronizationStatusProvider by inject()
+    private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
+    private val appTracerConfigurator: AppTracerConfigurator by inject()
 
     private val dashboardTotalsStorage: DashboardTotalsStorage by inject()
 
@@ -117,6 +123,12 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
             Analytics::class.java,
             Crashes::class.java
         )
+
+        runBlocking {
+            val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
+            val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
+            appTracerConfigurator.init(crashReports, analyticReports)
+        }
 
         StoreHelper.configure(this)
 

@@ -4,11 +4,7 @@ import android.content.Context
 import com.microsoft.appcenter.AppCenter
 import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
-import ru.alexeystarchikov.moneywallet.helpers.fillDeviceProperties
-import sh.measure.android.BuildConfig
 import sh.measure.android.Measure
-import sh.measure.android.attributes.AttributesBuilder
-import sh.measure.android.bugreport.MsrShakeListener
 import sh.measure.android.config.MeasureConfig
 import sh.measure.android.config.ScreenshotMaskLevel
 
