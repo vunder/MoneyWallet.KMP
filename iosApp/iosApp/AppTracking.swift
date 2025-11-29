@@ -21,6 +21,10 @@ func registerAppTracking() {
             print("[Measure.init]: stop to reconfigure")
             Measure.stop()
         }
+        if (!analyticReports.boolValue && !crashReports.boolValue) {
+            print("[Measure.init]: nothing to do")
+            return
+        }
         let config = BaseMeasureConfig(
             enableLogging: true,
             samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
@@ -38,21 +42,21 @@ func registerAppTracking() {
         let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
         let clientInfo = ClientInfo(apiKey: measureApiKey, apiUrl: measureApiUrl)
         Measure.initialize(with: clientInfo, config: config)
-        if (crashReports.boolValue) {
-            let foo: KotlinMutableDictionary<NSString, NSString> = [:]
-            CrashesHelper_iosKt.fillDeviceProperties(foo)
-            var attrs: [String: AttributeValue] = [:]
-            for (k, v) in foo {
-                let key = (k as? String) ?? ""
-                let value = (v as? String) ?? ""
-                attrs[key] = AttributeValue.string(value)
-            }
-            // Measure.onShake {
-            //     Measure.launchBugReport(takeScreenshot: true, bugReportConfig: BugReportConfig.default, attributes: attrs)
-            // }
-        } else {
-            Measure.onShake(nil)
-        }
+        // if (crashReports.boolValue) {
+        //     let foo: KotlinMutableDictionary<NSString, NSString> = [:]
+        //     CrashesHelper_iosKt.fillDeviceProperties(foo)
+        //     var attrs: [String: AttributeValue] = [:]
+        //     for (k, v) in foo {
+        //         let key = (k as? String) ?? ""
+        //         let value = (v as? String) ?? ""
+        //         attrs[key] = AttributeValue.string(value)
+        //     }
+        //     // Measure.onShake {
+        //     //     Measure.launchBugReport(takeScreenshot: true, bugReportConfig: BugReportConfig.default, attributes: attrs)
+        //     // }
+        // } else {
+        //     Measure.onShake(nil)
+        // }
     })
     AppTracker.shared.setTrackEventWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         var attrs: [String: AttributeValue] = [:]
