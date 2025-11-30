@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
-import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -198,59 +197,6 @@ sealed class TransactionEditScreen(val route: String) {
             append(currencyDigits)
             append('/')
             append(isNegative)
-        }
-    }
-
-    data object SplitEditScreen : TransactionEditScreen("split-edit") {
-        fun new(currencyId: Uuid?, amount: BigDecimal? = null) = buildString {
-            append(route)
-            if (currencyId != null) {
-                append("?cur=")
-                append(currencyId.asString())
-            }
-            if (amount != null) {
-                if (currencyId != null)
-                    append("&")
-                else
-                    append("?")
-                append("a=")
-                append(UrlEncoderUtil.encode(amount.convertToString()))
-            }
-        }
-
-        fun edit(split: SplitUiModel, currencyId: Uuid?) = buildString {
-            append(route)
-            append("?e=true")
-            append("&sid=")
-            append(split.id.asString())
-            appendParams(split, currencyId)
-        }
-
-        fun duplicate(split: SplitUiModel, currencyId: Uuid?) = buildString {
-            append(route)
-            append("?e=false")
-            appendParams(split, currencyId)
-        }
-
-        private fun StringBuilder.appendParams(split: SplitUiModel, currencyId: Uuid?) {
-            if (split.category !is CategoryUiModel.Empty) {
-                append("&cid=")
-                append(split.category.id.asString())
-            }
-            if (split.project != null) {
-                append("&pid=")
-                append(split.project.id.asString())
-            }
-            if (currencyId != null) {
-                append("&cur=")
-                append(currencyId.asString())
-            }
-            append("&a=")
-            append(UrlEncoderUtil.encode(split.amount.value.convertToString()))
-            if (split.memo.isNotBlank()) {
-                append("&m=")
-                append(UrlEncoderUtil.encode(split.memo))
-            }
         }
     }
 }
