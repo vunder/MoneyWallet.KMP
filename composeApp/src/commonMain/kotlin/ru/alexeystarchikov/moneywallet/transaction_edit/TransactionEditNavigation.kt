@@ -515,11 +515,11 @@ fun NavGraphBuilder.transactionEditNavigation(
             isSearchActive = activateCategorySearch,
             selectedCategory = selectedCategoryId ?: lastUsedCategoryId,
             selectedAccount = selectedAccountId ?: lastUsedTransferAccountId,
-            onAddCategory = { navController.navigate(TransactionEditScreen.AddCategoryScreen.route) }
+            onAddCategory = { navController.navigate(TransactionEditRoutes.AddCategory) }
         )
     }
 
-    dialog(route = TransactionEditScreen.AddCategoryScreen.route) { backStackEntry ->
+    dialog<TransactionEditRoutes.AddCategory> { backStackEntry ->
         val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
@@ -567,11 +567,11 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigateUp()
             },
             isSearchActive = activateProjectSearch,
-            onAddProject = { navController.navigate(TransactionEditScreen.AddProjectScreen.route) }
+            onAddProject = { navController.navigate(TransactionEditRoutes.AddProject) }
         )
     }
 
-    dialog(route = TransactionEditScreen.AddProjectScreen.route) { backStackEntry ->
+    dialog<TransactionEditRoutes.AddProject> { backStackEntry ->
         val projectsViewModel = koinViewModel<ProjectsViewModel>()
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
@@ -629,11 +629,11 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigateUp()
             },
             isSearchActive = uiState.activateReceiverSearch,
-            onAddReceiver = { navController.navigate(TransactionEditScreen.AddReceiverScreen.route) }
+            onAddReceiver = { navController.navigate(TransactionEditRoutes.AddReceiver) }
         )
     }
 
-    dialog(route = TransactionEditScreen.AddReceiverScreen.route) { backStackEntry ->
+    dialog<TransactionEditRoutes.AddReceiver> { backStackEntry ->
         val receiversViewModel = koinViewModel<ReceiversViewModel>()
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)

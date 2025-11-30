@@ -124,7 +124,6 @@ sealed class TransactionEditScreen(val route: String) {
         }
     }
 
-    data object AddCategoryScreen : TransactionEditScreen("add-category")
     data object CategorySplitSelectScreen : TransactionEditScreen("category-select-split") {
         fun route(id: Uuid?) = buildString {
             append(route)
@@ -157,7 +156,6 @@ sealed class TransactionEditScreen(val route: String) {
         }
     }
 
-    data object AddProjectScreen : TransactionEditScreen("add-project")
     data object ReceiverSelectScreen : TransactionEditScreen("receiver-select") {
         val routeTemplate = "$route/{useLocation}?receiver={receiver}"
 
@@ -170,6 +168,4 @@ sealed class TransactionEditScreen(val route: String) {
             }
         }
     }
-
-    data object AddReceiverScreen : TransactionEditScreen("add-receiver")
 }
