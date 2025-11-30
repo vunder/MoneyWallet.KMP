@@ -55,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
+import ru.alexeystarchikov.moneywallet.helpers.navTypeOf
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -91,6 +92,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.Transaction
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
+import kotlin.reflect.typeOf
 import kotlin.uuid.Uuid
 
 @Composable
@@ -349,15 +351,17 @@ fun NavGraphBuilder.transactionEditNavigation(
             onCurrencyTransfer = {
                 val otherAmount = transactionEditViewModel.otherAmount
                 navController.navigate(
-                    TransactionEditScreen.CurrencyTransfer.transfer(
-                        sourceAccountId = transactionEditViewModel.accountId,
-                        destAccountId = transactionEditViewModel.otherAccountId ?: emptyGuid(),
-                        amount = transactionEditViewModel.amount,
-                        result = if (otherAmount.isZero()) null else otherAmount
+                    TransactionEditRoutes.CurrencyTransfer(
+                        TransactionEditRoutes.CurrencyTransfer.DataType(
+                            sourceAccountId = transactionEditViewModel.accountId,
+                            destAccountId = transactionEditViewModel.otherAccountId ?: emptyGuid(),
+                            amount = transactionEditViewModel.amount,
+                            result = if (otherAmount.isZero()) null else otherAmount
+                        )
                     )
                 )
             },
-            onTransactionImages = { navController.navigate(TransactionEditScreen.TransactionImagesScreen.route) },
+            onTransactionImages = { navController.navigate(TransactionEditRoutes.TransactionImages) },
             onNavigateToFnsLogin = {
                 navController.navigate(PrefsScreen.TransactionsScreen.route + "?scrollTo=fns_login_key")
             },
@@ -949,33 +953,15 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.CurrencyTransfer.route + "/{source}/{amount}/{dest}?result={result}",
-        arguments = listOf(
-            navArgument("source") {
-                type = NavType.StringType
-            },
-            navArgument("dest") {
-                type = NavType.StringType
-            },
-            navArgument("amount") {
-                type = NavType.StringType
-            },
-            navArgument("result") {
-                type = NavType.StringType
-                nullable = true
-            }
+    dialog<TransactionEditRoutes.CurrencyTransfer>(
+        typeMap = mapOf(
+            typeOf<TransactionEditRoutes.CurrencyTransfer.DataType>() to navTypeOf<TransactionEditRoutes.CurrencyTransfer.DataType>()
         ),
         dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
-        val sourceId = backStackEntry.arguments?.read { getUuidOrNull("source") }
-        val destId = backStackEntry.arguments?.read { getUuidOrNull("dest") }
-        val amount =
-            backStackEntry.arguments?.read { getStringOrNull("amount")?.convertToBigDecimal() }
-        val result =
-            backStackEntry.arguments?.read { getStringOrNull("result")?.convertToBigDecimal() }
+        val route = backStackEntry.toRoute<TransactionEditRoutes.CurrencyTransfer>()
 
-        if (sourceId == null || destId == null || amount == null) {
+        if (route.data.sourceAccountId == null || route.data.destAccountId == null || route.data.amount == null) {
             val snackbarHostState = LocalSnackbarHostState.current
             LaunchedEffect(Unit) {
                 snackbarHostState.showSnackbar("Cannot process with wrong transfer arguments")
@@ -998,7 +984,12 @@ fun NavGraphBuilder.transactionEditNavigation(
         val viewModel = koinViewModel<CurrencyTransferViewModel>()
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-            viewModel.init(amount!!, sourceId!!, destId!!, result)
+            viewModel.init(
+                route.data.amount,
+                route.data.sourceAccountId,
+                route.data.destAccountId,
+                route.data.result
+            )
             backStackEntry.savedStateHandle["foo"] = true
         }
 
@@ -1051,7 +1042,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         RefreshCurrencyRateState(uiState)
     }
 
-    composable(route = TransactionEditScreen.TransactionImagesScreen.route) {
+    composable<TransactionEditRoutes.TransactionImages> {
         val transactionEditViewModel =
             koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 

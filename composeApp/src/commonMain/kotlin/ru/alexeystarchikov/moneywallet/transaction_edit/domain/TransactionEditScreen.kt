@@ -253,27 +253,4 @@ sealed class TransactionEditScreen(val route: String) {
             }
         }
     }
-
-    data object CurrencyTransfer : TransactionEditScreen("currency-transfer") {
-        fun transfer(
-            sourceAccountId: Uuid,
-            amount: BigDecimal,
-            destAccountId: Uuid,
-            result: BigDecimal? = null
-        ) = buildString {
-            append(route)
-            append('/')
-            append(sourceAccountId.asString())
-            append('/')
-            append(UrlEncoderUtil.encode(amount.convertToString()))
-            append('/')
-            append(destAccountId.asString())
-            if (result != null) {
-                append("?result=")
-                append(UrlEncoderUtil.encode(result.convertToString()))
-            }
-        }
-    }
-
-    data object TransactionImagesScreen : TransactionEditScreen("transaction-images")
 }
