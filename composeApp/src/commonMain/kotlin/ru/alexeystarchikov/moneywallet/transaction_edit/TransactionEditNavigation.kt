@@ -296,9 +296,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             onReceiverChangeRequest = {
                 navController.navigate(
-                    TransactionEditScreen.ReceiverSelectScreen.select(
+                    TransactionEditRoutes.ReceiverSelect(
                         transactionEditViewModel.canChangeLocation.value && !transactionEditViewModel.editMode.value,
-                        transactionEditViewModel.receiverId
+                        transactionEditViewModel.receiverId?.asString()
                     )
                 )
             },
@@ -312,8 +312,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             onProjectSelectRequest = {
                 coroutineScope.launch {
                     navController.navigate(
-                        TransactionEditScreen.ProjectSelectScreen.select(
-                            transactionEditViewModel.preferredProjectId.first()
+                        TransactionEditRoutes.ProjectSelect(
+                            transactionEditViewModel.preferredProjectId.first()?.asString()
                         )
                     )
                 }
@@ -542,21 +542,16 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.ProjectSelectScreen.routeTemplate,
-        arguments = listOf(navArgument("project") {
-            type = NavType.StringType
-            nullable = true
-        })
+    dialog<TransactionEditRoutes.ProjectSelect>(
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.ProjectSelect>())
     ) { backStackEntry ->
-        val selectedProject = backStackEntry.arguments?.read { getUuidOrNull("project") }
+        val route = backStackEntry.toRoute<TransactionEditRoutes.ProjectSelect>()
         val projectsViewModel = koinViewModel<ProjectsViewModel>()
-        val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
-        val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
+        val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
 
         ProjectSelectDialogContent(
-            projects = projects,
-            scrollToItem = selectedProject,
+            projects = uiState.projects,
+            scrollToItem = route.id?.toUUID(),
             onQueryChange = projectsViewModel::setQuery,
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
@@ -566,7 +561,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
                 navController.navigateUp()
             },
-            isSearchActive = activateProjectSearch,
+            isSearchActive = uiState.activateProjectSearch,
             onAddProject = { navController.navigate(TransactionEditRoutes.AddProject) }
         )
     }
@@ -594,32 +589,19 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.ReceiverSelectScreen.routeTemplate,
-        arguments = listOf(
-            navArgument("useLocation") {
-                type = NavType.BoolType
-                defaultValue = false
-
-            },
-            navArgument("receiver") {
-                type = NavType.StringType
-                nullable = true
-            }
-        )
+    dialog<TransactionEditRoutes.ReceiverSelect>(
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.ReceiverSelect>())
     ) { backStackEntry ->
-        val useLocation =
-            backStackEntry.arguments?.read { getBooleanOrNull("useLocation") } == true
-        val selectedReceiver = backStackEntry.arguments?.read { getUuidOrNull("receiver") }
+        val route = backStackEntry.toRoute<TransactionEditRoutes.ReceiverSelect>()
 
         val receiversViewModel = koinViewModel<ReceiversViewModel>()
-        receiversViewModel.setUseLocation(useLocation)
+        receiversViewModel.setUseLocation(route.useLocation)
         val uiState by receiversViewModel.uiState.collectAsState(initial = ReceiversViewModel.UiState.EMPTY)
 
         ReceiverSelectDialogContent(
             closestReceivers = uiState.closestReceivers,
             receivers = uiState.receivers,
-            scrollToItem = selectedReceiver,
+            scrollToItem = route.id?.toUUID(),
             onQueryChange = receiversViewModel::setQuery,
             onSelected = {
                 navController.previousBackStackEntry?.savedStateHandle?.set(
@@ -735,8 +717,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             projectName = projectName,
             onProjectClick = {
                 navController.navigate(
-                    TransactionEditScreen.ProjectSplitSelectScreen.route(
-                        splitEditViewModel.getProjectId()
+                    TransactionEditRoutes.ProjectSplitSelect(
+                        splitEditViewModel.getProjectId()?.asString()
                     )
                 )
             },
@@ -816,34 +798,27 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.ProjectSplitSelectScreen.route + "?project={project}",
-        arguments = listOf(navArgument("project") {
-            type = NavType.StringType
-            defaultValue = null
-            nullable = true
-        })
+    dialog<TransactionEditRoutes.ProjectSplitSelect>(
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.ProjectSplitSelect>())
     ) { backStackEntry ->
-        val projectId = backStackEntry.arguments?.read { getUuidOrNull("project") }
+        val route = backStackEntry.toRoute<TransactionEditRoutes.ProjectSplitSelect>()
 
         val splitEditViewModel =
             koinViewModel<SplitEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
         val projectsViewModel = koinViewModel<ProjectsViewModel>()
-        val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
-        val lastUsedProjectId by projectsViewModel.lastUsedProjectId.collectAsState(null)
-        val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
+        val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
 
         ProjectSelectDialogContent(
-            projects = projects,
-            scrollToItem = projectId ?: lastUsedProjectId,
+            projects = uiState.projects,
+            scrollToItem = route.id?.toUUID() ?: uiState.lastUsedProjectId,
             onQueryChange = projectsViewModel::setQuery,
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
                 splitEditViewModel.setProjectId(it.id)
                 navController.navigateUp()
             },
-            isSearchActive = activateProjectSearch
+            isSearchActive = uiState.activateProjectSearch
         )
     }
 

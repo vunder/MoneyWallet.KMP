@@ -1,11 +1,9 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
-import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.uuid.Uuid
@@ -129,41 +127,6 @@ sealed class TransactionEditScreen(val route: String) {
             append(route)
             if (id != null && id.isNotEmpty()) {
                 append("?category=")
-                append(id.asString())
-            }
-        }
-    }
-
-    data object ProjectSelectScreen : TransactionEditScreen("project-select") {
-        val routeTemplate = "$route?project={project}"
-
-        fun select(id: Uuid?) = buildString {
-            append(route)
-            if (id != null) {
-                append("?project=")
-                append(id.asString())
-            }
-        }
-    }
-
-    data object ProjectSplitSelectScreen : TransactionEditScreen("project-select-split") {
-        fun route(id: Uuid?) = buildString {
-            append(route)
-            if (id != null && id.isEmpty()) {
-                append("?project=")
-                append(id.asString())
-            }
-        }
-    }
-
-    data object ReceiverSelectScreen : TransactionEditScreen("receiver-select") {
-        val routeTemplate = "$route/{useLocation}?receiver={receiver}"
-
-        fun select(useLocation: Boolean, id: Uuid?) = buildString {
-            append(route)
-            append("/$useLocation")
-            if (id != null) {
-                append("?receiver=")
                 append(id.asString())
             }
         }
