@@ -6,6 +6,7 @@ import androidx.savedstate.read
 import androidx.savedstate.write
 import kotlinx.serialization.json.Json
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
+import kotlin.reflect.typeOf
 
 inline fun <reified T> navTypeOf(
     isNullableAllowed: Boolean = false,
@@ -22,3 +23,8 @@ inline fun <reified T> navTypeOf(
     override fun put(bundle: SavedState, key: String, value: T) =
         bundle.write { putString(key, json.encodeToString(value)) }
 }
+
+inline fun <reified T> typeMapOf(
+    isNullableAllowed: Boolean = false,
+    json: Json = Json,
+) = typeOf<T>() to navTypeOf<T>(isNullableAllowed, json)

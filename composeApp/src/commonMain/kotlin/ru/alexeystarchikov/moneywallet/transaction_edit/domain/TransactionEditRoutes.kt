@@ -10,6 +10,29 @@ import kotlin.uuid.Uuid
 @Serializable
 sealed interface TransactionEditRoutes {
     @Serializable
+    data class Amount(
+        val data: DataType
+    ) {
+        @Serializable
+        data class DataType(
+            @Serializable(with = BigDecimalArraySerializer::class)
+            val amount: BigDecimal,
+            val currencyDigits: Int,
+            val isNegative: Boolean
+        )
+
+        companion object {
+            fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = Amount(
+                DataType(
+                    amount = amount,
+                    currencyDigits = currencyDigits,
+                    isNegative = isNegative
+                )
+            )
+        }
+    }
+
+    @Serializable
     data class AmountSplit(
         val data: DataType
     ) {

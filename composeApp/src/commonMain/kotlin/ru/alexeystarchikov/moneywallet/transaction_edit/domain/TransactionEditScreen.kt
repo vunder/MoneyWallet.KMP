@@ -172,17 +172,4 @@ sealed class TransactionEditScreen(val route: String) {
     }
 
     data object AddReceiverScreen : TransactionEditScreen("add-receiver")
-    data object AmountScreen : TransactionEditScreen("transaction-amount") {
-        val routeTemplate = "$route/{amount}/{currencyDigits}/{isNegative}"
-
-        fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = buildString {
-            append(route)
-            append('/')
-            append(UrlEncoderUtil.encode(amount.convertToString()))
-            append('/')
-            append(currencyDigits)
-            append('/')
-            append(isNegative)
-        }
-    }
 }
