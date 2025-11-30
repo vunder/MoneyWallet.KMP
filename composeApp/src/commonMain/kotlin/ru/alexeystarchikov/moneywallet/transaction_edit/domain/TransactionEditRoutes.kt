@@ -10,9 +10,48 @@ import kotlin.uuid.Uuid
 @Serializable
 sealed interface TransactionEditRoutes {
     @Serializable
+    data class AmountSplit(
+        val data: DataType
+    ) {
+        @Serializable
+        data class DataType(
+            @Serializable(with = BigDecimalArraySerializer::class)
+            val amount: BigDecimal,
+            val currencyDigits: Int,
+            val isNegative: Boolean
+        )
+
+        companion object {
+            fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = AmountSplit(
+                DataType(
+                    amount = amount,
+                    currencyDigits = currencyDigits,
+                    isNegative = isNegative
+                )
+            )
+        }
+    }
+
+    @Serializable
     data class SplitEdit(
         val data: DataType
     ) {
+        @Serializable
+        data class DataType(
+            val edit: Boolean,
+            @Serializable(with = UuidSerializer::class)
+            val splitId: Uuid?,
+            @Serializable(with = UuidSerializer::class)
+            val categoryId: Uuid?,
+            @Serializable(with = UuidSerializer::class)
+            val projectId: Uuid?,
+            @Serializable(with = UuidSerializer::class)
+            val currencyId: Uuid?,
+            @Serializable(with = BigDecimalArraySerializer::class)
+            val amount: BigDecimal?,
+            val memo: String?
+        )
+
         companion object {
             fun new(currencyId: Uuid?, amount: BigDecimal? = null) = SplitEdit(
                 DataType(
@@ -49,23 +88,8 @@ sealed interface TransactionEditRoutes {
                 )
             )
         }
-
-        @Serializable
-        data class DataType(
-            val edit: Boolean,
-            @Serializable(with = UuidSerializer::class)
-            val splitId: Uuid?,
-            @Serializable(with = UuidSerializer::class)
-            val categoryId: Uuid?,
-            @Serializable(with = UuidSerializer::class)
-            val projectId: Uuid?,
-            @Serializable(with = UuidSerializer::class)
-            val currencyId: Uuid?,
-            @Serializable(with = BigDecimalArraySerializer::class)
-            val amount: BigDecimal?,
-            val memo: String?
-        )
     }
+
     @Serializable
     data class CurrencyTransfer(
         val data: DataType

@@ -185,18 +185,4 @@ sealed class TransactionEditScreen(val route: String) {
             append(isNegative)
         }
     }
-
-    data object AmountSplitScreen : TransactionEditScreen("split-amount") {
-        val routeTemplate = "$route/{amount}/{currencyDigits}/{isNegative}"
-
-        fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = buildString {
-            append(route)
-            append('/')
-            append(UrlEncoderUtil.encode(amount.convertToString()))
-            append('/')
-            append(currencyDigits)
-            append('/')
-            append(isNegative)
-        }
-    }
 }

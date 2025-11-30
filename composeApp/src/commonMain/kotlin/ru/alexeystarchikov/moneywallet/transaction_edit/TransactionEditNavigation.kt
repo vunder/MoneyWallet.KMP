@@ -58,7 +58,6 @@ import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.helpers.navTypeOf
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.zero
@@ -95,7 +94,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import kotlin.reflect.typeOf
-import kotlin.uuid.Uuid
 
 @Composable
 private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
@@ -768,7 +766,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onAmountClick = {
                 coroutineScope.launch {
                     navController.navigate(
-                        TransactionEditScreen.AmountSplitScreen.edit(
+                        TransactionEditRoutes.AmountSplit.edit(
                             splitEditViewModel.amount.first(),
                             splitEditViewModel.currency.value?.digits ?: 2,
                             splitEditViewModel.isNegativeFlow.first()
@@ -870,35 +868,19 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.AmountSplitScreen.routeTemplate,
-        arguments = listOf(
-            navArgument("amount") {
-                type = NavType.StringType
-            },
-            navArgument("currencyDigits") {
-                type = NavType.IntType
-            },
-            navArgument("isNegative") {
-                type = NavType.BoolType
-            },
+    dialog<TransactionEditRoutes.AmountSplit>(
+        typeMap = mapOf(
+            typeOf<TransactionEditRoutes.AmountSplit.DataType>() to navTypeOf<TransactionEditRoutes.AmountSplit.DataType>()
         )
     ) { backStackEntry ->
         val amountViewModel = koinViewModel<AmountViewModel>()
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-            val amount =
-                backStackEntry.arguments?.read { getStringOrNull("amount")?.convertToBigDecimal() }
-                    ?: BigDecimal.zero()
-            val currencyDigits =
-                backStackEntry.arguments?.read { getIntOrNull("currencyDigits") } ?: 2
-            val isNegative =
-                backStackEntry.arguments?.read { getBooleanOrNull("isNegative") } != false
-
+            val route = backStackEntry.toRoute<TransactionEditRoutes.AmountSplit>()
             amountViewModel.setup(
-                amount = amount,
-                precision = currencyDigits,
-                isNegative = isNegative
+                amount = route.data.amount,
+                precision = route.data.currencyDigits,
+                isNegative = route.data.isNegative
             )
 
             backStackEntry.savedStateHandle["foo"] = true
