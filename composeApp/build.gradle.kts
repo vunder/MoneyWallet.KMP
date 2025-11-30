@@ -108,8 +108,11 @@ val copyrightString = "Copyright © 2018-2025"
 
 file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
     .use { outputStream ->
+        val content =
+            "APP_VERSION_SHORT = $appVersion\nAPP_VERSION = ${appVersionSemantic}\nAPP_CODE=$appVersionCode\nAPP_COPYRIGHT = $copyrightString\n"
+        println("Forming iOS version variables: \n\t${content.replace("\n", "\n\t").trim()}")
         outputStream.writer(Charsets.UTF_8).use { writer ->
-            writer.write("APP_VERSION_SHORT = $appVersion\nAPP_VERSION = $appVersionSemantic\nAPP_CODE=$appVersionCode\nAPP_COPYRIGHT = $copyrightString\n")
+            writer.write(content)
         }
     }
 
