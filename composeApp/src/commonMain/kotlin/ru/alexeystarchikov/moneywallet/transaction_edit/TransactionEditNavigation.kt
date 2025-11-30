@@ -25,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
+import androidx.navigation.toRoute
 import androidx.savedstate.read
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.CoroutineScope
@@ -79,6 +80,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionE
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CurrencyTransferUiState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.CurrencyTransferDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.RefreshCurrencyRateState
@@ -363,7 +365,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 when (it) {
                     is LocationData.Value ->
                         navController.navigate(
-                            TransactionEditScreen.TransactionLocation.select(
+                            TransactionEditRoutes.TransactionLocation(
                                 it.lat,
                                 it.lon,
                                 // It is temporary only when creating a new transaction
@@ -373,7 +375,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
                     is LocationData.ManualValue ->
                         navController.navigate(
-                            TransactionEditScreen.TransactionLocation.select(
+                            TransactionEditRoutes.TransactionLocation(
                                 it.lat,
                                 it.lon,
                                 false
@@ -381,7 +383,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                         )
 
                     else ->
-                        navController.navigate(TransactionEditScreen.TransactionLocation.select())
+                        navController.navigate(TransactionEditRoutes.TransactionLocation())
                 }
 
             },
@@ -1059,47 +1061,18 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.TransactionLocation.routeTemplate,
-        arguments = listOf(
-            navArgument("latitude") {
-                type = NavType.StringType
-                nullable = true
-            },
-            navArgument("longitude") {
-                type = NavType.StringType
-                nullable = true
-            },
-            navArgument("temp") {
-                type = NavType.BoolType
-                defaultValue = true
-            }
-        )
-    ) { backStackEntry ->
-        val latitude = backStackEntry.arguments?.read {
-            if (contains("latitude"))
-                getStringOrNull("latitude")?.toDoubleOrNull()
-            else
-                null
-        }
-        val longitude = backStackEntry.arguments?.read {
-            if (contains("latitude"))
-                getStringOrNull("longitude")?.toDoubleOrNull()
-            else
-                null
-        }
-        val temp = backStackEntry.arguments?.read { getBooleanOrNull("temp") } != false
-
-        val locationsFlow = if (latitude == null)
+    dialog<TransactionEditRoutes.TransactionLocation> { backStackEntry ->
+        val route = backStackEntry.toRoute<TransactionEditRoutes.TransactionLocation>()
+        val locationsFlow = if (route.latitude == null)
             koinViewModel<CurrentLocationViewModel>(viewModelStoreOwner = backStackEntry).locations
         else
             flowOf()
 
         LocationSelectionDialog(
             modifier = Modifier.fillMaxSize(),
-            lat = latitude,
-            lon = longitude,
-            temp,
+            lat = route.latitude,
+            lon = route.longitude,
+            isTempPosition = route.isTemporary,
             locationsFlow,
             onConfirm = { lat, lon ->
                 val value = DoubleArray(2)
