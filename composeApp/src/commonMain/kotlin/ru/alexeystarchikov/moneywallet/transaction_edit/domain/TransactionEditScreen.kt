@@ -95,14 +95,4 @@ sealed class TransactionEditScreen(val route: String) {
                 append(arguments.joinToString("&"))
             }
     }
-
-    data object AccountSelectScreen : TransactionEditScreen("account-select") {
-        val routeTemplate = "$route/{account}"
-
-        fun select(id: Uuid) = buildString {
-            append(route)
-            append('/')
-            append(id.asString())
-        }
-    }
 }

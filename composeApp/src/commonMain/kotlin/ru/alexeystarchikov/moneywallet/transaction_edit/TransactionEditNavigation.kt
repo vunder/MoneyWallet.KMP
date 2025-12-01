@@ -302,8 +302,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             onAccountSelectRequest = {
                 navController.navigate(
-                    TransactionEditScreen.AccountSelectScreen.select(
-                        transactionEditViewModel.accountId
+                    TransactionEditRoutes.AccountSelect(
+                        transactionEditViewModel.accountId.asString()
                     )
                 )
             },
@@ -432,16 +432,13 @@ fun NavGraphBuilder.transactionEditNavigation(
         }
     }
 
-    dialog(
-        route = TransactionEditScreen.AccountSelectScreen.routeTemplate,
-        arguments = listOf(navArgument("account") {
-            type = NavType.StringType
-        })
+    dialog<TransactionEditRoutes.AccountSelect>(
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.AccountSelect>())
     ) { backStackEntry ->
         val accountListViewModel =
             koinViewModel<AccountListViewModel>(viewModelStoreOwner = backStackEntry)
         val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
-        val selectedId = backStackEntry.arguments?.read { getUuidOrNull("account") }
+        val route = backStackEntry.toRoute<TransactionEditRoutes.AccountSelect>()
 
         AccountSelectDialogContent(
             accounts = accounts,
@@ -453,7 +450,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
                 navController.navigateUp()
             },
-            selectedAccount = selectedId
+            selectedAccount = route.id?.toUUID()
         )
     }
 

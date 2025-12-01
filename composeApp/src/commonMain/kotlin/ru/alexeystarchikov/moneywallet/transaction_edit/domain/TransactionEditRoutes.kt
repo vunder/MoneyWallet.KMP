@@ -12,6 +12,9 @@ import kotlin.uuid.Uuid
 @Serializable
 sealed interface TransactionEditRoutes {
     @Serializable
+    data class AccountSelect(val id: String?) : TransactionEditRoutes
+
+    @Serializable
     data class CategoryTransactionSelect(val categoryId: String?, val accountId: String?) :
         TransactionEditRoutes
 
