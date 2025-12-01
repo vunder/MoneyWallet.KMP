@@ -121,14 +121,4 @@ sealed class TransactionEditScreen(val route: String) {
             }
         }
     }
-
-    data object CategorySplitSelectScreen : TransactionEditScreen("category-select-split") {
-        fun route(id: Uuid?) = buildString {
-            append(route)
-            if (id != null && id.isNotEmpty()) {
-                append("?category=")
-                append(id.asString())
-            }
-        }
-    }
 }

@@ -695,8 +695,8 @@ fun NavGraphBuilder.transactionEditNavigation(
             categoryName = categoryName,
             onCategoryClick = {
                 navController.navigate(
-                    TransactionEditScreen.CategorySplitSelectScreen.route(
-                        splitEditViewModel.getCategoryId()
+                    TransactionEditRoutes.CategorySplitSelect(
+                        splitEditViewModel.getCategoryId()?.asString()
                     )
                 )
             },
@@ -746,16 +746,10 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.CategorySplitSelectScreen.route + "?category={category}",
-        arguments = listOf(navArgument("category") {
-            type = NavType.StringType
-            defaultValue = null
-            nullable = true
-        })
+    dialog<TransactionEditRoutes.CategorySplitSelect>(
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.CategorySplitSelect>())
     ) { backStackEntry ->
-        val categoryId = backStackEntry.arguments?.read { getUuidOrNull("category") }
-
+        val route = backStackEntry.toRoute<TransactionEditRoutes.CategorySplitSelect>()
         val splitEditViewModel =
             koinViewModel<SplitEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
@@ -781,7 +775,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 }
             },
             isSearchActive = activateCategorySearch,
-            selectedCategory = categoryId ?: lastUsedCategoryId,
+            selectedCategory = route.id?.toUUID() ?: lastUsedCategoryId,
         )
     }
 
