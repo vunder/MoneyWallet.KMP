@@ -62,23 +62,15 @@ sealed interface TransactionEditRoutes {
 
     @Serializable
     data class AmountSplit(
-        val data: DataType
+        val amount: String,
+        val currencyDigits: Int,
+        val isNegative: Boolean
     ) {
-        @Serializable
-        data class DataType(
-            @Serializable(with = BigDecimalArraySerializer::class)
-            val amount: BigDecimal,
-            val currencyDigits: Int,
-            val isNegative: Boolean
-        )
-
         companion object {
             fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = AmountSplit(
-                DataType(
-                    amount = amount,
-                    currencyDigits = currencyDigits,
-                    isNegative = isNegative
-                )
+                amount = amount.convertToString(),
+                currencyDigits = currencyDigits,
+                isNegative = isNegative
             )
         }
     }

@@ -811,18 +811,17 @@ fun NavGraphBuilder.transactionEditNavigation(
     }
 
     dialog<TransactionEditRoutes.AmountSplit>(
-        typeMap = mapOf(typeMapOf<TransactionEditRoutes.AmountSplit.DataType>())
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.AmountSplit>())
     ) { backStackEntry ->
         val amountViewModel = koinViewModel<AmountViewModel>()
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             val route = backStackEntry.toRoute<TransactionEditRoutes.AmountSplit>()
             amountViewModel.setup(
-                amount = route.data.amount,
-                precision = route.data.currencyDigits,
-                isNegative = route.data.isNegative
+                amount = route.amount.convertToBigDecimal(),
+                precision = route.currencyDigits,
+                isNegative = route.isNegative
             )
-
             backStackEntry.savedStateHandle["foo"] = true
         }
 
