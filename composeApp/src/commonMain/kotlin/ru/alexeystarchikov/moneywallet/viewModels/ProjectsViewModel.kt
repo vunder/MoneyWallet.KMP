@@ -105,8 +105,6 @@ class ProjectsViewModel(
         preferenceAccessor.setLastUsedProjectId(value)
     }
 
-    val lastUsedProjectId = preferenceAccessor.lastUsedProjectIdFlow
-
     private suspend fun updateFullNameOnUpdate(project: Project) {
         for (subProject in database.projectDao.getSubProjects(project.id)) {
             val prefix = project.fullName + ":"
@@ -148,13 +146,10 @@ class ProjectsViewModel(
         return result.distinctBy { it.id }.sortedBy { it.fullName }
     }
 
-    val activateProjectSearch = transactionPreferenceAccessor.activateProjectSearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
     val uiState = combine(
         projectsTree,
-        lastUsedProjectId,
-        activateProjectSearch
+        preferenceAccessor.lastUsedProjectIdFlow,
+        transactionPreferenceAccessor.activateProjectSearchFlow
     ) { projects, lastUsedProjectId, activateProjectSearch ->
         UiState(projects, lastUsedProjectId, activateProjectSearch)
     }

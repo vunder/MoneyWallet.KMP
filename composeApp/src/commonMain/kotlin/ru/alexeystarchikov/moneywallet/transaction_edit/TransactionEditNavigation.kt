@@ -571,8 +571,9 @@ fun NavGraphBuilder.transactionEditNavigation(
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
         }
-        val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
-        val extendedProjects = remember(projects) { (listOf(null) + projects).toImmutableList() }
+        val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
+        val extendedProjects =
+            remember(uiState) { (listOf(null) + uiState.projects).toImmutableList() }
 
         EditProjectDialog(
             "", "", null, extendedProjects,

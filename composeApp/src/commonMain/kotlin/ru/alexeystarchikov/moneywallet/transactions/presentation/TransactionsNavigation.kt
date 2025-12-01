@@ -299,17 +299,16 @@ fun NavGraphBuilder.transactionsNavigation(
             }
         } else {
             val projectsViewModel = koinViewModel<ProjectsViewModel>()
-            val projects by projectsViewModel.projectsTree.collectAsState()
-            val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
+            val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
 
             ProjectSelectDialogContent(
-                projects = projects,
+                projects = uiState.projects,
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { category ->
                     selectedProject = category
                     confirmationDialog = true
                 },
-                isSearchActive = activateProjectSearch
+                isSearchActive = uiState.activateProjectSearch
             )
         }
     }

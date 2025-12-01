@@ -400,19 +400,18 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
             val selectedId =
-                remember { backStackEntry.arguments?.read { getUuidOrNull("receiverId") } }
-            val projects by projectsViewModel.projectsTree.collectAsState()
-            val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
+                remember { backStackEntry.arguments?.read { getUuidOrNull("projectId") } }
+            val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
 
             ProjectSelectDialogContent(
-                projects = projects,
+                projects = uiState.projects,
                 scrollToItem = selectedId,
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { project ->
                     shortcutEditViewModel.setProjectId(project.id)
                     navController.popBackStack()
                 },
-                isSearchActive = activateProjectSearch
+                isSearchActive = uiState.activateProjectSearch
             )
         }
 
