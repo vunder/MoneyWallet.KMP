@@ -105,20 +105,4 @@ sealed class TransactionEditScreen(val route: String) {
             append(id.asString())
         }
     }
-
-    data object CategoryTransactionSelectScreen :
-        TransactionEditScreen("category-select-transaction") {
-        val routeTemplate = "$route?category={category}&account={account}"
-
-        fun select(categoryId: Uuid?, accountId: Uuid?) = buildString {
-            append(route)
-            if (categoryId != null) {
-                append("?category=")
-                append(categoryId.asString())
-            } else if (accountId != null) {
-                append("?account=")
-                append(accountId.asString())
-            }
-        }
-    }
 }

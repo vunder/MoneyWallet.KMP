@@ -285,9 +285,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             onTransactionCategoryChangeRequest = {
                 coroutineScope.launch {
                     navController.navigate(
-                        TransactionEditScreen.CategoryTransactionSelectScreen.select(
-                            transactionEditViewModel.preferredCategoryId.first(),
-                            transactionEditViewModel.preferredAccountId.first()
+                        TransactionEditRoutes.CategoryTransactionSelect(
+                            transactionEditViewModel.preferredCategoryId.first()?.asString(),
+                            transactionEditViewModel.preferredAccountId.first()?.asString()
                         )
                     )
                 }
@@ -457,18 +457,8 @@ fun NavGraphBuilder.transactionEditNavigation(
         )
     }
 
-    dialog(
-        route = TransactionEditScreen.CategoryTransactionSelectScreen.routeTemplate,
-        arguments = listOf(
-            navArgument("category") {
-                type = NavType.StringType
-                nullable = true
-            },
-            navArgument("account") {
-                type = NavType.StringType
-                nullable = true
-            }
-        )
+    dialog<TransactionEditRoutes.CategoryTransactionSelect>(
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.CategoryTransactionSelect>())
     ) { backStackEntry ->
         val categoriesViewModel =
             koinViewModel<CategorySelectViewModel>(viewModelStoreOwner = backStackEntry)
@@ -479,8 +469,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             initial = persistentListOf()
         )
         val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
-        val selectedCategoryId = backStackEntry.arguments?.read { getUuidOrNull("category") }
-        val selectedAccountId = backStackEntry.arguments?.read { getUuidOrNull("account") }
+        val route = backStackEntry.toRoute<TransactionEditRoutes.CategoryTransactionSelect>()
 
         val activateCategorySearch by categoriesViewModel.activateCategorySearch.collectAsState()
         val lastUsedCategoryId by categoriesViewModel.lastUsedCategoryId.collectAsState(null)
@@ -510,8 +499,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 navController.navigateUp()
             },
             isSearchActive = activateCategorySearch,
-            selectedCategory = selectedCategoryId ?: lastUsedCategoryId,
-            selectedAccount = selectedAccountId ?: lastUsedTransferAccountId,
+            selectedCategory = route.categoryId?.toUUID() ?: lastUsedCategoryId,
+            selectedAccount = route.accountId?.toUUID() ?: lastUsedTransferAccountId,
             onAddCategory = { navController.navigate(TransactionEditRoutes.AddCategory) }
         )
     }
