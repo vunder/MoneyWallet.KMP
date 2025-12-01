@@ -27,7 +27,6 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.savedstate.read
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -60,7 +59,6 @@ import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.typeMapOf
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -351,12 +349,11 @@ fun NavGraphBuilder.transactionEditNavigation(
                 val otherAmount = transactionEditViewModel.otherAmount
                 navController.navigate(
                     TransactionEditRoutes.CurrencyTransfer(
-                        TransactionEditRoutes.CurrencyTransfer.DataType(
-                            sourceAccountId = transactionEditViewModel.accountId,
-                            destAccountId = transactionEditViewModel.otherAccountId ?: emptyGuid(),
-                            amount = transactionEditViewModel.amount,
-                            result = if (otherAmount.isZero()) null else otherAmount
-                        )
+                        sourceAccountId = transactionEditViewModel.accountId.asString(),
+                        destAccountId = (transactionEditViewModel.otherAccountId
+                            ?: emptyGuid()).asString(),
+                        amount = transactionEditViewModel.amount.convertToString(),
+                        result = if (otherAmount.isZero()) null else otherAmount.convertToString()
                     )
                 )
             },
@@ -843,12 +840,12 @@ fun NavGraphBuilder.transactionEditNavigation(
     }
 
     dialog<TransactionEditRoutes.CurrencyTransfer>(
-        typeMap = mapOf(typeMapOf<TransactionEditRoutes.CurrencyTransfer.DataType>()),
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.CurrencyTransfer>()),
         dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
         val route = backStackEntry.toRoute<TransactionEditRoutes.CurrencyTransfer>()
 
-        if (route.data.sourceAccountId == null || route.data.destAccountId == null || route.data.amount == null) {
+        if (route.sourceAccountId.isEmpty() || route.destAccountId.isEmpty() || route.amount.isEmpty()) {
             val snackbarHostState = LocalSnackbarHostState.current
             LaunchedEffect(Unit) {
                 snackbarHostState.showSnackbar("Cannot process with wrong transfer arguments")
@@ -856,12 +853,10 @@ fun NavGraphBuilder.transactionEditNavigation(
                     Throwable("wrong transfer"),
                     "currency-transfer-navigation",
                     mutableMapOf(
-                        "sourceId" to (backStackEntry.arguments?.read { getStringOrNull("source") }
-                            ?: ""),
-                        "destId" to (backStackEntry.arguments?.read { getStringOrNull("dest") }
-                            ?: ""),
-                        "amount" to (backStackEntry.arguments?.read { getStringOrNull("amount") }
-                            ?: "")
+                        "sourceId" to route.sourceAccountId,
+                        "destId" to route.destAccountId,
+                        "amount" to route.amount,
+                        "result" to (route.result ?: ""),
                     )
                 )
             }
@@ -872,10 +867,10 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
             viewModel.init(
-                route.data.amount,
-                route.data.sourceAccountId,
-                route.data.destAccountId,
-                route.data.result
+                route.amount.convertToBigDecimal(),
+                route.sourceAccountId.toUUID(),
+                route.destAccountId.toUUID(),
+                route.result?.convertToBigDecimal()
             )
             backStackEntry.savedStateHandle["foo"] = true
         }

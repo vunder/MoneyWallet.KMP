@@ -5,7 +5,6 @@ import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArra
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
-import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.zero
@@ -135,20 +134,11 @@ sealed interface TransactionEditRoutes {
 
     @Serializable
     data class CurrencyTransfer(
-        val data: DataType
-    ) : TransactionEditRoutes {
-        @Serializable
-        data class DataType(
-            @Serializable(with = UuidSerializer::class)
-            val sourceAccountId: Uuid,
-            @Serializable(with = BigDecimalArraySerializer::class)
-            val amount: BigDecimal,
-            @Serializable(with = UuidSerializer::class)
-            val destAccountId: Uuid,
-            @Serializable(with = BigDecimalArraySerializer::class)
-            val result: BigDecimal? = null
-        )
-    }
+        val sourceAccountId: String,
+        val amount: String,
+        val destAccountId: String,
+        val result: String? = null
+    ) : TransactionEditRoutes
 
     @Serializable
     data object TransactionImages : TransactionEditRoutes
