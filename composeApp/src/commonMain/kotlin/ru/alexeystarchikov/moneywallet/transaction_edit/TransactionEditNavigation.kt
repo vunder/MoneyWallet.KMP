@@ -667,22 +667,12 @@ fun NavGraphBuilder.transactionEditNavigation(
     }
 
     dialog<TransactionEditRoutes.SplitEdit>(
-        typeMap = mapOf(typeMapOf<TransactionEditRoutes.SplitEdit.DataType>()),
+        typeMap = mapOf(typeMapOf<TransactionEditRoutes.SplitEdit>()),
         dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
         val route = backStackEntry.toRoute<TransactionEditRoutes.SplitEdit>()
-
         val splitEditViewModel =
             koinViewModel<SplitEditViewModel>(viewModelStoreOwner = backStackEntry)
-        if (!backStackEntry.savedStateHandle.contains("foo")) {
-            splitEditViewModel.setCategoryId(route.data.categoryId)
-            splitEditViewModel.setProjectId(route.data.projectId)
-            splitEditViewModel.setCurrencyId(route.data.currencyId)
-            splitEditViewModel.setAmount(route.data.amount ?: BigDecimal.zero())
-            splitEditViewModel.setMemo(route.data.memo ?: "")
-            backStackEntry.savedStateHandle["foo"] = true
-        }
-
         backStackEntry.PassViaState<String>("amount") {
             splitEditViewModel.setAmount(it.convertToBigDecimal())
         }
@@ -705,7 +695,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val coroutineScope = rememberCoroutineScope()
 
         SplitEditDialogContent(
-            isNew = !route.data.edit,
+            isNew = !route.edit,
             categoryName = categoryName,
             onCategoryClick = {
                 navController.navigate(
@@ -741,9 +731,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDismiss = { navController.navigateUp() },
             onSave = {
                 splitEditViewModel.checkAmount {
-                    if (route.data.splitId != null) {
+                    if (route.splitId != null) {
                         transactionEditViewModel.editSplit(
-                            splitId = route.data.splitId,
+                            splitId = route.splitId.toUUID(),
                             categoryId = splitEditViewModel.getCategoryId(),
                             projectId = splitEditViewModel.getProjectId(),
                             amount = splitEditViewModel.amount.first(),

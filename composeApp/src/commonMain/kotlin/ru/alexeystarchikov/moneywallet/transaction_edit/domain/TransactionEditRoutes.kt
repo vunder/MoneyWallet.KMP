@@ -2,9 +2,13 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 @Serializable
@@ -82,58 +86,49 @@ sealed interface TransactionEditRoutes {
 
     @Serializable
     data class SplitEdit(
-        val data: DataType
+        val edit: Boolean,
+        val splitId: String?,
+        @SerialName("cid")
+        val categoryId: String?,
+        @SerialName("pid")
+        val projectId: String?,
+        @SerialName("curId")
+        val currencyId: String?,
+        @SerialName("a")
+        val amount: String,
+        @SerialName("m")
+        val memo: String
     ) {
-        @Serializable
-        data class DataType(
-            val edit: Boolean,
-            @Serializable(with = UuidSerializer::class)
-            val splitId: Uuid?,
-            @Serializable(with = UuidSerializer::class)
-            val categoryId: Uuid?,
-            @Serializable(with = UuidSerializer::class)
-            val projectId: Uuid?,
-            @Serializable(with = UuidSerializer::class)
-            val currencyId: Uuid?,
-            @Serializable(with = BigDecimalArraySerializer::class)
-            val amount: BigDecimal?,
-            val memo: String?
-        )
 
         companion object {
             fun new(currencyId: Uuid?, amount: BigDecimal? = null) = SplitEdit(
-                DataType(
-                    edit = false,
-                    splitId = null,
-                    categoryId = null,
-                    projectId = null,
-                    currencyId = currencyId,
-                    amount = amount,
-                    memo = null
-                )
+                edit = false,
+                splitId = null,
+                categoryId = null,
+                projectId = null,
+                currencyId = currencyId?.asString(),
+                amount = (amount ?: BigDecimal.zero()).convertToString(),
+                memo = ""
             )
 
             fun edit(split: SplitUiModel, currencyId: Uuid?) = SplitEdit(
-                DataType(
-                    edit = true,
-                    splitId = split.id,
-                    categoryId = if (split.category !is CategoryUiModel.Empty) split.category.id else null,
-                    projectId = split.project?.id,
-                    currencyId = currencyId,
-                    amount = split.amount.value,
-                    memo = split.memo.ifBlank { null }
-                ))
+                edit = true,
+                splitId = split.id.asString(),
+                categoryId = if (split.category !is CategoryUiModel.Empty) split.category.id.asString() else null,
+                projectId = split.project?.id?.asString(),
+                currencyId = currencyId?.asString(),
+                amount = split.amount.value.convertToString(),
+                memo = split.memo
+            )
 
             fun duplicate(split: SplitUiModel, currencyId: Uuid?) = SplitEdit(
-                DataType(
-                    edit = false,
-                    splitId = split.id,
-                    categoryId = if (split.category !is CategoryUiModel.Empty) split.category.id else null,
-                    projectId = split.project?.id,
-                    currencyId = currencyId,
-                    amount = split.amount.value,
-                    memo = split.memo
-                )
+                edit = false,
+                splitId = split.id.asString(),
+                categoryId = if (split.category !is CategoryUiModel.Empty) split.category.id.asString() else null,
+                projectId = split.project?.id?.asString(),
+                currencyId = currencyId?.asString(),
+                amount = split.amount.value.convertToString(),
+                memo = split.memo
             )
         }
     }
