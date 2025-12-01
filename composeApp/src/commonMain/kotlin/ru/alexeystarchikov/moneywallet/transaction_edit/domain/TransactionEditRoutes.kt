@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
@@ -39,23 +38,15 @@ sealed interface TransactionEditRoutes {
 
     @Serializable
     data class Amount(
-        val data: DataType
+        val amount: String,
+        val currencyDigits: Int,
+        val isNegative: Boolean
     ) {
-        @Serializable
-        data class DataType(
-            @Serializable(with = BigDecimalArraySerializer::class)
-            val amount: BigDecimal,
-            val currencyDigits: Int,
-            val isNegative: Boolean
-        )
-
         companion object {
             fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = Amount(
-                DataType(
-                    amount = amount,
-                    currencyDigits = currencyDigits,
-                    isNegative = isNegative
-                )
+                amount = amount.convertToString(),
+                currencyDigits = currencyDigits,
+                isNegative = isNegative
             )
         }
     }
