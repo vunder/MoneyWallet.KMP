@@ -16,7 +16,21 @@ class GoogleScanQrCodeLauncher(private val context: Context) : ScanQrCodeLaunche
                 Barcode.FORMAT_AZTEC,
             )
             .build()
-        val activity = (context as AndroidApp).activity as FragmentActivity
+        if (((context as? AndroidApp)?.activity as? FragmentActivity) == null) {
+            CrashesHelper.d(
+                "GoogleScanQrCodeLauncher.startScanQrCode",
+                "Necessary activity is null",
+                mapOf(
+                    "context" to context.javaClass.name,
+                    "context.activity" to ((context as? AndroidApp)?.activity?.javaClass?.name
+                        ?: ""),
+                    "FragmentActivity" to (((context as? AndroidApp)?.activity as? FragmentActivity)?.javaClass?.name
+                        ?: ""),
+                )
+            )
+            return
+        }
+        val activity = context.activity as FragmentActivity
         val scanner = GmsBarcodeScanning.getClient(activity, options)
         GmsCodeScannerWrapper(activity, scanner).start()
     }
