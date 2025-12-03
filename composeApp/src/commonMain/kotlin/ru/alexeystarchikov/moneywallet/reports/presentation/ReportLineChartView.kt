@@ -41,7 +41,6 @@ import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -57,7 +56,7 @@ fun ReportLineChartView(
     frequency: ReportFrequency,
 //    title: String,
     list: ImmutableList<ChartItem>,
-    currency: Currency
+    amount2Text: (BigDecimal) -> String
 ) {
     if (list.isEmpty())
         return
@@ -215,7 +214,7 @@ fun ReportLineChartView(
                     ) {
                         Text(
                             modifier = Modifier.padding(bottom = 30.dp),
-                            text = currency.amountToText(BigDecimal.fromFloat(it.y)),
+                            text = amount2Text(BigDecimal.fromFloat(it.y)),
                             style = MaterialTheme.typography.bodySmall
                         )
                     }
