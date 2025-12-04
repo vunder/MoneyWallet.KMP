@@ -55,7 +55,7 @@ object BudgetBalanceHelper {
                     .append("))")
             }
             if (hasNullProject) {
-                if (budgetProjects.size > 1)
+                if (budgetProjects.isNotEmpty())
                     queryBuilder.append(" OR ")
                 queryBuilder.append("(`Transaction`.ProjectProjectID IS NULL)")
             }
@@ -70,7 +70,7 @@ object BudgetBalanceHelper {
                     .append("))")
             }
             if (hasNullReceiver) {
-                if (budgetReceivers.size > 1)
+                if (budgetReceivers.isNotEmpty())
                     queryBuilder.append(" OR ")
                 queryBuilder.append("(`Transaction`.ReceiverReceiverID IS NULL)")
             }
@@ -107,7 +107,7 @@ object BudgetBalanceHelper {
                     .append("))")
             }
             if (hasNullProject) {
-                if (budgetProjects.size > 1) queryBuilder.append(" OR ")
+                if (budgetProjects.isNotEmpty()) queryBuilder.append(" OR ")
                 queryBuilder.append("(Split.ProjectProjectID IS NULL)")
             }
             queryBuilder.append(")")
