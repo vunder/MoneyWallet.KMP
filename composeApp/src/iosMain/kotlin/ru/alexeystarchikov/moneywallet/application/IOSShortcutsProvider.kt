@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import kotlin.time.Clock
 
 class IOSShortcutsProvider : ShortcutsProvider {
@@ -113,7 +112,6 @@ class IOSShortcutsProvider : ShortcutsProvider {
             longText,
             pack(id, transaction, tags, url)
         )
-        TransactionEditScreen.EditorScreen
         shortcutItems[index] = updatedShortcut
         UIApplication.sharedApplication.shortcutItems = shortcutItems
     }

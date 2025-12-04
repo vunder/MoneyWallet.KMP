@@ -64,7 +64,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsAndGroupsScreen
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.Screen
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.BudgetListScreen
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.DashboardScreen
@@ -309,7 +309,7 @@ fun MainScreen(
                                 TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
                         },
-                        onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
+                        onBudgetClick = { navController.navigate(BudgetRoutes.Details(it.asString())) }
                     )
 
                     1 -> AccountsAndGroupsScreen(
@@ -372,11 +372,11 @@ fun MainScreen(
 
                     else -> BudgetListScreen(
                         viewModel = budgetsViewModel,
-                        onDetails = { navController.navigate(Screen.BudgetDetails.details(it)) },
-                        onAdd = { navController.navigate(Screen.BudgetEdit.route) },
-                        onEdit = { navController.navigate(Screen.BudgetEdit.edit(it)) },
+                        onDetails = { navController.navigate(BudgetRoutes.Details(it.asString())) },
+                        onAdd = { navController.navigate(BudgetRoutes.Edit()) },
+                        onEdit = { navController.navigate(BudgetRoutes.Edit(it.asString())) },
                         onDelete = { id, name ->
-                            navController.navigate(Screen.BudgetDelete.delete(id, name))
+                            navController.navigate(BudgetRoutes.Delete(id.asString(), name))
                         },
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false }
