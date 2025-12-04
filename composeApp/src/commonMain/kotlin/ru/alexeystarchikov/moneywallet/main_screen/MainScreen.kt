@@ -77,7 +77,7 @@ import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -246,28 +246,28 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.catalogs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate("catalogs")
+                                    navController.navigate(MainRoutes.Catalogs)
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.loan_calculator_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate("loan-calculator")
+                                    navController.navigate(MainRoutes.LoanCalculator)
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.calendar_view_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate("calendar")
+                                    navController.navigate(MainRoutes.Calendar)
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.transactions_on_map)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate("map-view")
+                                    navController.navigate(MainRoutes.MapView)
                                 }
                             )
                             DropdownMenuItem(
@@ -300,13 +300,13 @@ fun MainScreen(
                         onDashboardTransactions = {
                             navController.navigate(TransactionsScreen.List.navigate(it))
                         },
-                        onAddTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.route) },
+                        onAddTransaction = { navController.navigate(TransactionEditRoutes.Editor.new()) },
                         onScheduleClick = {
                             navController.navigate("schedule-history/${it.asString()}")
                         },
                         onEditAndExecuteSchedule = {
                             navController.navigate(
-                                TransactionEditScreen.EditorScreen.editAndExecuteSchedule(it)
+                                TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
                         },
                         onBudgetClick = { navController.navigate(Screen.BudgetDetails.details(it)) }
@@ -347,22 +347,22 @@ fun MainScreen(
                         viewModel = scheduleViewModel,
                         onAddSchedule = {
                             navController.navigate(
-                                TransactionEditScreen.EditorScreen.newSchedule()
+                                TransactionEditRoutes.Editor.newSchedule()
                             )
                         },
                         onEditSchedule = {
                             navController.navigate(
-                                TransactionEditScreen.EditorScreen.editSchedule(it)
+                                TransactionEditRoutes.Editor.editSchedule(it)
                             )
                         },
                         onEditAndExecuteSchedule = {
                             navController.navigate(
-                                TransactionEditScreen.EditorScreen.editAndExecuteSchedule(it)
+                                TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
                         },
                         onDuplicateSchedule = {
                             navController.navigate(
-                                TransactionEditScreen.EditorScreen.duplicateSchedule(it)
+                                TransactionEditRoutes.Editor.duplicateSchedule(it)
                             )
                         },
                         onScheduleHistory = {

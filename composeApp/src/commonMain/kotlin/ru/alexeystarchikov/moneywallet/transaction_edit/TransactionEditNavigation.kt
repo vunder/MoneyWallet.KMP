@@ -55,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.typeMapOf
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
@@ -125,7 +126,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 if (route.editAndExecute)
                     editAndExecuteSchedule(route.transactionId)
             }
-        val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
+        val rootEntry =
+            remember(backStackEntry) { navController.getBackStackEntry(MainRoutes.Main::class) }
         val scanViewModel = koinViewModel<ScanQrCodeViewModel>(viewModelStoreOwner = rootEntry)
 
         if (!route.scheduleRegular && !route.editAndExecute)

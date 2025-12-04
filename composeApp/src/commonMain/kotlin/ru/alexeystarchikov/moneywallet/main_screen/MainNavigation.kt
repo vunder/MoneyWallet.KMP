@@ -15,13 +15,12 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withCreated
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.NavUri
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
-import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.savedstate.read
 import kotlinx.coroutines.CoroutineScope
@@ -66,7 +65,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.domain.AuthRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
+import ru.alexeystarchikov.moneywallet.main_screen.domain.RootRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
@@ -81,7 +82,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.transactionEditNavigation
 import ru.alexeystarchikov.moneywallet.transactions.presentation.transactionsNavigation
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
@@ -104,10 +105,10 @@ fun MainNavigation(
     OnLifecycleEvent { _, e ->
         if (e == Lifecycle.Event.ON_RESUME
             && lockInBackground.value
-            && navController.currentDestination?.route != "enter-pin"
+            && navController.currentDestination?.hasRoute(AuthRoutes.EnterPin::class) != true
         ) {
             if (shouldNavigateToAuthentication.value)
-                navController.navigate("auth-graph")
+                navController.navigate(RootRoutes.Auth)
             shouldNavigateToAuthentication.value = true
         }
     }
@@ -132,15 +133,17 @@ fun MainNavigation(
 
     NavHost(
         navController = navController,
-        startDestination = if (useAuthenticationNavGraph.value) "auth-graph" else "main-graph"
+        startDestination =
+            if (useAuthenticationNavGraph.value)
+                RootRoutes.Auth::class
+            else
+                RootRoutes.Main::class
     ) {
         navigation(
-            route = "auth-graph",
-            startDestination = "enter-pin"
+            route = RootRoutes.Auth::class,
+            startDestination = AuthRoutes.EnterPin::class
         ) {
-            composable(
-                route = "enter-pin"
-            ) {
+            composable<AuthRoutes.EnterPin> {
                 val viewModel = koinViewModel<PinAskViewModel>()
 
                 PinBackHandler()
@@ -167,8 +170,8 @@ fun MainNavigation(
                             }
 
                             if (navController.previousBackStackEntry == null) {
-                                navController.navigate("main-graph") {
-                                    popUpTo("auth-graph") {
+                                navController.navigate(RootRoutes.Main) {
+                                    popUpTo(RootRoutes.Auth) {
                                         inclusive = true
                                     }
                                 }
@@ -182,16 +185,11 @@ fun MainNavigation(
             }
         }
         navigation(
-            route = "main-graph",
-            startDestination = "main"
+            route = RootRoutes.Main::class,
+            startDestination = MainRoutes.Main::class
         ) {
-            composable(
-                route = "main",
+            composable<MainRoutes.Main>(
                 deepLinks = listOf(navDeepLink { uriPattern = "mwapp://main/{tab}" }),
-                arguments = listOf(navArgument("tab") {
-                    type = NavType.StringType
-                    defaultValue = ""
-                })
             ) { backStackEntry ->
                 val mainViewModel =
                     koinViewModel<MainViewModel>(viewModelStoreOwner = backStackEntry)
@@ -213,7 +211,7 @@ fun MainNavigation(
                 LaunchedEffect(Unit) {
                     val e = EventsReceiver()
                     navController.currentBackStackEntryFlow.collect {
-                        if (it.destination.route == "main") {
+                        if (it.destination.hasRoute(MainRoutes.Main::class)) {
                             Log.d("main-navigation", "subscribe")
                             e.unsubscribe(ReceiptInfo.Success::class)
                             e.subscribe<ReceiptInfo.Success> { r ->
@@ -221,7 +219,7 @@ fun MainNavigation(
 //                            delay(300)
                                 lifeCycleOwner.lifecycle.withCreated {
                                     navController.navigate(
-                                        TransactionEditScreen.EditorScreen.scanResult(r.qr)
+                                        TransactionEditRoutes.Editor.scanResult(r.qr)
                                     )
                                 }
                             }
@@ -251,7 +249,9 @@ fun MainNavigation(
             budgetsNavigation(navController = navController)
 
             composable<MainRoutes.AppAbout> { backStackEntry ->
-                val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
+                val rootEntry = remember(backStackEntry) {
+                    navController.getBackStackEntry(MainRoutes.Main::class)
+                }
                 val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
                 val viewModel = koinViewModel<AppAboutViewModel>()
 
@@ -272,7 +272,7 @@ fun MainNavigation(
 
             preferencesNavigation(navController)
 
-            composable(route = "catalogs") {
+            composable<MainRoutes.Catalogs> {
                 val receiversViewModel = koinViewModel<ReceiversViewModel>()
                 val categoriesViewModel = koinViewModel<CategoriesViewModel>()
                 val projectsViewModel = koinViewModel<ProjectsViewModel>()
