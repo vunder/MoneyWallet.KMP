@@ -302,7 +302,7 @@ fun MainScreen(
                         },
                         onAddTransaction = { navController.navigate(TransactionEditRoutes.Editor.new()) },
                         onScheduleClick = {
-                            navController.navigate("schedule-history/${it.asString()}")
+                            navController.navigate(MainRoutes.ScheduleHistory(it.asString()))
                         },
                         onEditAndExecuteSchedule = {
                             navController.navigate(
@@ -366,7 +366,7 @@ fun MainScreen(
                             )
                         },
                         onScheduleHistory = {
-                            navController.navigate("schedule-history/${it.asString()}")
+                            navController.navigate(MainRoutes.ScheduleHistory(it.asString()))
                         }
                     )
 

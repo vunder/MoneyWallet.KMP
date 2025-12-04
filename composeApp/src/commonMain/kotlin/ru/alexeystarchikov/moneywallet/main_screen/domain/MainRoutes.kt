@@ -33,4 +33,7 @@ sealed interface MainRoutes {
 
     @Serializable
     data object Currencies : MainRoutes
+
+    @Serializable
+    data class ScheduleHistory(val scheduleId: String) : MainRoutes
 }
