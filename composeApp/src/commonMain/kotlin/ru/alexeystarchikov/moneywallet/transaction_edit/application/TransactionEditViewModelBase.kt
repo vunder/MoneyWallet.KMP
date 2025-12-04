@@ -99,7 +99,13 @@ abstract class TransactionEditViewModelBase(
     private val _dateFormat = platform.shortDateFormat.getSafeDateFormat()
     private val _timeFormat = platform.shortTimeFormat.getSafeTimeFormat()
     protected val _amount =
-        savedStateHandle.getStateFlow("amount", BigDecimal.ZERO.convertToString())
+        savedStateHandle.getStateFlow<String?>("amount", null)
+            .map {
+                if (it.isNullOrBlank())
+                    BigDecimal.zero().convertToString()
+                else
+                    it
+            }
     protected val _otherAmount =
         savedStateHandle.getStateFlow<String?>("other-amount", BigDecimal.ZERO.convertToString())
     protected var _autoCorrectAmount = false
@@ -292,8 +298,10 @@ abstract class TransactionEditViewModelBase(
     var amount: BigDecimal
         get() = savedStateHandle.get<String>("amount")?.convertToBigDecimal() ?: BigDecimal.zero()
         set(value) {
-            savedStateHandle["amount"] = value.convertToString()
-            changed()
+            if (amount != value) {
+                savedStateHandle["amount"] = value.convertToString()
+                changed()
+            }
         }
 
     protected suspend fun checkAutoCorrectAmount() {
@@ -315,13 +323,15 @@ abstract class TransactionEditViewModelBase(
         get() = savedStateHandle.get<String>("account")?.toUUID() ?: emptyGuid()
 
     fun setAccountId(value: Uuid) = viewModelScope.launch(Dispatchers.IO) {
-        savedStateHandle["account"] = value.asString()
-        savedStateHandle["account-changed"] = true
-        if (_autoGenerateNumber.first() && !editMode.first())
-            savedStateHandle["number"] = getNextNumber(value)
-        else
-            savedStateHandle["number"] = ""
-        changed()
+        if (accountId != value) {
+            savedStateHandle["account"] = value.asString()
+            savedStateHandle["account-changed"] = true
+            if (_autoGenerateNumber.first() && !editMode.first())
+                savedStateHandle["number"] = getNextNumber(value)
+            else
+                savedStateHandle["number"] = ""
+            changed()
+        }
     }
 
     val categoryId: Uuid?

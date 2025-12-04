@@ -59,7 +59,7 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportTransactionsSc
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewPhoneScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
@@ -154,7 +154,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 reportsViewModel = reportsViewModel,
                 reportViewModel = reportDetailsViewModel,
                 onTransactionClick = {
-                    navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                    navController.navigate(TransactionEditRoutes.Editor.edit(it))
                 },
                 onGoBack = { navController.navigateUp() }
             )
@@ -243,7 +243,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     .fillMaxSize()
                     .padding(innerPaddings),
                 transactions = transactions,
-                onClick = { navController.navigate(TransactionEditScreen.EditorScreen.edit(it)) }
+                onClick = { navController.navigate(TransactionEditRoutes.Editor.edit(it)) }
             )
         }
     }

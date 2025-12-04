@@ -72,7 +72,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogC
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeCategoryDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeProjectDialog
@@ -107,10 +107,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
         AccountDetailsScreen(
             viewModel = viewModel,
             onAddTransaction = {
-                navController.navigate(TransactionEditScreen.EditorScreen.toAccount(it))
+                navController.navigate(TransactionEditRoutes.Editor.toAccount(it))
             },
             onEditTransaction = {
-                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                navController.navigate(TransactionEditRoutes.Editor.edit(it))
             },
             onNavigateBack = { navController.navigateUp() },
             onActionOverSelection = {
@@ -123,14 +123,14 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
                     ActionOverSelection.Duplicate -> {
                         navController.navigate(
-                            TransactionEditScreen.EditorScreen.duplicate(selectedItems.first())
+                            TransactionEditRoutes.Editor.duplicate(selectedItems.first())
                         )
                         viewModel.clearSelectedIds()
                     }
 
                     ActionOverSelection.Schedule -> {
                         navController.navigate(
-                            TransactionEditScreen.EditorScreen.scheduleRegular(
+                            TransactionEditRoutes.Editor.scheduleRegular(
                                 selectedItems.first()
                             )
                         )

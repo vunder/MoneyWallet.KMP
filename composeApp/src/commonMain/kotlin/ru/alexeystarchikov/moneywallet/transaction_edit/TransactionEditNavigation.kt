@@ -20,10 +20,8 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
-import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.savedstate.read
@@ -34,14 +32,12 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import kotlinx.datetime.LocalDate
 import me.kosert.flowbus.GlobalBus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.transaction_editor_cancel_changes
 import moneywallet.composeapp.generated.resources.transaction_editor_confirm_cancel
 import moneywallet.composeapp.generated.resources.transaction_editor_has_changed
-import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -55,7 +51,6 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.typeMapOf
@@ -81,7 +76,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CurrencyTransferU
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitSumAmount
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.CurrencyTransferDialogContent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.RefreshCurrencyRateState
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.SplitEditDialogContent
@@ -109,153 +103,93 @@ private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {
-    composable(
-        route = TransactionEditScreen.EditorScreen.routeTemplate,
-        deepLinks = listOf(navDeepLink {
-            uriPattern = "mwapp://${TransactionEditScreen.EditorScreen.routeTemplate}"
-        }),
-        arguments = listOf(
-            navArgument("transaction") {
-                type = NavType.StringType
-                nullable = true
+    composable<TransactionEditRoutes.Editor>(
+        deepLinks = listOf(
+            navDeepLink {
+                uriPattern = "mwapp://${TransactionEditRoutes.Editor.DEEP_LINK_ROUTE}"
             },
-            navArgument("duplicate") {
-                type = NavType.BoolType
-                defaultValue = false
-            },
-            navArgument("account") {
-                type = NavType.StringType
-                defaultValue = null
-                nullable = true
-            },
-            navArgument("qr") {
-                type = NavType.StringType
-                defaultValue = null
-                nullable = true
-            },
-            navArgument("schedule") {
-                type = NavType.BoolType
-                defaultValue = false
-            },
-            navArgument("scheduleRegular") {
-                type = NavType.BoolType
-                defaultValue = false
-            },
-            navArgument("editAndExecute") {
-                type = NavType.BoolType
-                defaultValue = false
-            },
-            navArgument("receiver") {
-                type = NavType.StringType
-                defaultValue = null
-                nullable = true
-            },
-            navArgument("category") {
-                type = NavType.StringType
-                defaultValue = null
-                nullable = true
-            },
-            navArgument("project") {
-                type = NavType.StringType
-                defaultValue = null
-                nullable = true
-            },
-            navArgument("amount") {
-                type = NavType.StringType
-                nullable = true
-            },
-            navArgument("shortcutId") {
-                type = NavType.StringType
-                defaultValue = null
-                nullable = true
-            },
+            navDeepLink {
+                uriPattern = "mwapp://${TransactionEditRoutes.Editor.DEEP_LINK_ROUTE_OLD}"
+            }
         )
     ) { backStackEntry ->
-        val transactionId =
-            backStackEntry.arguments?.read { getUuidOrNull("transaction") } ?: emptyGuid()
-        val schedule = backStackEntry.arguments?.read { getBooleanOrNull("schedule") } == true
-        val scheduleRegular =
-            backStackEntry.arguments?.read { getBooleanOrNull("scheduleRegular") } == true
-        val editAndExecute =
-            backStackEntry.arguments?.read { getBooleanOrNull("editAndExecute") } == true
+        val route = backStackEntry.toRoute<TransactionEditRoutes.Editor>()
 
-        val transactionEditViewModel = if (schedule)
+        val transactionEditViewModel = if (route.schedule)
             koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = backStackEntry).apply {
-                if (scheduleRegular)
-                    scheduleRegularTransaction(transactionId)
+                if (route.scheduleRegular)
+                    scheduleRegularTransaction(route.transactionId)
             }
         else
             koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = backStackEntry).apply {
-                if (editAndExecute)
-                    editAndExecuteSchedule(transactionId)
+                if (route.editAndExecute)
+                    editAndExecuteSchedule(route.transactionId)
             }
         val rootEntry = remember(backStackEntry) { navController.getBackStackEntry("main") }
         val scanViewModel = koinViewModel<ScanQrCodeViewModel>(viewModelStoreOwner = rootEntry)
 
-        if (!scheduleRegular && !editAndExecute)
-            transactionEditViewModel.setId(transactionId)
+        if (!route.scheduleRegular && !route.editAndExecute)
+            transactionEditViewModel.setId(route.transactionId)
 
         if (!backStackEntry.savedStateHandle.contains("foo")) {
-            backStackEntry.arguments?.read {
-                if (contains("shortcutId")) {
-                    getStringOrNull("atDate")?.let {
-                        transactionEditViewModel.setDate(LocalDate.parse(UrlEncoderUtil.decode(it)))
-                        transactionEditViewModel.discardChanges()
-                    }
-                    getStringOrNull("receiver")?.let {
-                        transactionEditViewModel.setReceiverId(it.toUUID())
-                        transactionEditViewModel.discardChanges()
-                    }
-                    getStringOrNull("category")?.let {
-                        transactionEditViewModel.setCategoryId(it.toUUID())
-                        transactionEditViewModel.discardChanges()
-                    }
-                    getStringOrNull("project")?.let {
-                        transactionEditViewModel.projectId = it.toUUID()
-                        transactionEditViewModel.discardChanges()
-                    }
-                    getStringOrNull("memo")?.let {
-                        transactionEditViewModel.setMemo(UrlEncoderUtil.decode(it))
-                        transactionEditViewModel.discardChanges()
-                    }
-                    getStringOrNull("contact")?.let {
-                        transactionEditViewModel.setContact(UrlEncoderUtil.decode(it))
-                        transactionEditViewModel.discardChanges()
-                    }
-                    getStringOrNull("amount")?.let {
-                        transactionEditViewModel.amount = it.convertToBigDecimal()
-                        transactionEditViewModel.discardChanges()
-                    }
-                    getStringOrNull("tags")?.let {
-                        val tags = UrlEncoderUtil.decode(it).split('|')
-                        tags.forEach { t -> transactionEditViewModel.addTag(t) }
-                        transactionEditViewModel.discardChanges()
-                    }
-                }
-                getStringOrNull("qr")?.let {
-                    if (it.isNotBlank()) {
-                        Log.d("", "Receipt info within TransactionNavigation $it")
-                        CoroutineScope(Dispatchers.IO).launch {
-                            transactionEditViewModel.handleReceiptInfo(it.parseReceipt())
-                        }
-                    }
+            if (!route.shortcutId.isNullOrBlank()) {
+                transactionEditViewModel.discardChanges()
+//                    getStringOrNull("atDate")?.let {
+//                        transactionEditViewModel.setDate(LocalDate.parse(UrlEncoderUtil.decode(it)))
+//                        transactionEditViewModel.discardChanges()
+//                    }
+//                    getStringOrNull("receiver")?.let {
+//                        transactionEditViewModel.setReceiverId(it.toUUID())
+//                        transactionEditViewModel.discardChanges()
+//                    }
+//                    getStringOrNull("category")?.let {
+//                        transactionEditViewModel.setCategoryId(it.toUUID())
+//                        transactionEditViewModel.discardChanges()
+//                    }
+//                    getStringOrNull("project")?.let {
+//                        transactionEditViewModel.projectId = it.toUUID()
+//                        transactionEditViewModel.discardChanges()
+//                    }
+//                    getStringOrNull("memo")?.let {
+//                        transactionEditViewModel.setMemo(UrlEncoderUtil.decode(it))
+//                        transactionEditViewModel.discardChanges()
+//                    }
+//                    getStringOrNull("contact")?.let {
+//                        transactionEditViewModel.setContact(UrlEncoderUtil.decode(it))
+//                        transactionEditViewModel.discardChanges()
+//                    }
+//                    getStringOrNull("amount")?.let {
+//                        transactionEditViewModel.amount = it.convertToBigDecimal()
+//                        transactionEditViewModel.discardChanges()
+//                    }
+//                    getStringOrNull("tags")?.let {
+//                        val tags = UrlEncoderUtil.decode(it).split('|')
+//                        tags.forEach { t -> transactionEditViewModel.addTag(t) }
+//                        transactionEditViewModel.discardChanges()
+//                    }
+            }
+            if (!route.qr.isNullOrBlank()) {
+                Log.d("", "Receipt info within TransactionNavigation ${route.qr}")
+                CoroutineScope(Dispatchers.IO).launch {
+                    transactionEditViewModel.handleReceiptInfo(route.qr.parseReceipt())
                 }
             }
             backStackEntry.savedStateHandle["foo"] = true
         }
 
-        backStackEntry.PassViaState<String>("amount") {
-            transactionEditViewModel.amount = it.convertToBigDecimal()
+        backStackEntry.PassViaState<String?>("amount") {
+            if (it != null)
+                transactionEditViewModel.amount = it.convertToBigDecimal()
         }
         backStackEntry.PassViaState<String>("account") { transactionEditViewModel.setAccountId(it.toUUID()) }
-        backStackEntry.PassViaState<String>("category") { transactionEditViewModel.setCategoryId(it.toUUID()) }
+        backStackEntry.PassViaState<String?>("category") { transactionEditViewModel.setCategoryId(it?.toUUID()) }
         backStackEntry.PassViaState<String>("other-account") {
             transactionEditViewModel.otherAccountId = it.toUUID()
         }
-        backStackEntry.PassViaState<String>("project") {
-            transactionEditViewModel.projectId = it.toUUID()
+        backStackEntry.PassViaState<String?>("project") {
+            transactionEditViewModel.projectId = it?.toUUID()
         }
-        backStackEntry.PassViaState<String>("receiver") { transactionEditViewModel.setReceiverId(it.toUUID()) }
+        backStackEntry.PassViaState<String?>("receiver") { transactionEditViewModel.setReceiverId(it?.toUUID()) }
         backStackEntry.PassViaState<DoubleArray>("location") {
             transactionEditViewModel.setManualLocation(it[0], it[1])
         }
@@ -505,7 +439,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog<TransactionEditRoutes.AddCategory> { backStackEntry ->
         val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
+            navController.getBackStackEntry(TransactionEditRoutes.Editor::class)
         }
         val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
 
@@ -516,7 +450,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 categoriesViewModel.add(name, description, income, parent) { category ->
                     entry.savedStateHandle["category"] = category.id.asString()
                     navController.popBackStack(
-                        TransactionEditScreen.EditorScreen.routeTemplate,
+                        TransactionEditRoutes.Editor::class,
                         false
                     )
                 }
@@ -552,7 +486,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog<TransactionEditRoutes.AddProject> { backStackEntry ->
         val projectsViewModel = koinViewModel<ProjectsViewModel>()
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
+            navController.getBackStackEntry(TransactionEditRoutes.Editor::class)
         }
         val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
         val extendedProjects =
@@ -564,7 +498,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 projectsViewModel.add(name, description, parent) { project ->
                     entry.savedStateHandle["project"] = project.id.asString()
                     navController.popBackStack(
-                        TransactionEditScreen.EditorScreen.routeTemplate,
+                        TransactionEditRoutes.Editor::class,
                         false
                     )
                 }
@@ -602,7 +536,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     dialog<TransactionEditRoutes.AddReceiver> { backStackEntry ->
         val receiversViewModel = koinViewModel<ReceiversViewModel>()
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
+            navController.getBackStackEntry(TransactionEditRoutes.Editor::class)
         }
 
         EditReceiverDialog(
@@ -611,7 +545,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 receiversViewModel.add(name, description) { receiver ->
                     entry.savedStateHandle["receiver"] = receiver.id.asString()
                     navController.popBackStack(
-                        TransactionEditScreen.EditorScreen.routeTemplate,
+                        TransactionEditRoutes.Editor::class,
                         false
                     )
                 }
@@ -660,7 +594,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         }
 
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
+            navController.getBackStackEntry(TransactionEditRoutes.Editor::class)
         }
         val schedule = entry.arguments?.read { getBooleanOrNull("schedule") } == true
 
@@ -854,7 +788,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         }
 
         val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditScreen.EditorScreen.routeTemplate)
+            navController.getBackStackEntry(TransactionEditRoutes.Editor::class)
         }
         val schedule = entry.arguments?.read { getBooleanOrNull("schedule") } == true
 

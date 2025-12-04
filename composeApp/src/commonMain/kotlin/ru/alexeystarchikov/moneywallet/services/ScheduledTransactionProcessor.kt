@@ -45,7 +45,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
@@ -90,7 +90,7 @@ class ScheduledTransactionProcessor(
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
         notifier.notify(
-            "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}",
+            TransactionEditRoutes.Editor.editDeepLink(id),
             getString(Res.string.notifications_schedule_execution_title),
             getString(
                 Res.string.notifications_schedule_execution_message,
@@ -181,7 +181,7 @@ class ScheduledTransactionProcessor(
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
         notifier.notify(
-            "mwapp://${TransactionEditScreen.EditorScreen.edit(id)}",
+            TransactionEditRoutes.Editor.editDeepLink(id),
             getString(Res.string.notifications_schedule_interest_title),
             getString(
                 Res.string.notifications_schedule_interest_message,

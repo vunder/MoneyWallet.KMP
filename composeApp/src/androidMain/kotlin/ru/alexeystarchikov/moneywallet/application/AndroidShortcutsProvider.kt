@@ -15,7 +15,7 @@ import ru.alexeystarchikov.moneywallet.helpers.ShortcutsHelper.ID
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import java.util.Calendar
 import java.util.Locale
 
@@ -167,13 +167,11 @@ class AndroidShortcutsProvider(
     ): ShortcutInfo {
         val browserIntent = Intent(
             Intent.ACTION_VIEW,
-            "mwapp://${
-                TransactionEditScreen.EditorScreen.fromShortcut(
-                    id,
-                    transaction,
-                    tags
-                )
-            }".toUri()
+            TransactionEditRoutes.Editor.fromShortcutDeepLink(
+                id,
+                transaction,
+                tags
+            ).toUri()
         ).apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
 
         ShortcutsHelper.setData(browserIntent, transaction, tags)

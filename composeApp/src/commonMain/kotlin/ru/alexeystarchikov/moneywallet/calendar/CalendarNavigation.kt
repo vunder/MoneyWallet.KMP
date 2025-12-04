@@ -6,7 +6,7 @@ import androidx.navigation.compose.composable
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.presentation.CalendarScreen
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 
 fun NavGraphBuilder.calendarNavigation(navController: NavController) {
     composable(route = "calendar") {
@@ -15,11 +15,11 @@ fun NavGraphBuilder.calendarNavigation(navController: NavController) {
         CalendarScreen(
             viewModel = viewModel,
             onAddTransaction = {
-                navController.navigate(TransactionEditScreen.EditorScreen.atDate(it))
+                navController.navigate(TransactionEditRoutes.Editor.atDate(it))
             },
-            onEditTransaction = { navController.navigate(TransactionEditScreen.EditorScreen.edit(it)) },
+            onEditTransaction = { navController.navigate(TransactionEditRoutes.Editor.edit(it)) },
             onEditScheduledTransaction = {
-                navController.navigate(TransactionEditScreen.EditorScreen.editSchedule(it))
+                navController.navigate(TransactionEditRoutes.Editor.editSchedule(it))
             },
             onGoBack = { navController.navigateUp() }
         )

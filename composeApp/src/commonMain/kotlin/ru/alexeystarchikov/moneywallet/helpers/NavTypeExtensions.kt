@@ -13,7 +13,7 @@ inline fun <reified T> navTypeOf(
     json: Json = Json,
 ) = object : NavType<T>(isNullableAllowed = isNullableAllowed) {
     override fun get(bundle: SavedState, key: String): T? =
-        bundle.read { json.decodeFromString(getString(key)) }
+        bundle.read { getStringOrNull(key)?.let { json.decodeFromString(it) } }
 
     override fun parseValue(value: String): T = json.decodeFromString(UrlEncoderUtil.decode(value))
 
@@ -26,5 +26,5 @@ inline fun <reified T> navTypeOf(
 
 inline fun <reified T> typeMapOf(
     isNullableAllowed: Boolean = false,
-    json: Json = Json,
+    json: Json = Json { encodeDefaults = false },
 ) = typeOf<T>() to navTypeOf<T>(isNullableAllowed, json)

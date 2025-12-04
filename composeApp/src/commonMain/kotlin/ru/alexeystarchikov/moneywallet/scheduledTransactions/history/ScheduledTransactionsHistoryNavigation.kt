@@ -10,7 +10,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation.ScheduledTransactionsHistoryScreen
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 
 fun NavGraphBuilder.scheduledTransactionsHistoryNavigation(navController: NavController) {
     composable(
@@ -27,7 +27,7 @@ fun NavGraphBuilder.scheduledTransactionsHistoryNavigation(navController: NavCon
             onEditTransaction = {
                 coroutineScope.launch {
                     // Running on main thread
-                    navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                    navController.navigate(TransactionEditRoutes.Editor.edit(it))
                 }
             },
             onBack = { navController.navigateUp() }

@@ -42,7 +42,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoriesSelectDial
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
 fun NavGraphBuilder.budgetsNavigation(
@@ -78,7 +78,7 @@ fun NavGraphBuilder.budgetsNavigation(
                 navController.navigate(Screen.BudgetEdit.edit(budgetDetailsViewModel.budgetId))
             },
             onTransactionClick = {
-                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                navController.navigate(TransactionEditRoutes.Editor.edit(it))
             },
             onGoBack = { navController.navigateUp() }
         )

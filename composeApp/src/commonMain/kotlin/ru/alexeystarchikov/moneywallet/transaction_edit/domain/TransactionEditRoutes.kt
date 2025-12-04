@@ -1,16 +1,143 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDate
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.uuid.Uuid
 
 @Serializable
 sealed interface TransactionEditRoutes {
+    @Serializable
+    data class Editor(
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val transaction: String? = null,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val duplicate: Boolean = false,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val account: String? = null,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val qr: String? = null,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val date: String? = null,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val receiver: String? = null,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val category: String? = null,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val project: String? = null,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val memo: String = "",
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val contact: String = "",
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val amount: String? = null,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val schedule: Boolean = false,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val scheduleRegular: Boolean = false,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val editAndExecute: Boolean = false,
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val tags: List<String> = emptyList(),
+//        @EncodeDefault(EncodeDefault.Mode.NEVER)
+        val shortcutId: String? = null
+    ) : TransactionEditRoutes {
+        val transactionId: Uuid
+            get() = transaction?.toUUID() ?: emptyGuid()
+
+        companion object Companion {
+            const val DEEP_LINK_ROUTE = "transaction-edit"
+            const val DEEP_LINK_ROUTE_OLD =
+                "transaction-edit?transaction={transaction}&duplicate={duplicate}&account={account}&qr={qr}&schedule={schedule}&scheduleRegular={scheduleRegular}&editAndExecute={editAndExecute}&atDate={atDate}&receiver={receiver}&category={category}&project={project}&memo={memo}&contact={contact}&amount={amount}&tags={tags}&shortcutId={shortcutId}"
+
+            fun new() = Editor()
+
+            fun edit(transactionId: Uuid) = Editor(
+                transaction = transactionId.asString()
+            )
+
+            fun editDeepLink(transactionId: Uuid) = buildString {
+                append("mwapp://")
+                append(DEEP_LINK_ROUTE)
+                append("?transaction=")
+                append(transactionId.asString())
+            }
+
+            fun duplicate(transactionId: Uuid) = Editor(
+                transaction = transactionId.asString(),
+                duplicate = true
+            )
+
+            fun toAccount(accountId: Uuid) = Editor(
+                account = accountId.asString()
+            )
+
+            fun scanResult(qr: String) = Editor(
+                qr = qr
+            )
+
+            fun atDate(date: LocalDate) = Editor(
+                date = date.toString()
+            )
+
+            fun newSchedule() = Editor(
+                schedule = true
+            )
+
+            fun editSchedule(id: Uuid) = edit(id).copy(schedule = true)
+
+            fun duplicateSchedule(id: Uuid) = duplicate(id).copy(schedule = true)
+
+            fun scheduleRegular(id: Uuid) = editSchedule(id).copy(scheduleRegular = true)
+
+            fun editAndExecuteSchedule(id: Uuid) = edit(id).copy(editAndExecute = true)
+
+            fun fromShortcutDeepLink(
+                shortcutId: String,
+                transaction: Transaction,
+                tags: List<String?>?
+            ) =
+                buildString {
+                    append("mwapp://")
+                    append(DEEP_LINK_ROUTE)
+                    append('?')
+
+                    val arguments = mutableListOf<String>()
+                    arguments.add("shortcutId=$shortcutId")
+                    if (transaction.receiverId != null)
+                        arguments.add("receiver=${transaction.receiverId!!.asString()}")
+                    if (transaction.categoryId != null)
+                        arguments.add("category=${transaction.categoryId!!.asString()}")
+                    if (transaction.projectId != null)
+                        arguments.add("project=${transaction.projectId!!.asString()}")
+                    if (!transaction.memo.isNullOrBlank())
+                        arguments.add("memo=${UrlEncoderUtil.encode(transaction.memo ?: "")}")
+                    val amount = transaction.amount.convertToString()
+                    arguments.add("amount=$amount")
+                    arguments.add("account=${transaction.accountId.asString()}")
+                    if (!transaction.contact.isNullOrBlank())
+                        arguments.add("contact=${UrlEncoderUtil.encode(transaction.contact ?: "")}")
+                    if (!tags.isNullOrEmpty()) {
+                        arguments.add("tags=${UrlEncoderUtil.encode(tags.joinToString("|"))}")
+                    }
+
+                    append(arguments.joinToString("&"))
+                }
+        }
+    }
+
     @Serializable
     data class AccountSelect(val id: String?) : TransactionEditRoutes
 
