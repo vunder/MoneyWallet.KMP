@@ -83,7 +83,8 @@ fun CurrencyEditScreen(
     }
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.imePadding() // for iOS
+            .fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -110,7 +111,6 @@ fun CurrencyEditScreen(
             modifier = Modifier
                 .padding(innerPaddings)
                 .consumeWindowInsets(innerPaddings)
-                .imePadding() // for iOS
                 .fillMaxSize(),
             currencies = currencies,
             name = currencyName,
