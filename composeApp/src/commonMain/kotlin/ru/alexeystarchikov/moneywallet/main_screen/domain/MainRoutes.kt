@@ -30,4 +30,7 @@ sealed interface MainRoutes {
 
     @Serializable
     data object MapView : MainRoutes
+
+    @Serializable
+    data object Currencies : MainRoutes
 }

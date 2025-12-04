@@ -139,8 +139,7 @@ fun MainNavigation(
             else
                 RootRoutes.Main::class
     ) {
-        navigation(
-            route = RootRoutes.Auth::class,
+        navigation<RootRoutes.Auth>(
             startDestination = AuthRoutes.EnterPin::class
         ) {
             composable<AuthRoutes.EnterPin> {
@@ -184,8 +183,7 @@ fun MainNavigation(
                 }
             }
         }
-        navigation(
-            route = RootRoutes.Main::class,
+        navigation<RootRoutes.Main>(
             startDestination = MainRoutes.Main::class
         ) {
             composable<MainRoutes.Main>(

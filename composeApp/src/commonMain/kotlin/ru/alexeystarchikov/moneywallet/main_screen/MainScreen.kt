@@ -232,7 +232,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.title_activity_currencies)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate("currencies")
+                                    navController.navigate(MainRoutes.Currencies)
                                 }
                             )
                             DropdownMenuItem(
