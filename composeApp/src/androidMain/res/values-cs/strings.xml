@@ -51,8 +51,6 @@ You cannot control any notification preferences from here</string>
 
     <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
 
-    <string name="transaction_create_title">Vytvořit rozpis</string>
-
     <string name="account_details_no_transactions">no transactions</string>
 
     <string name="reports_group_standard">Standard</string>
