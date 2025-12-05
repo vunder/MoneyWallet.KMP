@@ -72,50 +72,46 @@ fun MainViewController() = ComposeUIViewController(
     LaunchedEffect(Unit) {
         val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
         val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
-        val channel = Channel<Boolean>()
-        while (!channel.isClosedForReceive) {
-            Log.d("", "request iteration")
-            when (ATTrackingManager.trackingAuthorizationStatus) {
-                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined -> {
-                    Log.d("", "tracking not determined, making request")
-                    CoroutineScope(Dispatchers.Main).launch {
-                        requestAppTracking {
-                            Log.d("", "tracking request result $it")
-                            if (it == true) {
-                                appTracerConfigurator.init(analyticReports, crashReports)
-                            }
-                            CoroutineScope(Dispatchers.Default).launch {
-                                channel.send(it != null)
-                            }
+        val channel = Channel<Boolean?>()
+        Log.d("", "request iteration")
+        when (ATTrackingManager.trackingAuthorizationStatus) {
+            platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusNotDetermined -> {
+                Log.d("", "tracking not determined, making request")
+                CoroutineScope(Dispatchers.Main).launch {
+                    requestAppTracking {
+                        Log.d("", "tracking request result $it")
+                        if (it == true) {
+                            appTracerConfigurator.init(analyticReports, crashReports)
+                        }
+                        CoroutineScope(Dispatchers.Default).launch {
+                            channel.send(it != null)
                         }
                     }
                 }
+            }
 
-                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusAuthorized -> {
-                    Log.d("", "tracking allowed")
-                    CoroutineScope(Dispatchers.Default).launch {
-                        appTracerConfigurator.init(analyticReports, crashReports)
-                        channel.send(true)
-                    }
-                    }
-
-                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusRestricted,
-                platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusDenied -> {
-                    Log.d("", "tracking not allowed")
-                    CoroutineScope(Dispatchers.Default).launch {
-                        delay(1000)
-                        appTracerConfigurator.stop()
-                        channel.send(false)
-                    }
+            platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusAuthorized -> {
+                Log.d("", "tracking allowed")
+                CoroutineScope(Dispatchers.Default).launch {
+                    appTracerConfigurator.init(analyticReports, crashReports)
+                    channel.send(true)
                 }
             }
-            val trackingRequestedOrAllowed = channel.receive()
-            Log.d("", "request iteration - result $trackingRequestedOrAllowed")
-            if (trackingRequestedOrAllowed) {
-                Log.d("", "request iteration - closing channel")
-                channel.close()
+
+            platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusRestricted,
+            platform.AppTrackingTransparency.ATTrackingManagerAuthorizationStatusDenied -> {
+                Log.d("", "tracking not allowed")
+                CoroutineScope(Dispatchers.Default).launch {
+                    delay(1000)
+                    appTracerConfigurator.stop()
+                    channel.send(false)
+                }
             }
         }
+        val trackingRequestedOrAllowed = channel.receive()
+        Log.d("", "request iteration - result $trackingRequestedOrAllowed")
+        Log.d("", "request iteration - closing channel")
+        channel.close()
     }
 
     val databasePreferences = koinInject<DatabasePreferenceAccessor>()
