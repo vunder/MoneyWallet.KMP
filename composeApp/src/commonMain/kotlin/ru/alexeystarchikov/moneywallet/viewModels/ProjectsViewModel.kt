@@ -7,6 +7,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -30,6 +32,16 @@ class ProjectsViewModel(
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor
 ) : ViewModel() {
+    data class UiState(
+        val projects: ImmutableList<Project>,
+        val lastUsedProjectId: Uuid?,
+        val activateProjectSearch: Boolean
+    ) {
+        companion object {
+            val EMPTY = UiState(persistentListOf(), null, false)
+        }
+    }
+
     private val query = MutableStateFlow("")
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -93,8 +105,6 @@ class ProjectsViewModel(
         preferenceAccessor.setLastUsedProjectId(value)
     }
 
-    val lastUsedProjectId = preferenceAccessor.lastUsedProjectIdFlow
-
     private suspend fun updateFullNameOnUpdate(project: Project) {
         for (subProject in database.projectDao.getSubProjects(project.id)) {
             val prefix = project.fullName + ":"
@@ -136,6 +146,11 @@ class ProjectsViewModel(
         return result.distinctBy { it.id }.sortedBy { it.fullName }
     }
 
-    val activateProjectSearch = transactionPreferenceAccessor.activateProjectSearchFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+    val uiState = combine(
+        projectsTree,
+        preferenceAccessor.lastUsedProjectIdFlow,
+        transactionPreferenceAccessor.activateProjectSearchFlow
+    ) { projects, lastUsedProjectId, activateProjectSearch ->
+        UiState(projects, lastUsedProjectId, activateProjectSearch)
+    }
 }

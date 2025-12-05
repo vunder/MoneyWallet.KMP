@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
@@ -151,7 +150,8 @@ fun TransactionsListScreen(
     val transactionsListState = rememberLazyListState()
 
     Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.imePadding() // for iOS
+            .fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -296,7 +296,6 @@ fun TransactionsListScreen(
             modifier = Modifier
                 .padding(innerPaddings)
                 .consumeWindowInsets(innerPaddings)
-                .imePadding() // for iOS
                 .fillMaxSize(),
             transactions = transactions,
             selectedItems = selectedState,

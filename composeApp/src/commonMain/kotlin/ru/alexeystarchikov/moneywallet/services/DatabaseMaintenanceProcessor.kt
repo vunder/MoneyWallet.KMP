@@ -46,7 +46,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 
 class DatabaseMaintenanceProcessor(
     private val database: IMoneyWalletDatabase,
@@ -195,7 +195,7 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
         var errorCount = 0
         database.serviceDao.querySplitSumData().forEach { item ->
             notifier.notifyBigText(
-                "mwapp://${TransactionEditScreen.EditorScreen.edit(item.transactionId)}",
+                TransactionEditRoutes.Editor.editDeepLink(item.transactionId),
                 getString(Res.string.notifications_database_check_splits_title),
                 getString(Res.string.notifications_database_check_splits_message),
                 getString(
@@ -221,7 +221,7 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
             val currency =
                 database.currencyDao.getForAccount(item.accountId) ?: Currency.UNKNOWN
             notifier.notifyBigText(
-                "mwapp://${TransactionEditScreen.EditorScreen.edit(item.id)}",
+                TransactionEditRoutes.Editor.editDeepLink(item.id),
                 getString(Res.string.notifications_database_check_transfer_title),
                 getString(Res.string.notifications_database_check_transfer_message),
                 getString(
@@ -252,7 +252,7 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
             )
         ).forEach { item ->
             notifier.notifyBigText(
-                "mwapp://${TransactionEditScreen.EditorScreen.edit(item.id)}",
+                TransactionEditRoutes.Editor.editDeepLink(item.id),
                 getString(Res.string.notifications_database_check_transaction_account_title),
                 getString(Res.string.notifications_database_check_transaction_account_message),
                 getString(
@@ -273,7 +273,7 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
         val mainCurrency = database.currencyDao.mainCurrency().first()
         database.scheduledTransactionDao.getSchedulesWithoutAccount().forEach { item ->
             notifier.notifyBigText(
-                "mwapp://${TransactionEditScreen.EditorScreen.editSchedule(item.id)}",
+                "${TransactionEditRoutes.Editor.editDeepLink(item.id)}&schedule=true",
                 getString(Res.string.notifications_database_check_scheduled_transaction_account_title),
                 getString(Res.string.notifications_database_check_scheduled_transaction_account_message),
                 getString(

@@ -13,7 +13,6 @@ plugins {
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.googleServices) apply false
     alias(libs.plugins.buildKonfig) apply false
-    alias(libs.plugins.composeHotReload) apply false
     alias(libs.plugins.stability.analyzer) apply false
 
     alias(libs.plugins.gradleVersions) apply false

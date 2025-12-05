@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import kotlin.time.Clock
 
 class IOSShortcutsProvider : ShortcutsProvider {
@@ -78,13 +78,11 @@ class IOSShortcutsProvider : ShortcutsProvider {
         tags: List<String?>?
     ): String {
         val id = Clock.System.now().toEpochMilliseconds().toString()
-        val url = "mwapp://${
-            TransactionEditScreen.EditorScreen.fromShortcut(
-                id,
-                transaction,
-                tags
-            )
-        }"
+        val url = TransactionEditRoutes.Editor.fromShortcutDeepLink(
+            id,
+            transaction,
+            tags
+        )
         val item = createShortcut(shortText, longText, pack(id, transaction, tags, url))
         Log.d("IOSShortcutsProvider", "add item userInfo=${item.userInfo}")
         UIApplication.sharedApplication.shortcutItems = getSystemShortcuts() + item
@@ -103,20 +101,17 @@ class IOSShortcutsProvider : ShortcutsProvider {
         if (index < 0)
             return
 
-        val url = "mwapp://${
-            TransactionEditScreen.EditorScreen.fromShortcut(
-                id,
-                transaction,
-                tags
-            )
-        }"
+        val url = TransactionEditRoutes.Editor.fromShortcutDeepLink(
+            id,
+            transaction,
+            tags
+        )
         val updatedShortcut = updateShortcut(
             shortcutItems[index],
             shortText,
             longText,
             pack(id, transaction, tags, url)
         )
-        TransactionEditScreen.EditorScreen
         shortcutItems[index] = updatedShortcut
         UIApplication.sharedApplication.shortcutItems = shortcutItems
     }

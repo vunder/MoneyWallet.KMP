@@ -162,7 +162,8 @@ fun AccountDetailsScreen(
     val account by viewModel.accountFlow.collectAsState()
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.imePadding() // for iOS
+            .fillMaxSize(),
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
         topBar = {
             TopAppBar(
@@ -356,7 +357,6 @@ fun AccountDetailsScreen(
             modifier = Modifier
                 .padding(innerPaddings)
                 .consumeWindowInsets(innerPaddings)
-                .imePadding() // for iOS
                 .fillMaxSize(),
             transactions = transactions,
             selectedItems = selectedState,

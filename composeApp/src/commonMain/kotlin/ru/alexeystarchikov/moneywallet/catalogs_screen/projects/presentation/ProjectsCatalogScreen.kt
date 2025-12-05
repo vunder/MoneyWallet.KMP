@@ -13,8 +13,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 
 @Composable
 fun ProjectsCatalogScreen(viewModel: ProjectsViewModel) {
-    val projects by viewModel.projectsTree.collectAsState()
-    val extendedProjects = remember(projects) { (listOf(null) + projects).toImmutableList() }
+    val uiState by viewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
+    val extendedProjects = remember(uiState) { (listOf(null) + uiState.projects).toImmutableList() }
 
     var newProjectDialog by remember { mutableStateOf(false) }
     if (newProjectDialog) {
@@ -37,7 +37,7 @@ fun ProjectsCatalogScreen(viewModel: ProjectsViewModel) {
         EditProjectDialog(
             n = project2Edit!!.name,
             d = project2Edit!!.description ?: "",
-            p = projects.firstOrNull { it.id == project2Edit?.parentId },
+            p = uiState.projects.firstOrNull { it.id == project2Edit?.parentId },
             projects = extendedProjects,
             onConfirm = { name, description, parent ->
                 viewModel.update(
@@ -84,7 +84,7 @@ fun ProjectsCatalogScreen(viewModel: ProjectsViewModel) {
     }
 
     ProjectsCatalogContent(
-        projects = projects,
+        projects = uiState.projects,
         onAddClick = { newProjectDialog = true },
         onLongClick = { selectedProject = it }
     )

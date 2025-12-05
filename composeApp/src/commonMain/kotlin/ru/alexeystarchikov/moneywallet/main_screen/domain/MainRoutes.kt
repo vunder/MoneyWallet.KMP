@@ -5,6 +5,12 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface MainRoutes {
     @Serializable
+    data object Main : MainRoutes
+
+    @Serializable
+    data object Catalogs : MainRoutes
+
+    @Serializable
     data object BackupSignInError : MainRoutes
 
     @Serializable
@@ -15,4 +21,19 @@ sealed interface MainRoutes {
 
     @Serializable
     data object AppAbout : MainRoutes
+
+    @Serializable
+    data object LoanCalculator : MainRoutes
+
+    @Serializable
+    data object Calendar : MainRoutes
+
+    @Serializable
+    data object MapView : MainRoutes
+
+    @Serializable
+    data object Currencies : MainRoutes
+
+    @Serializable
+    data class ScheduleHistory(val scheduleId: String) : MainRoutes
 }

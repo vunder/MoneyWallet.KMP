@@ -92,13 +92,9 @@ class IOSPlatform : Platform {
         }
 
     override val firstDayOfWeek: Int
-        get() = NSCalendar.new()
-            ?.apply {
-                setLocale(NSLocale(language))
-                Log.d("", "fdow!")
-            }
-            ?.firstWeekday
-            ?.toInt() ?: 1
+        get() {
+            return getFirstDayOfWeek(language)
+        }
 
     override fun getFirstDayOfWeek(locale: String): Int {
         val calendar = NSCalendar.new()

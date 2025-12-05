@@ -78,10 +78,11 @@ class SplitEditViewModel(
 
     fun getProjectId() = _pid.value?.toUUID()
 
-    private val _currency =
-        _curId.map { it?.toUUID() }.map { if (it != null) database.currencyDao.get(it) else null }
-    val currency =
-        _currency.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), Currency.UNKNOWN)
+    private val _currency = _curId
+        .map { it?.toUUID() }
+        .map { if (it != null) database.currencyDao.get(it) else null }
+    val currency = _currency
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), Currency.UNKNOWN)
     val amount = _amount.map { it.convertToBigDecimal() }
     val amountText = combine(
         _amount.map { it.convertToBigDecimal() },

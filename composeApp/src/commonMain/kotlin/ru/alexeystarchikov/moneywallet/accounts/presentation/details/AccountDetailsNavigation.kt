@@ -52,7 +52,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
-import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
@@ -72,7 +72,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogC
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeCategoryDialog
 import ru.alexeystarchikov.moneywallet.transactions.presentation.ChangeProjectDialog
@@ -107,10 +107,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
         AccountDetailsScreen(
             viewModel = viewModel,
             onAddTransaction = {
-                navController.navigate(TransactionEditScreen.EditorScreen.toAccount(it))
+                navController.navigate(TransactionEditRoutes.Editor.toAccount(it))
             },
             onEditTransaction = {
-                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                navController.navigate(TransactionEditRoutes.Editor.edit(it))
             },
             onNavigateBack = { navController.navigateUp() },
             onActionOverSelection = {
@@ -123,14 +123,14 @@ fun NavGraphBuilder.accountDetailsNavigation(
 
                     ActionOverSelection.Duplicate -> {
                         navController.navigate(
-                            TransactionEditScreen.EditorScreen.duplicate(selectedItems.first())
+                            TransactionEditRoutes.Editor.duplicate(selectedItems.first())
                         )
                         viewModel.clearSelectedIds()
                     }
 
                     ActionOverSelection.Schedule -> {
                         navController.navigate(
-                            TransactionEditScreen.EditorScreen.scheduleRegular(
+                            TransactionEditRoutes.Editor.scheduleRegular(
                                 selectedItems.first()
                             )
                         )
@@ -164,7 +164,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             },
             onMatchBalance = { navController.navigate(AccountDetailsScreen.MatchBalanceConfirmation.route) },
             onProjection = {
-                navController.navigate(AccountsScreen.AccountProjection.projection(it))
+                navController.navigate(AccountRoutes.Projection(it))
             },
             onSetupInterest = { account, day, hour, minute ->
                 coroutineScope.launch {
@@ -178,7 +178,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     )
                 }
             },
-            onEdit = { navController.navigate(AccountsScreen.AccountEdit.edit(it)) },
+            onEdit = { navController.navigate(AccountRoutes.Edit(it)) },
             onDelete = { id, name ->
                 navController.navigate(AccountDetailsScreen.RemoveAccount.delete(id, name))
             }
@@ -364,17 +364,16 @@ fun NavGraphBuilder.accountDetailsNavigation(
             }
         } else {
             val projectsViewModel = koinViewModel<ProjectsViewModel>()
-            val projects by projectsViewModel.projectsTree.collectAsState(initial = persistentListOf())
-            val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
+            val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
 
             ProjectSelectDialogContent(
-                projects = projects,
+                projects = uiState.projects,
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { category ->
                     selectedProject = category
                     confirmationDialog = true
                 },
-                isSearchActive = activateProjectSearch
+                isSearchActive = uiState.activateProjectSearch
             )
         }
     }

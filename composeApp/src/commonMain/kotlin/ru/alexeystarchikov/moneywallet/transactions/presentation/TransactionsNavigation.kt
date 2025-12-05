@@ -15,17 +15,17 @@ import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
 import androidx.savedstate.read
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditScreen
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
@@ -60,7 +60,7 @@ fun NavGraphBuilder.transactionsNavigation(
         TransactionsListScreen(
             viewModel = viewModel,
             onTransactionEdit = {
-                navController.navigate(TransactionEditScreen.EditorScreen.edit(it))
+                navController.navigate(TransactionEditRoutes.Editor.edit(it))
             },
             onNavigateBack = { navController.popBackStack() },
             onActionOverSelection = {
@@ -73,7 +73,7 @@ fun NavGraphBuilder.transactionsNavigation(
 
                     ActionOverSelection.Duplicate -> {
                         navController.navigate(
-                            TransactionEditScreen.EditorScreen.duplicate(
+                            TransactionEditRoutes.Editor.duplicate(
                                 selectedItems.first()
                             )
                         )
@@ -82,7 +82,7 @@ fun NavGraphBuilder.transactionsNavigation(
 
                     ActionOverSelection.Schedule -> {
                         navController.navigate(
-                            TransactionEditScreen.EditorScreen.scheduleRegular(
+                            TransactionEditRoutes.Editor.scheduleRegular(
                                 selectedItems.first()
                             )
                         )
@@ -115,7 +115,7 @@ fun NavGraphBuilder.transactionsNavigation(
                 }
             },
             onAddTransaction = {
-                navController.navigate(TransactionEditScreen.EditorScreen.route)
+                navController.navigate(TransactionEditRoutes.Editor())
             }
         )
     }
@@ -299,17 +299,16 @@ fun NavGraphBuilder.transactionsNavigation(
             }
         } else {
             val projectsViewModel = koinViewModel<ProjectsViewModel>()
-            val projects by projectsViewModel.projectsTree.collectAsState()
-            val activateProjectSearch by projectsViewModel.activateProjectSearch.collectAsState()
+            val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
 
             ProjectSelectDialogContent(
-                projects = projects,
+                projects = uiState.projects,
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { category ->
                     selectedProject = category
                     confirmationDialog = true
                 },
-                isSearchActive = activateProjectSearch
+                isSearchActive = uiState.activateProjectSearch
             )
         }
     }

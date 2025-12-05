@@ -136,7 +136,7 @@ fun ReportViewScreen(
                             modifier = viewModifier,
                             frequency = frequency,
                             list = chartItems,
-                            currency = reportCurrency
+                            amount2Text = reportCurrency::amountToText
                         )
                     } else if (reportType != ReportClassType.None) {
                         ReportLineChartView(
@@ -144,7 +144,7 @@ fun ReportViewScreen(
                             frequency = frequency,
 //                            title = reportTitle,
                             list = chartItems,
-                            currency = reportCurrency
+                            amount2Text = reportCurrency::amountToText
                         )
                     }
                 }
@@ -164,7 +164,7 @@ fun ReportViewScreen(
 //                                title = reportTitle,
                                 frequency = frequency,
                                 list = chartItems,
-                                currency = reportCurrency
+                                amount2Text = { reportCurrency.amountToText(it) }
                             )
                         }
 
@@ -202,7 +202,7 @@ fun ReportViewScreen(
                         ProfitAndLossTableView(
                             modifier = viewModifier,
                             list = chartItems,
-                            currency = reportCurrency,
+                            amount2Text = reportCurrency::amountToText,
                             onItemClick = {
                                 if (availableViews.transactionsView) {
                                     viewModel.setSelected(it)

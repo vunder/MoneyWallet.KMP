@@ -45,14 +45,14 @@ import kotlin.math.max
 fun ProfitAndLossTableView(
     modifier: Modifier,
     list: ImmutableList<ChartItem>,
-    currency: Currency,
+    amount2Text: (BigDecimal) -> String,
     onItemClick: (ChartItem) -> Unit
 ) {
     val chartItems = remember(list) { list.map { it as ProfitAndLossChartItem }.toImmutableList() }
 
     ReportTable(
         chartItems,
-        decimalFormatter = { currency.amountToText(it) },
+        decimalFormatter = amount2Text,
         onItemClick = onItemClick,
         modifier = modifier.padding(vertical = 8.dp, horizontal = 4.dp)
     )

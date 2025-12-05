@@ -16,6 +16,7 @@ import moneywallet.composeapp.generated.resources.prefs_security_biometrics_prom
 import moneywallet.composeapp.generated.resources.prefs_security_enter_pin
 import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 class AndroidBiometricSystemManager(
     private val context: Context
@@ -35,8 +36,23 @@ class AndroidBiometricSystemManager(
         }
 
     override suspend fun tryToAuthenticate() {
+        if (((context as? AndroidApp)?.activity as? FragmentActivity) == null) {
+            CrashesHelper.d(
+                "AndroidBiometricSystemManager.tryToAuthenticate",
+                "Necessary activity is null",
+                mapOf(
+                    "context" to context.javaClass.name,
+                    "context.activity" to ((context as? AndroidApp)?.activity?.javaClass?.name
+                        ?: ""),
+                    "FragmentActivity" to (((context as? AndroidApp)?.activity as? FragmentActivity)?.javaClass?.name
+                        ?: ""),
+                )
+            )
+            return
+        }
+
         prompt = BiometricPrompt(
-            (context as AndroidApp).activity as FragmentActivity,
+            context.activity as FragmentActivity,
             object : BiometricPrompt.AuthenticationCallback() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     prompt = null
