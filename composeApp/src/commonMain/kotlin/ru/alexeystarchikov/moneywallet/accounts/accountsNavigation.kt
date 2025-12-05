@@ -23,10 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.composable
-import androidx.navigation.navArgument
-import androidx.savedstate.read
+import androidx.navigation.toRoute
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
@@ -36,15 +34,14 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
-import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.accounts.presentation.ProjectionContent
 import ru.alexeystarchikov.moneywallet.accounts.presentation.details.accountDetailsNavigation
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScreen
 import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditScreen
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -54,15 +51,10 @@ import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 fun NavGraphBuilder.accountsNavigation(
     navController: NavHostController
 ) {
-    composable(
-        route = AccountsScreen.AccountEdit.route + "/{accountId}",
-        arguments = listOf(navArgument("accountId") { type = NavType.StringType })
-    ) { backStackEntry ->
-        val accountId = remember(backStackEntry) {
-            backStackEntry.arguments?.read { getUuidOrNull("accountId") } ?: emptyGuid()
-        }
+    composable<AccountRoutes.Edit> { backStackEntry ->
+        val route = backStackEntry.toRoute<AccountRoutes.Edit>()
         val viewModel = koinViewModel<AccountEditViewModel>(viewModelStoreOwner = backStackEntry)
-        viewModel.setId(accountId)
+        viewModel.setId(route.accountId.toUUID())
 
         var amountDialogValue by remember { mutableStateOf<BigDecimal?>(null) }
         var amountSetCallback by remember { mutableStateOf<(BigDecimal) -> Unit>({}) }
@@ -119,16 +111,11 @@ fun NavGraphBuilder.accountsNavigation(
         )
     }
 
-    composable(
-        route = AccountsScreen.AccountGroupEdit.route + "/{accountGroupId}",
-        arguments = listOf(navArgument("accountGroupId") { type = NavType.StringType })
-    ) { backStackEntry ->
-        val accountGroupId = remember(backStackEntry) {
-            backStackEntry.arguments?.read { getUuidOrNull("accountGroupId") } ?: emptyGuid()
-        }
+    composable<AccountRoutes.EditGroup> { backStackEntry ->
+        val route = backStackEntry.toRoute<AccountRoutes.EditGroup>()
         val viewModel =
             koinViewModel<AccountGroupEditViewModel>(viewModelStoreOwner = backStackEntry)
-        viewModel.setGroupId(accountGroupId)
+        viewModel.setGroupId(route.accountGroupId.toUUID())
 
         val coroutineScope = rememberCoroutineScope()
         AccountGroupEditScreen(
@@ -141,16 +128,11 @@ fun NavGraphBuilder.accountsNavigation(
         )
     }
 
-    composable(
-        route = AccountsScreen.AccountProjection.route + "/{accountId}",
-        arguments = listOf(navArgument("accountId") { type = NavType.StringType })
-    ) { backStackEntry ->
-        val accountId = remember(backStackEntry) {
-            backStackEntry.arguments?.read { getUuidOrNull("accountId") } ?: emptyGuid()
-        }
+    composable<AccountRoutes.Projection> { backStackEntry ->
+        val route = backStackEntry.toRoute<AccountRoutes.Projection>()
         val viewModel =
             koinViewModel<AccountProjectionViewModel>(viewModelStoreOwner = backStackEntry)
-        viewModel.setAccountId(accountId)
+        viewModel.setAccountId(route.accountId.toUUID())
 
         Scaffold(
             topBar = {

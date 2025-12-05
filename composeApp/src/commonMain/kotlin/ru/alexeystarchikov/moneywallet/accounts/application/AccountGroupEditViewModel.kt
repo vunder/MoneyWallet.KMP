@@ -104,7 +104,6 @@ class AccountGroupEditViewModel(
 
     fun setGroupId(id: Uuid) {
         _idFlow.update { id }
-        doChange()
     }
 
     fun setName(value: String) {

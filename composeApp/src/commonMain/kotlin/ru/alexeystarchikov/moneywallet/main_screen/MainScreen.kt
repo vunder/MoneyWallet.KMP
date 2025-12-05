@@ -57,6 +57,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
@@ -181,7 +182,9 @@ fun MainScreen(
                         // QR Code scan
                         if (pagerState.currentPage == 0) {
                             val showQrScanIcon by scanViewModel.showQrScanIcon.collectAsState(false)
-                            val hasNoAccount by dashboardViewModel.noAccountsFlow.collectAsState(initial = true)
+                            val hasNoAccount by dashboardViewModel.noAccountsFlow.collectAsState(
+                                initial = true
+                            )
                             ScanQrButtonComponent(
                                 showQrButton = showQrScanIcon,
                                 hasNoAccounts = hasNoAccount
@@ -321,25 +324,13 @@ fun MainScreen(
                             navController.navigate(AccountDetailsScreen.Details.details(it))
                         },
                         onAccountEdit = {
-                            navController.navigate(
-                                ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountEdit.edit(
-                                    it
-                                )
-                            )
+                            navController.navigate(AccountRoutes.Edit(it))
                         },
                         onAccountProjection = {
-                            navController.navigate(
-                                ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountProjection.projection(
-                                    it
-                                )
-                            )
+                            navController.navigate(AccountRoutes.Projection(it))
                         },
                         onAccountGroupEdit = {
-                            navController.navigate(
-                                ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen.AccountGroupEdit.edit(
-                                    it
-                                )
-                            )
+                            navController.navigate(AccountRoutes.EditGroup(it))
                         }
                     )
 

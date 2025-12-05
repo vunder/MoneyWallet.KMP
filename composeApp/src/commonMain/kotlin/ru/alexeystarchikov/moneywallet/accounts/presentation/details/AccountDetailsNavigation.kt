@@ -52,7 +52,7 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
-import ru.alexeystarchikov.moneywallet.accounts.domain.AccountsScreen
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
@@ -164,7 +164,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
             },
             onMatchBalance = { navController.navigate(AccountDetailsScreen.MatchBalanceConfirmation.route) },
             onProjection = {
-                navController.navigate(AccountsScreen.AccountProjection.projection(it))
+                navController.navigate(AccountRoutes.Projection(it))
             },
             onSetupInterest = { account, day, hour, minute ->
                 coroutineScope.launch {
@@ -178,7 +178,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     )
                 }
             },
-            onEdit = { navController.navigate(AccountsScreen.AccountEdit.edit(it)) },
+            onEdit = { navController.navigate(AccountRoutes.Edit(it)) },
             onDelete = { id, name ->
                 navController.navigate(AccountDetailsScreen.RemoveAccount.delete(id, name))
             }
