@@ -51,6 +51,8 @@
 
     <string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
 
+    <string name="transaction_create_title">Новый платеж</string>
+
     <string name="account_details_no_transactions">нет платежей</string>
 
     <!-- QR Scanner -->
