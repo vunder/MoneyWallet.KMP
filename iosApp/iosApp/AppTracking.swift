@@ -47,8 +47,8 @@ func registerAppTracking() {
               hotLaunchSamplingRate: \(analyticReports.boolValue ? 1 : 0),
               userJourneysSamplingRate: \(analyticReports.boolValue ? 1 : 0),
               autoStart: \(crashReports.boolValue),
-              CFBundleShortVersionString=\(pListDict["CFBundleShortVersionString"])
-              CFBundleVersion=\(pListDict["CFBundleVersion"])
+              CFBundleShortVersionString=\(pListDict["CFBundleShortVersionString"] ?? "")
+              CFBundleVersion=\(pListDict["CFBundleVersion"] ?? "")
               """)
         let measureApiKey = pListDict["MEASURE_API_KEY"] as! String
         let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
