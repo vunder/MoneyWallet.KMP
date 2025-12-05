@@ -5,6 +5,11 @@ import ComposeApp
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
                      options: UIScene.ConnectionOptions) -> UISceneConfiguration {
+        let url = options.shortcutItem?.userInfo?["url"] as? String
+        if (url != nil) {
+            ExternalUriHandler.shared.onNewUri(uri: url!)
+        }
+
         let config = UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
         config.delegateClass = SceneDelegate.self
         return config
