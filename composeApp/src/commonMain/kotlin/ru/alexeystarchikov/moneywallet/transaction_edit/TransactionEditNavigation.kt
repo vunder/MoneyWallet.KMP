@@ -32,7 +32,6 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.transaction_editor_cancel_changes
@@ -45,7 +44,6 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
-import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
@@ -598,9 +596,9 @@ fun NavGraphBuilder.transactionEditNavigation(
         val entry = remember(backStackEntry) {
             navController.getBackStackEntry(TransactionEditRoutes.Editor::class)
         }
-        val schedule = entry.arguments?.read { getBooleanOrNull("schedule") } == true
+        val editorRoute = entry.toRoute<TransactionEditRoutes.Editor>()
 
-        val transactionEditViewModel = if (schedule)
+        val transactionEditViewModel = if (editorRoute.schedule)
             koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = entry)
         else
             koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = entry)
@@ -649,17 +647,13 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDismiss = { navController.navigateUp() },
             onSave = {
                 splitEditViewModel.checkAmount {
-                    if (route.splitId != null) {
-                        transactionEditViewModel.editSplit(
-                            splitId = route.splitId.toUUID(),
-                            categoryId = splitEditViewModel.getCategoryId(),
-                            projectId = splitEditViewModel.getProjectId(),
-                            amount = splitEditViewModel.amount.first(),
-                            memo = splitEditViewModel.memo.value
-                        )
-                    } else {
-                        GlobalBus.post(ShowSnackbarMessageEvent("Cannot save split: there is no identifier"))
-                    }
+                    transactionEditViewModel.editSplit(
+                        splitId = route.splitId?.ifBlank { null }?.toUUID(),
+                        categoryId = splitEditViewModel.getCategoryId(),
+                        projectId = splitEditViewModel.getProjectId(),
+                        amount = splitEditViewModel.amount.first(),
+                        memo = splitEditViewModel.memo.value
+                    )
                     coroutineScope.launch {
                         navController.navigateUp()
                     }

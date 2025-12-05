@@ -571,7 +571,7 @@ abstract class TransactionEditViewModelBase(
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
 
     fun editSplit(
-        splitId: Uuid,
+        splitId: Uuid?,
         categoryId: Uuid?,
         projectId: Uuid?,
         amount: BigDecimal,
@@ -611,7 +611,7 @@ abstract class TransactionEditViewModelBase(
                     SplitDataModel(
                         SplitState.Add,
                         SplitUiModel(
-                            splitId,
+                            splitId ?: Uuid.new(),
                             categoryUiModelFactory.from(category),
                             project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
                             if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
