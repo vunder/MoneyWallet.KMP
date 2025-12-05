@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.typeMapOf
@@ -84,6 +85,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.Transaction
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
+import kotlin.uuid.Uuid
 
 @Composable
 private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
@@ -647,8 +649,12 @@ fun NavGraphBuilder.transactionEditNavigation(
             onDismiss = { navController.navigateUp() },
             onSave = {
                 splitEditViewModel.checkAmount {
+                    val splitId = if (route.edit)
+                        route.splitId?.ifBlank { null }?.toUUID()
+                    else
+                        Uuid.new()
                     transactionEditViewModel.editSplit(
-                        splitId = route.splitId?.ifBlank { null }?.toUUID(),
+                        splitId = splitId,
                         categoryId = splitEditViewModel.getCategoryId(),
                         projectId = splitEditViewModel.getProjectId(),
                         amount = splitEditViewModel.amount.first(),
