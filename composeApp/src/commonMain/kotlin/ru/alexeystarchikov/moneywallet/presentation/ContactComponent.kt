@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.ContactText
 import moneywallet.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme

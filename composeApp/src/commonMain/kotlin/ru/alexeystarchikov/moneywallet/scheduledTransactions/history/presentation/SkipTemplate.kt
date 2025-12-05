@@ -13,7 +13,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_skip
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_skip_next
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType

@@ -37,7 +37,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.receiver_distance_kilometers
 import moneywallet.composeapp.generated.resources.receiver_distance_meters
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel

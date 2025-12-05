@@ -29,7 +29,7 @@ import moneywallet.composeapp.generated.resources.account_edit_initial_balance
 import moneywallet.composeapp.generated.resources.account_edit_name
 import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_account_settings_use_existing_account
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType

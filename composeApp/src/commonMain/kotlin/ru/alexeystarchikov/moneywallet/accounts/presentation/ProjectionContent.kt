@@ -15,7 +15,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_details_projection_months
 import moneywallet.composeapp.generated.resources.account_details_projection_years
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel

@@ -10,7 +10,7 @@ import moneywallet.composeapp.generated.resources.transaction_remove_location
 import moneywallet.composeapp.generated.resources.transactions_remove_location_message
 import moneywallet.composeapp.generated.resources.transactions_remove_location_title
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

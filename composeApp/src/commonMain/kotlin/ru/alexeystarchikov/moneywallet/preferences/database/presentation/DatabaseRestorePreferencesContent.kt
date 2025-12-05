@@ -36,7 +36,7 @@ import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_no
 import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_run_migration
 import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_unknown
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.application.getCrypto

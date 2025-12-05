@@ -25,7 +25,7 @@ import moneywallet.composeapp.generated.resources.crash_confirmation_dialog_not_
 import moneywallet.composeapp.generated.resources.crash_confirmation_dialog_send_button
 import moneywallet.composeapp.generated.resources.crash_confirmation_dialog_title
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)

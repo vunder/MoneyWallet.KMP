@@ -69,7 +69,7 @@ import moneywallet.composeapp.generated.resources.schedule_postpone_custom
 import moneywallet.composeapp.generated.resources.schedule_postpone_title
 import moneywallet.composeapp.generated.resources.schedule_postpone_week
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme

@@ -29,7 +29,7 @@ import moneywallet.composeapp.generated.resources.prefs_database_import_export
 import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_summary
 import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_title
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState

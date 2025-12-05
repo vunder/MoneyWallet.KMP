@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.sp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.currency_maincurrency
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme

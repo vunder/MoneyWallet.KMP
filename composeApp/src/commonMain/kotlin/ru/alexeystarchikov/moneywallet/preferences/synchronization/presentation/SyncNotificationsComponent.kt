@@ -15,7 +15,7 @@ import moneywallet.composeapp.generated.resources.prefs_sync_notifications_show_
 import moneywallet.composeapp.generated.resources.prefs_sync_notifications_show_results
 import moneywallet.composeapp.generated.resources.prefs_sync_notifications_show_results_summary
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel

@@ -15,7 +15,7 @@ import moneywallet.composeapp.generated.resources.prefs_sync_provider
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_in
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel

@@ -30,7 +30,7 @@ import moneywallet.composeapp.generated.resources.schedule_history_planned_date
 import moneywallet.composeapp.generated.resources.transfer_dest
 import moneywallet.composeapp.generated.resources.transfer_source
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType

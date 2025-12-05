@@ -17,7 +17,6 @@ import moneywallet.composeapp.generated.resources.notifications_sync_data_normal
 import moneywallet.composeapp.generated.resources.notifications_sync_data_replace_data_from_server
 import moneywallet.composeapp.generated.resources.notifications_sync_title
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -54,7 +53,7 @@ fun SyncConflictResolutionDialog(
     )
 }
 
-@Preview
+@androidx.compose.ui.tooling.preview.Preview
 @Composable
 private fun PreviewSyncConflictResolutionDialog() {
     AppTheme(isSystemInDarkTheme()) {

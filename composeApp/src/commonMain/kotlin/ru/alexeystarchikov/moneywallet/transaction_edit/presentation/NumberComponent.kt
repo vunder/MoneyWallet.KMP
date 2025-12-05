@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Color
 import moneywallet.composeapp.generated.resources.NumberText
 import moneywallet.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

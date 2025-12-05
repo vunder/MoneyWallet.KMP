@@ -29,7 +29,7 @@ import moneywallet.composeapp.generated.resources.review_expenses
 import moneywallet.composeapp.generated.resources.review_incomes
 import moneywallet.composeapp.generated.resources.total
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal

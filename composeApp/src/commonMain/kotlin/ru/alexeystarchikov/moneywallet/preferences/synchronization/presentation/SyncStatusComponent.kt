@@ -30,7 +30,7 @@ import moneywallet.composeapp.generated.resources.prefs_sync_last_sync_status
 import moneywallet.composeapp.generated.resources.prefs_sync_summary_changes
 import moneywallet.composeapp.generated.resources.prefs_sync_summary_error
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable

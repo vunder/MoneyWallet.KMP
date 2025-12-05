@@ -14,7 +14,7 @@ import moneywallet.composeapp.generated.resources.prefs_confirmations_app_exit_d
 import moneywallet.composeapp.generated.resources.prefs_confirmations_schedule_execution
 import moneywallet.composeapp.generated.resources.prefs_confirmations_transaction_changes_cancellation
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.preferences.confirmations.application.ConfirmationsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch

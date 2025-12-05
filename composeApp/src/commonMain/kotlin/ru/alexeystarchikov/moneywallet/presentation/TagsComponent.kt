@@ -24,7 +24,7 @@ import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.transaction_editor_field_tags
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme

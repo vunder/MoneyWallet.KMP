@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.review_week_text
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.ExpenseCard

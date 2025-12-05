@@ -44,7 +44,7 @@ import moneywallet.composeapp.generated.resources.notifications_schedule_reminde
 import moneywallet.composeapp.generated.resources.schedule_transfer_dest
 import moneywallet.composeapp.generated.resources.schedule_transfer_source
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel

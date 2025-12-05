@@ -34,7 +34,7 @@ import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_transfer_24dp
 import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel

@@ -11,7 +11,7 @@ import moneywallet.composeapp.generated.resources.account_details_match_balance
 import moneywallet.composeapp.generated.resources.account_details_match_balance_description
 import moneywallet.composeapp.generated.resources.dialog_no
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

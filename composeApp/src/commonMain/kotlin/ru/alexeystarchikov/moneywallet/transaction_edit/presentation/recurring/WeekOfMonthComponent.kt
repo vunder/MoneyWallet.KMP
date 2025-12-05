@@ -26,7 +26,7 @@ import moneywallet.composeapp.generated.resources.recurring_week_of_month
 import moneywallet.composeapp.generated.resources.recurring_week_of_month_names
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

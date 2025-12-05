@@ -20,7 +20,7 @@ import moneywallet.composeapp.generated.resources.prefs_analytics_crashes_enable
 import moneywallet.composeapp.generated.resources.prefs_analytics_request
 import moneywallet.composeapp.generated.resources.prefs_analytics_request_description
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider

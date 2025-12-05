@@ -31,7 +31,7 @@ import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_
 import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_positive
 import moneywallet.composeapp.generated.resources.transfer_source
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate

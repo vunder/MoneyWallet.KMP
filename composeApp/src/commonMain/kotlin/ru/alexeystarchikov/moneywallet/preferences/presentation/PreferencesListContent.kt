@@ -35,7 +35,7 @@ import moneywallet.composeapp.generated.resources.prefs_sync_summary_time
 import moneywallet.composeapp.generated.resources.prefs_transactions
 import moneywallet.composeapp.generated.resources.prefs_transactions_description
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.models.worklog.Status

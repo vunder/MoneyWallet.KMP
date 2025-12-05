@@ -36,7 +36,7 @@ import moneywallet.composeapp.generated.resources.recurring_template_every_n_wee
 import moneywallet.composeapp.generated.resources.recurring_template_every_some_day_of_week_of_month
 import moneywallet.composeapp.generated.resources.recurring_template_once
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 

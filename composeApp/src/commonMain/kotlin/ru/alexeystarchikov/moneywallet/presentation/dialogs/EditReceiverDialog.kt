@@ -35,7 +35,7 @@ import moneywallet.composeapp.generated.resources.receiver_edit_receiver
 import moneywallet.composeapp.generated.resources.receiver_name
 import moneywallet.composeapp.generated.resources.receiver_new_receiver
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -251,17 +251,17 @@ kotlin {
         }
         commonMain.dependencies {
             // Compose
-            implementation(compose.runtime)
-            implementation(compose.runtimeSaveable)
-            implementation(compose.foundation)
-            implementation(compose.ui)
-            implementation(compose.components.resources)
-            implementation(compose.components.uiToolingPreview)
-            implementation(compose.material3)
-            implementation(compose.materialIconsExtended)
-            implementation(compose.material3AdaptiveNavigationSuite)
-            implementation(compose.animation)
-            implementation(compose.animationGraphics)
+            implementation(libs.compose.runtime)
+            implementation(libs.compose.runtime.saveable)
+            implementation(libs.compose.foundation)
+            implementation(libs.compose.ui)
+            implementation(libs.compose.components.resources)
+            implementation(libs.compose.components.uiToolingPreview)
+            implementation("org.jetbrains.compose.material3:material3:1.9.0")
+            implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
+            implementation("org.jetbrains.compose.material3:material3-adaptive-navigation-suite:1.9.0")
+            implementation(libs.compose.animation)
+            implementation(libs.compose.animation.graphics)
 
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
@@ -561,7 +561,7 @@ dependencies {
 //    debugImplementation(libs.ui.test.manifest)
 
     implementation(libs.test.mokkery.gradle)
-    debugImplementation(compose.uiTooling)
+    debugImplementation(libs.compose.ui.tooling)
 
     // Android
     add("kspAndroid", libs.room.compiler)

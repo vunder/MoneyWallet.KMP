@@ -37,7 +37,7 @@ import moneywallet.composeapp.generated.resources.report_settings_report_frequen
 import moneywallet.composeapp.generated.resources.report_settings_report_frequency_week
 import moneywallet.composeapp.generated.resources.report_settings_report_frequency_year
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme

@@ -45,7 +45,7 @@ import moneywallet.composeapp.generated.resources.project_name
 import moneywallet.composeapp.generated.resources.project_new_project
 import moneywallet.composeapp.generated.resources.project_subproject
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.persistentListOf

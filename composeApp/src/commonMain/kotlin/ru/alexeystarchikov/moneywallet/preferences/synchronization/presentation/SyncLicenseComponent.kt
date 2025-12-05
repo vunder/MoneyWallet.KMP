@@ -22,7 +22,7 @@ import moneywallet.composeapp.generated.resources.prefs_sync_license_purchased_f
 import moneywallet.composeapp.generated.resources.prefs_sync_license_purchased_license
 import moneywallet.composeapp.generated.resources.prefs_sync_support_request
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable

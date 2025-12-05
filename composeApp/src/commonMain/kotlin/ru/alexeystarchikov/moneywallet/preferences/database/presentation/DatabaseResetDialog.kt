@@ -25,7 +25,7 @@ import moneywallet.composeapp.generated.resources.title_activity_currencies
 import moneywallet.composeapp.generated.resources.title_budgets
 import moneywallet.composeapp.generated.resources.title_schedule
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabaseResetHelper
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme

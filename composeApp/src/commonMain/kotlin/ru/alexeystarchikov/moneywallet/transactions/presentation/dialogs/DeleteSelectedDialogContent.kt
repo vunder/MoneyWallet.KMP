@@ -10,7 +10,7 @@ import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.transaction_delete_several_message
 import moneywallet.composeapp.generated.resources.transaction_delete_title
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

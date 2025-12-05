@@ -16,7 +16,7 @@ import androidx.compose.ui.draw.rotate
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_sync_button
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -55,4 +55,3 @@ private fun PreviewSyncButton() {
         SyncButton(enabled = true, isRunning = false, onClick = {})
     }
 }
-

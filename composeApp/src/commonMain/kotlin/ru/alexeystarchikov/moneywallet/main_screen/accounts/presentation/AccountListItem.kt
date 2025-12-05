@@ -29,7 +29,7 @@ import moneywallet.composeapp.generated.resources.account_type_investments
 import moneywallet.composeapp.generated.resources.account_type_loan
 import moneywallet.composeapp.generated.resources.account_type_other
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.accounts.presentation.getAccountTypeText
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance

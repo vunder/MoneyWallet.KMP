@@ -31,7 +31,7 @@ import moneywallet.composeapp.generated.resources.budget_projects_any
 import moneywallet.composeapp.generated.resources.budget_receivers
 import moneywallet.composeapp.generated.resources.budget_receivers_any
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf

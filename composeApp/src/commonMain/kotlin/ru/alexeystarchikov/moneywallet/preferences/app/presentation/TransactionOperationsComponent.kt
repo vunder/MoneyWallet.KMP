@@ -16,7 +16,7 @@ import moneywallet.composeapp.generated.resources.transactions_clear_project
 import moneywallet.composeapp.generated.resources.transactions_clear_receiver
 import moneywallet.composeapp.generated.resources.transactions_clear_tags
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsMultipleSelector

@@ -22,7 +22,7 @@ import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_edit_currency
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf

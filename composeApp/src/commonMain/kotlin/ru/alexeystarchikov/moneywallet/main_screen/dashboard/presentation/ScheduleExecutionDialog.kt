@@ -11,7 +11,7 @@ import moneywallet.composeapp.generated.resources.schedule_execute
 import moneywallet.composeapp.generated.resources.schedule_execute_message
 import moneywallet.composeapp.generated.resources.schedule_execute_title
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable

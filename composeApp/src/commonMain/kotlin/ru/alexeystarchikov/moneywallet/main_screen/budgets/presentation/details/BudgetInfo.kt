@@ -32,7 +32,7 @@ import moneywallet.composeapp.generated.resources.budget_details_spend
 import moneywallet.composeapp.generated.resources.budget_details_spend_overdraft
 import moneywallet.composeapp.generated.resources.budget_limit
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend

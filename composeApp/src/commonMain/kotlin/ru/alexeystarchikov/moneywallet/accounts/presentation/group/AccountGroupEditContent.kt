@@ -38,7 +38,7 @@ import moneywallet.composeapp.generated.resources.account_group_edit_delete_acco
 import moneywallet.composeapp.generated.resources.account_group_edit_name
 import moneywallet.composeapp.generated.resources.account_no_accounts
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel

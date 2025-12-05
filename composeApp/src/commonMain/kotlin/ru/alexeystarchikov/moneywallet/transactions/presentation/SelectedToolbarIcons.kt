@@ -20,7 +20,7 @@ import moneywallet.composeapp.generated.resources.transaction_confirm
 import moneywallet.composeapp.generated.resources.transaction_duplicate
 import moneywallet.composeapp.generated.resources.transaction_schedule
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme

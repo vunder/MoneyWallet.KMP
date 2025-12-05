@@ -26,7 +26,7 @@ import moneywallet.composeapp.generated.resources.prefs_security_lock_in_backgro
 import moneywallet.composeapp.generated.resources.prefs_security_password_protection
 import moneywallet.composeapp.generated.resources.prefs_security_protect_quick_input
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricResult

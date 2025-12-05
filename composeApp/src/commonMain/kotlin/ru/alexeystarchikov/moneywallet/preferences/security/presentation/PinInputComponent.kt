@@ -36,7 +36,7 @@ import moneywallet.composeapp.generated.resources.prefs_security_confirm_pin
 import moneywallet.composeapp.generated.resources.prefs_security_enter_new_pin
 import moneywallet.composeapp.generated.resources.prefs_security_enter_pin
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinInputMode
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 

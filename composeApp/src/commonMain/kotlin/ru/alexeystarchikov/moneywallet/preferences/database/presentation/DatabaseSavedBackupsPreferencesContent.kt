@@ -47,7 +47,7 @@ import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_f
 import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_upload
 import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_upload_description
 import org.jetbrains.compose.resources.stringResource
-import org.jetbrains.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.Log
