@@ -266,7 +266,9 @@ kotlin {
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
 
+            // Navigation
             implementation(libs.navigation.compose)
+            implementation(libs.navigationevent)
 
             api(libs.datastore.preferences)
 
