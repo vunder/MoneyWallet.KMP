@@ -90,7 +90,7 @@ mokkery = "3.0.0"
 
 # Plugins
 spmForKmp = "1.2.0"
-stability-analyzer = "0.6.0"
+stability-analyzer = "0.6.1"
 gradle-versions = "0.53.0"
 
 
