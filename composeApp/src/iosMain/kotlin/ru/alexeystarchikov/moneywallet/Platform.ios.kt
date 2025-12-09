@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
 import platform.Foundation.NSNumber
@@ -97,9 +98,9 @@ class IOSPlatform : Platform {
         }
 
     override fun getFirstDayOfWeek(locale: String): Int {
-        val calendar = NSCalendar.new()
-        calendar?.locale = NSLocale(locale)
-        return calendar?.firstWeekday?.toInt() ?: 1
+        val calendar = NSCalendar(NSCalendarIdentifierGregorian)
+        calendar.locale = NSLocale(locale)
+        return calendar.firstWeekday.toInt()
     }
 
     override val timeZoneSeconds: Int
