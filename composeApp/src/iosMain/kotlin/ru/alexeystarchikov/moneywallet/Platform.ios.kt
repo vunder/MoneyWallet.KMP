@@ -10,6 +10,7 @@ import platform.Foundation.NSTimeZone
 import platform.Foundation.preferredLanguages
 import platform.Foundation.secondsFromGMT
 import platform.UIKit.UIDevice
+import kotlin.collections.plus
 import kotlin.experimental.ExperimentalNativeApi
 
 @OptIn(ExperimentalNativeApi::class)
@@ -36,17 +37,21 @@ class IOSPlatform : Platform {
         }
 
     override fun getShortWeekNames(): List<String> {
-        return NSDateFormatter()
+        val weekDays = NSDateFormatter()
             .apply { setLocale(NSLocale(language)) }
             .shortWeekdaySymbols
             .map { it.toString() }
+        // Monday..Saturday + Sunday
+        return weekDays.slice(1..<weekDays.size) + weekDays[0]
     }
 
     override fun getWeekNames(): List<String> {
-        return NSDateFormatter()
+        val weekDays = NSDateFormatter()
             .apply { setLocale(NSLocale(language)) }
             .weekdaySymbols
             .map { it.toString() }
+        // Monday..Saturday + Sunday
+        return weekDays.slice(1..<weekDays.size) + weekDays[0]
     }
 
     override fun getShortMonthNames(): List<String> {
@@ -100,7 +105,7 @@ class IOSPlatform : Platform {
     override fun getFirstDayOfWeek(locale: String): Int {
         val calendar = NSCalendar(NSCalendarIdentifierGregorian)
         calendar.locale = NSLocale(locale)
-        return calendar.firstWeekday.toInt()
+        return calendar.firstWeekday.toInt() - 1
     }
 
     override val timeZoneSeconds: Int
