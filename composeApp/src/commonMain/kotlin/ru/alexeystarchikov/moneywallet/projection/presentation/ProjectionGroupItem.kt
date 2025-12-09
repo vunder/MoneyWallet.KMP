@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.sp
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -25,12 +26,12 @@ fun ProjectionGroupItem(
 ) {
     Column(
         modifier = modifier
-            .background(MaterialTheme.colorScheme.primary)
-            .padding(8.dp)
+            .background(color = MaterialTheme.colorScheme.primary)
+            .padding(vertical = 10.dp, horizontal = 8.dp)
     ) {
         Text(
             text = title,
-            style = MaterialTheme.typography.headlineLarge,
+            fontSize = 26.sp,
             color = MaterialTheme.colorScheme.onPrimary
         )
         Row(
@@ -39,14 +40,10 @@ fun ProjectionGroupItem(
         ) {
             Text(
                 text = amount,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary
             )
             Text(
                 text = balance,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onPrimary
             )
         }
@@ -58,10 +55,9 @@ fun ProjectionGroupItem(
 private fun PreviewProjectionGroupItem() {
     AppTheme {
         ProjectionGroupItem(
-            modifier = Modifier.width(500.dp),
-            title = "September 2025",
-            amount = "11 221,4Kc",
-            balance = "101 400,21Kc"
+            title = "April 2023",
+            amount = "$100 500.12",
+            balance = "$534 012.87"
         )
     }
 }

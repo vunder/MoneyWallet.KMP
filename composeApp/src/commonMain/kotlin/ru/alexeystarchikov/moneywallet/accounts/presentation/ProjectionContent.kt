@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionGroupItem
 
 @Composable
 fun ProjectionContent(
@@ -59,13 +60,13 @@ fun ProjectionContent(
                 val header = projectionInfo.first
                 val list = projectionInfo.second
                 stickyHeader(key = header.date) {
-                    ProjectionHeader(
+                    ProjectionGroupItem(
                         modifier = Modifier
                             .fillMaxWidth()
                             .animateItem(),
-                        date = header.date,
+                        title = header.date,
                         amount = header.amount,
-                        total = header.balance
+                        balance = header.balance
                     )
                 }
 
