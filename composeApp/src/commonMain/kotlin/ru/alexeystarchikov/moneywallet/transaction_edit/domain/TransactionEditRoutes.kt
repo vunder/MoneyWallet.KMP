@@ -11,6 +11,7 @@ import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.zero
@@ -30,7 +31,7 @@ sealed interface TransactionEditRoutes {
 //        @EncodeDefault(EncodeDefault.Mode.NEVER)
         val qr: String? = null,
 //        @EncodeDefault(EncodeDefault.Mode.NEVER)
-        val date: String? = null,
+        val date: String = currentLocalDateTime().toString(),
 //        @EncodeDefault(EncodeDefault.Mode.NEVER)
         val receiver: String? = null,
 //        @EncodeDefault(EncodeDefault.Mode.NEVER)
