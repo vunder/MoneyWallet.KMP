@@ -789,7 +789,7 @@ class JVMSynchronizationWorker(
 //                    .build()
 //            )
 //        }
-        GlobalBus.post(ShowSnackbarMessageEvent(subMessage))
+        GlobalBus.post(ShowSnackbarMessageEvent("$subMessage\n$progress%"))
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
