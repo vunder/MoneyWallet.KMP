@@ -800,6 +800,16 @@ class JVMSynchronizationWorker(
         if (dontShow || (hideEmpty && !syncResult.hasChanges)) {
             // Dismiss notification when forcing to hide finish notification or do not show empty (zero) results
 //            notificationManager.cancel(notificationId)
+//            GlobalBus.post(
+//                ShowSnackbarMessageEvent(
+//                    message = "dontShow=$dontShow\n" +
+//                            "hideEmpty=$hideEmpty\n" +
+//                            "syncResult.hasChanges=${syncResult.hasChanges}\n" +
+//                            "options.forceHideNotifications=${options.forceHideNotifications},showSyncResults=${showSyncResults}\n" +
+//                            "options.hideEmptyNotifications=${options.hideEmptyNotifications},showWithResultsOnly=${showWithResultsOnly}",
+//                    canDismiss = true
+//                )
+//            )
         } else {
             GlobalBus.post(
                 ShowSnackbarMessageEvent(
@@ -807,12 +817,12 @@ class JVMSynchronizationWorker(
                     canDismiss = true
                 )
             )
-            GlobalBus.post(
-                InformationNotification(
-                    title = "Synchronizing database",
-                    message = "Synchronization successfully complete\n$syncResult"
-                )
-            )
+//            GlobalBus.post(
+//                InformationNotification(
+//                    title = "Synchronizing database",
+//                    message = "Synchronization successfully complete\n$syncResult"
+//                )
+//            )
         }
     }
 
