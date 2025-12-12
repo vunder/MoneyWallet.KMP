@@ -610,11 +610,13 @@ class JVMSynchronizationWorker(
                     if (hasError || value.context.syncStage != SyncStage.ChangesApplying)
                         return
 
-                    progressNotification(
-                        notificationsScope,
-                        (value.progressPercentage * 100).toInt(),
-                        value.context.syncStage.toMessage()
-                    )
+                    if (!dontShowNotifications) {
+                        progressNotification(
+                            notificationsScope,
+                            (value.progressPercentage * 100).toInt(),
+                            value.context.syncStage.toMessage()
+                        )
+                    }
                 }
             }
 
