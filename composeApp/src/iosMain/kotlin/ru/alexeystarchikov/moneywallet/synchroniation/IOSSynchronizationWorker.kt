@@ -780,7 +780,7 @@ class IOSSynchronizationWorker(
 //                    .build()
 //            )
 //        }
-        GlobalBus.post(ShowSnackbarMessageEvent(subMessage))
+//        GlobalBus.post(ShowSnackbarMessageEvent(subMessage))
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
@@ -819,14 +819,19 @@ class IOSSynchronizationWorker(
 //            notificationManager.notify(notificationId, builder.build())
         } else {
 //            notificationManager.cancel(notificationId)
-        }
-        GlobalBus.post(ShowSnackbarMessageEvent(message = syncResult.toString(), canDismiss = true))
+            GlobalBus.post(
+                ShowSnackbarMessageEvent(
+                    message = syncResult.toString(),
+                    canDismiss = true
+                )
+            )
 //        GlobalBus.post(
 //            InformationNotification(
 //                title = "Synchronizing database",
 //                message = "Synchronization successfully complete\n$syncResult"
 //            )
 //        )
+        }
     }
 
     private fun authErrorNotification() {
