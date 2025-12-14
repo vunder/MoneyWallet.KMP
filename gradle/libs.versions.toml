@@ -85,11 +85,11 @@ coil = "3.3.0"
 dotmimsync = "1.1.1-beta9"
 
 # Test
-kover = "0.9.3"
+kover = "0.9.4"
 mokkery = "3.0.0"
 
 # Plugins
-spmForKmp = "1.2.0"
+spmForKmp = "1.2.1"
 stability-analyzer = "0.6.1"
 gradle-versions = "0.53.0"
 
