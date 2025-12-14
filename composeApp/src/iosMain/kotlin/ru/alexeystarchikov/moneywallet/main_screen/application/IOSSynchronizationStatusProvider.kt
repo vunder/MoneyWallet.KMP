@@ -86,6 +86,7 @@ class IOSSynchronizationStatusProvider(
         }
         .map { it?.executing == true }
     override val isRunning: Boolean = currentThread.value?.executing == true
+    override val autoSyncTimeout: Int = 5
     override val syncRunStatus: Flow<SyncRunStatus> = flowOf(SyncRunStatus(true, 0, null))
 
     override fun manualLaunch(authUserId: String, authHeader: String) {

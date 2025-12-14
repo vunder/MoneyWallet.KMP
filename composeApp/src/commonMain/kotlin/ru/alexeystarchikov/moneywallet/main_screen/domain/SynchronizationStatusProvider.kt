@@ -11,6 +11,8 @@ interface SynchronizationStatusProvider {
 
     val isRunning: Boolean
 
+    val autoSyncTimeout: Int
+
     /**
      * User manually press "sync" button
      */

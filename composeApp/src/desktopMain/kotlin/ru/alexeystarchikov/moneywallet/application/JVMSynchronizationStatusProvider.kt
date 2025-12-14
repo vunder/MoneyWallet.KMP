@@ -81,6 +81,7 @@ class JVMSynchronizationStatusProvider(
         }
         .map { it?.isAlive == true }
     override val isRunning: Boolean = currentThread.value?.isAlive == true
+    override val autoSyncTimeout: Int = 3
     override val syncRunStatus: Flow<SyncRunStatus> = flowOf(SyncRunStatus(true, 0, null))
 
     override fun manualLaunch(authUserId: String, authHeader: String) {

@@ -380,7 +380,9 @@ class TransactionsWatcherService(
                 syncPreferenceAccessor.syncEnabledFlow
             ) { p1, p2 -> p1 && p2 }
                 .filter { it }
-                .flatMapLatest { syncFlow.filter { it > 0 }.debounce(10.seconds) }
+                .flatMapLatest {
+                    syncFlow.filter { it > 0 }.debounce(syncStatusProvider.autoSyncTimeout.seconds)
+                }
                 .collect { onChanges() }
         }
         CoroutineScope(_job + Dispatchers.IO).launch {

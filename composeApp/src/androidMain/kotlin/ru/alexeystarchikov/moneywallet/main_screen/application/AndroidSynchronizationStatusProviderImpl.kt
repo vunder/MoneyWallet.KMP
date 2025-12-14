@@ -50,6 +50,8 @@ class AndroidSynchronizationStatusProvider(
             return info.any { it.state == WorkInfo.State.RUNNING }
         }
 
+    override val autoSyncTimeout: Int = 10
+
     override fun manualLaunch(authUserId: String, authHeader: String) {
         try {
             SynchronizationWorker.launchOnce(
