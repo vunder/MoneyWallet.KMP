@@ -22,7 +22,7 @@ com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
 google-app-update-ktx = "2.1.0"
 google-play-services-basement = "18.9.0"
-google-publish = "3.12.2"
+google-publish = "3.13.0"
 google-review-ktx = "2.0.2"
 google-services = "4.4.4"
 play-services-base = "18.9.0"
@@ -66,6 +66,9 @@ build-konfig = "0.17.1"
 core-ktx = "1.17.0"
 datastore-preferences = "1.2.0"
 exifinterface = "1.4.2"
+cmp-material3 = "1.10.0-alpha05"
+cmp-navigation3 = "1.0.0-alpha06"
+cmp-navigiation-event = "1.0.0-rc02"
 
 # CMP 3rd-party
 ksoup = "0.2.5"
@@ -112,12 +115,12 @@ compose-components-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-to
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 compose-animation = { module = "org.jetbrains.compose.animation:animation", version.ref = "compose-multiplatform" }
 compose-animation-graphics = { module = "org.jetbrains.compose.animation:animation-graphics", version.ref = "compose-multiplatform" }
-compose-material3 = { module = "org.jetbrains.compose.material3:material3", version = "1.10.0-alpha05" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "cmp-material3" }
 compose-material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "adaptive" }
 compose-material3-adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "adaptive" }
 compose-material3-adaptive-navigation = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation", version.ref = "adaptive" }
-navigation3 = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version = "1.0.0-alpha06" }
-navigationevent = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version = "1.0.0-rc01" }
+navigation3 = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "cmp-navigation3" }
+navigationevent = { module = "org.jetbrains.androidx.navigationevent:navigationevent-compose", version.ref = "cmp-navigiation-event" }
 lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "compose-multiplatform" }
 compose-material3-adaptive-navigation3 = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation3", version.ref = "compose-multiplatform" }
 
