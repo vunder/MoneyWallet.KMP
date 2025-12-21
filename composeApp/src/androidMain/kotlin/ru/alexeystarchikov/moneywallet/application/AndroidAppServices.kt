@@ -47,7 +47,7 @@ class AndroidAppServices(private val context: Context) : AppServices {
         val shareIntent = Intent()
             .setAction(Intent.ACTION_VIEW)
             .setDataAndType(uri, "image/*")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
         val resInfoList = context.packageManager
             .queryIntentActivities(shareIntent, PackageManager.MATCH_DEFAULT_ONLY)
         for (resolveInfo in resInfoList) {
