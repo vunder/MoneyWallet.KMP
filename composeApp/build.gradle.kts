@@ -204,8 +204,6 @@ kotlin {
             implementation(libs.startup.runtime)
 
             // Kotlin
-//            implementation(libs.kotlin.stdlib.jdk8)
-//            implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.coroutines.android)
 
             // Koin (IoC)
@@ -265,6 +263,7 @@ kotlin {
 
             implementation(libs.lifecycle.viewmodel.compose)
             implementation(libs.lifecycle.runtime.compose)
+            implementation(libs.kotlinx.coroutines.core)
 
             // Navigation
             implementation(libs.navigation.compose)
