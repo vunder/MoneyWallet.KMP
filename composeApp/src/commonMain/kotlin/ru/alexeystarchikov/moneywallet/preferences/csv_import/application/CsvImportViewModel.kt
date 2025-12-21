@@ -280,17 +280,26 @@ class CsvImportViewModel(
     private fun analyzeAccounts() {
         if (_separatorFlow.value.isNotBlank()) {
             viewModelScope.launch {
-                val result = CsvColumnAnalyzer().analyzeAccounts(
-                    _inputSource!!.peek(),
-                    _separatorFlow.value,
-                    _skipFirstRowFlow.value,
-                    _clearDatabaseFlow.value,
-                    _fieldsMappingFlow.value,
-                    mDatabase
-                )
-                _accountsMappingFlow.emit(result.first.toImmutableList())
-                checkIfCanNextOrPrev(_stepFlow.value)
-                _totalRows = result.second
+                try {
+                    val result = CsvColumnAnalyzer().analyzeAccounts(
+                        _inputSource!!.peek(),
+                        _separatorFlow.value,
+                        _skipFirstRowFlow.value,
+                        _clearDatabaseFlow.value,
+                        _fieldsMappingFlow.value,
+                        mDatabase
+                    )
+                    _accountsMappingFlow.emit(result.first.toImmutableList())
+                    checkIfCanNextOrPrev(_stepFlow.value)
+                    _totalRows = result.second
+                } catch (ex: Throwable) {
+                    CrashesHelper.logError(ex, "CsvImportViewModel.analyzeAccounts")
+                    _errorsFlow.emit(ex.message ?: ex.toString())
+                    _job?.cancel()
+                    _job = null
+                    _resultsFlow.emit(null)
+                    setStep(CsvImportConfigurationStep.Finish)
+                }
             }
         }
     }
