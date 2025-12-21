@@ -1,1 +1,0 @@
-./gradlew assembleRustoreRelease; ./gradlew assembleGoogleRelease
