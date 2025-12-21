@@ -316,6 +316,8 @@ class BudgetEditViewModel(
 
         budget.name = savedStateHandle["name"]!!
         needsUpdate = budget.type.name != savedStateHandle.get<String>("type")!!
+                || budget.startDate != savedStateHandle["date-start"]
+                || budget.endDate != savedStateHandle["date-end"]
         budget.type = BudgetType.valueOf(savedStateHandle.get<String>("type")!!)
         budget.limit = savedStateHandle.get<String>("limit")!!.convertToBigDecimal()
         budget.startDate = savedStateHandle["date-start"]
