@@ -64,11 +64,13 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogC
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 
 fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
-    val customSections = KoinPlatform.getKoin().getAll<PlatformSpecificPreferenceSection>()
+    val customSections =
+        KoinPlatform.getKoin().getAll<PlatformSpecificPreferenceSection>().toImmutableList()
 
     navigation(route = PrefsScreen.Root.route, startDestination = PrefsScreen.ListScreen.route) {
         composable(route = PrefsScreen.ListScreen.route) { backStackEntry ->

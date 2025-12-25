@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.kizitonwose.calendar.compose.HorizontalCalendar
@@ -69,10 +70,11 @@ import moneywallet.composeapp.generated.resources.schedule_postpone_custom
 import moneywallet.composeapp.generated.resources.schedule_postpone_title
 import moneywallet.composeapp.generated.resources.schedule_postpone_week
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.toImmutableList
 
 @Composable
 fun SchedulePostponeDialog(
@@ -190,7 +192,7 @@ fun SchedulePostponeDialog(
                     }
 
                     val coroutineScope = rememberCoroutineScope()
-                    val daysOfWeekValue = remember { daysOfWeek() }
+                    val daysOfWeekValue = remember { daysOfWeek().toImmutableList() }
 
                     Column(modifier = Modifier.fillMaxWidth()) {
                         MonthChangeHeader(
@@ -276,7 +278,7 @@ fun MonthChangeHeader(
 }
 
 @Composable
-fun DaysOfWeekHeader(daysOfWeek: List<DayOfWeek>) {
+fun DaysOfWeekHeader(daysOfWeek: ImmutableList<DayOfWeek>) {
     Row(modifier = Modifier.fillMaxWidth()) {
         for (dayOfWeek in daysOfWeek) {
             Text(

@@ -22,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
 @Composable
@@ -68,8 +69,9 @@ fun AccountsAndGroupsScreen(
     }
 
     if (reorder) {
+        val reorderItems = remember { accounts.map { it.id to it.name }.toImmutableList() }
         ReorderItemsDialog(
-            items = accounts.map { it.id to it.name },
+            items = reorderItems,
             onDismiss = { reorder = false },
             onConfirm = {
                 reorder = false

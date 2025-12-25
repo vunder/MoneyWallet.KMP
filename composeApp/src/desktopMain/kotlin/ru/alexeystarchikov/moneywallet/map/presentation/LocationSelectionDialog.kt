@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -55,7 +53,6 @@ actual fun LocationSelectionDialog(
     onConfirm: (Double, Double) -> Unit,
     onDismiss: () -> Unit
 ) {
-    Icons.Default.LocationOn
     val map = remember {
         JXMapKit().apply {
             val info: TileFactoryInfo =

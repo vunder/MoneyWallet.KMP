@@ -16,9 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.BusinessDaysOnlyComponent
 import ru.alexeystarchikov.moneywallet.transaction_edit.presentation.recurring.DayOfWeekComponent
@@ -40,10 +42,10 @@ fun TransactionEditRecurringContent(
     period: State<String>,
     onPeriodChange: (String) -> Unit,
     firstDayOfWeek: Int,
-    weekDays: List<String>,
+    weekDays: ImmutableList<String>,
     dayOfWeek: State<Int>,
     onDayOfWeekChange: (Int) -> Unit,
-    daysOfWeek: State<List<Int>>,
+    daysOfWeek: State<ImmutableList<Int>>,
     onDaysOfWeekChange: (List<Int>) -> Unit,
     weekOfMonth: State<Int>,
     onWeekOfMonthChange: (Int) -> Unit,
@@ -205,10 +207,10 @@ private fun PreviewTransactionEditRecurringContent() {
             period = remember { mutableStateOf("") },
             onPeriodChange = {},
             firstDayOfWeek = 1,
-            weekDays = listOf("пн", "вт", "ср", "чт", "пт", "сб", "вс"),
+            weekDays = persistentListOf("пн", "вт", "ср", "чт", "пт", "сб", "вс"),
             dayOfWeek = remember { mutableIntStateOf(1) },
             onDayOfWeekChange = {},
-            daysOfWeek = remember { mutableStateOf(listOf(0, 2, 6)) },
+            daysOfWeek = remember { mutableStateOf(persistentListOf(0, 2, 6)) },
             onDaysOfWeekChange = {},
             weekOfMonth = remember { mutableIntStateOf(3) },
             onWeekOfMonthChange = {},

@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.currencies.domain
 
+import androidx.compose.runtime.Immutable
+
+@Immutable
 sealed interface RateUpdateEvent {
     data object None : RateUpdateEvent
     data object GettingValue : RateUpdateEvent

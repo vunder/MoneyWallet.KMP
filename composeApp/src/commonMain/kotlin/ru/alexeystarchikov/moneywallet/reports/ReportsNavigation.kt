@@ -59,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportTransactionsSc
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewPhoneScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -107,8 +108,10 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
             )
             if (isReordering) {
                 ReorderItemsDialog(
-                    items = reports.filter { it.configName.isNullOrBlank() }
-                        .map { it.reportType to it.name.text() },
+                    items = reports
+                        .filter { it.configName.isNullOrBlank() }
+                        .map { it.reportType to it.name.text() }
+                        .toImmutableList(),
                     onDismiss = { isReordering = false },
                     onConfirm = {
                         isReordering = false
@@ -148,7 +151,9 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                 }
             }
             val reportsViewModel =
-                koinViewModel<ReportsViewModel>(viewModelStoreOwner = rootEntry ?: backStackEntry)
+                koinViewModel<ReportsViewModel>(
+                    viewModelStoreOwner = rootEntry ?: backStackEntry
+                )
 
             ReportViewTabletScreen(
                 reportsViewModel = reportsViewModel,
@@ -203,13 +208,15 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     colors = topAppBarColorsDefault(),
                     title = {
                         Column(Modifier.fillMaxWidth()) {
-                            val reportTitle = reportDetailsViewModel.reportTitle.collectAsState()
+                            val reportTitle =
+                                reportDetailsViewModel.reportTitle.collectAsState()
                             Text(
                                 text = reportTitle.value,
                                 maxLines = 1,
                                 style = MaterialTheme.typography.bodyMedium
                             )
-                            val selectedItem = reportDetailsViewModel.selectedItem.collectAsState()
+                            val selectedItem =
+                                reportDetailsViewModel.selectedItem.collectAsState()
                             Row(
                                 horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.Bottom
@@ -268,7 +275,8 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     colors = topAppBarColorsDefault(),
                     title = {
                         Column(Modifier.fillMaxWidth()) {
-                            val reportTitle = reportDetailsViewModel.reportTitle.collectAsState()
+                            val reportTitle =
+                                reportDetailsViewModel.reportTitle.collectAsState()
                             Text(
                                 text = stringResource(Res.string.prefs_activity_title),
                                 maxLines = 1,

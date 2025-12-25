@@ -24,12 +24,13 @@ import moneywallet.composeapp.generated.resources.account_list_reorder
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
 
 @Composable
 fun <T : Any> ReorderItemsDialog(
-    items: List<Pair<T, String>>,
+    items: ImmutableList<Pair<T, String>>,
     onDismiss: () -> Unit,
     onConfirm: (List<T>) -> Unit
 ) {

@@ -20,18 +20,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.recurring_day_of_week
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
+import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
 fun DayOfWeekComponent(
     modifier: Modifier = Modifier,
     firstDayOfWeek: Int,
-    weekDays: List<String>,
+    weekDays: ImmutableList<String>,
     value: State<Int>,
     onValueChange: (Int) -> Unit
 ) {
@@ -85,7 +87,7 @@ private fun PreviewDayOfWeekComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DayOfWeekComponent(
             firstDayOfWeek = 1,
-            weekDays = listOf("пн", "вт", "ср", "чт", "пт", "сб", "вс"),
+            weekDays = persistentListOf("пн", "вт", "ср", "чт", "пт", "сб", "вс"),
             value = remember { mutableIntStateOf(2) },
             onValueChange = {}
         )

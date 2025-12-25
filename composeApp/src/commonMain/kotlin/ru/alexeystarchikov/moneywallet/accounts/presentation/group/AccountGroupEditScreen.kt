@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountGroupSa
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.toImmutableList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -84,8 +85,9 @@ fun AccountGroupEditScreen(
     var showReorderDialog by remember { mutableStateOf(false) }
     if (showReorderDialog) {
         val accounts by viewModel.accounts.collectAsState()
+        val reorderItems = remember { accounts.map { it.id to it.name }.toImmutableList() }
         ReorderItemsDialog(
-            items = accounts.map { it.id to it.name },
+            items = reorderItems,
             onDismiss = { showReorderDialog = false },
             onConfirm = {
                 showReorderDialog = false

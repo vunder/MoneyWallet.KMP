@@ -1,11 +1,13 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 
+@Stable
 interface PlatformSpecificPreferenceSection {
     val name: String
 

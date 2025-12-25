@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
 
 @Composable
@@ -33,14 +35,14 @@ fun TransactionEditRecurringScreen(
             repeatPeriod.value = a?.toString() ?: ""
         }
     }
-    val daysOfWeek = viewModel.daysOfWeek.collectAsState(initial = emptyList())
+    val daysOfWeek = viewModel.daysOfWeek.collectAsState(initial = persistentListOf())
     val dayOfWeek = viewModel.dayOfWeek.collectAsState(initial = 0)
     val weekOfMonth = viewModel.weekOfMonth.collectAsState(initial = 0)
     val businessDaysOnly = viewModel.businessDaysOnly.collectAsState()
     val executeAutomatically = viewModel.executeAutomatically.collectAsState()
     val generateNumber = viewModel.generateNumber.collectAsState()
     val firstDayOfWeek = remember { currentPlatform.firstDayOfWeek }
-    val weekDays = remember { currentPlatform.getWeekNames() }
+    val weekDays = remember { currentPlatform.getWeekNames().toImmutableList() }
 
     TransactionEditRecurringContent(
         modifier = modifier.padding(16.dp),

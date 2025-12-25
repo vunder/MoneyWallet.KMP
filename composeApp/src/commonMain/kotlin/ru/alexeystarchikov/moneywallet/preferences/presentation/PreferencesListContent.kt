@@ -38,7 +38,9 @@ import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.PreferencePlacementStrategy
 import ru.alexeystarchikov.moneywallet.preferences.VisibilityClass
@@ -53,7 +55,7 @@ fun PreferencesListContent(
     modifier: Modifier = Modifier,
     syncStatus: SyncStatus?,
     extendedPreferences: Boolean,
-    customSections: List<PlatformSpecificPreferenceSection>,
+    customSections: ImmutableList<PlatformSpecificPreferenceSection>,
     onScreenClick: (PreferenceScreen) -> Unit
 ) {
     val scrollState = rememberScrollState()
@@ -215,7 +217,7 @@ private fun PreviewPreferencesListContent() {
         PreferencesListContent(
             syncStatus = null,
             extendedPreferences = true,
-            customSections = emptyList(),
+            customSections = persistentListOf(),
             onScreenClick = {}
         )
     }

@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
@@ -107,13 +108,16 @@ class ScheduledTransactionEditViewModel(
         .filter { it == ScheduleType.EveryDaysOfWeek }
         .flatMapLatest { _repeatPeriod.filterNotNull() }
         .map { period ->
-            (0..6).map {
-                val shift = 1 shl it
-                if (period and shift != 0)
-                    it
-                else
-                    -1
-            }.filter { it >= 0 }
+            (0..6)
+                .map {
+                    val shift = 1 shl it
+                    if (period and shift != 0)
+                        it
+                    else
+                        -1
+                }
+                .filter { it >= 0 }
+                .toImmutableList()
         }
     val dayOfWeek = _scheduleType
         .map { ScheduleType.valueOf(it) }
@@ -439,9 +443,9 @@ class ScheduledTransactionEditViewModel(
         if (accountId.isEmpty()) {
             savedStateHandle["account"] = (
                     transaction?.accountId
-                ?: appPreferenceAccessor.lastUsedAccountIdFlow.first().ifNullOrEmpty {
-                    database.accountDao.firstOpenId() ?: database.accountDao.firstId()
-                } ?: emptyGuid()
+                        ?: appPreferenceAccessor.lastUsedAccountIdFlow.first().ifNullOrEmpty {
+                            database.accountDao.firstOpenId() ?: database.accountDao.firstId()
+                        } ?: emptyGuid()
                     ).asString()
         }
         savedStateHandle["amount"] = (transaction?.amount ?: BigDecimal.zero()).convertToString()

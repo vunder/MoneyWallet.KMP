@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsVi
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
 @Composable
@@ -51,8 +52,9 @@ fun BudgetListScreen(
     }
 
     if (isReordering) {
+        val reorderItems = remember { budgets.map { it.id to it.name }.toImmutableList() }
         ReorderItemsDialog(
-            items = budgets.map { it.id to it.name },
+            items = reorderItems,
             onDismiss = { isReordering = false },
             onConfirm = {
                 isReordering = false
