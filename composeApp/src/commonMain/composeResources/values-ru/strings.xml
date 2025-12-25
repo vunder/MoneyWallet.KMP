@@ -360,6 +360,8 @@
     <string name="prefs_app_theme_description">Цветовая тема приложения (%1$s)</string>
     <string name="prefs_app_language">Язык</string>
     <string name="prefs_app_language_description">Язык интерфейса (%1$s)</string>
+    <string name="prefs_app_check_for_update">Проверять обновления приложения</string>
+    <string name="prefs_app_check_for_update_description">Проверять наличие обновления при запуске приложения</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.ru</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Расширенные настройки</string>
@@ -1018,18 +1020,23 @@
     <string name="transactions_on_map_markers">Маркеры</string>
     <string name="transactions_on_map_heatmap">Тепловая карта</string>
 
-    <!--Mobile services-->
-    <string name="no_mobile_services_found">Мобильные Сервисы не найдены</string>
-
     <string name="onedrive_insufficient_space_title">Недостаточно свободного места</string>
     <string name="onedrive_insufficient_space_message">ВНИМАНИЕ!\n
 На Вашем OneDrive-аккаунте недостаточно свободного места (доступно %1$.1fМб)\n
 Удалите неиспользуемые файлы или увеличьте объем хранилища</string>
     <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
 
+    <!-- Projection -->
     <string name="projection">Прогноз</string>
     <string name="projection_months">%1$d месяцев</string>
     <string name="projection_years">%1$d года(лет)</string>
     <string name="projection_scheduled_balance">Баланс по плану</string>
     <string name="projection_total">Итого</string>
+
+    <!-- App update dialog -->
+    <string name="app_update_title">Доступно обновление приложения</string>
+    <string name="app_update_text1">Текущая версия приложения - %1$s</string>
+    <string name="app_update_text2">Доступна новая версия - %1$s</string>
+    <string name="app_update_text3">Загрузить утсновщик новой версии?</string>
+    <string name="app_update_download">Загрузить</string>
 </resources>

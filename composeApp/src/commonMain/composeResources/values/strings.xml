@@ -361,6 +361,8 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_theme_description">Choose applications color theme (%1$s)</string>
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application's language (%1$s)</string>
+    <string name="prefs_app_check_for_update">Check for app updates</string>
+    <string name="prefs_app_check_for_update_description">Check for application update during the startup</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
     <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Extended preferences</string>
@@ -1030,19 +1032,23 @@ Or you can restore all data from server</string>
     <string name="transactions_on_map_markers">Markers</string>
     <string name="transactions_on_map_heatmap">Heatmap</string>
 
-    <!--Mobile services-->
-    <string name="no_mobile_services_found">No Mobile Services Found</string>
-
     <string name="onedrive_insufficient_space_title">Not enough free space</string>
     <string name="onedrive_insufficient_space_message">WARNING!\n
 Insufficient free space on your OneDrive account (%1$.1fMb available)\n
 Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
 
+    <!-- Projection -->
     <string name="projection">Projection</string>
     <string name="projection_months">%1$d months</string>
     <string name="projection_years">%1$d years</string>
     <string name="projection_scheduled_balance">Scheduled balance</string>
     <string name="projection_total">Total</string>
 
+    <!-- App update dialog -->
+    <string name="app_update_title">An app update is available</string>
+    <string name="app_update_text1">Current app version is %1$s</string>
+    <string name="app_update_text2">There is an update available %1$s</string>
+    <string name="app_update_text3">Download app installer?</string>
+    <string name="app_update_download">Download</string>
 </resources>

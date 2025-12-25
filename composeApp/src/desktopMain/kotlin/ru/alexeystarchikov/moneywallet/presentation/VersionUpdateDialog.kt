@@ -8,7 +8,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.DialogProperties
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.app_update_download
+import moneywallet.composeapp.generated.resources.app_update_text1
+import moneywallet.composeapp.generated.resources.app_update_text2
+import moneywallet.composeapp.generated.resources.app_update_text3
+import moneywallet.composeapp.generated.resources.dialog_no
 
 @Composable
 fun VersionUpdateDialog(
@@ -22,19 +29,19 @@ fun VersionUpdateDialog(
         title = { Text("An app update is available") },
         text = {
             Column {
-                Text("Current app version is $currentVersion")
-                Text("There is an update available $newVersion")
-                Text("Download app installer?")
+                Text(stringResource(Res.string.app_update_text1, currentVersion))
+                Text(stringResource(Res.string.app_update_text2, newVersion))
+                Text(stringResource(Res.string.app_update_text3))
             }
         },
         dismissButton = {
             Button(onClick = onDismiss) {
-                Text("Cancel")
+                Text(stringResource(Res.string.dialog_no))
             }
         },
         confirmButton = {
             Button(onClick = onUpdate) {
-                Text("Download")
+                Text(stringResource(Res.string.app_update_download))
             }
         },
         onDismissRequest = onDismiss,
