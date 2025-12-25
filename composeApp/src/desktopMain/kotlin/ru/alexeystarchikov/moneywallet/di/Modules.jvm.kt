@@ -46,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.data.source.location.JVMLocationObserver
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -147,6 +148,7 @@ actual val platformModule = module {
     }.bind<Connectivity>()
     factoryOf(::JVMPaymentService).bind<PaymentService>()
     factoryOf(::JVMPermissionsController).bind<PermissionsController>()
+    singleOf(::AppUpdateCheck)
 }
 
 actual val databaseModule = module {

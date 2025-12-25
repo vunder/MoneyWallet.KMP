@@ -1,0 +1,55 @@
+package ru.alexeystarchikov.moneywallet.presentation
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.material.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.window.DialogProperties
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+
+@Composable
+fun VersionUpdateDialog(
+    currentVersion: String,
+    newVersion: String,
+    onUpdate: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        title = { Text("An app update is available") },
+        text = {
+            Column {
+                Text("Current app version is $currentVersion")
+                Text("There is an update available $newVersion")
+                Text("Download app installer?")
+            }
+        },
+        dismissButton = {
+            Button(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        },
+        confirmButton = {
+            Button(onClick = onUpdate) {
+                Text("Download")
+            }
+        },
+        onDismissRequest = onDismiss,
+    )
+}
+
+@Preview
+@Composable
+private fun PreviewVersionUpdateDialog() {
+    AppTheme(isSystemInDarkTheme()) {
+        VersionUpdateDialog(
+            currentVersion = "1.0.15",
+            newVersion = "1.1.10",
+            onUpdate = {},
+            onDismiss = {}
+        )
+    }
+}

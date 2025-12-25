@@ -43,6 +43,9 @@ import org.koin.core.qualifier.named
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.AppVersionUpdateSuggestion
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
@@ -50,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
+import ru.alexeystarchikov.moneywallet.presentation.VersionUpdateDialog
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.awt.Desktop
 
@@ -157,11 +161,15 @@ fun main() {
 //        ExternalUriHandler.onNewUri(args.getOrNull(0).toString())
     }
 
+    CoroutineScope(Dispatchers.IO).launch {
+        val appUpdateCheck = koin.get<AppUpdateCheck>()
+        appUpdateCheck.checkForUpdate()
+    }
+
     application {
         FileKit.init(appId = "moneywallet")
 
         val trayState = rememberTrayState()
-
         Tray(
             icon = painterResource(Res.drawable.ic_icon),
             state = trayState,
@@ -174,7 +182,6 @@ fun main() {
         )
 
         val trayEventReceiver = remember { EventsReceiver() }
-
         trayEventReceiver.subscribe<InformationNotification> {
             Log.d("MAIN", "InformationNotification. Title=${it.title} Message=${it.message}")
             trayState.sendNotification(
@@ -203,6 +210,26 @@ fun main() {
                     message = it.message,
                     type = Notification.Type.Error
                 )
+            )
+        }
+
+        val versionUpdateEventReceiver = remember { EventsReceiver() }
+        val versionUpdateInfo = remember { mutableStateOf<AppVersionUpdateSuggestion?>(null) }
+        LaunchedEffect(Unit) {
+            versionUpdateEventReceiver.unsubscribe()
+            versionUpdateEventReceiver.subscribe<AppVersionUpdateSuggestion> {
+                versionUpdateInfo.value = it
+            }
+        }
+        if (versionUpdateInfo.value != null) {
+            VersionUpdateDialog(
+                versionUpdateInfo.value!!.currentVersion,
+                versionUpdateInfo.value!!.newVersion,
+                onUpdate = {
+                    koin.get<AppServices>().openUrl(versionUpdateInfo.value!!.url)
+                    versionUpdateInfo.value = null
+                },
+                onDismiss = { versionUpdateInfo.value = null }
             )
         }
 
