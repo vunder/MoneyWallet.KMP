@@ -1037,6 +1037,6 @@
     <string name="app_update_title">Доступно обновление приложения</string>
     <string name="app_update_text1">Текущая версия приложения - %1$s</string>
     <string name="app_update_text2">Доступна новая версия - %1$s</string>
-    <string name="app_update_text3">Загрузить утсновщик новой версии?</string>
+    <string name="app_update_text3">Загрузить установщик новой версии?</string>
     <string name="app_update_download">Загрузить</string>
 </resources>

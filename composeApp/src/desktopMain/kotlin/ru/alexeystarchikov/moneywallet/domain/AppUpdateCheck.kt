@@ -71,7 +71,7 @@ class AppUpdateCheck(
                     AppVersionUpdateSuggestion(
                         currentVersionNumbers.joinToString("."),
                         latestVersion,
-                        UrlEncoderUtil.encode("https://money-wallet.net/files/Distro/Money Wallet-$latestVersion.$extension")
+                        "https://money-wallet.net/files/Distro/Money%20Wallet-$latestVersion.$extension"
                     )
                 )
             }

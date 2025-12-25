@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
@@ -26,6 +28,7 @@ import io.github.vinceglb.filekit.FileKit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -182,55 +185,46 @@ fun main() {
         )
 
         val trayEventReceiver = remember { EventsReceiver() }
-        trayEventReceiver.subscribe<InformationNotification> {
-            Log.d("MAIN", "InformationNotification. Title=${it.title} Message=${it.message}")
-            trayState.sendNotification(
-                Notification(
-                    title = it.title,
-                    message = it.message,
-                    type = Notification.Type.Info
+        LaunchedEffect(Unit) {
+            trayEventReceiver.subscribe<InformationNotification> {
+                Log.d("MAIN", "InformationNotification. Title=${it.title} Message=${it.message}")
+                trayState.sendNotification(
+                    Notification(
+                        title = it.title,
+                        message = it.message,
+                        type = Notification.Type.Info
+                    )
                 )
-            )
-        }
-        trayEventReceiver.subscribe<WarningNotification> {
-            Log.d("MAIN", "WarningNotification. Title=${it.title} Message=${it.message}")
-            trayState.sendNotification(
-                Notification(
-                    title = it.title,
-                    message = it.message,
-                    type = Notification.Type.Warning
+            }
+            trayEventReceiver.subscribe<WarningNotification> {
+                Log.d("MAIN", "WarningNotification. Title=${it.title} Message=${it.message}")
+                trayState.sendNotification(
+                    Notification(
+                        title = it.title,
+                        message = it.message,
+                        type = Notification.Type.Warning
+                    )
                 )
-            )
-        }
-        trayEventReceiver.subscribe<ErrorNotification> {
-            Log.d("MAIN", "ErrorNotification. Title=${it.title} Message=${it.message}")
-            trayState.sendNotification(
-                Notification(
-                    title = it.title,
-                    message = it.message,
-                    type = Notification.Type.Error
+            }
+            trayEventReceiver.subscribe<ErrorNotification> {
+                Log.d("MAIN", "ErrorNotification. Title=${it.title} Message=${it.message}")
+                trayState.sendNotification(
+                    Notification(
+                        title = it.title,
+                        message = it.message,
+                        type = Notification.Type.Error
+                    )
                 )
-            )
+            }
         }
 
         val versionUpdateEventReceiver = remember { EventsReceiver() }
-        val versionUpdateInfo = remember { mutableStateOf<AppVersionUpdateSuggestion?>(null) }
+        var versionUpdateInfo by remember { mutableStateOf<AppVersionUpdateSuggestion?>(null) }
         LaunchedEffect(Unit) {
             versionUpdateEventReceiver.unsubscribe()
             versionUpdateEventReceiver.subscribe<AppVersionUpdateSuggestion> {
-                versionUpdateInfo.value = it
+                versionUpdateInfo = it
             }
-        }
-        if (versionUpdateInfo.value != null) {
-            VersionUpdateDialog(
-                versionUpdateInfo.value!!.currentVersion,
-                versionUpdateInfo.value!!.newVersion,
-                onUpdate = {
-                    koin.get<AppServices>().openUrl(versionUpdateInfo.value!!.url)
-                    versionUpdateInfo.value = null
-                },
-                onDismiss = { versionUpdateInfo.value = null }
-            )
         }
 
         val windowState = rememberWindowState(
@@ -300,6 +294,18 @@ fun main() {
             LaunchedEffect(Unit) {
                 if (!analyticsPreferenceAccessor.everAskedForTracking.first() && !showAnalyticsDialog.value)
                     showAnalyticsDialog.value = true
+            }
+
+            if (versionUpdateInfo != null) {
+                VersionUpdateDialog(
+                    versionUpdateInfo!!.currentVersion,
+                    versionUpdateInfo!!.newVersion,
+                    onUpdate = {
+                        koin.get<AppServices>().openUrl(versionUpdateInfo!!.url)
+                        versionUpdateInfo = null
+                    },
+                    onDismiss = { versionUpdateInfo = null }
+                )
             }
 
             App()
