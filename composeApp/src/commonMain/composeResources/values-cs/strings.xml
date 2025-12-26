@@ -1034,9 +1034,9 @@ Delete unused files or increase storage capacity</string>
     <string name="projection_total">Celkem</string>
 
     <!-- App update dialog -->
-    <string name="app_update_title">An app update is available</string>
-    <string name="app_update_text1">Current app version is %1$s</string>
-    <string name="app_update_text2">There is an update available %1$s</string>
-    <string name="app_update_text3">Download app installer?</string>
-    <string name="app_update_download">Download</string>
+    <string name="app_update_title">Je k dispozici aktualizace aplikace</string>
+    <string name="app_update_text1">Aktuální verze aplikace je %1$s</string>
+    <string name="app_update_text2">K dispozici je aktualizace %1$s</string>
+    <string name="app_update_text3">Stáhnout instalační program aplikace?</string>
+    <string name="app_update_download">Stáhnout</string>
 </resources>
