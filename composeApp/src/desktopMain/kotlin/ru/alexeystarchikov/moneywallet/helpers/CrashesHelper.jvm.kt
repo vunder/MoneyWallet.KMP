@@ -41,6 +41,7 @@ actual object CrashesHelper {
             .toTypedArray()
 
         Log.e("CrashesHelper", "Logging response", throwable)
+        MeasureSdk.sendCrashReport(throwable, properties)
 //        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
 //        Measure.trackHandledException(throwable)
 //        Measure.trackEvent(
@@ -84,6 +85,7 @@ actual object CrashesHelper {
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
+        MeasureSdk.sendCrashReport(throwable, properties)
 //        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
 //        Measure.trackHandledException(throwable)
 //        Measure.trackEvent(

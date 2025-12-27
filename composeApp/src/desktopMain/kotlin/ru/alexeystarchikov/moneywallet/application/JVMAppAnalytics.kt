@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
+import ru.alexeystarchikov.moneywallet.measure.MeasureSdk
 
 class JVMAppAnalytics : AppAnalytics {
     override fun trackScreen(name: String, properties: Map<String, String>) {
-//        TODO("Not implemented")
+        MeasureSdk.sendScreenView(name, properties)
     }
 }
