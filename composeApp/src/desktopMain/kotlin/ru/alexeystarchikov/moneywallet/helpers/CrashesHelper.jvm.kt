@@ -1,8 +1,12 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
+import io.ktor.http.content.OutgoingContent
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.measure.MeasureSdk
 
 actual object CrashesHelper {
     actual fun d(source: String, message: String, props: Map<String, String>?) {
@@ -24,21 +28,17 @@ actual object CrashesHelper {
         source: String,
         additionalProperties: Map<String, String>?
     ) {
-//        val properties = hashMapOf("Source" to source).apply {
-//            fillDeviceProperties()
-//            additionalProperties?.let { putAll(it) }
-//        }
-//        val content = logResponse(response, properties)
+        val properties = hashMapOf("Source" to source).apply {
+            fillDeviceProperties()
+            additionalProperties?.let { putAll(it) }
+        }
+        response.logResponse(properties)
 //
         val throwable: Throwable = Exception("Request error")
         throwable.stackTrace = Thread.currentThread().stackTrace
             .drop(2)
             .dropWhile { it.className == CrashesHelper::class.java.name }
             .toTypedArray()
-//        val logs = if (content != null)
-//            content //attachments.filterNotNull().union(content)
-//        else
-//            emptyList() //attachments.filterNotNull()
 
         Log.e("CrashesHelper", "Logging response", throwable)
 //        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
@@ -73,18 +73,13 @@ actual object CrashesHelper {
         throwable: Throwable,
         properties: MutableMap<String, String>
     ) {
-//        properties.fillDeviceProperties()
-//        properties["localizedMessage"] = throwable.localizedMessage ?: ""
-//        properties["message"] = throwable.message ?: ""
-//        properties["cause"] = throwable.cause?.toString() ?: ""
-//
-//        val logs = ArrayList<ErrorAttachmentLog>()// attachments.filterNotNull().toMutableList()
-//
-//        properties.filter { it.value.length > 126 }.forEach {
-//            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
-//        }
-//
-        Log.e("CrashesHelper", "Logging error")
+        properties.fillDeviceProperties()
+        properties["localizedMessage"] = throwable.localizedMessage ?: ""
+        properties["message"] = throwable.message ?: ""
+        properties["cause"] = throwable.cause?.toString() ?: ""
+
+        Log.e("CrashesHelper", "Logging error ${throwable::class.qualifiedName}")
+        BuildKonfig.MSAL_CLIENT_ID
         Log.e(
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
@@ -100,43 +95,32 @@ actual object CrashesHelper {
 //        Measure.trackBugReport("logError-Throwable", attributes = attributes)
     }
 
-//    private suspend fun logResponse(
-//        response: HttpResponse,
-//        properties: MutableMap<String, String>
-//    ): List<ErrorAttachmentLog>? {
-//        response.logParams(properties)
-//
-//        var responseBody = ""
-//        try {
-//            responseBody = response.bodyAsText()
-//            properties["Response body"] = responseBody
-//        } catch (e: Exception) {
-//            properties["Response body"] = "<Cannot read body>: $e"
-//        }
-//        var requestBody = ""
-//        if (response.request.content is OutgoingContent.ByteArrayContent) {
-//            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes()
-//                .toString(Charsets.UTF_8)
-//            properties["Request body"] = requestBody
-//        }
-////        if (response.request.content != null) {
-////            requestBody = response.request.content. r eadBodyString()
-////            properties["Request body"] = requestBody
-////        }
+    private suspend fun HttpResponse.logResponse(
+        properties: MutableMap<String, String>
+    ) {//}: Map<String, String>? {
+        logParams(properties)
+
+        var responseBody = ""
+        try {
+            responseBody = this.bodyAsText()
+            properties["Response body"] = responseBody
+        } catch (e: Exception) {
+            properties["Response body"] = "<Cannot read body>: $e"
+        }
+        var requestBody = ""
+        if (request.content is OutgoingContent.ByteArrayContent) {
+            requestBody = (request.content as OutgoingContent.ByteArrayContent).bytes()
+                .decodeToString()
+            properties["Request body"] = requestBody
+        }
 //        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
-//            listOfNotNull(
-//                if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-//                    requestBody,
-//                    "request.txt"
-//                ) else null,
-//                if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-//                    responseBody,
-//                    "response.txt"
-//                ) else null
-//            )
+//            mapOf(
+//                "request.txt" to requestBody,
+//                "response.txt" to responseBody
+//            ).filter { it.value.isNotBlank() }
 //        else
 //            null
-//    }
+    }
 
     private fun HttpResponse.logParams(properties: MutableMap<String, String>) {
         properties["Url"] = this.request.url.toString()
@@ -158,5 +142,16 @@ actual object CrashesHelper {
         properties["Response code"] = this.status.value.toString()
         properties["Response description"] = this.status.description
         properties["Request method"] = this.request.method.value
+    }
+
+    fun MutableMap<String, String>.fillDeviceProperties() {
+        this["StoreFlavor"] = "apple-store"
+        this["OSName"] = System.getProperty("os.name")
+        this["OSVersion"] = System.getProperty("os.version")
+        this["OSArch"] = System.getProperty("os.arch")
+        this["JavaVersion"] = System.getProperty("java.version")
+        this["JavaVmName"] = System.getProperty("java.vm.name")
+        this["JavaVmVersion"] = System.getProperty("java.vm.version")
+        this["JavaRuntimeVersion"] = System.getProperty("java.runtime.version")
     }
 }

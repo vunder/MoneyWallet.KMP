@@ -5,7 +5,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import me.kosert.flowbus.GlobalBus
-import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.Log
 
@@ -21,12 +20,11 @@ class AppUpdateCheck(
         try {
             val response = httpClient.get("https://money-wallet.net/files/Distro/")
             body = response.bodyAsText()
-        } catch (ex: Throwable) {
+        } catch (_: Throwable) {
         }
         if (body.isBlank())
             return
 
-        Log.d("AppUpdateCheck", body)
         val extension =
             if (System.getProperty("os.name").contains("windows", false)) "msi" else "dmg"
         val findResults = "\">Money Wallet-(.+)\\.${extension}</a>".toRegex().findAll(body)
