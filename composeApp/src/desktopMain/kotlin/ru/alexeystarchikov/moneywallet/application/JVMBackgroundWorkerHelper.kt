@@ -10,7 +10,7 @@ class JVMBackgroundWorkerHelper : BackgroundWorkerHelper {
     }
 
     override fun runDatabaseMaintenancePeriodically() {
-        GlobalBus.post(ShowSnackbarMessageEvent("Periodical database maintenance is not available yet on desktop"))
+//        GlobalBus.post(ShowSnackbarMessageEvent("Periodical database maintenance is not available yet on desktop"))
     }
 
     override fun cancelDatabaseMaintenancePeriodically() {
