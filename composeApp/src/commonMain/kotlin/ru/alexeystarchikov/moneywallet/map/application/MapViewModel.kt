@@ -113,34 +113,38 @@ class MapViewModel(
                     AND TransactionLocation.Longitude>=?
                     AND TransactionLocation.Longitude<=?
                 """.trimIndent()
-        return combine(
-            database.transactionDao
-                .getList(
-                    RoomRawQuery(query) {
-                        it.bindDouble(1, bottomRightLat)
-                        it.bindDouble(2, topLeftLat)
-                        it.bindDouble(3, bottomRightLon)
-                        it.bindDouble(4, topLeftLon)
+        return database.transactionDao
+            .getList(
+                RoomRawQuery(query) {
+                    it.bindDouble(1, bottomRightLat)
+                    it.bindDouble(2, topLeftLat)
+                    it.bindDouble(3, bottomRightLon)
+                    it.bindDouble(4, topLeftLon)
+                }
+            )
+            .flatMapLatest { transactions ->
+                combine(
+                    database.accountRepo.all,
+                    database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
+                    _dateFormatFlow
+                ) { accounts, currencies, dateFormat ->
+                    val accountCurrencyMap =
+                        accounts.associate { it.id to currencies[it.currencyId] }
+                    Log.d("MapViewModel", "points for map ${transactions.size}")
+                    transactions.map {
+                        TransactionInfo(
+                            it.transaction.id,
+                            dateFormat.format(it.transaction.date),
+                            (accountCurrencyMap[it.transaction.accountId]
+                                ?: Currency.UNKNOWN).amountToText(
+                                it.transaction.amount
+                            ),
+                            it.location.latitude,
+                            it.location.longitude
+                        )
                     }
-                ),
-            database.accountRepo.all,
-            database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
-            _dateFormatFlow
-        ) { transactions, accounts, currencies, dateFormat ->
-            val accountCurrencyMap = accounts.associate { it.id to currencies[it.currencyId] }
-            Log.d("MapViewModel", "points for map ${transactions.size}")
-            transactions.map {
-                TransactionInfo(
-                    it.transaction.id,
-                    dateFormat.format(it.transaction.date),
-                    (accountCurrencyMap[it.transaction.accountId] ?: Currency.UNKNOWN).amountToText(
-                        it.transaction.amount
-                    ),
-                    it.location.latitude,
-                    it.location.longitude
-                )
+                }
             }
-        }
     }
 
     fun setBounds(bounds: GeoBounds) =
