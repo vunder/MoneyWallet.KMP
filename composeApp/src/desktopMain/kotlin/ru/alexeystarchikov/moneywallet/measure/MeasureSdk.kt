@@ -12,6 +12,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.format.char
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.Log
@@ -29,7 +30,10 @@ internal object MeasureSdk {
     private var apiKey: String = ""
     private var session: String = ""
     private val formatter =
-        LocalDateTime.Format { byUnicodePattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS") }
+        LocalDateTime.Format {
+            byUnicodePattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS")
+            char('Z')
+        }
 
     fun init(url: String, key: String) {
         baseUrl = url
@@ -88,7 +92,7 @@ internal object MeasureSdk {
                 true
             ),
             sessionId = session,
-            timestamp = formatter.format(currentLocalDateTime()) + "Z",
+            timestamp = formatter.format(currentLocalDateTime()),
             userTriggered = false,
             attributes = createAttributes(),
             userAttributes = properties
@@ -106,7 +110,7 @@ internal object MeasureSdk {
             type = "screen_view",
             screenView = ScreenViewData(name = screen),
             sessionId = session,
-            timestamp = formatter.format(currentLocalDateTime()) + "Z",
+            timestamp = formatter.format(currentLocalDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = properties
