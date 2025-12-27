@@ -1,0 +1,128 @@
+package ru.alexeystarchikov.moneywallet.measure
+
+import io.ktor.client.HttpClient
+import io.ktor.client.request.HttpRequestBuilder
+import io.ktor.client.request.put
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.bodyAsText
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.new
+import kotlin.uuid.Uuid
+
+
+internal object MeasureSdk {
+    private lateinit var httpClient: HttpClient
+    private val json = Json {
+        prettyPrint = true
+    }
+    private var baseUrl: String = ""
+    private var apiKey: String = ""
+    private var session: String = ""
+    private val formatter =
+        LocalDateTime.Format { byUnicodePattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS") }
+
+    fun init(url: String, key: String) {
+        baseUrl = url
+        apiKey = key
+        session = Uuid.new().toString()
+    }
+
+    fun setHttpClient(client: HttpClient) {
+        httpClient = client
+    }
+
+    fun sendCrashReport(error: Throwable, properties: Map<String, String>) {
+        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+            return
+
+        val logs = mutableMapOf<String, String>()
+        properties.filter { it.value.length > 126 }.forEach {
+            logs["${it.key}.txt"] = it.value
+        }
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            httpClient.put("$baseUrl/events") {
+                setMeasureHeaders()
+                val event = createExceptionEvent(error, properties)
+                setBody(json.encodeToString(EventRequest(listOf(event))))
+            }
+        }
+    }
+
+    fun sendScreenView(screen: String, properties: Map<String, String>) {
+        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+            return
+
+        val logs = mutableMapOf<String, String>()
+        properties.filter { it.value.length > 126 }.forEach {
+            logs["${it.key}.txt"] = it.value
+        }
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            val response = httpClient.put("$baseUrl/events") {
+                setMeasureHeaders()
+                val event = createScreenEvent(screen, properties)
+                setBody(json.encodeToString(EventRequest(listOf(event))))
+            }
+            Log.d("MeasureSdk", response.status.toString())
+            Log.d("MeasureSdk", response.bodyAsText())
+        }
+    }
+
+    private fun createExceptionEvent(error: Throwable, properties: Map<String, String>): Event =
+        Event(
+            id = Uuid.new().toString(),
+            type = "exception",
+            exception = ExceptionFactory.createMeasureException(
+                error,
+                true,
+                Thread.currentThread(),
+                true
+            ),
+            sessionId = session,
+            timestamp = formatter.format(currentLocalDateTime()) + "Z",
+            userTriggered = false,
+            attributes = createAttributes(),
+            userAttributes = properties
+        )
+
+    private fun HttpRequestBuilder.setMeasureHeaders() {
+        headers["Authorization"] = "Bearer $apiKey"
+        headers["Content-Type"] = "multipart/form-data; boundary=SDKBoundary"
+        headers["msr-req-id"] = Uuid.random().toString()
+    }
+
+    private fun createScreenEvent(screen: String, properties: Map<String, String>): Event =
+        Event(
+            id = Uuid.new().toString(),
+            type = "screen_view",
+            screenView = ScreenViewData(name = screen),
+            sessionId = session,
+            timestamp = formatter.format(currentLocalDateTime()) + "Z",
+            userTriggered = true,
+            attributes = createAttributes(),
+            userAttributes = properties
+        )
+
+    private fun createAttributes(): EventAttribute =
+        EventAttribute(
+            installationId = Uuid.new().toString(),
+            appVersion = BuildKonfig.FullVersion,
+            appBuild = BuildKonfig.VERSION_CODE.toString(),
+            appId = BuildKonfig.APPLICATION_ID,
+            platform = "jvm",
+            threadName = Thread.currentThread().name,
+            measureSdkVersion = "0.9.2",
+            osName = System.getProperty("os.name"),
+            osVersion = System.getProperty("os.version"),
+            deviceCpuArch = System.getProperty("os.arch"),
+            deviceLocale = java.util.Locale.getDefault().toLanguageTag()
+        )
+}

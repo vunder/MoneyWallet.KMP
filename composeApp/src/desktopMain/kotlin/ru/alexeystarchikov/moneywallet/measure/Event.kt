@@ -1,0 +1,27 @@
+package ru.alexeystarchikov.moneywallet.measure
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class Event(
+    val id: String,
+    val type: String = "exception",
+    val exception: ExceptionData? = null,
+    @SerialName("screen_view")
+    val screenView: ScreenViewData? = null,
+
+    @SerialName("session_id")
+    val sessionId: String,
+    val timestamp: String,
+
+    @SerialName("user_triggered")
+    val userTriggered: Boolean,
+
+    //event type fields
+    @SerialName("attribute")
+    val attributes: EventAttribute? = null,
+
+    @SerialName("user_defined_attribute")
+    val userAttributes: Map<String, String>? = null,
+)
