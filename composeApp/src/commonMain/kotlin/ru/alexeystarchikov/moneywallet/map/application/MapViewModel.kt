@@ -35,10 +35,13 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
@@ -114,34 +117,41 @@ class MapViewModel(
                     AND TransactionLocation.Longitude<=?
                 """.trimIndent()
         return combine(
-            database.transactionDao
-                .getList(
-                    RoomRawQuery(query) {
-                        it.bindDouble(1, bottomRightLat)
-                        it.bindDouble(2, topLeftLat)
-                        it.bindDouble(3, bottomRightLon)
-                        it.bindDouble(4, topLeftLon)
-                    }
-                ),
             database.accountRepo.all,
             database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
             _dateFormatFlow
-        ) { transactions, accounts, currencies, dateFormat ->
+        ) { accounts, currencies, dateFormat ->
+            val transactions = mutableListOf<TransactionInfo>()
             val accountCurrencyMap =
                 accounts.associate { it.id to currencies[it.currencyId] }
-            Log.d("MapViewModel", "points for map ${transactions.size}")
-            transactions.map {
-                TransactionInfo(
-                    it.transaction.id,
-                    dateFormat.format(it.transaction.date),
-                    (accountCurrencyMap[it.transaction.accountId]
-                        ?: Currency.UNKNOWN).amountToText(
-                        it.transaction.amount
-                    ),
-                    it.location.latitude,
-                    it.location.longitude
-                )
+            database.statement(query) {
+                bindDouble(1, bottomRightLat)
+                bindDouble(2, topLeftLat)
+                bindDouble(3, bottomRightLon)
+                bindDouble(4, topLeftLon)
+
+                while (step()) {
+                    val transactionId = getText(0).toUUID()
+                    val date = DateTypeConverter.toDate(getText(1))!!
+                    val accountId = getText(2).toUUID()
+                    val amount = BigDecimalTypeConverter.toNullableBigDecimal(getDouble(3))
+                    val latitude = getDouble(4)
+                    val longitude = getDouble(5)
+                    val info = TransactionInfo(
+                        transactionId,
+                        dateFormat.format(date),
+                        (accountCurrencyMap[accountId]
+                            ?: Currency.UNKNOWN).amountToText(
+                            amount
+                        ),
+                        latitude,
+                        longitude
+                    )
+                    transactions.add(info)
+                }
             }
+            Log.d("MapViewModel", "points for map ${transactions.size}")
+            transactions
         }
     }
 

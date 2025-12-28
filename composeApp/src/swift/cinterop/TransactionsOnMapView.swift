@@ -119,11 +119,20 @@ import Foundation
         }
         .first as? ImageOverlay
         if (existingOverlay != nil) {
-            existingOverlay?.image = image
+            // existingOverlay?.image = image
+            existingOverlay?.update(image: image, rect: self.visibleMapRect)
+            self.renderer(for: existingOverlay!)?.setNeedsDisplay()
         } else {
             let overlay = ImageOverlay(image: image, rect: self.visibleMapRect)
             addOverlay(overlay)
         }
+        // Always recreate overlay since did not find a way to refresh an existing one
+        // let existingOverlays = overlays.filter {
+        //     $0 is ImageOverlay
+        // }
+        // removeOverlays(existingOverlays)
+        // let overlay = ImageOverlay(image: image, rect: self.visibleMapRect)
+        // addOverlay(overlay)
     }
 
     @objc public func clearAnnotations() {
