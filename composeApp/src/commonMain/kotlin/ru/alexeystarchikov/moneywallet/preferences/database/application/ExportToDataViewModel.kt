@@ -32,7 +32,7 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemPathSeparator
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataExport.CsvDataExporter
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.dataExport.buildExcelDataExporter
@@ -53,7 +53,7 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ExportToDataViewModel(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val exportPreferenceAccessor: DataExportPreferenceAccessor,
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,

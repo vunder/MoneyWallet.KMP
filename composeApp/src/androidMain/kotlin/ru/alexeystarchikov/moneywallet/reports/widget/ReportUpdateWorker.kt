@@ -17,7 +17,7 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
@@ -39,7 +39,7 @@ import java.lang.reflect.InvocationTargetException
 class ReportUpdateWorker(
     context: Context,
     workerParams: WorkerParameters,
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val reportConfigLoader: ReportConfigLoader,

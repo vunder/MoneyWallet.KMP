@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -16,7 +16,7 @@ import kotlin.uuid.Uuid
 
 @ExperimentalCoroutinesApi
 class AccountsListWidgetViewModel(
-    database: MoneyWalletDatabase,
+    database: IMoneyWalletDatabase,
     applicationPreferenceAccessor: ApplicationPreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory

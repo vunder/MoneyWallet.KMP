@@ -17,16 +17,16 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
@@ -39,7 +39,7 @@ import kotlin.uuid.Uuid
 
 @Stable
 class CurrencyViewModel(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository
 ) : ViewModel() {
     private var _currencyId: Uuid = emptyGuid()

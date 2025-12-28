@@ -27,7 +27,7 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -46,7 +46,7 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BudgetsViewModel(
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor
 ) : ViewModel() {
     private val weeklyDateFormat = LocalDateTime.Format {

@@ -41,7 +41,7 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
@@ -64,7 +64,7 @@ class DatabaseBackupProcessor(
     private val cloudStorageFactory: CloudStorageFactory,
     private val timeService: TimeService,
     private val fileManager: FileManager,
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val reportEnumerator: ReportEnumerator,
     private val storageProvider: CustomReportStorageProvider,
     private val syncPreferences: SynchronizationPreferenceAccessor,

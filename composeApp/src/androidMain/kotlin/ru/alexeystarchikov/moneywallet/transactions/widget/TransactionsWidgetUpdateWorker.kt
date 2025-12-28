@@ -16,7 +16,7 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -31,7 +31,7 @@ import kotlin.uuid.Uuid
 class TransactionsWidgetUpdateWorker(
     context: Context,
     workerParams: WorkerParameters,
-    private val database: MoneyWalletDatabase,
+    private val database: IMoneyWalletDatabase,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
