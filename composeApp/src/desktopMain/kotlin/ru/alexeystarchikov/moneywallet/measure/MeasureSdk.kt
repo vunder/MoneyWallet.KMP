@@ -4,7 +4,6 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -15,9 +14,10 @@ import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
+import kotlin.jvm.optionals.getOrDefault
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 @OptIn(FormatStringsInDatetimeFormats::class)
@@ -87,13 +87,22 @@ internal object MeasureSdk {
             logs["${it.key}.txt"] = it.value
         }
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
-            val response = httpClient.put("$baseUrl/events") {
+            httpClient.put("$baseUrl/events") {
                 setMeasureHeaders()
                 val event = createScreenEvent(screen, properties)
                 setBody(json.encodeToString(EventRequest(listOf(event))))
             }
-            Log.d("MeasureSdk", response.status.toString())
-            Log.d("MeasureSdk", response.bodyAsText())
+        }
+    }
+
+    suspend fun sendAppExit() {
+        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+            return
+
+        httpClient.put("$baseUrl/events") {
+            setMeasureHeaders()
+            val event = createExitAppEvent()
+            setBody(json.encodeToString(EventRequest(listOf(event))))
         }
     }
 
@@ -139,6 +148,25 @@ internal object MeasureSdk {
             sessionId = session,
             timestamp = formatter.format(currentLocalDateTime()),
             userTriggered = false,
+            attributes = createAttributes(),
+            userAttributes = fillUserAttributes(emptyMap())
+        )
+
+    private fun createExitAppEvent(): Event =
+        Event(
+            id = Uuid.new().toString(),
+            type = "app_exit",
+            appExit = ApplicationExitData(
+                reason = "REASON_USER_REQUESTED",
+                importance = "IMPORTANCE_FOREGROUND",
+                processName = ProcessHandle.current().info().arguments()
+                    .getOrDefault(arrayOf("unknown")).last(),
+                pid = ProcessHandle.current().pid().toString(),
+                timestamp = Clock.System.now().toEpochMilliseconds().toString()
+            ),
+            sessionId = session,
+            timestamp = formatter.format(currentLocalDateTime()),
+            userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
         )

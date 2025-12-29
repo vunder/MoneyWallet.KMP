@@ -67,6 +67,7 @@ fun main() {
     initKoin()
     val koin = KoinPlatform.getKoin()
     MeasureSdk.setHttpClient(koin.get<HttpClient>())
+    MeasureSdk.sendCrashReport(Throwable("123"), mapOf("1" to "2"))
     runBlocking {
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
         val language = appPrefs.languageFlow.first()
@@ -283,6 +284,9 @@ fun main() {
         }
         Window(
             onCloseRequest = {
+                runBlocking {
+                    MeasureSdk.sendAppExit()
+                }
                 exitApplication()
             },
             state = windowState,
