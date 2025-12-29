@@ -15,8 +15,6 @@ data class EventAttribute(
     val appId: String,
     @SerialName("thread_name")
     val threadName: String,
-    @SerialName("device_locale")
-    val deviceLocale: String
 ) {
     @SerialName("platform")
     val platform: String = "android"
@@ -41,4 +39,16 @@ data class EventAttribute(
 
     @SerialName("device_cpu_arch")
     val deviceCpuArch: String? = null
+
+    @SerialName("device_name")
+    val deviceName: String = "unknown"
+
+    @SerialName("device_model")
+    val deviceModel: String = "unknown"
+
+    @SerialName("device_manufacturer")
+    val deviceManufacturer: String = "unknown"
+
+    @SerialName("device_locale")
+    val deviceLocale: String = java.util.Locale.getDefault().toLanguageTag()
 }

@@ -45,6 +45,20 @@ internal object MeasureSdk {
 
     fun setHttpClient(client: HttpClient) {
         httpClient = client
+        startSession()
+    }
+
+    fun startSession() {
+        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+            return
+
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            httpClient.put("$baseUrl/events") {
+                setMeasureHeaders()
+                val event = createSessionsStartEvent()
+                setBody(json.encodeToString(EventRequest(listOf(event))))
+            }
+        }
     }
 
     fun sendCrashReport(error: Throwable, properties: Map<String, String>) {
@@ -118,14 +132,24 @@ internal object MeasureSdk {
             userAttributes = fillUserAttributes(properties)
         )
 
+    private fun createSessionsStartEvent(): Event =
+        Event(
+            id = Uuid.new().toString(),
+            type = "session_start",
+            sessionId = session,
+            timestamp = formatter.format(currentLocalDateTime()),
+            userTriggered = false,
+            attributes = createAttributes(),
+            userAttributes = fillUserAttributes(emptyMap())
+        )
+
     private fun createAttributes(): EventAttribute =
         EventAttribute(
             installationId = Uuid.new().toString(),
             appVersion = BuildKonfig.FullVersion,
             appBuild = BuildKonfig.VERSION_CODE.toString(),
             appId = BuildKonfig.APPLICATION_ID,
-            threadName = Thread.currentThread().name,
-            deviceLocale = java.util.Locale.getDefault().toLanguageTag()
+            threadName = Thread.currentThread().name
         )
 
     private fun fillUserAttributes(properties: Map<String, String>) = buildMap<String, String> {
