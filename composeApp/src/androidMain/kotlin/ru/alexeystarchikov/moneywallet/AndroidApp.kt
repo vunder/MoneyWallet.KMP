@@ -4,10 +4,6 @@ import android.app.Activity
 import android.app.Application
 import android.app.Application.ActivityLifecycleCallbacks
 import android.os.Bundle
-import com.microsoft.appcenter.AppCenter
-import com.microsoft.appcenter.analytics.Analytics
-import com.microsoft.appcenter.crashes.AbstractCrashesListener
-import com.microsoft.appcenter.crashes.Crashes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -113,16 +109,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         koin.waitAllStartJobs()
         koin.runOnKoinStarted {
         }
-
-        // AppCenter
-        Crashes.setListener(object : AbstractCrashesListener() {
-        })
-        AppCenter.start(
-            this,
-            BuildKonfig.APP_CENTER_SECRET,
-            Analytics::class.java,
-            Crashes::class.java
-        )
 
         runBlocking {
             val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()

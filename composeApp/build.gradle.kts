@@ -103,7 +103,7 @@ fun getVersionCode(): Int {
 
 val appVersionCode = getVersionCode()
 val appVersionSemantic = getSemanticVersion()
-val copyrightString = "Copyright © 2018-2025"
+val copyrightString = "Copyright © 2018-2026"
 
 file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
     .use { outputStream ->
@@ -229,10 +229,6 @@ kotlin {
 
             // MS Auth
             implementation(libs.msal)
-
-            //AppCenter
-            implementation(libs.appcenter.analytics)
-            implementation(libs.appcenter.crashes)
 
             // Measure
             implementation(libs.sh.measure.android)
@@ -539,13 +535,11 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.BOOLEAN, "IS_DEBUG_GRADLE_TASK", isDebugTask.toString())
     }
 
-    targetConfigs {
-//        // this name should be the same as target names you specified
-        create("android") {
-            val appCenterSecret = project.properties["APP_CENTER_SECRET_ANDROID"] as String
-            buildConfigField(FieldSpec.Type.STRING, "APP_CENTER_SECRET", appCenterSecret)
-        }
-    }
+//    targetConfigs {
+////        // this name should be the same as target names you specified
+//        create("android") {
+//        }
+//    }
 }
 
 val googleImplementation by configurations

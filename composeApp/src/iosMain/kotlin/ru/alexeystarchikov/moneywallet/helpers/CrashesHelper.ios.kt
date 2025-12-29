@@ -38,15 +38,18 @@ actual object CrashesHelper {
         val throwable: Throwable = Exception("Request error")
 
         Log.e("CrashesHelper", "Logging response", throwable)
-        AppTracker.trackErrorWithMeasure(
-            throwable,
-            properties.filter { it.value.isNotBlank() }
-        )
+        throwable.log(properties)
         AppTracker.trackEventWithMeasure(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
                 if (it.value.length > 256) it.value.substring(0..255) else it.value
             }
+        )
+        val description = buildDescription(throwable, properties)
+        AppTracker.trackErrorWithMeasure(
+            throwable,
+            properties.filter { it.value.isNotBlank() },
+            description
         )
     }
 
@@ -83,15 +86,18 @@ actual object CrashesHelper {
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
-        AppTracker.trackErrorWithMeasure(
-            throwable,
-            properties.filter { it.value.isNotBlank() }
-        )
+        throwable.log(properties)
         AppTracker.trackEventWithMeasure(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
                 if (it.value.length > 256) it.value.substring(0..255) else it.value
             }
+        )
+        val description = buildDescription(throwable, properties)
+        AppTracker.trackErrorWithMeasure(
+            throwable,
+            properties.filter { it.value.isNotBlank() },
+            description
         )
     }
 
@@ -143,6 +149,20 @@ actual object CrashesHelper {
         properties["Response description"] = this.status.description
         properties["Request method"] = this.request.method.value
     }
+
+    private fun Throwable.log(properties: MutableMap<String, String>) {
+        properties["stacktrace"] = this.stackTraceToString()
+        properties["javaClass"] = this::class.qualifiedName ?: ""
+    }
+
+    private fun buildDescription(throwable: Throwable, properties: MutableMap<String, String>) =
+        buildString {
+            append(throwable.message ?: "logError-Throwable")
+            properties["Source"]?.let {
+                append(" - ")
+                append(it)
+            }
+        }
 }
 
 fun MutableMap<String, String>.fillDeviceProperties() {

@@ -89,13 +89,15 @@ class ServerLicenseServiceImpl(private val client: HttpClient) : ServerLicenseSe
                 headers.append(HttpHeaders.Authorization, authHeader)
             }.body<DataResponse<LicenseStatusResponse>>()
         } catch (ex: Throwable) {
-            CrashesHelper.logError(ex, "PurchaseServiceImpl.licenseStatus")
+            if (!ex.cause.toString().contains("java.net.ConnectException"))
+                CrashesHelper.logError(ex, "PurchaseServiceImpl.licenseStatus")
             DataResponse(false, "500", ex.message ?: "error", null)
         }
 
     companion object {
         private val TAG = ServerLicenseServiceImpl::class.simpleName ?: ""
         private const val BASE_URL = "https://purchase-api.money-wallet.net/"
+
         //        private const val BASE_URL = "http://192.168.0.206:7000/"
         private const val HUAWEI = "${BASE_URL}purchase/huawei"
         private const val GOOGLE = "${BASE_URL}purchase/google"

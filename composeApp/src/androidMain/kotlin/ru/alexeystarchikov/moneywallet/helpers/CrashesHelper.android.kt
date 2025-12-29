@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.util.Log
-import com.microsoft.appcenter.crashes.Crashes
-import com.microsoft.appcenter.crashes.ingestion.models.ErrorAttachmentLog
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
@@ -35,33 +33,33 @@ actual object CrashesHelper {
             fillDeviceProperties()
             additionalProperties?.let { putAll(it) }
         }
-        val content = logResponse(response, properties)
+        response.logResponse(properties)
 
         val throwable: Throwable = Exception("Request error")
         throwable.stackTrace = Thread.currentThread().stackTrace
             .drop(2)
             .dropWhile { it.className == CrashesHelper::class.java.name }
             .toTypedArray()
-        val logs = if (content != null)
-            content //attachments.filterNotNull().union(content)
-        else
-            emptyList() //attachments.filterNotNull()
 
         Log.e("CrashesHelper", "Logging response", throwable)
-        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
         val attributes = AttributesBuilder().apply {
             properties
                 .filter { it.value.isNotBlank() }
                 .forEach { this.put(it.key, it.value) }
         }.build()
         Measure.trackHandledException(throwable, attributes)
+        throwable.log(properties)
         Measure.trackEvent(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
                 StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
             }
         )
-        Measure.trackBugReport("logError-HttpResponse", attributes = attributes)
+        val description = buildDescription(throwable, properties)
+        Measure.trackBugReport(
+            description = description,
+            attributes = attributes
+        )
     }
 
     @JvmStatic
@@ -94,65 +92,56 @@ actual object CrashesHelper {
         properties["message"] = throwable.message ?: ""
         properties["cause"] = throwable.cause?.toString() ?: ""
 
-        val logs = ArrayList<ErrorAttachmentLog>()// attachments.filterNotNull().toMutableList()
-
-        properties.filter { it.value.length > 126 }.forEach {
-            logs.add(ErrorAttachmentLog.attachmentWithText(it.value, "${it.key}.txt"))
-        }
-
         Log.e("CrashesHelper", "Logging error")
         Log.e(
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
-        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
         val attributes = AttributesBuilder().apply {
             properties
                 .filter { it.value.isNotBlank() }
                 .forEach { this.put(it.key, it.value) }
         }.build()
         Measure.trackHandledException(throwable, attributes)
+        throwable.log(properties)
         Measure.trackEvent(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
                 StringAttr(if (it.value.length > 256) it.value.substring(0..255) else it.value)
             }
         )
-        Measure.trackBugReport("logError-Throwable", attributes = attributes)
+        val description = buildDescription(throwable, properties)
+        Measure.trackBugReport(
+            description = description,
+            attributes = attributes
+        )
     }
 
-    private suspend fun logResponse(
-        response: HttpResponse,
+    private suspend fun HttpResponse.logResponse(
         properties: MutableMap<String, String>
-    ): List<ErrorAttachmentLog>? {
-        response.logParams(properties)
+    ) {//}: Map<String, String>? {
+        logParams(properties)
 
         var responseBody = ""
         try {
-            responseBody = response.bodyAsText()
+            responseBody = this.bodyAsText()
             properties["Response body"] = responseBody
         } catch (e: Exception) {
             properties["Response body"] = "<Cannot read body>: $e"
         }
         var requestBody = ""
-        if (response.request.content is OutgoingContent.ByteArrayContent) {
-            requestBody = (response.request.content as OutgoingContent.ByteArrayContent).bytes()
-                .toString(Charsets.UTF_8)
+        if (request.content is OutgoingContent.ByteArrayContent) {
+            requestBody = (request.content as OutgoingContent.ByteArrayContent).bytes()
+                .decodeToString()
             properties["Request body"] = requestBody
         }
-        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
-            listOfNotNull(
-                if (requestBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-                    requestBody,
-                    "request.txt"
-                ) else null,
-                if (responseBody.isNotBlank()) ErrorAttachmentLog.attachmentWithText(
-                    responseBody,
-                    "response.txt"
-                ) else null
-            )
-        else
-            null
+//        return if (responseBody.isNotBlank() || requestBody.isNotBlank())
+//            mapOf(
+//                "request.txt" to requestBody,
+//                "response.txt" to responseBody
+//            ).filter { it.value.isNotBlank() }
+//        else
+//            null
     }
 
     private fun HttpResponse.logParams(properties: MutableMap<String, String>) {
@@ -176,4 +165,18 @@ actual object CrashesHelper {
         properties["Response description"] = this.status.description
         properties["Request method"] = this.request.method.value
     }
+
+    private fun Throwable.log(properties: MutableMap<String, String>) {
+        properties["stacktrace"] = this.stackTrace.joinToString("\n")
+        properties["javaClass"] = this.javaClass.toString()
+    }
+
+    private fun buildDescription(throwable: Throwable, properties: MutableMap<String, String>) =
+        buildString {
+            append(throwable.message ?: "logError-Throwable")
+            properties["Source"]?.let {
+                append(" - ")
+                append(it)
+            }
+        }
 }

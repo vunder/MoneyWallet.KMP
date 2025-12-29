@@ -7,8 +7,8 @@ object AppTracker {
         { _, _ -> }
     private var _trackEventWithMeasure: (name: String, attributes: Map<String, String>) -> Unit =
         { _, _ -> }
-    private var _trackErrorWithMeasure: (error: Throwable, attributes: Map<String, String>) -> Unit =
-        { _, _ -> }
+    private var _trackErrorWithMeasure: (error: Throwable, attributes: Map<String, String>, description: String) -> Unit =
+        { _, _, _ -> }
     private var _trackScreenWithMeasure: (name: String, properties: Map<String, String>) -> Unit =
         { _, _ -> }
 
@@ -34,7 +34,7 @@ object AppTracker {
     }
 
     fun setTrackErrorWithMeasure(
-        callback: (error: Throwable, attributes: Map<String, String>) -> Unit
+        callback: (error: Throwable, attributes: Map<String, String>, description: String) -> Unit
     ) {
         _trackErrorWithMeasure = callback
     }
@@ -42,7 +42,6 @@ object AppTracker {
     fun setTrackScreenWithMeasure(callback: (name: String, properties: Map<String, String>) -> Unit) {
         _trackScreenWithMeasure = callback
     }
-
 
     fun measureStart() = _measureStart()
     fun measureStop() = _measureStop()
@@ -52,8 +51,12 @@ object AppTracker {
     fun trackEventWithMeasure(name: String, attributes: Map<String, String>) =
         _trackEventWithMeasure(name, attributes)
 
-    fun trackErrorWithMeasure(error: Throwable, attributes: Map<String, String>) =
-        _trackErrorWithMeasure(error, attributes)
+    fun trackErrorWithMeasure(
+        error: Throwable,
+        attributes: Map<String, String>,
+        description: String
+    ) =
+        _trackErrorWithMeasure(error, attributes, description)
 
     fun trackScreenWithMeasure(name: String, properties: Map<String, String>) =
         _trackScreenWithMeasure(name, properties)

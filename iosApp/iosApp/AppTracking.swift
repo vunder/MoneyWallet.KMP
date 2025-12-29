@@ -80,7 +80,7 @@ func registerAppTracking() {
             attributes: attrs
         )
     })
-    AppTracker.shared.setTrackErrorWithMeasure(callback: { (error: KotlinThrowable, attributes: [String: String]) -> Void in
+    AppTracker.shared.setTrackErrorWithMeasure(callback: { (error: KotlinThrowable, attributes: [String: String], description: String) -> Void in
         var attrs: [String: AttributeValue] = [:]
         for (key, value) in attributes {
             attrs[key] = AttributeValue.string(value)
@@ -90,7 +90,7 @@ func registerAppTracking() {
             attributes: attrs,
             collectStackTraces: true
         )
-        Measure.trackBugReport(description: error.message ?? "error", attributes: attrs)
+        Measure.trackBugReport(description: description, attributes: attrs)
     })
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         print("TrackScreenWithMeasure \(name)")

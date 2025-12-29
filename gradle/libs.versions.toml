@@ -11,7 +11,6 @@ biometric = "1.1.0"
 glance = "1.1.1"
 android-material = "1.13.0"
 measure-android-sdk = "0.15.1"
-appcenter = "5.0.6"
 startup-runtime = "1.2.0"
 work-runtime-ktx = "2.11.0"
 maps-compose = "6.12.2"
@@ -216,8 +215,6 @@ jxmapviewer2 = { module = "org.jxmapviewer:jxmapviewer2", version.ref = "jxmapvi
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
-appcenter-analytics = { module = "com.microsoft.appcenter:appcenter-analytics", version.ref = "appcenter" }
-appcenter-crashes = { module = "com.microsoft.appcenter:appcenter-crashes", version.ref = "appcenter" }
 
 # Tests
 test-kotlin = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }

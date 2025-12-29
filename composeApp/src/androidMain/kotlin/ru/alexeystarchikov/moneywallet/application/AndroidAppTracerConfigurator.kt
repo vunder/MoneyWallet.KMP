@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import android.content.Context
-import com.microsoft.appcenter.AppCenter
-import com.microsoft.appcenter.crashes.Crashes
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import sh.measure.android.Measure
 import sh.measure.android.config.MeasureConfig
@@ -10,9 +8,6 @@ import sh.measure.android.config.ScreenshotMaskLevel
 
 class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConfigurator {
     override fun init(analyticReports: Boolean, crashReports: Boolean) {
-        AppCenter.setEnabled(analyticReports && crashReports)
-        Crashes.setEnabled(crashReports)
-
         Measure.init(
             context,
             MeasureConfig(
@@ -53,14 +48,10 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
     }
 
     override fun stop() {
-        AppCenter.setEnabled(false)
-        Crashes.setEnabled(false)
-
         Measure.stop()
     }
 
     override fun setCrashReportEnabled(value: Boolean) {
-        Crashes.setEnabled(value)
         if (value)
             Measure.start()
         else
@@ -68,8 +59,6 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
     }
 
     override fun setAnalyticsEnabled(value: Boolean) {
-        AppCenter.setEnabled(value)
-
         Measure.stop()
         init(value, true)
         Measure.start()
