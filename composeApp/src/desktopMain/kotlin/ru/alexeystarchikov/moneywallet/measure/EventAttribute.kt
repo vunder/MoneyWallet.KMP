@@ -13,23 +13,32 @@ data class EventAttribute(
     val appBuild: String,
     @SerialName("app_unique_id")
     val appId: String,
-    val platform: String,
     @SerialName("thread_name")
     val threadName: String,
-    @SerialName("measure_sdk_version")
-    val measureSdkVersion: String,
-    @SerialName("os_name")
-    val osName: String,
-    @SerialName("os_version")
-    val osVersion: String,
-    @SerialName("network_type")
-    val networkType: String = "unknown",
-    @SerialName("network_provider")
-    val networkProvider: String = "unknown",
-    @SerialName("network_generation")
-    val networkGeneration: String = "unknown",
-    @SerialName("device_cpu_arch")
-    val deviceCpuArch: String,
     @SerialName("device_locale")
-    val deviceLocale: String? = null
-)
+    val deviceLocale: String
+) {
+    @SerialName("platform")
+    val platform: String = "android"
+
+    @SerialName("measure_sdk_version")
+    val measureSdkVersion: String = "0.9.2"
+
+    @SerialName("os_name")
+    val osName: String = "android"
+
+    @SerialName("os_version")
+    val osVersion: String = "0"
+
+    @SerialName("network_type")
+    val networkType: String = "unknown"
+
+    @SerialName("network_provider")
+    val networkProvider: String = "unknown"
+
+    @SerialName("network_generation")
+    val networkGeneration: String = "unknown"
+
+    @SerialName("device_cpu_arch")
+    val deviceCpuArch: String? = null
+}

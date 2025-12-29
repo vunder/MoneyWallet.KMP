@@ -25,6 +25,8 @@ internal object MeasureSdk {
     private lateinit var httpClient: HttpClient
     private val json = Json {
         prettyPrint = true
+        encodeDefaults = true
+        explicitNulls = false
     }
     private var baseUrl: String = ""
     private var apiKey: String = ""
@@ -100,7 +102,7 @@ internal object MeasureSdk {
 
     private fun HttpRequestBuilder.setMeasureHeaders() {
         headers["Authorization"] = "Bearer $apiKey"
-        headers["Content-Type"] = "multipart/form-data; boundary=SDKBoundary"
+        headers["Content-Type"] = "application/json"
         headers["msr-req-id"] = Uuid.random().toString()
     }
 
@@ -113,7 +115,7 @@ internal object MeasureSdk {
             timestamp = formatter.format(currentLocalDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
-            userAttributes = properties
+            userAttributes = fillUserAttributes(properties)
         )
 
     private fun createAttributes(): EventAttribute =
@@ -122,12 +124,15 @@ internal object MeasureSdk {
             appVersion = BuildKonfig.FullVersion,
             appBuild = BuildKonfig.VERSION_CODE.toString(),
             appId = BuildKonfig.APPLICATION_ID,
-            platform = "jvm",
             threadName = Thread.currentThread().name,
-            measureSdkVersion = "0.9.2",
-            osName = System.getProperty("os.name"),
-            osVersion = System.getProperty("os.version"),
-            deviceCpuArch = System.getProperty("os.arch"),
             deviceLocale = java.util.Locale.getDefault().toLanguageTag()
         )
+
+    private fun fillUserAttributes(properties: Map<String, String>) = buildMap<String, String> {
+        putAll(properties)
+
+        put("os-name", System.getProperty("os.name"))
+        put("os-version", System.getProperty("os.version"))
+        put("os-arch", System.getProperty("os.arch"))
+    }
 }
