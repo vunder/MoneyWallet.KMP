@@ -42,6 +42,7 @@ internal object MeasureSdk {
         }
     private val memoryUsageItems = ConcurrentLinkedDeque<Pair<Long, MemoryUsageAbsoluteData>>()
     private var memoryMonitoringThread: Thread? = null
+    private var metricsSenderThread: Thread? = null
 
     fun init(url: String, key: String) {
         baseUrl = url.trimEnd('/')
@@ -94,6 +95,7 @@ internal object MeasureSdk {
     }
 
     suspend fun sendAppExit() {
+        metricsSenderThread?.interrupt()
         memoryMonitoringThread?.interrupt()
 
         if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
@@ -101,6 +103,13 @@ internal object MeasureSdk {
 
         val event = createExitAppEvent()
         sendEventRequest(event)
+    }
+
+    suspend fun sendMetrics() {
+        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+            return
+
+        sendEventRequest()
     }
 
     private fun createExceptionEvent(error: Throwable, properties: Map<String, String>): Event =
@@ -208,15 +217,17 @@ internal object MeasureSdk {
         put("os-arch", System.getProperty("os.arch"))
     }
 
-    private suspend fun sendEventRequest(event: Event) {
+    private suspend fun sendEventRequest(event: Event? = null) {
         httpClient.put("$baseUrl/events") {
             setMeasureHeaders()
-            setBody(json.encodeToString(EventRequest(createMemoryUsageEvents() + event)))
+            setBody(json.encodeToString(EventRequest((createMemoryUsageEvents() + event).filterNotNull())))
         }
     }
 
     private fun startMemoryMonitoring() {
         memoryMonitoringThread = MemoryMonitoringThread(memoryUsageItems)
         memoryMonitoringThread?.start()
+        metricsSenderThread = MetricsPeriodicSender()
+        metricsSenderThread?.start()
     }
 }

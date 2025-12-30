@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import me.kosert.flowbus.GlobalBus
+import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import java.awt.Desktop
@@ -20,8 +21,8 @@ import kotlin.system.exitProcess
 class JVMAppServices : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
         if (Desktop.getDesktop().isSupported(Desktop.Action.MAIL)) {
-            val encodedSubject = URLEncoder.encode(subject, Charsets.UTF_8)
-            val encodedBody = URLEncoder.encode(body, Charsets.UTF_8)
+            val encodedSubject = UrlEncoderUtil.encode(subject)
+            val encodedBody = UrlEncoderUtil.encode(body)
             val emailUrl = "mailto:$receiver?subject=$encodedSubject&body=$encodedBody"
             val mailUri = URI(emailUrl)
             Desktop.getDesktop().mail(mailUri)
