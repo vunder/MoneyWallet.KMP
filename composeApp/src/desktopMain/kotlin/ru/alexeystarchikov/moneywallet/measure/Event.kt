@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class Event(
     val id: String,
-    val type: String = "exception",
+    val type: String,
 
     // Typed events data
     @SerialName("exception")
@@ -15,6 +15,8 @@ data class Event(
     val screenView: ScreenViewData? = null,
     @SerialName("app_exit")
     val appExit: ApplicationExitData? = null,
+    @SerialName("memory_usage_absolute")
+    val memoryUsageAbsolute: MemoryUsageAbsoluteData? = null,
 
     @SerialName("session_id")
     val sessionId: String,

@@ -9,15 +9,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
+import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
+import java.util.concurrent.ConcurrentLinkedDeque
 import kotlin.jvm.optionals.getOrDefault
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 @OptIn(FormatStringsInDatetimeFormats::class)
@@ -36,11 +40,14 @@ internal object MeasureSdk {
             byUnicodePattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS")
             char('Z')
         }
+    private val memoryUsageItems = ConcurrentLinkedDeque<Pair<Long, MemoryUsageAbsoluteData>>()
+    private var memoryMonitoringThread: Thread? = null
 
     fun init(url: String, key: String) {
         baseUrl = url
         apiKey = key
         session = Uuid.new().toString()
+        startMemoryMonitoring()
     }
 
     fun setHttpClient(client: HttpClient) {
@@ -53,11 +60,8 @@ internal object MeasureSdk {
             return
 
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
-            httpClient.put("$baseUrl/events") {
-                setMeasureHeaders()
-                val event = createSessionsStartEvent()
-                setBody(json.encodeToString(EventRequest(listOf(event))))
-            }
+            val event = createSessionsStartEvent()
+            sendEventRequest(event)
         }
     }
 
@@ -70,11 +74,8 @@ internal object MeasureSdk {
             logs["${it.key}.txt"] = it.value
         }
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
-            httpClient.put("$baseUrl/events") {
-                setMeasureHeaders()
-                val event = createExceptionEvent(error, properties)
-                setBody(json.encodeToString(EventRequest(listOf(event))))
-            }
+            val event = createExceptionEvent(error, properties)
+            sendEventRequest(event)
         }
     }
 
@@ -87,23 +88,19 @@ internal object MeasureSdk {
             logs["${it.key}.txt"] = it.value
         }
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
-            httpClient.put("$baseUrl/events") {
-                setMeasureHeaders()
-                val event = createScreenEvent(screen, properties)
-                setBody(json.encodeToString(EventRequest(listOf(event))))
-            }
+            val event = createScreenEvent(screen, properties)
+            sendEventRequest(event)
         }
     }
 
     suspend fun sendAppExit() {
+        memoryMonitoringThread?.interrupt()
+
         if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
             return
 
-        httpClient.put("$baseUrl/events") {
-            setMeasureHeaders()
-            val event = createExitAppEvent()
-            setBody(json.encodeToString(EventRequest(listOf(event))))
-        }
+        val event = createExitAppEvent()
+        sendEventRequest(event)
     }
 
     private fun createExceptionEvent(error: Throwable, properties: Map<String, String>): Event =
@@ -171,6 +168,29 @@ internal object MeasureSdk {
             userAttributes = fillUserAttributes(emptyMap())
         )
 
+    private fun createMemoryUsageEvents(): List<Event> {
+        val result = ArrayList<Event>()
+        while (memoryUsageItems.isNotEmpty()) {
+            val item = memoryUsageItems.pop()
+            result.add(
+                Event(
+                    id = Uuid.new().toString(),
+                    type = "memory_usage_absolute",
+                    memoryUsageAbsolute = item.second,
+                    sessionId = session,
+                    timestamp = formatter.format(
+                        Instant.fromEpochMilliseconds(item.first)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                    ),
+                    userTriggered = false,
+                    attributes = createAttributes(),
+                    userAttributes = fillUserAttributes(emptyMap())
+                )
+            )
+        }
+        return result
+    }
+
     private fun createAttributes(): EventAttribute =
         EventAttribute(
             installationId = Uuid.new().toString(),
@@ -186,5 +206,17 @@ internal object MeasureSdk {
         put("os-name", System.getProperty("os.name"))
         put("os-version", System.getProperty("os.version"))
         put("os-arch", System.getProperty("os.arch"))
+    }
+
+    private suspend fun sendEventRequest(event: Event) {
+        httpClient.put("$baseUrl/events") {
+            setMeasureHeaders()
+            setBody(json.encodeToString(EventRequest(createMemoryUsageEvents() + event)))
+        }
+    }
+
+    private fun startMemoryMonitoring() {
+        memoryMonitoringThread = MemoryMonitoringThread(memoryUsageItems)
+        memoryMonitoringThread?.start()
     }
 }
