@@ -25,10 +25,10 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.jordond.connectivity.Connectivity
 import io.github.vinceglb.filekit.FileKit
+import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
@@ -55,6 +55,7 @@ import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.measure.MeasureSdk
 import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.presentation.VersionUpdateDialog
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -62,8 +63,11 @@ import java.awt.Desktop
 
 @OptIn(FlowPreview::class)
 fun main() {
+    MeasureSdk.init(BuildKonfig.MEASURE_URL, BuildKonfig.MEASURE_KEY)
     initKoin()
     val koin = KoinPlatform.getKoin()
+    MeasureSdk.setHttpClient(koin.get<HttpClient>())
+    MeasureSdk.sendCrashReport(Throwable("123"), mapOf("1" to "2"))
     runBlocking {
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
         val language = appPrefs.languageFlow.first()
@@ -280,6 +284,9 @@ fun main() {
         }
         Window(
             onCloseRequest = {
+                runBlocking {
+                    MeasureSdk.sendAppExit()
+                }
                 exitApplication()
             },
             state = windowState,

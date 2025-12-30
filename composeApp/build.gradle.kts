@@ -535,6 +535,17 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.BOOLEAN, "IS_DEBUG_GRADLE_TASK", isDebugTask.toString())
     }
 
+    targetConfigs {
+//        // this name should be the same as target names you specified
+//        create("android") {
+//        }
+        create("desktop") {
+            val url = project.properties.getOrDefault("MEASURE_URL", "") as String
+            val key = project.properties.getOrDefault("MEASURE_KEY", "") as String
+            buildConfigField(FieldSpec.Type.STRING, "MEASURE_URL", url)
+            buildConfigField(FieldSpec.Type.STRING, "MEASURE_KEY", key)
+        }
+    }
 //    targetConfigs {
 ////        // this name should be the same as target names you specified
 //        create("android") {
