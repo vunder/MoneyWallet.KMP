@@ -2,8 +2,14 @@ package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -46,7 +52,10 @@ private val LOSS_COLOR = Color(0xFF, 0, 0, 0xCF)
 private val PROFIT_COLOR = Color(0, 0x80, 0, 0xCF)
 private val DIFF_COLOR = Color(0, 0, 0xFF, 0xCF)
 
-@OptIn(ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class)
+@OptIn(
+    ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class,
+    ExperimentalMaterial3Api::class
+)
 @Composable
 fun ProfitAndLossBarChartView(
     modifier: Modifier,
@@ -137,32 +146,50 @@ fun ProfitAndLossBarChartView(
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
                 item(date, 0f, data[dateIndex].profit.floatValue(false)) { _, _, plotItem ->
-                    DefaultBar(
-                        brush = SolidColor(PROFIT_COLOR),
-                        shape = RectangleShape,
-                        hoverElement = {
-                            Text(
-                                text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    )
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            TooltipAnchorPosition.Above
+                        ),
+                        tooltip = {
+                            PlainTooltip {
+                                Text(
+                                    text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        },
+                        state = rememberTooltipState()
+                    ) {
+                        DefaultBar(
+                            brush = SolidColor(PROFIT_COLOR),
+                            shape = RectangleShape
+                        )
+                    }
                 }
             }
         }
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
                 item(date, 0f, data[dateIndex].loss.floatValue(false)) { _, _, plotItem ->
-                    DefaultBar(
-                        brush = SolidColor(LOSS_COLOR),
-                        shape = RectangleShape,
-                        hoverElement = {
-                            Text(
-                                text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
-                                style = MaterialTheme.typography.labelSmall
-                            )
-                        }
-                    )
+                    TooltipBox(
+                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                            TooltipAnchorPosition.Below
+                        ),
+                        tooltip = {
+                            PlainTooltip {
+                                Text(
+                                    text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
+                                    style = MaterialTheme.typography.labelSmall
+                                )
+                            }
+                        },
+                        state = rememberTooltipState()
+                    ) {
+                        DefaultBar(
+                            brush = SolidColor(LOSS_COLOR),
+                            shape = RectangleShape
+                        )
+                    }
                 }
             }
         }
