@@ -44,7 +44,7 @@ internal object MeasureSdk {
     private var memoryMonitoringThread: Thread? = null
 
     fun init(url: String, key: String) {
-        baseUrl = url
+        baseUrl = url.trimEnd('/')
         apiKey = key
         session = Uuid.new().toString()
         startMemoryMonitoring()
