@@ -65,7 +65,7 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
         ) {
             SendAnalyticsComponent(
                 value = sendAnalytics,
-                enabled = crashReports.value && hasPermissions,
+                enabled = hasPermissions,
                 onChange = {
                     viewModel.setSendAnalytics(it)
                 }

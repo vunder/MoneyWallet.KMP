@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
@@ -32,9 +33,11 @@ internal object MeasureSdk {
         encodeDefaults = true
         explicitNulls = false
     }
-    private var baseUrl: String = ""
-    private var apiKey: String = ""
+    private val baseUrl = BuildKonfig.MEASURE_URL.trimEnd('/')
+    private val apiKey = BuildKonfig.MEASURE_KEY
     private var session: String = ""
+    private var _analytics = false
+    private var _crashes = false
     private val formatter =
         LocalDateTime.Format {
             byUnicodePattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS")
@@ -44,22 +47,51 @@ internal object MeasureSdk {
     private var memoryMonitoringThread: Thread? = null
     private var metricsSenderThread: Thread? = null
 
-    fun init(url: String, key: String) {
-        baseUrl = url.trimEnd('/')
-        apiKey = key
-        session = Uuid.new().toString()
-        startMemoryMonitoring()
+    fun setAnalytics(allowed: Boolean) {
+        if (allowed) {
+            if (session.isEmpty()) {
+                startSession()
+            }
+            startMemoryMonitoring()
+        } else {
+            // Sending pending memory events
+            runBlocking {
+                sendMetrics()
+            }
+            stopMemoryMonitoring()
+            if (!_crashes) {
+                session = ""
+            }
+        }
+        _analytics = allowed
     }
 
-    fun setHttpClient(client: HttpClient) {
+    fun setCrashes(allowed: Boolean) {
+        _crashes = allowed
+        if (_crashes) {
+            if (session.isEmpty()) {
+                startSession()
+            }
+        } else {
+            // Sending pending memory events
+            runBlocking {
+                sendMetrics()
+            }
+            if (!_analytics) {
+                session = ""
+            }
+        }
+    }
+
+    internal fun setHttpClient(client: HttpClient) {
         httpClient = client
-        startSession()
     }
 
-    fun startSession() {
-        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+    private fun startSession() {
+        if (!::httpClient.isInitialized)
             return
 
+        session = Uuid.new().toString()
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             val event = createSessionsStartEvent()
             sendEventRequest(event)
@@ -67,7 +99,7 @@ internal object MeasureSdk {
     }
 
     fun sendCrashReport(error: Throwable, properties: Map<String, String>) {
-        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+        if (!::httpClient.isInitialized || !_crashes || session.isEmpty())
             return
 
         val logs = mutableMapOf<String, String>()
@@ -81,7 +113,7 @@ internal object MeasureSdk {
     }
 
     fun sendScreenView(screen: String, properties: Map<String, String>) {
-        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+        if (!::httpClient.isInitialized || !_analytics || session.isEmpty())
             return
 
         val logs = mutableMapOf<String, String>()
@@ -95,10 +127,8 @@ internal object MeasureSdk {
     }
 
     suspend fun sendAppExit() {
-        metricsSenderThread?.interrupt()
-        memoryMonitoringThread?.interrupt()
-
-        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+        stopMemoryMonitoring()
+        if (!::httpClient.isInitialized || !_analytics || session.isEmpty())
             return
 
         val event = createExitAppEvent()
@@ -106,8 +136,10 @@ internal object MeasureSdk {
     }
 
     suspend fun sendMetrics() {
-        if (!::httpClient.isInitialized || baseUrl.isEmpty() || apiKey.isEmpty())
+        if (!::httpClient.isInitialized || !_analytics || session.isEmpty()) {
+            memoryUsageItems.clear()
             return
+        }
 
         sendEventRequest()
     }
@@ -225,9 +257,21 @@ internal object MeasureSdk {
     }
 
     private fun startMemoryMonitoring() {
+        if (memoryMonitoringThread != null && memoryMonitoringThread?.isInterrupted == false)
+            return
+
+        memoryUsageItems.clear()
         memoryMonitoringThread = MemoryMonitoringThread(memoryUsageItems)
         memoryMonitoringThread?.start()
-        metricsSenderThread = MetricsPeriodicSender()
+        metricsSenderThread = MetricsPeriodicSenderThread()
         metricsSenderThread?.start()
+    }
+
+    private fun stopMemoryMonitoring() {
+        memoryUsageItems.clear()
+        metricsSenderThread?.interrupt()
+        metricsSenderThread = null
+        memoryMonitoringThread?.interrupt()
+        memoryMonitoringThread = null
     }
 }

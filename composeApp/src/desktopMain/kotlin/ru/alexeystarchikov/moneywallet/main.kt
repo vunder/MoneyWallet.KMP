@@ -47,6 +47,7 @@ import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.AppVersionUpdateSuggestion
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -63,11 +64,8 @@ import java.awt.Desktop
 
 @OptIn(FlowPreview::class)
 fun main() {
-    MeasureSdk.init(BuildKonfig.MEASURE_URL, BuildKonfig.MEASURE_KEY)
     initKoin()
     val koin = KoinPlatform.getKoin()
-    MeasureSdk.setHttpClient(koin.get<HttpClient>())
-    MeasureSdk.sendCrashReport(Throwable("123"), mapOf("1" to "2"))
     runBlocking {
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
         val language = appPrefs.languageFlow.first()
@@ -75,6 +73,12 @@ fun main() {
             val parts = language.split('-')
             java.util.Locale.setDefault(java.util.Locale(parts[0], parts[1]))
         }
+        // Analytics
+        val analyticsPreferenceAccessor = koin.get<AnalyticsPreferenceAccessor>()
+        val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
+        val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
+        val appTracerConfigurator = koin.get<AppTracerConfigurator>()
+        appTracerConfigurator.init(analyticReports, crashReports)
     }
 
 //    System.setProperty(

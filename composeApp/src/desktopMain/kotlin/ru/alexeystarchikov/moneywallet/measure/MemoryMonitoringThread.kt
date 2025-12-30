@@ -22,7 +22,10 @@ internal class MemoryMonitoringThread(
 //            Log.d("MemoryMonitoringThread", "maxMemory=${runtime.maxMemory() / 1024}Kb totalMemory=${runtime.totalMemory() / 1024}Kb freeMemory=${runtime.freeMemory() / 1024}Kb")
             lastTimestamp = clock
             queue.push(clock to memoryUsage)
-            sleep(2000)
+            try {
+                sleep(2000)
+            } catch (_: Throwable) {
+            }
         }
     }
 }
