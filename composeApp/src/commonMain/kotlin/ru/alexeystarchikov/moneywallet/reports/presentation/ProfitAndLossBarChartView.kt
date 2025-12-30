@@ -136,13 +136,13 @@ fun ProfitAndLossBarChartView(
     ) {
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
-                item(date, 0f, data[dateIndex].profit.floatValue(false)) { _, _, _ ->
+                item(date, 0f, data[dateIndex].profit.floatValue(false)) { _, _, plotItem ->
                     DefaultBar(
                         brush = SolidColor(PROFIT_COLOR),
                         shape = RectangleShape,
                         hoverElement = {
                             Text(
-                                text = data[dateIndex].profitText,
+                                text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -152,13 +152,13 @@ fun ProfitAndLossBarChartView(
         }
         VerticalBarPlot {
             dates.forEachIndexed { dateIndex, date ->
-                item(date, 0f, data[dateIndex].loss.floatValue(false)) { _, _, _ ->
+                item(date, 0f, data[dateIndex].loss.floatValue(false)) { _, _, plotItem ->
                     DefaultBar(
                         brush = SolidColor(LOSS_COLOR),
                         shape = RectangleShape,
                         hoverElement = {
                             Text(
-                                text = data[dateIndex].lossText,
+                                text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
