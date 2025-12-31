@@ -3,8 +3,14 @@ package ru.alexeystarchikov.moneywallet.reports.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -32,7 +38,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
 
-@OptIn(ExperimentalKoalaPlotApi::class)
+@OptIn(ExperimentalKoalaPlotApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun DynamicsInCategoriesBarChartView(
     modifier: Modifier,
@@ -121,34 +127,43 @@ fun DynamicsInCategoriesBarChartView(
                                 0f,
                                 categoryItem.months[monthIndex].Value.abs().toFloat()
                             ) { _, _, _ ->
-                                DefaultBar(
-                                    brush = SolidColor(colors[monthIndex % colors.size]),
-                                    shape = RectangleShape,
-                                    hoverElement = {
-                                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                            Text(
-                                                text = categoryItem.months[monthIndex].Title,
-                                                style = MaterialTheme.typography.labelMedium,
-                                                fontWeight = FontWeight.Bold
-                                            )
-                                            Text(
-                                                text = categoryItem.months[monthIndex].ValueText,
-                                                style = MaterialTheme.typography.bodyMedium
-                                            )
-                                            if (categoryItem.months[monthIndex].amountChangeText.isNotEmpty()) {
+                                TooltipBox(
+                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                        TooltipAnchorPosition.Above
+                                    ),
+                                    tooltip = {
+                                        PlainTooltip {
+                                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                                 Text(
-                                                    text = "${categoryItem.months[monthIndex].amountChangeText} (${categoryItem.months[monthIndex].percentageChangeText})",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color =
-                                                        if (categoryItem.months[monthIndex].isPositive)
-                                                            ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
-                                                        else
-                                                            ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                                                    text = categoryItem.months[monthIndex].Title,
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold
                                                 )
+                                                Text(
+                                                    text = categoryItem.months[monthIndex].ValueText,
+                                                    style = MaterialTheme.typography.bodyMedium
+                                                )
+                                                if (categoryItem.months[monthIndex].amountChangeText.isNotEmpty()) {
+                                                    Text(
+                                                        text = "${categoryItem.months[monthIndex].amountChangeText} (${categoryItem.months[monthIndex].percentageChangeText})",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color =
+                                                            if (categoryItem.months[monthIndex].isPositive)
+                                                                ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                            else
+                                                                ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+                                                    )
+                                                }
                                             }
                                         }
-                                    }
-                                )
+                                    },
+                                    state = rememberTooltipState()
+                                ) {
+                                    DefaultBar(
+                                        brush = SolidColor(colors[monthIndex % colors.size]),
+                                        shape = RectangleShape
+                                    )
+                                }
                             }
                         }
                     }
