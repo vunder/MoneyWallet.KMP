@@ -9,7 +9,10 @@ import kotlinx.coroutines.flow.onSubscription
 import platform.CoreLocation.CLLocation
 import platform.CoreLocation.CLLocationManager
 import platform.CoreLocation.CLLocationManagerDelegateProtocol
-import platform.CoreLocation.kCLLocationAccuracyBest
+import platform.CoreLocation.CLLocationUpdater
+import platform.CoreLocation.kCLDistanceFilterNone
+import platform.CoreLocation.kCLLocationAccuracyBestForNavigation
+import platform.Foundation.NSError
 import platform.darwin.NSObject
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.Location
@@ -19,7 +22,9 @@ import kotlin.concurrent.atomics.ExperimentalAtomicApi
 @OptIn(ExperimentalAtomicApi::class, ExperimentalForeignApi::class)
 class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObserver {
     private val locationManager = CLLocationManager().apply {
-        desiredAccuracy = kCLLocationAccuracyBest
+        desiredAccuracy = kCLLocationAccuracyBestForNavigation
+        pausesLocationUpdatesAutomatically = false
+        distanceFilter = kCLDistanceFilterNone
     }
     private var temporaryValue = false
     private val tracking = kotlin.concurrent.atomics.AtomicBoolean(false)
