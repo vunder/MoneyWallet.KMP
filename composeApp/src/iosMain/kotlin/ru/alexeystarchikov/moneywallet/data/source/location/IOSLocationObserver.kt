@@ -14,6 +14,7 @@ import platform.CoreLocation.kCLDistanceFilterNone
 import platform.CoreLocation.kCLLocationAccuracyBestForNavigation
 import platform.Foundation.NSError
 import platform.darwin.NSObject
+import platform.darwin.dispatch_get_main_queue
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
@@ -31,6 +32,7 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
     private val _locationFlow = MutableSharedFlow<Location?>(1)
     private var _subscribers = 0
     private var _checkLastKnowLocation = false
+    private var locationUpdater: CLLocationUpdater? = null
 
     override var checkLastKnowLocation: Boolean
         get() = _checkLastKnowLocation
@@ -87,9 +89,35 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
 
     private fun startLocationTracking() {
         Log.d("IOSLocationObserver", "startLocationTracking")
-        locationManager.delegate = LocationDelegate(_locationFlow)
-        locationManager.startUpdatingLocation()
-        Log.d("IOSLocationObserver", "startLocationTracking started")
+//        locationManager.delegate = LocationDelegate(_locationFlow)
+//        locationManager.startUpdatingLocation()
+        locationUpdater =
+            CLLocationUpdater.liveUpdaterWithQueue(dispatch_get_main_queue()) { locationUpdate ->
+                Log.d("IOSLocationObserver", "CLLocationUpdater.liveUpdaterWithQueue")
+                locationUpdate?.location?.let { location ->
+                    location.coordinate.useContents {
+                        _locationFlow.tryEmit(
+                            Location(
+                                latitude = this.latitude,
+                                longitude = this.longitude,
+                                altitude = location.altitude,
+                                accuracy = location.horizontalAccuracy,
+                                verticalAccuracyMeters = location.verticalAccuracy,
+                                source = LocationSourceEnum.Satellite.toString(),
+//                    source = when (this.location!!.provider) {
+//                        LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite.toString()
+//                        LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular.toString()
+//                        "fused" -> LocationSourceEnum.Unknown.toString()
+//                        else -> LocationSourceEnum.Unknown.toString()
+//                    }
+                            )
+                        )
+                    }
+                }
+
+            }
+        locationUpdater?.resume()
+        Log.d("IOSLocationObserver", "startLocationTracking started $locationUpdater")
     }
 
     private fun unTrackLocation() {
@@ -104,6 +132,7 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
         Log.d("IOSLocationObserver", "stopLocationTracking")
         locationManager.delegate = null
         locationManager.stopUpdatingLocation()
+        locationUpdater?.invalidate()
     }
 
     internal class LocationDelegate(
@@ -131,6 +160,23 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
                     )
                 }
             }
+        }
+
+        override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) {
+            Log.d(
+                "IOSLocationObserver",
+                "CLLocationManagerDelegateProtocol didFailWithError $didFailWithError"
+            )
+        }
+
+        override fun locationManager(
+            manager: CLLocationManager,
+            didFinishDeferredUpdatesWithError: NSError?
+        ) {
+            Log.d(
+                "IOSLocationObserver",
+                "CLLocationManagerDelegateProtocol didFinishDeferredUpdatesWithError $didFinishDeferredUpdatesWithError"
+            )
         }
     }
 }
