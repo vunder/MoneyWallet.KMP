@@ -19,6 +19,8 @@ data class Event(
     val memoryUsage: MemoryUsageData? = null,
     @SerialName("memory_usage_absolute")
     val memoryUsageAbsolute: MemoryUsageAbsoluteData? = null,
+    @SerialName("cpu_usage")
+    val cpuUsage: CpuUsageData? = null,
 
     @SerialName("session_id")
     val sessionId: String,

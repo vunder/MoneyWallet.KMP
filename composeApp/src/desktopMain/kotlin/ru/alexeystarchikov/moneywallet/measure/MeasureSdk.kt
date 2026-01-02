@@ -44,7 +44,9 @@ internal object MeasureSdk {
             char('Z')
         }
     private val memoryUsageItems = ConcurrentLinkedDeque<Pair<Long, MemoryUsageData>>()
+    private val cpuUsageItems = ConcurrentLinkedDeque<Pair<Long, CpuUsageData>>()
     private var memoryMonitoringThread: Thread? = null
+    private var cpuMonitoringThread: Thread? = null
     private var metricsSenderThread: Thread? = null
 
     fun setAnalytics(allowed: Boolean) {
@@ -138,6 +140,7 @@ internal object MeasureSdk {
     suspend fun sendMetrics() {
         if (!::httpClient.isInitialized || !_analytics || session.isEmpty()) {
             memoryUsageItems.clear()
+            cpuUsageItems.clear()
             return
         }
 
@@ -229,6 +232,25 @@ internal object MeasureSdk {
                 )
             )
         }
+        cpuUsageItems.clear()
+        while (cpuUsageItems.isNotEmpty()) {
+            val item = cpuUsageItems.pop()
+            result.add(
+                Event(
+                    id = Uuid.new().toString(),
+                    type = "cpu_usage",
+                    cpuUsage = item.second,
+                    sessionId = session,
+                    timestamp = formatter.format(
+                        Instant.fromEpochMilliseconds(item.first)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                    ),
+                    userTriggered = false,
+                    attributes = createAttributes(),
+                    userAttributes = fillUserAttributes(emptyMap())
+                )
+            )
+        }
         return result
     }
 
@@ -261,17 +283,24 @@ internal object MeasureSdk {
             return
 
         memoryUsageItems.clear()
-        memoryMonitoringThread = MemoryMonitoringThread(memoryUsageItems)
+        cpuUsageItems.clear()
+        memoryMonitoringThread =
+            MemoryMonitoringThread(memoryUsageItems, DefaultMemoryReader(Runtime.getRuntime()))
         memoryMonitoringThread?.start()
+        cpuMonitoringThread = CpuMonitoringThread(cpuUsageItems, DefaultCpuReader())
+        cpuMonitoringThread?.start()
         metricsSenderThread = MetricsPeriodicSenderThread()
         metricsSenderThread?.start()
     }
 
     private fun stopMetricsMonitoring() {
         memoryUsageItems.clear()
+        cpuUsageItems.clear()
         metricsSenderThread?.interrupt()
         metricsSenderThread = null
         memoryMonitoringThread?.interrupt()
         memoryMonitoringThread = null
+        cpuMonitoringThread?.interrupt()
+        cpuMonitoringThread = null
     }
 }
