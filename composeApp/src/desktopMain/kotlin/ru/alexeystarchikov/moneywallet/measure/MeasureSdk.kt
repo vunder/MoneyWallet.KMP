@@ -43,7 +43,7 @@ internal object MeasureSdk {
             byUnicodePattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS")
             char('Z')
         }
-    private val memoryUsageItems = ConcurrentLinkedDeque<Pair<Long, MemoryUsageAbsoluteData>>()
+    private val memoryUsageItems = ConcurrentLinkedDeque<Pair<Long, MemoryUsageData>>()
     private var memoryMonitoringThread: Thread? = null
     private var metricsSenderThread: Thread? = null
 
@@ -52,13 +52,13 @@ internal object MeasureSdk {
             if (session.isEmpty()) {
                 startSession()
             }
-            startMemoryMonitoring()
+            startMetricsMonitoring()
         } else {
             // Sending pending memory events
             runBlocking {
                 sendMetrics()
             }
-            stopMemoryMonitoring()
+            stopMetricsMonitoring()
             if (!_crashes) {
                 session = ""
             }
@@ -127,7 +127,7 @@ internal object MeasureSdk {
     }
 
     suspend fun sendAppExit() {
-        stopMemoryMonitoring()
+        stopMetricsMonitoring()
         if (!::httpClient.isInitialized || !_analytics || session.isEmpty())
             return
 
@@ -209,15 +209,15 @@ internal object MeasureSdk {
             userAttributes = fillUserAttributes(emptyMap())
         )
 
-    private fun createMemoryUsageEvents(): List<Event> {
+    private fun createMetricsEvents(): List<Event> {
         val result = ArrayList<Event>()
         while (memoryUsageItems.isNotEmpty()) {
             val item = memoryUsageItems.pop()
             result.add(
                 Event(
                     id = Uuid.new().toString(),
-                    type = "memory_usage_absolute",
-                    memoryUsageAbsolute = item.second,
+                    type = "memory_usage",
+                    memoryUsage = item.second,
                     sessionId = session,
                     timestamp = formatter.format(
                         Instant.fromEpochMilliseconds(item.first)
@@ -252,11 +252,11 @@ internal object MeasureSdk {
     private suspend fun sendEventRequest(event: Event? = null) {
         httpClient.put("$baseUrl/events") {
             setMeasureHeaders()
-            setBody(json.encodeToString(EventRequest((createMemoryUsageEvents() + event).filterNotNull())))
+            setBody(json.encodeToString(EventRequest((createMetricsEvents() + event).filterNotNull())))
         }
     }
 
-    private fun startMemoryMonitoring() {
+    private fun startMetricsMonitoring() {
         if (memoryMonitoringThread != null && memoryMonitoringThread?.isInterrupted == false)
             return
 
@@ -267,7 +267,7 @@ internal object MeasureSdk {
         metricsSenderThread?.start()
     }
 
-    private fun stopMemoryMonitoring() {
+    private fun stopMetricsMonitoring() {
         memoryUsageItems.clear()
         metricsSenderThread?.interrupt()
         metricsSenderThread = null

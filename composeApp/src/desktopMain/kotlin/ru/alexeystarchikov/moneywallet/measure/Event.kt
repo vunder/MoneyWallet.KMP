@@ -15,6 +15,8 @@ data class Event(
     val screenView: ScreenViewData? = null,
     @SerialName("app_exit")
     val appExit: ApplicationExitData? = null,
+    @SerialName("memory_usage")
+    val memoryUsage: MemoryUsageData? = null,
     @SerialName("memory_usage_absolute")
     val memoryUsageAbsolute: MemoryUsageAbsoluteData? = null,
 

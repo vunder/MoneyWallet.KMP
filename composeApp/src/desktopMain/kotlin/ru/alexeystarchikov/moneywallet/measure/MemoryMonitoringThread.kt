@@ -1,31 +1,39 @@
 package ru.alexeystarchikov.moneywallet.measure
 
-import ru.alexeystarchikov.moneywallet.Log
 import java.util.concurrent.ConcurrentLinkedDeque
 import kotlin.time.Clock
 
 internal class MemoryMonitoringThread(
-    private val queue: ConcurrentLinkedDeque<Pair<Long, MemoryUsageAbsoluteData>>
+    private val queue: ConcurrentLinkedDeque<Pair<Long, MemoryUsageData>>,
+    private val memoryReader: MemoryReader
 ) : Thread() {
-    private val runtime = Runtime.getRuntime()
     private var lastTimestamp = 0L
 
     override fun run() {
         while (isAlive && !isInterrupted) {
             val clock = Clock.System.now().toEpochMilliseconds()
-            val memoryUsage = MemoryUsageAbsoluteData(
-                maxMemory = runtime.maxMemory() / 1024,
-                usedMemory = (runtime.totalMemory() - runtime.freeMemory()) / 1024,
+            val memoryUsage = MemoryUsageData(
+                javaMaxHeap = memoryReader.maxHeapSize(),
+                javaTotalHeap = memoryReader.totalHeapSize(),
+                javaFreeHeap = memoryReader.freeHeapSize(),
+                totalPss = 0,
+                rss = memoryReader.rss(),
+                nativeTotalHeap = memoryReader.nativeTotalHeapSize(),
+                nativeFreeHeap = memoryReader.nativeFreeHeapSize(),
                 interval = if (lastTimestamp == 0L) 0 else clock - lastTimestamp
             )
 //            Log.d("MemoryMonitoringThread", "maxMemory=${memoryUsage.maxMemory}Kb usedMemory=${memoryUsage.usedMemory}Kb")
-//            Log.d("MemoryMonitoringThread", "maxMemory=${runtime.maxMemory() / 1024}Kb totalMemory=${runtime.totalMemory() / 1024}Kb freeMemory=${runtime.freeMemory() / 1024}Kb")
+//            Log.d("MemoryMonitoringThread", "maxMemory=${runtime.maxMemory() / BYTES_TO_KB_FACTOR}Kb totalMemory=${runtime.totalMemory() / BYTES_TO_KB_FACTOR}Kb freeMemory=${runtime.freeMemory() / BYTES_TO_KB_FACTOR}Kb")
             lastTimestamp = clock
             queue.push(clock to memoryUsage)
             try {
-                sleep(2000)
+                sleep(MEMORY_TRACKING_INTERVAL)
             } catch (_: Throwable) {
             }
         }
+    }
+
+    companion object {
+        const val MEMORY_TRACKING_INTERVAL = 2000L
     }
 }

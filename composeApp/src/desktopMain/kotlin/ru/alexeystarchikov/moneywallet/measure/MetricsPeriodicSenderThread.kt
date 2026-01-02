@@ -6,7 +6,7 @@ internal class MetricsPeriodicSenderThread : Thread() {
     override fun run() {
         while (isAlive && !isInterrupted) {
             try {
-                sleep(30_000)
+                sleep(METRICS_SENDING_INTERVAL)
             } catch (_: Throwable) {
             }
             if (isAlive && !isInterrupted) {
@@ -15,5 +15,9 @@ internal class MetricsPeriodicSenderThread : Thread() {
                 }
             }
         }
+    }
+
+    companion object {
+        const val METRICS_SENDING_INTERVAL = 30_000L;
     }
 }
