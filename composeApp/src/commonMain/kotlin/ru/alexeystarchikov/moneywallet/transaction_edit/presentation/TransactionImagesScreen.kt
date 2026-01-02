@@ -29,6 +29,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -65,7 +66,6 @@ import moneywallet.composeapp.generated.resources.transaction_editor_images_dele
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
@@ -76,6 +76,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionImageData
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -279,7 +280,10 @@ fun TransactionImagesScreen(
             )
         }
 
-        val isPortraitOrientation = currentComposePlatform.isPortrait()
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+        val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
+        val isPortraitOrientation =
+            deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT || deviceConfiguration == DeviceConfiguration.TABLET_PORTRAIT
         val haptics = LocalHapticFeedback.current
         val fileManager = koinInject<FileManager>()
         val appServices = koinInject<AppServices>()

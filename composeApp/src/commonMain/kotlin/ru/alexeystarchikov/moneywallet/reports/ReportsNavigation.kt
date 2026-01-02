@@ -35,7 +35,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
-import androidx.window.core.layout.WindowWidthSizeClass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import moneywallet.composeapp.generated.resources.Res
@@ -61,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScre
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(navController: NavController) {
@@ -132,7 +132,6 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
         val reportDetailsViewModel =
             koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = backStackEntry)
 
-        val windowInfo = currentWindowAdaptiveInfo()
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
 //            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
 //        ) {
@@ -142,7 +141,9 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
 //            }
 //        }
 
-        if (windowInfo.windowPosture.isTabletop || (windowInfo.windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED)) {
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+        val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
+        if (deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE || deviceConfiguration == DeviceConfiguration.DESKTOP) {
             val rootEntry = remember(backStackEntry) {
                 try {
                     navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()

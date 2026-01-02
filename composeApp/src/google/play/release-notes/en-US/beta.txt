@@ -1,2 +1,3 @@
-Fixed Microsfot cloud sign-in
+Fixed Microsoft cloud sign-in
+Tooltips in Profit&Loss and Dynamics in Catgories report
 Bug fixes

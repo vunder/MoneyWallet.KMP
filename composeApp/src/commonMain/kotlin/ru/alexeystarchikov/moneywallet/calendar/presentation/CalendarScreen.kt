@@ -13,6 +13,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -21,7 +22,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import com.kizitonwose.calendar.compose.rememberCalendarState
 import com.kizitonwose.calendar.core.now
@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.LocalDateSaver
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
 
 @Composable
@@ -88,8 +89,13 @@ fun CalendarScreen(
             viewModel.listOfTransactionsCollections.collectAsState(TransactionsCollection())
 
         val screenModifier = Modifier.padding(innerPaddings)
-        val configuration = LocalWindowInfo.current
-        if (configuration.containerSize.width > 1200) {
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+        val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
+        if (
+            deviceConfiguration == DeviceConfiguration.MOBILE_LANDSCAPE
+            || deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE
+            || deviceConfiguration == DeviceConfiguration.DESKTOP
+        ) {
             Row(modifier = screenModifier) {
                 Column(modifier = Modifier.weight(0.5f)) {
                     DaysOfWeekTitle(modifier = Modifier.fillMaxWidth())

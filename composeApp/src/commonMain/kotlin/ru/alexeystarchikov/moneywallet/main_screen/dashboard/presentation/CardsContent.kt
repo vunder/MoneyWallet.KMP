@@ -4,30 +4,33 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.review_week_text
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.ExpenseCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.IncomeCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.TotalCard
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 
 @Composable
 fun CardsContent(
     state: State<DashboardValuesState>,
     onCardClick: (ReviewType) -> Unit
 ) {
+    val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
     Column(Modifier.fillMaxWidth()) {
-        if (currentComposePlatform.isPortrait()) {
+        if (deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT || deviceConfiguration == DeviceConfiguration.TABLET_PORTRAIT) {
             PortraitCards(state = state.value, onCardClick = onCardClick)
         } else {
             LandscapeCards(state = state.value, onCardClick = onCardClick)

@@ -8,18 +8,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.loan_calculator_loan_price
 import moneywallet.composeapp.generated.resources.loan_calculator_monthly_payment
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 
 @Composable
 fun OptionsContent(
@@ -40,7 +41,9 @@ fun OptionsContent(
             onChange = onLoanAmountTextChange
         )
 
-        if (currentComposePlatform.isPortrait()) {
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+        val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
+        if (deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT || deviceConfiguration == DeviceConfiguration.TABLET_PORTRAIT) {
             Row(modifier = Modifier.fillMaxWidth()) {
                 MonthsCountField(
                     modifier = Modifier.weight(1f),
@@ -68,14 +71,14 @@ fun OptionsContent(
 
         Spacer(modifier = Modifier.padding(4.dp))
 
-        if (currentComposePlatform.isPortrait()) {
-            horizontalLoanResults(
+        if (deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT || deviceConfiguration == DeviceConfiguration.TABLET_PORTRAIT) {
+            HorizontalLoanResults(
                 modifier = Modifier.fillMaxWidth(),
                 paymentText = paymentText,
                 priceText = priceText
             )
         } else {
-            verticalLoanResults(
+            VerticalLoanResults(
                 modifier = Modifier.fillMaxWidth(),
                 paymentText = paymentText,
                 priceText = priceText
@@ -85,7 +88,7 @@ fun OptionsContent(
 }
 
 @Composable
-fun horizontalLoanResults(
+fun HorizontalLoanResults(
     modifier: Modifier = Modifier,
     paymentText: String,
     priceText: String
@@ -125,7 +128,7 @@ fun horizontalLoanResults(
 }
 
 @Composable
-fun verticalLoanResults(
+fun VerticalLoanResults(
     modifier: Modifier = Modifier,
     paymentText: String,
     priceText: String

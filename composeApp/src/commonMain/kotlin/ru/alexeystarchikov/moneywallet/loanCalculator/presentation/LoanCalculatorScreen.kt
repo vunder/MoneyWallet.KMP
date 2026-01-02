@@ -15,17 +15,18 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.loan_calculator_title
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.currentComposePlatform
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -49,7 +50,12 @@ fun LoanCalculatorScreen(
             )
         }
     ) { innerPaddings ->
-        if (currentComposePlatform.isPortrait())
+        val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
+        val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
+        if (
+            deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT
+            || deviceConfiguration == DeviceConfiguration.TABLET_PORTRAIT
+        ) {
             Column(
                 modifier = Modifier
                     .padding(innerPaddings)
@@ -72,7 +78,7 @@ fun LoanCalculatorScreen(
                     viewModel = viewModel
                 )
             }
-        else
+        } else {
             Row(
                 modifier = Modifier
                     .padding(innerPaddings)
@@ -95,5 +101,6 @@ fun LoanCalculatorScreen(
                     viewModel = viewModel
                 )
             }
+        }
     }
 }
