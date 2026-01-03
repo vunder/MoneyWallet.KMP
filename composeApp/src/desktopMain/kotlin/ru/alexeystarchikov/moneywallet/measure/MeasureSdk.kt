@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.measure
 
 import io.ktor.client.HttpClient
+import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.request
+import io.ktor.util.collections.ConcurrentMap
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -255,6 +258,18 @@ internal object MeasureSdk {
         return result
     }
 
+    private fun createHttpEvent(data: HttpData): Event =
+        Event(
+            id = Uuid.new().toString(),
+            type = "http",
+            http = data,
+            sessionId = sessionId,
+            timestamp = dateFormatter.format(currentLocalDateTime()),
+            userTriggered = true,
+            attributes = createAttributes(),
+            userAttributes = fillUserAttributes(emptyMap())
+        )
+
     private fun createAttributes(): EventAttribute =
         EventAttribute(
             installationId = Uuid.new().toString(),
@@ -303,5 +318,40 @@ internal object MeasureSdk {
         memoryMonitoringThread = null
         cpuMonitoringThread?.interrupt()
         cpuMonitoringThread = null
+    }
+
+    val InterceptorKtorPlugin = createClientPlugin("Measure") {
+        val items = ConcurrentMap<Int, HttpData.Builder>()
+
+        onRequest { request, content ->
+            val url = request.url.buildString()
+            if (!url.startsWith(baseUrl) && !url.startsWith("https://money-wallet.net/files/Distro/")) {
+                val builder = HttpData.Builder().apply {
+                    url(request.url.buildString())
+                    method(request.method.value)
+                    client("OkHttp")
+                    requestHeaders(
+                        request.headers.entries()
+                            .associate { it.key to it.value.joinToString(";") }
+                    )
+                }
+                items[request.hashCode()] = builder
+            }
+        }
+
+        onResponse { response ->
+            items[response.request.hashCode()]?.let { builder ->
+                items.remove(response.request.hashCode())
+
+                builder.statusCode(response.status.value)
+                builder.startTime(response.requestTime.timestamp)
+                builder.endTime(response.responseTime.timestamp)
+                builder.responseHeaders(
+                    response.headers.entries().associate { it.key to it.value.joinToString(";") })
+
+                val data = builder.build()
+                sendEventRequest(createHttpEvent(data))
+            }
+        }
     }
 }

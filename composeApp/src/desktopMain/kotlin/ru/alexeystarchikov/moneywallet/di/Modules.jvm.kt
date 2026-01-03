@@ -59,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.helpers.JVMScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.measure.MeasureSdk
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
@@ -262,6 +263,7 @@ actual val networkModule = module {
                             && it.url.host != "sync-api.money-wallet.net"
                 }
             }
+            install(MeasureSdk.InterceptorKtorPlugin)
         }
     }
 }

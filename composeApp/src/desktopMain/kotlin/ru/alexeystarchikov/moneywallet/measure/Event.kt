@@ -4,7 +4,7 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
 @Serializable
-data class Event(
+internal data class Event(
     val id: String,
     val type: String,
 
@@ -21,6 +21,8 @@ data class Event(
     val memoryUsageAbsolute: MemoryUsageAbsoluteData? = null,
     @SerialName("cpu_usage")
     val cpuUsage: CpuUsageData? = null,
+    @SerialName("http")
+    val http: HttpData? = null,
 
     @SerialName("session_id")
     val sessionId: String,
