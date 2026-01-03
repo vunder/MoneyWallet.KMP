@@ -204,7 +204,7 @@ internal object MeasureSdk {
                 reason = "REASON_USER_REQUESTED",
                 importance = "IMPORTANCE_FOREGROUND",
                 processName = ProcessHandle.current().info().arguments()
-                    .getOrDefault(arrayOf("unknown")).last(),
+                    .get().lastOrNull() ?: "unknown",
                 pid = ProcessHandle.current().pid().toString(),
                 timestamp = Clock.System.now().toEpochMilliseconds().toString()
             ),

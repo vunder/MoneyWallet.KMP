@@ -25,7 +25,6 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import dev.jordond.connectivity.Connectivity
 import io.github.vinceglb.filekit.FileKit
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -80,6 +79,13 @@ fun main() {
         val appTracerConfigurator = koin.get<AppTracerConfigurator>()
         appTracerConfigurator.init(analyticReports, crashReports)
     }
+    Runtime.getRuntime().addShutdownHook(object : Thread() {
+        override fun run() {
+            runBlocking {
+                MeasureSdk.sendAppExit()
+            }
+        }
+    })
 
 //    System.setProperty(
 //        "apple.awt.application.appearance",
@@ -288,9 +294,6 @@ fun main() {
         }
         Window(
             onCloseRequest = {
-                runBlocking {
-                    MeasureSdk.sendAppExit()
-                }
                 exitApplication()
             },
             state = windowState,
