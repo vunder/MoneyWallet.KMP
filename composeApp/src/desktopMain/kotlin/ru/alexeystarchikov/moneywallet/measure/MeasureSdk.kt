@@ -35,10 +35,10 @@ internal object MeasureSdk {
     }
     private val baseUrl = BuildKonfig.MEASURE_URL.trimEnd('/')
     private val apiKey = BuildKonfig.MEASURE_KEY
-    private var session: String = ""
-    private var _analytics = false
-    private var _crashes = false
-    private val formatter =
+    private var sessionId: String = ""
+    private var sendAnalytics = false
+    private var sendCrashes = false
+    private val dateFormatter =
         LocalDateTime.Format {
             byUnicodePattern("uuuu-MM-dd'T'HH:mm:ss.SSSSSSSSS")
             char('Z')
@@ -51,7 +51,7 @@ internal object MeasureSdk {
 
     fun setAnalytics(allowed: Boolean) {
         if (allowed) {
-            if (session.isEmpty()) {
+            if (sessionId.isEmpty()) {
                 startSession()
             }
             startMetricsMonitoring()
@@ -61,17 +61,17 @@ internal object MeasureSdk {
                 sendMetrics()
             }
             stopMetricsMonitoring()
-            if (!_crashes) {
-                session = ""
+            if (!sendCrashes) {
+                sessionId = ""
             }
         }
-        _analytics = allowed
+        sendAnalytics = allowed
     }
 
     fun setCrashes(allowed: Boolean) {
-        _crashes = allowed
-        if (_crashes) {
-            if (session.isEmpty()) {
+        sendCrashes = allowed
+        if (sendCrashes) {
+            if (sessionId.isEmpty()) {
                 startSession()
             }
         } else {
@@ -79,8 +79,8 @@ internal object MeasureSdk {
             runBlocking {
                 sendMetrics()
             }
-            if (!_analytics) {
-                session = ""
+            if (!sendAnalytics) {
+                sessionId = ""
             }
         }
     }
@@ -93,7 +93,7 @@ internal object MeasureSdk {
         if (!::httpClient.isInitialized)
             return
 
-        session = Uuid.new().toString()
+        sessionId = Uuid.new().toString()
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             val event = createSessionsStartEvent()
             sendEventRequest(event)
@@ -101,7 +101,7 @@ internal object MeasureSdk {
     }
 
     fun sendCrashReport(error: Throwable, properties: Map<String, String>) {
-        if (!::httpClient.isInitialized || !_crashes || session.isEmpty())
+        if (!::httpClient.isInitialized || !sendCrashes || sessionId.isEmpty())
             return
 
         val logs = mutableMapOf<String, String>()
@@ -115,7 +115,7 @@ internal object MeasureSdk {
     }
 
     fun sendScreenView(screen: String, properties: Map<String, String>) {
-        if (!::httpClient.isInitialized || !_analytics || session.isEmpty())
+        if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty())
             return
 
         val logs = mutableMapOf<String, String>()
@@ -130,7 +130,7 @@ internal object MeasureSdk {
 
     suspend fun sendAppExit() {
         stopMetricsMonitoring()
-        if (!::httpClient.isInitialized || !_analytics || session.isEmpty())
+        if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty())
             return
 
         val event = createExitAppEvent()
@@ -138,7 +138,7 @@ internal object MeasureSdk {
     }
 
     suspend fun sendMetrics() {
-        if (!::httpClient.isInitialized || !_analytics || session.isEmpty()) {
+        if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty()) {
             memoryUsageItems.clear()
             cpuUsageItems.clear()
             return
@@ -157,8 +157,8 @@ internal object MeasureSdk {
                 Thread.currentThread(),
                 true
             ),
-            sessionId = session,
-            timestamp = formatter.format(currentLocalDateTime()),
+            sessionId = sessionId,
+            timestamp = dateFormatter.format(currentLocalDateTime()),
             userTriggered = false,
             attributes = createAttributes(),
             userAttributes = properties
@@ -175,8 +175,8 @@ internal object MeasureSdk {
             id = Uuid.new().toString(),
             type = "screen_view",
             screenView = ScreenViewData(name = screen),
-            sessionId = session,
-            timestamp = formatter.format(currentLocalDateTime()),
+            sessionId = sessionId,
+            timestamp = dateFormatter.format(currentLocalDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(properties)
@@ -186,8 +186,8 @@ internal object MeasureSdk {
         Event(
             id = Uuid.new().toString(),
             type = "session_start",
-            sessionId = session,
-            timestamp = formatter.format(currentLocalDateTime()),
+            sessionId = sessionId,
+            timestamp = dateFormatter.format(currentLocalDateTime()),
             userTriggered = false,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
@@ -205,8 +205,8 @@ internal object MeasureSdk {
                 pid = ProcessHandle.current().pid().toString(),
                 timestamp = Clock.System.now().toEpochMilliseconds().toString()
             ),
-            sessionId = session,
-            timestamp = formatter.format(currentLocalDateTime()),
+            sessionId = sessionId,
+            timestamp = dateFormatter.format(currentLocalDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
@@ -214,6 +214,7 @@ internal object MeasureSdk {
 
     private fun createMetricsEvents(): List<Event> {
         val result = ArrayList<Event>()
+        // Memory utilization data
         while (memoryUsageItems.isNotEmpty()) {
             val item = memoryUsageItems.pop()
             result.add(
@@ -221,8 +222,8 @@ internal object MeasureSdk {
                     id = Uuid.new().toString(),
                     type = "memory_usage",
                     memoryUsage = item.second,
-                    sessionId = session,
-                    timestamp = formatter.format(
+                    sessionId = sessionId,
+                    timestamp = dateFormatter.format(
                         Instant.fromEpochMilliseconds(item.first)
                             .toLocalDateTime(TimeZone.currentSystemDefault())
                     ),
@@ -232,7 +233,7 @@ internal object MeasureSdk {
                 )
             )
         }
-        cpuUsageItems.clear()
+        // CPU utilization data
         while (cpuUsageItems.isNotEmpty()) {
             val item = cpuUsageItems.pop()
             result.add(
@@ -240,8 +241,8 @@ internal object MeasureSdk {
                     id = Uuid.new().toString(),
                     type = "cpu_usage",
                     cpuUsage = item.second,
-                    sessionId = session,
-                    timestamp = formatter.format(
+                    sessionId = sessionId,
+                    timestamp = dateFormatter.format(
                         Instant.fromEpochMilliseconds(item.first)
                             .toLocalDateTime(TimeZone.currentSystemDefault())
                     ),
@@ -287,8 +288,8 @@ internal object MeasureSdk {
         memoryMonitoringThread =
             MemoryMonitoringThread(memoryUsageItems, DefaultMemoryReader(Runtime.getRuntime()))
         memoryMonitoringThread?.start()
-        cpuMonitoringThread = CpuMonitoringThread(cpuUsageItems, DefaultCpuReader())
-        cpuMonitoringThread?.start()
+//        cpuMonitoringThread = CpuMonitoringThread(cpuUsageItems, DefaultCpuReader())
+//        cpuMonitoringThread?.start()
         metricsSenderThread = MetricsPeriodicSenderThread()
         metricsSenderThread?.start()
     }
