@@ -1,8 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Login
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -10,12 +7,15 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.tooling.preview.Preview
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_login_24
+import moneywallet.composeapp.generated.resources.baseline_logout_24
 import moneywallet.composeapp.generated.resources.prefs_sync_provider
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_in
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
@@ -66,7 +66,7 @@ fun SyncProviderComponent(
 fun SigninComponent(enabled: Boolean, onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(Res.string.prefs_sync_sign_in),
-        icon = { Icon(Icons.AutoMirrored.Filled.Login, null) },
+        icon = { Icon(painterResource(Res.drawable.baseline_login_24), null) },
         enabled = enabled,
         onClick = onClick
     )
@@ -76,7 +76,7 @@ fun SigninComponent(enabled: Boolean, onClick: () -> Unit) {
 fun SignoutComponent(onClick: () -> Unit) {
     SettingsClickable(
         name = stringResource(Res.string.prefs_sync_sign_out),
-        icon = { Icon(Icons.AutoMirrored.Filled.Logout, null) },
+        icon = { Icon(painterResource(Res.drawable.baseline_logout_24), null) },
         onClick = onClick
     )
 }

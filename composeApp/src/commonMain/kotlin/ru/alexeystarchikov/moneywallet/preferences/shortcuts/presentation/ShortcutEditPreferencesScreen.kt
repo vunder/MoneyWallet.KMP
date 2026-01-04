@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -23,6 +21,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_save_24
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
@@ -76,7 +77,7 @@ fun ShortcutEditPreferencesScreen(
                     onGoBack()
                 }
             }) {
-                Icon(Icons.Default.Save, null)
+                Icon(painterResource(Res.drawable.baseline_save_24), null)
             }
         }) { padding ->
         var amountDialog by remember { mutableStateOf(false) }

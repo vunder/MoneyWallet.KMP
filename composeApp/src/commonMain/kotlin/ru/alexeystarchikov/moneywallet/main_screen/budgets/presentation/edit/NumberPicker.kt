@@ -17,9 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
@@ -35,10 +32,14 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
-import androidx.compose.ui.tooling.preview.Preview
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_keyboard_arrow_down_24
+import moneywallet.composeapp.generated.resources.baseline_keyboard_arrow_up_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.math.abs
 import kotlin.math.roundToInt
@@ -123,7 +124,11 @@ fun NumberPicker(
         ) { if (animatedStateValue >= range.last) range.first else animatedStateValue + 1 }
 
         IconButton(onClick = { onValueChange(prevValue) }) {
-            Icon(Icons.Default.KeyboardArrowUp, null, tint = arrowColor)
+            Icon(
+                painterResource(Res.drawable.baseline_keyboard_arrow_up_24),
+                null,
+                tint = arrowColor
+            )
         }
 
         Spacer(modifier = Modifier.height(spacing))
@@ -158,7 +163,11 @@ fun NumberPicker(
         Spacer(modifier = Modifier.height(spacing))
 
         IconButton(onClick = { onValueChange(nextValue) }) {
-            Icon(Icons.Default.KeyboardArrowDown, null, tint = arrowColor)
+            Icon(
+                painterResource(Res.drawable.baseline_keyboard_arrow_down_24),
+                null,
+                tint = arrowColor
+            )
         }
     }
 }

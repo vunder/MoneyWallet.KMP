@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -13,6 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
@@ -37,7 +38,10 @@ fun PreferenceScaffold(
 //                        snackbarHostState.currentSnackbarData?.dismiss()
                         onGoBack()
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_arrow_back_24),
+                            contentDescription = null
+                        )
                     }
                 },
             )

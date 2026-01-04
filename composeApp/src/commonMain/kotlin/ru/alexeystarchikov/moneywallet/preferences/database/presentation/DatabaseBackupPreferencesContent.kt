@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ExitToApp
-import androidx.compose.material.icons.filled.CloudUpload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -32,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +41,8 @@ import kotlinx.datetime.format.char
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_cloud_upload_24
+import moneywallet.composeapp.generated.resources.baseline_logout_24
 import moneywallet.composeapp.generated.resources.prefs_backup
 import moneywallet.composeapp.generated.resources.prefs_backup_description
 import moneywallet.composeapp.generated.resources.prefs_database_backup_auto_backup
@@ -54,9 +54,9 @@ import moneywallet.composeapp.generated.resources.prefs_database_section_backup
 import moneywallet.composeapp.generated.resources.prefs_sync_provider
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
@@ -137,7 +137,7 @@ fun DatabaseBackupPreferencesContent() {
 
     SettingsGroup(
         name = stringResource(Res.string.prefs_database_section_backup),
-        icon = { Icon(Icons.Default.CloudUpload, null) }
+        icon = { Icon(painterResource(Res.drawable.baseline_cloud_upload_24), null) }
     ) {
         val authProvider = viewModel.authProvider.collectAsState()
         val signedIn = viewModel.signedIn.collectAsState()
@@ -299,7 +299,7 @@ fun BackupProviderComponent(
                     .padding(16.dp),
                 onClick = onSignOut
             ) {
-                Icon(Icons.AutoMirrored.Filled.ExitToApp, null)
+                Icon(painterResource(Res.drawable.baseline_logout_24), null)
                 Spacer(Modifier.size(4.dp))
                 Text(text = stringResource(Res.string.prefs_sync_sign_out))
             }

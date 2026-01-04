@@ -9,9 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Face
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
@@ -23,10 +20,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_info_24
+import moneywallet.composeapp.generated.resources.baseline_warning_24
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -193,7 +193,7 @@ private fun PreviewSettingsSwitchLongText() {
 private fun PreviewSettingsSwitchWithIcon() {
     AppTheme {
         SettingsSwitch(
-            icon = Icons.Default.Info,
+            iconResId = Res.drawable.baseline_info_24,
             name = "App about...",
             state = remember { mutableStateOf(true) },
             onClick = {}
@@ -206,7 +206,7 @@ private fun PreviewSettingsSwitchWithIcon() {
 private fun PreviewSettingsSwitchWithDescription() {
     AppTheme {
         SettingsSwitch(
-            icon = Icons.Default.Info,
+            iconResId = Res.drawable.baseline_info_24,
             name = "App about...",
             description = "Check here for app details. And some more text in this long description string",
             state = remember { mutableStateOf(true) },
@@ -220,7 +220,7 @@ private fun PreviewSettingsSwitchWithDescription() {
 private fun PreviewSettingsSwitchDisabled() {
     AppTheme {
         SettingsSwitch(
-            icon = Icons.Default.Face,
+            iconResId = Res.drawable.baseline_warning_24,
             name = "App about...",
             description = "Check here for app details",
             state = remember { mutableStateOf(false) },

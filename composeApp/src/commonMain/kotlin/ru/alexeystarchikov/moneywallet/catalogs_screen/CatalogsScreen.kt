@@ -6,10 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,12 +32,16 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_clear_24
+import moneywallet.composeapp.generated.resources.baseline_search_24
 import moneywallet.composeapp.generated.resources.catalogs_activity_title
 import moneywallet.composeapp.generated.resources.catalogs_categories
 import moneywallet.composeapp.generated.resources.catalogs_projects
 import moneywallet.composeapp.generated.resources.catalogs_receivers
 import moneywallet.composeapp.generated.resources.catalogs_tags
 import moneywallet.composeapp.generated.resources.search
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.CategoriesCatalogScreen
 import ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation.ProjectsCatalogScreen
@@ -113,7 +113,7 @@ fun CatalogsScreen(
                             },
                             placeholder = {
                                 if (getSearchText.isEmpty())
-                                    Icon(Icons.Default.Search, null)
+                                    Icon(painterResource(Res.drawable.baseline_search_24), null)
                             },
                             trailingIcon = {
                                 if (getSearchText.isNotEmpty())
@@ -121,7 +121,7 @@ fun CatalogsScreen(
                                         setSearchText("")
                                         setSText("")
                                     }) {
-                                        Icon(Icons.Default.Clear, null)
+                                        Icon(painterResource(Res.drawable.baseline_clear_24), null)
                                     }
                             },
                             textStyle = TextStyle.Default.copy(fontSize = 18.sp)
@@ -133,13 +133,19 @@ fun CatalogsScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_arrow_back_24),
+                            contentDescription = null
+                        )
                     }
                 },
                 actions = {
                     AnimatedVisibility(visible = !searchMode) {
                         IconButton(onClick = { searchMode = true }) {
-                            Icon(Icons.Default.Search, stringResource(Res.string.search))
+                            Icon(
+                                painterResource(Res.drawable.baseline_search_24),
+                                stringResource(Res.string.search)
+                            )
                         }
                     }
                 }

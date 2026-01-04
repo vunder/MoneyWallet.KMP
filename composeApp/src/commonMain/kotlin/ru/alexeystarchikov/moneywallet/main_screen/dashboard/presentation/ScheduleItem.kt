@@ -11,9 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Repeat
-import androidx.compose.material.icons.filled.Today
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -25,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
@@ -33,6 +31,8 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_repeat_24
+import moneywallet.composeapp.generated.resources.baseline_today_24
 import moneywallet.composeapp.generated.resources.has_splits_text
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_day_after_tomorrow
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_day_before_yesterday
@@ -43,8 +43,8 @@ import moneywallet.composeapp.generated.resources.notifications_schedule_reminde
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_yesterday
 import moneywallet.composeapp.generated.resources.schedule_transfer_dest
 import moneywallet.composeapp.generated.resources.schedule_transfer_source
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
@@ -138,7 +138,10 @@ fun ScheduleItem(
         ) {
             Row(modifier = Modifier.fillMaxHeight()) {
                 val once = item.type === ScheduleType.Once
-                Icon(if (once) Icons.Default.Today else Icons.Default.Repeat, null)
+                Icon(
+                    painterResource(if (once) Res.drawable.baseline_today_24 else Res.drawable.baseline_repeat_24),
+                    null
+                )
                 Column(horizontalAlignment = Alignment.End) {
                     //Year
                     item.date.year?.let {

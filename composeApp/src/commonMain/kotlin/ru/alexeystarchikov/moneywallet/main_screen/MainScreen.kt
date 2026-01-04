@@ -6,13 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.FormatListBulleted
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.Folder
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +32,12 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_group_view_accounts
 import moneywallet.composeapp.generated.resources.account_group_view_groups
 import moneywallet.composeapp.generated.resources.app_name
+import moneywallet.composeapp.generated.resources.baseline_dashboard_24
+import moneywallet.composeapp.generated.resources.baseline_folder_24
+import moneywallet.composeapp.generated.resources.baseline_format_list_bulleted_24
+import moneywallet.composeapp.generated.resources.baseline_list_24
+import moneywallet.composeapp.generated.resources.baseline_more_vert_24
+import moneywallet.composeapp.generated.resources.baseline_schedule_24
 import moneywallet.composeapp.generated.resources.calendar_view_title
 import moneywallet.composeapp.generated.resources.catalogs_activity_title
 import moneywallet.composeapp.generated.resources.ic_account_balance_wallet_black_24dp
@@ -123,7 +122,7 @@ fun MainScreen(
             item(
                 selected = pagerState.currentPage == 0,
                 alwaysShowLabel = false,
-                icon = { Icon(Icons.Default.Dashboard, null) },
+                icon = { Icon(painterResource(Res.drawable.baseline_dashboard_24), null) },
                 label = { Text(stringResource(Res.string.title_review)) },
                 onClick = {
                     coroutineScope.launch {
@@ -134,7 +133,7 @@ fun MainScreen(
             item(
                 selected = pagerState.currentPage == 1,
                 alwaysShowLabel = false,
-                icon = { Icon(Icons.AutoMirrored.Default.List, null) },
+                icon = { Icon(painterResource(Res.drawable.baseline_list_24), null) },
                 label = { Text(stringResource(Res.string.title_accounts)) },
                 onClick = {
                     coroutineScope.launch {
@@ -145,7 +144,7 @@ fun MainScreen(
             item(
                 selected = pagerState.currentPage == 2,
                 alwaysShowLabel = false,
-                icon = { Icon(Icons.Default.Schedule, null) },
+                icon = { Icon(painterResource(Res.drawable.baseline_schedule_24), null) },
                 label = { Text(stringResource(Res.string.title_schedule)) },
                 onClick = {
                     coroutineScope.launch {
@@ -200,7 +199,7 @@ fun MainScreen(
                                 accountListViewModel.setViewGroups(showAccounts)
                             }) {
                                 Icon(
-                                    if (showAccounts) Icons.Default.Folder else Icons.AutoMirrored.Filled.FormatListBulleted,
+                                    painterResource(if (showAccounts) Res.drawable.baseline_folder_24 else Res.drawable.baseline_format_list_bulleted_24),
                                     stringResource(
                                         if (showAccounts)
                                             Res.string.account_group_view_groups
@@ -212,7 +211,7 @@ fun MainScreen(
                         }
                         // Menu
                         IconButton(onClick = { menuExpanded = true }) {
-                            Icon(Icons.Default.MoreVert, null)
+                            Icon(painterResource(Res.drawable.baseline_more_vert_24), null)
                         }
                         DropdownMenu(
                             expanded = menuExpanded,

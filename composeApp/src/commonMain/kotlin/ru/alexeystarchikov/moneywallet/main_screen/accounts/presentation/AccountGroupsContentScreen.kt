@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -26,6 +24,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.FlowPreview
@@ -33,8 +32,9 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_group_no_items
+import moneywallet.composeapp.generated.resources.baseline_add_24
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -69,7 +69,7 @@ fun AccountGroupsContentScreen(
 
             AnimatedVisibility(visible = fabVisibility) {
                 FloatingActionButton(onClick = { onEditClick(emptyGuid()) }) {
-                    Icon(Icons.Default.Add, null)
+                    Icon(painterResource(Res.drawable.baseline_add_24), null)
                 }
             }
         }

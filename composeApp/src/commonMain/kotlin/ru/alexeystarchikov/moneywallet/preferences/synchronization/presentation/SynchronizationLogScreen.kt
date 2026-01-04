@@ -6,10 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
@@ -19,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.paging.PagingData
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -27,7 +24,11 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.toInstant
-import androidx.compose.ui.tooling.preview.Preview
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_check_24
+import moneywallet.composeapp.generated.resources.baseline_clear_24
+import moneywallet.composeapp.generated.resources.baseline_info_outlined_24
+import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -123,11 +124,13 @@ private fun LogItem(
         trailingContent = {
             Icon(
                 modifier = Modifier.fillMaxHeight(),
-                imageVector = when (data.status) {
-                    Status.Success -> Icons.Default.Check
-                    Status.Failure -> Icons.Default.Clear
-                    else -> Icons.Outlined.Info
-                },
+                painter = painterResource(
+                    when (data.status) {
+                        Status.Success -> Res.drawable.baseline_check_24
+                        Status.Failure -> Res.drawable.baseline_clear_24
+                        else -> Res.drawable.baseline_info_outlined_24
+                    }
+                ),
                 contentDescription = null,
                 tint = when (data.status) {
                     Status.Success -> customColors.amountPositiveColor
@@ -159,7 +162,7 @@ private fun PreviewSynchronizationLogContent() {
     }
 }
 
-@Preview//(heightDp = 80)
+@Preview(heightDp = 80)
 @Composable
 private fun PreviewLogItem() {
     AppTheme {

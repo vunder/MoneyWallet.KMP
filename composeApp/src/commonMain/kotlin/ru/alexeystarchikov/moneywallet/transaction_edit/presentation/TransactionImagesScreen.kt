@@ -9,13 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Image
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -57,12 +50,19 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_check_circle_24
+import moneywallet.composeapp.generated.resources.baseline_clear_24
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_image_24
+import moneywallet.composeapp.generated.resources.baseline_more_vert_24
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.new_item
 import moneywallet.composeapp.generated.resources.transaction_editor_images
 import moneywallet.composeapp.generated.resources.transaction_editor_images_delete_message
 import moneywallet.composeapp.generated.resources.transaction_editor_images_delete_title
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -215,10 +215,12 @@ fun TransactionImagesScreen(
                             onGoBack()
                     }) {
                         Icon(
-                            if (selectionMode.value)
-                                Icons.Default.Clear
-                            else
-                                Icons.AutoMirrored.Default.ArrowBack,
+                            painterResource(
+                                if (selectionMode.value)
+                                    Res.drawable.baseline_clear_24
+                                else
+                                    Res.drawable.baseline_arrow_back_24
+                            ),
                             null
                         )
                     }
@@ -227,11 +229,16 @@ fun TransactionImagesScreen(
                     if (selectionMode.value) {
                         var dropDown by remember { mutableStateOf(false) }
                         IconButton(onClick = { dropDown = true }) {
-                            Icon(Icons.Default.MoreVert, null)
+                            Icon(painterResource(Res.drawable.baseline_more_vert_24), null)
                         }
                         DropdownMenu(expanded = dropDown, onDismissRequest = { dropDown = false }) {
                             DropdownMenuItem(
-                                leadingIcon = { Icon(Icons.Default.Delete, null) },
+                                leadingIcon = {
+                                    Icon(
+                                        painterResource(Res.drawable.baseline_delete_24),
+                                        null
+                                    )
+                                },
                                 text = { ContextMenuText(stringResource(Res.string.budget_delete)) },
                                 onClick = {
                                     dropDown = false
@@ -245,7 +252,10 @@ fun TransactionImagesScreen(
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { launcher.launch() }) {
-                Icon(Icons.Default.Image, stringResource(Res.string.new_item))
+                Icon(
+                    painterResource(Res.drawable.baseline_image_24),
+                    stringResource(Res.string.new_item)
+                )
             }
         }
     ) { contentPadding ->
@@ -410,7 +420,7 @@ private fun ImageItem(
         if (isSelected)
             Icon(
                 modifier = Modifier.align(Alignment.TopStart),
-                imageVector = Icons.Default.CheckCircle,
+                painter = painterResource(Res.drawable.baseline_check_circle_24),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )

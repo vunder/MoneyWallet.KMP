@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,9 +32,11 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
 import moneywallet.composeapp.generated.resources.category_description
 import moneywallet.composeapp.generated.resources.category_edit_category
 import moneywallet.composeapp.generated.resources.category_name
@@ -48,8 +48,8 @@ import moneywallet.composeapp.generated.resources.category_type_income_short
 import moneywallet.composeapp.generated.resources.category_type_subcategory
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_save
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -193,7 +193,10 @@ fun EditCategoryDialog(
                             color = if (parent is CategoryUiModel.IncomeCategoryUiModel) customColors.amountPositiveColor else customColors.amountNegativeColor,
                         )
                     )
-                    Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
+                    Icon(
+                        painterResource(Res.drawable.baseline_arrow_drop_down_24),
+                        contentDescription = null
+                    )
                 }
             }
             DropdownMenu(

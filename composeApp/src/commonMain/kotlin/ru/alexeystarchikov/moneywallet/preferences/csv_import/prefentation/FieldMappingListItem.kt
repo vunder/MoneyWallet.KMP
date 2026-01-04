@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -18,8 +16,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -44,7 +45,7 @@ fun FieldMappingListItem(item: FieldPositionInfo, modifier: Modifier = Modifier)
                 modifier = Modifier.padding(2.dp),
                 text = item.field.name
             )
-            Icon(Icons.Default.ArrowDropDown, null)
+            Icon(painterResource(Res.drawable.baseline_arrow_drop_down_24), null)
         }
     }
     if (dropDownMenu) {

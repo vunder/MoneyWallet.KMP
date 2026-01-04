@@ -11,10 +11,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -26,15 +22,19 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_attach_file_24
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_my_location_24
 import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_transfer_24dp
 import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
-import androidx.compose.ui.tooling.preview.Preview
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -82,7 +82,7 @@ fun ShortcutListItem(
                     }
                 }
                 IconButton(onClick = onDeleteClick) {
-                    Icon(Icons.Filled.Delete, null)
+                    Icon(painterResource(Res.drawable.baseline_delete_24), null)
                 }
             }
             Row(
@@ -117,7 +117,7 @@ fun ShortcutListItem(
                             modifier = Modifier
                                 .size(9.dp)
                                 .offset(y = 20.dp),
-                            imageVector = Icons.Default.MyLocation,
+                            painter = painterResource(Res.drawable.baseline_my_location_24),
                             tint = MaterialTheme.colorScheme.onSurface,
                             contentDescription = null
                         )
@@ -127,7 +127,7 @@ fun ShortcutListItem(
                             modifier = Modifier
                                 .size(10.dp)
                                 .offset(y = 1.dp),
-                            imageVector = Icons.Default.AttachFile,
+                            painter = painterResource(Res.drawable.baseline_attach_file_24),
                             tint = MaterialTheme.colorScheme.onSurface,
                             contentDescription = null
                         )

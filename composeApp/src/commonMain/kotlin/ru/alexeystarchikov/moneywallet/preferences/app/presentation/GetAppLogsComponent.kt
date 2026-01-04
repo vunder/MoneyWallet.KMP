@@ -1,13 +1,14 @@
 package ru.alexeystarchikov.moneywallet.preferences.app.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DataObject
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_data_object_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -18,7 +19,7 @@ fun GetAppLogsComponent(
 ) {
     if (visibility.value)
         SettingsClickable(
-            icon = { Icon(Icons.Default.DataObject, null) },
+            icon = { Icon(painterResource(Res.drawable.baseline_data_object_24), null) },
             name = "Get app logs",
             onClick = onClick
         )

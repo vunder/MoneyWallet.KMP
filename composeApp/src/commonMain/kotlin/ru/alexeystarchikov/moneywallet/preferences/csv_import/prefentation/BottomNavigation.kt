@@ -5,16 +5,17 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_arrow_forward_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -40,7 +41,7 @@ fun BottomNavigation(
                 },
                 modifier = Modifier.alpha(if (canGoBack) 1f else .5f)
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
             }
         else
             Spacer(modifier = Modifier)
@@ -52,7 +53,7 @@ fun BottomNavigation(
                 },
                 modifier = Modifier.alpha(if (canGoForward) 1f else .5f)
             ) {
-                Icon(Icons.AutoMirrored.Filled.ArrowForward, null)
+                Icon(painterResource(Res.drawable.baseline_arrow_forward_24), null)
             }
         else
             Spacer(modifier = Modifier)

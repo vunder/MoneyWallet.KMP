@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -21,8 +18,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_chevron_left_24
+import moneywallet.composeapp.generated.resources.baseline_chevron_right_24
 import moneywallet.composeapp.generated.resources.budget_details_earned
 import moneywallet.composeapp.generated.resources.budget_details_left
 import moneywallet.composeapp.generated.resources.budget_details_not_earned
@@ -31,8 +31,8 @@ import moneywallet.composeapp.generated.resources.budget_details_period
 import moneywallet.composeapp.generated.resources.budget_details_spend
 import moneywallet.composeapp.generated.resources.budget_details_spend_overdraft
 import moneywallet.composeapp.generated.resources.budget_limit
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
@@ -56,7 +56,7 @@ fun BudgetInfo(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onPrevPeriod) {
-                Icon(Icons.Default.ChevronLeft, null)
+                Icon(painterResource(Res.drawable.baseline_chevron_left_24), null)
             }
             Text(
                 modifier = Modifier.weight(1f),
@@ -72,7 +72,7 @@ fun BudgetInfo(
                 textAlign = TextAlign.Center
             )
             IconButton(onClick = onNextPeriod, enabled = canGoForward.value) {
-                Icon(Icons.Default.ChevronRight, null)
+                Icon(painterResource(Res.drawable.baseline_chevron_right_24), null)
             }
         }
 

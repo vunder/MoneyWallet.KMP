@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -15,8 +13,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.PopupProperties
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_more_vert_24
 import moneywallet.composeapp.generated.resources.report_settings_replace_existing_report
 import moneywallet.composeapp.generated.resources.report_settings_save_new_report
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -28,7 +28,7 @@ fun ReportCreationMenu(
     var menuExpanded by remember { mutableStateOf(false) }
 
     IconButton(onClick = { menuExpanded = true }) {
-        Icon(Icons.Default.MoreVert, contentDescription = null)
+        Icon(painterResource(Res.drawable.baseline_more_vert_24), contentDescription = null)
     }
 
     DropdownMenu(

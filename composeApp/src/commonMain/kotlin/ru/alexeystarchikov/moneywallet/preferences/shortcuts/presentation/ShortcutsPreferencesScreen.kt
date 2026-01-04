@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AddLink
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -17,6 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_add_link_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
 
@@ -35,7 +36,7 @@ fun ShortcutsPreferencesScreen(
             FloatingActionButton(onClick = {
                 onNavigate(null)
             }) {
-                Icon(Icons.Default.AddLink, null)
+                Icon(painterResource(Res.drawable.baseline_add_link_24), null)
             }
         }
     ) { innerPaddings ->

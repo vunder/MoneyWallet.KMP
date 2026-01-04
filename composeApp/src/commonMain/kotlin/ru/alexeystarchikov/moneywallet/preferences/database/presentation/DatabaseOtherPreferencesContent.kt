@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DataUsage
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -19,6 +17,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_data_usage_24
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.prefs_database_autorun_check_description
 import moneywallet.composeapp.generated.resources.prefs_database_autorun_check_title
@@ -41,8 +41,8 @@ import moneywallet.composeapp.generated.resources.prefs_database_section_other
 import moneywallet.composeapp.generated.resources.prefs_database_shrink
 import moneywallet.composeapp.generated.resources.prefs_database_shrink_complete
 import moneywallet.composeapp.generated.resources.prefs_database_shrink_description
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
@@ -60,7 +60,7 @@ fun DatabaseOtherPreferencesContent() {
 
     SettingsGroup(
         name = stringResource(Res.string.prefs_database_section_other),
-        icon = { Icon(Icons.Default.DataUsage, null) }
+        icon = { Icon(painterResource(Res.drawable.baseline_data_usage_24), null) }
     ) {
         RunDatabaseCheckAutomaticallyComponent(
             enabled = hasAccounts,

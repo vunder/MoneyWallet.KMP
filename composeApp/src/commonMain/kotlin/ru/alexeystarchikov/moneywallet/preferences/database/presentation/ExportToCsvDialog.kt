@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -33,6 +31,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_date_range_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.prefs_database_export
@@ -41,6 +40,7 @@ import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_end_date
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_fields_order
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_start_date
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
@@ -115,7 +115,10 @@ fun ExportToCsvDialog(
                             text = stringResource(Res.string.prefs_database_export_csv_start_date)
                         )
                         Row {
-                            Icon(Icons.Default.DateRange, contentDescription = null)
+                            Icon(
+                                painterResource(Res.drawable.baseline_date_range_24),
+                                contentDescription = null
+                            )
                             Text(
                                 startDateText,
                                 style = MaterialTheme.typography.bodyLarge
@@ -131,7 +134,10 @@ fun ExportToCsvDialog(
                             text = stringResource(Res.string.prefs_database_export_csv_end_date)
                         )
                         Row {
-                            Icon(Icons.Default.DateRange, contentDescription = null)
+                            Icon(
+                                painterResource(Res.drawable.baseline_date_range_24),
+                                contentDescription = null
+                            )
                             Text(
                                 endDateText,
                                 style = MaterialTheme.typography.bodyLarge

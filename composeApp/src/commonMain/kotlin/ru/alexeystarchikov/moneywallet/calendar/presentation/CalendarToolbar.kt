@@ -1,10 +1,6 @@
 package ru.alexeystarchikov.moneywallet.calendar.presentation
 
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -21,6 +17,11 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_keyboard_arrow_left_24
+import moneywallet.composeapp.generated.resources.baseline_keyboard_arrow_right_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
@@ -56,7 +57,10 @@ fun CalendarToolbar(
                         )
                     }
                 }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = null)
+                    Icon(
+                        painterResource(Res.drawable.baseline_keyboard_arrow_left_24),
+                        contentDescription = null
+                    )
                 }
 
                 Text(
@@ -73,14 +77,20 @@ fun CalendarToolbar(
                         )
                     }
                 }) {
-                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
+                    Icon(
+                        painterResource(Res.drawable.baseline_keyboard_arrow_right_24),
+                        contentDescription = null
+                    )
                 }
             }
         },
         colors = topAppBarColorsDefault(),
         navigationIcon = {
             IconButton(onClick = onGoBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                Icon(
+                    painterResource(Res.drawable.baseline_arrow_back_24),
+                    contentDescription = null
+                )
             }
         }
     )

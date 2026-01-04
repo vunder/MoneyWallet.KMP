@@ -1,11 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.CloudUpload
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FileCopy
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -24,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.CoroutineScope
@@ -34,6 +30,10 @@ import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_cloud_download_24
+import moneywallet.composeapp.generated.resources.baseline_cloud_upload_24
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_file_copy_24
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.prefs_backup
@@ -46,16 +46,16 @@ import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_f
 import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_delete_yes
 import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_upload
 import moneywallet.composeapp.generated.resources.prefs_database_saved_backups_file_upload_description
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
-import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -154,7 +154,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                 Res.string.prefs_database_saved_backups_description,
                 savedBackups.size.toString()
             ),
-            icon = { Icon(Icons.Default.FileCopy, null) }
+            icon = { Icon(painterResource(Res.drawable.baseline_file_copy_24), null) }
         ) {
             savedBackups.forEach {
                 SavedBackupComponent(
@@ -221,7 +221,7 @@ fun FileBottomSheetDialog(
                     onBackup()
                 }
             },
-            icon = Icons.Default.CloudUpload,
+            icon = Res.drawable.baseline_cloud_upload_24,
             text = stringResource(Res.string.prefs_backup),
             description = stringResource(Res.string.prefs_database_saved_backups_file_backup_description)
         )
@@ -234,7 +234,7 @@ fun FileBottomSheetDialog(
                     onUpload()
                 }
             },
-            icon = Icons.Default.CloudDownload,
+            icon = Res.drawable.baseline_cloud_download_24,
             text = stringResource(Res.string.prefs_database_saved_backups_file_upload),
             description = stringResource(Res.string.prefs_database_saved_backups_file_upload_description)
         )
@@ -247,7 +247,7 @@ fun FileBottomSheetDialog(
                     onDelete()
                 }
             },
-            icon = Icons.Default.Delete,
+            icon = Res.drawable.baseline_delete_24,
             text = stringResource(Res.string.budget_delete)
         )
 

@@ -5,8 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -19,10 +17,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_edit_currency
+import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -48,7 +48,7 @@ fun CurrencySelector(
         ) {
             CurrencyName(value)
             Icon(
-                Icons.Default.ArrowDropDown,
+                painterResource(Res.drawable.baseline_arrow_drop_down_24),
                 null,
                 tint = MaterialTheme.colorScheme.onSurface
             )

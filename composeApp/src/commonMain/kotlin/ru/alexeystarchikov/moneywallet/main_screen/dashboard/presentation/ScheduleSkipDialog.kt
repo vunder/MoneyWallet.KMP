@@ -8,12 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.KeyboardArrowUp
-import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -26,16 +20,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_chevron_left_24
+import moneywallet.composeapp.generated.resources.baseline_chevron_right_24
+import moneywallet.composeapp.generated.resources.baseline_keyboard_arrow_down_24
+import moneywallet.composeapp.generated.resources.baseline_keyboard_arrow_up_24
+import moneywallet.composeapp.generated.resources.baseline_keyboard_double_arrow_right_24
 import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.schedule_skip
 import moneywallet.composeapp.generated.resources.schedule_skip_message
 import moneywallet.composeapp.generated.resources.schedule_skip_title
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -72,21 +72,24 @@ fun ScheduleSkipDialog(
                         )
                     )
                     Icon(
-                        if (isOpen.value) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+                        painterResource(if (isOpen.value) Res.drawable.baseline_keyboard_arrow_up_24 else Res.drawable.baseline_keyboard_arrow_down_24),
                         null
                     )
                 }
                 AnimatedVisibility(isOpen.value) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         IconButton(onDecSkip) {
-                            Icon(Icons.Default.ChevronLeft, null)
+                            Icon(painterResource(Res.drawable.baseline_chevron_left_24), null)
                         }
                         Text(skipCount.value.toString())
                         IconButton(onIncSkip) {
-                            Icon(Icons.Default.ChevronRight, null)
+                            Icon(painterResource(Res.drawable.baseline_chevron_right_24), null)
                         }
                         Spacer(Modifier.weight(1f))
-                        Icon(Icons.Default.KeyboardDoubleArrowRight, null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_keyboard_double_arrow_right_24),
+                            null
+                        )
                         Spacer(Modifier.size(8.dp))
                         Text(nextDate.value)
                     }

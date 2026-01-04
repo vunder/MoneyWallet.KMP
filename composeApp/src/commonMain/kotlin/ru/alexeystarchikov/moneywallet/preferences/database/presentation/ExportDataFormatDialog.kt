@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -27,12 +25,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_reorder_24
 import moneywallet.composeapp.generated.resources.day_text
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
@@ -42,8 +42,8 @@ import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_number_empty_separator
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_result
 import moneywallet.composeapp.generated.resources.year_text
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -225,7 +225,7 @@ fun FormatListComponent(
                         modifier = Modifier
                             .padding(start = 16.dp)
                             .draggableHandle(),
-                        imageVector = Icons.Default.Menu,
+                        painter = painterResource(Res.drawable.baseline_reorder_24),
                         contentDescription = null
                     )
                 }

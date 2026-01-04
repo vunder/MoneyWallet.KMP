@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -30,13 +28,15 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_fingerprint_24
 import moneywallet.composeapp.generated.resources.prefs_security_confirm_pin
 import moneywallet.composeapp.generated.resources.prefs_security_enter_new_pin
 import moneywallet.composeapp.generated.resources.prefs_security_enter_pin
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinInputMode
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -109,7 +109,7 @@ fun PinInputComponent(
                     .align(Alignment.CenterHorizontally)
             ) {
                 Icon(
-                    imageVector = Icons.Default.Fingerprint,
+                    painter = painterResource(Res.drawable.baseline_fingerprint_24),
                     contentDescription = null,
                     modifier = Modifier.size(60.dp)
                 )

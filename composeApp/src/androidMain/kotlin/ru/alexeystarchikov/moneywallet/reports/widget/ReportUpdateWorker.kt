@@ -96,7 +96,7 @@ class ReportUpdateWorker(
         val reportDetailsViewModel = ReportDetailsViewModel(
             SavedStateHandle(
                 mapOf(
-                    "reportType" to ReportClassType.valueOf(typeName),
+                    "reportType" to ReportClassType.valueOf(typeName).name,
                     "configName" to config
                 )
             ),

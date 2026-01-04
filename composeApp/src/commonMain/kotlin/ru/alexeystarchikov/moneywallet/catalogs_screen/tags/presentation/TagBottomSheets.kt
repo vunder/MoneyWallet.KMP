@@ -2,9 +2,6 @@ package ru.alexeystarchikov.moneywallet.catalogs_screen.tags.presentation
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -16,6 +13,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_edit_24
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.budget_edit
 import org.jetbrains.compose.resources.stringResource
@@ -53,13 +52,13 @@ fun TagBottomSheets(
         BottomSheetDivider()
 
         BottomSheetItem(
+            icon = Res.drawable.baseline_edit_24,
             text = stringResource(Res.string.budget_edit),
-            icon = Icons.Default.Edit,
             onClick = onEditClick
         )
         BottomSheetItem(
+            icon = Res.drawable.baseline_delete_24,
             text = stringResource(Res.string.budget_delete),
-            icon = Icons.Default.Delete,
             onClick = onDeleteClick
         )
 

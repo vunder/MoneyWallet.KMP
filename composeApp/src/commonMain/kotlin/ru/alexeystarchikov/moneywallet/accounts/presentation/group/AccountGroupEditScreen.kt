@@ -2,10 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.group
 
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Reorder
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -32,7 +28,11 @@ import moneywallet.composeapp.generated.resources.account_group_edit_cancel_chan
 import moneywallet.composeapp.generated.resources.account_group_edit_confirm_cancel
 import moneywallet.composeapp.generated.resources.account_group_edit_has_changed
 import moneywallet.composeapp.generated.resources.account_group_edit_title
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_reorder_24
+import moneywallet.composeapp.generated.resources.baseline_save_24
 import moneywallet.composeapp.generated.resources.dialog_no
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
@@ -121,14 +121,17 @@ fun AccountGroupEditScreen(
                         else
                             onGoBack()
                     }) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_arrow_back_24),
+                            contentDescription = null
+                        )
                     }
                 },
                 actions = {
                     IconButton(onClick = {
                         showReorderDialog = true
                     }) {
-                        Icon(Icons.Default.Reorder, null)
+                        Icon(painterResource(Res.drawable.baseline_reorder_24), null)
                     }
                 }
             )
@@ -141,7 +144,7 @@ fun AccountGroupEditScreen(
                     onGoBack()
                 }
             }) {
-                Icon(Icons.Default.Save, null)
+                Icon(painterResource(Res.drawable.baseline_save_24), null)
             }
         }
     ) { contentPadding ->

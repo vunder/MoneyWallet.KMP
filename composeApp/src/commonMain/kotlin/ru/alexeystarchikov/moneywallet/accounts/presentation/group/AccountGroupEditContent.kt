@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SwipeToDismissBox
@@ -30,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moneywallet.composeapp.generated.resources.Res
@@ -37,8 +35,10 @@ import moneywallet.composeapp.generated.resources.account_group_edit_add_account
 import moneywallet.composeapp.generated.resources.account_group_edit_delete_account
 import moneywallet.composeapp.generated.resources.account_group_edit_name
 import moneywallet.composeapp.generated.resources.account_no_accounts
+import moneywallet.composeapp.generated.resources.baseline_add_24
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -66,7 +66,7 @@ fun AccountGroupEditContent(
         Spacer(Modifier.size(16.dp))
 
         TextButton(onClick = onAddAccount) {
-            Icon(Icons.Default.Add, null)
+            Icon(painterResource(Res.drawable.baseline_add_24), null)
             Text(stringResource(Res.string.account_group_edit_add_account))
         }
 
@@ -114,7 +114,7 @@ fun AccountGroupEditContent(
                             ) {
                                 this@SwipeToDismissBox.AnimatedVisibility(visible = dismissState.targetValue == SwipeToDismissBoxValue.EndToStart) {
                                     Icon(
-                                        Icons.Default.Delete,
+                                        painterResource(Res.drawable.baseline_delete_24),
                                         contentDescription = stringResource(Res.string.account_group_edit_delete_account),
                                     )
                                 }

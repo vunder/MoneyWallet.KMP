@@ -1,9 +1,5 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -11,6 +7,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_content_copy_24
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_edit_24
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.budget_edit
 import moneywallet.composeapp.generated.resources.transaction_duplicate
@@ -34,7 +33,7 @@ fun SplitBottomSheet(
         dragHandle = {}
     ) {
         BottomSheetItem(
-            icon = Icons.Default.Edit,
+            icon = Res.drawable.baseline_edit_24,
             text = stringResource(Res.string.budget_edit),
             onClick = {
                 coroutineScope.launch {
@@ -45,7 +44,7 @@ fun SplitBottomSheet(
             }
         )
         BottomSheetItem(
-            icon = Icons.Default.Delete,
+            icon = Res.drawable.baseline_delete_24,
             text = stringResource(Res.string.budget_delete),
             onClick = {
                 coroutineScope.launch {
@@ -56,7 +55,7 @@ fun SplitBottomSheet(
             }
         )
         BottomSheetItem(
-            icon = Icons.Default.ContentCopy,
+            icon = Res.drawable.baseline_content_copy_24,
             text = stringResource(Res.string.transaction_duplicate),
             onClick = {
                 coroutineScope.launch {

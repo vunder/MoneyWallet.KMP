@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.presentation
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -25,6 +23,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_clear_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -104,7 +105,7 @@ fun <T> AutoCompleteTextField(
 //                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
                         onClick = { onValueChange("") }
                     ) {
-                        Icon(Icons.Default.Clear, null)
+                        Icon(painterResource(Res.drawable.baseline_clear_24), null)
                     }
                 }
             }

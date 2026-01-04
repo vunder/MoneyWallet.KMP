@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -39,6 +36,8 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.toInstant
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
+import moneywallet.composeapp.generated.resources.baseline_date_range_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.report_settings_dates
@@ -49,6 +48,7 @@ import moneywallet.composeapp.generated.resources.report_settings_dates_month1
 import moneywallet.composeapp.generated.resources.report_settings_dates_months3
 import moneywallet.composeapp.generated.resources.report_settings_dates_prev_month
 import moneywallet.composeapp.generated.resources.report_settings_dates_year
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
@@ -119,7 +119,8 @@ fun DatesSelectDialog(
                             style = MaterialTheme.typography.bodyLarge
                         )
                         Icon(
-                            Icons.Default.ArrowDropDown, contentDescription = null,
+                            painterResource(Res.drawable.baseline_arrow_drop_down_24),
+                            contentDescription = null,
                             modifier = Modifier
                         )
                     }
@@ -156,7 +157,10 @@ fun DatesSelectDialog(
                                 startDateState.toString(),
                                 style = MaterialTheme.typography.bodyLarge
                             )
-                            Icon(Icons.Default.DateRange, contentDescription = null)
+                            Icon(
+                                painterResource(Res.drawable.baseline_date_range_24),
+                                contentDescription = null
+                            )
                         }
                         Row(
                             modifier = Modifier
@@ -167,7 +171,10 @@ fun DatesSelectDialog(
                                 endDateState.toString(),
                                 style = MaterialTheme.typography.bodyLarge
                             )
-                            Icon(Icons.Default.DateRange, contentDescription = null)
+                            Icon(
+                                painterResource(Res.drawable.baseline_date_range_24),
+                                contentDescription = null
+                            )
                         }
                     }
 

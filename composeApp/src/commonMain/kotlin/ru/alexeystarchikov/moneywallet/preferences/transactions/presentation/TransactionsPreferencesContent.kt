@@ -7,12 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AccessTime
-import androidx.compose.material.icons.filled.Contacts
-import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.Numbers
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -35,6 +29,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -45,6 +40,11 @@ import moneywallet.composeapp.generated.resources.ContactText
 import moneywallet.composeapp.generated.resources.MemoText
 import moneywallet.composeapp.generated.resources.ProjectText
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_access_time_24
+import moneywallet.composeapp.generated.resources.baseline_contacts_24
+import moneywallet.composeapp.generated.resources.baseline_date_range_24
+import moneywallet.composeapp.generated.resources.baseline_location_on_24
+import moneywallet.composeapp.generated.resources.baseline_numbers_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.dialog_permissions_contacts_request_title
@@ -81,9 +81,9 @@ import moneywallet.composeapp.generated.resources.prefs_trn_view_show_time
 import moneywallet.composeapp.generated.resources.prefs_trn_view_show_time_description
 import moneywallet.composeapp.generated.resources.search
 import moneywallet.composeapp.generated.resources.splits_text
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
@@ -439,7 +439,7 @@ fun ShowTimeComponent(
         name = stringResource(Res.string.prefs_trn_view_show_time),
         description = stringResource(Res.string.prefs_trn_view_show_time_description),
         state = value,
-        icon = Icons.Default.AccessTime,
+        iconResId = Res.drawable.baseline_access_time_24,
         onClick = { onChange(!value.value) }
     )
 }
@@ -456,7 +456,7 @@ fun DateFormatComponent(
         name = stringResource(Res.string.prefs_trn_view_date_format),
         description = names[values.indexOf(value.value).coerceAtLeast(0)],
         state = value,
-        icon = { Icon(Icons.Default.DateRange, null) },
+        icon = { Icon(painterResource(Res.drawable.baseline_date_range_24), null) },
         items = values
             .mapIndexed { index, s -> Pair(s, names[index]) }
             .associate { it }
@@ -564,7 +564,7 @@ fun UseLocationByDefaultComponent(
     SettingsSwitch(
         name = stringResource(Res.string.prefs_trn_default_location_usage),
         state = value,
-        icon = Icons.Default.LocationOn,
+        iconResId = Res.drawable.baseline_location_on_24,
         onClick = { onChange(!value.value) }
     )
 }
@@ -613,7 +613,7 @@ fun UseContactsComponent(
     SettingsSwitch(
         name = stringResource(Res.string.prefs_trn_use_contacts),
         state = value,
-        icon = Icons.Default.Contacts,
+        iconResId = Res.drawable.baseline_contacts_24,
         onClick = { onChange(!value.value) }
     )
 }
@@ -626,7 +626,7 @@ fun AutoGenerateTransactionNumberComponent(
     SettingsSwitch(
         name = stringResource(Res.string.prefs_trn_autogenerate_number),
         description = stringResource(Res.string.prefs_trn_autogenerate_number_summary),
-        icon = Icons.Default.Numbers,
+        iconResId = Res.drawable.baseline_numbers_24,
         state = value,
         onClick = { onChange(!value.value) }
     )

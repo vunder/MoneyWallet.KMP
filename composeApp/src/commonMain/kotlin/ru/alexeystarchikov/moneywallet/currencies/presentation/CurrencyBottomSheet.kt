@@ -3,11 +3,6 @@ package ru.alexeystarchikov.moneywallet.currencies.presentation
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Anchor
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -22,6 +17,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_anchor_24
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_edit_24
+import moneywallet.composeapp.generated.resources.baseline_refresh_24
 import moneywallet.composeapp.generated.resources.currency_delete
 import moneywallet.composeapp.generated.resources.currency_edit
 import moneywallet.composeapp.generated.resources.currency_refresh_rate
@@ -65,7 +64,7 @@ fun CurrencyBottomSheet(
 
         if (!currency.isMain)
             BottomSheetItem(
-                icon = Icons.Default.Refresh,
+                icon = Res.drawable.baseline_refresh_24,
                 text = stringResource(Res.string.currency_refresh_rate),
                 onClick = {
                     scope.launch {
@@ -77,7 +76,7 @@ fun CurrencyBottomSheet(
             )
 
         BottomSheetItem(
-            icon = Icons.Default.Edit,
+            icon = Res.drawable.baseline_edit_24,
             text = stringResource(Res.string.currency_edit),
             onClick = {
                 scope.launch {
@@ -89,7 +88,7 @@ fun CurrencyBottomSheet(
         )
 
         BottomSheetItem(
-            icon = Icons.Default.Delete,
+            icon = Res.drawable.baseline_delete_24,
             text = stringResource(Res.string.currency_delete),
             onClick = {
                 scope.launch {
@@ -102,7 +101,7 @@ fun CurrencyBottomSheet(
 
         if (!currency.isMain)
             BottomSheetItem(
-                icon = Icons.Default.Anchor,
+                icon = Res.drawable.baseline_anchor_24,
                 onClick = {
                     scope.launch {
                         modalBottomSheetState.hide()

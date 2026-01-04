@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDownload
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -12,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
@@ -22,6 +21,7 @@ import kotlinx.io.buffered
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_cloud_download_24
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.prefs_database_section_restoring
 import moneywallet.composeapp.generated.resources.prefs_restore
@@ -35,8 +35,8 @@ import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_in
 import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_not_sqlite
 import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_run_migration
 import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_unknown
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.application.getCrypto
@@ -52,7 +52,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 fun DatabaseRestorePreferencesContent() {
     SettingsGroup(
         name = stringResource(Res.string.prefs_database_section_restoring),
-        icon = { Icon(Icons.Default.CloudDownload, null) }
+        icon = { Icon(painterResource(Res.drawable.baseline_cloud_download_24), null) }
     ) {
         val viewModel: DatabasePreferencesViewModel = koinViewModel()
         var emptyFileError by remember { mutableStateOf(false) }

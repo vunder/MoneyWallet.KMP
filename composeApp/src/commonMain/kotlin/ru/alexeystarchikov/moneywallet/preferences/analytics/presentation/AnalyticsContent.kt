@@ -2,9 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.analytics.presentation
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -12,15 +9,18 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_bug_report_24
+import moneywallet.composeapp.generated.resources.baseline_warning_24
 import moneywallet.composeapp.generated.resources.prefs_analytics_analytics
 import moneywallet.composeapp.generated.resources.prefs_analytics_analytics_enabled
 import moneywallet.composeapp.generated.resources.prefs_analytics_crashes
 import moneywallet.composeapp.generated.resources.prefs_analytics_crashes_enabled
 import moneywallet.composeapp.generated.resources.prefs_analytics_request
 import moneywallet.composeapp.generated.resources.prefs_analytics_request_description
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.preferences.analytics.application.AnalyticsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -46,7 +46,7 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
         }
         SettingsGroup(
             name = stringResource(Res.string.prefs_analytics_crashes),
-            icon = { Icon(Icons.Default.BugReport, null) }
+            icon = { Icon(painterResource(Res.drawable.baseline_bug_report_24), null) }
         ) {
             CrashReportsComponent(
                 value = crashReports,
@@ -61,7 +61,7 @@ fun AnalyticsContent(modifier: Modifier = Modifier) {
 
         SettingsGroup(
             name = stringResource(Res.string.prefs_analytics_analytics),
-            icon = { Icon(Icons.Default.Warning, null) }
+            icon = { Icon(painterResource(Res.drawable.baseline_warning_24), null) }
         ) {
             SendAnalyticsComponent(
                 value = sendAnalytics,

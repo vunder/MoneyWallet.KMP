@@ -5,9 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -15,11 +12,16 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moneywallet.composeapp.generated.resources.*
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_group_delete_title
+import moneywallet.composeapp.generated.resources.account_group_edit_title
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_edit_24
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -36,7 +38,7 @@ fun GroupHeader(
     ) {
         IconButton(onClick = onEditClick) {
             Icon(
-                imageVector = Icons.Default.Edit,
+                painterResource(Res.drawable.baseline_edit_24),
                 contentDescription = stringResource(Res.string.account_group_edit_title),
                 tint = MaterialTheme.colorScheme.onPrimary
             )
@@ -55,7 +57,7 @@ fun GroupHeader(
         }
         IconButton(onClick = onDeleteClick) {
             Icon(
-                imageVector = Icons.Default.Delete,
+                painterResource(Res.drawable.baseline_delete_24),
                 contentDescription = stringResource(Res.string.account_group_delete_title),
                 tint = MaterialTheme.colorScheme.onPrimary
             )

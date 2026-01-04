@@ -1,17 +1,17 @@
 package ru.alexeystarchikov.moneywallet.preferences.synchronization.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Support
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_support_24
 import moneywallet.composeapp.generated.resources.prefs_sync_license_expired
 import moneywallet.composeapp.generated.resources.prefs_sync_license_free_license
 import moneywallet.composeapp.generated.resources.prefs_sync_license_invalid
@@ -21,8 +21,8 @@ import moneywallet.composeapp.generated.resources.prefs_sync_license_not_approve
 import moneywallet.composeapp.generated.resources.prefs_sync_license_purchased_from
 import moneywallet.composeapp.generated.resources.prefs_sync_license_purchased_license
 import moneywallet.composeapp.generated.resources.prefs_sync_support_request
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -129,7 +129,7 @@ fun SupportComponent(onClick: () -> Unit) {
         name = stringResource(Res.string.prefs_sync_support_request),
         icon = {
             Icon(
-                Icons.Default.Support,
+                painterResource(Res.drawable.baseline_support_24),
                 contentDescription = null
             )
         },

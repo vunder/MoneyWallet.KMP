@@ -7,9 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Reorder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,8 +35,11 @@ import androidx.navigation.toRoute
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_reorder_24
 import moneywallet.composeapp.generated.resources.prefs_activity_title
 import moneywallet.composeapp.generated.resources.title_activity_reports
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -81,12 +81,12 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                            Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
                         }
                     },
                     actions = {
                         IconButton(onClick = { isReordering = true }) {
-                            Icon(Icons.Default.Reorder, null)
+                            Icon(painterResource(Res.drawable.baseline_reorder_24), null)
                         }
                     }
                 )
@@ -238,7 +238,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                            Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
                         }
                     }
                 )
@@ -291,7 +291,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                            Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
                         }
                     },
                     actions = {

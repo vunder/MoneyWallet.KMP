@@ -15,9 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ElevatedButton
@@ -42,6 +39,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.launch
@@ -65,11 +63,13 @@ import moneywallet.composeapp.generated.resources.account_edit_clear_image
 import moneywallet.composeapp.generated.resources.account_edit_initial_balance
 import moneywallet.composeapp.generated.resources.account_edit_name
 import moneywallet.composeapp.generated.resources.account_edit_state
+import moneywallet.composeapp.generated.resources.baseline_clear_24
+import moneywallet.composeapp.generated.resources.baseline_date_range_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
@@ -152,7 +152,7 @@ fun AccountEditContent(
                     onClick = onClearImage
                 ) {
                     Icon(
-                        Icons.Default.Clear,
+                        painterResource(Res.drawable.baseline_clear_24),
                         stringResource(Res.string.account_edit_clear_image)
                     )
                 }
@@ -463,7 +463,10 @@ fun AccountEditContent(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Row {
-                        Icon(Icons.Default.DateRange, contentDescription = null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_date_range_24),
+                            contentDescription = null
+                        )
                         Text(
                             text = startDate.text,
                             style = MaterialTheme.typography.bodyLarge,
@@ -483,7 +486,10 @@ fun AccountEditContent(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Row {
-                        Icon(Icons.Default.DateRange, contentDescription = null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_date_range_24),
+                            contentDescription = null
+                        )
                         Text(
                             text = endDate.text,
                             style = MaterialTheme.typography.bodyLarge,

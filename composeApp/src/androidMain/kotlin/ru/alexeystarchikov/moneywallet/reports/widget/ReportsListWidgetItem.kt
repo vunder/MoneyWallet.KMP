@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,8 +15,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import ru.alexeystarchikov.moneywallet.R
 
 @Composable
 fun ReportsListWidgetItem(
@@ -41,7 +38,11 @@ fun ReportsListWidgetItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         AnimatedVisibility(visible = selected) {
-            Icon(Icons.Filled.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
+            Icon(
+                painterResource(R.drawable.baseline_check_circle_24),
+                null,
+                tint = MaterialTheme.colorScheme.primary
+            )
         }
 
         Spacer(Modifier.size(8.dp))
@@ -62,12 +63,14 @@ fun ReportsListWidgetItem(
         if (selected) {
             IconButton(onClick = onChangeMode, modifier = Modifier.padding(end = 8.dp)) {
                 Icon(
-                    when (mode) {
-                        0 -> Icons.AutoMirrored.Filled.ShowChart
-                        1 -> Icons.Default.BarChart
-                        2 -> Icons.Default.PieChart
-                        else -> Icons.AutoMirrored.Filled.ShowChart
-                    },
+                    painter = painterResource(
+                        when (mode) {
+                            0 -> R.drawable.baseline_show_chart_24
+                            1 -> R.drawable.baseline_bar_chart_24
+                            2 -> R.drawable.baseline_pie_chart_24
+                            else -> R.drawable.baseline_show_chart_24
+                        }
+                    ),
                     null
                 )
             }

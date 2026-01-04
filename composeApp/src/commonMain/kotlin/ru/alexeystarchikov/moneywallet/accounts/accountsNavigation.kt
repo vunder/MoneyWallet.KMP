@@ -2,9 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.KeyboardDoubleArrowRight
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -29,6 +26,9 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_details_projection
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_keyboard_double_arrow_right_24
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
@@ -143,7 +143,7 @@ fun NavGraphBuilder.accountsNavigation(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(text = stringResource(Res.string.account_details_projection))
                             Icon(
-                                Icons.Default.KeyboardDoubleArrowRight,
+                                painterResource(Res.drawable.baseline_keyboard_double_arrow_right_24),
                                 null,
 //                                tint = MaterialTheme.colorScheme.onBackground,
                                 modifier = Modifier.padding(horizontal = 4.dp)
@@ -153,7 +153,10 @@ fun NavGraphBuilder.accountsNavigation(
                     },
                     navigationIcon = {
                         IconButton(onClick = { navController.popBackStack() }) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                            Icon(
+                                painterResource(Res.drawable.baseline_arrow_back_24),
+                                contentDescription = null
+                            )
                         }
                     }
                 )

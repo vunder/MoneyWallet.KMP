@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.preferences.security.presentation
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Fingerprint
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -14,9 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_fingerprint_24
 import moneywallet.composeapp.generated.resources.prefs_security_biometrics
 import moneywallet.composeapp.generated.resources.prefs_security_biometrics_description
 import moneywallet.composeapp.generated.resources.prefs_security_biometrics_no_associations
@@ -26,7 +26,6 @@ import moneywallet.composeapp.generated.resources.prefs_security_lock_in_backgro
 import moneywallet.composeapp.generated.resources.prefs_security_password_protection
 import moneywallet.composeapp.generated.resources.prefs_security_protect_quick_input
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricResult
@@ -158,7 +157,7 @@ fun FingerprintsComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        icon = Icons.Default.Fingerprint,
+        iconResId = Res.drawable.baseline_fingerprint_24,
         name = stringResource(Res.string.prefs_security_biometrics),
         description = summary
             ?: stringResource(Res.string.prefs_security_biometrics_description),

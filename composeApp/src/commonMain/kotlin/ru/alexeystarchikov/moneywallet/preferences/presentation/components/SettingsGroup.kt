@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -24,9 +22,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.tooling.preview.Preview
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_app_settings_alt_24
+import moneywallet.composeapp.generated.resources.baseline_edit_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -86,7 +88,7 @@ fun SettingsGroup(
 private fun PreviewSettingsGroup() {
     AppTheme {
         SettingsGroup(
-            icon = { Icon(Icons.Default.Info, null) },
+            icon = { Icon(painterResource(Res.drawable.baseline_app_settings_alt_24), null) },
             name = "Shared transactions",
             content = {
                 SettingsText(
@@ -103,7 +105,7 @@ private fun PreviewSettingsGroup() {
 private fun PreviewSettingsGroupWithDescription() {
     AppTheme {
         SettingsGroup(
-            icon = { Icon(Icons.Default.Info, null) },
+            icon = { Icon(painterResource(Res.drawable.baseline_edit_24), null) },
             name = "Shared transactions",
             description = "Configure shared data settings",
             content = {

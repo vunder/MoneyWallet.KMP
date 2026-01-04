@@ -8,11 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AppSettingsAlt
-import androidx.compose.material.icons.filled.ColorLens
-import androidx.compose.material.icons.filled.Language
-import androidx.compose.material.icons.filled.Schema
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
@@ -23,9 +18,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_app_settings_alt_24
+import moneywallet.composeapp.generated.resources.baseline_color_lens_24
+import moneywallet.composeapp.generated.resources.baseline_language_24
+import moneywallet.composeapp.generated.resources.baseline_schema_24
 import moneywallet.composeapp.generated.resources.prefs_app_balance_reset_completed
 import moneywallet.composeapp.generated.resources.prefs_app_dashboard_reset_completed
 import moneywallet.composeapp.generated.resources.prefs_app_extended_preferences
@@ -42,9 +42,9 @@ import moneywallet.composeapp.generated.resources.prefs_app_use_dynamic_color
 import moneywallet.composeapp.generated.resources.prefs_app_yearly_values_on_dashboard_month
 import moneywallet.composeapp.generated.resources.prefs_app_yearly_values_on_dashboard_month_description
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -83,7 +83,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
 
         if (systemHasDynamicColors) {
             SettingsSwitch(
-                icon = Icons.Default.ColorLens,
+                iconResId = Res.drawable.baseline_color_lens_24,
                 name = stringResource(Res.string.prefs_app_use_dynamic_color),
                 state = useDynamicColor,
                 onClick = {
@@ -165,7 +165,7 @@ fun ThemeComponent(
     val names = stringArrayResource(Res.array.prefs_app_theme_names)
 
     SettingsSelector(
-        icon = { Icon(Icons.Default.Schema, null) },
+        icon = { Icon(painterResource(Res.drawable.baseline_schema_24), null) },
         name = stringResource(Res.string.prefs_app_theme),
         description = stringResource(
             Res.string.prefs_app_theme_description,
@@ -190,7 +190,7 @@ fun LanguageComponent(
     val names = stringArrayResource(Res.array.prefs_app_language_names)
 
     SettingsSelector(
-        icon = { Icon(Icons.Default.Language, null) },
+        icon = { Icon(painterResource(Res.drawable.baseline_language_24), null) },
         name = stringResource(Res.string.prefs_app_language),
         description = stringResource(
             Res.string.prefs_app_language_description,
@@ -247,7 +247,7 @@ fun ExtendedPreferencesComponent(
     onChange: (Boolean) -> Unit
 ) {
     SettingsSwitch(
-        Icons.Default.AppSettingsAlt,
+        Res.drawable.baseline_app_settings_alt_24,
         name = stringResource(Res.string.prefs_app_extended_preferences),
         state = value,
         onClick = { onChange(!value.value) }

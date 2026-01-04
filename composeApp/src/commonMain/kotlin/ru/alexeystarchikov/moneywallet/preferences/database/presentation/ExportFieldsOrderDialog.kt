@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -25,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.AccountText
 import moneywallet.composeapp.generated.resources.AmountText
@@ -37,12 +36,13 @@ import moneywallet.composeapp.generated.resources.NumberText
 import moneywallet.composeapp.generated.resources.ProjectText
 import moneywallet.composeapp.generated.resources.ReceiverText
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_reorder_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.transaction_editor_field_tags
 import moneywallet.composeapp.generated.resources.transaction_set_location
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.dataExport.ExportField
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import sh.calvin.reorderable.ReorderableItem
@@ -128,7 +128,7 @@ fun ExportFieldsOrderDialog(
 
                             Icon(
                                 modifier = Modifier.draggableHandle(),
-                                imageVector = Icons.Default.Menu,
+                                painter = painterResource(Res.drawable.baseline_reorder_24),
                                 contentDescription = null
                             )
                         }

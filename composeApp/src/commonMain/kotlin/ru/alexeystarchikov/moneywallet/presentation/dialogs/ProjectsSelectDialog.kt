@@ -8,9 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -32,11 +29,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_clear_24
+import moneywallet.composeapp.generated.resources.baseline_search_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.report_settings_check_all
 import moneywallet.composeapp.generated.resources.report_settings_projects_include_empty_project
 import moneywallet.composeapp.generated.resources.report_settings_uncheck_all
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import kotlin.uuid.Uuid
@@ -103,14 +103,22 @@ fun ProjectsSelectDialog(
                     modifier = Modifier.padding(vertical = 8.dp),
                     value = searchText,
                     onValueChange = { searchText = it },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    leadingIcon = {
+                        Icon(
+                            painterResource(Res.drawable.baseline_search_24),
+                            contentDescription = null
+                        )
+                    },
                     trailingIcon = {
                         val hasClear by remember(searchText) {
                             derivedStateOf { searchText.isNotEmpty() }
                         }
                         if (hasClear) {
                             IconButton(onClick = { searchText = "" }) {
-                                Icon(Icons.Default.Clear, contentDescription = null)
+                                Icon(
+                                    painterResource(Res.drawable.baseline_clear_24),
+                                    contentDescription = null
+                                )
                             }
                         }
                     }

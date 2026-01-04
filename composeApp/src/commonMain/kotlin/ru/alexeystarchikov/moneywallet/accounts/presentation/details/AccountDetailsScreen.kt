@@ -12,12 +12,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -58,10 +52,15 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.onEach
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_add_24
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_clear_24
+import moneywallet.composeapp.generated.resources.baseline_search_24
 import moneywallet.composeapp.generated.resources.search
 import moneywallet.composeapp.generated.resources.transaction_create_title
 import moneywallet.composeapp.generated.resources.transactions_filter_hide_total_sum
 import moneywallet.composeapp.generated.resources.transactions_filter_total_sum
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
@@ -245,12 +244,15 @@ fun AccountDetailsScreen(
                                 modifier = Modifier.focusRequester(searchFocusRequester),
                                 placeholder = {
                                     if (searchText.isEmpty())
-                                        Icon(Icons.Default.Search, null)
+                                        Icon(painterResource(Res.drawable.baseline_search_24), null)
                                 },
                                 trailingIcon = {
                                     if (searchText.isNotEmpty())
                                         IconButton(onClick = { viewModel.setSearchPattern("") }) {
-                                            Icon(Icons.Default.Clear, null)
+                                            Icon(
+                                                painterResource(Res.drawable.baseline_clear_24),
+                                                null
+                                            )
                                         }
                                 },
                                 textStyle = TextStyle.Default.copy(fontSize = 18.sp)
@@ -277,7 +279,7 @@ fun AccountDetailsScreen(
                         }
                     }) {
                         Icon(
-                            imageVector = if (selectionMode && !searchMode) Icons.Default.Close else Icons.AutoMirrored.Filled.ArrowBack,
+                            painterResource(if (selectionMode && !searchMode) Res.drawable.baseline_clear_24 else Res.drawable.baseline_arrow_back_24),
                             contentDescription = null
                         )
                     }
@@ -296,7 +298,10 @@ fun AccountDetailsScreen(
                         // Search
                         AnimatedVisibility(visible = !searchMode) {
                             IconButton(onClick = { searchMode = true }) {
-                                Icon(Icons.Default.Search, stringResource(Res.string.search))
+                                Icon(
+                                    painterResource(Res.drawable.baseline_search_24),
+                                    stringResource(Res.string.search)
+                                )
                             }
                         }
 
@@ -340,7 +345,10 @@ fun AccountDetailsScreen(
 
             AnimatedVisibility(visible = fabVisibility) {
                 FloatingActionButton(onClick = { onAddTransaction(account.id) }) {
-                    Icon(Icons.Default.Add, stringResource(Res.string.transaction_create_title))
+                    Icon(
+                        painterResource(Res.drawable.baseline_add_24),
+                        stringResource(Res.string.transaction_create_title)
+                    )
                 }
             }
         }

@@ -9,10 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
@@ -41,6 +37,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_details_exchange_rate
+import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
+import moneywallet.composeapp.generated.resources.baseline_refresh_24
+import moneywallet.composeapp.generated.resources.baseline_save_24
 import moneywallet.composeapp.generated.resources.currency_create_title
 import moneywallet.composeapp.generated.resources.currency_digits
 import moneywallet.composeapp.generated.resources.currency_digits_values
@@ -53,6 +52,7 @@ import moneywallet.composeapp.generated.resources.currency_save_error_parse_rate
 import moneywallet.composeapp.generated.resources.currency_suffix_or_prefix
 import moneywallet.composeapp.generated.resources.currency_use_prefix
 import moneywallet.composeapp.generated.resources.currency_use_suffix
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -97,7 +97,7 @@ fun CurrencyScreen(
                     onSave()
             }) {
                 Icon(
-                    Icons.Default.Save,
+                    painterResource(Res.drawable.baseline_save_24),
                     stringResource(Res.string.currency_create_title)
                 )
             }
@@ -273,7 +273,7 @@ fun CurrencyScreen(
                 Text(
                     text = digitStrings[selectedDigitIndex]
                 )
-                Icon(Icons.Default.ArrowDropDown, null)
+                Icon(painterResource(Res.drawable.baseline_arrow_drop_down_24), null)
             }
             DropdownMenu(
                 expanded = digitsMenuExpanded,
@@ -321,7 +321,7 @@ fun CurrencyScreen(
                             val value = it.toDouble()
                             hasRateError = value <= 0
                             onRateChange(value)
-                        } catch (nfe: NumberFormatException) {
+                        } catch (_: NumberFormatException) {
                             hasRateError = true
                         }
                     else
@@ -335,7 +335,7 @@ fun CurrencyScreen(
                 trailingIcon = {
                     IconButton(onClick = onRateRefresh, enabled = isoCode.value.isNotBlank()) {
                         Icon(
-                            imageVector = Icons.Default.Refresh,
+                            painterResource(Res.drawable.baseline_refresh_24),
                             contentDescription = null,
                         )
                     }

@@ -1,9 +1,8 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
 
+//import app.cash.paging.compose.collectAsLazyPagingItems
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -13,12 +12,13 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-//import app.cash.paging.compose.collectAsLazyPagingItems
-import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.schedule_show_history
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import kotlin.uuid.Uuid
@@ -37,7 +37,10 @@ fun ScheduledTransactionsHistoryScreen(
                 title = { Text(text = stringResource(Res.string.schedule_show_history)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_arrow_back_24),
+                            contentDescription = null
+                        )
                     }
                 }
             )

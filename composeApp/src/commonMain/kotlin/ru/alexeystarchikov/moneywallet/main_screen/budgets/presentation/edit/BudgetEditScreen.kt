@@ -1,9 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -19,10 +16,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_save_24
 import moneywallet.composeapp.generated.resources.budget_create_title
 import moneywallet.composeapp.generated.resources.budget_edit_title
 import moneywallet.composeapp.generated.resources.budget_projects_empty
 import moneywallet.composeapp.generated.resources.budget_receivers_empty
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
@@ -62,7 +62,10 @@ fun BudgetEditScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_arrow_back_24),
+                            contentDescription = null
+                        )
                     }
                 }
             )
@@ -73,7 +76,7 @@ fun BudgetEditScreen(
             FloatingActionButton(onClick = {
                 viewModel.save(onGoBack)
             }) {
-                Icon(Icons.Default.Save, null)
+                Icon(painterResource(Res.drawable.baseline_save_24), null)
             }
         }
     ) { contentPadding ->

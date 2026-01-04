@@ -15,10 +15,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.MyLocation
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,10 +24,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_attach_file_24
+import moneywallet.composeapp.generated.resources.baseline_check_circle_24
+import moneywallet.composeapp.generated.resources.baseline_my_location_24
 import moneywallet.composeapp.generated.resources.has_splits_text
 import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
@@ -43,14 +43,13 @@ import moneywallet.composeapp.generated.resources.transfer_from_account_to_debt_
 import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_negative
 import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_positive
 import moneywallet.composeapp.generated.resources.transfer_source
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
@@ -77,7 +76,7 @@ fun TransactionListItem(
                 modifier = Modifier
                     .align(Alignment.CenterVertically)
                     .padding(end = 8.dp),
-                imageVector = Icons.Default.CheckCircle,
+                painter = painterResource(Res.drawable.baseline_check_circle_24),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )
@@ -87,20 +86,23 @@ fun TransactionListItem(
                 .padding(top = 2.dp, end = 10.dp, start = 0.dp),
         ) {
             //Income or Expense
-            DrawableResource(
+            Icon(
                 modifier = Modifier
                     .size(14.dp)
                     .offset(x = 4.dp, y = 10.dp),
-                drawableRes = when (item.amount) {
-                    is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
-                    is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
-                    else -> Res.drawable.ic_arrow_expense_24dp
-                },
+                painter = painterResource(
+                    when (item.amount) {
+                        is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
+                        is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
+                        else -> Res.drawable.ic_arrow_expense_24dp
+                    }
+                ),
                 tint = when (item.amount) {
                     is Amount.TransferAmount -> customColors.amountTransferColor
                     is Amount.IncomeAmount -> customColors.amountPositiveColor
                     else -> customColors.amountNegativeColor
-                }
+                },
+                contentDescription = null
             )
             //Location
             if (item.hasLocation)
@@ -108,7 +110,7 @@ fun TransactionListItem(
                     modifier = Modifier
                         .size(9.dp)
                         .offset(y = 20.dp),
-                    imageVector = Icons.Default.MyLocation,
+                    painter = painterResource(Res.drawable.baseline_my_location_24),
                     tint = MaterialTheme.colorScheme.onSurface,
                     contentDescription = null
                 )
@@ -118,18 +120,19 @@ fun TransactionListItem(
                     modifier = Modifier
                         .size(10.dp)
                         .offset(y = 1.dp),
-                    imageVector = Icons.Default.AttachFile,
+                    painter = painterResource(Res.drawable.baseline_attach_file_24),
                     tint = MaterialTheme.colorScheme.onSurface,
                     contentDescription = null
                 )
             //Confirmation
             if (item.isConfirmed)
-                DrawableResource(
+                Icon(
                     modifier = Modifier
                         .size(10.dp)
                         .offset(x = 12.dp, y = 16.dp),
-                    drawableRes = Res.drawable.ic_confirmed_black_24dp,
-                    tint = MaterialTheme.colorScheme.onSurface
+                    painter = painterResource(Res.drawable.ic_confirmed_black_24dp),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                    contentDescription = null
                 )
         }
 

@@ -7,12 +7,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.LocationOn
-import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,6 +33,11 @@ import androidx.compose.ui.platform.LocalFocusManager
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_add_24
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_location_on_24
+import moneywallet.composeapp.generated.resources.baseline_more_vert_24
+import moneywallet.composeapp.generated.resources.baseline_save_24
 import moneywallet.composeapp.generated.resources.dialog_save
 import moneywallet.composeapp.generated.resources.new_item
 import moneywallet.composeapp.generated.resources.recurring_options_are_not_correct
@@ -55,6 +54,7 @@ import moneywallet.composeapp.generated.resources.transaction_set_location
 import moneywallet.composeapp.generated.resources.transaction_set_location_for_existing_transaction
 import moneywallet.composeapp.generated.resources.transaction_text
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
@@ -141,7 +141,7 @@ fun TransactionEditScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = { onGoBack(viewModel.hasChanges.value, false) }) {
-                        Icon(Icons.AutoMirrored.Default.ArrowBack, null)
+                        Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
                     }
                 },
                 actions = {
@@ -149,7 +149,7 @@ fun TransactionEditScreen(
                     AnimatedVisibility(visible = canChangeLocation) {
                         IconButton(onClick = { onChangeLocation(viewModel.getLocationData()) }) {
                             Icon(
-                                Icons.Default.LocationOn,
+                                painterResource(Res.drawable.baseline_location_on_24),
                                 stringResource(Res.string.transaction_set_location)
                             )
                         }
@@ -157,7 +157,10 @@ fun TransactionEditScreen(
 
                     AnimatedVisibility(visible = pagerState.currentPage == 1) {
                         IconButton(onClick = onAddSplit) {
-                            Icon(Icons.Default.Add, stringResource(Res.string.new_item))
+                            Icon(
+                                painterResource(Res.drawable.baseline_add_24),
+                                stringResource(Res.string.new_item)
+                            )
                         }
                     }
 
@@ -178,7 +181,7 @@ fun TransactionEditScreen(
                     var showDropDown by remember { mutableStateOf(false) }
                     AnimatedVisibility(visible = showMenu) {
                         IconButton(onClick = { showDropDown = true }) {
-                            Icon(Icons.Default.MoreVert, null)
+                            Icon(painterResource(Res.drawable.baseline_more_vert_24), null)
                         }
                     }
                     DropdownMenu(
@@ -275,7 +278,10 @@ fun TransactionEditScreen(
                     }
                 }
             }) {
-                Icon(Icons.Default.Save, stringResource(Res.string.dialog_save))
+                Icon(
+                    painterResource(Res.drawable.baseline_save_24),
+                    stringResource(Res.string.dialog_save)
+                )
             }
         }
     ) { contentPadding ->

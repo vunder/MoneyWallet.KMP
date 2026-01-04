@@ -9,12 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -33,10 +27,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_add_24
+import moneywallet.composeapp.generated.resources.baseline_chevron_right_24
+import moneywallet.composeapp.generated.resources.baseline_edit_24
+import moneywallet.composeapp.generated.resources.baseline_play_arrow_24
+import moneywallet.composeapp.generated.resources.baseline_skip_next_24
 import moneywallet.composeapp.generated.resources.schedule_edit_and_execute
 import moneywallet.composeapp.generated.resources.schedule_execute
 import moneywallet.composeapp.generated.resources.schedule_postpone
@@ -45,8 +45,8 @@ import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_t
 import moneywallet.composeapp.generated.resources.schedule_skip
 import moneywallet.composeapp.generated.resources.title_budgets
 import moneywallet.composeapp.generated.resources.title_schedule
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -159,7 +159,7 @@ fun DashboardContent(
                     onAddTransaction()
                 }
             }) {
-                Icon(Icons.Default.Add, null)
+                Icon(painterResource(Res.drawable.baseline_add_24), null)
             }
         }
     ) { innerPaddings ->
@@ -177,7 +177,7 @@ fun DashboardContent(
             ) {
                 // execute
                 BottomSheetItem(
-                    icon = Icons.Default.PlayArrow,
+                    icon = Res.drawable.baseline_play_arrow_24,
                     text = stringResource(Res.string.schedule_execute),
                     onClick = {
                         if (needAskScheduleExecution()) {
@@ -190,7 +190,7 @@ fun DashboardContent(
                 )
                 // edit & execute
                 BottomSheetItem(
-                    icon = Icons.Default.Edit,
+                    icon = Res.drawable.baseline_edit_24,
                     text = stringResource(Res.string.schedule_edit_and_execute),
                     onClick = {
                         editAndExecuteSchedule(contextMenuSchedule.id)
@@ -199,7 +199,7 @@ fun DashboardContent(
                 )
                 // skip
                 BottomSheetItem(
-                    icon = Icons.Default.ChevronRight,
+                    icon = Res.drawable.baseline_chevron_right_24,
                     text = stringResource(Res.string.schedule_skip),
                     onClick = {
                         scheduleSkipConfirmation = contextMenuSchedule
@@ -208,7 +208,7 @@ fun DashboardContent(
                 )
                 // postpone
                 BottomSheetItem(
-                    icon = Icons.Default.SkipNext,
+                    icon = Res.drawable.baseline_skip_next_24,
                     text = stringResource(Res.string.schedule_postpone),
                     onClick = {
                         schedulePostponeConfirmation = contextMenuSchedule

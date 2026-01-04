@@ -4,8 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -19,8 +17,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
 import moneywallet.composeapp.generated.resources.recurring_template
 import moneywallet.composeapp.generated.resources.recurring_template_every_day
 import moneywallet.composeapp.generated.resources.recurring_template_every_day_of_month
@@ -35,8 +35,8 @@ import moneywallet.composeapp.generated.resources.recurring_template_every_n_mot
 import moneywallet.composeapp.generated.resources.recurring_template_every_n_weeks
 import moneywallet.composeapp.generated.resources.recurring_template_every_some_day_of_week_of_month
 import moneywallet.composeapp.generated.resources.recurring_template_once
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
@@ -76,7 +76,7 @@ fun RecurringTypeSelector(
                 fontSize = 18.sp
             )
             Icon(
-                Icons.Default.ArrowDropDown,
+                painterResource(Res.drawable.baseline_arrow_drop_down_24),
                 null,
                 tint = MaterialTheme.colorScheme.onSurface
             )

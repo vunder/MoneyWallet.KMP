@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ImportExport
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarResult
@@ -12,7 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.tooling.preview.Preview
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_import_export_24
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_error
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_progress_all
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_progress_single_account
@@ -28,8 +28,8 @@ import moneywallet.composeapp.generated.resources.prefs_database_export_not_avai
 import moneywallet.composeapp.generated.resources.prefs_database_import_export
 import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_summary
 import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_title
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -57,7 +57,7 @@ fun DatabaseImportExportPreferencesContent(
 
     SettingsGroup(
         name = stringResource(Res.string.prefs_database_import_export),
-        icon = { Icon(Icons.Default.ImportExport, null) }
+        icon = { Icon(painterResource(Res.drawable.baseline_import_export_24), null) }
     ) {
         ImportFromCsvComponent(
             enabled = exportState.isNotInProgress(),

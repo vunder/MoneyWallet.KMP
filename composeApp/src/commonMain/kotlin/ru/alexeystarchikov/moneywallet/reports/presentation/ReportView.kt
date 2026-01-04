@@ -5,11 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.List
-import androidx.compose.material.icons.automirrored.filled.ShowChart
-import androidx.compose.material.icons.filled.BarChart
-import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.NavigationBar
@@ -24,10 +19,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_bar_chart_24
+import moneywallet.composeapp.generated.resources.baseline_line_chart_24
+import moneywallet.composeapp.generated.resources.baseline_list_24
+import moneywallet.composeapp.generated.resources.baseline_pie_chart_24
 import moneywallet.composeapp.generated.resources.report_view_bar
 import moneywallet.composeapp.generated.resources.report_view_line
 import moneywallet.composeapp.generated.resources.report_view_list
 import moneywallet.composeapp.generated.resources.report_view_pie
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
@@ -61,7 +61,7 @@ fun ReportViewScreen(
                     NavigationBarItem(
                         icon = {
                             Icon(
-                                Icons.AutoMirrored.Filled.ShowChart,
+                                painterResource(Res.drawable.baseline_line_chart_24),
                                 stringResource(Res.string.report_view_line)
                             )
                         },
@@ -73,7 +73,7 @@ fun ReportViewScreen(
                     NavigationBarItem(
                         icon = {
                             Icon(
-                                Icons.Default.BarChart,
+                                painterResource(Res.drawable.baseline_bar_chart_24),
                                 stringResource(Res.string.report_view_bar)
                             )
                         },
@@ -85,7 +85,7 @@ fun ReportViewScreen(
                     NavigationBarItem(
                         icon = {
                             Icon(
-                                Icons.Default.PieChart,
+                                painterResource(Res.drawable.baseline_pie_chart_24),
                                 stringResource(Res.string.report_view_pie)
                             )
                         },
@@ -97,7 +97,7 @@ fun ReportViewScreen(
                     NavigationBarItem(
                         icon = {
                             Icon(
-                                Icons.AutoMirrored.Filled.List,
+                                painterResource(Res.drawable.baseline_list_24),
                                 stringResource(Res.string.report_view_list)
                             )
                         },

@@ -2,8 +2,6 @@ package ru.alexeystarchikov.moneywallet.map.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
@@ -22,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.ic_map_heatmap_24
 import moneywallet.composeapp.generated.resources.ic_map_markers_black_24dp
 import moneywallet.composeapp.generated.resources.transactions_on_map
@@ -57,7 +56,7 @@ fun TransactionsOnMapScreen(
                 title = { Text(stringResource(Res.string.transactions_on_map)) },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
                     }
                 },
                 actions = {

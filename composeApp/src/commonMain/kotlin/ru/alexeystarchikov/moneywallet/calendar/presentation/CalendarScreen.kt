@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -28,6 +26,9 @@ import com.kizitonwose.calendar.core.now
 import com.kizitonwose.calendar.core.plusMonths
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.YearMonth
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_add_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.application.CalendarViewModel
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
@@ -80,7 +81,7 @@ fun CalendarScreen(
                     onAddTransaction(currentDate)
                 }
             }) {
-                Icon(Icons.Filled.Add, "")
+                Icon(painterResource(Res.drawable.baseline_add_24), "")
             }
         }
     ) { innerPaddings ->

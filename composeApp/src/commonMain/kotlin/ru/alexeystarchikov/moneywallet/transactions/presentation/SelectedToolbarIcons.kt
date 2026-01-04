@@ -3,24 +3,24 @@ package ru.alexeystarchikov.moneywallet.transactions.presentation
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChipDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_content_copy_24
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_schedule_24
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
 import moneywallet.composeapp.generated.resources.transaction_confirm
 import moneywallet.composeapp.generated.resources.transaction_duplicate
 import moneywallet.composeapp.generated.resources.transaction_schedule
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -46,7 +46,7 @@ fun RowScope.SelectedToolbarIcons(
     if (transactionOperations.contains(TransactionOperations.Delete))
         IconButton(onClick = { onAction(ActionOverSelection.Delete) }) {
             Icon(
-                Icons.Default.Delete,
+                painterResource(Res.drawable.baseline_delete_24),
                 stringResource(Res.string.budget_delete)
             )
         }
@@ -55,7 +55,7 @@ fun RowScope.SelectedToolbarIcons(
         if (transactionOperations.contains(TransactionOperations.Duplicate))
             IconButton(onClick = { onAction(ActionOverSelection.Duplicate) }) {
                 Icon(
-                    Icons.Default.ContentCopy,
+                    painterResource(Res.drawable.baseline_content_copy_24),
                     stringResource(Res.string.transaction_duplicate)
                 )
             }
@@ -63,7 +63,7 @@ fun RowScope.SelectedToolbarIcons(
         if (transactionOperations.contains(TransactionOperations.Schedule))
             IconButton(onClick = { onAction(ActionOverSelection.Schedule) }) {
                 Icon(
-                    Icons.Default.Schedule,
+                    painterResource(Res.drawable.baseline_schedule_24),
                     stringResource(Res.string.transaction_schedule)
                 )
             }

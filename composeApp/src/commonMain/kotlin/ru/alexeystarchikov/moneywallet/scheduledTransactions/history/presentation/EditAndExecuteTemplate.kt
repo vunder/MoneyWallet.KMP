@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Pageview
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -20,16 +18,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_pageview_24
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_edit_and_execute
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_skip_next
 import moneywallet.composeapp.generated.resources.transfer_dest
 import moneywallet.composeapp.generated.resources.transfer_source
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
@@ -69,7 +69,7 @@ fun EditAndExecuteTemplate(
                     style = MaterialTheme.typography.headlineMedium
                 )
                 if (item.hasTransaction) {
-                    Icon(Icons.Default.Pageview, null)
+                    Icon(painterResource(Res.drawable.baseline_pageview_24), null)
                 }
             }
             Text(

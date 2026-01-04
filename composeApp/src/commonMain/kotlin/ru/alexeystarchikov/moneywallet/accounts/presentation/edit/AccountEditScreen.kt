@@ -2,9 +2,6 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -29,6 +26,9 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_create_title
 import moneywallet.composeapp.generated.resources.account_edit_initial_balance_transaction_memo
 import moneywallet.composeapp.generated.resources.account_edit_title
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_save_24
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
@@ -69,7 +69,10 @@ fun AccountEditScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                        Icon(
+                            painterResource(Res.drawable.baseline_arrow_back_24),
+                            contentDescription = null
+                        )
                     }
                 }
             )
@@ -84,7 +87,7 @@ fun AccountEditScreen(
                     onGoBack()
                 }
             }) {
-                Icon(Icons.Default.Save, null)
+                Icon(painterResource(Res.drawable.baseline_save_24), null)
             }
         }
     ) { contentPadding ->

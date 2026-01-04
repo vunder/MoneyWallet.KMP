@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -18,6 +16,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -37,7 +38,7 @@ fun ExistingAccountSelector(
     ) {
         AccountName(value)
         Icon(
-            Icons.Default.ArrowDropDown,
+            painterResource(Res.drawable.baseline_arrow_drop_down_24),
             null,
             tint = MaterialTheme.colorScheme.onSurface
         )

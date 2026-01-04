@@ -9,15 +9,17 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_info_24
+import moneywallet.composeapp.generated.resources.baseline_warning_24
+import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
@@ -48,7 +50,7 @@ fun SettingsClickable(
         }
 //            Spacer(modifier = Modifier.weight(1.0f))
 //            Icon(
-//                Icons.Rounded.KeyboardArrowRight,
+//                painterResource(Res.drawable.baseline_keyboard_arrow_right),
 //                tint = MaterialTheme.colorScheme.surfaceTint,
 //                contentDescription = null
 //            )
@@ -60,7 +62,7 @@ fun SettingsClickable(
 private fun PreviewSettingsClickable() {
     AppTheme {
         SettingsClickable(
-            icon = { Icon(Icons.Default.Info, null) },
+            icon = { Icon(painterResource(Res.drawable.baseline_info_24), null) },
             name = "App about...",
             onClick = {}
         )
@@ -72,7 +74,7 @@ private fun PreviewSettingsClickable() {
 private fun PreviewSettingsClickableWithDescription() {
     AppTheme {
         SettingsClickable(
-            icon = { Icon(Icons.Default.Info, null) },
+            icon = { Icon(painterResource(Res.drawable.baseline_warning_24), null) },
             name = "App about...",
             description = "Check here for app details",
             onClick = {}

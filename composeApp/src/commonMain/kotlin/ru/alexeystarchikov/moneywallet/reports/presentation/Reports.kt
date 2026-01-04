@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -32,12 +29,15 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_info_24
 import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.receiver_delete
 import moneywallet.composeapp.generated.resources.report_delete_message
 import moneywallet.composeapp.generated.resources.report_delete_title
 import moneywallet.composeapp.generated.resources.reports_group_custom
 import moneywallet.composeapp.generated.resources.reports_group_standard
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
@@ -219,7 +219,7 @@ fun BottomSheet(
 
         val scope = rememberCoroutineScope()
         BottomSheetItem(
-            icon = Icons.Default.Delete,
+            icon = Res.drawable.baseline_delete_24,
             text = stringResource(Res.string.receiver_delete),
             onClick = {
                     scope.launch {
@@ -240,7 +240,7 @@ fun ReportRemoveDialog(
     onDismiss: () -> Unit
 ) {
     AlertDialog(
-        icon = { Icon(imageVector = Icons.Default.Info, contentDescription = null) },
+        icon = { Icon(painterResource(Res.drawable.baseline_info_24), contentDescription = null) },
         title = { Text(stringResource(Res.string.report_delete_title)) },
         text = { Text(stringResource(Res.string.report_delete_message, presenter.name.text())) },
         dismissButton = {

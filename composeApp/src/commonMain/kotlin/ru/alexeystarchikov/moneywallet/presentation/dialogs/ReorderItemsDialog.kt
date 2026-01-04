@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -21,8 +19,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_list_reorder
+import moneywallet.composeapp.generated.resources.baseline_reorder_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import sh.calvin.reorderable.ReorderableItem
@@ -65,7 +65,7 @@ fun <T : Any> ReorderItemsDialog(
                                 modifier = Modifier
                                     .padding(start = 16.dp)
                                     .draggableHandle(),
-                                imageVector = Icons.Default.Menu,
+                                painter = painterResource(Res.drawable.baseline_reorder_24),
                                 contentDescription = null
                             )
                         }

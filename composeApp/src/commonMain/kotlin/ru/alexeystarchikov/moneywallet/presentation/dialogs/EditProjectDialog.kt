@@ -12,8 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -33,10 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import moneywallet.composeapp.generated.resources.EmptyText
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_save
 import moneywallet.composeapp.generated.resources.project_description
@@ -44,8 +44,8 @@ import moneywallet.composeapp.generated.resources.project_edit_project
 import moneywallet.composeapp.generated.resources.project_name
 import moneywallet.composeapp.generated.resources.project_new_project
 import moneywallet.composeapp.generated.resources.project_subproject
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -126,7 +126,10 @@ fun EditProjectDialog(
                         color = MaterialTheme.colorScheme.onSurface,
                     )
                 )
-                Icon(imageVector = Icons.Default.ArrowDropDown, contentDescription = null)
+                Icon(
+                    painterResource(Res.drawable.baseline_arrow_drop_down_24),
+                    contentDescription = null
+                )
             }
             DropdownMenu(
                 expanded = expanded,

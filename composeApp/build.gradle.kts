@@ -252,7 +252,6 @@ kotlin {
             implementation(libs.compose.components.resources)
             implementation(libs.compose.components.uiToolingPreview)
             implementation("org.jetbrains.compose.material3:material3:1.9.0")
-            implementation("org.jetbrains.compose.material:material-icons-extended:1.7.3")
             implementation("org.jetbrains.compose.material3:material3-adaptive-navigation-suite:1.9.0")
             implementation(libs.compose.animation)
             implementation(libs.compose.animation.graphics)

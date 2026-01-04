@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -10,7 +8,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_qr_code_scanner_24
 import moneywallet.composeapp.generated.resources.qrcode_scan
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
@@ -32,7 +32,7 @@ fun ScanQrButtonComponent(showQrButton: Boolean, hasNoAccounts: Boolean) {
                 scanQrCodeLauncher.startScanQrCode()
         }) {
             Icon(
-                Icons.Default.QrCodeScanner,
+                painterResource(Res.drawable.baseline_qr_code_scanner_24),
                 stringResource(Res.string.qrcode_scan)
             )
         }

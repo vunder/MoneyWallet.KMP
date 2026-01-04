@@ -1,17 +1,17 @@
 package ru.alexeystarchikov.moneywallet.preferences.transactions.presentation
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Checklist
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.tooling.preview.Preview
 import moneywallet.composeapp.generated.resources.MemoText
 import moneywallet.composeapp.generated.resources.ProjectText
 import moneywallet.composeapp.generated.resources.ReceiverText
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_checklist_24
 import moneywallet.composeapp.generated.resources.prefs_trn_transaction_template_fields
 import moneywallet.composeapp.generated.resources.transaction_editor_field_tags
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsMultipleSelector
@@ -32,7 +32,7 @@ fun TransactionTemplateFieldsComponent(
             TransactionTemplateFields.Tags to stringResource(Res.string.transaction_editor_field_tags),
         ),
         selected = value.split().toImmutableList(),
-        icon = { Icon(Icons.Default.Checklist, null) },
+        icon = { Icon(painterResource(Res.drawable.baseline_checklist_24), null) },
         onSave = {
             onChange(
                 if (it.isEmpty())

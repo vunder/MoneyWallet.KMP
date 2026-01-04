@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transactions.presentation
 
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -14,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.PopupProperties
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_more_vert_24
 import moneywallet.composeapp.generated.resources.transaction_remove_location
 import moneywallet.composeapp.generated.resources.transactions_change_category
 import moneywallet.composeapp.generated.resources.transactions_change_project
@@ -22,6 +21,7 @@ import moneywallet.composeapp.generated.resources.transactions_change_tags
 import moneywallet.composeapp.generated.resources.transactions_clear_project
 import moneywallet.composeapp.generated.resources.transactions_clear_receiver
 import moneywallet.composeapp.generated.resources.transactions_clear_tags
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
@@ -34,7 +34,7 @@ fun RowScope.SelectedMoreMenu(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     IconButton(onClick = { menuExpanded = true }) {
-        Icon(Icons.Default.MoreVert, null)
+        Icon(painterResource(Res.drawable.baseline_more_vert_24), null)
     }
     DropdownMenu(
         expanded = menuExpanded,

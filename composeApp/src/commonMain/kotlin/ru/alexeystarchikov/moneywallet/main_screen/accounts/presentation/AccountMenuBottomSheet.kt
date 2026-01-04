@@ -5,11 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Edit
-import androidx.compose.material.icons.filled.Timelapse
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -25,15 +20,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_details_projection
+import moneywallet.composeapp.generated.resources.baseline_delete_24
+import moneywallet.composeapp.generated.resources.baseline_edit_24
+import moneywallet.composeapp.generated.resources.baseline_info_outlined_24
+import moneywallet.composeapp.generated.resources.baseline_timelapse_24
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.budget_edit
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -92,7 +92,7 @@ fun AccountMenuBottomSheet(
                             }
                         }
                         .padding(8.dp),
-                    imageVector = Icons.Outlined.Info,
+                    painter = painterResource(Res.drawable.baseline_info_outlined_24),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary
                 )
@@ -101,18 +101,18 @@ fun AccountMenuBottomSheet(
 
         if (itemValue.hasProjection)
             BottomSheetItem(
+                icon = Res.drawable.baseline_timelapse_24,
                 text = stringResource(Res.string.account_details_projection),
-                icon = Icons.Default.Timelapse,
                 onClick = onProjectionClick
             )
         BottomSheetItem(
+            icon = Res.drawable.baseline_edit_24,
             text = stringResource(Res.string.budget_edit),
-            icon = Icons.Default.Edit,
             onClick = onEditClick
         )
         BottomSheetItem(
+            icon = Res.drawable.baseline_delete_24,
             text = stringResource(Res.string.budget_delete),
-            icon = Icons.Default.Delete,
             onClick = onDeleteClick
         )
 
@@ -131,7 +131,8 @@ private fun PreviewAccountMenuBottomSheet() {
                         id = Uuid.new(),
                         name = "Some account",
                         type = AccountType.Loan,
-                        balance = AccountBalance.ZERO
+                        balance = AccountBalance.ZERO,
+                        details = listOf("1" to "2")
                     )
                 )
             },

@@ -14,9 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronLeft
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -62,6 +59,8 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
 import kotlinx.datetime.yearMonth
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_chevron_left_24
+import moneywallet.composeapp.generated.resources.baseline_chevron_right_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.schedule_postpone_1day
@@ -69,6 +68,7 @@ import moneywallet.composeapp.generated.resources.schedule_postpone_3days
 import moneywallet.composeapp.generated.resources.schedule_postpone_custom
 import moneywallet.composeapp.generated.resources.schedule_postpone_title
 import moneywallet.composeapp.generated.resources.schedule_postpone_week
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -271,9 +271,19 @@ fun MonthChangeHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        IconButton(onPrevMonth) { Icon(Icons.Default.ChevronLeft, null) }
+        IconButton(onPrevMonth) {
+            Icon(
+                painterResource(Res.drawable.baseline_chevron_left_24),
+                null
+            )
+        }
         Text(format.format(month.value.firstDay))
-        IconButton(onNextMonth) { Icon(Icons.Default.ChevronRight, null) }
+        IconButton(onNextMonth) {
+            Icon(
+                painterResource(Res.drawable.baseline_chevron_right_24),
+                null
+            )
+        }
     }
 }
 

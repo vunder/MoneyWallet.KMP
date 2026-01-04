@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -33,12 +30,16 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.about_author
 import moneywallet.composeapp.generated.resources.about_icons_author
 import moneywallet.composeapp.generated.resources.about_icons_by
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_email_24
+import moneywallet.composeapp.generated.resources.baseline_schema_24
 import moneywallet.composeapp.generated.resources.ic_icon
 import moneywallet.composeapp.generated.resources.prefs_about
 import moneywallet.composeapp.generated.resources.prefs_about_version
@@ -46,7 +47,6 @@ import moneywallet.composeapp.generated.resources.social_fb
 import moneywallet.composeapp.generated.resources.social_vk
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -68,7 +68,7 @@ fun AppAboutContent(
         modifier = modifier,
         floatingActionButton = {
             FloatingActionButton(onClick = onSendEmail) {
-                Icon(Icons.Filled.Email, "")
+                Icon(painterResource(Res.drawable.baseline_email_24), "")
             }
         },
         topBar = {
@@ -78,7 +78,10 @@ fun AppAboutContent(
                     title = { Text(text = stringResource(Res.string.prefs_about)) },
                     navigationIcon = {
                         IconButton(onClick = onGoBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = null)
+                            Icon(
+                                painterResource(Res.drawable.baseline_arrow_back_24),
+                                contentDescription = null
+                            )
                         }
                     }
                 )

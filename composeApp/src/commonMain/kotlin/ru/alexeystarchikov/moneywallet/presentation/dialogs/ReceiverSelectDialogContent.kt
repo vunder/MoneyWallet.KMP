@@ -12,9 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -32,12 +29,15 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_add_24
+import moneywallet.composeapp.generated.resources.baseline_search_24
 import moneywallet.composeapp.generated.resources.receiver_distance_kilometers
 import moneywallet.composeapp.generated.resources.receiver_distance_meters
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
@@ -84,9 +84,16 @@ fun ReceiverSelectDialogContent(
                     onQueryChange(it)
                 },
                 singleLine = true,
-                placeholder = { Icon(Icons.Default.Search, null) },
+                placeholder = { Icon(painterResource(Res.drawable.baseline_search_24), null) },
                 trailingIcon = if (onAddReceiver != null)
-                    { -> IconButton(onAddReceiver) { Icon(Icons.Default.Add, null) } }
+                    { ->
+                        IconButton(onAddReceiver) {
+                            Icon(
+                                painterResource(Res.drawable.baseline_add_24),
+                                null
+                            )
+                        }
+                    }
                 else
                     null,
                 colors = TextFieldDefaults.colors(

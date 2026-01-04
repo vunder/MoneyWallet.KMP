@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -16,8 +14,10 @@ import moneywallet.composeapp.generated.resources.account_details_interest_setup
 import moneywallet.composeapp.generated.resources.account_details_match_balance
 import moneywallet.composeapp.generated.resources.account_details_projection
 import moneywallet.composeapp.generated.resources.account_details_show_details
+import moneywallet.composeapp.generated.resources.baseline_more_vert_24
 import moneywallet.composeapp.generated.resources.budget_delete
 import moneywallet.composeapp.generated.resources.budget_edit
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 
@@ -34,7 +34,7 @@ fun AccountDetailsMenu(
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
     IconButton(onClick = { menuExpanded = true }) {
-        Icon(Icons.Default.MoreVert, null)
+        Icon(painterResource(Res.drawable.baseline_more_vert_24), null)
     }
     DropdownMenu(
         expanded = menuExpanded,

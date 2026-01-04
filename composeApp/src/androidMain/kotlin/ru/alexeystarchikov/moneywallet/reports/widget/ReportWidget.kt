@@ -75,7 +75,7 @@ class ReportWidget : GlanceAppWidget() {
                     horizontalPadding = 4.dp,
                     titleBar = {
                         TitleBar(
-                            startIcon = ImageProvider(R.drawable.ic_show_chart_black_24dp),
+                            startIcon = ImageProvider(R.drawable.baseline_show_chart_24),
                             title = name
                         )
                     }

@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -19,7 +17,9 @@ import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_list_reorder
+import moneywallet.composeapp.generated.resources.baseline_add_24
 import moneywallet.composeapp.generated.resources.budget_add
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
@@ -66,7 +66,10 @@ fun BudgetListScreen(
     Scaffold(
         floatingActionButton = {
             FloatingActionButton(onClick = onAdd) {
-                Icon(Icons.Default.Add, stringResource(Res.string.budget_add))
+                Icon(
+                    painterResource(Res.drawable.baseline_add_24),
+                    stringResource(Res.string.budget_add)
+                )
             }
         }
     ) { innerPaddings ->

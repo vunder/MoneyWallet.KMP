@@ -5,9 +5,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
@@ -21,16 +18,19 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.tooling.preview.Preview
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_info_outlined_24
+import moneywallet.composeapp.generated.resources.baseline_sync_24
 import moneywallet.composeapp.generated.resources.prefs_sync_button
 import moneywallet.composeapp.generated.resources.prefs_sync_button_description
 import moneywallet.composeapp.generated.resources.prefs_sync_button_progress
 import moneywallet.composeapp.generated.resources.prefs_sync_last_sync_status
 import moneywallet.composeapp.generated.resources.prefs_sync_summary_changes
 import moneywallet.composeapp.generated.resources.prefs_sync_summary_error
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsClickable
@@ -131,7 +131,7 @@ fun RunSyncComponent(isRunning: Boolean, runInfo: SyncRunStatus?, onClick: () ->
                 )
             )
             Icon(
-                imageVector = Icons.Default.Sync,
+                painter = painterResource(Res.drawable.baseline_sync_24),
                 contentDescription = stringResource(Res.string.prefs_sync_button),
                 modifier = Modifier.rotate(rotation)
             )
@@ -149,7 +149,7 @@ fun LastSyncStatusComponent(
     SettingsClickable(
         name = stringResource(Res.string.prefs_sync_last_sync_status),
         description = status,
-        icon = { Icon(Icons.Outlined.Info, null) },
+        icon = { Icon(painterResource(Res.drawable.baseline_info_outlined_24), null) },
         onClick = onClick
     )
 }

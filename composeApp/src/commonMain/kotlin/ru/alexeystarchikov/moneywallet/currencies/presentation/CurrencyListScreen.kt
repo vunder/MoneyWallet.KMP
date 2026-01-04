@@ -2,10 +2,6 @@ package ru.alexeystarchikov.moneywallet.currencies.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -18,7 +14,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_add_24
+import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
+import moneywallet.composeapp.generated.resources.baseline_refresh_24
 import moneywallet.composeapp.generated.resources.title_activity_currencies
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
@@ -50,19 +50,19 @@ fun CurrencyListScreen(
                 },
                 navigationIcon = {
                     IconButton(onClick = onGoBack) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, null)
+                        Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
                     }
                 },
                 actions = {
                     IconButton(onClick = { viewModel.refreshCurrencies() }) {
-                        Icon(Icons.Default.Refresh, null)
+                        Icon(painterResource(Res.drawable.baseline_refresh_24), null)
                     }
                 }
             )
         },
         floatingActionButton = {
             FloatingActionButton(onClick = { onCurrencyEdit(emptyGuid()) }) {
-                Icon(Icons.Default.Add, null)
+                Icon(painterResource(Res.drawable.baseline_add_24), null)
             }
         }
     ) { innerPaddings ->

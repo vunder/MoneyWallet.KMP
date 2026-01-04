@@ -1,15 +1,15 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Link
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.baseline_link_24
 import moneywallet.composeapp.generated.resources.prefs_shortcuts
 import moneywallet.composeapp.generated.resources.prefs_shortcuts_description
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
@@ -33,7 +33,7 @@ class ShortcutsPreferenceSection : PlatformSpecificPreferenceSection {
 
     @Composable
     override fun icon() {
-        Icon(Icons.Default.Link, null)
+        Icon(painterResource(Res.drawable.baseline_link_24), null)
     }
 
     override val placement: PreferenceScreen = PreferenceScreen.Transactions
