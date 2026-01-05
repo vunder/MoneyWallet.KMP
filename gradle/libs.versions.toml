@@ -13,10 +13,10 @@ android-material = "1.13.0"
 measure-android-sdk = "0.15.1"
 startup-runtime = "1.2.0"
 work-runtime-ktx = "2.11.0"
-maps-compose = "6.12.2"
+maps-compose = "7.0.0"
 
 # Google
-android-billing-ktx = "8.0.0"
+android-billing-ktx = "8.3.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
 google-app-update-ktx = "2.1.0"
@@ -43,10 +43,10 @@ rustore-review = "9.1.0"
 koin = "4.1.1"
 ktor = "3.3.3"
 measure-android-gradle = "0.11.0"
-jxmapviewer2 = "2.8"
+jxmapviewer2 = "2.8.1"
 
 # KMP
-kotlin = "2.2.21"
+kotlin = "2.3.0"
 kotlin-ksp = "2.3.3"
 serialization = "1.9.0"
 
@@ -76,10 +76,10 @@ multiplatform-paging = "3.3.0-alpha02-0.5.1"
 reorderable = "3.0.0"
 kotlinx-datetime = "0.7.1"
 koalaplot = "0.10.4"
-human-readable = "1.12.2"
+human-readable = "1.12.3"
 urlencoder = "1.6.0"
 filekit = "0.12.0"
-connectivity = "2.3.0"
+connectivity = "2.4.0"
 cryptography-kotlin = "0.5.0"
 csv = "1.3"
 coil = "3.3.0"
@@ -88,11 +88,11 @@ dotmimsync = "1.1.1-beta9"
 
 # Test
 kover = "0.9.4"
-mokkery = "3.0.0"
+mokkery = "3.1.1"
 
 # Plugins
-spmForKmp = "1.2.1"
-stability-analyzer = "0.6.1"
+spmForKmp = "1.4.0"
+stability-analyzer = "0.6.6"
 gradle-versions = "0.53.0"
 
 

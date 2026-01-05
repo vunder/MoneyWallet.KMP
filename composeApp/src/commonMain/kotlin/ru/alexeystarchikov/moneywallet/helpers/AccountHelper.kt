@@ -36,7 +36,7 @@ object AccountHelper {
             }
 
             is LocalDateTime? -> {
-                val stringText = valueToken.toString()
+                val stringText = valueToken
                     .replace("%20", " ")
                     .replace("%3A", ":")
                     .replace('T', ' ')

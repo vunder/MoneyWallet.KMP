@@ -47,19 +47,19 @@ class GooglePaymentService(
                             }
                         }
                         if (subscriptionPurchase != null) {
-                            if (!subscriptionPurchase!!.isAcknowledged) {
+                            if (!subscriptionPurchase.isAcknowledged) {
                                 val acknowledgePurchaseParams =
                                     AcknowledgePurchaseParams.newBuilder()
-                                        .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
+                                        .setPurchaseToken(subscriptionPurchase.purchaseToken)
                                 googleBillingClient.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
                                     if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
                                         scope.launch {
-                                            channel.send(subscriptionPurchase?.toGooglePurchaseModel())
+                                            channel.send(subscriptionPurchase.toGooglePurchaseModel())
                                         }
                                 }
                             } else
                                 scope.launch {
-                                    channel.send(subscriptionPurchase?.toGooglePurchaseModel())
+                                    channel.send(subscriptionPurchase.toGooglePurchaseModel())
                                 }
                         } else {
                             scope.launch {

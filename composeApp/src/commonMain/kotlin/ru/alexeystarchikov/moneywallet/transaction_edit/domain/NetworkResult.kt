@@ -41,7 +41,7 @@ sealed class NetworkResult<out T> {
         sb.append("IsSuccess=${this is Success};")
         if (this is Success) {
             if (data != null)
-                sb.append("Result type is ${data!!::class.simpleName};")
+                sb.append("Result type is ${data::class.simpleName};")
             else
                 sb.append("Data is NULL;")
         } else {

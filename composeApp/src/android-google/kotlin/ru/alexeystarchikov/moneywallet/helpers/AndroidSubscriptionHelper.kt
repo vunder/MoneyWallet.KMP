@@ -71,15 +71,15 @@ class AndroidSubscriptionHelper(
                             if (it.responseCode == BillingClient.BillingResponseCode.OK)
                                 googlePayComplete(
                                     context,
-                                    subscriptionPurchase!!.orderId!!,
-                                    subscriptionPurchase!!.isAutoRenewing,
-                                    subscriptionPurchase!!.purchaseToken,
-                                    subscriptionPurchase!!.signature,
-                                    subscriptionPurchase!!.products.first(),
-                                    subscriptionPurchase!!.purchaseTime,
-                                    subscriptionPurchase!!.originalJson,
-                                    subscriptionPurchase!!.purchaseState,
-                                    subscriptionPurchase!!.developerPayload
+                                    subscriptionPurchase.orderId!!,
+                                    subscriptionPurchase.isAutoRenewing,
+                                    subscriptionPurchase.purchaseToken,
+                                    subscriptionPurchase.signature,
+                                    subscriptionPurchase.products.first(),
+                                    subscriptionPurchase.purchaseTime,
+                                    subscriptionPurchase.originalJson,
+                                    subscriptionPurchase.purchaseState,
+                                    subscriptionPurchase.developerPayload
                                 )
                         }
                     } else
@@ -118,37 +118,37 @@ class AndroidSubscriptionHelper(
                             }
                         }
                         if (subscriptionPurchase != null)
-                            if (!subscriptionPurchase!!.isAcknowledged) {
+                            if (!subscriptionPurchase.isAcknowledged) {
                                 val acknowledgePurchaseParams =
                                     AcknowledgePurchaseParams.newBuilder()
-                                        .setPurchaseToken(subscriptionPurchase!!.purchaseToken)
+                                        .setPurchaseToken(subscriptionPurchase.purchaseToken)
                                 googleBillingClient?.acknowledgePurchase(acknowledgePurchaseParams.build()) { acknowledgeBillingResult ->
                                     if (acknowledgeBillingResult.responseCode == BillingClient.BillingResponseCode.OK)
                                         googlePayComplete(
                                             context,
-                                            subscriptionPurchase!!.orderId!!,
-                                            subscriptionPurchase!!.isAutoRenewing,
-                                            subscriptionPurchase!!.purchaseToken,
-                                            subscriptionPurchase!!.signature,
-                                            subscriptionPurchase!!.products.first(),
-                                            subscriptionPurchase!!.purchaseTime,
-                                            subscriptionPurchase!!.originalJson,
-                                            subscriptionPurchase!!.purchaseState,
-                                            subscriptionPurchase!!.developerPayload
+                                            subscriptionPurchase.orderId!!,
+                                            subscriptionPurchase.isAutoRenewing,
+                                            subscriptionPurchase.purchaseToken,
+                                            subscriptionPurchase.signature,
+                                            subscriptionPurchase.products.first(),
+                                            subscriptionPurchase.purchaseTime,
+                                            subscriptionPurchase.originalJson,
+                                            subscriptionPurchase.purchaseState,
+                                            subscriptionPurchase.developerPayload
                                         )
                                 }
                             } else
                                 googlePayComplete(
                                     context,
-                                    subscriptionPurchase!!.orderId!!,
-                                    subscriptionPurchase!!.isAutoRenewing,
-                                    subscriptionPurchase!!.purchaseToken,
-                                    subscriptionPurchase!!.signature,
-                                    subscriptionPurchase!!.products.first(),
-                                    subscriptionPurchase!!.purchaseTime,
-                                    subscriptionPurchase!!.originalJson,
-                                    subscriptionPurchase!!.purchaseState,
-                                    subscriptionPurchase!!.developerPayload
+                                    subscriptionPurchase.orderId!!,
+                                    subscriptionPurchase.isAutoRenewing,
+                                    subscriptionPurchase.purchaseToken,
+                                    subscriptionPurchase.signature,
+                                    subscriptionPurchase.products.first(),
+                                    subscriptionPurchase.purchaseTime,
+                                    subscriptionPurchase.originalJson,
+                                    subscriptionPurchase.purchaseState,
+                                    subscriptionPurchase.developerPayload
                                 )
                         else
                             querySkuDetails()

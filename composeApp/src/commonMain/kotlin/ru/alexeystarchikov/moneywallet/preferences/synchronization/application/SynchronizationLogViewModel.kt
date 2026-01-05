@@ -48,7 +48,7 @@ class SynchronizationLogViewModel(
                 ?.map { it.value }
             return errors?.joinToString("\n") ?: "<empty>"
         } else
-            Json.decodeFromString<SyncResult>(log?.value ?: return "")
+            Json.decodeFromString<SyncResult>(log.value ?: return "")
                 .toString()
     }
 }
