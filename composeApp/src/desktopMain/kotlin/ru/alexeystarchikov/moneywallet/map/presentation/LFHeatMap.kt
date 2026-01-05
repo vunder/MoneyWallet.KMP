@@ -30,8 +30,8 @@ object LFHeatMap {
             return null
         }
 
-        val width = rect.width.toInt()
-        val height = rect.height.toInt()
+        val width = rect.width
+        val height = rect.height
         val radius = (50 * boost).toInt()
 
         // RGBA array is initialized with 0s
