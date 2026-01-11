@@ -298,4 +298,60 @@ class ReportQueryConditionBuilderImplUnitTest {
             result
         )
     }
+
+    @Test
+    fun `applyProjectsFilter with projects and empty project`() {
+        val id1 = Uuid.random()
+        val id2 = Uuid.random()
+        every { configurationMock.considerEmptyProject() } returns true
+        every { configurationMock.projects } returns listOf(id1, id2)
+
+        val result = sut.applyProjectsFilter("123").build()
+
+        assertEquals(
+            " AND (`123`.ProjectProjectID IN ('${id1.asString()}','${id2.asString()}') OR `123`.ProjectProjectID IS NULL)",
+            result
+        )
+    }
+
+    @Test
+    fun `applyProjectsFilter with projects and without empty project`() {
+        val id1 = Uuid.random()
+        val id2 = Uuid.random()
+        every { configurationMock.considerEmptyProject() } returns false
+        every { configurationMock.projects } returns listOf(id1, id2)
+
+        val result = sut.applyProjectsFilter("123").build()
+
+        assertEquals(
+            " AND (`123`.ProjectProjectID IN ('${id1.asString()}','${id2.asString()}'))",
+            result
+        )
+    }
+
+    @Test
+    fun `applyProjectsFilter without projects and with empty project`() {
+        every { configurationMock.considerEmptyProject() } returns true
+        every { configurationMock.projects } returns emptyList()
+
+        val result = sut.applyProjectsFilter("123").build()
+
+        assertEquals(
+            " AND (`123`.ProjectProjectID IS NULL)",
+            result
+        )
+    }
+
+    @Test
+    fun `applyProjectsFilter without projects and without empty project`() {
+        every { configurationMock.considerEmptyProject() } returns false
+        every { configurationMock.projects } returns emptyList()
+
+        val result = sut.applyProjectsFilter("123").build()
+
+        assertEquals(
+            " AND (`123`.ProjectProjectID IS NOT NULL)",
+            result
+        )
+    }
 }
