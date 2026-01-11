@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.util.Log
+import androidx.core.graphics.createBitmap
 import androidx.datastore.preferences.core.Preferences
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
@@ -17,6 +18,7 @@ import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -107,14 +109,14 @@ class ReportUpdateWorker(
             preferenceAccessor
         )
 
-        val chartItems = reportDetailsViewModel.items.drop(1).first()
+        val chartItems = withTimeoutOrNull(2000) { reportDetailsViewModel.items.drop(1).first() }
 
-        if (chartItems.isEmpty()) return Result.failure()
+        if (chartItems == null || chartItems.isEmpty()) return Result.failure()
         val renderClassName =
             "ru.alexeystarchikov.moneywallet.reports.widget.renders.${typeName}ReportRender"
         val renderClazz: Class<*>? = try {
             Class.forName(renderClassName)
-        } catch (e: ClassNotFoundException) {
+        } catch (_: ClassNotFoundException) {
             null
         }
         if (renderClazz == null) return Result.failure()
@@ -122,7 +124,7 @@ class ReportUpdateWorker(
         try {
             val imageWidth = inputData.getInt("width", 100) * 2
             val imageHeight = inputData.getInt("height", 100) * 2
-            bitmap = Bitmap.createBitmap(imageWidth, imageHeight, Bitmap.Config.ARGB_8888)
+            bitmap = createBitmap(imageWidth, imageHeight)
             val canvas = Canvas(bitmap)
 
             // Background fill color
@@ -133,13 +135,13 @@ class ReportUpdateWorker(
 
             val render = try {
                 renderClazz.getConstructor().newInstance()
-            } catch (e: IllegalAccessException) {
+            } catch (_: IllegalAccessException) {
                 return Result.failure()
-            } catch (e: InstantiationException) {
+            } catch (_: InstantiationException) {
                 return Result.failure()
-            } catch (e: InvocationTargetException) {
+            } catch (_: InvocationTargetException) {
                 return Result.failure()
-            } catch (e: NoSuchMethodException) {
+            } catch (_: NoSuchMethodException) {
                 return Result.failure()
             }
             when (mode) {
@@ -151,7 +153,7 @@ class ReportUpdateWorker(
             if (!file.exists()) {
                 try {
                     if (!file.createNewFile()) return Result.failure()
-                } catch (e: IOException) {
+                } catch (_: IOException) {
                     return Result.failure()
                 }
             }
