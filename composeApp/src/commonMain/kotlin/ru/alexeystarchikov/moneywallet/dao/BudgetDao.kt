@@ -4,9 +4,11 @@ import androidx.room.Dao
 import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.dao.pojo.HistBudget
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetAccount
@@ -15,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.BudgetTag
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.HistoryBudget
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
@@ -100,4 +103,8 @@ interface BudgetDao {
 
     @Query("DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=:budgetId AND ReceiverReceiverID IS NULL")
     suspend fun removeEmptyReceiver(budgetId: Uuid)
+
+    @Transaction
+    @Query("select * from HistoryBudget")
+    suspend fun history(): List<HistBudget>
 }

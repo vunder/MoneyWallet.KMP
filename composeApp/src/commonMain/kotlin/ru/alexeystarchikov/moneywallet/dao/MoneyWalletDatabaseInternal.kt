@@ -30,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration25
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration26
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration27
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration28
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration29
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
@@ -50,6 +51,12 @@ import ru.alexeystarchikov.moneywallet.models.BudgetTag
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
+import ru.alexeystarchikov.moneywallet.models.HistoryBudget
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetAccount
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetCategory
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetProject
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetReceiver
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetTag
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTag
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
@@ -69,7 +76,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Version
 
-const val DB_VERSION = 28
+const val DB_VERSION = 29
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -98,6 +105,7 @@ val ALL_MIGRATIONS = arrayOf(
     Migration26.MIGRATION,
     Migration27.MIGRATION,
     Migration28.MIGRATION,
+    Migration29.MIGRATION,
 )
 
 @Database(
@@ -109,7 +117,9 @@ val ALL_MIGRATIONS = arrayOf(
         ScheduledSplit::class, ScheduledTransaction::class, Split::class, Transaction::class,
         TransactionImage::class, TransactionLocation::class, Version::class, Tag::class,
         TagTransaction::class, BudgetTag::class, TagScheduledTransaction::class,
-        HistoryScheduledTag::class,
+        HistoryScheduledTag::class, HistoryBudget::class, HistoryBudgetAccount::class,
+        HistoryBudgetCategory::class, HistoryBudgetProject::class, HistoryBudgetReceiver::class,
+        HistoryBudgetTag::class,
         IdReference::class
     ],
     version = DB_VERSION
