@@ -621,7 +621,7 @@ open class TransactionEditViewModel(
         val files = fileManager.listFiles(cache.toString())
         for (file in files.filter { it.startsWith("img_") }) {
             try {
-                SystemFileSystem.delete(Path(file))
+                SystemFileSystem.delete(Path(cache, file))
             } catch (ex: Throwable) {
                 Log.e(
                     "TransactionEditViewModel.clearCachedImages",

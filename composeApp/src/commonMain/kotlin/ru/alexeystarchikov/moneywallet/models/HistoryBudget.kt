@@ -1,0 +1,94 @@
+package ru.alexeystarchikov.moneywallet.models
+
+import androidx.room.ColumnInfo
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.TypeConverters
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.zero
+import kotlin.uuid.Uuid
+
+@Entity(
+    tableName = "HistoryBudget",
+    indices = [
+        Index(name = "HistoryBudgetBudgetIdIndex", value = ["BudgetId"])
+    ]
+)
+@TypeConverters(
+    DateTypeConverter::class,
+    BudgetTypeTypeConverter::class,
+    BudgetEditHistoryConverter::class,
+    BigDecimalTypeConverter::class
+)
+data class HistoryBudget(
+    @PrimaryKey
+    @ColumnInfo(name = "Id")
+    val id: Uuid = emptyGuid(),
+
+    @ColumnInfo(name = "EditMode")
+    val editMode: BudgetEditHistory = BudgetEditHistory.Create,
+
+    @ColumnInfo(name = "EditDate")
+    val editDate: LocalDateTime? = null,
+
+    @ColumnInfo(name = "BudgetId")
+    var budgetId: Uuid,
+
+    @ColumnInfo(name = "Name")
+    val name: String = "",
+
+    @ColumnInfo(name = "Type")
+    val type: BudgetType = BudgetType.Monthly,
+
+    @ColumnInfo(name = "AmountLimit")
+    val limit: BigDecimal = BigDecimal.zero(),
+
+    @ColumnInfo(name = "StartDate")
+    val startDate: Int? = null,
+
+    @ColumnInfo(name = "EndDate")
+    val endDate: Int? = null
+) : SyncModel() {
+    companion object {
+        fun budgetCreated(budget: Budget) = HistoryBudget(
+            id = Uuid.new(),
+            editMode = BudgetEditHistory.Create,
+            editDate = currentLocalDateTime(),
+            budgetId = budget.id,
+            name = budget.name,
+            type = budget.type,
+            limit = budget.limit,
+            startDate = budget.startDate,
+            endDate = budget.endDate
+        )
+
+        fun budgetUpdated(budget: Budget) = HistoryBudget(
+            id = Uuid.new(),
+            editMode = BudgetEditHistory.Update,
+            editDate = currentLocalDateTime(),
+            budgetId = budget.id,
+            name = budget.name,
+            type = budget.type,
+            limit = budget.limit,
+            startDate = budget.startDate,
+            endDate = budget.endDate
+        )
+
+        fun budgetDeleted(budget: Budget) = HistoryBudget(
+            id = Uuid.new(),
+            editMode = BudgetEditHistory.Delete,
+            editDate = currentLocalDateTime(),
+            budgetId = budget.id,
+            name = budget.name,
+            type = budget.type,
+            limit = budget.limit,
+            startDate = budget.startDate,
+            endDate = budget.endDate
+        )
+    }
+}
