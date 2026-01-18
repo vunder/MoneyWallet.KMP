@@ -28,6 +28,7 @@ import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.saveBudgetDeleted
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -143,6 +144,7 @@ class BudgetsViewModel(
     fun delete(budgetId: Uuid, onDelete: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         database.runInTransaction {
             val budget = database.budgetDao.getLive(budgetId).first() ?: return@runInTransaction
+            database.budgetDao.saveBudgetDeleted(budget)
             database.budgetDao.remove(budget)
             GlobalBus.post(DataChangeNotification("Budget", budget))
         }

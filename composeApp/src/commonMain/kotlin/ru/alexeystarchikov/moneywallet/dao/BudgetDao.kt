@@ -18,6 +18,11 @@ import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.BudgetTag
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.HistoryBudget
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetAccount
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetCategory
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetProject
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetReceiver
+import ru.alexeystarchikov.moneywallet.models.HistoryBudgetTag
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
@@ -34,6 +39,24 @@ interface BudgetDao {
 
     @Insert
     suspend fun addBudget(budget: Budget)
+
+    @Insert
+    suspend fun addBudgetHistory(entity: HistoryBudget)
+
+    @Insert
+    suspend fun addBudgetAccountHistory(entity: HistoryBudgetAccount)
+
+    @Insert
+    suspend fun addBudgetCategoryHistory(entity: HistoryBudgetCategory)
+
+    @Insert
+    suspend fun addBudgetProjectHistory(entity: HistoryBudgetProject)
+
+    @Insert
+    suspend fun addBudgetReceiverHistory(entity: HistoryBudgetReceiver)
+
+    @Insert
+    suspend fun addBudgetTagHistory(entity: HistoryBudgetTag)
 
     @Insert
     suspend fun addBudgetCategory(budgetCategory: BudgetCategory)
@@ -85,6 +108,9 @@ interface BudgetDao {
 
     @Query("SELECT Tags.Name FROM BudgetTag INNER JOIN Tags ON Tags.Id=BudgetTag.TagId WHERE BudgetTag.ParentBudgetId=:budgetId")
     suspend fun getTags(budgetId: Uuid): List<String>
+
+    @Query("SELECT Id FROM BudgetTag WHERE BudgetTag.ParentBudgetId=:budgetId")
+    suspend fun getTagIds(budgetId: Uuid): List<Uuid>
 
     @Query("DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId AND CategoryCategoryID=:categoryId")
     suspend fun removeCategory(budgetId: Uuid, categoryId: Uuid)

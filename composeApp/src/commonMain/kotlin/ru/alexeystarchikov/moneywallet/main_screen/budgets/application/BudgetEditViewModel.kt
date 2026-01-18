@@ -22,6 +22,8 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.saveBudgetCreated
+import ru.alexeystarchikov.moneywallet.dao.saveBudgetUpdated
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
@@ -323,7 +325,8 @@ class BudgetEditViewModel(
         budget.startDate = savedStateHandle["date-start"]
         budget.endDate = savedStateHandle["date-end"]
 
-        if (budget.id.isEmpty()) {
+        val shouldCreateBudget = budget.id.isEmpty()
+        if (shouldCreateBudget) {
             database.budgetDao.addBudget(budget.apply { this.id = Uuid.new() })
             for (category in getSelectedCategories()) {
                 val budgetCategory =
@@ -491,6 +494,12 @@ class BudgetEditViewModel(
             budget.lastUpdate = currentLocalDateTime()
             database.budgetDao.update(budget)
         }
+
+        if (shouldCreateBudget)
+            database.budgetDao.saveBudgetCreated(budget)
+        else
+            database.budgetDao.saveBudgetUpdated(budget)
+
         GlobalBus.post(DataChangeNotification("Budget", budget))
 
         onSave()

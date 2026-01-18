@@ -7,7 +7,9 @@ import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
@@ -51,4 +53,42 @@ data class HistoryBudget(
 
     @ColumnInfo(name = "EndDate")
     val endDate: Int? = null
-) : SyncModel()
+) : SyncModel() {
+    companion object {
+        fun budgetCreated(budget: Budget) = HistoryBudget(
+            id = Uuid.new(),
+            editMode = BudgetEditHistory.Create,
+            editDate = currentLocalDateTime(),
+            budgetId = budget.id,
+            name = budget.name,
+            type = budget.type,
+            limit = budget.limit,
+            startDate = budget.startDate,
+            endDate = budget.endDate
+        )
+
+        fun budgetUpdated(budget: Budget) = HistoryBudget(
+            id = Uuid.new(),
+            editMode = BudgetEditHistory.Update,
+            editDate = currentLocalDateTime(),
+            budgetId = budget.id,
+            name = budget.name,
+            type = budget.type,
+            limit = budget.limit,
+            startDate = budget.startDate,
+            endDate = budget.endDate
+        )
+
+        fun budgetDeleted(budget: Budget) = HistoryBudget(
+            id = Uuid.new(),
+            editMode = BudgetEditHistory.Delete,
+            editDate = currentLocalDateTime(),
+            budgetId = budget.id,
+            name = budget.name,
+            type = budget.type,
+            limit = budget.limit,
+            startDate = budget.startDate,
+            endDate = budget.endDate
+        )
+    }
+}
