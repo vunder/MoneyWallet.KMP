@@ -23,10 +23,10 @@ object TransactionFactory {
         transaction.isConfirmed = scheduledTransaction.isConfirmed
         if (scheduledTransaction.isGenerateNumber) {
             val numberText = db?.transactionDao?.getLatestNumber(transaction.accountId)
-            var number = 1
+            var number = 1L
             if (!numberText.isNullOrEmpty()) {
                 try {
-                    number = numberText.toInt() + 1
+                    number = numberText.toLong() + 1
                     transaction.number = number.toString()
                 } catch (e: Throwable) {
                     transaction.number = numberText
