@@ -139,7 +139,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 remember(backStackEntry) {
                     try {
                         navController.getBackStackEntry(PrefsScreen.SecurityScreen.route)
-                    } catch (e: Throwable) {
+                    } catch (_: Throwable) {
                         null
                     }
                 }
