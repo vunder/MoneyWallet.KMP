@@ -9,11 +9,10 @@ import kotlin.uuid.Uuid
 
 @Entity(
     tableName = "HistoryBudgetCategory",
-//    indices = [
-//        Index(name = "BudgetCategoryBudgetIndex", value = ["ParentBudgetBudgetID"]),
-//        Index(name = "BudgetCategoryCategoryIndex", value = ["CategoryCategoryID"]),
-//        Index(name = "BudgetCategoryIdIndex", value = ["BudgetCategoryID"])
-//    ]
+    indices = [
+        Index(name = "HistoryBudgetCategoryHistoryBudgetIndex", value = ["HistoryBudgetId"]),
+        Index(name = "HistoryBudgetCategoryCategoryIndex", value = ["CategoryId"]),
+    ]
 )
 data class HistoryBudgetCategory(
     @PrimaryKey

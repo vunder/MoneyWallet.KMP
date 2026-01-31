@@ -17,11 +17,26 @@ object Migration29 {
         override fun doMigrate(connection: SQLiteConnection) {
             connection.execSQL("CREATE TABLE IF NOT EXISTS `HistoryBudget` (`Id` TEXT NOT NULL, `EditMode` TEXT NOT NULL, `EditDate` TEXT, `BudgetId` TEXT NOT NULL, `Name` TEXT NOT NULL, `Type` INTEGER NOT NULL, `AmountLimit` REAL NOT NULL, `StartDate` INTEGER, `EndDate` INTEGER, `UserId` TEXT, PRIMARY KEY(`Id`))")
             connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetBudgetIdIndex` ON `HistoryBudget` (`BudgetId`)")
+
             connection.execSQL("CREATE TABLE IF NOT EXISTS `HistoryBudgetAccount` (`Id` TEXT NOT NULL, `HistoryBudgetId` TEXT NOT NULL, `AccountId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetAccountAccountIndex` ON `HistoryBudgetAccount` (`AccountId`)")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetAccountHistoryBudgetIndex` ON `HistoryBudgetAccount` (`HistoryBudgetId`)")
+
             connection.execSQL("CREATE TABLE IF NOT EXISTS `HistoryBudgetCategory` (`Id` TEXT NOT NULL, `HistoryBudgetId` TEXT NOT NULL, `CategoryId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetCategoryHistoryBudgetIndex` ON `HistoryBudgetCategory` (`HistoryBudgetId`)")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetCategoryCategoryIndex` ON `HistoryBudgetCategory` (`CategoryId`)")
+
             connection.execSQL("CREATE TABLE IF NOT EXISTS `HistoryBudgetProject` (`Id` TEXT NOT NULL, `HistoryBudgetId` TEXT NOT NULL, `ProjectId` TEXT, `UserId` TEXT, PRIMARY KEY(`Id`))")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetProjectHistoryBudgetIndex` ON `HistoryBudgetProject` (`HistoryBudgetId`)")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetProjectProjectIndex` ON `HistoryBudgetProject` (`ProjectId`)")
+
             connection.execSQL("CREATE TABLE IF NOT EXISTS `HistoryBudgetReceiver` (`Id` TEXT NOT NULL, `HistoryBudgetId` TEXT NOT NULL, `ReceiverId` TEXT, `UserId` TEXT, PRIMARY KEY(`Id`))")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetReceiverHistoryBudgetIndex` ON `HistoryBudgetReceiver` (`HistoryBudgetId`)")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetReceiverReceiverIndex` ON `HistoryBudgetReceiver` (`ReceiverId`)")
+
             connection.execSQL("CREATE TABLE IF NOT EXISTS `HistoryBudgetTag` (`Id` TEXT NOT NULL, `HistoryBudgetId` TEXT NOT NULL, `TagId` TEXT NOT NULL, `UserId` TEXT, PRIMARY KEY(`Id`))")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetTagHistoryBudgetIndex` ON `HistoryBudgetTag` (`HistoryBudgetId`)")
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `HistoryBudgetTagTagIndex` ON `HistoryBudgetTag` (`TagId`)")
 
             connection.prepare("SELECT BudgetID, Name, Type, AmountLimit, StartDate, EndDate FROM Budget")
                 .use { cursor ->

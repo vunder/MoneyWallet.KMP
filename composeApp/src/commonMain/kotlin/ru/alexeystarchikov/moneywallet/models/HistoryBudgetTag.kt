@@ -2,10 +2,17 @@ package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import kotlin.uuid.Uuid
 
-@Entity(tableName = "HistoryBudgetTag")
+@Entity(
+    tableName = "HistoryBudgetTag",
+    indices = [
+        Index(name = "HistoryBudgetTagHistoryBudgetIndex", value = ["HistoryBudgetId"]),
+        Index(name = "HistoryBudgetTagTagIndex", value = ["TagId"]),
+    ]
+)
 data class HistoryBudgetTag(
     @PrimaryKey
     @ColumnInfo(name = "Id")

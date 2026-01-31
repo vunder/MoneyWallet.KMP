@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 29,
-    "identityHash": "d14dc87139f534791fcbfd39427216d6",
+    "identityHash": "11ce7b07290aba8b868ebf8313e9061d",
     "entities": [
       {
         "tableName": "Account",
@@ -2124,7 +2124,27 @@
           "columnNames": [
             "Id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "HistoryBudgetAccountHistoryBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "HistoryBudgetId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetAccountHistoryBudgetIndex` ON `${TABLE_NAME}` (`HistoryBudgetId`)"
+          },
+          {
+            "name": "HistoryBudgetAccountAccountIndex",
+            "unique": false,
+            "columnNames": [
+              "AccountId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetAccountAccountIndex` ON `${TABLE_NAME}` (`AccountId`)"
+          }
+        ]
       },
       {
         "tableName": "HistoryBudgetCategory",
@@ -2159,7 +2179,27 @@
           "columnNames": [
             "Id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "HistoryBudgetCategoryHistoryBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "HistoryBudgetId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetCategoryHistoryBudgetIndex` ON `${TABLE_NAME}` (`HistoryBudgetId`)"
+          },
+          {
+            "name": "HistoryBudgetCategoryCategoryIndex",
+            "unique": false,
+            "columnNames": [
+              "CategoryId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetCategoryCategoryIndex` ON `${TABLE_NAME}` (`CategoryId`)"
+          }
+        ]
       },
       {
         "tableName": "HistoryBudgetProject",
@@ -2193,7 +2233,27 @@
           "columnNames": [
             "Id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "HistoryBudgetProjectHistoryBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "HistoryBudgetId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetProjectHistoryBudgetIndex` ON `${TABLE_NAME}` (`HistoryBudgetId`)"
+          },
+          {
+            "name": "HistoryBudgetProjectProjectIndex",
+            "unique": false,
+            "columnNames": [
+              "ProjectId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetProjectProjectIndex` ON `${TABLE_NAME}` (`ProjectId`)"
+          }
+        ]
       },
       {
         "tableName": "HistoryBudgetReceiver",
@@ -2227,7 +2287,27 @@
           "columnNames": [
             "Id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "HistoryBudgetReceiverHistoryBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "HistoryBudgetId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetReceiverHistoryBudgetIndex` ON `${TABLE_NAME}` (`HistoryBudgetId`)"
+          },
+          {
+            "name": "HistoryBudgetReceiverReceiverIndex",
+            "unique": false,
+            "columnNames": [
+              "ReceiverId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetReceiverReceiverIndex` ON `${TABLE_NAME}` (`ReceiverId`)"
+          }
+        ]
       },
       {
         "tableName": "HistoryBudgetTag",
@@ -2262,7 +2342,27 @@
           "columnNames": [
             "Id"
           ]
-        }
+        },
+        "indices": [
+          {
+            "name": "HistoryBudgetTagHistoryBudgetIndex",
+            "unique": false,
+            "columnNames": [
+              "HistoryBudgetId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetTagHistoryBudgetIndex` ON `${TABLE_NAME}` (`HistoryBudgetId`)"
+          },
+          {
+            "name": "HistoryBudgetTagTagIndex",
+            "unique": false,
+            "columnNames": [
+              "TagId"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `HistoryBudgetTagTagIndex` ON `${TABLE_NAME}` (`TagId`)"
+          }
+        ]
       },
       {
         "tableName": "IdReference",
@@ -2315,7 +2415,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd14dc87139f534791fcbfd39427216d6')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '11ce7b07290aba8b868ebf8313e9061d')"
     ]
   }
 }

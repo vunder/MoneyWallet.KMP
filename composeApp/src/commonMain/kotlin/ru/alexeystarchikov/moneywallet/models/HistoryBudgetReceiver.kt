@@ -9,9 +9,10 @@ import kotlin.uuid.Uuid
 
 @Entity(
     tableName = "HistoryBudgetReceiver",
-//    indices = [
-//        Index(name = "BudgetReceiverIdIndex", value = ["BudgetReceiverID"])
-//    ]
+    indices = [
+        Index(name = "HistoryBudgetReceiverHistoryBudgetIndex", value = ["HistoryBudgetId"]),
+        Index(name = "HistoryBudgetReceiverReceiverIndex", value = ["ReceiverId"]),
+    ]
 )
 data class HistoryBudgetReceiver(
     @PrimaryKey
