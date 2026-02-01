@@ -4,7 +4,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
-import dev.mokkery.matcher.matching
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
@@ -72,7 +72,7 @@ class ScheduledTransactionHelperUnitTest {
             )
 
             verifySuspend(VerifyMode.exactly(1)) {
-                daoMock.add(matching<HistoryScheduledTransaction> { it.memo == "My test memo" })
+                daoMock.add(matches { x: HistoryScheduledTransaction -> x.memo == "My test memo" })
             }
         }
 
@@ -81,7 +81,7 @@ class ScheduledTransactionHelperUnitTest {
         runTest {
             val daoMock = mock<HistoryScheduledTransactionDao> {
                 everySuspend { add(any<HistoryScheduledTransaction>()) } returns Unit
-                everySuspend { update(any<HistoryScheduledTransaction>()) } returns Unit
+                everySuspend { update(any()) } returns Unit
             }
             val dbMock = mock<IMoneyWalletDatabase> {
                 every { historyScheduledTransactionDao } returns daoMock
@@ -102,7 +102,7 @@ class ScheduledTransactionHelperUnitTest {
             )
 
             verifySuspend {
-                daoMock.add(matching<HistoryScheduledTransaction> { it.memo == "My other test memo" })
+                daoMock.add(matches { x: HistoryScheduledTransaction -> x.memo == "My other test memo" })
             }
         }
 
@@ -131,7 +131,7 @@ class ScheduledTransactionHelperUnitTest {
             )
 
             verifySuspend(VerifyMode.exactly(1)) {
-                daoMock.add(matching<HistoryScheduledTransaction> { it.memo == "Some memo" })
+                daoMock.add(matches { x: HistoryScheduledTransaction -> x.memo == "Some memo" })
             }
         }
 
@@ -161,7 +161,7 @@ class ScheduledTransactionHelperUnitTest {
             )
 
             verifySuspend {
-                daoMock.add(matching<HistoryScheduledTransaction> { it.memo == "Some other memo" })
+                daoMock.add(matches { x: HistoryScheduledTransaction -> x.memo == "Some other memo" })
             }
         }
 }

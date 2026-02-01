@@ -321,7 +321,10 @@ class DatabaseBackupProcessor(
                     }
 
                     !is CancellationException -> {
-                        if (exception !is SocketTimeoutException && exception !is ConnectTimeoutException)
+                        if (exception !is SocketTimeoutException
+                            && exception !is ConnectTimeoutException
+                            && exception::class.simpleName?.contains("UnknownHostException") != true
+                        )
                             CrashesHelper.logError(exception, "BackupWorker.exception")
 
                         notifier.genericError(

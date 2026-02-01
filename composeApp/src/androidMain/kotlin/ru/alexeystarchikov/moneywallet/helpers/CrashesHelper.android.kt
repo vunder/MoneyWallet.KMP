@@ -42,13 +42,13 @@ actual object CrashesHelper {
             .toTypedArray()
 
         Log.e("CrashesHelper", "Logging response", throwable)
+        throwable.log(properties)
         val attributes = AttributesBuilder().apply {
             properties
                 .filter { it.value.isNotBlank() }
                 .forEach { this.put(it.key, it.value) }
         }.build()
         Measure.trackHandledException(throwable, attributes)
-        throwable.log(properties)
         Measure.trackEvent(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
@@ -97,13 +97,13 @@ actual object CrashesHelper {
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
+        throwable.log(properties)
         val attributes = AttributesBuilder().apply {
             properties
                 .filter { it.value.isNotBlank() }
                 .forEach { this.put(it.key, it.value) }
         }.build()
         Measure.trackHandledException(throwable, attributes)
-        throwable.log(properties)
         Measure.trackEvent(
             "exception_details",
             properties.filter { it.value.isNotBlank() }.mapValues {
@@ -168,7 +168,7 @@ actual object CrashesHelper {
 
     private fun Throwable.log(properties: MutableMap<String, String>) {
         properties["stacktrace"] = this.stackTrace.joinToString("\n")
-        properties["javaClass"] = this.javaClass.toString()
+        properties["javaClass"] = this.javaClass.name
     }
 
     private fun buildDescription(throwable: Throwable, properties: MutableMap<String, String>) =

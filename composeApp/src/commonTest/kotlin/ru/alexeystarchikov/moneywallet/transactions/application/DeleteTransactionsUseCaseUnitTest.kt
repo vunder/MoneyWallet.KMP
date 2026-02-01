@@ -6,7 +6,7 @@ import dev.mokkery.answering.sequentiallyReturns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
-import dev.mokkery.matcher.matching
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
@@ -29,12 +29,12 @@ class DeleteTransactionsUseCaseUnitTest {
     @BeforeTest
     fun setup() {
         transactionDaoMock = mock {
-            everySuspend { getLocation(any<Uuid>()) } returns null
-            everySuspend { getSplits(any<Uuid>()) } returns emptyList()
+            everySuspend { getLocation(any()) } returns null
+            everySuspend { getSplits(any()) } returns emptyList()
             everySuspend { remove(any<Transaction>()) } returns Unit
         }
         accountDaoMock = mock {
-            everySuspend { get(any<Uuid>()) } returns Account()
+            everySuspend { get(any()) } returns Account()
             everySuspend { updateAccountsBalance() } returns Unit
         }
 
@@ -42,7 +42,7 @@ class DeleteTransactionsUseCaseUnitTest {
             every { transactionDao } returns transactionDaoMock
             every { accountDao } returns accountDaoMock
             every { tagDao } returns mock {
-                everySuspend { getTags(any<Uuid>()) } returns emptyList()
+                everySuspend { getTags(any()) } returns emptyList()
             }
             everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
@@ -53,7 +53,7 @@ class DeleteTransactionsUseCaseUnitTest {
     @Test
     fun `invoke should not get transactions and update balance when list is empty`() {
         verifySuspend(VerifyMode.exactly(0)) {
-            transactionDaoMock.get(any<Uuid>())
+            transactionDaoMock.get(any())
             transactionDaoMock.remove(any<Transaction>())
             accountDaoMock.updateAccountsBalance()
         }
@@ -61,7 +61,7 @@ class DeleteTransactionsUseCaseUnitTest {
 
     @Test
     fun `invoke should get transactions`() = runTest {
-        everySuspend { transactionDaoMock.get(any<Uuid>()) } returns Transaction()
+        everySuspend { transactionDaoMock.get(any()) } returns Transaction()
 
         sut.invoke((1..4).map { Uuid.new() })
 
@@ -81,13 +81,13 @@ class DeleteTransactionsUseCaseUnitTest {
         sut.invoke((1..4).map { Uuid.new() })
 
         verifySuspend(VerifyMode.exactly(4)) {
-            transactionDaoMock.remove(matching<Transaction> { transactions.contains(it) })
+            transactionDaoMock.remove(matches { x: Transaction -> transactions.contains(x) })
         }
     }
 
     @Test
     fun `invoke update account balance`() = runTest {
-        everySuspend { transactionDaoMock.get(any<Uuid>()) } returns Transaction()
+        everySuspend { transactionDaoMock.get(any()) } returns Transaction()
 
         sut.invoke((1..4).map { Uuid.new() })
 
