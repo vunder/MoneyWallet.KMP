@@ -4,6 +4,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matches
 import dev.mokkery.matcher.matching
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
@@ -256,7 +257,7 @@ class CurrencyListViewModelUnitTest {
             sut.refreshCurrencyRate(testCurrencyModel.copy(id = id)).join()
 
             val state = sut.rateUpdateEvent.first()
-            verifySuspend { currencyRateDaoMock.add(matching { it.date == date && it.rate == 42.42 && it.parentCurrencyId == id }) }
+            verifySuspend { currencyRateDaoMock.add(matches { it.date == date && it.rate == 42.42 && it.parentCurrencyId == id }) }
             assertIs<RateUpdateEvent.Updated>(state)
             assertEquals(1, state.updatedCount)
             verifySuspend { dashboardTotalsMock.reset() }

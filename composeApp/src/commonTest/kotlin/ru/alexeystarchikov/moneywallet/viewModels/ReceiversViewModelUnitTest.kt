@@ -4,7 +4,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
-import dev.mokkery.matcher.matching
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
@@ -105,21 +105,21 @@ class ReceiversViewModelUnitTest {
     fun `update should call dao without description when description is empty`() = runTest {
         sut.update(Uuid.random(), "name", "").join()
 
-        verifySuspend { daoMock.update(matching { it.name == "name" && it.description == null }) }
+        verifySuspend { daoMock.update(matches { it.name == "name" && it.description == null }) }
     }
 
     @Test
     fun `update should call dao without description when description is blank`() = runTest {
         sut.update(Uuid.random(), "name", "").join()
 
-        verifySuspend { daoMock.update(matching { it.name == "name" && it.description == null }) }
+        verifySuspend { daoMock.update(matches { it.name == "name" && it.description == null }) }
     }
 
     @Test
     fun `update should call dao`() = runTest {
         sut.update(Uuid.random(), "name", "foo").join()
 
-        verifySuspend { daoMock.update(matching { it.name == "name" && it.description == "foo" }) }
+        verifySuspend { daoMock.update(matches { it.name == "name" && it.description == "foo" }) }
     }
 
     @Test
@@ -128,7 +128,7 @@ class ReceiversViewModelUnitTest {
 
         sut.delete(ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "name")).join()
 
-        verifySuspend(VerifyMode.exactly(0)) { daoMock.delete(any<Receiver>()) }
+        verifySuspend(VerifyMode.exactly(0)) { daoMock.delete(any()) }
     }
 
     @Test
@@ -147,7 +147,7 @@ class ReceiversViewModelUnitTest {
 
         sut.add("name", "desc") {}.join()
 
-        verifySuspend { daoMock.add(matching { it.name == "name" && it.description == "desc" && it.id.isNotEmpty() }) }
+        verifySuspend { daoMock.add(matches { it.name == "name" && it.description == "desc" && it.id.isNotEmpty() }) }
     }
 
     @Test

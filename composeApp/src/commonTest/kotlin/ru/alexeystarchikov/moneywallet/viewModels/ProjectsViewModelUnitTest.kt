@@ -4,8 +4,8 @@ import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
-import dev.mokkery.matcher.matching
-import dev.mokkery.matcher.neq
+import dev.mokkery.matcher.logical.not
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -53,7 +53,7 @@ class ProjectsViewModelUnitTest {
             onAdded = {}
         ).join()
 
-        verifySuspend { projectDaoMock.add(matching { it.description == null }) }
+        verifySuspend { projectDaoMock.add(matches { it.description == null }) }
     }
 
     @Test
@@ -65,7 +65,7 @@ class ProjectsViewModelUnitTest {
             onAdded = {}
         ).join()
 
-        verifySuspend { projectDaoMock.add(matching { it.description == null }) }
+        verifySuspend { projectDaoMock.add(matches { it.description == null }) }
     }
 
     @Test
@@ -103,7 +103,7 @@ class ProjectsViewModelUnitTest {
             project31,
             project32
         )
-        everySuspend { projectDaoMock.getSubProjects(neq(project2.id)) } returns emptyList()
+        everySuspend { projectDaoMock.getSubProjects(not(project2.id)) } returns emptyList()
 
         sut.update(
             Project(
@@ -114,9 +114,9 @@ class ProjectsViewModelUnitTest {
             )
         ).join()
 
-        verifySuspend { projectDaoMock.update(matching { it.id == project2.id && it.fullName == "root:new-child" && it.parentId == project1.id }) }
-        verifySuspend { projectDaoMock.update(matching { it.id == project31.id && it.fullName == "root:new-child:grandchild1" && it.parentId == project2.id }) }
-        verifySuspend { projectDaoMock.update(matching { it.id == project32.id && it.fullName == "root:new-child:grandchild2" && it.parentId == project2.id }) }
+        verifySuspend { projectDaoMock.update(matches { it.id == project2.id && it.fullName == "root:new-child" && it.parentId == project1.id }) }
+        verifySuspend { projectDaoMock.update(matches { it.id == project31.id && it.fullName == "root:new-child:grandchild1" && it.parentId == project2.id }) }
+        verifySuspend { projectDaoMock.update(matches { it.id == project32.id && it.fullName == "root:new-child:grandchild2" && it.parentId == project2.id }) }
     }
 
     @Test
@@ -141,12 +141,12 @@ class ProjectsViewModelUnitTest {
             project31,
             project32
         )
-        everySuspend { projectDaoMock.getSubProjects(neq(project2.id)) } returns emptyList()
+        everySuspend { projectDaoMock.getSubProjects(not(project2.id)) } returns emptyList()
 
         sut.delete(project2).join()
 
-        verifySuspend { projectDaoMock.update(matching { it.id == project31.id && it.fullName == "root:grandchild1" && it.parentId == project1.id }) }
-        verifySuspend { projectDaoMock.update(matching { it.id == project32.id && it.fullName == "root:grandchild2" && it.parentId == project1.id }) }
+        verifySuspend { projectDaoMock.update(matches { it.id == project31.id && it.fullName == "root:grandchild1" && it.parentId == project1.id }) }
+        verifySuspend { projectDaoMock.update(matches { it.id == project32.id && it.fullName == "root:grandchild2" && it.parentId == project1.id }) }
     }
 
     @Test

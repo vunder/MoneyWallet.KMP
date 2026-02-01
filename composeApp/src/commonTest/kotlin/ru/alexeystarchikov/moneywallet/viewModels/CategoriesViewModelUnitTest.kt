@@ -7,10 +7,7 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.logical.not
-import dev.mokkery.matcher.matching
-import dev.mokkery.matcher.neq
-import dev.mokkery.matcher.varargs.varargsAll
-import dev.mokkery.matcher.varargs.varargsAny
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
@@ -42,7 +39,7 @@ class CategoriesViewModelUnitTest {
         categoryDaoMock = mock(MockMode.autofill) {
             every { getStructured() } returns structuredFlow
         }
-        databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
+        databaseMock = mock(MockMode.autofill) {
             every { categoryDao } returns categoryDaoMock
             everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
@@ -56,21 +53,21 @@ class CategoriesViewModelUnitTest {
     fun `add should add category with name`() = runTest {
         sut.add("name", "", false, null).join()
 
-        verifySuspend { categoryDaoMock.add(matching { it.name == "name" }) }
+        verifySuspend { categoryDaoMock.add(matches { it.name == "name" }) }
     }
 
     @Test
     fun `add should add category with description`() = runTest {
         sut.add("", "foo boo", false, null).join()
 
-        verifySuspend { categoryDaoMock.add(matching { it.description == "foo boo" }) }
+        verifySuspend { categoryDaoMock.add(matches { it.description == "foo boo" }) }
     }
 
     @Test
     fun `add should add category with null description when description is blank`() = runTest {
         sut.add("", "  ", false, null).join()
 
-        verifySuspend { categoryDaoMock.add(matching { it.description == null }) }
+        verifySuspend { categoryDaoMock.add(matches { it.description == null }) }
     }
 
     @Test
@@ -78,7 +75,7 @@ class CategoriesViewModelUnitTest {
         listOf(true, false).forEach { isIncome ->
             sut.add("name", "", isIncome, null).join()
 
-            verifySuspend { categoryDaoMock.add(matching { it.isIncome == isIncome }) }
+            verifySuspend { categoryDaoMock.add(matches { it.isIncome == isIncome }) }
         }
     }
 
@@ -86,7 +83,7 @@ class CategoriesViewModelUnitTest {
     fun `add should add category with fullName as name when parent is null`() = runTest {
         sut.add("goo", "", false, null).join()
 
-        verifySuspend { categoryDaoMock.add(matching { it.fullName == "goo" }) }
+        verifySuspend { categoryDaoMock.add(matches { it.fullName == "goo" }) }
     }
 
     @Test
@@ -101,7 +98,7 @@ class CategoriesViewModelUnitTest {
 
         sut.add("name", "", false, parent).join()
 
-        verifySuspend { categoryDaoMock.add(matching { it.fullName == "parent:name" }) }
+        verifySuspend { categoryDaoMock.add(matches { it.fullName == "parent:name" }) }
     }
 
     @Test
@@ -116,7 +113,7 @@ class CategoriesViewModelUnitTest {
 
         sut.add("", "", false, parent).join()
 
-        verifySuspend { categoryDaoMock.add(matching { it.parentId == parentId }) }
+        verifySuspend { categoryDaoMock.add(matches { it.parentId == parentId }) }
     }
 
     @Test
@@ -134,7 +131,7 @@ class CategoriesViewModelUnitTest {
 
         sut.update(Category(fullName = "1:2:3")).join()
 
-        verifySuspend(VerifyMode.exactly(1)) { categoryDaoMock.update(any<Category>()) }
+        verifySuspend(VerifyMode.exactly(1)) { categoryDaoMock.update(any()) }
     }
 
     @Test
@@ -146,20 +143,17 @@ class CategoriesViewModelUnitTest {
             Category(fullName = "1"),
             Category(fullName = "1")
         )
-        everySuspend { categoryDaoMock.getSubcategories(neq(id)) } returns emptyList()
+        everySuspend { categoryDaoMock.getSubcategories(not(id)) } returns emptyList()
 
         sut.update(Category(id = id, fullName = "1:2:3")).join()
 
-        verifySuspend(VerifyMode.exactly(4)) { categoryDaoMock.update(any<Category>()) }
+        verifySuspend(VerifyMode.exactly(4)) { categoryDaoMock.update(any()) }
     }
 
     @Test
     fun `categories should form categories with paddings according to level`() = runTest {
         every {
-            modelFactoryMock.from(
-                any<Category>(),
-                any<String?>()
-            )
+            modelFactoryMock.from(any<Category>(), any())
         } calls { (c: Category, n: String?) ->
             CategoryUiModel.IncomeCategoryUiModel(
                 id = c.id,

@@ -5,6 +5,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matches
 import dev.mokkery.matcher.matching
 import dev.mokkery.mock
 import dev.mokkery.verify
@@ -345,7 +346,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveReceiverId("foo", databaseMock)
 
-        verifySuspend { receiverDaoMock.add(matching { it.name == "foo" }) }
+        verifySuspend { receiverDaoMock.add(matches { it.name == "foo" }) }
     }
 
     @Test
