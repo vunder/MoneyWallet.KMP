@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
-//import app.cash.paging.compose.collectAsLazyPagingItems
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
@@ -24,7 +23,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
@@ -104,11 +105,16 @@ fun ReportViewTabletScreen(
             )
         }
 
-        BackHandler(navigator.canNavigateBack()) {
-            coroutineScope.launch {
-                navigator.navigateBack()
+        val navState = rememberNavigationEventState(NavigationEventInfo.None)
+        NavigationBackHandler(
+            state = navState,
+            isBackEnabled = navigator.canNavigateBack(),
+            onBackCompleted = {
+                coroutineScope.launch {
+                    navigator.navigateBack()
+                }
             }
-        }
+        )
 
         SupportingPaneScaffold(
             modifier = Modifier

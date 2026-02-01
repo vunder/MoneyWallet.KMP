@@ -30,3 +30,5 @@ google-play-builds-upload-key.json
 /composeApp/exportedCinterop/
 /composeApp/gradle.properties
 /composeApp/moneywallet.android.jks
+/androidApp/gradle.properties
+/androidApp/moneywallet.android.jks

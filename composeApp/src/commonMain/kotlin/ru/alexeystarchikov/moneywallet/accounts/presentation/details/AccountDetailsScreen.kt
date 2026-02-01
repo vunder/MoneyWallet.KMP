@@ -37,7 +37,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.backhandler.BackHandler
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -47,6 +46,9 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.debounce
@@ -87,17 +89,22 @@ fun ListBackHandler(
     val hasFilter by viewModel.hasFilterFlow.collectAsState(initial = false)
     val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
     val searchMode by viewModel.searchModeFlow.collectAsState(initial = false)
-    BackHandler(selectionMode || hasFilter || searchMode) {
-        if (selectionMode) {
-            onSelectionReset()
-            viewModel.clearSelectedIds()
-        } else if (viewModel.hasFilter) {
-            viewModel.clearFilter()
-        } else if (searchMode) {
-            onSearchReset()
-            viewModel.setSearchPattern("")
+    val navState = rememberNavigationEventState(NavigationEventInfo.None)
+    NavigationBackHandler(
+        state = navState,
+        isBackEnabled = selectionMode || hasFilter || searchMode,
+        onBackCompleted = {
+            if (selectionMode) {
+                onSelectionReset()
+                viewModel.clearSelectedIds()
+            } else if (viewModel.hasFilter) {
+                viewModel.clearFilter()
+            } else if (searchMode) {
+                onSearchReset()
+                viewModel.setSearchPattern("")
+            }
         }
-    }
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class, FlowPreview::class)
