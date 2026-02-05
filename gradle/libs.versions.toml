@@ -13,7 +13,7 @@ android-material = "1.13.0"
 measure-android-sdk = "0.15.1"
 startup-runtime = "1.2.0"
 work-runtime-ktx = "2.11.1"
-maps-compose = "7.0.0"
+maps-compose = "8.0.0"
 
 # Google
 android-billing-ktx = "8.3.0"
