@@ -166,7 +166,7 @@ kotlin {
                     products = {
                         add("MSAL", exportToKotlin = true)
                     },
-                    version = "2.8.1"
+                    version = "2.8.2"
                 )
             }
         }
