@@ -236,7 +236,6 @@ kotlin {
             // Ktor
             implementation(libs.ktor.client.okhttp)
 
-            implementation(libs.paging.android)
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.android)
             implementation(libs.cryptography.jdk)
@@ -270,8 +269,8 @@ kotlin {
 
             api(libs.datastore.preferences)
 
-            implementation(libs.paging.multiplatform.common)
-            implementation(libs.paging.multiplatform.compose.common)
+            implementation(libs.paging.common)
+            implementation(libs.paging.compose)
 
             // Kotlin
             implementation(libs.jetbrains.serialization.core)
@@ -328,7 +327,6 @@ kotlin {
         }
         iosMain.dependencies {
             implementation(libs.ktor.client.darwin)
-            implementation(libs.paging.uikit)
             implementation(libs.connectivity.device)
         }
         commonTest {

@@ -19,8 +19,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
-//import app.cash.paging.compose.LazyPagingItems
-import ru.alexeystarchikov.moneywallet.paging.LazyPagingItems
+import androidx.paging.compose.LazyPagingItems
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_details_no_transactions
 import org.jetbrains.compose.resources.stringResource

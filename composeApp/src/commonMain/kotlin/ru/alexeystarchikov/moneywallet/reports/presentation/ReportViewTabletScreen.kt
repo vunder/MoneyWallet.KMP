@@ -26,13 +26,13 @@ import androidx.compose.ui.Modifier
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.paging.collectAsLazyPagingItems
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel

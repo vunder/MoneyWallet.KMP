@@ -4,8 +4,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-//import app.cash.paging.compose.LazyPagingItems
-import ru.alexeystarchikov.moneywallet.paging.LazyPagingItems
+import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel

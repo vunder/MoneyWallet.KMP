@@ -97,7 +97,7 @@ class ReportWidget : GlanceAppWidget() {
                                             )
                                         )
                                     ),
-                                provider = ImageProvider(bitmap!!),
+                                provider = ImageProvider(bitmap),
                                 contentDescription = null
                             )
 
