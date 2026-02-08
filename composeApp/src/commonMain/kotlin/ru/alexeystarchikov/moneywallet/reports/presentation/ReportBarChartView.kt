@@ -6,9 +6,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
+import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
@@ -41,7 +44,23 @@ fun ReportBarChartView(
                 min..max,
             minorTickCount = 0
         ),
-        yAxisTitle = "Population (Millions)"
+        xAxisContent = AxisContent(
+            labels = {},
+            title = {},
+            style = rememberAxisStyle()
+        ),
+        yAxisContent = AxisContent(
+            labels = {},
+            title = {},
+            style = rememberAxisStyle()
+        ),
+        gestureConfig = GestureConfig(
+            panXEnabled = true,
+            panYEnabled = true,
+            zoomXEnabled = true,
+            zoomYEnabled = true,
+            independentZoomEnabled = true
+        )
     ) {
         VerticalBarPlot(
             xData = list.map { it.Title },

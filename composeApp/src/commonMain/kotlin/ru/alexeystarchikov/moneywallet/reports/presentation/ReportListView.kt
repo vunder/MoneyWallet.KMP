@@ -262,7 +262,7 @@ fun PreviewChartItemPositiveChange() {
     }
 }
 
-@Preview()
+@Preview
 @Composable
 fun PreviewChartItemNegativeChange() {
     AppTheme {

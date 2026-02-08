@@ -26,11 +26,14 @@ import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.GroupedVerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
-import io.github.koalaplot.core.legend.FlowLegend
+import io.github.koalaplot.core.legend.FlowLegend2
 import io.github.koalaplot.core.legend.LegendLocation
+import io.github.koalaplot.core.style.KoalaPlotTheme
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -74,7 +77,7 @@ fun DynamicsInCategoriesBarChartView(
     ChartLayout(
         modifier = modifier,
         legend = {
-            FlowLegend(
+            FlowLegend2(
                 itemCount = data[0].months.size,
                 symbol = {
                     Symbol(
@@ -91,25 +94,32 @@ fun DynamicsInCategoriesBarChartView(
             modifier = Modifier.fillMaxSize(),
             xAxisModel = remember(list) { CategoryAxisModel(data.map { it.Title }) },
             yAxisModel = rememberFloatLinearAxisModel(0f..max, minorTickCount = 0),
-            xAxisLabels = {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 2.dp),
-                    textAlign = TextAlign.Center
-                )
-            },
-            yAxisLabels = @Composable {
-                val text = HumanReadable.abbreviation(it)
-                Text(
-                    text,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            },
-//            yAxisLabels = { HumanReadable.abbreviation(it) },
+            xAxisContent = AxisContent(
+                labels = {
+                    Text(
+                        it,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp),
+                        textAlign = TextAlign.Center
+                    )
+                },
+                title = {},
+                style = rememberAxisStyle()
+            ),
+            yAxisContent = AxisContent(
+                labels = {
+                    val text = HumanReadable.abbreviation(it)
+                    Text(
+                        text,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                },
+                title = {},
+                style = rememberAxisStyle()
+            ),
             gestureConfig = GestureConfig(
                 panXEnabled = true,
                 panYEnabled = true,
@@ -118,7 +128,7 @@ fun DynamicsInCategoriesBarChartView(
                 independentZoomEnabled = true
             )
         ) {
-            GroupedVerticalBarPlot {
+            GroupedVerticalBarPlot(animationSpec = KoalaPlotTheme.animationSpec) {
                 data[0].months.indices.forEach { monthIndex ->
                     series {
                         data.forEach { categoryItem ->

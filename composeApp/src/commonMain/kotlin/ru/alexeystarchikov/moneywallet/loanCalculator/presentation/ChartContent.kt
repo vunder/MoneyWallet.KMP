@@ -6,15 +6,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.tooling.preview.Preview
 import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.plus
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -47,10 +49,16 @@ fun ChartContent(
             else
                 min..max
         ),
-        xAxisTitle = null,
-        yAxisTitle = null,
-        xAxisLabels = { "" },
-        yAxisLabels = { currentPlatform.formatNumber(it) },
+        xAxisContent = AxisContent(
+            labels = {},
+            title = {},
+            style = rememberAxisStyle()
+        ),
+        yAxisContent = AxisContent(
+            labels = { currentPlatform.formatNumber(it) },
+            title = {},
+            style = rememberAxisStyle()
+        )
     ) {
         VerticalBarPlot(
             xData = periods,

@@ -26,14 +26,16 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.gestures.GestureConfig
-import io.github.koalaplot.core.legend.FlowLegend
+import io.github.koalaplot.core.legend.FlowLegend2
 import io.github.koalaplot.core.legend.LegendLocation
 import io.github.koalaplot.core.line.LinePlot2
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
+import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
 import kotlinx.datetime.LocalDateTime
@@ -123,7 +125,7 @@ fun AccountBalanceLineChartView(
     ChartLayout(
         modifier = modifier,
         legend = {
-            FlowLegend(
+            FlowLegend2(
                 itemCount = data.size,
                 symbol = { Symbol(shape = RectangleShape, fillBrush = SolidColor(colors[it])) },
                 label = { Text(data[it].Title) }
@@ -143,28 +145,36 @@ fun AccountBalanceLineChartView(
                     min..max,
                 minorTickCount = 0
             ),
-            xAxisLabels = {
-                val text = dateFormat.format(
-                    Instant.fromEpochMilliseconds(it)
-                        .toLocalDateTime(TimeZone.currentSystemDefault())
-                )
-                Text(
-                    text,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 2.dp),
-                    textAlign = TextAlign.Center
-                )
-            },
-            yAxisLabels = @Composable {
-                val text = HumanReadable.abbreviation(it)
-                Text(
-                    text,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            },
+            xAxisContent = AxisContent(
+                labels = {
+                    val text = dateFormat.format(
+                        Instant.fromEpochMilliseconds(it)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                    )
+                    Text(
+                        text,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp),
+                        textAlign = TextAlign.Center
+                    )
+                },
+                title = {},
+                style = rememberAxisStyle()
+            ),
+            yAxisContent = AxisContent(
+                labels = {
+                    val text = HumanReadable.abbreviation(it)
+                    Text(
+                        text,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                },
+                title = {},
+                style = rememberAxisStyle()
+            ),
 //            xAxisLabels = {
 //                dateFormat.format(
 //                    Instant.fromEpochMilliseconds(it)

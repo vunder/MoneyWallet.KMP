@@ -22,16 +22,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.bar.DefaultBar
-import io.github.koalaplot.core.bar.VerticalBarPlot
+import io.github.koalaplot.core.bar.VerticalBarPlot2
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.line.AreaBaseline
 import io.github.koalaplot.core.line.AreaPlot2
 import io.github.koalaplot.core.style.AreaStyle
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
+import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
@@ -107,34 +109,35 @@ fun ProfitAndLossBarChartView(
                 min..max,
             minorTickCount = 0
         ),
-        xAxisLabels = {
-            Text(
-                it,
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 2.dp),
-                textAlign = TextAlign.Center
-            )
-        },
-        yAxisLabels = @Composable {
-            val text = HumanReadable.abbreviation(it.absoluteValue)
-            Text(
-                if (it < 0)
-                    "-$text"
-                else
-                    text,
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-        },
-//        yAxisLabels = {
-//            val text = HumanReadable.abbreviation(it.absoluteValue)
-//            if (it < 0)
-//                "-$text"
-//            else
-//                text
-//        },
+        xAxisContent = AxisContent(
+            labels = {
+                Text(
+                    it,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp),
+                    textAlign = TextAlign.Center
+                )
+            },
+            title = {},
+            style = rememberAxisStyle()
+        ),
+        yAxisContent = AxisContent(
+            labels = @Composable {
+                val text = HumanReadable.abbreviation(it.absoluteValue)
+                Text(
+                    if (it < 0)
+                        "-$text"
+                    else
+                        text,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            },
+            title = {},
+            style = rememberAxisStyle()
+        ),
         gestureConfig = GestureConfig(
             panXEnabled = true,
             panYEnabled = true,
@@ -143,7 +146,7 @@ fun ProfitAndLossBarChartView(
             independentZoomEnabled = true
         )
     ) {
-        VerticalBarPlot {
+        VerticalBarPlot2 {
             dates.forEachIndexed { dateIndex, date ->
                 item(date, 0f, data[dateIndex].profit.floatValue(false)) { _, _, plotItem ->
                     TooltipBox(
@@ -168,7 +171,7 @@ fun ProfitAndLossBarChartView(
                 }
             }
         }
-        VerticalBarPlot {
+        VerticalBarPlot2 {
             dates.forEachIndexed { dateIndex, date ->
                 item(date, 0f, data[dateIndex].loss.floatValue(false)) { _, _, plotItem ->
                     TooltipBox(
@@ -206,7 +209,7 @@ fun ProfitAndLossBarChartView(
                 brush = SolidColor(DIFF_COLOR),
                 alpha = 0.5f,
             ),
-            areaBaseline = AreaBaseline.ConstantLine(0f),
+            areaBaseline = AreaBaseline.HorizontalLine(0f),
             symbol = {
                 Box(Modifier.drawBehind {
                     drawCircle(color = DIFF_COLOR, radius = 10f, alpha = 0.5f)

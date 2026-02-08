@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,6 +18,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.gestures.GestureConfig
@@ -24,8 +26,10 @@ import io.github.koalaplot.core.line.LinePlot2
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
+import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.Point
 import io.github.koalaplot.core.xygraph.XYGraph
+import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
 import kotlinx.datetime.LocalDateTime
@@ -41,6 +45,8 @@ import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -129,28 +135,36 @@ fun ReportLineChartView(
             minorTickCount = 0
         ),
         modifier = modifier,
-        xAxisLabels = {
-            val text = dateFormat.format(
-                Instant.fromEpochMilliseconds(it)
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
-            )
-            Text(
-                text,
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 2.dp),
-                textAlign = TextAlign.Center
-            )
-        },
-        yAxisLabels = @Composable {
-            val text = HumanReadable.abbreviation(it)
-            Text(
-                text,
-                color = MaterialTheme.colorScheme.onBackground,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 2.dp)
-            )
-        },
+        xAxisContent = AxisContent(
+            labels = {
+                val text = dateFormat.format(
+                    Instant.fromEpochMilliseconds(it)
+                        .toLocalDateTime(TimeZone.currentSystemDefault())
+                )
+                Text(
+                    text,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp),
+                    textAlign = TextAlign.Center
+                )
+            },
+            title = {},
+            style = rememberAxisStyle()
+        ),
+        yAxisContent = AxisContent(
+            labels = {
+                val text = HumanReadable.abbreviation(it)
+                Text(
+                    text,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            },
+            title = {},
+            style = rememberAxisStyle()
+        ),
 //        xAxisLabels = {
 //            dateFormat.format(
 //                Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault())
@@ -222,47 +236,34 @@ fun ReportLineChartView(
             }
         )
     }
+}
 
-//    AndroidView(
-//        modifier = modifier,
-//        factory = { context ->
-//            com.github.mikephil.charting.charts.LineChart(context).apply {
-//                axisRight.isEnabled = false
-//                axisLeft.valueFormatter = LargeValueFormatter()
-//                val dateFormat: DateFormat = when (frequency) {
-//                    ReportFrequency.Day, ReportFrequency.Week ->
-//                        DateFormat.getDateInstance(DateFormat.SHORT)
-//
-//                    ReportFrequency.Month -> SimpleDateFormat("MMM yy", Locale.getDefault())
-//                    ReportFrequency.Year, ReportFrequency.CustomYear ->
-//                        SimpleDateFormat("yyyy", Locale.getDefault())
-//                }
-//
-//                xAxis.valueFormatter = DateTimeValueFormatter(dateFormat)
-//                legend.isEnabled = false
-//                description.isEnabled = false
-//                animateX(500)
-//                axisLeft.textColor = textColor
-//                xAxis.textColor = textColor
-//            }
-//        },
-//        update = { lineChart ->
-//            lineChart.clear()
-//            if (list.isNotEmpty()) {
-//                val entries = list.map { Entry(it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds().toFloat(), it.Value.toFloat()) }
-//                val lineDataSet = LineDataSet(entries, title)
-//                lineDataSet.color = Color.rgb(107, 212, 224)
-//                val lineData = LineData(lineDataSet)
-////                lineData.setValueFormatter { value: Float, _: Entry?, _: Int, _: ViewPortHandler? ->
-////                    currency.amountToText(
-////                        BigDecimal.valueOf(value.toDouble())
-////                    )
-////                }
-//                lineData.setValueFormatter(CurrencyValueFormatter(currency))
-//                lineData.setValueTextColor(textColor)
-//                lineChart.data = lineData
-//                lineChart.invalidate()
-//            }
-//        }
-//    )
+@Preview
+@Composable
+private fun PreviewReportLineChartView() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        ReportLineChartView(
+            modifier = Modifier,
+            frequency = ReportFrequency.Month,
+            list = persistentListOf(
+                ChartItem(
+                    Date = LocalDateTime(2025, 10, 1, 0, 0),
+                    Value = BigDecimal.fromDouble(100.0)
+                ),
+                ChartItem(
+                    Date = LocalDateTime(2025, 11, 1, 0, 0),
+                    Value = BigDecimal.fromDouble(110.0)
+                ),
+                ChartItem(
+                    Date = LocalDateTime(2025, 12, 1, 0, 0),
+                    Value = BigDecimal.fromDouble(98.0)
+                ),
+                ChartItem(
+                    Date = LocalDateTime(2026, 1, 1, 0, 0),
+                    Value = BigDecimal.fromDouble(120.0)
+                )
+            ),
+            amount2Text = { it.toString() }
+        )
+    }
 }
