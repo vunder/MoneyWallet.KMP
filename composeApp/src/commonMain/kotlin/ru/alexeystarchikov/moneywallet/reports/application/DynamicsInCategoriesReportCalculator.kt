@@ -88,6 +88,7 @@ class DynamicsInCategoriesReportCalculator(
             .applyReceiversFilter()
             .applyProjectsFilter("Split")
             .applyConfirmationFilter()
+            .applyTagsFilter()
         val splitConditions = splitsQueryBuilder.build()
 
         val items = ArrayList<ChartItem>()

@@ -77,6 +77,7 @@ class NetWorthReportCalculator(
                 .applyCategoriesFilter("Split")
                 .applyProjectsFilter("Split")
                 .applyConfirmationFilter()
+                .applyTagsFilter()
             sum = sum.add(
                 database.transactionDao.sumTransactions(
                     RoomRawQuery(

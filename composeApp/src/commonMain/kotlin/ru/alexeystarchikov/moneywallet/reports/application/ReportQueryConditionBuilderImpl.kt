@@ -69,50 +69,37 @@ class ReportQueryConditionBuilderImpl(
     override fun applyTagsFilter(table: String): ReportQueryConditionBuilder {
         val without = configuration.withoutTags()
         val ids = configuration.tags
-        if (without && ids == null)
+
+
+        if (without && ids == null) {
             return this
+        }
+        if (ids != null && ids.isNotEmpty()) {
+            query.append(" AND (")
+            query
+                .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
+                .append(" AND (TagTransaction.TagId IN (")
+                .append(ids.joinToString(",") { "'${it.asString()}'" })
+                .append("))")
+                .append(") > 0")
 
-        when {
-            without && ids != null && ids.isEmpty() -> {
-                // Transaction without any tag
+            if (without) {
+                query
+                    .append(" OR ")
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)) = 0")
+            }
+            query.append(")")
+        } else {
+            if (without)
                 query
                     .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(") = 0)")
-            }
-
-            !without && ids == null -> {
-                // Transactions only with any tag
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)) = 0")
+                    .append(")")
+            else
                 query
                     .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(") > 0)")
-            }
-
-            !without && ids!!.isNotEmpty() -> {
-                // Transaction with some tags only
-                query
-                    .append(" AND (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(" AND (TagTransaction.TagId IN (")
-                    .append(ids.joinToString(",") { "'${it.asString()}'" })
-                    .append("))")
-                    .append(") > 0)")
-            }
-
-            without && ids!!.isNotEmpty() -> {
-                // Transaction with some tags or without tags
-                query
-                    .append(" AND (")
-                    .append("((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(" AND (TagTransaction.TagId IN (")
-                    .append(ids.joinToString(",") { "'${it.asString()}'" })
-                    .append("))")
-                    .append(") > 0)")
-                    .append(" OR (")
-                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
-                    .append(") = 0))")
-            }
+                    .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)) > 0")
+                    .append(")")
         }
         return this
     }

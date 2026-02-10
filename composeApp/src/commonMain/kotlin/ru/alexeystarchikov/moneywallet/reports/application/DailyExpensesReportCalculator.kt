@@ -68,6 +68,7 @@ class DailyExpensesReportCalculator(
             .applyCategoriesFilter("Split")
             .applyProjectsFilter("Split")
             .applyConfirmationFilter()
+            .applyTagsFilter()
         val splitsConditions = splitsQueryBuilder.build()
 
         val currencyStatement =

@@ -64,6 +64,7 @@ class AccountBalanceReportCalculator(
                 .applyCategoriesFilter("Split")
                 .applyProjectsFilter("Split")
                 .applyConfirmationFilter()
+                .applyTagsFilter()
         }
         val transactionsConditions = transactionsQueryBuilder.build()
         val splitsConditions = splitsQueryBuilder.build()

@@ -58,6 +58,7 @@ class ProfitAndLossReportCalculator(
             .applyProjectsFilter("Split")
             .applyConfirmationFilter()
             .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+            .applyTagsFilter()
         val currencyStatement =
             if (currency.isMain)
                 currencyRateStatement

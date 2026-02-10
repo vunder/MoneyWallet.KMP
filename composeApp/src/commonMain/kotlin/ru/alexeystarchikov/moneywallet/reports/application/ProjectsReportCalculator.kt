@@ -62,6 +62,7 @@ class ProjectsReportCalculator(
             .applyReceiversFilter()
             .applyCategoriesFilter("Split")
             .applyConfirmationFilter()
+            .applyTagsFilter()
         val currencyStatement =
             if (currency.isMain)
                 currencyRateStatement

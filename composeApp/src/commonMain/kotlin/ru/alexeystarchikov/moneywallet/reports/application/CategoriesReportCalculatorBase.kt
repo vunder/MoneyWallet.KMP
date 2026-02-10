@@ -67,6 +67,7 @@ abstract class CategoriesReportCalculatorBase(
             .applyAccountsFilter()
             .applyReceiversFilter()
             .applyProjectsFilter("Split")
+            .applyTagsFilter()
             .applyConfirmationFilter()
         val currencyStatement =
             if (currency.isMain)

@@ -354,4 +354,60 @@ class ReportQueryConditionBuilderImplUnitTest {
             result
         )
     }
+
+    @Test
+    fun `applyTagsFilter with tags and no-tags`() {
+        val id1 = Uuid.random()
+        val id2 = Uuid.random()
+        every { configurationMock.withoutTags() } returns true
+        every { configurationMock.tags } returns listOf(id1, id2)
+
+        val result = sut.applyTagsFilter("123").build()
+
+        assertEquals(
+            " AND ((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID) AND (TagTransaction.TagId IN ('${id1.asString()}','${id2.asString()}'))) > 0 OR (SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID)) = 0)",
+            result
+        )
+    }
+
+    @Test
+    fun `applyTagsFilter with tags and no without tags`() {
+        val id1 = Uuid.random()
+        val id2 = Uuid.random()
+        every { configurationMock.withoutTags() } returns false
+        every { configurationMock.tags } returns listOf(id1, id2)
+
+        val result = sut.applyTagsFilter("123").build()
+
+        assertEquals(
+            " AND ((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID) AND (TagTransaction.TagId IN ('${id1.asString()}','${id2.asString()}'))) > 0)",
+            result
+        )
+    }
+
+    @Test
+    fun `applyTagsFilter without tags and with no-tags`() {
+        every { configurationMock.withoutTags() } returns true
+        every { configurationMock.tags } returns emptyList()
+
+        val result = sut.applyTagsFilter("123").build()
+
+        assertEquals(
+            " AND ((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID)) = 0)",
+            result
+        )
+    }
+
+    @Test
+    fun `applyTagsFilter without tags and without tags`() {
+        every { configurationMock.withoutTags() } returns false
+        every { configurationMock.tags } returns emptyList()
+
+        val result = sut.applyTagsFilter("123").build()
+
+        assertEquals(
+            " AND ((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID)) > 0)",
+            result
+        )
+    }
 }
