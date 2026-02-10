@@ -134,7 +134,6 @@ val sharedModule = module {
 //    singleOf(::AppTracerConfiguratorImpl).bind<AppTracerConfigurator>()
     singleOf(::AnalyticsPreferenceAccessorImpl)
         .bind<AnalyticsPreferenceAccessor>()
-        .bind<PreferenceBackupRestore>()
     singleOf(::ConfirmationsPreferenceAccessorImpl)
         .bind<ConfirmationsPreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
