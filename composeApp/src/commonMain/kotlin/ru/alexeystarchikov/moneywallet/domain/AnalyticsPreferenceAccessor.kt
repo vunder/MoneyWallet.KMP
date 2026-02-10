@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
 
-interface AnalyticsPreferenceAccessor : PreferenceBackupRestore {
+interface AnalyticsPreferenceAccessor {
     suspend fun setEverAskedForTracking(value: Boolean)
     val everAskedForTracking: Flow<Boolean>
     suspend fun setCrashReports(value: Boolean)

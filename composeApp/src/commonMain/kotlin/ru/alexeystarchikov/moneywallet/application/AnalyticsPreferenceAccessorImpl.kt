@@ -17,28 +17,28 @@ class AnalyticsPreferenceAccessorImpl(
 ) : AnalyticsPreferenceAccessor {
     private val _preferences = dataStoreFactory.create(PREFS_NAME)
 
-    override suspend fun backup(): List<Option> {
-        val data = _preferences.data.first()
-        return listOfNotNull(
-            data[CRASH_REPORTS_ENABLED]?.let {
-                Option("application.crashesenabled", it.toString())
-            },
-            data[ANALYTICS_ENABLED]?.let {
-                Option("application.analyticsenabled", it.toString())
-            }
-        )
-    }
-
-    override suspend fun restore(options: List<Option>) {
-        _preferences.edit { data ->
-            options.firstOrNull { it.name == "application.crashesenabled" }
-                ?.let { data[CRASH_REPORTS_ENABLED] = it.value.toBoolean() }
-                ?: run { data.safeDelete(CRASH_REPORTS_ENABLED) }
-            options.firstOrNull { it.name == "application.analyticsenabled" }
-                ?.let { data[ANALYTICS_ENABLED] = it.value.toBoolean() }
-                ?: run { data.safeDelete(ANALYTICS_ENABLED) }
-        }
-    }
+//    override suspend fun backup(): List<Option> {
+//        val data = _preferences.data.first()
+//        return listOfNotNull(
+//            data[CRASH_REPORTS_ENABLED]?.let {
+//                Option("application.crashesenabled", it.toString())
+//            },
+//            data[ANALYTICS_ENABLED]?.let {
+//                Option("application.analyticsenabled", it.toString())
+//            }
+//        )
+//    }
+//
+//    override suspend fun restore(options: List<Option>) {
+//        _preferences.edit { data ->
+//            options.firstOrNull { it.name == "application.crashesenabled" }
+//                ?.let { data[CRASH_REPORTS_ENABLED] = it.value.toBoolean() }
+//                ?: run { data.safeDelete(CRASH_REPORTS_ENABLED) }
+//            options.firstOrNull { it.name == "application.analyticsenabled" }
+//                ?.let { data[ANALYTICS_ENABLED] = it.value.toBoolean() }
+//                ?: run { data.safeDelete(ANALYTICS_ENABLED) }
+//        }
+//    }
 
     override suspend fun setEverAskedForTracking(value: Boolean) {
         _preferences.edit {
