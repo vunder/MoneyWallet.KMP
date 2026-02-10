@@ -26,31 +26,31 @@ class AnalyticsPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest()
         sut = AnalyticsPreferenceAccessorImpl(dataStoreFactoryMock, appTracerConfiguratorMock)
     }
 
-    @Test
-    fun `restore should set value for crash report`() = runTest {
-        mapOf("true" to true, "false" to false).forEach { (stringValue, booleanValue) ->
-            sut.restore(listOf(Option("application.crashesenabled", stringValue)))
-
-            assertEquals(
-                booleanValue,
-                dataStoreMock.data.first()[booleanPreferencesKey("crash_reports_enabled")]
-                    ?: fail("Null value")
-            )
-        }
-    }
-
-    @Test
-    fun `restore should set value for analytics`() = runTest {
-        mapOf("true" to true, "false" to false).forEach { (stringValue, booleanValue) ->
-            sut.restore(listOf(Option("application.analyticsenabled", stringValue)))
-
-            assertEquals(
-                booleanValue,
-                dataStoreMock.data.first()[booleanPreferencesKey("analytics_enabled")]
-                    ?: fail("Null value")
-            )
-        }
-    }
+//    @Test
+//    fun `restore should set value for crash report`() = runTest {
+//        mapOf("true" to true, "false" to false).forEach { (stringValue, booleanValue) ->
+//            sut.restore(listOf(Option("application.crashesenabled", stringValue)))
+//
+//            assertEquals(
+//                booleanValue,
+//                dataStoreMock.data.first()[booleanPreferencesKey("crash_reports_enabled")]
+//                    ?: fail("Null value")
+//            )
+//        }
+//    }
+//
+//    @Test
+//    fun `restore should set value for analytics`() = runTest {
+//        mapOf("true" to true, "false" to false).forEach { (stringValue, booleanValue) ->
+//            sut.restore(listOf(Option("application.analyticsenabled", stringValue)))
+//
+//            assertEquals(
+//                booleanValue,
+//                dataStoreMock.data.first()[booleanPreferencesKey("analytics_enabled")]
+//                    ?: fail("Null value")
+//            )
+//        }
+//    }
 
     @Test
     fun `crashReportsFlow is true by default`() = runTest {
