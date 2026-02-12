@@ -116,7 +116,7 @@ fun TagsSelectionDialog(
                 *(selected ?: allItems.map { it.id }).toTypedArray()
             )
         }
-    var noTagsSelectState by remember { mutableStateOf(allowNullTags) }
+    var noTagsSelectState by remember(allowNullTags) { mutableStateOf(allowNullTags) }
 
     var searchText by rememberSaveable { mutableStateOf("") }
 
