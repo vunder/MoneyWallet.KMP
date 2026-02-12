@@ -298,7 +298,7 @@ class BudgetEditViewModel(
     private val _saveErrorChannel = Channel<BudgetEditError>()
     val saveError = _saveErrorChannel.receiveAsFlow()
 
-    fun save(onSave: () -> Unit) = viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+    fun save(onSave: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
         if (name.value.isEmpty()) {
             _saveErrorChannel.send(BudgetEditError.EmptyName)
             return@launch
@@ -482,7 +482,7 @@ class BudgetEditViewModel(
             }
         }
 
-        processTags(budget.id)
+        needsUpdate = needsUpdate || processTags(budget.id)
 
         if (needsUpdate) {
             budget.balance =
@@ -505,13 +505,15 @@ class BudgetEditViewModel(
         onSave()
     }
 
-    private suspend fun processTags(budgetId: Uuid) {
+    private suspend fun processTags(budgetId: Uuid): Boolean {
         val tagsToSave: Set<String> = HashSet(_tags.value.split(',').filter { it.isNotBlank() })
         val currentTags = database.budgetDao.getTags(budgetId)
+        var tagsUpdated = false
         //Removing tags
         for (tag in currentTags) {
             if (!tagsToSave.contains(tag)) {
                 database.budgetDao.removeTag(budgetId, tag)
+                tagsUpdated = true
             }
         }
         //Adding new tags
@@ -520,8 +522,11 @@ class BudgetEditViewModel(
             if (!currentTags.contains(tag)) {
                 if (!allTags.contains(tag)) database.tagDao.addTag(Tag(id = Uuid.new(), name = tag))
                 database.budgetDao.addTag(Uuid.new(), budgetId, tag)
+                tagsUpdated = true
             }
         }
+        return tagsUpdated
+
     }
 
     init {

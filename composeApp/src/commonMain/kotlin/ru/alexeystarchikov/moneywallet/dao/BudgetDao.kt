@@ -109,7 +109,7 @@ interface BudgetDao {
     @Query("SELECT Tags.Name FROM BudgetTag INNER JOIN Tags ON Tags.Id=BudgetTag.TagId WHERE BudgetTag.ParentBudgetId=:budgetId")
     suspend fun getTags(budgetId: Uuid): List<String>
 
-    @Query("SELECT Id FROM BudgetTag WHERE BudgetTag.ParentBudgetId=:budgetId")
+    @Query("SELECT TagId FROM BudgetTag WHERE BudgetTag.ParentBudgetId=:budgetId")
     suspend fun getTagIds(budgetId: Uuid): List<Uuid>
 
     @Query("DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=:budgetId AND CategoryCategoryID=:categoryId")

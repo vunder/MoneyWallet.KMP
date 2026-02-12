@@ -301,7 +301,7 @@ class TransactionsWatcherService(
         }
         if (tags.isNotEmpty()
             && transaction.Tags != null
-            && tags.intersect(transaction.Tags!!.toSet()).isNotEmpty()
+            && tags.intersect(transaction.Tags!!.toSet()).isEmpty()
         ) {
             return
         }

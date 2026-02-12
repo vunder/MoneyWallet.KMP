@@ -289,17 +289,14 @@ class BudgetDetailsViewModel(
             }
         }
         val accountsBuilder = StringBuilder()
-        var accountIds = ""
-        for (account in database.budgetDao.getAccounts(budgetId)) {
-            accountIds += "'${account.id.asString()}'" + ","
-        }
-        if (accountIds.isNotBlank()) {
-            accountIds = accountIds.substring(0, accountIds.length - 1)
+        val accountIds = database.budgetDao.getAccounts(budgetId)
+        if (accountIds.isNotEmpty()) {
             accountsBuilder
                 .append(" (AccountAccountID IN (")
-                .append(accountIds)
+                .append(accountIds.joinToString(",") { "'${it.id.asString()}'" })
                 .append("))")
         }
+        val budgetTags = database.budgetDao.getTagIds(budgetId)
 
         //Transactions query
         builder
@@ -316,6 +313,16 @@ class BudgetDetailsViewModel(
         }
         if (accountsBuilder.isNotEmpty()) {
             builder.append(" AND ").append(accountsBuilder)
+        }
+        if (budgetTags.isNotEmpty()) {
+            builder
+                .append(" AND (")
+                .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                .append(" AND (TagTransaction.TagId IN (")
+                .append(budgetTags.joinToString(",") { "'${it.asString()}'" })
+                .append("))")
+                .append(") > 0")
+                .append(")")
         }
 
         //Splits query

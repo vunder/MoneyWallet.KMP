@@ -31,6 +31,7 @@ object BudgetBalanceHelper {
         val hasNullProject = db.budgetDao.hasNullProject(budgetId)
         val budgetReceivers = db.budgetDao.getReceivers(budgetId)
         val hasNullReceiver = db.budgetDao.hasNullReceiver(budgetId)
+        val budgetTags = db.budgetDao.getTagIds(budgetId)
 
         //Summing transactions
         var queryBuilder =
@@ -75,6 +76,16 @@ object BudgetBalanceHelper {
                 queryBuilder.append("(`Transaction`.ReceiverReceiverID IS NULL)")
             }
             queryBuilder.append(")")
+        }
+        if (budgetTags.isNotEmpty()) {
+            queryBuilder
+                .append(" AND (")
+                .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
+                .append(" AND (TagTransaction.TagId IN (")
+                .append(budgetTags.joinToString(",") { "'${it.asString()}'" })
+                .append("))")
+                .append(") > 0")
+                .append(")")
         }
         var sum = db.transactionDao.sumTransactions(
             RoomRawQuery(
