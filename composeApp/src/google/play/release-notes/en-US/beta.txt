@@ -1,1 +1,2 @@
-Minor updates
+Fixed tags filtering in reports
+Fixed tags filtering in budgets
