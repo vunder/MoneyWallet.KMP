@@ -145,7 +145,6 @@ kotlin {
     }
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
@@ -571,7 +570,6 @@ dependencies {
 //    add("kspMacosArm64", libs.room.compiler)
     // iOS
     add("kspIosSimulatorArm64", libs.room.compiler)
-    add("kspIosX64", libs.room.compiler)
     add("kspIosArm64", libs.room.compiler)
     // JVM (Desktop)
 //    add("kspJvm", libs.room.compiler)
