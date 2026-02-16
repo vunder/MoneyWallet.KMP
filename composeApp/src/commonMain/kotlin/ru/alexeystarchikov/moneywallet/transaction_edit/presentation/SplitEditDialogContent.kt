@@ -64,7 +64,10 @@ fun SplitEditDialogContent(
                     focusManager.clearFocus()
                     onCategoryClick()
                 },
-                onClear = onCategoryClear
+                onClear = {
+                    focusManager.clearFocus()
+                    onCategoryClear()
+                }
             )
             ProjectComponent(
                 valueText = projectName,
@@ -72,7 +75,10 @@ fun SplitEditDialogContent(
                     focusManager.clearFocus()
                     onProjectClick()
                 },
-                onClear = onProjectClear
+                onClear = {
+                    focusManager.clearFocus()
+                    onProjectClear()
+                }
             )
             AmountComponent(
                 amountText = amount,
