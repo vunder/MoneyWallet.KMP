@@ -181,7 +181,7 @@ fun runDatabaseBackup(periodic: Boolean): Int {
                 storageProvider = storageProvider,
                 syncPreferences = syncPreferences,
                 preferencesToBackup = listOf(
-                    AnalyticsPreferenceAccessorImpl(dataStoreFactory, IOSAppTracerConfigurator()),
+                    //AnalyticsPreferenceAccessorImpl(dataStoreFactory, IOSAppTracerConfigurator()),
                     ApplicationPreferenceAccessorImpl(dataStoreFactory, platform),
                     ConfirmationsPreferenceAccessorImpl(dataStoreFactory),
                     DataExportPreferenceAccessorImpl(dataStoreFactory, platform),
