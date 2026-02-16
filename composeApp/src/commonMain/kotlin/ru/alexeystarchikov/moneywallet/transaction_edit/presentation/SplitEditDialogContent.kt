@@ -14,6 +14,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
@@ -42,6 +43,7 @@ fun SplitEditDialogContent(
     onDismiss: () -> Unit,
     onSave: () -> Unit
 ) {
+    val focusManager = LocalFocusManager.current
     Surface {
         Column(Modifier.padding(16.dp)) {
             Text(
@@ -58,16 +60,32 @@ fun SplitEditDialogContent(
 
             CategoryComponent(
                 valueText = categoryName,
-                onClick = onCategoryClick,
+                onClick = {
+                    focusManager.clearFocus()
+                    onCategoryClick()
+                },
                 onClear = onCategoryClear
             )
             ProjectComponent(
                 valueText = projectName,
-                onClick = onProjectClick,
+                onClick = {
+                    focusManager.clearFocus()
+                    onProjectClick()
+                },
                 onClear = onProjectClear
             )
-            AmountComponent(amountText = amount, onClick = onAmountClick)
-            MemoComponent(modifier = Modifier.fillMaxWidth(), value = memo, onChange = onMemoChange)
+            AmountComponent(
+                amountText = amount,
+                onClick = {
+                    focusManager.clearFocus()
+                    onAmountClick()
+                }
+            )
+            MemoComponent(
+                modifier = Modifier.fillMaxWidth(),
+                value = memo,
+                onChange = onMemoChange
+            )
 
             Spacer(Modifier.size(16.dp))
 
