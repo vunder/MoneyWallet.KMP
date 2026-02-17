@@ -7,7 +7,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
-import dev.mokkery.matcher.matching
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
@@ -191,7 +191,7 @@ class AccountEditViewModelUnitTest {
         sut.save("") {}.join()
 
         verifySuspend {
-            accountDaoMock.addAccount(matching<Account> {
+            accountDaoMock.addAccount(matches {
                 it.image.contentEquals(listOf<Byte>(1, 2, 3).toByteArray())
             })
         }
@@ -205,7 +205,7 @@ class AccountEditViewModelUnitTest {
 
         sut.save("") {}.join()
 
-        verifySuspend { accountDaoMock.addAccount(matching<Account> { it.description == "my account" }) }
+        verifySuspend { accountDaoMock.addAccount(matches { it.description == "my account" }) }
     }
 
     @Test
@@ -216,7 +216,7 @@ class AccountEditViewModelUnitTest {
 
             sut.save("") {}.join()
 
-            verifySuspend { accountDaoMock.addAccount(matching<Account> { it.type == type }) }
+            verifySuspend { accountDaoMock.addAccount(matches { it.type == type }) }
         }
     }
 
@@ -230,7 +230,7 @@ class AccountEditViewModelUnitTest {
         sut.save("") {}.join()
 
         verifySuspend {
-            transactionDaoMock.add(matching<Transaction> {
+            transactionDaoMock.add(matches<Transaction> {
                 it.amount == BigDecimal.fromDouble(
                     123.456
                 )
@@ -248,7 +248,7 @@ class AccountEditViewModelUnitTest {
         sut.save("") {}.join()
 
         verifySuspend {
-            transactionDaoMock.add(matching<Transaction> {
+            transactionDaoMock.add(matches<Transaction> {
                 it.amount == BigDecimal.fromInt(
                     -42
                 )

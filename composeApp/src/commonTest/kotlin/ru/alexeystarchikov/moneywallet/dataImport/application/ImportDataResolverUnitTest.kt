@@ -6,7 +6,6 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
-import dev.mokkery.matcher.matching
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verifySuspend
@@ -282,7 +281,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.ONE, databaseMock)
 
-        verifySuspend { categoryDaoMock.add(matching<Category> { it.name == "Root" && it.isIncome }) }
+        verifySuspend { categoryDaoMock.add(matches { it.name == "Root" && it.isIncome }) }
     }
 
     @Test
@@ -291,7 +290,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.ZERO, databaseMock)
 
-        verifySuspend { categoryDaoMock.add(matching<Category> { it.name == "Root" && !it.isIncome }) }
+        verifySuspend { categoryDaoMock.add(matches { it.name == "Root" && !it.isIncome }) }
     }
 
     @Test
@@ -300,7 +299,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root", BigDecimal.TEN.negate(), databaseMock)
 
-        verifySuspend { categoryDaoMock.add(matching<Category> { it.name == "Root" && !it.isIncome }) }
+        verifySuspend { categoryDaoMock.add(matches { it.name == "Root" && !it.isIncome }) }
     }
 
     @Test
@@ -309,7 +308,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveCategoryId("Root2:My category", BigDecimal.ONE, databaseMock)
 
-        verifySuspend { categoryDaoMock.add(matching<Category> { it.name == "My category" && it.isIncome && it.parentId == root2Id }) }
+        verifySuspend { categoryDaoMock.add(matches { it.name == "My category" && it.isIncome && it.parentId == root2Id }) }
     }
 
     @Test
@@ -417,7 +416,7 @@ class ImportDataResolverUnitTest {
 
         sut.resolveProjectId("Root", databaseMock)
 
-        verifySuspend { projectDaoMock.add(matching<Project> { it.name == "Root" }) }
+        verifySuspend { projectDaoMock.add(matches { it.name == "Root" }) }
     }
 
     @Test
@@ -426,6 +425,6 @@ class ImportDataResolverUnitTest {
 
         sut.resolveProjectId("Root2:My category", databaseMock)
 
-        verifySuspend { projectDaoMock.add(matching<Project> { it.name == "My category" && it.parentId == root2Id }) }
+        verifySuspend { projectDaoMock.add(matches { it.name == "My category" && it.parentId == root2Id }) }
     }
 }
