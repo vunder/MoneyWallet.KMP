@@ -87,7 +87,7 @@ dotmimsync = "1.1.1-beta11"
 
 # Test
 kover = "0.9.7"
-mokkery = "3.1.1"
+mokkery = "3.2.0"
 
 # Plugins
 spmForKmp = "1.4.8"
