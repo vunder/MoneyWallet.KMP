@@ -46,7 +46,7 @@ measure-android-gradle = "0.11.0"
 jxmapviewer2 = "2.8.1"
 
 # KMP
-kotlin = "2.3.0"
+kotlin = "2.3.10"
 kotlin-ksp = "2.3.3"
 serialization = "1.10.0"
 
