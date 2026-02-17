@@ -69,7 +69,7 @@ private fun FileParametersStageContent(
     fieldMappings: ImmutableList<FieldPositionInfo>
 ) {
     val widthModifier = Modifier.fillMaxWidth()
-    Column(modifier = modifier.padding(8.dp)) {
+    Column(modifier = modifier) {
         Row(
             modifier = widthModifier.selectable(
                 selected = false,

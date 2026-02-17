@@ -60,7 +60,7 @@ fun AccountSettingsStageScreen(
         }
     }
 
-    LazyColumn(modifier = modifier.padding(16.dp)) {
+    LazyColumn(modifier = modifier) {
         stickyHeader {
             Text(
                 modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surface),

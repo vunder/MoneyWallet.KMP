@@ -80,9 +80,9 @@ class CsvDataImporter {
 
         database.runInTransaction {
             val csv = if (skipFirstLine)
-                CsvNoHeader.fromCsvText(source.readText())
-            else
                 CsvWithHeader.fromCsvText(source.readText())
+            else
+                CsvNoHeader.fromCsvText(source.readText())
             if (csv == null)
                 return@runInTransaction
 //            csvReader { delimiter = separator }.openAsync(inputStream) {
