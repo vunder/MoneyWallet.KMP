@@ -4,7 +4,6 @@ import android.content.Context
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import sh.measure.android.Measure
 import sh.measure.android.config.MeasureConfig
-import sh.measure.android.config.ScreenshotMaskLevel
 
 class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConfigurator {
     override fun init(analyticReports: Boolean, crashReports: Boolean) {
@@ -12,22 +11,9 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
             context,
             MeasureConfig(
                 enableLogging = false,
-                trackScreenshotOnCrash = true,
-                screenshotMaskLevel = ScreenshotMaskLevel.SensitiveFieldsOnly,
-                trackHttpHeaders = true,
-                trackHttpBody = true,
-                trackActivityIntentData = true,
-                //            httpUrlBlocklist = listOf("http://localhost:8080"),
-                //            httpUrlAllowlist = listOf("http://example.com"),
-                //            httpHeadersBlocklist = listOf("X-USER-EMAIL"),
-
-                samplingRateForErrorFreeSessions = if (analyticReports) 1f else 0f,
-                traceSamplingRate = if (analyticReports) 1f else 0f,
-                coldLaunchSamplingRate = if (analyticReports) 1f else 0f,
-                warmLaunchSamplingRate = if (analyticReports) 1f else 0f,
-                hotLaunchSamplingRate = if (analyticReports) 1f else 0f,
-                journeySamplingRate = if (analyticReports) 1f else 0f,
-                autoStart = crashReports
+                trackActivityIntentData = analyticReports,
+                autoStart = crashReports,
+                enableFullCollectionMode = analyticReports
             )
         )
 //        if (crashReports) {
