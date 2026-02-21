@@ -27,13 +27,26 @@ func registerAppTracking() {
         }
         let config = BaseMeasureConfig(
             enableLogging: false,
+            samplingRateForErrorFreeSessions: analyticReports.boolValue ? 1 : 0,
+            traceSamplingRate: analyticReports.boolValue ? 1 : 0,
+            coldLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            warmLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            hotLaunchSamplingRate: analyticReports.boolValue ? 1 : 0,
+            userJourneysSamplingRate: analyticReports.boolValue ? 1 : 0,
+            trackHttpHeaders: true,
+            trackHttpBody: true,
             autoStart: crashReports.boolValue,
-            enableFullCollectionMode: analyticReports.boolValue
+            screenshotMaskLevel: ScreenshotMaskLevel.sensitiveFieldsOnly
         )
         print("""
               [Measure.init]: config=
+              samplingRateForErrorFreeSessions: \(analyticReports.boolValue ? 1 : 0),
+              traceSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              coldLaunchSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              warmLaunchSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              hotLaunchSamplingRate: \(analyticReports.boolValue ? 1 : 0),
+              userJourneysSamplingRate: \(analyticReports.boolValue ? 1 : 0),
               autoStart: \(crashReports.boolValue),
-              enableFullCollectionMode: \(analyticReports.boolValue),
               CFBundleShortVersionString=\(pListDict["CFBundleShortVersionString"] ?? "")
               CFBundleVersion=\(pListDict["CFBundleVersion"] ?? "")
               """)
