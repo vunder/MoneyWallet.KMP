@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -60,6 +61,7 @@ fun ShortcutEditPreferencesContent(
     onAddTag: (String) -> Unit,
     onRemoveTag: (String) -> Unit
 ) {
+    val focusManager = LocalFocusManager.current
     val scrollState = rememberScrollState()
 
     Column(
@@ -80,24 +82,45 @@ fun ShortcutEditPreferencesContent(
 
         Spacer(modifier = Modifier.size(8.dp))
 
-        AmountComponent(amountText = amountText, onClick = onAmountChangeRequest)
+        AmountComponent(
+            amountText = amountText,
+            onClick = {
+                focusManager.clearFocus()
+                onAmountChangeRequest()
+            }
+        )
         Spacer(modifier = Modifier.size(8.dp))
         CategoryComponent(
             valueText = categoryText,
-            onClick = onCategoryChangeRequest,
-            onClear = onCategoryClear
+            onClick = {
+                focusManager.clearFocus()
+                onCategoryChangeRequest()
+            },
+            onClear = {
+                focusManager.clearFocus()
+                onCategoryClear()
+            }
         )
         Spacer(modifier = Modifier.size(8.dp))
         ReceiverComponent(
             value = receiverText,
-            onClick = onReceiverChangeRequest,
-            onClear = onReceiverClear
+            onClick = {
+                focusManager.clearFocus()
+                onReceiverChangeRequest()
+            },
+            onClear = {
+                focusManager.clearFocus()
+                onReceiverClear()
+            }
         )
         Spacer(modifier = Modifier.size(8.dp))
         AccountComponent(
             accountText = accountNameText,
             balanceText = accountBalanceText,
-            onClick = onAccountChangeRequest
+            onClick = {
+                focusManager.clearFocus()
+                onAccountChangeRequest()
+            }
         )
 //        Spacer(modifier = Modifier.size(12.dp))
         Row(
@@ -107,7 +130,10 @@ fun ShortcutEditPreferencesContent(
         ) {
             ConfirmationComponent(
                 value = confirmedValue,
-                onChange = { confirmedValue.value = it },
+                onChange = {
+                    focusManager.clearFocus()
+                    confirmedValue.value = it
+                },
                 modifier = Modifier.padding(vertical = 8.dp)
             )
 //            UseLocationComponent(
@@ -125,8 +151,14 @@ fun ShortcutEditPreferencesContent(
         Spacer(modifier = Modifier.size(12.dp))
         ProjectComponent(
             valueText = projectText,
-            onClick = onProjectChangeRequest,
-            onClear = onProjectClear
+            onClick = {
+                focusManager.clearFocus()
+                onProjectChangeRequest()
+            },
+            onClear = {
+                focusManager.clearFocus()
+                onProjectClear()
+            }
         )
         Spacer(modifier = Modifier.size(12.dp))
         ContactComponent(
