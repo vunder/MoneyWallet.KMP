@@ -1,2 +1,3 @@
 Fixed tags filtering in reports
 Fixed tags filtering in budgets
+Launching synchronization when processing schedule auto-execution
