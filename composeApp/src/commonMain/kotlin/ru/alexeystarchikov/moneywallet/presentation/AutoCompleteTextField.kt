@@ -23,6 +23,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_clear_24
 import org.jetbrains.compose.resources.painterResource
@@ -49,6 +50,7 @@ fun <T> AutoCompleteTextField(
     }
     val (allowExpanded, setExpanded) = remember { mutableStateOf(false) }
     val expanded = allowExpanded && filteredSuggestions.isNotEmpty() && value.value.isNotBlank()
+    val softwareKeyboard = LocalSoftwareKeyboardController.current
 
     ExposedDropdownMenuBox(
         modifier = modifier,
@@ -64,6 +66,7 @@ fun <T> AutoCompleteTextField(
                     text = { itemContent(item) },
                     contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
                     onClick = {
+                        softwareKeyboard?.hide()
                         setExpanded(false)
                         onItemClick(item)
                     }

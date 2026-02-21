@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -74,126 +75,165 @@ fun TransactionEditParametersContent(
     onAddTag: (String) -> Unit,
     onRemoveTag: (String) -> Unit
 ) {
+    val focusManager = LocalFocusManager.current
     Column(
         modifier = modifier.verticalScroll(rememberScrollState())
     ) {
         fieldsOrderState.value
             .forEach { field ->
-            when (field) {
-                "DatePicker" -> {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        DateComponent(date, onDateClick)
-                        TimeComponent(date, onTimeClick)
-                    }
-                }
-
-                "AmountTextBox" -> {
-                    AmountComponent(
-                        amountText = amountText,
-                        onClick = onAmountChangeRequest
-                    )
-                }
-
-                "CategorySelect" -> {
-                    TransactionCategoryComponent(
-                        modifier = Modifier.fillMaxWidth(),
-                        value = category,
-                        onClick = onCategoryChangeRequest,
-                        onClear = onCategoryClear
-                    )
-                }
-
-                "ReceiverSelect" -> {
-                    ReceiverComponent(
-                        value = receiver,
-                        onClick = onReceiverChangeRequest,
-                        onClear = onReceiverClear
-                    )
-                }
-
-                "AccountSelect" -> {
-                    AccountComponent(
-                        accountText = accountNameText,
-                        balanceText = accountBalanceText,
-                        onClick = onAccountChangeRequest
-                    )
-                }
-
-                "ConfirmationAndLocation" -> {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        ConfirmationComponent(
-                            value = confirmedValue,
-                            onChange = onConfirmedChange,
-//                            modifier = Modifier.padding(vertical = 8.dp)
-                        )
-                        if (canChangeUseLocation.value && !isRecurring) {
-                            UseLocationComponent(
-                                value = useLocation,
-                                onChange = onUseLocationChange,
-//                                modifier = Modifier.padding(vertical = 8.dp)
-                            )
+                when (field) {
+                    "DatePicker" -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            DateComponent(date) {
+                                focusManager.clearFocus()
+                                onDateClick()
+                            }
+                            TimeComponent(date) {
+                                focusManager.clearFocus()
+                                onTimeClick()
+                            }
                         }
                     }
-                }
 
-                "MemoEdit" -> {
-                    MemoComponent(
-                        value = memoText,
-                        onChange = onMemoChange,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
+                    "AmountTextBox" -> {
+                        AmountComponent(
+                            amountText = amountText,
+                            onClick = {
+                                focusManager.clearFocus()
+                                onAmountChangeRequest()
+                            }
+                        )
+                    }
 
-                "ProjectSelect" -> {
-                    TransactionProjectComponent(
-                        modifier = Modifier.fillMaxWidth(),
-                        value = project,
-                        onClick = onProjectChangeRequest,
-                        onClear = onProjectClear
-                    )
-                }
+                    "CategorySelect" -> {
+                        TransactionCategoryComponent(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = category,
+                            onClick = {
+                                focusManager.clearFocus()
+                                onCategoryChangeRequest()
+                            },
+                            onClear = {
+                                focusManager.clearFocus()
+                                onCategoryClear()
+                            }
+                        )
+                    }
 
-                "NumberEdit" -> {
-                    NumberComponent(
-                        modifier = Modifier.fillMaxWidth(),
-                        value = numberText,
-                        onChange = onNumberChange,
-                        onGenerate = onGenerateNumber
-                    )
-                }
+                    "ReceiverSelect" -> {
+                        ReceiverComponent(
+                            value = receiver,
+                            onClick = {
+                                focusManager.clearFocus()
+                                onReceiverChangeRequest()
+                            },
+                            onClear = {
+                                focusManager.clearFocus()
+                                onReceiverClear()
+                            }
+                        )
+                    }
 
-                "ContactEdit" -> {
-                    ContactComponent(
-                        value = contactText,
-                        onChange = {
-                            if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.value.isEmpty())
-                                onGetContactSuggestions()
-                            onContactChange(it)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        suggestions = contactSuggestions
-                    )
-                }
+                    "AccountSelect" -> {
+                        AccountComponent(
+                            accountText = accountNameText,
+                            balanceText = accountBalanceText,
+                            onClick = {
+                                focusManager.clearFocus()
+                                onAccountChangeRequest()
+                            }
+                        )
+                    }
 
-                "TagsEdit" -> {
-                    TagsComponent(
-                        tags = tags,
-                        allTags = allTags,
-                        onAddTag = onAddTag,
-                        onRemoveTag = onRemoveTag,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    "ConfirmationAndLocation" -> {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            ConfirmationComponent(
+                                value = confirmedValue,
+                                onChange = {
+                                    focusManager.clearFocus()
+                                    onConfirmedChange(it)
+                                },
+//                            modifier = Modifier.padding(vertical = 8.dp)
+                            )
+                            if (canChangeUseLocation.value && !isRecurring) {
+                                UseLocationComponent(
+                                    value = useLocation,
+                                    onChange = {
+                                        focusManager.clearFocus()
+                                        onUseLocationChange(it)
+                                    }
+                                )
+                            }
+                        }
+                    }
+
+                    "MemoEdit" -> {
+                        MemoComponent(
+                            value = memoText,
+                            onChange = onMemoChange,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+
+                    "ProjectSelect" -> {
+                        TransactionProjectComponent(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = project,
+                            onClick = {
+                                focusManager.clearFocus()
+                                onProjectChangeRequest()
+                            },
+                            onClear = {
+                                focusManager.clearFocus()
+                                onProjectClear()
+                            }
+                        )
+                    }
+
+                    "NumberEdit" -> {
+                        NumberComponent(
+                            modifier = Modifier.fillMaxWidth(),
+                            value = numberText,
+                            onChange = onNumberChange,
+                            onGenerate = {
+                                focusManager.clearFocus()
+                                onGenerateNumber()
+                            }
+                        )
+                    }
+
+                    "ContactEdit" -> {
+                        ContactComponent(
+                            value = contactText,
+                            onChange = {
+                                if (contactText.value.isEmpty() && it.isNotEmpty() && contactSuggestions.value.isEmpty())
+                                    onGetContactSuggestions()
+                                onContactChange(it)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            suggestions = contactSuggestions
+                        )
+                    }
+
+                    "TagsEdit" -> {
+                        TagsComponent(
+                            tags = tags,
+                            allTags = allTags,
+                            onAddTag = onAddTag,
+                            onRemoveTag = onRemoveTag,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
+                Spacer(modifier = Modifier.size(8.dp))
             }
-            Spacer(modifier = Modifier.size(8.dp))
-        }
         Spacer(modifier = Modifier.size(110.dp))
     }
 }
