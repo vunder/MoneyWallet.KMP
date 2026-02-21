@@ -9,10 +9,8 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.models.Option
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.test.fail
 
 class AnalyticsPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest() {
     private lateinit var appTracerConfiguratorMock: AppTracerConfigurator
