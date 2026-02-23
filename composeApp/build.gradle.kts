@@ -587,7 +587,7 @@ dependencies {
     googleImplementation(libs.maps.compose)
     googleImplementation(libs.maps.compose.util)
     //RuStore
-    rustoreImplementation(libs.rustore.billingclient)
+//    rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.review)
     rustoreImplementation(libs.play.services.code.scanner)
     rustoreImplementation(libs.play.services.maps)
