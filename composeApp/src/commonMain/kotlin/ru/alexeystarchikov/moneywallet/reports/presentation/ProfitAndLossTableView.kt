@@ -206,7 +206,7 @@ private fun DataCell(
 
 @Preview
 @Composable
-fun PreviewReportTable() {
+private fun PreviewReportTable() {
     val currency = Currency(suffix = "Kč")
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReportTable(

@@ -210,6 +210,11 @@ fun ReportViewScreen(
                                 }
                             }
                         )
+                    } else if (reportType == ReportClassType.DynamicsInCategories) {
+                        DynamicsInCategoriesTableView(
+                            modifier = viewModifier,
+                            list = chartItems
+                        )
                     } else {
                         ReportListView(
                             modifier = viewModifier,

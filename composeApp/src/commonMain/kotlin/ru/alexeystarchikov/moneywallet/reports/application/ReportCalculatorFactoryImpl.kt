@@ -159,7 +159,7 @@ class ReportCalculatorFactoryImpl(
                 lineView = false,
                 barView = true,
                 pieView = false,
-                listView = false,
+                listView = true,
                 transactionsView = false
             )
 
