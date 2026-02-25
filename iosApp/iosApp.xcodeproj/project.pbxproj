@@ -460,7 +460,7 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/measure-sh/measure.git";
 			requirement = {
-				branch = "ios-v0.8.1";
+				branch = "ios-v0.9.1";
 				kind = branch;
 			};
 		};
