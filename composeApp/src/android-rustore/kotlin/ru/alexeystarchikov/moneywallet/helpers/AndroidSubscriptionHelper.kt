@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.CoroutineScope
+import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
@@ -24,7 +25,7 @@ class AndroidSubscriptionHelper(
     override fun setErrorHandler(handler: (() -> Unit)?) {}
 
     override fun launchBilling(onError: (String) -> Unit) {
-        onError("Unfortunately payments for RuStore are not supported")
+        onError(context.getString(R.string.ru_store_payments_not_supported))
     }
 
     override fun onActivityResult(requestCode: Int, data: Intent?) {}

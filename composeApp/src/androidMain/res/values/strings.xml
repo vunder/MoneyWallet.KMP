@@ -124,4 +124,6 @@ Delete unused files or increase storage capacity</string>
     <string name="transactions_widget_loading">Loading data…</string>
     <string name="transactions_widget_see_more">Other transactions</string>
 
+    <string name="ru_store_payments_not_supported">Unfortunately payments for RuStore are not supported</string>
+
 </resources>

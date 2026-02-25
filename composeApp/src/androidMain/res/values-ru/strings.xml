@@ -125,4 +125,6 @@
     <string name="transactions_widget_loading">Загрузка данных</string>
     <string name="transactions_widget_see_more">Другие платежи</string>
 
+    <string name="ru_store_payments_not_supported">К сожалению, платежи для RuStore не поддерживаются</string>
+
 </resources>
