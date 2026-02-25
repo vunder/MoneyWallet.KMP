@@ -48,7 +48,7 @@ fun DynamicsInCategoriesTableView(
         remember(list) { list.map { it as DynamicsInCategoryChartItem }.toImmutableList() }
 
     ReportTable(
-        chartItems,
+        chartItems = chartItems,
         onItemClick = onItemClick,
         modifier = modifier.padding(vertical = 8.dp, horizontal = 4.dp)
     )
@@ -85,12 +85,14 @@ private fun ReportTable(
                 }
             }
         }
-        items(count = chartItems.firstOrNull()?.months?.size ?: 0) { monthIndex ->
+        items(
+            count = chartItems.firstOrNull()?.months?.size ?: 0,
+            key = { chartItems[0].months[it].Date }
+        ) { monthIndex ->
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(vertical = 2.dp)
-//                    .clickable { onItemClick(item) }
             ) {
                 DataCell(
                     width = dateColumnWidth,
@@ -174,12 +176,25 @@ private fun PreviewReportTable() {
                     months.add(
                         DynamicsInCategoryItem(
                             date = currentLocalDateTime(),
+                            title = "nov 22",
+                            value = BigDecimal.zero(),
+                            valueText = "-$900.11",
+                            percentageChangeText = "",
+                            amountChangeText = "",
+                            isPositive = false,
+                            id = Uuid.new()
+                        )
+                    )
+                    months.add(
+                        DynamicsInCategoryItem(
+                            date = currentLocalDateTime(),
                             title = "dec 22",
                             value = BigDecimal.zero(),
                             valueText = "-$10911.31",
                             percentageChangeText = "",
                             amountChangeText = "",
-                            isPositive = false
+                            isPositive = false,
+                            id = Uuid.new()
                         )
                     )
                 },
@@ -190,12 +205,25 @@ private fun PreviewReportTable() {
                     months.add(
                         DynamicsInCategoryItem(
                             date = currentLocalDateTime(),
-                            title = "dec 22",
+                            title = "nov 22",
                             value = BigDecimal.zero(),
                             valueText = "-$781.2",
                             percentageChangeText = "",
                             amountChangeText = "",
-                            isPositive = false
+                            isPositive = false,
+                            id = Uuid.new()
+                        )
+                    )
+                    months.add(
+                        DynamicsInCategoryItem(
+                            date = currentLocalDateTime(),
+                            title = "dec 22",
+                            value = BigDecimal.zero(),
+                            valueText = "-$678",
+                            percentageChangeText = "",
+                            amountChangeText = "",
+                            isPositive = false,
+                            id = Uuid.new()
                         )
                     )
                 },

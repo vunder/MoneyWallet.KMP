@@ -160,7 +160,7 @@ class ReportCalculatorFactoryImpl(
                 barView = true,
                 pieView = false,
                 listView = true,
-                transactionsView = false
+                transactionsView = true
             )
 
             ReportClassType.DailyExpenses -> AvailableViews(

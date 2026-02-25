@@ -11,5 +11,7 @@ class DynamicsInCategoryItem(
     valueText: String,
     override val percentageChangeText: String,
     override val amountChangeText: String,
-    override val isPositive: Boolean
-) : ChartItem(Date = date, Title = title, Value = value, ValueText = valueText), IPercentageChange
+    override val isPositive: Boolean,
+    id: Uuid
+) : ChartItem(Date = date, Title = title, Value = value, ValueText = valueText, Id = id),
+    IPercentageChange

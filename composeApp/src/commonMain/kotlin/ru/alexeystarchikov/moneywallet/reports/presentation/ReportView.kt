@@ -198,36 +198,48 @@ fun ReportViewScreen(
                 if (reportViewPresenter == ReportViewPresenter.ListItemsView) {
                     val totalValueText by viewModel.totalText.collectAsState()
 
-                    if (reportType == ReportClassType.ProfitAndLoss) {
-                        ProfitAndLossTableView(
-                            modifier = viewModifier,
-                            list = chartItems,
-                            amount2Text = reportCurrency::amountToText,
-                            onItemClick = {
-                                if (availableViews.transactionsView) {
-                                    viewModel.setSelected(it)
-                                    onReportTransactionsClick(it.Id)
+                    when (reportType) {
+                        ReportClassType.ProfitAndLoss -> {
+                            ProfitAndLossTableView(
+                                modifier = viewModifier,
+                                list = chartItems,
+                                amount2Text = reportCurrency::amountToText,
+                                onItemClick = {
+                                    if (availableViews.transactionsView) {
+                                        viewModel.setSelected(it)
+                                        onReportTransactionsClick(it.Id)
+                                    }
                                 }
-                            }
-                        )
-                    } else if (reportType == ReportClassType.DynamicsInCategories) {
-                        DynamicsInCategoriesTableView(
-                            modifier = viewModifier,
-                            list = chartItems
-                        )
-                    } else {
-                        ReportListView(
-                            modifier = viewModifier,
-                            list = chartItems,
-                            totalValueText = totalValueText,
-                            onItemClick = {
-                                if (availableViews.transactionsView) {
-                                    viewModel.setSelected(it)
-                                    onReportTransactionsClick(it.Id)
+                            )
+                        }
+
+                        ReportClassType.DynamicsInCategories -> {
+                            DynamicsInCategoriesTableView(
+                                modifier = viewModifier,
+                                list = chartItems,
+                                onItemClick = {
+                                    if (availableViews.transactionsView) {
+                                        viewModel.setSelected(it)
+                                        onReportTransactionsClick(it.Id)
+                                    }
                                 }
-                            },
-                            onExcludeItem = { viewModel.exclude(it) }
-                        )
+                            )
+                        }
+
+                        else -> {
+                            ReportListView(
+                                modifier = viewModifier,
+                                list = chartItems,
+                                totalValueText = totalValueText,
+                                onItemClick = {
+                                    if (availableViews.transactionsView) {
+                                        viewModel.setSelected(it)
+                                        onReportTransactionsClick(it.Id)
+                                    }
+                                },
+                                onExcludeItem = { viewModel.exclude(it) }
+                            )
+                        }
                     }
                 }
             }

@@ -14,6 +14,8 @@ import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.SqlParameters
+import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -105,18 +107,18 @@ class DynamicsInCategoriesReportCalculator(
             ReportFrequency.Year, ReportFrequency.CustomYear -> LocalDateTime.Format { year() }
         }
         for (i in categories.indices) {
-            val (id, name) = categories[i]
+            val (categoryId, categoryName) = categories[i]
             val transactionsQuery =
                 "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${
-                    transactionsConditions.replace("%s", id.asString())
+                    transactionsConditions.replace("%s", categoryId.asString())
                 }"
             val splitsQuery =
                 "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${
-                    splitConditions.replace("%s", id.asString())
+                    splitConditions.replace("%s", categoryId.asString())
                 }"
             val totalDate = dates[0].date.daysUntil(dates[1].date).toFloat()
             var calendar = dates[0]
-            val chartItem = DynamicsInCategoryChartItem(id = id, title = name)
+            val chartItem = DynamicsInCategoryChartItem(id = categoryId, title = categoryName)
             var itemStartDate = dates[0]
             while (itemStartDate < dates[1]) {
                 calendar = increaseDate(calendar.date, getFrequency()).atTime(0, 0)
@@ -159,7 +161,8 @@ class DynamicsInCategoriesReportCalculator(
                             ""
                         else
                             signText + currency.amountToText(change.value),
-                    isPositive = change.isPositive
+                    isPositive = change.isPositive,
+                    id = categoryId
                 )
                 chartItem.months.add(item)
                 itemStartDate = itemEndDate
@@ -175,5 +178,49 @@ class DynamicsInCategoriesReportCalculator(
         }
 
         return ReportCalculationResult(items)
+    }
+
+    override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .append("(`Transaction`.CategoryCategoryID=?)")
+            .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+            .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyProjectsFilter("Transaction")
+            .applyConfirmationFilter()
+            .applyTagsFilter()
+            .append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val transactionsConditions = transactionsQueryBuilder.build()
+
+        val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .append("(Split.CategoryCategoryID=?)")
+            .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+            .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyProjectsFilter("Split")
+            .applyConfirmationFilter()
+            .applyTagsFilter()
+        val splitConditions = splitsQueryBuilder.build()
+
+        val startDate = chartItem.Date
+        val endDate = increaseDate(chartItem.Date.date, getFrequency()).atTime(0, 0)
+        val transactionsQuery =
+            "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${transactionsQueryBuilder.build()}"
+        val splitsQuery =
+            "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${splitsQueryBuilder.build()}"
+
+        return database.transactionDao.createTransactionsDetailsQuery(
+            "$transactionsQuery UNION $splitsQuery",
+            SqlParameters().apply {
+                add(chartItem.Id.asString())
+                add(DateTypeConverter.toString(startDate))
+                add(DateTypeConverter.toString(endDate))
+                add(chartItem.Id.asString())
+                add(DateTypeConverter.toString(startDate))
+                add(DateTypeConverter.toString(endDate))
+            }
+        )
     }
 }
