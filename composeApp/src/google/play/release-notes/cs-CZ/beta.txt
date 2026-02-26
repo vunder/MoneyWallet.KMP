@@ -1,4 +1,5 @@
 Table view and list of transactions within Dynamics in Categories report
+Consider changes history when show budget details
 Fixed tags filtering in reports
 Fixed tags filtering in budgets
 Launching synchronization when processing schedule auto-execution

@@ -8,15 +8,20 @@ import androidx.room.Transaction
 import androidx.room.TypeConverters
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.HistBudget
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetAccount
 import ru.alexeystarchikov.moneywallet.models.BudgetCategory
+import ru.alexeystarchikov.moneywallet.models.BudgetEditHistoryConverter
 import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.BudgetTag
+import ru.alexeystarchikov.moneywallet.models.BudgetTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.HistoryBudget
 import ru.alexeystarchikov.moneywallet.models.HistoryBudgetAccount
 import ru.alexeystarchikov.moneywallet.models.HistoryBudgetCategory
@@ -133,4 +138,24 @@ interface BudgetDao {
     @Transaction
     @Query("select * from HistoryBudget")
     suspend fun history(): List<HistBudget>
+
+    @TypeConverters(
+        UUIDTypeConverter::class,
+        DateTypeConverter::class,
+        BudgetTypeTypeConverter::class,
+        BudgetEditHistoryConverter::class,
+        BigDecimalTypeConverter::class
+    )
+    @Query("SELECT * FROM HistoryBudget WHERE BudgetId=:budgetId AND date(EditDate)<=date(:date) ORDER BY EditDate DESC LIMIT 1")
+    suspend fun changes(budgetId: Uuid, date: LocalDateTime): HistoryBudget?
+
+    @TypeConverters(
+        UUIDTypeConverter::class,
+        DateTypeConverter::class,
+        BudgetTypeTypeConverter::class,
+        BudgetEditHistoryConverter::class,
+        BigDecimalTypeConverter::class
+    )
+    @Query("SELECT * FROM HistoryBudget WHERE BudgetId=:budgetId ORDER BY EditDate ASC LIMIT 1")
+    suspend fun changesFirst(budgetId: Uuid): HistoryBudget?
 }

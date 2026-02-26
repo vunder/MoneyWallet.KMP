@@ -99,7 +99,10 @@ class BudgetDetailsViewModel(
         _budgetFlow,
         _dateFlow,
         _mainCurrencyFlow
-    ) { budget, date, mainCurrency ->
+    ) { b, date, mainCurrency ->
+        val history = database.budgetDao.changes(b.id, date)
+        val historyFirst = database.budgetDao.changesFirst(b.id)
+        val budget = b.copy(limit = history?.limit ?: historyFirst?.limit ?: b.limit)
         val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database, date)
         val now = currentLocalDateTime()
@@ -381,11 +384,15 @@ class BudgetDetailsViewModel(
     }
 
     private suspend fun getStatistics(
-        budget: Budget,
+        b: Budget,
         currency: Currency,
         date: LocalDateTime,
         dateFormat: String
     ): List<StatisticsModel> {
+        val history = database.budgetDao.changes(b.id, date)
+        val historyFirst = database.budgetDao.changesFirst(b.id)
+        val budget = b.copy(limit = history?.limit ?: historyFirst?.limit ?: b.limit)
+
         val periods: MutableList<StatisticsModel> = ArrayList()
         var calendar = date.date
         var totalAmount = BigDecimal.zero()
@@ -425,7 +432,11 @@ class BudgetDetailsViewModel(
             )
             if (amount.compareTo(BigDecimal.ZERO) == 0) continue
 
-            val amountDiff = amount.subtract(budget.limit)
+            val history = database.budgetDao.changes(budget.id, calendar.atTime(0, 0))
+            val historyFirst = database.budgetDao.changesFirst(b.id)
+            val budgetLimit = history?.limit ?: historyFirst?.limit ?: budget.limit
+
+            val amountDiff = amount.subtract(budgetLimit)
             val isDiffPositive = amountDiff >= BigDecimal.ZERO
             totalAmount += amount
             totalDiff += amountDiff

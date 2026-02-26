@@ -20,6 +20,7 @@ import kotlin.uuid.Uuid
     ]
 )
 @TypeConverters(
+    UUIDTypeConverter::class,
     DateTypeConverter::class,
     BudgetTypeTypeConverter::class,
     BudgetEditHistoryConverter::class,
