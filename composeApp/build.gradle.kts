@@ -137,7 +137,7 @@ kotlin {
 
     androidTarget {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_21)
+            jvmTarget.set(JvmTarget.JVM_18)
             // For ui tests
 //            @OptIn(ExperimentalKotlinGradlePluginApi::class)
 //            instrumentedTestVariant.sourceSetTree.set(KotlinSourceSetTree.test)
@@ -472,8 +472,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_21
-        targetCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_18
+        targetCompatibility = JavaVersion.VERSION_18
         isCoreLibraryDesugaringEnabled = true
     }
     composeCompiler {
