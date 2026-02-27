@@ -146,16 +146,18 @@ interface BudgetDao {
         BudgetEditHistoryConverter::class,
         BigDecimalTypeConverter::class
     )
-    @Query("SELECT * FROM HistoryBudget WHERE BudgetId=:budgetId AND date(EditDate)<=date(:date) ORDER BY EditDate DESC LIMIT 1")
+    @Query(
+        """
+        SELECT * FROM (
+            SELECT * FROM HistoryBudget WHERE BudgetId=:budgetId AND date(EditDate)<=date(:date)  ORDER BY EditDate DESC LIMIT 1
+        )
+        UNION
+        SELECT * FROM (
+            SELECT * FROM HistoryBudget WHERE BudgetId=:budgetId  ORDER BY EditDate ASC LIMIT 1
+        )
+        ORDER BY EditDate DESC LIMIT 1
+    """
+    )
     suspend fun changes(budgetId: Uuid, date: LocalDateTime): HistoryBudget?
 
-    @TypeConverters(
-        UUIDTypeConverter::class,
-        DateTypeConverter::class,
-        BudgetTypeTypeConverter::class,
-        BudgetEditHistoryConverter::class,
-        BigDecimalTypeConverter::class
-    )
-    @Query("SELECT * FROM HistoryBudget WHERE BudgetId=:budgetId ORDER BY EditDate ASC LIMIT 1")
-    suspend fun changesFirst(budgetId: Uuid): HistoryBudget?
 }

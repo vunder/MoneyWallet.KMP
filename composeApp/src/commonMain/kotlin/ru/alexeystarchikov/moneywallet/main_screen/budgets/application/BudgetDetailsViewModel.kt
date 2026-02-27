@@ -101,8 +101,7 @@ class BudgetDetailsViewModel(
         _mainCurrencyFlow
     ) { b, date, mainCurrency ->
         val history = database.budgetDao.changes(b.id, date)
-        val historyFirst = database.budgetDao.changesFirst(b.id)
-        val budget = b.copy(limit = history?.limit ?: historyFirst?.limit ?: b.limit)
+        val budget = b.copy(limit = history?.limit ?: b.limit)
         val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
         val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database, date)
         val now = currentLocalDateTime()
@@ -390,8 +389,7 @@ class BudgetDetailsViewModel(
         dateFormat: String
     ): List<StatisticsModel> {
         val history = database.budgetDao.changes(b.id, date)
-        val historyFirst = database.budgetDao.changesFirst(b.id)
-        val budget = b.copy(limit = history?.limit ?: historyFirst?.limit ?: b.limit)
+        val budget = b.copy(limit = history?.limit ?: b.limit)
 
         val periods: MutableList<StatisticsModel> = ArrayList()
         var calendar = date.date
@@ -433,8 +431,7 @@ class BudgetDetailsViewModel(
             if (amount.compareTo(BigDecimal.ZERO) == 0) continue
 
             val history = database.budgetDao.changes(budget.id, calendar.atTime(0, 0))
-            val historyFirst = database.budgetDao.changesFirst(b.id)
-            val budgetLimit = history?.limit ?: historyFirst?.limit ?: budget.limit
+            val budgetLimit = history?.limit ?: budget.limit
 
             val amountDiff = amount.subtract(budgetLimit)
             val isDiffPositive = amountDiff >= BigDecimal.ZERO
