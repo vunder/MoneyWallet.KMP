@@ -1,3 +1,6 @@
+import com.github.benmanes.gradle.versions.reporter.PlainTextReporter
+import com.github.benmanes.gradle.versions.updates.resolutionstrategy.ComponentSelectionWithCurrent
+
 plugins {
     // this is necessary to avoid the plugins to be loaded multiple times
     // in each subproject's classloader
@@ -58,8 +61,40 @@ private fun isNonStable(version: String): Boolean {
     return isStable.not()
 }
 
+private fun isHuaweiModule(name: String): Boolean {
+    return name.contains("huawei", true) || name.contains("hms", true)
+}
+
 tasks.withType<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask> {
-    rejectVersionIf {
-        isNonStable(candidate.version)
+    resolutionStrategy {
+        componentSelection {
+            all(Action<ComponentSelectionWithCurrent> {
+                if (isNonStable(candidate.version)) {
+                    reject("Release candidate")
+                }
+                if (isHuaweiModule(candidate.module)) {
+                    reject("Huawei module")
+                }
+                if (isHuaweiModule(candidate.group)) {
+                    reject("Huawei group")
+                }
+            })
+        }
     }
+    outputFormatter {
+        val reporter = PlainTextReporter(project, revision, gradleReleaseChannel)
+        exceeded.dependencies.removeAll { dependency ->
+            if (dependency.group?.contains("huawei") == true) {
+                current.dependencies += dependency
+                true
+            } else {
+                false
+            }
+        }
+        reporter.write(System.out, this)
+    }
+//    rejectVersionIf {
+//        println("[rejectVersionIf]: $candidate")
+//        isNonStable(candidate.version) || isHuaweiModule(candidate.module)
+//    }
 }
