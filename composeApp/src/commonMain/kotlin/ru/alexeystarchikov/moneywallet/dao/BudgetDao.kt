@@ -159,5 +159,4 @@ interface BudgetDao {
     """
     )
     suspend fun changes(budgetId: Uuid, date: LocalDateTime): HistoryBudget?
-
 }
