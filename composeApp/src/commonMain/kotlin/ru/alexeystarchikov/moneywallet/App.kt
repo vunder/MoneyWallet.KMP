@@ -7,16 +7,19 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -54,21 +57,18 @@ lateinit var localSubscriptionHelper: SubscriptionHelper
 
 @Composable
 fun App() {
-    var theme: Theme? = null
-    val koin = KoinPlatform.getKoin()
-    runBlocking {
-        val appPrefs = koin.get<ApplicationPreferenceAccessor>()
-        theme = appPrefs.themeFlow.first()
-    }
+    val appPrefs = koinInject<ApplicationPreferenceAccessor>()
+    val theme by appPrefs.themeFlow.collectAsState(initial = Theme.System)
 
     CoroutineScope(Dispatchers.IO).launch {
+        val koin = KoinPlatform.getKoin()
         val databasePreferenceAccessor = koin.get<DatabasePreferenceAccessor>()
         if (databasePreferenceAccessor.autoRunDatabaseCheckFlow.first())
             koin.get<BackgroundWorkerHelper>().runDatabaseMaintenancePeriodically()
     }
 //    ScheduledTransactionsWorker.runPeriodically(this)
 
-    AppTheme(useDarkTheme = theme?.toBool()) {
+    AppTheme(useDarkTheme = theme.toBool()) {
         koinInject<PermissionsController>().requestNotificationsPermissions()
 
         val navController = rememberNavController()

@@ -33,7 +33,6 @@ class ApplicationPreferencesViewModel(
 
     fun setTheme(value: Theme) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setTheme(value)
-        appService.restartApp()
     }
 
     val hasDynamicColorsSupport
@@ -44,7 +43,6 @@ class ApplicationPreferencesViewModel(
 
     fun setUseDynamicColor(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setUseDynamicColor(value)
-        appService.restartApp()
     }
 
     val language = preferenceAccessor.languageFlow

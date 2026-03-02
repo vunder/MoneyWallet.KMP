@@ -6,15 +6,16 @@ import android.os.Bundle
 import android.view.MenuItem
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.FragmentActivity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
+import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
@@ -29,20 +30,13 @@ abstract class ComposableActivityBase : FragmentActivity() {
 
 //        WindowCompat.enableEdgeToEdge(window)
 //        WindowCompat.setDecorFitsSystemWindows(window, false)
-        val insetsController = WindowInsetsControllerCompat(window, window.decorView)
-        insetsController.isAppearanceLightStatusBars = true
-        insetsController.isAppearanceLightNavigationBars = true
 
         onSettingContent(savedInstanceState)
 
-        val theme: Theme
-        val useDynamicColors: Boolean
-        runBlocking {
-            theme = appPrefs.themeFlow.first()
-            useDynamicColors = appPrefs.useDynamicColorFlow.first()
-        }
-
         setContent {
+            val appPrefs = koinInject<ApplicationPreferenceAccessor>()
+            val theme by appPrefs.themeFlow.collectAsState(initial = Theme.System)
+            val useDynamicColors by appPrefs.useDynamicColorFlow.collectAsState(initial = false)
             AppTheme(AppThemeHelper.isDarkTheme(theme), useDynamicColors) {
                 ScreenContent()
             }

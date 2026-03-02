@@ -197,6 +197,7 @@ class MainActivity : ComposableActivityBase() {
     @Composable
     override fun ScreenContent() {
         val toastManager = remember { ToastManager() }
+        eventReceiver.unsubscribe(ToastMessageEvent::class)
         eventReceiver.subscribe<ToastMessageEvent> { message ->
             CoroutineScope(Dispatchers.Main).launch {
                 toastManager.showToast(message.message, message.toastDurationType)
