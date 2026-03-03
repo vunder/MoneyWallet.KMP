@@ -316,6 +316,7 @@ kotlin {
             implementation(libs.msal4j)
             implementation(libs.cryptography.jdk)
             implementation(libs.jxmapviewer2)
+            implementation(libs.jSystemThemeDetector)
 
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
         }

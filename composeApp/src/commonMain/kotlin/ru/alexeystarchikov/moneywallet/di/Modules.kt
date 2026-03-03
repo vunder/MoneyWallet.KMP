@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionVie
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.ApplicationAppearanceViewModel
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.CategoryUiModelFactoryImpl
@@ -283,6 +284,8 @@ val viewModelsModule = module {
     viewModelOf(::TransactionsListViewModel)
     // Projection
     viewModelOf(::ProjectionViewModel)
+
+    viewModelOf(::ApplicationAppearanceViewModel)
 }
 
 val viewModelScopedModule = module {

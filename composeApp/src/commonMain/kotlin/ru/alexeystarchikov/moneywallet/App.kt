@@ -13,13 +13,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -27,6 +25,7 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
+import ru.alexeystarchikov.moneywallet.application.ApplicationAppearanceViewModel
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
@@ -49,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
-import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 
@@ -57,8 +55,8 @@ lateinit var localSubscriptionHelper: SubscriptionHelper
 
 @Composable
 fun App() {
-    val appPrefs = koinInject<ApplicationPreferenceAccessor>()
-    val theme by appPrefs.themeFlow.collectAsState(initial = Theme.System)
+    val appAppearanceVM = koinInject<ApplicationAppearanceViewModel>()
+    val isDarkTheme by appAppearanceVM.isDark.collectAsState()
 
     CoroutineScope(Dispatchers.IO).launch {
         val koin = KoinPlatform.getKoin()
@@ -68,7 +66,7 @@ fun App() {
     }
 //    ScheduledTransactionsWorker.runPeriodically(this)
 
-    AppTheme(useDarkTheme = theme.toBool()) {
+    AppTheme(useDarkTheme = isDarkTheme) {
         koinInject<PermissionsController>().requestNotificationsPermissions()
 
         val navController = rememberNavController()

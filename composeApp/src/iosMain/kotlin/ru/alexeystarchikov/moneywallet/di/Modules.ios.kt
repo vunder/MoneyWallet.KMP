@@ -16,6 +16,7 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
 import ru.alexeystarchikov.moneywallet.application.IOSAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.IOSAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.IOSAppServices
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.data.source.location.IOSLocationObserver
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
+import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -114,6 +116,8 @@ actual val platformModule = module {
     singleOf(::IOSScheduledTransactionsNotifier).bind<ScheduledTransactionsNotifier>()
     singleOf(::IOSDatabaseMaintenanceNotifier).bind<DatabaseMaintenanceNotifier>()
     singleOf(::IOSDatabaseBackupNotifier).bind<DatabaseBackupNotifier>()
+
+    singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
 }
 
 actual val databaseModule = module {

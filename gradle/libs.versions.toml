@@ -44,6 +44,7 @@ koin = "4.1.1"
 ktor = "3.4.0"
 measure-android-gradle = "0.11.0"
 jxmapviewer2 = "2.8.1"
+jSystemThemeDetector = "3.6"
 
 # KMP
 kotlin = "2.3.10"
@@ -210,6 +211,7 @@ cryptography-apple = { module = "dev.whyoleg.cryptography:cryptography-provider-
 csv = { module = "de.halfbit:csv", version.ref = "csv" }
 jxmapviewer2 = { module = "org.jxmapviewer:jxmapviewer2", version.ref = "jxmapviewer2" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+jSystemThemeDetector = { module = "com.github.Dansoftowner:jSystemThemeDetector", version.ref = "jSystemThemeDetector" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 

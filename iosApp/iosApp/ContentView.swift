@@ -28,8 +28,13 @@ struct ComposeView: UIViewControllerRepresentable {
 }
 
 struct ContentView: View {
+    @Environment(\.colorScheme) var colorScheme
+
     var body: some View {
         ComposeView()
-                .ignoresSafeArea(.keyboard) // Compose has own keyboard handler
+        .onChange(of: colorScheme) { newScheme in
+            IOSThemeDetector.shared.setIsDark(value: newScheme == .dark)
+        }
+        .ignoresSafeArea(.keyboard) // Compose has own keyboard handler
     }
 }

@@ -18,6 +18,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
 import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.JVMAppReviewLauncher
 import ru.alexeystarchikov.moneywallet.application.JVMAppServices
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -150,6 +152,7 @@ actual val platformModule = module {
     factoryOf(::JVMPaymentService).bind<PaymentService>()
     factoryOf(::JVMPermissionsController).bind<PermissionsController>()
     singleOf(::AppUpdateCheck)
+    singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
 }
 
 actual val databaseModule = module {
