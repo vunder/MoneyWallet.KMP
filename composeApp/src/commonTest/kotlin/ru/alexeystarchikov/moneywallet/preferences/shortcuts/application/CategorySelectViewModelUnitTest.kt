@@ -50,7 +50,7 @@ class CategorySelectViewModelUnitTest {
         sut.setLastUsedCategoryId(id).join()
 
         verifySuspend { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
-        verifySuspend(VerifyMode.exactly(0)) { applicationPrefsAccessorMock.setLastUsedAccountId(id) }
+        verifySuspend(VerifyMode.not) { applicationPrefsAccessorMock.setLastUsedAccountId(id) }
     }
 
     @Test
@@ -60,7 +60,7 @@ class CategorySelectViewModelUnitTest {
         sut.setLastUsedTransferAccountId(id).join()
 
         verifySuspend { applicationPrefsAccessorMock.setLastUsedTransferAccountId(id) }
-        verifySuspend(VerifyMode.exactly(0)) { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
+        verifySuspend(VerifyMode.not) { applicationPrefsAccessorMock.setLastUsedCategoryId(id) }
     }
 
     @Test

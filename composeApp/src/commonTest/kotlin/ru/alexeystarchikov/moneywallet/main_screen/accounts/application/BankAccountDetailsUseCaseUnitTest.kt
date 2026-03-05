@@ -60,7 +60,7 @@ class BankAccountDetailsUseCaseUnitTest {
     fun `should not call use-cases when no interest rate`() = runTest {
         sut.invoke(account, currency)
 
-        verifySuspend(VerifyMode.exactly(0)) {
+        verifySuspend(VerifyMode.not) {
             getUseCaseMock.invoke(any())
             calculateUseCaseMock.invoke(any(), any(), any(), any())
         }
@@ -72,7 +72,7 @@ class BankAccountDetailsUseCaseUnitTest {
 
         sut.invoke(account, currency)
 
-        verifySuspend(VerifyMode.exactly(0)) {
+        verifySuspend(VerifyMode.not) {
             getUseCaseMock.invoke(any())
             calculateUseCaseMock.invoke(any(), any(), any(), any())
         }
@@ -84,7 +84,7 @@ class BankAccountDetailsUseCaseUnitTest {
 
         sut.invoke(account, currency)
 
-        verifySuspend(VerifyMode.exactly(0)) {
+        verifySuspend(VerifyMode.not) {
             getUseCaseMock.invoke(any())
             calculateUseCaseMock.invoke(any(), any(), any(), any())
         }

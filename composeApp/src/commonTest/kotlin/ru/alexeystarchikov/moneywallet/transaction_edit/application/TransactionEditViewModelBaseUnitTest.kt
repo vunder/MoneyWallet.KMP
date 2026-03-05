@@ -617,9 +617,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
         _sut.setReceiverId(Uuid.new()).join()
 
-        verifySuspend(VerifyMode.exactly(0)) {
+        verifySuspend(VerifyMode.not) {
             transactionDaoMock.getLatestTransactionForReceiver(
-                any<Uuid>()
+                any()
             )
         }
     }

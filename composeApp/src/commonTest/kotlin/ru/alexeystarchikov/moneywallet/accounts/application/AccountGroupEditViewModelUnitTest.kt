@@ -210,6 +210,6 @@ class AccountGroupEditViewModelUnitTest {
     fun `save should not get group when no changes`() {
         sut.save { }
 
-        verify(VerifyMode.exactly(0)) { accountDaoMock.getGroup(any<Uuid>()) }
+        verify(VerifyMode.not) { accountDaoMock.getGroup(any<Uuid>()) }
     }
 }

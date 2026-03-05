@@ -237,7 +237,7 @@ class AccountListViewModelUnitTest {
 
         sut.deleteAccount(emptyGuid()).join()
 
-        verifySuspend(VerifyMode.exactly(0)) {
+        verifySuspend(VerifyMode.not) {
             accountDaoMock.remove(any<Account>())
             accountDaoMock.updateAccountsBalance()
             widgetHelperMock.updateAllAccountWidgets()

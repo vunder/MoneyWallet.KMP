@@ -47,7 +47,7 @@ class ApplicationAppearanceViewModelUnitTest {
 
         sut.isDark.first()
 
-        verify(VerifyMode.exactly(0)) {
+        verify(VerifyMode.not) {
             themeDetectorMock.isDark
         }
     }
@@ -58,7 +58,7 @@ class ApplicationAppearanceViewModelUnitTest {
 
         sut.isDark.first()
 
-        verify(VerifyMode.exactly(0)) {
+        verify(VerifyMode.not) {
             themeDetectorMock.isDark
         }
     }

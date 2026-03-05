@@ -53,7 +53,7 @@ class MappersUnitTest {
 
         details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
 
-        verifySuspend(VerifyMode.exactly(0)) {
+        verifySuspend(VerifyMode.not) {
             memoProcessorMock.processTemplates(
                 any(),
                 any()
@@ -96,7 +96,7 @@ class MappersUnitTest {
                         details.schedule.processingDate!!
                     )
                 }
-                verifySuspend(VerifyMode.exactly(0)) {
+                verifySuspend(VerifyMode.not) {
                     memoProcessorMock.processTemplates(
                         any<String>(),
                         details.schedule.nextPayDate
@@ -141,7 +141,7 @@ class MappersUnitTest {
                         details.schedule.nextPayDate
                     )
                 }
-                verifySuspend(VerifyMode.exactly(0)) {
+                    verifySuspend(VerifyMode.not) {
                     memoProcessorMock.processTemplates(
                         any<String>(),
                         details.schedule.processingDate!!

@@ -43,7 +43,7 @@ class TagsViewModelUnitTest {
         sut.setQuery("foo")
         sut.tags.firstOrNull()
 
-        verify(VerifyMode.exactly(0)) { daoMock.allFlow() }
+        verify(VerifyMode.not) { daoMock.allFlow() }
         verify { daoMock.queryAll("foo") }
     }
 

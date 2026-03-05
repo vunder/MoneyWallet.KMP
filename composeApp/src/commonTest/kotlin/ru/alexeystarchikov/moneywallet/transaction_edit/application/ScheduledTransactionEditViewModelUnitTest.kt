@@ -310,7 +310,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             sut.save()
 
             verifySuspend(VerifyMode.exactly(1)) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
-            verifySuspend(VerifyMode.exactly(0)) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+            verifySuspend(VerifyMode.not) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
         }
 
     @Test
@@ -330,7 +330,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         sut.save()
 
         verifySuspend(VerifyMode.exactly(1)) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
-        verifySuspend(VerifyMode.exactly(0)) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
+        verifySuspend(VerifyMode.not) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
     }
 
     @Test
@@ -345,7 +345,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         sut.setId(id)
         sut.save()
 
-        verifySuspend(VerifyMode.exactly(0)) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
+        verifySuspend(VerifyMode.not) { scheduledTransactionDaoMock.add(any<ScheduledTransaction>()) }
         verifySuspend(VerifyMode.exactly(1)) { scheduledTransactionDaoMock.update(any<ScheduledTransaction>()) }
     }
 

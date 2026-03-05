@@ -103,7 +103,7 @@ class SynchronizationPreferencesViewModelUnitTest {
         val result = sut.launchSync()
 
         assertFalse(result)
-        verify(VerifyMode.exactly(0)) { syncStatusProviderMock.manualLaunch(any(), any()) }
+        verify(VerifyMode.not) { syncStatusProviderMock.manualLaunch(any(), any()) }
     }
 
     @Test

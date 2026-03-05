@@ -88,7 +88,7 @@ class ReceiversViewModelUnitTest {
         sut.setQuery("foo")
         sut.uiState.firstOrNull()
 
-        verify(VerifyMode.exactly(0)) { daoMock.all }
+        verify(VerifyMode.not) { daoMock.all }
         verify { daoMock.getAll("foo") }
     }
 
@@ -128,7 +128,7 @@ class ReceiversViewModelUnitTest {
 
         sut.delete(ReceiverUiModel.SimpleReceiverUiModel(Uuid.random(), "name")).join()
 
-        verifySuspend(VerifyMode.exactly(0)) { daoMock.delete(any()) }
+        verifySuspend(VerifyMode.not) { daoMock.delete(any()) }
     }
 
     @Test

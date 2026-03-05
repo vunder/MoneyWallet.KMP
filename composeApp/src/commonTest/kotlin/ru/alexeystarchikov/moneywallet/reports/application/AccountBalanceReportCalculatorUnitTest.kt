@@ -124,7 +124,7 @@ class AccountBalanceReportCalculatorUnitTest {
             sut.calculate { }
 
             verify { configurationMock.accounts }
-            verifySuspend(VerifyMode.exactly(0)) {
+            verifySuspend(VerifyMode.not) {
                 accountDaoMock.getAccountIdsByUsageRating(any(), any())
             }
         }

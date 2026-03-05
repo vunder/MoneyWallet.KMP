@@ -4,6 +4,7 @@ import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
@@ -63,10 +64,10 @@ class ApplicationPreferencesViewModelUnitTest {
     }
 
     @Test
-    fun `setTheme should restart app`() = runTest {
+    fun `setTheme should not restart app`() = runTest {
         sut.setTheme(Theme.System).join()
 
-        verifySuspend { appServicesMock.restartApp() }
+        verifySuspend(VerifyMode.not) { appServicesMock.restartApp() }
     }
 
     @Test
@@ -79,10 +80,10 @@ class ApplicationPreferencesViewModelUnitTest {
     }
 
     @Test
-    fun `setUseDynamicColor should restart app`() = runTest {
+    fun `setUseDynamicColor should not restart app`() = runTest {
         sut.setUseDynamicColor(true).join()
 
-        verifySuspend { appServicesMock.restartApp() }
+        verifySuspend(VerifyMode.not) { appServicesMock.restartApp() }
     }
 
     @Test

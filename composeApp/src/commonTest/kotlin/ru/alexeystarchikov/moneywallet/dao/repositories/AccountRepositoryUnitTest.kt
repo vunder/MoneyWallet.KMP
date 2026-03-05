@@ -69,8 +69,8 @@ class AccountRepositoryUnitTest {
         assertEquals(BigDecimal.fromInt(7), accounts[0].balance)
         assertEquals(BigDecimal.fromInt(9), accounts[1].balance)
 
-        verifySuspend(VerifyMode.exactly(0)) {
-            accountDaoMock.getBalance(any<Uuid>())
+        verifySuspend(VerifyMode.not) {
+            accountDaoMock.getBalance(any())
             accountDaoMock.update(any<Account>())
         }
     }
@@ -129,7 +129,7 @@ class AccountRepositoryUnitTest {
             groups[1].accounts[0].balance,
             "Second account has wrong balance"
         )
-        verifySuspend(VerifyMode.exactly(0)) {
+        verifySuspend(VerifyMode.not) {
             accountDaoMock.getBalance(any<Uuid>())
             accountDaoMock.update(any<Account>())
         }

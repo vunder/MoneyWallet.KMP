@@ -48,7 +48,7 @@ class AppRateImplUnitTest {
 
             sut.monitor()
 
-            verifySuspend(VerifyMode.exactly(0)) { storageMock.setInstallDate() }
+            verifySuspend(VerifyMode.not) { storageMock.setInstallDate() }
         }
 
     @Test

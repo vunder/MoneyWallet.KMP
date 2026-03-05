@@ -211,7 +211,7 @@ class CurrencyListViewModelUnitTest {
 
             val state = sut.rateUpdateEvent.first()
             assertIs<RateUpdateEvent.None>(state)
-            verifySuspend(VerifyMode.exactly(0)) {
+            verifySuspend(VerifyMode.not) {
                 currencyDaoMock.add(any())
                 dashboardTotalsMock.reset()
             }

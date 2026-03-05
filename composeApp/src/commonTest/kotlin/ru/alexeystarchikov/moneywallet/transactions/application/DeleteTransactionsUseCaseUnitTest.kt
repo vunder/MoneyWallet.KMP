@@ -52,7 +52,7 @@ class DeleteTransactionsUseCaseUnitTest {
 
     @Test
     fun `invoke should not get transactions and update balance when list is empty`() {
-        verifySuspend(VerifyMode.exactly(0)) {
+        verifySuspend(VerifyMode.not) {
             transactionDaoMock.get(any())
             transactionDaoMock.remove(any<Transaction>())
             accountDaoMock.updateAccountsBalance()
