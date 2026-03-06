@@ -33,7 +33,6 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
@@ -207,7 +206,6 @@ private fun DataCell(
 @Preview
 @Composable
 private fun PreviewReportTable() {
-    val currency = Currency(suffix = "Kč")
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         ReportTable(
             chartItems = persistentListOf(
@@ -217,9 +215,9 @@ private fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal.fromDouble(1150911.31)),
-                    lossText = currency.amountToText(BigDecimal.fromDouble(-1143253.85)),
-                    valueText = currency.amountToText(BigDecimal.fromDouble(71657.46)),
+                    profitText = "1,150,911.31Kč",
+                    lossText = "-1,143 253.85Kč",
+                    valueText = "71,657.46Kč",
                 ),
                 ProfitAndLossChartItem(
                     title = "2",
@@ -227,9 +225,9 @@ private fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal.fromDouble(164876.35)),
-                    lossText = currency.amountToText(BigDecimal.fromDouble(-100861.42)),
-                    valueText = currency.amountToText(BigDecimal.fromDouble(64014.93))
+                    profitText = "16,4876.35Kč",
+                    lossText = "-10,0861.42Kč",
+                    valueText = "64,014.93Kč"
                 ),
                 ProfitAndLossChartItem(
                     "aug 23",
@@ -237,9 +235,9 @@ private fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal.fromDouble(187708.06)),
-                    lossText = currency.amountToText(BigDecimal.fromDouble(-432513.02)),
-                    valueText = currency.amountToText(BigDecimal.fromDouble(-244804.96))
+                    profitText = "187,708.06Kč",
+                    lossText = "-432,513.02Kč",
+                    valueText = "-244,804.96Kč"
                 ),
                 ProfitAndLossChartItem(
                     "jul 23",
@@ -247,9 +245,9 @@ private fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal.fromDouble(305728.2)),
-                    lossText = currency.amountToText(BigDecimal.fromDouble(-130579.73)),
-                    valueText = currency.amountToText(BigDecimal.fromDouble(175148.47))
+                    profitText = "305,728.2Kč",
+                    lossText = "-130,579.73Kč",
+                    valueText = "175,148.47Kč"
                 ),
                 ProfitAndLossChartItem(
                     "4",
@@ -257,12 +255,12 @@ private fun PreviewReportTable() {
                     profit = BigDecimal.ZERO,
                     loss = BigDecimal.ZERO,
                     value = BigDecimal.ZERO,
-                    profitText = currency.amountToText(BigDecimal.fromDouble(1142212851646.52)),
-                    lossText = currency.amountToText(BigDecimal.fromDouble(-2970488.54)),
-                    valueText = currency.amountToText(BigDecimal.fromDouble(2808842.02)),
+                    profitText = "1,142,212,851,646.52Kč",
+                    lossText = "-2,970,488.54Kč",
+                    valueText = "2,808,842.02Kč",
                 )
             ),
-            decimalFormatter = { currency.amountToText(it) },
+            decimalFormatter = { _ -> "" },
             onItemClick = {},
             modifier = Modifier.fillMaxWidth()
         )
