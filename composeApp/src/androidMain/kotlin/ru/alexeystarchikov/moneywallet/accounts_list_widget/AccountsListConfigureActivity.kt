@@ -50,7 +50,7 @@ class AccountsListConfigureActivity : ComposableActivityBase() {
     override fun onSettingContent(savedInstanceState: Bundle?) {
         super.onSettingContent(savedInstanceState)
 
-        // Set the result to CANCELED.  This will cause the widget host to cancel
+        // Set the result to RESULT_CANCELED. This will cause the widget host to cancel
         // out of the widget placement if the user presses the back button.
         setResult(RESULT_CANCELED)
 

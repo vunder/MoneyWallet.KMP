@@ -1,15 +1,19 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCase
@@ -26,18 +30,18 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.uuid.Uuid
 
 class AccountUiModelFactoryImplUnitTest {
     private lateinit var accountDao: AccountDao
     private lateinit var accountDetailsFactory: AccountDetailsUseCaseFactory
+    private lateinit var platformMock: Platform
+    private lateinit var preferencesMock: TransactionPreferenceAccessor
     private lateinit var sut: AccountUiModelFactoryImpl
 
     @BeforeTest
     fun setup() {
-
-        accountDao = mock<AccountDao> {
-            every { hasProjection(any<Uuid>()) } returns flowOf(false)
+        accountDao = mock {
+            every { hasProjection(any()) } returns flowOf(false)
         }
 
         val databaseMock = mock<IMoneyWalletDatabase> {
@@ -48,19 +52,30 @@ class AccountUiModelFactoryImplUnitTest {
 
         val accountDetailsUseCaseMock = mock<AccountDetailsUseCase>()
         everySuspend {
-            accountDetailsUseCaseMock.invoke(
-                any<Account>(),
-                any<Currency>()
-            )
+            accountDetailsUseCaseMock.invoke(any(), any())
         } returns emptyList()
 
-        accountDetailsFactory = mock<AccountDetailsUseCaseFactory> {
-            every { get(any<AccountType>()) } returns accountDetailsUseCaseMock
+        accountDetailsFactory = mock {
+            every { get(any()) } returns accountDetailsUseCaseMock
+        }
+
+        platformMock = mock {
+            every {
+                formatNumber(
+                    any(),
+                    any()
+                )
+            } calls { (value: Double, _: Int) -> value.toString() }
+        }
+        preferencesMock = mock {
+            every { preserveDecimalsFlow } returns flowOf(true)
         }
 
         sut = AccountUiModelFactoryImpl(
             databaseMock,
-            accountDetailsFactory
+            accountDetailsFactory,
+            platformMock,
+            preferencesMock
         )
     }
 

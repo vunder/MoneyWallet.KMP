@@ -2,7 +2,10 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.convertToString
@@ -22,7 +25,9 @@ import kotlin.math.abs
 
 class AccountUiModelFactoryImpl(
     private val database: IMoneyWalletDatabase,
-    private val accountDetailsFactory: AccountDetailsUseCaseFactory
+    private val accountDetailsFactory: AccountDetailsUseCaseFactory,
+    private val platform: Platform,
+    private val transactionPreferences: TransactionPreferenceAccessor
 ) : AccountUiModelFactory {
     override suspend fun create(account: Account, currency: Currency): AccountUiModel {
         val hasProjection = database.accountDao.hasProjection(account.id).first()
@@ -32,6 +37,7 @@ class AccountUiModelFactoryImpl(
         val useCase = accountDetailsFactory.get(account.type)
         val details = useCase(account, currency)
         val balance = account.balance ?: BigDecimal.zero()
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
 
         return when (account.type) {
             AccountType.CreditCard -> {
@@ -50,10 +56,13 @@ class AccountUiModelFactoryImpl(
                     image = account.image,
                     balance = AccountBalance(
                         account.balance ?: BigDecimal.zero(),
-                        currency.amountToText(account.balance)
+                        account.balance.formatWith(platform, currency, preserveDecimals)
                     ),
                     available = if (hasCreditLimit)
-                        AccountBalance(available, currency.amountToText(available))
+                        AccountBalance(
+                            available,
+                            available.formatWith(platform, currency, preserveDecimals)
+                        )
                     else
                         AccountBalance.ZERO,
                     creditUsage = if (hasCreditLimit)
@@ -99,10 +108,13 @@ class AccountUiModelFactoryImpl(
                     image = account.image,
                     balance = AccountBalance(
                         balance,
-                        currency.amountToText(account.balance)
+                        account.balance.formatWith(platform, currency, preserveDecimals)
                     ),
                     available = if (hasOverdraft)
-                        AccountBalance(available, currency.amountToText(available))
+                        AccountBalance(
+                            available,
+                            available.formatWith(platform, currency, preserveDecimals)
+                        )
                     else
                         AccountBalance.ZERO,
                     isOpen = account.isOpen,
@@ -120,7 +132,7 @@ class AccountUiModelFactoryImpl(
                     image = account.image,
                     balance = AccountBalance(
                         account.balance ?: BigDecimal.zero(),
-                        currency.amountToText(account.balance)
+                        account.balance.formatWith(platform, currency, preserveDecimals)
                     ),
                     isOpen = account.isOpen,
                     hasProjection = hasProjection,
@@ -143,7 +155,7 @@ class AccountUiModelFactoryImpl(
                 image = account.image,
                 balance = AccountBalance(
                     account.balance ?: BigDecimal.zero(),
-                    currency.amountToText(account.balance)
+                    account.balance.formatWith(platform, currency, preserveDecimals)
                 ),
                 isOpen = account.isOpen,
                 hasProjection = hasProjection,

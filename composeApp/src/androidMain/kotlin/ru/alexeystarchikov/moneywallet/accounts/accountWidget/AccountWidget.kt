@@ -40,11 +40,12 @@ import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.accounts.OpenAccountDetailsAction
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -171,7 +172,11 @@ class AccountWidget : GlanceAppWidget() {
                 WidgetText(
                     modifier = GlanceModifier.padding(top = 2.dp),
                     fontSize = 15.sp,
-                    text = currency.amountToText(account.balance ?: BigDecimal.zero())
+                    text = account.balance.formatWith(
+                        currentPlatform,
+                        currency,
+                        true
+                    )
                 )
             }
             Box(
@@ -212,7 +217,11 @@ class AccountWidget : GlanceAppWidget() {
                 WidgetText(
                     modifier = GlanceModifier.padding(top = 4.dp),
                     fontSize = 16.sp,
-                    text = currency.amountToText(account.balance ?: BigDecimal.zero())
+                    text = account.balance.formatWith(
+                        currentPlatform,
+                        currency,
+                        true
+                    )
                 )
             }
             Box(
@@ -251,7 +260,11 @@ class AccountWidget : GlanceAppWidget() {
                     )
                     WidgetText(
                         fontSize = 18.sp,
-                        text = currency.amountToText(account.balance ?: BigDecimal.zero())
+                        text = account.balance.formatWith(
+                            currentPlatform,
+                            currency,
+                            true
+                        )
                     )
                 }
             }
