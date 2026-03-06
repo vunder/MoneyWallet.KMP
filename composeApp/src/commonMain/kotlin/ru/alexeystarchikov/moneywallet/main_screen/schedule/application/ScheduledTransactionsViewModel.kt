@@ -37,13 +37,13 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.skip
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory

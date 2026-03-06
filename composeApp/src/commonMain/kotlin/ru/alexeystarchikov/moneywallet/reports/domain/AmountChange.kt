@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.extensions.zero
 
 class AmountChange private constructor(
     val value: BigDecimal,

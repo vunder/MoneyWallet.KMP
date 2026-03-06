@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import kotlin.uuid.Uuid
 
 class CategoryChartItem(

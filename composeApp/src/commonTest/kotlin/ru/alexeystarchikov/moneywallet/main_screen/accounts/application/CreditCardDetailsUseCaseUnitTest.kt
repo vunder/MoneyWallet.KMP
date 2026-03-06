@@ -13,14 +13,13 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.uuid.Uuid
 
 class CreditCardDetailsUseCaseUnitTest {
     private lateinit var daoMock: AccountDao
@@ -32,16 +31,16 @@ class CreditCardDetailsUseCaseUnitTest {
 
     @BeforeTest
     fun setup() {
-        daoMock = mock<AccountDao> {
-            everySuspend { getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.ZERO)
-            everySuspend { getBalance(any<Uuid>()) } returns BigDecimal.ZERO
+        daoMock = mock {
+            everySuspend { getConfirmedBalance(any()) } returns flowOf(BigDecimal.ZERO)
+            everySuspend { getBalance(any()) } returns BigDecimal.ZERO
         }
 
         val databaseMock = mock<IMoneyWalletDatabase> {
             everySuspend { accountDao } returns daoMock
         }
 
-        timeServiceMock = mock<TimeService>(MockMode.autofill)
+        timeServiceMock = mock(MockMode.autofill)
 
         sut = CreditCardDetailsUseCase(
             databaseMock,
@@ -75,10 +74,10 @@ class CreditCardDetailsUseCaseUnitTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2022, 11, 15)
         every { timeServiceMock.getLocalDateTime() } returns LocalDateTime(2022, 11, 15, 0, 0)
         everySuspend {
-            daoMock.getBalanceBeforeDate(any<Uuid>(), any<LocalDateTime>())
+            daoMock.getBalanceBeforeDate(any(), any<LocalDateTime>())
         } returns BigDecimal.fromInt(-10_000)
         everySuspend {
-            daoMock.getIncomesBetween(any<Uuid>(), any<LocalDateTime>(), any<LocalDateTime>())
+            daoMock.getIncomesBetween(any(), any<LocalDateTime>(), any<LocalDateTime>())
         } returns BigDecimal.fromInt(+5_700)
         account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=3"
 

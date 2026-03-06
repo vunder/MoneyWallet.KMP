@@ -16,8 +16,8 @@ import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -49,7 +49,7 @@ class SplitEditViewModelUnitTest {
             every { currencyDao } returns currencyDaoMock
         }
 
-        transactionPreferenceAccessorMock = mock<TransactionPreferenceAccessor> {
+        transactionPreferenceAccessorMock = mock {
             every { autoCorrectAmountFlow } returns autoCorrectAmount
         }
 

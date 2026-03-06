@@ -31,10 +31,10 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.format

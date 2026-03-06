@@ -38,13 +38,13 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid

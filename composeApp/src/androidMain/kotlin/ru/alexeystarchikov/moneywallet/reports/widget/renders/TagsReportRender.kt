@@ -3,10 +3,10 @@ package ru.alexeystarchikov.moneywallet.reports.widget.renders
 import android.graphics.Canvas
 import android.graphics.Paint
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.max
-import ru.alexeystarchikov.moneywallet.helpers.min
-import ru.alexeystarchikov.moneywallet.helpers.toFloat
-import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.extensions.max
+import ru.alexeystarchikov.moneywallet.extensions.min
+import ru.alexeystarchikov.moneywallet.extensions.toFloat
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.presentation.COLORFUL_COLORS
 

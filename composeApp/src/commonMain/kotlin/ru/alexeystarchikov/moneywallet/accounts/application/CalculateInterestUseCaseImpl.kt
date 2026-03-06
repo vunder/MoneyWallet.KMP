@@ -8,8 +8,8 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
 

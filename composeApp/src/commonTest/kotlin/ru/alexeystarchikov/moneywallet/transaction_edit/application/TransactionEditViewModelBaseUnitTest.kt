@@ -39,8 +39,8 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -95,7 +95,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         autoCorrectAmount = MutableStateFlow(true)
         useLocationByDefault = MutableStateFlow(true)
         generateTransactionNumber = MutableStateFlow(false)
-        transactionPreferenceAccessorMock = mock<TransactionPreferenceAccessor> {
+        transactionPreferenceAccessorMock = mock {
             every { autoCorrectAmountFlow } returns autoCorrectAmount
             every { useContactsFlow } returns flowOf(true)
             every { useLocationByDefaultFlow } returns useLocationByDefault
@@ -108,18 +108,18 @@ abstract class TransactionEditViewModelBaseUnitTest {
         lastUsedProjectFlow = MutableStateFlow(null)
         lastUsedCategoryFlow = MutableStateFlow(null)
         lastUsedTransferAccountFlow = MutableStateFlow(null)
-        appPreferenceAccessorMock = mock<ApplicationPreferenceAccessor> {
+        appPreferenceAccessorMock = mock {
             every { lastUsedAccountIdFlow } returns lastUsedAccountFlow
             every { lastUsedTransferAccountIdFlow } returns lastUsedTransferAccountFlow
             every { lastUsedCategoryIdFlow } returns lastUsedCategoryFlow
             every { lastUsedProjectIdFlow } returns lastUsedProjectFlow
         }
 
-        categoryUiModelFactoryMock = mock<CategoryUiModelFactory> {
+        categoryUiModelFactoryMock = mock {
             every {
                 from(
                     any<Category>(),
-                    any<String?>()
+                    any()
                 )
             } calls { (category: Category, source: String?) ->
                 if (category.isIncome)
@@ -139,30 +139,30 @@ abstract class TransactionEditViewModelBaseUnitTest {
             }
         }
 
-        tagDaoMock = mock<TagDao> {
+        tagDaoMock = mock {
             every { allTagsFlow } returns flowOf(emptyList())
         }
 
         allAccountsFlow = MutableStateFlow(listOf(Account(balance = BigDecimal.ZERO)))
-        accountDaoMock = mock<AccountDao> {
+        accountDaoMock = mock {
             everySuspend { firstOpenId() } returns Uuid.new()
             every { all } returns allAccountsFlow
         }
-        transactionDaoMock = mock<TransactionDao> {
-            every { getFlow(any<Uuid>()) } returns flowOf(null)
-            everySuspend { getImages(any<Uuid>()) } returns emptyList()
+        transactionDaoMock = mock {
+            every { getFlow(any()) } returns flowOf(null)
+            everySuspend { getImages(any()) } returns emptyList()
         }
-        scheduledTransactionDaoMock = mock<ScheduledTransactionDao>(MockMode.autofill)
-        historyScheduledTransactionDaoMock = mock<HistoryScheduledTransactionDao>(MockMode.autofill)
-        currencyDaoMock = mock<CurrencyDao> {
-            everySuspend { getForAccount(any<Uuid>()) } returns null
-            every { byId(any<Uuid>()) } returns flowOf(null)
+        scheduledTransactionDaoMock = mock(MockMode.autofill)
+        historyScheduledTransactionDaoMock = mock(MockMode.autofill)
+        currencyDaoMock = mock {
+            everySuspend { getForAccount(any()) } returns null
+            every { byId(any()) } returns flowOf(null)
         }
-        categoryDaoMock = mock<CategoryDao> {
+        categoryDaoMock = mock {
             every { getFlow(any<Uuid>()) } returns flowOf(null)
         }
 
-        databaseMock = mock<IMoneyWalletDatabase> {
+        databaseMock = mock {
             every { tagDao } returns tagDaoMock
             every { accountDao } returns accountDaoMock
             every { accountRepo } returns AccountRepository(accountDaoMock)
@@ -174,7 +174,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
 
-        splitDataModelFactoryMock = mock<SplitDataModelFactory>()
+        splitDataModelFactoryMock = mock()
 
         fileManagerMock = mock {
             every { getCachePath(any(), any()) } calls { (name: String) -> Path("cache", name) }
@@ -580,7 +580,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `AccountId - should generate number`() = runTest {
         savedStateHandle["auto-generate-number"] = true
-        everySuspend { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "101"
+        everySuspend { transactionDaoMock.getLatestNumber(any()) } returns "101"
 
         _sut.setAccountId(Uuid.new()).join()
 
@@ -591,7 +591,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     @Test
     fun `AccountId - should generate long number`() = runTest {
         savedStateHandle["auto-generate-number"] = true
-        everySuspend { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "8032689064"
+        everySuspend { transactionDaoMock.getLatestNumber(any()) } returns "8032689064"
 
         _sut.setAccountId(Uuid.new()).join()
 
@@ -629,7 +629,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         transactionAutoFillFlow.emit(true)
 
         val accountId = Uuid.new()
-        everySuspend { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
+        everySuspend { transactionDaoMock.getLatestTransactionForReceiver(any()) } returns Transaction(
             accountId = accountId
         )
         every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Account")
@@ -647,7 +647,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             transactionAutoFillFlow.emit(true)
 
             val accountId = Uuid.new()
-            everySuspend { transactionDaoMock.getLatestTransactionForReceiver(any<Uuid>()) } returns Transaction(
+            everySuspend { transactionDaoMock.getLatestTransactionForReceiver(any()) } returns Transaction(
                 accountId = accountId
             )
             every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Account")

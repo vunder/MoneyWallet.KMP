@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import kotlinx.datetime.LocalDateTime
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 
 object AccountHelper {
     @Suppress("UNCHECKED_CAST")

@@ -27,9 +27,9 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -63,7 +63,7 @@ class AccountListViewModelUnitTest {
     @BeforeTest
     fun setup() {
         _all = MutableSharedFlow(replay = 1)
-        accountDaoMock = mock<AccountDao>(MockMode.autofill) {
+        accountDaoMock = mock(MockMode.autofill) {
             every { all } returns _all
         }
 
@@ -79,29 +79,26 @@ class AccountListViewModelUnitTest {
 
         _showAccountGroupsFlow = MutableStateFlow(false)
         _showClosedAccountsFlow = MutableStateFlow(true)
-        applicationPrefsAccessorMock = mock<ApplicationPreferenceAccessor> {
+        applicationPrefsAccessorMock = mock {
             every { showAccountGroupsFlow } returns _showAccountGroupsFlow
             every { showClosedAccountsFlow } returns _showClosedAccountsFlow
             every { accountsOrderFlow } returns flowOf(emptyList())
         }
 
         _preserveDecimalsFlow = MutableStateFlow(false)
-        transactionPrefsAccessorMock = mock<TransactionPreferenceAccessor> {
+        transactionPrefsAccessorMock = mock {
             every { preserveDecimalsFlow } returns _preserveDecimalsFlow
         }
 
-        dashboardTotalsStorageMock = mock<DashboardTotalsStorage> {
+        dashboardTotalsStorageMock = mock {
             everySuspend { reset() } returns Unit
         }
         widgetHelperMock = mock(MockMode.autofill)
         backgroundWorkerHelperMock = mock(MockMode.autofill)
 
-        accountUiModelFactoryMock = mock<AccountUiModelFactory> {
+        accountUiModelFactoryMock = mock {
             everySuspend {
-                create(
-                    any<Account>(),
-                    any<Currency>()
-                )
+                create(any(), any())
             } calls { (account: Account, _: Currency) ->
                 val balanceValue = account.balance ?: BigDecimal.zero()
                 val balanceText = balanceValue.toString()
@@ -197,7 +194,7 @@ class AccountListViewModelUnitTest {
     @Test
     fun `deleteAccount should remove account`() = runTest {
         val account = Account()
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(account)
+        every { accountDaoMock.getLive(any()) } returns flowOf(account)
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -206,7 +203,7 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun `deleteAccount should call runDatabaseMaintenance`() = runTest {
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(Account())
+        every { accountDaoMock.getLive(any()) } returns flowOf(Account())
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -215,7 +212,7 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun `deleteAccount should call reset dashboard storage`() = runTest {
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(Account())
+        every { accountDaoMock.getLive(any()) } returns flowOf(Account())
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -224,7 +221,7 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun `deleteAccount should update all widgets`() = runTest {
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(Account())
+        every { accountDaoMock.getLive(any()) } returns flowOf(Account())
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -233,7 +230,7 @@ class AccountListViewModelUnitTest {
 
     @Test
     fun `deleteAccount should not call service when no account`() = runTest {
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(null)
+        every { accountDaoMock.getLive(any()) } returns flowOf(null)
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -241,9 +238,9 @@ class AccountListViewModelUnitTest {
             accountDaoMock.remove(any<Account>())
             accountDaoMock.updateAccountsBalance()
             widgetHelperMock.updateAllAccountWidgets()
-            backgroundWorkerHelperMock.runDatabaseMaintenance(any<Boolean>())
+            backgroundWorkerHelperMock.runDatabaseMaintenance(any())
             dashboardTotalsStorageMock.reset()
-            widgetHelperMock.updateAllWidgets(any<Boolean>())
+            widgetHelperMock.updateAllWidgets(any())
         }
     }
 }

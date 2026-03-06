@@ -22,8 +22,8 @@ import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
@@ -50,7 +50,7 @@ class BudgetEditViewModelUnitTest {
 
         budgetFlow = MutableSharedFlow(1)
         budgetDaoMock = mock(MockMode.autofill) {
-            every { getLive(any<Uuid>()) } returns budgetFlow
+            every { getLive(any()) } returns budgetFlow
             everySuspend { getCategories(any()) } returns emptyList()
             everySuspend { getProjects(any()) } returns emptyList()
             everySuspend { getAccounts(any()) } returns emptyList()

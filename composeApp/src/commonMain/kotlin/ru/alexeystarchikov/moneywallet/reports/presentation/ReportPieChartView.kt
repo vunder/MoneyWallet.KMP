@@ -29,9 +29,9 @@ import moneywallet.composeapp.generated.resources.report_view_show_percent
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.toFloat
-import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.toFloat
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
 @OptIn(ExperimentalKoalaPlotApi::class)

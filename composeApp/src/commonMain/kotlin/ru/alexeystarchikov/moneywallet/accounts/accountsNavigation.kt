@@ -39,8 +39,8 @@ import ru.alexeystarchikov.moneywallet.accounts.presentation.ProjectionContent
 import ru.alexeystarchikov.moneywallet.accounts.presentation.details.accountDetailsNavigation
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScreen
 import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditScreen
-import ru.alexeystarchikov.moneywallet.helpers.roundBy
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.extensions.roundBy
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent

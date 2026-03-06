@@ -16,8 +16,8 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -39,14 +39,14 @@ class AccountGroupListViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
-        accountDaoMock = mock<AccountDao>(MockMode.autofill) {
+        accountDaoMock = mock(MockMode.autofill) {
             every { groupsWithDetails() } returns _groupsWithDetails
         }
 
-        currencyDaoMock = mock<CurrencyDao>()
+        currencyDaoMock = mock()
         every { currencyDaoMock.observeAll() } returns flowOf(listOf(Currency(isMain = true)))
 
-        currencyRateDaoMock = mock<CurrencyRateDao>()
+        currencyRateDaoMock = mock()
         every { currencyRateDaoMock.latestRates() } returns flowOf(listOf(CurrencyRate(rate = 1.0)))
 
         val databaseMock = mock<IMoneyWalletDatabase> {
@@ -55,16 +55,13 @@ class AccountGroupListViewModelUnitTest {
             every { currencyRateDao } returns currencyRateDaoMock
         }
 
-        preferenceAccessor = mock<TransactionPreferenceAccessor> {
+        preferenceAccessor = mock {
             every { preserveDecimalsFlow } returns flowOf(false)
         }
 
-        accountUiModelFactory = mock<AccountUiModelFactory> {
+        accountUiModelFactory = mock {
             everySuspend {
-                create(
-                    any<Account>(),
-                    any<Currency>()
-                )
+                create(any(), any())
             } calls { (account: Account, _: Currency) ->
                 AccountUiModel.GenericAccountUiModel(
                     Uuid.new(),

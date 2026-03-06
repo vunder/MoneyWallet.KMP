@@ -14,11 +14,10 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
-import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

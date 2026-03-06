@@ -9,13 +9,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
-import ru.alexeystarchikov.moneywallet.dao.AccountDao
-import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.ProjectDao
-import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -33,15 +29,15 @@ class LoanCalculatorViewModelUnitTest {
     @BeforeTest
     fun setup() {
         val databaseMock = mock<IMoneyWalletDatabase> {
-            every { currencyRepo } returns mock<CurrencyRepository> {
+            every { currencyRepo } returns mock {
                 every { observeAll } returns flowOf(listOf(mainCurrencyMock))
                 every { mainCurrency } returns MutableSharedFlow<Currency>(1).apply {
                     tryEmit(mainCurrencyMock)
                 }
             }
-            every { accountDao } returns mock<AccountDao>()
-            every { categoryDao } returns mock<CategoryDao>()
-            every { projectDao } returns mock<ProjectDao>()
+            every { accountDao } returns mock()
+            every { categoryDao } returns mock()
+            every { projectDao } returns mock()
         }
 
         preferenceAccessor = mock {
