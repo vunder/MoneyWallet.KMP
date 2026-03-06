@@ -7,26 +7,26 @@ import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Currency
 
-fun Currency.formatWith(
+fun BigDecimal?.formatWith(
     platform: Platform,
-    amount: BigDecimal?,
+    currency: Currency,
     preserveDecimals: Boolean
 ): String {
-    val amountValue = amount ?: BigDecimal.zero()
+    val amountValue = this ?: BigDecimal.zero()
     val stringAmount = StringBuilder(
         platform.formatNumber(
             try {
-                amountValue.roundBy(digits).toDouble()
+                amountValue.roundBy(currency.digits).toDouble()
             } catch (_: Throwable) {
                 amountValue.toDouble()
             },
-            if (preserveDecimals) digits else null
+            if (preserveDecimals) currency.digits else null
         )
     )
-    if (isPrefix) {
-        stringAmount.insert(0, suffix)
+    if (currency.isPrefix) {
+        stringAmount.insert(0, currency.suffix)
     } else {
-        stringAmount.append(suffix)
+        stringAmount.append(currency.suffix)
     }
     return stringAmount.toString()
 }
