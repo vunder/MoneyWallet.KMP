@@ -67,7 +67,9 @@ import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
+import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -111,12 +113,22 @@ class SynchronizationWorker(
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper,
     private val fileManager: FileManager,
-    private val appServices: AppServices
+    private val appServices: AppServices,
+    private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor,
+    private val appTracerConfigurator: AppTracerConfigurator
 ) : BasicCoroutineWorker(context, workerParams, wdb) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
     private var showSyncResults = false
     private var showWithResultsOnly = false
+
+    override suspend fun doWork(): Result {
+        val crashReports = analyticsPreferenceAccessor.crashReportsFlow.first()
+        val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
+        appTracerConfigurator.init(crashReports, analyticReports)
+
+        return super.doWork()
+    }
 
     override val resultDataBuilder: Data.Builder
         get() = super.resultDataBuilder

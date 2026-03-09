@@ -172,19 +172,21 @@ actual val synchronizationModule = module {
     }
     worker {
         SynchronizationWorker(
-            get(),
-            get(),
-            get(),
-            get(named("GenericSync")),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get(),
-            get()
+            context = get(),
+            workerParams = get(),
+            syncService = get(),
+            authWrapper = get(named("GenericSync")),
+            purchaseService = get(),
+            httpClient = get(),
+            wdb = get(),
+            syncPreferenceAccessor = get(),
+            appPreferenceAccessor = get(),
+            dashboardStorage = get(),
+            widgetHelper = get(),
+            fileManager = get(),
+            appServices = get(),
+            analyticsPreferenceAccessor = get(),
+            appTracerConfigurator = get()
         )
     }
 }
