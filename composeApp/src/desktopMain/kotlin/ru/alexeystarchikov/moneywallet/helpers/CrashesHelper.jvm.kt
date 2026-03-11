@@ -41,6 +41,7 @@ actual object CrashesHelper {
             .toTypedArray()
 
         Log.e("CrashesHelper", "Logging response", throwable)
+        throwable.log(properties)
         MeasureSdk.sendCrashReport(throwable, properties)
 //        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
 //        Measure.trackHandledException(throwable)
@@ -85,6 +86,7 @@ actual object CrashesHelper {
             "CrashesHelper",
             properties.toList().joinToString("\n") { "${it.first}=${it.second}" })
         Log.e("CrashesHelper", "Logging error: ${throwable.message}", throwable)
+        throwable.log(properties)
         MeasureSdk.sendCrashReport(throwable, properties)
 //        Crashes.trackError(throwable, properties.filter { it.value.isNotBlank() }, logs)
 //        Measure.trackHandledException(throwable)
@@ -144,6 +146,11 @@ actual object CrashesHelper {
         properties["Response code"] = this.status.value.toString()
         properties["Response description"] = this.status.description
         properties["Request method"] = this.request.method.value
+    }
+
+    private fun Throwable.log(properties: MutableMap<String, String>) {
+        properties["stacktrace"] = this.stackTrace.joinToString("\n")
+        properties["javaClass"] = this.javaClass.name
     }
 
     fun MutableMap<String, String>.fillDeviceProperties() {
