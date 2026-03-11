@@ -1,13 +1,17 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.util.Log
+import com.microsoft.identity.common.java.nativeauth.providers.requests.NativeAuthRequest.Companion.toJsonString
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.client.statement.request
 import io.ktor.http.content.OutgoingContent
+import kotlinx.serialization.json.Json
 import sh.measure.android.Measure
+import sh.measure.android.MsrAttachment
 import sh.measure.android.attributes.AttributesBuilder
 import sh.measure.android.attributes.StringAttr
+import java.io.File
 
 actual object CrashesHelper {
     actual fun d(source: String, message: String, props: Map<String, String>?) {
@@ -56,9 +60,14 @@ actual object CrashesHelper {
             }
         )
         val description = buildDescription(throwable, properties)
+//        val file = File.createTempFile("msr", null)
+//        file.writeText(Json.encodeToString(properties))
         Measure.trackBugReport(
             description = description,
-            attributes = attributes
+            attributes = attributes,
+//            attachments = listOf(
+//                MsrAttachment("props", file.absolutePath, "text/plain")
+//            )
         )
     }
 
@@ -111,9 +120,14 @@ actual object CrashesHelper {
             }
         )
         val description = buildDescription(throwable, properties)
+//        val file = File.createTempFile("msr", null)
+//        file.writeText(Json.encodeToString(properties))
         Measure.trackBugReport(
             description = description,
-            attributes = attributes
+            attributes = attributes,
+//            attachments = listOf(
+//                MsrAttachment("props", file.absolutePath, "text/plain")
+//            )
         )
     }
 
