@@ -475,6 +475,7 @@ class ScheduledTransactionEditViewModel(
                     splitDataModelFactory.from(
                         it,
                         currency,
+                        transactionPreferenceAccessor.preserveDecimalsFlow.first(),
                         if (duplicate) SplitState.Add else SplitState.NoChanges
                     )
                 }

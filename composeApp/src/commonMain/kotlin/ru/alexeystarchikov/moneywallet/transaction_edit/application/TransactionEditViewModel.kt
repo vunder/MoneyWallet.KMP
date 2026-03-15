@@ -767,6 +767,7 @@ ${item.name}"""
                         splitDataModelFactory.from(
                             it,
                             currency,
+                            transactionPreferenceAccessor.preserveDecimalsFlow.first(),
                             if (duplicate) SplitState.Add else SplitState.NoChanges
                         )
                     }
@@ -870,6 +871,7 @@ ${item.name}"""
                                     )
                                 },
                                 currency,
+                                transactionPreferenceAccessor.preserveDecimalsFlow.first(),
                                 SplitState.Add
                             )
                         }

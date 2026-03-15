@@ -552,9 +552,10 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
                 any(),
+                any(),
                 any()
             )
-        } calls { (_: ScheduledSplit, _: Currency, state: SplitState) ->
+        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
             SplitDataModel(
                 state,
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
@@ -591,9 +592,10 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
                 any(),
+                any(),
                 any()
             )
-        } calls { (_: ScheduledSplit, _: Currency, state: SplitState) ->
+        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
             SplitDataModel(
                 state,
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
@@ -633,9 +635,10 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
                 any(),
+                any(),
                 any()
             )
-        } calls { (_: ScheduledSplit, _: Currency, state: SplitState) ->
+        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
             SplitDataModel(
                 state,
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
@@ -671,9 +674,10 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
                 any(),
+                any(),
                 any()
             )
-        } calls { (_: ScheduledSplit, _: Currency, state: SplitState) ->
+        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
             SplitDataModel(
                 state,
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)

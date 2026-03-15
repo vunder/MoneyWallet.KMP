@@ -2,10 +2,12 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.ProjectUiModel
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -19,11 +21,13 @@ import kotlin.uuid.Uuid
 
 class SplitDataModelFactoryImpl(
     private val database: IMoneyWalletDatabase,
-    private val categoryUiModelFactory: CategoryUiModelFactory
+    private val categoryUiModelFactory: CategoryUiModelFactory,
+    private val platform: Platform
 ) : SplitDataModelFactory {
     override suspend fun from(
         entity: ScheduledSplit,
         currency: Currency,
+        preserveDecimals: Boolean,
         withState: SplitState
     ): SplitDataModel {
         val c =
@@ -36,8 +40,8 @@ class SplitDataModelFactoryImpl(
             category = c,
             project = p,
             amount = entity.amount,
+            amountText = entity.amount.formatWith(platform, currency, preserveDecimals),
             memo = entity.memo ?: "",
-            currency = currency,
             state = withState
         )
     }
@@ -45,6 +49,7 @@ class SplitDataModelFactoryImpl(
     override suspend fun from(
         entity: Split,
         currency: Currency,
+        preserveDecimals: Boolean,
         withState: SplitState
     ): SplitDataModel {
         val c =
@@ -62,8 +67,8 @@ class SplitDataModelFactoryImpl(
             category = c,
             project = p,
             amount = entity.amount,
+            amountText = entity.amount.formatWith(platform, currency, preserveDecimals),
             memo = entity.memo ?: "",
-            currency = currency,
             state = withState
         )
     }
@@ -73,8 +78,8 @@ class SplitDataModelFactoryImpl(
         category: Category?,
         project: Project?,
         amount: BigDecimal,
+        amountText: String,
         memo: String,
-        currency: Currency,
         state: SplitState
     ) =
         SplitDataModel(
@@ -86,7 +91,7 @@ class SplitDataModelFactoryImpl(
                     ProjectUiModel(project.id, project.fullName ?: project.name)
                 else
                     null,
-                amount = Amount.ExpenseAmount(currency.amountToText(amount), amount),
+                amount = Amount.ExpenseAmount(amountText, amount),
                 memo = memo
             )
         )

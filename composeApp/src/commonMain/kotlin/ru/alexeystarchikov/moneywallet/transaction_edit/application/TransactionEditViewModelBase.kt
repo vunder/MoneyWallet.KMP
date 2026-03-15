@@ -457,6 +457,7 @@ abstract class TransactionEditViewModelBase(
                                     splitDataModelFactory.from(
                                         it,
                                         currency,
+                                        transactionPreferenceAccessor.preserveDecimalsFlow.first(),
                                         SplitState.Add
                                     )
                                 }

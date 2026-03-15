@@ -8,8 +8,14 @@ interface SplitDataModelFactory {
     suspend fun from(
         entity: ScheduledSplit,
         currency: Currency,
+        preserveDecimals: Boolean,
         withState: SplitState
     ): SplitDataModel
 
-    suspend fun from(entity: Split, currency: Currency, withState: SplitState): SplitDataModel
+    suspend fun from(
+        entity: Split,
+        currency: Currency,
+        preserveDecimals: Boolean,
+        withState: SplitState
+    ): SplitDataModel
 }
