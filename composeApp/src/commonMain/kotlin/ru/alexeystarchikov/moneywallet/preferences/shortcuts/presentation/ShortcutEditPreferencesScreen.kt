@@ -27,7 +27,6 @@ import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
-import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutEditViewModel
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
@@ -48,6 +47,8 @@ fun ShortcutEditPreferencesScreen(
     val shortText = remember { mutableStateOf(viewModel.shortText) }
     val longText = remember { mutableStateOf(viewModel.longText) }
     val account by viewModel.account.collectAsState(initial = null)
+    val accountName by viewModel.accountName.collectAsState(initial = "")
+    val accountBalance by viewModel.accountBalance.collectAsState(initial = "")
     val amountText = viewModel.amountText.collectAsState(initial = "?")
     val categoryText = viewModel.categoryText.collectAsState(initial = null)
     val receiverText = viewModel.receiverText.collectAsState(initial = null)
@@ -148,10 +149,8 @@ fun ShortcutEditPreferencesScreen(
             receiverText = receiverText,
             onReceiverChangeRequest = { onReceiverChangeRequest(viewModel.getReceiverId()) },
             onReceiverClear = { viewModel.setReceiverId(null) },
-            accountNameText = account?.first?.name ?: "",
-            accountBalanceText = account?.second?.amountToText(
-                account?.first?.balance ?: BigDecimal.zero()
-            ) ?: "",
+            accountNameText = accountName,
+            accountBalanceText = accountBalance,
             onAccountChangeRequest = { onAccountSelectRequest(viewModel.getAccountId()) },
             confirmedValue = confirmation,
             memoText = memoText,

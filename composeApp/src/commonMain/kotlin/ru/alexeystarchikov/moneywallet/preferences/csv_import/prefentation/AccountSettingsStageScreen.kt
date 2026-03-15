@@ -22,6 +22,8 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_database_import_from_csv_account_settings_message
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
@@ -41,7 +43,6 @@ fun AccountSettingsStageScreen(
     var amountDialog by remember { mutableStateOf(false) }
     var accountName by remember { mutableStateOf("") }
     var amountValue by remember { mutableStateOf(BigDecimal.ZERO) }
-    var amountCurrency by remember { mutableStateOf(emptyGuid()) }
     if (amountDialog) {
         val amountViewModel = koinViewModel<AmountViewModel>()
         amountViewModel.setup(
@@ -56,7 +57,8 @@ fun AccountSettingsStageScreen(
                 onAmountSelected = {
                     viewModel.setStartBalance(accountName, amountViewModel.getCurrentNumber())
                     amountDialog = false
-                })
+                }
+            )
         }
     }
 
@@ -89,10 +91,17 @@ fun AccountSettingsStageScreen(
                 onCurrencyChange = { viewModel.setAccountCurrency(item.sourceName, it) },
                 description = item.description,
                 onDescriptionChange = { viewModel.setAccountDescription(item.sourceName, it) },
-                balanceText = remember { mutableStateOf(item.currency.amountToText(item.startBalance)) },
+                balanceText = remember {
+                    mutableStateOf(
+                        item.startBalance.formatWith(
+                            currentPlatform,
+                            item.currency,
+                            true
+                        )
+                    )
+                },
                 onBalanceClick = {
                     accountName = item.sourceName
-                    amountCurrency = item.currency.id
                     amountValue = item.startBalance
                     amountDialog = true
                 },

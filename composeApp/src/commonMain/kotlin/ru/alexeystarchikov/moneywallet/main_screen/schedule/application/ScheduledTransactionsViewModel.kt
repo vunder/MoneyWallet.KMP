@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.delete
@@ -134,13 +135,9 @@ class ScheduledTransactionsViewModel(
      */
     val scheduleGroupsSource = combine(
         schedulesSource,
-        database.currencyRepo.mainCurrency.flatMapLatest { currency ->
-            transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
-                currency.setPreserveDecimals(preserveDecimals)
-                currency
-            }
-        }
-    ) { scheduledTransactions, mainCurrency ->
+        database.currencyRepo.mainCurrency,
+        transactionPrefsAccessor.preserveDecimalsFlow
+    ) { scheduledTransactions, mainCurrency, preserveDecimals ->
         val calendar = timeService.getLocalDate()
         val now = timeService.getLocalDate()
 
@@ -169,7 +166,7 @@ class ScheduledTransactionsViewModel(
             }
             .map {
                 val balanceValue = it.value.sumBigDecimal { i -> i.amount.value }
-                val balanceText = mainCurrency.amountToText(balanceValue)
+                val balanceText = balanceValue.formatWith(platform, mainCurrency, preserveDecimals)
                 when (it.key) {
                     1 -> ScheduleGroup.ExpiredGroup(balanceText, it.value.toImmutableList())
                     2 -> ScheduleGroup.ThisWeekGroup(balanceText, it.value.toImmutableList())

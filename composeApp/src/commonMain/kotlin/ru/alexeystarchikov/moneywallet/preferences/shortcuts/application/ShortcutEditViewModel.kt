@@ -18,12 +18,14 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -43,7 +45,8 @@ class ShortcutEditViewModel(
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val provider: ShortcutsProvider,
-    private val contactsReader: SystemContactsProvider
+    private val contactsReader: SystemContactsProvider,
+    private val platform: Platform,
 ) : ViewModel() {
     //    private val categoryId = savedStateHandle.getStateFlow<String?>("categoryId", null)
 //    .map { it?.toUUID() }
@@ -113,12 +116,22 @@ class ShortcutEditViewModel(
         .flatMapLatest { account ->
             database.currencyDao.byId(account.currencyId).filterNotNull().map { account to it }
         }
+    val accountName = account.map { it.first.name }
+    val accountBalance = combine(account, transactionPreferenceAccessor.preserveDecimalsFlow)
+    { (account, currency), preserveDecimals ->
+        account.balance.formatWith(
+            platform,
+            currency,
+            preserveDecimals
+        )
+    }
     val amountText = combine(
-        account,
+        account.map { it.second },
+        transactionPreferenceAccessor.preserveDecimalsFlow,
         savedStateHandle.getStateFlow("amount", BigDecimal.zero().convertToString())
             .map { it.convertToBigDecimal() }
-    ) { account, amount ->
-        account.second.amountToText(amount)
+    ) { currency, preserveDecimals, amount ->
+        amount.formatWith(platform, currency, preserveDecimals)
     }
     val receiverText = savedStateHandle.getStateFlow<String?>("receiverId", null)
         .map { it?.toUUID() }

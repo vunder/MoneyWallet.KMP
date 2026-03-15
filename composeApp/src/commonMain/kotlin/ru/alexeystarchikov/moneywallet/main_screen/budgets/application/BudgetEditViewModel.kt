@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.saveBudgetUpdated
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -91,16 +92,12 @@ class BudgetEditViewModel(
 
     fun setLimit(value: BigDecimal) = savedStateHandle.set("limit", value.convertToString())
     val limitText = combine(
-        database.currencyRepo.mainCurrency.flatMapLatest { currency ->
-            preferenceAccessor.preserveDecimalsFlow.map {
-                currency.setPreserveDecimals(it)
-                currency
-            }
-        },
+        database.currencyRepo.mainCurrency,
+        preferenceAccessor.preserveDecimalsFlow,
         savedStateHandle.getStateFlow("limit", BigDecimal.ZERO.convertToString())
             .map { it.convertToBigDecimal() }
-    ) { currency, amount ->
-        currency.amountToText(amount)
+    ) { currency, preserveDecimals, amount ->
+        amount.formatWith(platform, currency, preserveDecimals)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     // Categories
