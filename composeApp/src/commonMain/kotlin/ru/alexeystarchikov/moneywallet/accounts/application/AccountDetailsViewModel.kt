@@ -223,10 +223,13 @@ class AccountDetailsViewModel(
             val accountData = _accountFlow.first()
             var balance = accountData.first.balance ?: BigDecimal.zero()
             val groupTransactions = transactionPrefsAccessor.groupTransactionsFlow.first()
+            val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
 
             return@map if (groupTransactions)
                 pagingData.map {
                     val model = AccountTransactionUiModel.DataUiModel.from(
+                        platform,
+                        preserveDecimals,
                         it,
                         yearProvider,
                         dateProvider,
@@ -252,6 +255,8 @@ class AccountDetailsViewModel(
             else
                 pagingData.map {
                     val model = AccountTransactionUiModel.DataUiModel.from(
+                        platform,
+                        preserveDecimals,
                         it,
                         yearProvider,
                         dateProvider,

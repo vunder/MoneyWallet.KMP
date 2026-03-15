@@ -4,9 +4,11 @@ import androidx.compose.runtime.Stable
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -37,6 +39,8 @@ data class ProjectionUiModel(
 ) {
     companion object {
         fun from(
+            platform: Platform,
+            preserveDecimals: Boolean,
             details: TransactionDetails,
             yearProvider: (LocalDateTime) -> Int?,
             dateProvider: (LocalDateTime) -> String,
@@ -46,7 +50,8 @@ data class ProjectionUiModel(
             hasMemo: Boolean = true,
             hasTags: Boolean = true
         ): ProjectionUiModel {
-            val amountText = details.currency.amountToText(details.transaction.amount)
+            val amountText =
+                details.transaction.amount.formatWith(platform, details.currency, preserveDecimals)
 
             return ProjectionUiModel(
                 id = details.transaction.id,
