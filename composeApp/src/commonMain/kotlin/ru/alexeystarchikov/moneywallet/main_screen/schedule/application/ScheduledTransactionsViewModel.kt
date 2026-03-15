@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -212,7 +211,7 @@ class ScheduledTransactionsViewModel(
     }
 
     fun skip(scheduleId: Uuid, skipCount: Int) =
-        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+        viewModelScope.launch(Dispatchers.IO) {
             database.runInTransaction {
                 database.scheduledTransactionDao.get(scheduleId)?.let {
                     skip(it, database.scheduledTransactionDao.getOther(scheduleId), skipCount)
@@ -261,7 +260,7 @@ class ScheduledTransactionsViewModel(
     }
 
     fun postpone(id: Uuid, date: LocalDateTime) =
-        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+        viewModelScope.launch(Dispatchers.IO) {
             database.runInTransaction {
                 database.scheduledTransactionDao.get(id)?.let {
                     postpone(it, database.scheduledTransactionDao.getOther(id), date)
