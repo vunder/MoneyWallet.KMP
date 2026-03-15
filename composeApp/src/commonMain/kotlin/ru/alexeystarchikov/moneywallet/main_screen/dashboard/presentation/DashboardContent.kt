@@ -30,6 +30,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_add_24
@@ -65,6 +66,7 @@ import kotlin.uuid.Uuid
 @Composable
 fun DashboardContent(
     valuesState: State<DashboardValuesState>,
+    format: (BigDecimal) -> String,
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
     hasNoAccounts: State<Boolean>,
@@ -230,6 +232,7 @@ fun DashboardContent(
             item {
                 CardsContent(
                     state = valuesState,
+                    format = format,
                     onCardClick = onDashboardTransactions
                 )
             }
@@ -300,6 +303,7 @@ private fun PreviewDashboardScreen() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+            format = { "$$it" },
             schedules = persistentListOf(
                 ScheduleUiModel(id = Uuid.new()),
                 ScheduleUiModel(id = Uuid.new()),

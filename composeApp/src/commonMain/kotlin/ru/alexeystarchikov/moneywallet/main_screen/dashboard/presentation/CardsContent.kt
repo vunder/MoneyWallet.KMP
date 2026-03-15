@@ -8,9 +8,11 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.review_week_text
 import org.jetbrains.compose.resources.stringResource
@@ -25,15 +27,16 @@ import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 @Composable
 fun CardsContent(
     state: State<DashboardValuesState>,
+    format: (BigDecimal) -> String,
     onCardClick: (ReviewType) -> Unit
 ) {
     val windowSizeClass = currentWindowAdaptiveInfo().windowSizeClass
     val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
     Column(Modifier.fillMaxWidth()) {
         if (deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT || deviceConfiguration == DeviceConfiguration.TABLET_PORTRAIT) {
-            PortraitCards(state = state.value, onCardClick = onCardClick)
+            PortraitCards(state = state.value, format = format, onCardClick = onCardClick)
         } else {
-            LandscapeCards(state = state.value, onCardClick = onCardClick)
+            LandscapeCards(state = state.value, format = format, onCardClick = onCardClick)
         }
     }
 }
@@ -41,6 +44,7 @@ fun CardsContent(
 @Composable
 private fun PortraitCards(
     state: DashboardValuesState,
+    format: (BigDecimal) -> String,
     onCardClick: (ReviewType) -> Unit
 ) {
     Row(Modifier.fillMaxWidth()) {
@@ -51,14 +55,14 @@ private fun PortraitCards(
         IncomeCard(
             modifier = cardModifier,
             title = state.dailyTitle,
-            value = { state.currency.amountToText(di) },
+            value = { format(di) },
             onClick = { onCardClick(ReviewType.DayIncome) }
         )
         val de by animateBigDecimal(state.dailyExpense)
         ExpenseCard(
             modifier = cardModifier,
             title = state.dailyTitle,
-            value = { state.currency.amountToText(de) },
+            value = { format(de) },
             onClick = { onCardClick(ReviewType.DayExpense) }
         )
     }
@@ -71,14 +75,14 @@ private fun PortraitCards(
         IncomeCard(
             modifier = cardModifier,
             title = stringResource(Res.string.review_week_text, state.weekNumber),
-            value = { state.currency.amountToText(wi) },
+            value = { format(wi) },
             onClick = { onCardClick(ReviewType.WeekIncome) }
         )
         val we by animateBigDecimal(state.weeklyExpense)
         ExpenseCard(
             modifier = cardModifier,
             title = stringResource(Res.string.review_week_text, state.weekNumber),
-            value = { state.currency.amountToText(we) },
+            value = { format(we) },
             onClick = { onCardClick(ReviewType.WeekExpense) }
         )
     }
@@ -91,14 +95,14 @@ private fun PortraitCards(
         IncomeCard(
             modifier = cardModifier,
             title = state.monthTitle,
-            value = { state.currency.amountToText(mi) },
+            value = { format(mi) },
             onClick = { onCardClick(ReviewType.MonthIncome) }
         )
         val me by animateBigDecimal(state.monthlyExpense)
         ExpenseCard(
             modifier = cardModifier,
             title = state.monthTitle,
-            value = { state.currency.amountToText(me) },
+            value = { format(me) },
             onClick = { onCardClick(ReviewType.MonthExpense) }
         )
     }
@@ -112,14 +116,14 @@ private fun PortraitCards(
             IncomeCard(
                 modifier = cardModifier,
                 title = state.yearlyTitle,
-                value = { state.currency.amountToText(yi) },
+                value = { format(yi) },
                 onClick = { onCardClick(ReviewType.YearIncome) }
             )
             val ye by animateBigDecimal(state.yearlyExpense)
             ExpenseCard(
                 modifier = cardModifier,
                 title = state.yearlyTitle,
-                value = { state.currency.amountToText(ye) },
+                value = { format(ye) },
                 onClick = { onCardClick(ReviewType.YearExpense) }
             )
         }
@@ -128,7 +132,7 @@ private fun PortraitCards(
     val t by animateBigDecimal(state.total)
     TotalCard(
         modifier = Modifier.padding(8.dp),
-        value = { state.currency.amountToText(t) },
+        value = { format(t) },
         onClick = { onCardClick(ReviewType.Total) }
     )
 }
@@ -136,6 +140,7 @@ private fun PortraitCards(
 @Composable
 private fun LandscapeCards(
     state: DashboardValuesState,
+    format: (BigDecimal) -> String,
     onCardClick: (ReviewType) -> Unit
 ) {
     Row(Modifier.fillMaxWidth()) {
@@ -146,21 +151,21 @@ private fun LandscapeCards(
         IncomeCard(
             modifier = cardModifier,
             title = state.dailyTitle,
-            value = { state.currency.amountToText(di) },
+            value = { format(di) },
             onClick = { onCardClick(ReviewType.DayIncome) }
         )
         val wi by animateBigDecimal(state.weeklyIncome)
         IncomeCard(
             modifier = cardModifier,
             title = stringResource(Res.string.review_week_text, state.weekNumber),
-            value = { state.currency.amountToText(wi) },
+            value = { format(wi) },
             onClick = { onCardClick(ReviewType.WeekIncome) }
         )
         val mi by animateBigDecimal(state.monthlyIncome)
         IncomeCard(
             modifier = cardModifier,
             title = state.monthTitle,
-            value = { state.currency.amountToText(mi) },
+            value = { format(mi) },
             onClick = { onCardClick(ReviewType.MonthIncome) }
         )
     }
@@ -173,21 +178,21 @@ private fun LandscapeCards(
         ExpenseCard(
             modifier = cardModifier,
             title = state.dailyTitle,
-            value = { state.currency.amountToText(de) },
+            value = { format(de) },
             onClick = { onCardClick(ReviewType.DayExpense) }
         )
         val we by animateBigDecimal(state.weeklyExpense)
         ExpenseCard(
             modifier = cardModifier,
             title = stringResource(Res.string.review_week_text, state.weekNumber),
-            value = { state.currency.amountToText(we) },
+            value = { format(we) },
             onClick = { onCardClick(ReviewType.WeekExpense) }
         )
         val me by animateBigDecimal(state.monthlyExpense)
         ExpenseCard(
             modifier = cardModifier,
             title = state.monthTitle,
-            value = { state.currency.amountToText(me) },
+            value = { format(me) },
             onClick = { onCardClick(ReviewType.MonthExpense) }
         )
     }
@@ -201,14 +206,14 @@ private fun LandscapeCards(
             IncomeCard(
                 modifier = cardModifier,
                 title = state.yearlyTitle,
-                value = { state.currency.amountToText(yi) },
+                value = { format(yi) },
                 onClick = { onCardClick(ReviewType.YearIncome) }
             )
             val ye by animateBigDecimal(state.yearlyExpense)
             ExpenseCard(
                 modifier = cardModifier,
                 title = state.yearlyTitle,
-                value = { state.currency.amountToText(ye) },
+                value = { format(ye) },
                 onClick = { onCardClick(ReviewType.YearExpense) }
             )
         }
@@ -217,7 +222,7 @@ private fun LandscapeCards(
     val t by animateBigDecimal(state.total)
     TotalCard(
         modifier = Modifier.padding(8.dp),
-        value = { state.currency.amountToText(t) },
+        value = { format(t) },
         onClick = { onCardClick(ReviewType.Total) }
     )
 }
@@ -227,7 +232,10 @@ private fun LandscapeCards(
 private fun PreviewPortraitCards() {
     AppTheme {
         Column {
-            PortraitCards(state = DashboardValuesState.Empty, onCardClick = {})
+            PortraitCards(
+                state = DashboardValuesState.Empty,
+                format = { "$$it" },
+                onCardClick = {})
         }
     }
 }
@@ -237,7 +245,10 @@ private fun PreviewPortraitCards() {
 private fun PreviewLandscapeCards() {
     AppTheme {
         Column {
-            LandscapeCards(state = DashboardValuesState.Empty, onCardClick = {})
+            LandscapeCards(
+                state = DashboardValuesState.Empty,
+                format = { "$$it" },
+                onCardClick = {})
         }
     }
 }

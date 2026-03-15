@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room.RoomRawQuery
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
@@ -30,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -38,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.time.Instant
 
@@ -48,7 +51,8 @@ class DashboardViewModel(
     transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
-    private val platform: Platform
+    private val platform: Platform,
+    private val transactionPreferences: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val dailyFormat = LocalDate.Format {
         day()
@@ -70,6 +74,8 @@ class DashboardViewModel(
         char('.')
         year()
     }
+    private var mainCurrency = Currency.UNKNOWN
+    private var preserveDecimals = true
 
     private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
     private val _currentDate = savedStateHandle.getStateFlow(
@@ -83,10 +89,7 @@ class DashboardViewModel(
         appPreferenceAccessor.yearlyDashboardValuesFlow
     ) { currency, preserveDecimals, showYearlyValues ->
         currency.setPreserveDecimals(preserveDecimals)
-        _valuesState.value.copy(
-            currency = currency,
-            showAnnualValue = showYearlyValues
-        )
+        _valuesState.value.copy(showAnnualValue = showYearlyValues)
     }
         .map { state ->
             val today = currentLocalDateTime().date
@@ -296,6 +299,9 @@ class DashboardViewModel(
         }
     }
 
+    fun format(value: BigDecimal): String =
+        value.formatWith(platform, mainCurrency, preserveDecimals)
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
             combine(_currentDate, appPreferenceAccessor.yearlyDashboardValuesMonthFlow) { _, _ -> }
@@ -306,6 +312,12 @@ class DashboardViewModel(
                     )
                     updateValues(forceUpdate = false)
                 }
+        }
+        viewModelScope.launch {
+            database.currencyRepo.mainCurrency.collect { mainCurrency = it }
+        }
+        viewModelScope.launch {
+            transactionPreferences.preserveDecimalsFlow.collect { preserveDecimals = it }
         }
     }
 }

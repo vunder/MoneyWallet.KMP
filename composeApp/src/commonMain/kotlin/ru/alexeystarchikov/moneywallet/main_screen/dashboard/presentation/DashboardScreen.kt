@@ -51,6 +51,7 @@ fun DashboardScreen(
 
     DashboardContent(
         valuesState = dashboardValues,
+        format = remember { dashboardViewModel::format },
         schedules = filteredSchedules,
         budgets = filteredBudgets,
         hasNoAccounts = noAccounts,
