@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -166,6 +167,7 @@ class ProjectionViewModel(
         val currencies = mutableMapOf<Uuid, Currency>()
         val rates = mutableMapOf<Uuid, Double>()
         val mainCurrency = database.currencyRepo.mainCurrency.first()
+        val preserveDecimals = transactionPreferenceAccessor.preserveDecimalsFlow.first()
 
         var prevDate =
             scheduledTransactions.minOfOrNull { it.transaction.nextPayDate }?.date?.atTime(0, 0)
@@ -257,9 +259,13 @@ class ProjectionViewModel(
                             item.transaction.memo,
                             item.transaction.nextPayDate
                         ) ?: "",
-                        amount = mainCurrency.amountToText(item.transaction.amount),
+                        amount = item.transaction.amount.formatWith(
+                            platform,
+                            mainCurrency,
+                            preserveDecimals
+                        ),
                         account = item.accountName ?: "[unknown]",
-                        balance = mainCurrency.amountToText(balance)
+                        balance = balance.formatWith(platform, mainCurrency, preserveDecimals)
                     )
                 }
                 val groupAmount = group.value.sumBigDecimal {
@@ -269,8 +275,8 @@ class ProjectionViewModel(
                 }
                 val projectionGroup = ProjectionGroup(
                     monthTitle = groupDateFormat.format(group.value[0].transaction.nextPayDate),
-                    amount = mainCurrency.amountToText(groupAmount),
-                    balance = mainCurrency.amountToText(balance)
+                    amount = groupAmount.formatWith(platform, mainCurrency, preserveDecimals),
+                    balance = balance.formatWith(platform, mainCurrency, preserveDecimals)
                 )
                 projectionGroup to projectionTransactions
             }
@@ -300,6 +306,7 @@ class ProjectionViewModel(
         val currencies = mutableMapOf<Uuid, Currency>()
         val rates = mutableMapOf<Uuid, Double>()
         val mainCurrency = database.currencyRepo.mainCurrency.first()
+        val preserveDecimals = transactionPreferenceAccessor.preserveDecimalsFlow.first()
 
         val total = scheduledTransactions
             .onEach { item ->
@@ -319,8 +326,8 @@ class ProjectionViewModel(
             }
 
         return ProjectionSummaryModel(
-            total = mainCurrency.amountToText(total),
-            balance = mainCurrency.amountToText(balance.add(total))
+            total = total.formatWith(platform, mainCurrency, preserveDecimals),
+            balance = balance.add(total).formatWith(platform, mainCurrency, preserveDecimals)
         )
     }
 
