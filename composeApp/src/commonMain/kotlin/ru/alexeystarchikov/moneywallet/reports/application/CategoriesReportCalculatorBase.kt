@@ -9,6 +9,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.toInt
 import ru.alexeystarchikov.moneywallet.extensions.zero
@@ -42,6 +43,7 @@ abstract class CategoriesReportCalculatorBase(
             return ReportCalculationResult()
 
         val currency = getCurrency()
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
         //Categories
         val categories =
             (configuration.categories?.let { database.categoryDao.getList(it).first() }
@@ -129,14 +131,15 @@ abstract class CategoriesReportCalculatorBase(
         //Summing subcategories
         items.forEach { item ->
             item.valueWithChildren = sumSubcategories(item, items, categories, 0)
-            item.valueWithChildrenText = currency.amountToText(item.valueWithChildren)
+            item.valueWithChildrenText =
+                item.valueWithChildren.formatWith(platform, currency, preserveDecimals)
             item.countWithChildren = countSubcategories(item, items, categories, 0)
             if (!splitCategories) {
                 //Only root categories. To view sum with children reassigning value
                 item.Value = item.valueWithChildren
                 item.count = item.countWithChildren
             }
-            item.ValueText = currency.amountToText(item.Value)
+            item.ValueText = item.Value.formatWith(platform, currency, preserveDecimals)
         }
 
         //Removing items with zero values
@@ -189,7 +192,10 @@ abstract class CategoriesReportCalculatorBase(
         //Calculating total value
         val totalValue = items.sumBigDecimal { x -> x.Value }
 
-        return ReportCalculationResult(items, currency.amountToText(totalValue))
+        return ReportCalculationResult(
+            items,
+            totalValue.formatWith(platform, currency, preserveDecimals)
+        )
     }
 
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {

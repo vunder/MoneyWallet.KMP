@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -61,6 +62,7 @@ class DynamicsInCategoriesReportCalculator(
             return ReportCalculationResult()
 
         val currency = getCurrency()
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
         //Date range
         val dates = getDateRange()
         val reportFirstDate = dates[0]
@@ -150,7 +152,7 @@ class DynamicsInCategoriesReportCalculator(
                     title = sdf.format(itemStartDate),
                     date = itemStartDate,
                     value = sum,
-                    valueText = currency.amountToText(sum),
+                    valueText = sum.formatWith(platform, currency, preserveDecimals),
                     percentageChangeText =
                         if (change.isZero)
                             ""
@@ -160,7 +162,11 @@ class DynamicsInCategoriesReportCalculator(
                         if (change.isZero)
                             ""
                         else
-                            signText + currency.amountToText(change.value),
+                            signText + change.value.formatWith(
+                                platform,
+                                currency,
+                                preserveDecimals
+                            ),
                     isPositive = change.isPositive,
                     id = categoryId
                 )
@@ -191,7 +197,6 @@ class DynamicsInCategoriesReportCalculator(
             .applyConfirmationFilter()
             .applyTagsFilter()
             .append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
-        val transactionsConditions = transactionsQueryBuilder.build()
 
         val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
             .append("(Split.CategoryCategoryID=?)")
@@ -202,7 +207,6 @@ class DynamicsInCategoriesReportCalculator(
             .applyProjectsFilter("Split")
             .applyConfirmationFilter()
             .applyTagsFilter()
-        val splitConditions = splitsQueryBuilder.build()
 
         val startDate = chartItem.Date
         val endDate = increaseDate(chartItem.Date.date, getFrequency()).atTime(0, 0)

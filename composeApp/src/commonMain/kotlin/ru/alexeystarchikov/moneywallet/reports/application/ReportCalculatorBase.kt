@@ -31,7 +31,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 abstract class ReportCalculatorBase(
     protected val configuration: ReportConfiguration,
     protected val database: IMoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor,
+    protected val preferenceAccessor: TransactionPreferenceAccessor,
     protected val platform: Platform
 ) : ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Months3

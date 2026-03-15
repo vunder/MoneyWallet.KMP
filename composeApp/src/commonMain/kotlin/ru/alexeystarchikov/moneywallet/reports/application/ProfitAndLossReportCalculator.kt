@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
@@ -11,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.toInt
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -40,6 +42,7 @@ class ProfitAndLossReportCalculator(
             return ReportCalculationResult()
 
         val currency = getCurrency()
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
         //Date range
         val dates = getDateRange()
         val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
@@ -158,11 +161,11 @@ class ProfitAndLossReportCalculator(
                     title = sdf.format(dates[0]),
                     date = dates[0],
                     value = totalSum,
-                    valueText = currency.amountToText(totalSum),
+                    valueText = totalSum.formatWith(platform, currency, preserveDecimals),
                     profit = psum,
-                    profitText = currency.amountToText(psum),
+                    profitText = psum.formatWith(platform, currency, preserveDecimals),
                     loss = lsum,
-                    lossText = currency.amountToText(lsum),
+                    lossText = lsum.formatWith(platform, currency, preserveDecimals),
                 )
                 items.add(item)
             }
@@ -173,7 +176,10 @@ class ProfitAndLossReportCalculator(
         //Calculating total value
         val totalValue = items.sumBigDecimal { x -> x.Value }
 
-        return ReportCalculationResult(items, currency.amountToText(totalValue))
+        return ReportCalculationResult(
+            items,
+            totalValue.formatWith(platform, currency, preserveDecimals)
+        )
     }
 
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {

@@ -11,6 +11,7 @@ import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifyNoMoreCalls
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -70,7 +71,9 @@ class AccountBalanceReportCalculatorUnitTest {
             every { currencyDao } returns currencyDaoMock
         }
 
-        preferenceAccessorMock = mock()
+        preferenceAccessorMock = mock {
+            every { preserveDecimalsFlow } returns flowOf(true)
+        }
         platformMock = mock()
 
         sut = AccountBalanceReportCalculator(

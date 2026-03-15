@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
@@ -10,6 +11,7 @@ import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
@@ -41,6 +43,7 @@ class NetWorthReportCalculator(
             return ReportCalculationResult()
 
         val currency = getCurrency()
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
         //Date range
         val dates = getDateRange()
         val reportFirstDate = dates[0]
@@ -148,7 +151,7 @@ class NetWorthReportCalculator(
                     date = dates[0],
                     value = sum,
                     title = sdf.format(dates[0]),
-                    valueText = currency.amountToText(sum),
+                    valueText = sum.formatWith(platform, currency, preserveDecimals),
                     percentageChangeText =
                         if (change.isZero)
                             ""
@@ -158,7 +161,11 @@ class NetWorthReportCalculator(
                         if (change.isZero)
                             ""
                         else
-                            signText + currency.amountToText(change.value),
+                            signText + change.value.formatWith(
+                                platform,
+                                currency,
+                                preserveDecimals
+                            ),
                     isPositive = change.isPositive
                 )
                 items.add(item)
