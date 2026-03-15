@@ -51,7 +51,9 @@ class TransactionsListViewModelUnitTest {
             every { transactionOperationsFlow } returns flowOf(TransactionOperations.None)
         }
 
-        transactionPrefsAccessorMock = mock()
+        transactionPrefsAccessorMock = mock {
+            every { preserveDecimalsFlow } returns flowOf(true)
+        }
 
         val currencyDaoMock = mock<CurrencyDao> {
             every { observeAll() } returns flowOf(emptyList())

@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -244,10 +245,11 @@ class TransactionsListViewModel(
 
     val selectedAmountText = combine(
         database.currencyRepo.mainCurrency,
-        _selectedIds
-    ) { currency, ids ->
+        _selectedIds,
+        transactionPrefsAccessor.preserveDecimalsFlow
+    ) { currency, ids, preserveDecimals ->
         val amount = database.transactionDao.sumTransactions(ids.map { it.toUUID() })
-        currency.amountToText(amount)
+        amount.formatWith(platform, currency, preserveDecimals)
     }
 
     val filterPanelText = commonParameters
@@ -258,10 +260,11 @@ class TransactionsListViewModel(
                 val filters = paramsToFilters(it)
                 combine(
                     database.currencyRepo.mainCurrency,
+                    transactionPrefsAccessor.preserveDecimalsFlow,
                     database.transactionDao.getReviewSum(filters),
                     database.transactionDao.getReviewCount(filters)
-                ) { currency, amount, count ->
-                    currency.amountToText(amount) to count
+                ) { currency, preserveDecimals, amount, count ->
+                    amount.formatWith(platform, currency, preserveDecimals) to count
                 }
             }
         }
