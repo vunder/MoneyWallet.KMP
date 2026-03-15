@@ -30,7 +30,7 @@ class DebitCardDetailsUseCaseUnitTest {
     private lateinit var sut: DebitCardDetailsUseCase
     private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
-        Currency(suffix = "!", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
+        Currency(suffix = "!", isPrefix = true, isMain = true)
 
     @BeforeTest
     fun setup() {
@@ -47,10 +47,10 @@ class DebitCardDetailsUseCaseUnitTest {
                     any(),
                     any()
                 )
-            } calls { (value: Double, _: Int) -> value.toString(0) }
+            } calls { (value: Double, _: Int?) -> value.toString(0) }
         }
         transactionPreferencesMock = mock {
-            every { preserveDecimalsFlow } returns flowOf(true)
+            every { preserveDecimalsFlow } returns flowOf(false)
         }
 
         sut = DebitCardDetailsUseCase(databaseMock, platformMock, transactionPreferencesMock)

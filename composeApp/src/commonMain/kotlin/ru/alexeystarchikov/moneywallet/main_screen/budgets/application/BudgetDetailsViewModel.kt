@@ -85,21 +85,13 @@ class BudgetDetailsViewModel(
         .flatMapLatest { database.budgetDao.getLive(it) }
         .filterNotNull()
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
-    private val _mainCurrencyFlow = database.currencyRepo.mainCurrency
-        .flatMapLatest { currency ->
-            preferenceAccessor.preserveDecimalsFlow.map {
-                currency.setPreserveDecimals(it)
-                currency
-            }
-        }
-        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
     val budgetId get() = _budgetIdFlow.value.toUUID()
 
     val budgetInfo = combine(
         _budgetFlow,
         _dateFlow,
-        _mainCurrencyFlow,
+        database.currencyRepo.mainCurrency,
         preferenceAccessor.preserveDecimalsFlow
     ) { b, date, mainCurrency, preserveDecimals ->
         val history = database.budgetDao.changes(b.id, date)
@@ -140,7 +132,7 @@ class BudgetDetailsViewModel(
                         && old.endDate == new.endDate
             },
         _dateFlow,
-        _mainCurrencyFlow,
+        database.currencyRepo.mainCurrency,
         preferenceAccessor.dateFormatFlow
     ) { budget, date, mainCurrency, dateFormat ->
         getStatistics(budget, mainCurrency, date, dateFormat).toImmutableList()
@@ -204,10 +196,6 @@ class BudgetDetailsViewModel(
             }).flow
                 .map {
                     it
-                        .map { x ->
-                            x.currency.setPreserveDecimals(preserveDecimals)
-                            x
-                        }
                         .map { transactionDetails ->
                             TransactionUiModel.DataUiModel.from(
                                 transactionDetails,

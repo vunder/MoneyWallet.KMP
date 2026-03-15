@@ -64,7 +64,7 @@ class AccountUiModelFactoryImplUnitTest {
                     any(),
                     any()
                 )
-            } calls { (value: Double, _: Int) -> value.toString() }
+            } calls { (value: Double, _: Int?) -> value.toString() }
         }
         preferencesMock = mock {
             every { preserveDecimalsFlow } returns flowOf(true)

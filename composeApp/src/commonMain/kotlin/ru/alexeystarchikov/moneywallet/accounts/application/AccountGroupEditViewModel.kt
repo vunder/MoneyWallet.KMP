@@ -24,7 +24,6 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountGroupEditError
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -45,19 +44,14 @@ class AccountGroupEditViewModel(
     private val database: IMoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
     preferenceAccessor: ApplicationPreferenceAccessor,
-    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _idFlow = MutableStateFlow(emptyGuid())
     private val _accounts = savedStateHandle.getStateFlow<List<String>>("accounts", emptyList())
-    private val _currencies = combine(
-        database.currencyRepo.observeAll,
-        transactionPreferenceAccessor.preserveDecimalsFlow
-    ) { list, preserveDecimals ->
-        list
-            .onEach { it.setPreserveDecimals(preserveDecimals) }
-            .associateBy { it.id }
-    }.shareIn(viewModelScope, SharingStarted.Lazily, 1)
+    private val _currencies =
+        database.currencyRepo.observeAll
+            .map { list -> list.associateBy { it.id } }
+            .shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
     private val _errorsChannel = Channel<AccountGroupEditError>()
     val errors = _errorsChannel.receiveAsFlow()

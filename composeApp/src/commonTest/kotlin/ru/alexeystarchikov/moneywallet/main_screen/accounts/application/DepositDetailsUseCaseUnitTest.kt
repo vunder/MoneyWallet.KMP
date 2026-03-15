@@ -32,7 +32,7 @@ class DepositDetailsUseCaseUnitTest {
     private lateinit var sut: DepositDetailsUseCase
     private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
-        Currency(suffix = "$", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
+        Currency(suffix = "$", isPrefix = true, isMain = true)
 
     @BeforeTest
     fun setup() {
@@ -53,7 +53,7 @@ class DepositDetailsUseCaseUnitTest {
                     any(),
                     any()
                 )
-            } calls { (value: Double, digits: Int) -> value.toString(digits) }
+            } calls { (value: Double, digits: Int?) -> value.toString(digits ?: 0) }
         }
         transactionPreferencesMock = mock {
             every { preserveDecimalsFlow } returns flowOf(true)

@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -52,7 +51,6 @@ class AccountListViewModelUnitTest {
 
     private lateinit var accountDaoMock: AccountDao
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
-    private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var dashboardTotalsStorageMock: DashboardTotalsStorage
     private lateinit var accountUiModelFactoryMock: AccountUiModelFactory
     private lateinit var widgetHelperMock: WidgetHelper
@@ -86,9 +84,6 @@ class AccountListViewModelUnitTest {
         }
 
         _preserveDecimalsFlow = MutableStateFlow(false)
-        transactionPrefsAccessorMock = mock {
-            every { preserveDecimalsFlow } returns _preserveDecimalsFlow
-        }
 
         dashboardTotalsStorageMock = mock {
             everySuspend { reset() } returns Unit
@@ -115,7 +110,6 @@ class AccountListViewModelUnitTest {
         sut = AccountListViewModel(
             databaseMock,
             applicationPrefsAccessorMock,
-            transactionPrefsAccessorMock,
             dashboardTotalsStorageMock,
             accountUiModelFactoryMock,
             widgetHelperMock,

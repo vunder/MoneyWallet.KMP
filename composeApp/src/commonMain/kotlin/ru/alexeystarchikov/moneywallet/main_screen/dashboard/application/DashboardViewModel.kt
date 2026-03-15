@@ -48,7 +48,6 @@ import kotlin.time.Instant
 class DashboardViewModel(
     private val database: IMoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
-    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val platform: Platform,
@@ -83,14 +82,8 @@ class DashboardViewModel(
         dateFormat.format(currentLocalDateTime().date)
     ).onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
 
-    private val _initialDashboardState = combine(
-        database.currencyRepo.mainCurrency,
-        transactionPreferenceAccessor.preserveDecimalsFlow,
-        appPreferenceAccessor.yearlyDashboardValuesFlow
-    ) { currency, preserveDecimals, showYearlyValues ->
-        currency.setPreserveDecimals(preserveDecimals)
-        _valuesState.value.copy(showAnnualValue = showYearlyValues)
-    }
+    private val _initialDashboardState = appPreferenceAccessor.yearlyDashboardValuesFlow
+        .map { _valuesState.value.copy(showAnnualValue = it) }
         .map { state ->
             val today = currentLocalDateTime().date
             val dailyText = dailyFormat.format(today)

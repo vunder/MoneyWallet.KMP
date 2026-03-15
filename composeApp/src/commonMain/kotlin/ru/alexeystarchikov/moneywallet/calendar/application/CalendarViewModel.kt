@@ -78,7 +78,6 @@ class CalendarViewModel(
                                 { overdueCalculator(today, it) }
 
                             list.map {
-                                it.currency.setPreserveDecimals(preserveDecimals)
                                 ScheduleUiModel.from(
                                     it,
                                     it.transaction.amount.formatWith(
@@ -105,7 +104,6 @@ class CalendarViewModel(
                             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
                             list.map {
-                                it.currency.setPreserveDecimals(preserveDecimals)
                                 TransactionUiModel.DataUiModel.from(
                                     it,
                                     it.transaction.amount.formatWith(

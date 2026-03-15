@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
@@ -45,7 +44,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
     private val mDatabase: MoneyWalletDatabase by inject()
 
     private val appPreferenceAccessor: ApplicationPreferenceAccessor by inject()
-    private val trnPreferenceAccessor: TransactionPreferenceAccessor by inject()
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor by inject()
     private val syncStatusProvider: SynchronizationStatusProvider by inject()
     private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor by inject()
@@ -169,7 +167,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     mDatabase,
                     appPreferenceAccessor,
                     syncPreferenceAccessor,
-                    trnPreferenceAccessor,
                     dashboardTotalsStorage,
                     currentPlatform,
                     widgetHelper,

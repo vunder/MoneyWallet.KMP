@@ -141,12 +141,6 @@ abstract class TransactionEditViewModelBase(
     }
         .flatMapLatest { account ->
             database.currencyDao.byId(account.currencyId)
-                .flatMapLatest { currency ->
-                    transactionPreferenceAccessor.preserveDecimalsFlow.map { preserveDecimals ->
-                        currency?.setPreserveDecimals(preserveDecimals)
-                        currency
-                    }
-                }
                 .map { account to (it ?: Currency.UNKNOWN) }
         }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
@@ -233,9 +227,8 @@ abstract class TransactionEditViewModelBase(
         } else if (accountId != null) {
             val otherAccount = database.accountRepo.allWithBalance.first()
                 .first { it.id == accountId }
-            val currency = database.currencyRepo.observeAll.first()
-                .first { it.id == otherAccount.currencyId }
-            currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
+            val currency =
+                database.currencyRepo.observeAll.first().first { it.id == otherAccount.currencyId }
             CategoryData.Transfer(
                 AccountUiModel.GenericAccountUiModel(
                     id = otherAccount.id,
@@ -449,7 +442,6 @@ abstract class TransactionEditViewModelBase(
                         val splits = database.transactionDao.getSplits(transaction.id)
                         val currency = database.currencyDao.getForAccount(transaction.accountId)
                             ?: Currency.UNKNOWN
-                        currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
                         if (splits.isNotEmpty()) {
                             clearSplits()
                             _splits.update {

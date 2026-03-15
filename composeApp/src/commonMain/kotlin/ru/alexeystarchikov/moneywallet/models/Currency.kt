@@ -2,14 +2,8 @@ package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.Ignore
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.extensions.roundBy
-import ru.alexeystarchikov.moneywallet.extensions.toDouble
-import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import kotlin.uuid.Uuid
 
@@ -42,8 +36,8 @@ data class Currency(
     @ColumnInfo(name = "IsMain")
     var isMain: Boolean = false
 ) : SyncModel() {
-    @Ignore
-    private var preserveDecimals = true
+//    @Ignore
+//    private var preserveDecimals = true
 
     constructor(
         name: String,
@@ -61,31 +55,31 @@ data class Currency(
         isMain = main
     )
 
-    fun amountToText(amount: BigDecimal?, addSuffix: Boolean = true): String {
-        val amountValue = amount ?: BigDecimal.zero()
-        val stringAmount = StringBuilder(
-            currentPlatform.formatNumber(
-                try {
-                    amountValue.roundBy(digits).toDouble()
-                } catch (e: Throwable) {
-                    amountValue.toDouble()
-                },
-                if (preserveDecimals) digits else null
-            )
-        )
-        if (addSuffix) {
-            if (isPrefix) {
-                stringAmount.insert(0, suffix)
-            } else {
-                stringAmount.append(suffix)
-            }
-        }
-        return stringAmount.toString()
-    }
-
-    fun setPreserveDecimals(value: Boolean) {
-        preserveDecimals = value
-    }
+//    fun amountToText(amount: BigDecimal?, addSuffix: Boolean = true): String {
+//        val amountValue = amount ?: BigDecimal.zero()
+//        val stringAmount = StringBuilder(
+//            currentPlatform.formatNumber(
+//                try {
+//                    amountValue.roundBy(digits).toDouble()
+//                } catch (e: Throwable) {
+//                    amountValue.toDouble()
+//                },
+//                if (preserveDecimals) digits else null
+//            )
+//        )
+//        if (addSuffix) {
+//            if (isPrefix) {
+//                stringAmount.insert(0, suffix)
+//            } else {
+//                stringAmount.append(suffix)
+//            }
+//        }
+//        return stringAmount.toString()
+//    }
+//
+//    fun setPreserveDecimals(value: Boolean) {
+//        preserveDecimals = value
+//    }
 
     val isValid: Boolean
         get() = !(

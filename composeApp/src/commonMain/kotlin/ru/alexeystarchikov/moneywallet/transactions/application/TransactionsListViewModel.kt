@@ -201,12 +201,6 @@ class TransactionsListViewModel(
                 pagingSourceFactory = { database.transactionDao.getReviewTransactions(it) }
             ).flow
                 .map { pagingData ->
-                    pagingData.map { x ->
-                        x.currency.setPreserveDecimals(preserveDecimals)
-                        x
-                    }
-                }
-                .map { pagingData ->
                     return@map if (groupTransactions)
                         pagingData.map { x ->
                             TransactionUiModel.DataUiModel.from(

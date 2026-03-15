@@ -56,7 +56,6 @@ class ExportToDataViewModel(
     private val database: IMoneyWalletDatabase,
     private val exportPreferenceAccessor: DataExportPreferenceAccessor,
     appPreferenceAccessor: ApplicationPreferenceAccessor,
-    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory,
     private val fileManager: FileManager
@@ -93,15 +92,8 @@ class ExportToDataViewModel(
 
     val accounts = combine(
         database.accountRepo.allWithBalance,
-        transactionPreferenceAccessor.preserveDecimalsFlow
-            .flatMapLatest { preserveDecimals ->
-                database.currencyRepo.observeAll
-                    .map { list ->
-                        list
-                            .onEach { it.setPreserveDecimals(preserveDecimals) }
-                            .associateBy { it.id }
-                    }
-            },
+        database.currencyRepo.observeAll
+            .map { list -> list.associateBy { it.id } },
         appPreferenceAccessor.showClosedAccountsFlow
     ) { accounts, currencies, showClosedAccounts ->
         accounts
@@ -282,7 +274,7 @@ class ExportToDataViewModel(
                         SystemFileSystem.delete(Path(exportFolder, filename))
                     _dataExportStateFlow.update { DataExportState.None }
                 }
-            } catch (e: CancellationException) {
+            } catch (_: CancellationException) {
                 if (SystemFileSystem.exists(Path(exportFolder, filename)))
                     SystemFileSystem.delete(Path(exportFolder, filename))
                 _dataExportStateFlow.update { DataExportState.None }
@@ -395,7 +387,7 @@ class ExportToDataViewModel(
                         SystemFileSystem.delete(Path(exportFolder, filename))
                     _dataExportStateFlow.update { DataExportState.None }
                 }
-            } catch (e: CancellationException) {
+            } catch (_: CancellationException) {
                 if (SystemFileSystem.exists(Path(exportFolder, filename)))
                     SystemFileSystem.delete(Path(exportFolder, filename))
                 _dataExportStateFlow.update { DataExportState.None }

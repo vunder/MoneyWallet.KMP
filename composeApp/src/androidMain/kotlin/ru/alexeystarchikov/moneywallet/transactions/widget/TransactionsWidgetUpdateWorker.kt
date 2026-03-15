@@ -75,7 +75,6 @@ class TransactionsWidgetUpdateWorker(
         val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
 
         val models = transactions.map {
-            it.currency.setPreserveDecimals(preserveDecimals)
             TransactionUiModel.DataUiModel.from(
                 it,
                 it.transaction.amount.formatWith(platform, it.currency, preserveDecimals),

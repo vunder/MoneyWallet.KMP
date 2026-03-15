@@ -74,14 +74,7 @@ class ScheduledTransactionsViewModel(
      * Plain list of scheduled transactions
      */
     val schedulesSource = combine(
-        _triggerFlow
-            .flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() }
-            .flatMapLatest { list ->
-                transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
-                    list.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
-                    list
-                }
-            },
+        _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
         transactionPrefsAccessor.transactionTemplateFieldsFlow,
         transactionPrefsAccessor.dateFormatFlow

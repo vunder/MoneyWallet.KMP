@@ -39,14 +39,14 @@ class DefaultAccountDetailsUseCaseUnitTest {
             suffix = "!",
             isPrefix = true,
             isMain = false
-        ).apply { setPreserveDecimals(false) }
+        )
     private val mainCurrency =
         Currency(
             id = Uuid.new(),
             suffix = "X",
             isPrefix = true,
             isMain = true
-        ).apply { setPreserveDecimals(false) }
+        )
 
     @BeforeTest
     fun setup() {
@@ -68,10 +68,10 @@ class DefaultAccountDetailsUseCaseUnitTest {
                     any(),
                     any()
                 )
-            } calls { (value: Double, _: Int) -> value.toString(0) }
+            } calls { (value: Double, _: Int?) -> value.toString(0) }
         }
         transactionPreferencesMock = mock {
-            every { preserveDecimalsFlow } returns flowOf(true)
+            every { preserveDecimalsFlow } returns flowOf(false)
         }
 
         sut = DefaultAccountDetailsUseCase(databaseMock, platformMock, transactionPreferencesMock)
@@ -110,7 +110,7 @@ class DefaultAccountDetailsUseCaseUnitTest {
     fun mapAdditionalDetails_shouldCalculateExchangeRateBalance_whenAccountCurrencyIsNotMain() =
         runTest {
             account.balance = BigDecimal.fromInt(500)
-            everySuspend { currencyRateDaoMock.getRateForCurrency(any<Uuid>()) } returns 1.5
+            everySuspend { currencyRateDaoMock.getRateForCurrency(any()) } returns 1.5
 
             val details = sut(account, currency)
 
