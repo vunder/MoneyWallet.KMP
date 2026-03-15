@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
@@ -190,18 +191,18 @@ abstract class TransactionEditViewModelBase(
             )
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, TransactionDate.Unknown)
-    val account = _accountFlow
-        .map {
-            AccountUiModel.GenericAccountUiModel(
-                id = it.first.id,
-                name = it.first.name,
-                type = it.first.type,
-                balance = AccountBalance(
-                    it.first.balance!!,
-                    it.second.amountToText(it.first.balance)
-                )
+    val account = combine(_accountFlow, transactionPreferenceAccessor.preserveDecimalsFlow)
+    { (account, currency), preserveDecimals ->
+        AccountUiModel.GenericAccountUiModel(
+            id = account.id,
+            name = account.name,
+            type = account.type,
+            balance = AccountBalance(
+                account.balance!!,
+                account.balance.formatWith(platform, currency, preserveDecimals)
             )
-        }
+        )
+    }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
     val sourceAccount = _accountFlow
 
@@ -209,15 +210,20 @@ abstract class TransactionEditViewModelBase(
         protected set
 
     val amountText =
-        combine(_accountFlow, _amount.map { it.convertToBigDecimal() }) { account, amount ->
-            account.second.amountToText(amount)
+        combine(
+            _accountFlow,
+            _amount.map { it.convertToBigDecimal() },
+            transactionPreferenceAccessor.preserveDecimalsFlow
+        ) { (_, currency), amount, preserveDecimals ->
+            amount.formatWith(platform, currency, preserveDecimals)
         }.stateIn(viewModelScope, SharingStarted.Lazily, "?")
 
     val category = combine(
         _categoryId.map { it?.toUUID() },
         _otherAccountId.map { it?.toUUID() },
-        splits
-    ) { categoryId, accountId, splits ->
+        splits,
+        transactionPreferenceAccessor.preserveDecimalsFlow
+    ) { categoryId, accountId, splits, preserveDecimals ->
         if (splits.isNotEmpty())
             CategoryData.Splits()
         else if (categoryId != null) {
@@ -237,7 +243,7 @@ abstract class TransactionEditViewModelBase(
                     type = otherAccount.type,
                     balance = AccountBalance(
                         otherAccount.balance!!,
-                        currency.amountToText(otherAccount.balance)
+                        otherAccount.balance.formatWith(platform, currency, preserveDecimals)
                     )
                 )
             )
@@ -541,8 +547,9 @@ abstract class TransactionEditViewModelBase(
     val splitsSum = combine(
         _accountFlow,
         _amount.map { it.convertToBigDecimal() },
-        splits
-    ) { account, amount, splits ->
+        splits,
+        transactionPreferenceAccessor.preserveDecimalsFlow
+    ) { (account, currency), amount, splits, preserveDecimals ->
         val sum = splits.sumBigDecimal { it.amount.value }
 
         //Calculating extra
@@ -552,19 +559,14 @@ abstract class TransactionEditViewModelBase(
         val exceeded = (amount > BigDecimal.ZERO && hasExtra && extra < BigDecimal.ZERO
                 || amount < BigDecimal.ZERO && hasExtra && extra > BigDecimal.ZERO)
 
+        val sumText = sum.formatWith(platform, currency, preserveDecimals)
+        val extraText = extra.abs().formatWith(platform, currency, preserveDecimals)
         when {
-            splits.isEmpty() || !hasExtra -> SplitSumAmount.Normal(account.second.amountToText(sum))
-            exceeded -> SplitSumAmount.Exceed(
-                account.second.amountToText(sum),
-                account.second.amountToText(extra.abs()),
-                extra
-            )
+            splits.isEmpty() || !hasExtra -> SplitSumAmount.Normal(sumText)
 
-            else -> SplitSumAmount.NotAssigned(
-                account.second.amountToText(sum),
-                account.second.amountToText(extra.abs()),
-                extra
-            )
+            exceeded -> SplitSumAmount.Exceed(sumText, extraText, extra)
+
+            else -> SplitSumAmount.NotAssigned(sumText, extraText, extra)
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), SplitSumAmount.Normal(""))
 
@@ -580,6 +582,7 @@ abstract class TransactionEditViewModelBase(
         val category = categoryId?.let { database.categoryDao.getFlow(it).first() }
         val project = projectId?.let { database.projectDao.get(it) }
         val currency = _accountFlow.first().second
+        val preserveDecimals = transactionPreferenceAccessor.preserveDecimalsFlow.first()
         _splits.update { value ->
             val existing = value.firstOrNull { it.item.id == splitId }
             if (existing != null) {
@@ -595,9 +598,21 @@ abstract class TransactionEditViewModelBase(
                                 amount = if (amount > BigDecimal.ZERO
                                     || amount.abs().toDouble() < 1e-6
                                 )
-                                    Amount.IncomeAmount(currency.amountToText(amount), amount)
+                                    Amount.IncomeAmount(
+                                        amount.formatWith(
+                                            platform,
+                                            currency,
+                                            preserveDecimals
+                                        ), amount
+                                    )
                                 else
-                                    Amount.ExpenseAmount(currency.amountToText(amount), amount),
+                                    Amount.ExpenseAmount(
+                                        amount.formatWith(
+                                            platform,
+                                            currency,
+                                            preserveDecimals
+                                        ), amount
+                                    ),
                                 memo = memo
                             )
                         )
@@ -613,9 +628,21 @@ abstract class TransactionEditViewModelBase(
                             categoryUiModelFactory.from(category),
                             project?.let { ProjectUiModel(it.id, it.fullName ?: it.name) },
                             if (amount > BigDecimal.ZERO || amount.abs().toDouble() < 1e-6)
-                                Amount.IncomeAmount(currency.amountToText(amount), amount)
+                                Amount.IncomeAmount(
+                                    amount.formatWith(
+                                        platform,
+                                        currency,
+                                        preserveDecimals
+                                    ), amount
+                                )
                             else
-                                Amount.ExpenseAmount(currency.amountToText(amount), amount),
+                                Amount.ExpenseAmount(
+                                    amount.formatWith(
+                                        platform,
+                                        currency,
+                                        preserveDecimals
+                                    ), amount
+                                ),
                             memo
                         )
                     )
