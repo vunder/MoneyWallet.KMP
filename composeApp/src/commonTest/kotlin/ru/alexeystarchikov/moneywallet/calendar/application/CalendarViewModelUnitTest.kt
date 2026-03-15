@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -27,6 +28,7 @@ class CalendarViewModelUnitTest {
     private lateinit var preferenceAccessorMock: TransactionPreferenceAccessor
     private lateinit var memoProcessorMock: MemoProcessor
     private lateinit var overdueCalculatorMock: ScheduleOverdueCalculator
+    private lateinit var platformMock: Platform
     private lateinit var sut: CalendarViewModel
 
     @BeforeTest
@@ -55,13 +57,15 @@ class CalendarViewModelUnitTest {
                 every { getTransactionsDetailsList(any<RoomRawQuery>()) } returns flowOf(emptyList())
             }
         }
+        platformMock = mock()
 
         sut = CalendarViewModel(
             useCasesMock,
             databaseMock,
             preferenceAccessorMock,
             memoProcessorMock,
-            overdueCalculatorMock
+            overdueCalculatorMock,
+            platformMock
         )
     }
 

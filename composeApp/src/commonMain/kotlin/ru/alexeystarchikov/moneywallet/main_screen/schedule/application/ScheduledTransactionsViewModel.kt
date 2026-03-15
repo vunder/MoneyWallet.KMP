@@ -8,6 +8,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -103,6 +104,7 @@ class ScheduledTransactionsViewModel(
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+        val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
 
         data
             .map {
@@ -110,6 +112,7 @@ class ScheduledTransactionsViewModel(
 
                 ScheduleUiModel.from(
                     it,
+                    it.transaction.amount.formatWith(platform, it.currency, preserveDecimals),
                     currencyMultiplier = rate,
                     yearProvider,
                     dateProvider,

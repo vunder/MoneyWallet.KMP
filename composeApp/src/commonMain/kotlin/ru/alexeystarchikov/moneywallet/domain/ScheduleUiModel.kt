@@ -1,14 +1,13 @@
-
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @Immutable
@@ -37,6 +36,7 @@ data class ScheduleUiModel(
 
         suspend fun from(
             details: ScheduleDetails,
+            amountText: String,
             currencyMultiplier: Double,
             yearProvider: (LocalDateTime) -> Int?,
             dateProvider: (LocalDateTime) -> String,
@@ -47,8 +47,6 @@ data class ScheduleUiModel(
             hasMemo: Boolean = true,
             hasTags: Boolean = true
         ): ScheduleUiModel {
-            val amountText = details.currency.amountToText(details.transaction.amount)
-
             return ScheduleUiModel(
                 id = details.transaction.id,
                 date = TransactionDate(
@@ -107,6 +105,7 @@ data class ScheduleUiModel(
 
         suspend fun from(
             details: ScheduleDetails,
+            amountText: String,
             yearProvider: (LocalDateTime) -> Int?,
             dateProvider: (LocalDateTime) -> String,
             overdueProvider: (LocalDate) -> ScheduleOverdue,
@@ -117,6 +116,7 @@ data class ScheduleUiModel(
             hasTags: Boolean = true
         ): ScheduleUiModel = from(
             details,
+            amountText,
             1.0,
             yearProvider,
             dateProvider,

@@ -15,6 +15,7 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.calendar.CalendarEvent
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
@@ -27,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 
 @OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
@@ -35,7 +37,8 @@ class CalendarViewModel(
     private val database: IMoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
-    private val overdueCalculator: ScheduleOverdueCalculator
+    private val overdueCalculator: ScheduleOverdueCalculator,
+    private val platform: Platform
 ) : ViewModel() {
     private val _currentMonthFlow = MutableStateFlow(currentLocalDateTime().date)
     private val _currentDateFlow = MutableStateFlow(currentLocalDateTime().date)
@@ -78,6 +81,11 @@ class CalendarViewModel(
                                 it.currency.setPreserveDecimals(preserveDecimals)
                                 ScheduleUiModel.from(
                                     it,
+                                    it.transaction.amount.formatWith(
+                                        platform,
+                                        it.currency,
+                                        preserveDecimals
+                                    ),
                                     yearProvider,
                                     dateProvider,
                                     overdueProvider,
