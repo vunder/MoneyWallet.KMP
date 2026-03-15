@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -46,7 +47,8 @@ class ReportUpdateWorker(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val reportConfigLoader: ReportConfigLoader,
     private val reportEnumerator: ReportEnumerator,
-    private val reportCalculatorFactory: ReportCalculatorFactory
+    private val reportCalculatorFactory: ReportCalculatorFactory,
+    private val platform: Platform
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         val language = appPreferenceAccessor.languageFlow.first()
@@ -106,7 +108,8 @@ class ReportUpdateWorker(
             reportEnumerator,
             reportCalculatorFactory,
             database,
-            preferenceAccessor
+            preferenceAccessor,
+            platform
         )
 
         val chartItems = withTimeoutOrNull(2000) { reportDetailsViewModel.items.drop(1).first() }

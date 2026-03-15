@@ -211,6 +211,11 @@ class BudgetDetailsViewModel(
                         .map { transactionDetails ->
                             TransactionUiModel.DataUiModel.from(
                                 transactionDetails,
+                                transactionDetails.transaction.amount.formatWith(
+                                    platform,
+                                    transactionDetails.currency,
+                                    preserveDecimals
+                                ),
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,

@@ -32,10 +32,12 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -61,7 +63,8 @@ class ReportDetailsViewModel(
     private val reportEnumerator: ReportEnumerator,
     private val reportCalculatorFactory: ReportCalculatorFactory,
     private val database: IMoneyWalletDatabase,
-    preferenceAccessor: TransactionPreferenceAccessor
+    preferenceAccessor: TransactionPreferenceAccessor,
+    private val platform: Platform
 ) : ViewModel() {
     private val _reportType =
         savedStateHandle.getStateFlow("reportType", ReportClassType.None.name)
@@ -200,10 +203,16 @@ class ReportDetailsViewModel(
                         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
                         val groupTransactions = preferenceAccessor.groupTransactionsFlow.first()
+                        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
 
                         list.map {
                             TransactionUiModel.DataUiModel.from(
                                 it,
+                                it.transaction.amount.formatWith(
+                                    platform,
+                                    it.currency,
+                                    preserveDecimals
+                                ),
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,
@@ -255,7 +264,7 @@ class ReportDetailsViewModel(
                 Log.d("", "Trying to exclude category: ${item.Id}, ${item.Title}")
                 val structure = database.categoryDao.getStructured().first()
                 structure.find { it.id == item.Id }?.let { firstItem ->
-                    val itemsToExclude = mutableListOf(firstItem.id)
+                    val itemsToExclude = mutableSetOf(firstItem.id)
                     var index = structure.indexOf(firstItem) + 1
                     while (index < structure.size && structure[index].level > firstItem.level) {
                         itemsToExclude.add(structure[index].id)
@@ -280,7 +289,7 @@ class ReportDetailsViewModel(
                 Log.d("", "Trying to exclude project: ${item.Id}, ${item.Title}")
                 val structure = database.projectDao.getStructured().first()
                 structure.find { it.id == item.Id }?.let { firstItem ->
-                    val itemsToExclude = mutableListOf(firstItem.id)
+                    val itemsToExclude = mutableSetOf(firstItem.id)
                     var index = structure.indexOf(firstItem) + 1
                     while (index < structure.size && structure[index].level > firstItem.level) {
                         itemsToExclude.add(structure[index].id)
@@ -299,9 +308,9 @@ class ReportDetailsViewModel(
                 Log.d("", "Trying to exclude tag: ${item.Id}, ${item.Title}")
                 if (config.tags == null) {
                     val allTags = database.tagDao.allFlow().first().map { it.id }
-                    config.tags = allTags - listOf(item.Id)
+                    config.tags = allTags - setOf(item.Id)
                 } else {
-                    config.tags = config.tags!! - listOf(item.Id)
+                    config.tags = config.tags!! - setOf(item.Id)
                 }
             }
         }

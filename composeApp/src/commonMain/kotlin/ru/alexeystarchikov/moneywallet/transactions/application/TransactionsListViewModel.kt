@@ -211,6 +211,11 @@ class TransactionsListViewModel(
                         pagingData.map { x ->
                             TransactionUiModel.DataUiModel.from(
                                 x,
+                                x.transaction.amount.formatWith(
+                                    platform,
+                                    x.currency,
+                                    preserveDecimals
+                                ),
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,
@@ -230,6 +235,11 @@ class TransactionsListViewModel(
                         pagingData.map { x ->
                             TransactionUiModel.DataUiModel.from(
                                 x,
+                                x.transaction.amount.formatWith(
+                                    platform,
+                                    x.currency,
+                                    preserveDecimals
+                                ),
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,

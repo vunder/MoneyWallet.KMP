@@ -108,6 +108,11 @@ class CalendarViewModel(
                                 it.currency.setPreserveDecimals(preserveDecimals)
                                 TransactionUiModel.DataUiModel.from(
                                     it,
+                                    it.transaction.amount.formatWith(
+                                        platform,
+                                        it.currency,
+                                        preserveDecimals
+                                    ),
                                     yearProvider,
                                     dateProvider,
                                     timeProvider,

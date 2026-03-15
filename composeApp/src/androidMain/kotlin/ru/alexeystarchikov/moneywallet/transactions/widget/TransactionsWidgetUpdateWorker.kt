@@ -16,12 +16,14 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -32,7 +34,8 @@ class TransactionsWidgetUpdateWorker(
     context: Context,
     workerParams: WorkerParameters,
     private val database: IMoneyWalletDatabase,
-    private val transactionPrefsAccessor: TransactionPreferenceAccessor
+    private val transactionPrefsAccessor: TransactionPreferenceAccessor,
+    private val platform: Platform
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         val manager = GlanceAppWidgetManager(applicationContext)
@@ -75,6 +78,7 @@ class TransactionsWidgetUpdateWorker(
             it.currency.setPreserveDecimals(preserveDecimals)
             TransactionUiModel.DataUiModel.from(
                 it,
+                it.transaction.amount.formatWith(platform, it.currency, preserveDecimals),
                 yearProvider,
                 dateProvider,
                 timeProvider,
