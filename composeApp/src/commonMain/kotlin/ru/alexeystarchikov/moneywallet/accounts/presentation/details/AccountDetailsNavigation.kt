@@ -54,9 +54,11 @@ import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupVie
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.stripTrailingZeros
 import ru.alexeystarchikov.moneywallet.extensions.zero
@@ -552,9 +554,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     Text(
                         stringResource(
                             Res.string.account_details_matching_balance_create_transaction,
-                            account.second.amountToText(difference),
+                            difference.formatWith(currentPlatform, account.second, true),
                             account.first.name,
-                            account.second.amountToText(value)
+                            value.formatWith(currentPlatform, account.second, true)
                         )
                     )
                 },
@@ -585,9 +587,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
                         stringResource(
                             Res.string.account_details_matching_balance_nothing_to_match,
                             "",
-                            account.second.amountToText(value),
+                            value.formatWith(currentPlatform, account.second, true),
                             account.first.name,
-                            account.second.amountToText(account.first.balance)
+                            account.first.balance.formatWith(currentPlatform, account.second, true)
                         )
                     )
                 },

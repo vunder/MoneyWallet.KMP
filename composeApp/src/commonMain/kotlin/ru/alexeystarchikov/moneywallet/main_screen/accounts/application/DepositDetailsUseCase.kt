@@ -1,11 +1,15 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -15,8 +19,10 @@ import kotlin.math.pow
 
 class DepositDetailsUseCase(
     database: IMoneyWalletDatabase,
-    private val timeService: TimeService
-) : DefaultAccountDetailsUseCase(database) {
+    private val timeService: TimeService,
+    platform: Platform,
+    transactionPreferences: TransactionPreferenceAccessor
+) : DefaultAccountDetailsUseCase(database, platform, transactionPreferences) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
@@ -24,6 +30,7 @@ class DepositDetailsUseCase(
     ) {
         super.mapAdditionalDetails(result, account, currency)
 
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
         val now = timeService.getLocalDateTime()
         val startDate = AccountHelper.getValue(
             account.additionalInfo,
@@ -56,7 +63,13 @@ class DepositDetailsUseCase(
             val interest = balance.multiply(factor).subtract(balance)
 
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2)) {
-                result.add("possible_interest" to currency.amountToText(interest))
+                result.add(
+                    "possible_interest" to interest.formatWith(
+                        platform,
+                        currency,
+                        preserveDecimals
+                    )
+                )
                 result.add(
                     "interest_after" to timeService.timeAgo(endDate)
                 )
