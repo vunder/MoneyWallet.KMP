@@ -15,9 +15,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_bar_chart_24
 import moneywallet.composeapp.generated.resources.baseline_line_chart_24
@@ -29,6 +31,8 @@ import moneywallet.composeapp.generated.resources.report_view_list
 import moneywallet.composeapp.generated.resources.report_view_pie
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
@@ -131,12 +135,21 @@ fun ReportViewScreen(
                     .weight(1f)
 
                 if (reportViewPresenter == ReportViewPresenter.LineChartView) {
+                    val amountFormatFunction = remember {
+                        { value: BigDecimal ->
+                            value.formatWith(
+                                currentPlatform,
+                                reportCurrency,
+                                true
+                            )
+                        }
+                    }
                     if (reportType == ReportClassType.AccountBalance) {
                         AccountBalanceLineChartView(
                             modifier = viewModifier,
                             frequency = frequency,
                             list = chartItems,
-                            amount2Text = reportCurrency::amountToText
+                            amount2Text = amountFormatFunction
                         )
                     } else if (reportType != ReportClassType.None) {
                         ReportLineChartView(
@@ -144,7 +157,7 @@ fun ReportViewScreen(
                             frequency = frequency,
 //                            title = reportTitle,
                             list = chartItems,
-                            amount2Text = reportCurrency::amountToText
+                            amount2Text = amountFormatFunction
                         )
                     }
                 }
@@ -164,7 +177,15 @@ fun ReportViewScreen(
 //                                title = reportTitle,
                                 frequency = frequency,
                                 list = chartItems,
-                                amount2Text = { reportCurrency.amountToText(it) }
+                                amount2Text = remember {
+                                    { value: BigDecimal ->
+                                        value.formatWith(
+                                            currentPlatform,
+                                            reportCurrency,
+                                            true
+                                        )
+                                    }
+                                }
                             )
                         }
 
@@ -203,7 +224,15 @@ fun ReportViewScreen(
                             ProfitAndLossTableView(
                                 modifier = viewModifier,
                                 list = chartItems,
-                                amount2Text = reportCurrency::amountToText,
+                                amount2Text = remember {
+                                    { value: BigDecimal ->
+                                        value.formatWith(
+                                            currentPlatform,
+                                            reportCurrency,
+                                            true
+                                        )
+                                    }
+                                },
                                 onItemClick = {
                                     if (availableViews.transactionsView) {
                                         viewModel.setSelected(it)
