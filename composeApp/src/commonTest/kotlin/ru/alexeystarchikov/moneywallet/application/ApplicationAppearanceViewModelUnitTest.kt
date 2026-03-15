@@ -8,6 +8,7 @@ import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.skip
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
@@ -67,7 +68,7 @@ class ApplicationAppearanceViewModelUnitTest {
     fun `isDark should use ThemeDetector when settings set to System`() = runTest {
         themePrefsFlow.emit(Theme.System)
 
-        sut.isDark.first()
+        sut.isDark.drop(if (sut.isDark.replayCache.isEmpty()) 1 else 0).first()
 
         verify {
             themeDetectorMock.isDark
