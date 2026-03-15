@@ -9,15 +9,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import kotlin.math.max
 
 @Composable
 fun OptionsSection(
     modifier: Modifier = Modifier,
-    viewModel: LoanCalculatorViewModel,
-    formatAmount: (Double) -> String,
-    formatPercent: (Double) -> String
+    viewModel: LoanCalculatorViewModel
 ) {
     var loan by remember {
         mutableStateOf(
@@ -46,15 +45,8 @@ fun OptionsSection(
         )
     }
 
-    val currency by viewModel.mainCurrency.collectAsState()
-    val payment by viewModel.payment.collectAsState()
-    val price by viewModel.price.collectAsState()
-    val paymentText = remember(currency, payment) {
-        currency.amountToText(payment)
-    }
-    val priceText = remember(currency, price) {
-        currency.amountToText(price)
-    }
+    val paymentText by viewModel.paymentText.collectAsState(initial = "")
+    val priceText by viewModel.priceText.collectAsState(initial = "")
 
     OptionsContent(
         loan,

@@ -1,14 +1,18 @@
 package ru.alexeystarchikov.moneywallet.loan_calculator
 
 import androidx.lifecycle.SavedStateHandle
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import io.github.koalaplot.core.util.toString
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
@@ -22,6 +26,7 @@ import kotlin.test.assertEquals
 class LoanCalculatorViewModelUnitTest {
     private lateinit var preferenceAccessor: TransactionPreferenceAccessor
     private lateinit var timeService: TimeService
+    private lateinit var platformMock: Platform
     private val mainCurrencyMock = Currency(isMain = true)
 
     private lateinit var viewModel: LoanCalculatorViewModel
@@ -48,11 +53,21 @@ class LoanCalculatorViewModelUnitTest {
             every { getLocalDate() } returns LocalDate(2025, 3, 30)
         }
 
+        platformMock = mock {
+            every {
+                formatNumber(
+                    any(),
+                    any()
+                )
+            } calls { (value: Double, digits: Int?) -> value.toString(digits ?: 0) }
+        }
+
         viewModel = LoanCalculatorViewModel(
             databaseMock,
             preferenceAccessor,
             SavedStateHandle(),
-            timeService
+            timeService,
+            platformMock
         )
     }
 
