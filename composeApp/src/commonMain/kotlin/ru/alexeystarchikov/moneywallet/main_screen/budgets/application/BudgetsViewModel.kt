@@ -26,10 +26,13 @@ import kotlinx.datetime.format.char
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.saveBudgetDeleted
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
@@ -48,7 +51,9 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalCoroutinesApi::class)
 class BudgetsViewModel(
     private val database: IMoneyWalletDatabase,
-    private val preferenceAccessor: ApplicationPreferenceAccessor
+    private val preferenceAccessor: ApplicationPreferenceAccessor,
+    private val platform: Platform,
+    transactionPreferences: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val weeklyDateFormat = LocalDateTime.Format {
         dayOfWeek(DayOfWeekNames(currentPlatform.getShortWeekNames()))
@@ -68,8 +73,9 @@ class BudgetsViewModel(
 
     private val _budgetsFlow = combine(
         sourceBudgetsFlow,
-        database.currencyRepo.mainCurrency
-    ) { budgets, currency ->
+        database.currencyRepo.mainCurrency,
+        transactionPreferences.preserveDecimalsFlow
+    ) { budgets, currency, preserveDecimals ->
         val today = currentLocalDateTime().date.atTime(0, 0)
         budgets.map { budget ->
             val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
@@ -108,9 +114,9 @@ class BudgetsViewModel(
                 percent = progress,
                 percentText = (progress * 100).format(2) + "%",
                 limit = budget.limit,
-                limitText = currency.amountToText(budget.limit),
+                limitText = budget.limit.formatWith(platform, currency, preserveDecimals),
                 balance = budget.balance!!,
-                balanceText = currency.amountToText(budget.balance)
+                balanceText = budget.balance.formatWith(platform, currency, preserveDecimals)
             )
         }
     }
