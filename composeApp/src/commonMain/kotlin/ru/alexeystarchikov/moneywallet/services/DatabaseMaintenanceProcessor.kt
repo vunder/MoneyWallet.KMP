@@ -37,12 +37,14 @@ import ru.alexeystarchikov.moneywallet.dao.integrityCheck
 import ru.alexeystarchikov.moneywallet.dao.quickCheck
 import ru.alexeystarchikov.moneywallet.dao.reindex
 import ru.alexeystarchikov.moneywallet.domain.DatabaseMaintenanceNotifier
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.roundBy
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-import ru.alexeystarchikov.moneywallet.helpers.roundBy
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
@@ -53,7 +55,8 @@ class DatabaseMaintenanceProcessor(
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper,
     private val notifier: DatabaseMaintenanceNotifier,
-    private val platform: Platform
+    private val platform: Platform,
+    private val transactionPreferences: TransactionPreferenceAccessor
 ) {
     private val localDateFormat = LocalDateTime.Format {
         year()
@@ -211,6 +214,7 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
 
     private suspend fun checkTransfers(): Int {
         var errorCount = 0
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
         database.transactionDao.getTransactions(
             RoomRawQuery(
                 "SELECT t.* FROM `Transaction` t " +
@@ -233,7 +237,7 @@ SELECT Id AS CategoryID, FullName_calculated AS FullName, '' AS Name, 0 AS IsInc
                         char('.')
                         year()
                     }.format(item.date.date),
-                    currency.amountToText(item.amount)
+                    item.amount.formatWith(platform, currency, preserveDecimals)
                 )
             )
             ++errorCount

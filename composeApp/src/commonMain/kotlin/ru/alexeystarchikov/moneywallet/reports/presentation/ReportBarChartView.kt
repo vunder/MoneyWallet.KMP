@@ -14,7 +14,7 @@ import io.github.koalaplot.core.xygraph.XYGraph
 import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.helpers.toFloat
+import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
 @OptIn(ExperimentalKoalaPlotApi::class)

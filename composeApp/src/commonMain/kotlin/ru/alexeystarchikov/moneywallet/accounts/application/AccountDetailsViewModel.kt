@@ -13,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -56,13 +55,14 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -109,10 +109,6 @@ class AccountDetailsViewModel(
         .filterNotNull()
         .combine(database.currencyRepo.observeAll) { account, currencies ->
             account to (currencies.firstOrNull { it.id == account.currencyId } ?: Currency.UNKNOWN)
-        }
-        .combine(transactionPrefsAccessor.preserveDecimalsFlow) { data, preserveDecimals ->
-            data.second.setPreserveDecimals(preserveDecimals)
-            data
         }
 
     val accountRaw = _accountFlow
@@ -165,7 +161,26 @@ class AccountDetailsViewModel(
         accountId to filters
     }
 
-    val transactions: Flow<PagingData<AccountTransactionUiModel>> = commonParameters
+    private val commonParametersWithFormat = combine(
+        commonParameters,
+        transactionPrefsAccessor.preserveDecimalsFlow
+    ) { params, preserveDecimals ->
+        val formatFunction: (Currency, BigDecimal) -> String =
+            { currency: Currency, amount: BigDecimal ->
+                amount.formatWith(
+                    platform,
+                    currency,
+                    preserveDecimals
+                )
+            }
+        Triple(
+            params.first,
+            params.second,
+            formatFunction
+        )
+    }
+
+    val transactions: Flow<PagingData<AccountTransactionUiModel>> = commonParametersWithFormat
         .combine(_forceTransactionsUpdate) { source, _ -> source }
         .flatMapLatest {
             val config = PagingConfig(
@@ -175,9 +190,9 @@ class AccountDetailsViewModel(
             Pager(
                 config,
                 pagingSourceFactory = { database.transactionDao.getForAccount(it.first, it.second) }
-            ).flow.map { x -> x to it.second.isEmpty() }
+            ).flow.map { x -> Triple(x, it.second.isEmpty(), it.third) }
         }
-        .map { (pagingData, hasNoFilter) ->
+        .map { (pagingData, hasNoFilter, formatFunction) ->
             val dateFormat =
                 transactionPrefsAccessor.dateFormatFlow.first().let { fmt ->
                     LocalDateTime.Format { byUnicodePattern(fmt) }
@@ -208,17 +223,20 @@ class AccountDetailsViewModel(
             val accountData = _accountFlow.first()
             var balance = accountData.first.balance ?: BigDecimal.zero()
             val groupTransactions = transactionPrefsAccessor.groupTransactionsFlow.first()
+            val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
 
             return@map if (groupTransactions)
                 pagingData.map {
                     val model = AccountTransactionUiModel.DataUiModel.from(
+                        platform,
+                        preserveDecimals,
                         it,
                         yearProvider,
                         dateProvider,
                         timeProvider,
                         balance = if (hasNoFilter) AccountBalance(
                             balance,
-                            it.currency.amountToText(balance)
+                            formatFunction(it.currency, balance)
                         ) else null,
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
@@ -237,13 +255,15 @@ class AccountDetailsViewModel(
             else
                 pagingData.map {
                     val model = AccountTransactionUiModel.DataUiModel.from(
+                        platform,
+                        preserveDecimals,
                         it,
                         yearProvider,
                         dateProvider,
                         timeProvider,
                         balance = if (hasNoFilter) AccountBalance(
                             balance,
-                            it.currency.amountToText(balance)
+                            formatFunction(it.currency, balance)
                         ) else null,
                         hasReceiver = hasReceiverField,
                         hasProject = hasProjectField,
@@ -258,37 +278,49 @@ class AccountDetailsViewModel(
     val selectedAmountText = combine(
         _accountFlow.map { (_, currency) -> currency },
         database.currencyRepo.mainCurrency,
-        _selectedIds.map { list -> list.map { it.toUUID() } }
-    ) { currency, mainCurrency, ids ->
+        _selectedIds.map { list -> list.map { it.toUUID() } },
+        transactionPrefsAccessor.preserveDecimalsFlow
+    ) { currency, mainCurrency, ids, preserveDecimals ->
         val amountInMainCurrency = database.transactionDao.sumTransactions(ids)
         return@combine if (currency.id != mainCurrency.id) {
             val amountInAccountsCurrency =
                 database.transactionDao.sumAccountTransactions(ids)
-            mainCurrency.amountToText(amountInMainCurrency) + " [" + currency.amountToText(
-                amountInAccountsCurrency
-            ) + "]"
+            val balanceInMain = amountInMainCurrency.formatWith(
+                platform,
+                mainCurrency,
+                preserveDecimals
+            )
+            val balanceInAccount = amountInAccountsCurrency.formatWith(
+                platform,
+                currency,
+                preserveDecimals
+            )
+            "$balanceInMain [$balanceInAccount]"
         } else {
-            mainCurrency.amountToText(amountInMainCurrency)
+            amountInMainCurrency.formatWith(platform, mainCurrency, preserveDecimals)
         }
     }
 
-    val filterPanelText = commonParameters
-        .flatMapLatest {
-            if (it.second.isEmpty())
+    val filterPanelText = combine(
+        commonParameters,
+        transactionPrefsAccessor.preserveDecimalsFlow
+    ) { params, preserveDecimals -> Triple(params.first, params.second, preserveDecimals) }
+        .flatMapLatest { (accountId, filters, preserveDecimals) ->
+            if (filters.isEmpty())
                 flowOf("" to 0)
             else
                 combine(
                     database.currencyRepo.mainCurrency,
                     database.transactionDao.getSumForAccount(
-                        it.first,
-                        it.second
+                        accountId,
+                        filters
                     ),
                     database.transactionDao.getCountForAccount(
-                        it.first,
-                        it.second
+                        accountId,
+                        filters
                     )
                 ) { mainCurrency, amount, count ->
-                    mainCurrency.amountToText(amount) to count
+                    amount.formatWith(platform, mainCurrency, preserveDecimals) to count
                 }
         }
 
@@ -424,7 +456,7 @@ class AccountDetailsViewModel(
         }
 
     fun getInterestInfo(accountId: Uuid, onResult: (AccountInterestParameters) -> Unit) =
-        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+        viewModelScope.launch(Dispatchers.IO) {
             onResult(getAccountInterestInfoUseCase(accountId))
         }
 

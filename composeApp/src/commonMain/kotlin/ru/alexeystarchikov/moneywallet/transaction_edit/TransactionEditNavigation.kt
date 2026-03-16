@@ -44,10 +44,10 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
+import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.parseReceipt

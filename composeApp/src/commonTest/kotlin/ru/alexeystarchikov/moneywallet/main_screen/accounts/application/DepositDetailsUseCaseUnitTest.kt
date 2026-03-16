@@ -2,49 +2,68 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
+import io.github.koalaplot.core.util.toString
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.uuid.Uuid
 
 class DepositDetailsUseCaseUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var timeServiceMock: TimeService
+    private lateinit var platformMock: Platform
+    private lateinit var transactionPreferencesMock: TransactionPreferenceAccessor
     private lateinit var sut: DepositDetailsUseCase
     private val account = Account(balance = BigDecimal.ZERO)
     private val currency =
-        Currency(suffix = "$", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
+        Currency(suffix = "$", isPrefix = true, isMain = true)
 
     @BeforeTest
     fun setup() {
-        daoMock = mock<AccountDao>()
-        everySuspend { daoMock.getBalance(any<Uuid>()) } returns BigDecimal.ZERO
+        daoMock = mock()
+        everySuspend { daoMock.getBalance(any()) } returns BigDecimal.ZERO
 
         val dbMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             everySuspend { accountDao } returns daoMock
         }
 
-        timeServiceMock = mock<TimeService> {
+        timeServiceMock = mock {
             every { getLocalDateTime() } returns LocalDateTime(2025, 3, 27, 12, 16)
             every { timeAgo(any<LocalDateTime>()) } returns ""
+        }
+        platformMock = mock {
+            every {
+                formatNumber(
+                    any(),
+                    any()
+                )
+            } calls { (value: Double, digits: Int?) -> value.toString(digits ?: 0) }
+        }
+        transactionPreferencesMock = mock {
+            every { preserveDecimalsFlow } returns flowOf(true)
         }
 
         sut = DepositDetailsUseCase(
             dbMock,
-            timeServiceMock
+            timeServiceMock,
+            platformMock,
+            transactionPreferencesMock
         )
     }
 

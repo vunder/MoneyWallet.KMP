@@ -39,7 +39,6 @@ import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.application.MainViewModel
@@ -130,7 +129,6 @@ fun App() {
                 koin.get<IMoneyWalletDatabase>(),
                 koin.get<ApplicationPreferenceAccessor>(),
                 koin.get<SynchronizationPreferenceAccessor>(),
-                koin.get<TransactionPreferenceAccessor>(),
                 koin.get<DashboardTotalsStorage>(),
                 currentPlatform,
                 koin.get<WidgetHelper>(),

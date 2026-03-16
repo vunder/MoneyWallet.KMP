@@ -36,27 +36,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Account
-import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -68,6 +66,9 @@ import kotlin.uuid.Uuid
 class AccountWidgetConfigureActivity : AppCompatActivity() {
     private val database: MoneyWalletDatabase by inject()
     private val appPrefs: ApplicationPreferenceAccessor by inject()
+    private val transactionPrefs: TransactionPreferenceAccessor by inject()
+    private val platform: Platform by inject()
+    private var preserveDecimals = true
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -91,6 +92,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
         runBlocking {
             theme = appPrefs.themeFlow.first()
             useDynamicColors = appPrefs.useDynamicColorFlow.first()
+            preserveDecimals = transactionPrefs.preserveDecimalsFlow.first()
         }
 
         setContent {
@@ -101,7 +103,6 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     }
 
     @OptIn(ExperimentalMaterial3Api::class)
-    @Preview
     @Composable
     private fun Content() {
         val sourceAccounts by combine(
@@ -112,9 +113,9 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
             list.filter { showClosed || it.isOpen }.associateBy { it.id }
         }
             .collectAsState(emptyMap())
-        val sourceCurrencies by database.currencyRepo.observeAll
-            .map { list -> list.associateBy { it.id } }
-            .collectAsState(emptyMap())
+        val currencies by database.currencyRepo.observeAll
+            .collectAsState(emptyList())
+        val sourceCurrencies = remember(currencies) { currencies.associateBy { it.id } }
 
         val order by appPrefs.accountsOrderFlow.collectAsState(emptyList())
         val accounts = remember(sourceAccounts, sourceCurrencies) {
@@ -185,7 +186,15 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                     .padding(contentPadding)
             ) {
                 items(items = accounts, key = { it.first.id }) { item ->
-                    AccountItem(item.first, item.second, checkedState)
+                    AccountItem(
+                        account = item.first,
+                        amountText = item.first.balance.formatWith(
+                            platform,
+                            item.second,
+                            preserveDecimals
+                        ),
+                        checkedState = checkedState
+                    )
                 }
             }
         }
@@ -194,7 +203,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
     @Composable
     private fun AccountItem(
         account: Account,
-        currency: Currency,
+        amountText: String,
         checkedState: MutableState<Uuid?>
     ) {
         Row(
@@ -234,7 +243,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
                     text = account.name
                 )
                 Text(
-                    text = currency.amountToText(account.balance ?: BigDecimal.zero())
+                    text = amountText
                 )
             }
         }
@@ -246,7 +255,7 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
         AppTheme(useDarkTheme = isSystemInDarkTheme()) {
             AccountItem(
                 account = Account(name = "My account"),
-                currency = Currency(suffix = "$"),
+                amountText = "$123.45",
                 checkedState = remember { mutableStateOf(null) }
             )
         }

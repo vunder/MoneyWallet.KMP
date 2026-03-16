@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -44,7 +43,6 @@ class AccountGroupEditViewModelUnitTest {
     private lateinit var groupDetailsFlow: MutableSharedFlow<AccountGroupDetails?>
     private lateinit var savedStateHandlerMock: SavedStateHandle
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
-    private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var accountUiModelFactoryMock: AccountUiModelFactory
 
     private lateinit var sut: AccountGroupEditViewModel
@@ -54,7 +52,7 @@ class AccountGroupEditViewModelUnitTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         groupDetailsFlow = MutableSharedFlow(1)
         accountDaoMock = mock(MockMode.autofill) {
-            every { getGroupDetails(any<Uuid>()) } returns groupDetailsFlow
+            every { getGroupDetails(any()) } returns groupDetailsFlow
             every { all } returns flowOf()
         }
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
@@ -67,14 +65,12 @@ class AccountGroupEditViewModelUnitTest {
 
         savedStateHandlerMock = SavedStateHandle()
         applicationPrefsAccessorMock = mock(MockMode.autofill)
-        transactionPrefsAccessorMock = mock(MockMode.autofill)
         accountUiModelFactoryMock = mock(MockMode.autofill)
 
         sut = AccountGroupEditViewModel(
             databaseMock,
             savedStateHandlerMock,
             applicationPrefsAccessorMock,
-            transactionPrefsAccessorMock,
             accountUiModelFactoryMock
         )
     }
@@ -210,6 +206,6 @@ class AccountGroupEditViewModelUnitTest {
     fun `save should not get group when no changes`() {
         sut.save { }
 
-        verify(VerifyMode.not) { accountDaoMock.getGroup(any<Uuid>()) }
+        verify(VerifyMode.not) { accountDaoMock.getGroup(any()) }
     }
 }

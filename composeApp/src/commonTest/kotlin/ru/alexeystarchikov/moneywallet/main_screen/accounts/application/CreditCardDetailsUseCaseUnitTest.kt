@@ -2,50 +2,68 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import io.github.koalaplot.core.util.toString
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.uuid.Uuid
 
 class CreditCardDetailsUseCaseUnitTest {
     private lateinit var daoMock: AccountDao
     private lateinit var timeServiceMock: TimeService
+    private lateinit var platformMock: Platform
+    private lateinit var transactionPreferencesMock: TransactionPreferenceAccessor
     private lateinit var sut: CreditCardDetailsUseCase
     private val account = Account(balance = BigDecimal.zero())
     private val currency =
-        Currency(suffix = "$", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
+        Currency(suffix = "$", isPrefix = true, isMain = true)
 
     @BeforeTest
     fun setup() {
-        daoMock = mock<AccountDao> {
-            everySuspend { getConfirmedBalance(any<Uuid>()) } returns flowOf(BigDecimal.ZERO)
-            everySuspend { getBalance(any<Uuid>()) } returns BigDecimal.ZERO
+        daoMock = mock {
+            everySuspend { getConfirmedBalance(any()) } returns flowOf(BigDecimal.ZERO)
+            everySuspend { getBalance(any()) } returns BigDecimal.ZERO
         }
 
         val databaseMock = mock<IMoneyWalletDatabase> {
             everySuspend { accountDao } returns daoMock
         }
 
-        timeServiceMock = mock<TimeService>(MockMode.autofill)
+        timeServiceMock = mock(MockMode.autofill)
+        platformMock = mock {
+            every {
+                formatNumber(
+                    any(),
+                    any()
+                )
+            } calls { (value: Double, _: Int?) -> value.toString(0) }
+        }
+        transactionPreferencesMock = mock {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
 
         sut = CreditCardDetailsUseCase(
             databaseMock,
-            timeServiceMock
+            timeServiceMock,
+            platformMock,
+            transactionPreferencesMock
         )
     }
 
@@ -75,16 +93,16 @@ class CreditCardDetailsUseCaseUnitTest {
         every { timeServiceMock.getLocalDate() } returns LocalDate(2022, 11, 15)
         every { timeServiceMock.getLocalDateTime() } returns LocalDateTime(2022, 11, 15, 0, 0)
         everySuspend {
-            daoMock.getBalanceBeforeDate(any<Uuid>(), any<LocalDateTime>())
+            daoMock.getBalanceBeforeDate(any(), any())
         } returns BigDecimal.fromInt(-10_000)
         everySuspend {
-            daoMock.getIncomesBetween(any<Uuid>(), any<LocalDateTime>(), any<LocalDateTime>())
+            daoMock.getIncomesBetween(any(), any(), any())
         } returns BigDecimal.fromInt(+5_700)
         account.additionalInfo = Account.GRACE_PERIOD + "=30&" + Account.GRACE_PERIOD_DAY + "=3"
 
         val details = sut(account, currency)
         assertEquals(
-            "$-4,300",
+            "$-4300",
             details.firstOrNull { it.first == "statement_debt" }?.second
         )
     }

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
@@ -10,11 +11,12 @@ import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.format
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.AmountChange
@@ -40,6 +42,7 @@ class AccountBalanceReportCalculator(
             return ReportCalculationResult.EMPTY
 
         val currency = getCurrency()
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
         //Date range
         val dates = getDateRange()
         val reportFirstDate = dates[0]
@@ -164,7 +167,7 @@ class AccountBalanceReportCalculator(
                         date = dates[0],
                         title = sdf.format(dates[0]),
                         value = sum,
-                        valueText = currency.amountToText(sum),
+                        valueText = sum.formatWith(platform, currency, preserveDecimals),
                         percentageChangeText =
                             if (change.isZero)
                                 ""
@@ -174,7 +177,11 @@ class AccountBalanceReportCalculator(
                             if (change.isZero)
                                 ""
                             else
-                                signText + currency.amountToText(change.value),
+                                signText + change.value.formatWith(
+                                    platform,
+                                    currency,
+                                    preserveDecimals
+                                ),
                         isPositive = change.isPositive
                     )
                     chartItem.data.add(item)

@@ -22,8 +22,6 @@ import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.loan_calculator_title
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
@@ -68,9 +66,7 @@ fun LoanCalculatorScreen(
                 OptionsSection(
                     modifier = Modifier
                         .fillMaxWidth(),
-                    viewModel = viewModel,
-                    formatAmount = { it.format(2) },
-                    formatPercent = { currentPlatform.formatNumber(it, 2) }
+                    viewModel = viewModel
                 )
 
                 ChartSection(
@@ -92,9 +88,7 @@ fun LoanCalculatorScreen(
                     modifier = Modifier
                         .fillMaxHeight()
                         .weight(1f),
-                    viewModel = viewModel,
-                    formatAmount = { it.format(2) },
-                    formatPercent = { currentPlatform.formatNumber(it, 2) }
+                    viewModel = viewModel
                 )
 
                 ChartSection(

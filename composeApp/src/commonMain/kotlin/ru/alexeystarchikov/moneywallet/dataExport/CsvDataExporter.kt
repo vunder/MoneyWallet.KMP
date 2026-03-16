@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
 import de.halfbit.csv.buildCsv
-import io.ktor.http.headers
-import io.ktor.util.valuesOf
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
@@ -13,10 +11,10 @@ import kotlinx.io.writeString
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsSqlQuery
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.getUuid
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
 

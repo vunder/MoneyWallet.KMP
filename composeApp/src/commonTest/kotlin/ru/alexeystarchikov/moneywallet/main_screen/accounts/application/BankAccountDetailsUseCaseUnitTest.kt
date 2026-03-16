@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -8,15 +9,18 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import io.github.koalaplot.core.util.toString
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountInterestParameters
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -29,11 +33,13 @@ class BankAccountDetailsUseCaseUnitTest {
     private lateinit var getUseCaseMock: GetAccountInterestInfoUseCase
     private lateinit var calculateUseCaseMock: CalculateInterestUseCase
     private lateinit var timeServiceMock: TimeService
+    private lateinit var platformMock: Platform
+    private lateinit var transactionPreferencesMock: TransactionPreferenceAccessor
     private lateinit var sut: BankAccountDetailsUseCase
 
     private val account = Account(id = Uuid.random(), balance = BigDecimal.zero())
     private val currency =
-        Currency(suffix = "$", isPrefix = true, isMain = true).apply { setPreserveDecimals(false) }
+        Currency(suffix = "$", isPrefix = true, isMain = true)
 
     @BeforeTest
     fun setup() {
@@ -47,12 +53,25 @@ class BankAccountDetailsUseCaseUnitTest {
         getUseCaseMock = mock()
         calculateUseCaseMock = mock()
         timeServiceMock = mock()
+        platformMock = mock {
+            every {
+                formatNumber(
+                    any(),
+                    any()
+                )
+            } calls { (value: Double, _: Int?) -> value.toString(0) }
+        }
+        transactionPreferencesMock = mock {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
 
         sut = BankAccountDetailsUseCase(
             database = databaseMock,
             getAccountInterestInfoUseCase = getUseCaseMock,
             calculateInterestUseCase = calculateUseCaseMock,
-            timeService = timeServiceMock
+            timeService = timeServiceMock,
+            platform = platformMock,
+            transactionPreferences = transactionPreferencesMock
         )
     }
 

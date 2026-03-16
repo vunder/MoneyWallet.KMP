@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.DateTimeFormat
@@ -7,11 +8,12 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 
 suspend fun ScheduleHistoryDetails.toUiModel(
+    formatAmount: (BigDecimal, Currency) -> String,
     dateFormat: DateTimeFormat<LocalDate>,
     dateTimeFormat: DateTimeFormat<LocalDateTime>,
     memoProcessor: MemoProcessor
@@ -24,17 +26,17 @@ suspend fun ScheduleHistoryDetails.toUiModel(
         accountName = account.name,
         amount = when {
             schedule.otherId != null -> Amount.TransferAmount(
-                currency.amountToText(schedule.amount),
+                formatAmount(schedule.amount, currency),
                 schedule.amount,
                 schedule.amount > BigDecimal.ZERO
             )
 
             schedule.amount > BigDecimal.ZERO -> Amount.IncomeAmount(
-                currency.amountToText(schedule.amount),
+                formatAmount(schedule.amount, currency),
                 schedule.amount
             )
 
-            else -> Amount.ExpenseAmount(currency.amountToText(schedule.amount), schedule.amount)
+            else -> Amount.ExpenseAmount(formatAmount(schedule.amount, currency), schedule.amount)
         },
         categoryName = category?.name,
         projectName = project?.name,

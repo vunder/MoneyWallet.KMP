@@ -29,18 +29,21 @@ import moneywallet.composeapp.generated.resources.notifications_schedule_reminde
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_tomorrow
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_yesterday
 import org.jetbrains.compose.resources.getString
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.execute
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.roundBy
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
@@ -56,7 +59,9 @@ class ScheduledTransactionProcessor(
     private val calculateInterestUseCase: CalculateInterestUseCase,
     private val widgetHelper: WidgetHelper,
     private val notifier: ScheduledTransactionsNotifier,
-    private val permissionsController: PermissionsController
+    private val permissionsController: PermissionsController,
+    private val platform: Platform,
+    private val transactionPreferences: TransactionPreferenceAccessor
 ) {
     private val minDateTime = LocalDateTime(1900, 1, 1, 0, 0)
 
@@ -89,12 +94,13 @@ class ScheduledTransactionProcessor(
         val transaction = database.transactionDao.get(id)
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
         notifier.notify(
             TransactionEditRoutes.Editor.editDeepLink(id),
             getString(Res.string.notifications_schedule_execution_title),
             getString(
                 Res.string.notifications_schedule_execution_message,
-                currency.amountToText(transaction.amount)
+                transaction.amount.formatWith(platform, currency, preserveDecimals)
             )
         )
     }
@@ -180,12 +186,13 @@ class ScheduledTransactionProcessor(
         val transaction = database.transactionDao.get(id)
         val currency =
             database.currencyDao.getForAccount(transaction!!.accountId) ?: Currency.UNKNOWN
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
         notifier.notify(
             TransactionEditRoutes.Editor.editDeepLink(id),
             getString(Res.string.notifications_schedule_interest_title),
             getString(
                 Res.string.notifications_schedule_interest_message,
-                currency.amountToText(transaction.amount)
+                transaction.amount.formatWith(platform, currency, preserveDecimals)
             )
         )
     }
@@ -219,6 +226,7 @@ class ScheduledTransactionProcessor(
         var todayCount = 0
         val messages = HashMap<String, MutableList<String>>()
         val titles = mutableListOf<String>()
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
         for (schedule in schedules) {
             when {
                 schedule.nextPayDate > tomorrow ->
@@ -261,7 +269,7 @@ class ScheduledTransactionProcessor(
                 else ->
                     getString(Res.string.notifications_schedule_reminder_days_later, days)
             }
-            val amount = currency.amountToText(schedule.amount)
+            val amount = schedule.amount.formatWith(platform, currency, preserveDecimals)
             var list = messages[title]
             if (list == null) {
                 list = mutableListOf()

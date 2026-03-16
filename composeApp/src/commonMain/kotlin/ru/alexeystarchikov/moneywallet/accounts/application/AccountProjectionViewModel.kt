@@ -38,13 +38,14 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
@@ -126,7 +127,6 @@ class AccountProjectionViewModel(
             _currency,
             transactionPreferenceAccessor.preserveDecimalsFlow
         ) { accountId, list, currency, preserveDecimals ->
-            list.forEach { x -> x.currency.setPreserveDecimals(preserveDecimals) }
             val data = list.map {
                 ProjectionModel.ProjectionData(
                     it.transaction.date,
@@ -198,12 +198,16 @@ class AccountProjectionViewModel(
                             ),
                             amount = if (item.amount.isPositive)
                                 Amount.IncomeAmount(
-                                    item.currency.amountToText(item.amount),
+                                    item.amount.formatWith(
+                                        platform,
+                                        item.currency,
+                                        preserveDecimals
+                                    ),
                                     item.amount
                                 )
                             else
                                 Amount.ExpenseAmount(
-                                    item.currency.amountToText(item.amount),
+                                    item.amount.formatWith(platform, currency, preserveDecimals),
                                     item.amount
                                 ),
                             memo = if (hasMemoField) memoProcessor.processTemplates(
@@ -219,12 +223,20 @@ class AccountProjectionViewModel(
                             tags = if (hasTagsField) item.tags else null,
                             balanceAfter = if (accountBalance.isPositive)
                                 Amount.IncomeAmount(
-                                    item.currency.amountToText(accountBalance),
+                                    accountBalance.formatWith(
+                                        platform,
+                                        item.currency,
+                                        preserveDecimals
+                                    ),
                                     accountBalance
                                 )
                             else
                                 Amount.ExpenseAmount(
-                                    item.currency.amountToText(accountBalance),
+                                    accountBalance.formatWith(
+                                        platform,
+                                        item.currency,
+                                        preserveDecimals
+                                    ),
                                     accountBalance
                                 )
                         )
@@ -234,8 +246,8 @@ class AccountProjectionViewModel(
                 val groupAmount = it.value.sumBigDecimal { x -> x.amount }
                 val groupHeader = ProjectionModel.ProjectionHeader(
                     dateFormatter.format(it.key),
-                    currency.amountToText(groupAmount),
-                    currency.amountToText(accountBalance)
+                    groupAmount.formatWith(platform, currency, preserveDecimals),
+                    accountBalance.formatWith(platform, currency, preserveDecimals)
                 )
 
                 groupHeader to groupItems

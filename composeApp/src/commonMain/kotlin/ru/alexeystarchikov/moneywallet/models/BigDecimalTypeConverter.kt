@@ -4,7 +4,7 @@ import androidx.room.TypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import com.ionspin.kotlin.bignum.decimal.RoundingMode
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 
 object BigDecimalTypeConverter {
     //    @TypeConverter

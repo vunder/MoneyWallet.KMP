@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import androidx.compose.runtime.Immutable
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlin.uuid.Uuid
 
 @Immutable
@@ -41,6 +41,7 @@ sealed interface TransactionUiModel {
         companion object {
             fun from(
                 details: TransactionDetails,
+                amountText: String,
                 yearProvider: (LocalDateTime) -> Int?,
                 dateProvider: (LocalDateTime) -> String,
                 timeProvider: (LocalDateTime) -> String,
@@ -49,8 +50,6 @@ sealed interface TransactionUiModel {
                 hasMemo: Boolean = true,
                 hasTags: Boolean = true
             ): DataUiModel {
-                val amountText = details.currency.amountToText(details.transaction.amount)
-
                 return DataUiModel(
                     id = details.transaction.id,
                     date = TransactionDate(

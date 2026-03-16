@@ -12,12 +12,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -34,6 +35,7 @@ class SplitEditViewModelUnitTest {
     private lateinit var currencyDaoMock: CurrencyDao
     private val autoCorrectAmount = MutableStateFlow(false)
     private lateinit var transactionPreferenceAccessorMock: TransactionPreferenceAccessor
+    private lateinit var platformMock: Platform
     private lateinit var sut: SplitEditViewModel
 
     @BeforeTest
@@ -49,14 +51,18 @@ class SplitEditViewModelUnitTest {
             every { currencyDao } returns currencyDaoMock
         }
 
-        transactionPreferenceAccessorMock = mock<TransactionPreferenceAccessor> {
+        transactionPreferenceAccessorMock = mock {
             every { autoCorrectAmountFlow } returns autoCorrectAmount
+            every { preserveDecimalsFlow } returns flowOf(true)
         }
+
+        platformMock = mock()
 
         sut = SplitEditViewModel(
             savedStateHandle,
             databaseMock,
-            transactionPreferenceAccessorMock
+            transactionPreferenceAccessorMock,
+            platformMock
         )
     }
 

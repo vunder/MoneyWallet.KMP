@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
@@ -12,14 +13,15 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
+import ru.alexeystarchikov.moneywallet.extensions.toInt
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.toInt
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.AmountChange
@@ -46,6 +48,7 @@ class DailyExpensesReportCalculator(
             return ReportCalculationResult.EMPTY
 
         val currency = getCurrency()
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
         //Date range
         val dates = getDateRange()
         val reportFirstDate = dates[0]
@@ -149,7 +152,7 @@ class DailyExpensesReportCalculator(
                     title = sdf.format(dates[0].date),
                     date = dates[0],
                     value = sum.abs(),
-                    valueText = currency.amountToText(sum.abs()),
+                    valueText = sum.abs().formatWith(platform, currency, preserveDecimals),
                     percentageChangeText =
                         if (change.isZero)
                             ""
@@ -159,7 +162,11 @@ class DailyExpensesReportCalculator(
                         if (change.isZero)
                             ""
                         else
-                            signText + currency.amountToText(change.value),
+                            signText + change.value.formatWith(
+                                platform,
+                                currency,
+                                preserveDecimals
+                            ),
                     isPositive = change.isPositive
                 )
                 item.count = transactionsCount + splitsCount
@@ -184,7 +191,10 @@ class DailyExpensesReportCalculator(
         //Calculating total value
         val totalValue = items.sumBigDecimal { x -> x.Value }
 
-        return ReportCalculationResult(items, currency.amountToText(totalValue))
+        return ReportCalculationResult(
+            items,
+            totalValue.formatWith(platform, currency, preserveDecimals)
+        )
     }
 
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {

@@ -7,7 +7,10 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -15,8 +18,10 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 
 class CreditCardDetailsUseCase(
     database: IMoneyWalletDatabase,
-    private val timeService: TimeService
-) : DefaultAccountDetailsUseCase(database) {
+    private val timeService: TimeService,
+    platform: Platform,
+    transactionPreferences: TransactionPreferenceAccessor
+) : DefaultAccountDetailsUseCase(database, platform, transactionPreferences) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
@@ -24,8 +29,15 @@ class CreditCardDetailsUseCase(
     ) {
         super.mapAdditionalDetails(result, account, currency)
 
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
         val confirmedBalance = database.accountDao.getConfirmedBalance(account.id).first()
-        result.add("confirmed_balance" to currency.amountToText(confirmedBalance))
+        result.add(
+            "confirmed_balance" to confirmedBalance.formatWith(
+                platform,
+                currency,
+                preserveDecimals
+            )
+        )
 
         val creditLimit = AccountHelper.getValue(
             account.additionalInfo,
@@ -33,7 +45,13 @@ class CreditCardDetailsUseCase(
             BigDecimal.ZERO
         )
         if (creditLimit != BigDecimal.ZERO)
-            result.add("credit_limit" to currency.amountToText(creditLimit))
+            result.add(
+                "credit_limit" to creditLimit.formatWith(
+                    platform,
+                    currency,
+                    preserveDecimals
+                )
+            )
 
         val gracePeriod = AccountHelper.getValue(account.additionalInfo, Account.GRACE_PERIOD, 0)
         val gracePeriodDay =
@@ -55,7 +73,13 @@ class CreditCardDetailsUseCase(
                 .getBalanceBeforeDate(account.id, statementDate.atTime(0, 0))
             // If statement balance is negative - there is credit debt
             if (statementBalance < BigDecimal.ZERO) {
-                result.add("statement_date_balance" to currency.amountToText(statementBalance))
+                result.add(
+                    "statement_date_balance" to statementBalance.formatWith(
+                        platform,
+                        currency,
+                        preserveDecimals
+                    )
+                )
                 // Grace period expiration date
                 calendar = when (gracePeriod) {
                     30 -> calendar.plus(1, DateTimeUnit.MONTH)
@@ -75,7 +99,13 @@ class CreditCardDetailsUseCase(
                     timeService.getLocalDateTime()
                 )
                 val debt = statementBalance + incomeAfterStatement
-                result.add("statement_debt" to currency.amountToText(debt))
+                result.add(
+                    "statement_debt" to debt.formatWith(
+                        platform,
+                        currency,
+                        preserveDecimals
+                    )
+                )
             }
         }
     }

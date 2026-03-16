@@ -1,10 +1,12 @@
-package ru.alexeystarchikov.moneywallet.helpers
+package ru.alexeystarchikov.moneywallet.extensions
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
+import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.math.pow
 
 //fun BigDecimal.roundBy(decimalPoints: Int): BigDecimal = this.scale(decimalPoints.toLong())
@@ -52,3 +54,27 @@ fun BigDecimal.toFloat() = this.floatValue(false)
 fun BigDecimal.toInt() = this.intValue(false)
 
 fun BigDecimal.Companion.zero() = BigDecimal.fromInt(0, BigDecimalTypeConverter.DECIMAL_MODE)
+
+fun BigDecimal?.formatWith(
+    platform: Platform,
+    currency: Currency,
+    preserveDecimals: Boolean
+): String {
+    val amountValue = this ?: BigDecimal.zero()
+    val stringAmount = StringBuilder(
+        platform.formatNumber(
+            try {
+                amountValue.roundBy(currency.digits).toDouble()
+            } catch (_: Throwable) {
+                amountValue.toDouble()
+            },
+            if (preserveDecimals) currency.digits else null
+        )
+    )
+    if (currency.isPrefix) {
+        stringAmount.insert(0, currency.suffix)
+    } else {
+        stringAmount.append(currency.suffix)
+    }
+    return stringAmount.toString()
+}

@@ -16,8 +16,8 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -44,9 +44,9 @@ class CurrencyTransferViewModelUnitTest {
             every { currencyRateDao } returns currencyRateDaoMock
         }
 
-        platformMock = mock<Platform> {
+        platformMock = mock {
             every {
-                formatNumber(any<Double>(), any<Int?>())
+                formatNumber(any<Double>(), any())
             } calls { (number: Double, digits: Int?) -> "$number with $digits" }
             every { decimalSeparator } returns "."
         }

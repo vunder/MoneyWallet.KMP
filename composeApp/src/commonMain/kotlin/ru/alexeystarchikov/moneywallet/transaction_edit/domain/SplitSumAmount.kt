@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.zero
+import ru.alexeystarchikov.moneywallet.extensions.zero
 
 /**
  * Splits sum amount

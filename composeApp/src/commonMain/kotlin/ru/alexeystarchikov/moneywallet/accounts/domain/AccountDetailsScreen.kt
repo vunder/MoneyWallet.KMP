@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet.accounts.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import kotlin.uuid.Uuid
 
 sealed class AccountDetailsScreen(val route: String) {

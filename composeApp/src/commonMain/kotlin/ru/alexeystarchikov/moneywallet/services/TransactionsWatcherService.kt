@@ -27,15 +27,14 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -59,7 +58,6 @@ class TransactionsWatcherService(
     private val database: IMoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
-    private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val platform: Platform,
     private val widgetHelper: WidgetHelper,
@@ -349,14 +347,8 @@ class TransactionsWatcherService(
             for (account in accounts) {
                 database.accountDao.updateAccountBalance(account.id)
             }
-            val currencies = combine(
-                database.currencyRepo.observeAll,
-                transactionPreferenceAccessor.preserveDecimalsFlow
-            ) { list, preserveDecimals ->
-                list
-                    .onEach { it.setPreserveDecimals(preserveDecimals) }
-                    .associateBy { it.id }
-            }.first()
+            val currencies =
+                database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }.first()
             widgetHelper.updateAccountWidgets(accounts, currencies)
         }
         //AccountBalance widgets
@@ -432,11 +424,6 @@ class TransactionsWatcherService(
                     } else {
                         database.currencyRepo.observeAll
                             .map { x -> x.firstOrNull { c -> c.id == account.currencyId } }
-                            .flatMapLatest { currency -> transactionPreferenceAccessor.preserveDecimalsFlow.map { x -> currency to x } }
-                            .map { x ->
-                                x.first?.setPreserveDecimals(x.second)
-                                x.first
-                            }
                             .take(1)
                             .filterNotNull()
                             .collect { currency ->

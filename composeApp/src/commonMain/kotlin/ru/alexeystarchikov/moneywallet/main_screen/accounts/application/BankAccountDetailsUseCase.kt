@@ -6,12 +6,15 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -23,8 +26,10 @@ class BankAccountDetailsUseCase(
     database: IMoneyWalletDatabase,
     private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase,
     private val calculateInterestUseCase: CalculateInterestUseCase,
-    private val timeService: TimeService
-) : DefaultAccountDetailsUseCase(database) {
+    private val timeService: TimeService,
+    platform: Platform,
+    transactionPreferences: TransactionPreferenceAccessor
+) : DefaultAccountDetailsUseCase(database, platform, transactionPreferences) {
     override suspend fun mapAdditionalDetails(
         result: MutableList<Pair<String, String>>,
         account: Account,
@@ -32,8 +37,16 @@ class BankAccountDetailsUseCase(
     ) {
         super.mapAdditionalDetails(result, account, currency)
 
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
+
         val confirmedBalance = database.accountDao.getConfirmedBalance(account.id).first()
-        result.add("confirmed_balance" to currency.amountToText(confirmedBalance))
+        result.add(
+            "confirmed_balance" to confirmedBalance.formatWith(
+                platform,
+                currency,
+                preserveDecimals
+            )
+        )
 
         val interestRate =
             AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
@@ -80,7 +93,13 @@ class BankAccountDetailsUseCase(
                 endDate
             )
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2))
-                result.add("bank_account_interest" to currency.amountToText(interest))
+                result.add(
+                    "bank_account_interest" to interest.formatWith(
+                        platform,
+                        currency,
+                        preserveDecimals
+                    )
+                )
 
             val incomeTax = AccountHelper.getValue(account.additionalInfo, Account.INCOME_TAX, 0.0)
             if (incomeTax.absoluteValue > 1e-6) {
@@ -88,7 +107,13 @@ class BankAccountDetailsUseCase(
 
                 val tax = interest * BigDecimal.fromDouble(incomeTax / 100.0)
                 if (tax.abs().toDouble() > 1e-6)
-                    result.add("bank_account_interest_tax" to currency.amountToText(tax))
+                    result.add(
+                        "bank_account_interest_tax" to tax.formatWith(
+                            platform,
+                            currency,
+                            preserveDecimals
+                        )
+                    )
             }
 
             if (interestPayDay != null) {

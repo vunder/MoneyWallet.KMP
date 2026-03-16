@@ -16,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -44,6 +45,7 @@ class AccountEditViewModelUnitTest {
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var accountUiModelFactoryMock: AccountUiModelFactory
+    private lateinit var platformMock: Platform
 
     private lateinit var sut: AccountEditViewModel
 
@@ -51,7 +53,7 @@ class AccountEditViewModelUnitTest {
     fun setup() {
         accountFlow = MutableSharedFlow(1)
         accountDaoMock = mock(MockMode.autofill) {
-            every { getLive(any<Uuid>()) } returns accountFlow
+            every { getLive(any()) } returns accountFlow
         }
         transactionDaoMock = mock(MockMode.autofill) {
             everySuspend { getSplits(any()) } returns emptyList()
@@ -69,6 +71,7 @@ class AccountEditViewModelUnitTest {
         applicationPrefsAccessorMock = mock(MockMode.autofill)
         transactionPrefsAccessorMock = mock(MockMode.autofill)
         accountUiModelFactoryMock = mock(MockMode.autofill)
+        platformMock = mock()
 
         sut = AccountEditViewModel(
             databaseMock,
@@ -76,7 +79,8 @@ class AccountEditViewModelUnitTest {
             mock(MockMode.autofill),
             savedStateHandlerMock,
             mock(MockMode.autofill),
-            mock(MockMode.autofill)
+            mock(MockMode.autofill),
+            platformMock
         )
     }
 

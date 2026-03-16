@@ -4,12 +4,10 @@ import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.uuid.Uuid
@@ -18,20 +16,13 @@ import kotlin.uuid.Uuid
 class AccountsListWidgetViewModel(
     database: IMoneyWalletDatabase,
     applicationPreferenceAccessor: ApplicationPreferenceAccessor,
-    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val accountUiModelFactory: AccountUiModelFactory
 ) : ViewModel() {
     private val _selectedItems = MutableStateFlow<List<Uuid>>(emptyList())
 
     val accounts = combine(
         database.accountRepo.allWithBalance.map { it.toMutableList() },
-        transactionPreferenceAccessor.preserveDecimalsFlow.flatMapLatest { preserveDecimals ->
-            database.currencyRepo.observeAll.map { list ->
-                list
-                    .onEach { it.setPreserveDecimals(preserveDecimals) }
-                    .associateBy { it.id }
-            }
-        },
+        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
         applicationPreferenceAccessor.showClosedAccountsFlow,
         _selectedItems,
         applicationPreferenceAccessor.accountsOrderFlow

@@ -8,6 +8,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
@@ -25,6 +26,7 @@ class ReportDetailsViewModelUnitTest {
     private lateinit var reportEnumeratorMock: ReportEnumerator
     private lateinit var reportCalculatorFactoryMock: ReportCalculatorFactory
     private lateinit var preferenceAccessorMock: TransactionPreferenceAccessor
+    private lateinit var platformMock: Platform
 
     private lateinit var sut: ReportDetailsViewModel
 
@@ -35,6 +37,7 @@ class ReportDetailsViewModelUnitTest {
         reportEnumeratorMock = mock()
         reportCalculatorFactoryMock = mock()
         preferenceAccessorMock = mock()
+        platformMock = mock()
 
         sut = ReportDetailsViewModel(
             savedStateHandleMock,
@@ -42,7 +45,8 @@ class ReportDetailsViewModelUnitTest {
             reportEnumeratorMock,
             reportCalculatorFactoryMock,
             mock(),
-            preferenceAccessorMock
+            preferenceAccessorMock,
+            platformMock
         )
     }
 

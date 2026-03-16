@@ -100,6 +100,7 @@ class ScheduledTransactionsViewModelUnitTest {
         timeServiceMock = mock()
         platformMock = mock {
             every { firstDayOfWeek } returns 1
+            every { formatNumber(any(), any()) } returns ""
         }
 
         val scheduleOverdueCalculatorMock = mock<ScheduleOverdueCalculator> {

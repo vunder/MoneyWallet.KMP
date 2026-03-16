@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
+import dev.mokkery.answering.returns
+import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
@@ -9,8 +12,10 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -23,10 +28,14 @@ class MappersUnitTest {
     private val dateTimeFormatter = LocalDateTime.Formats.ISO //DateFormat.getDateTimeInstance()
     private val dateFormatter = LocalDate.Formats.ISO //DateFormat.getDateInstance()
     private lateinit var memoProcessorMock: MemoProcessor
+    private lateinit var platformMock: Platform
 
     @BeforeTest
     fun setup() {
         memoProcessorMock = mock(MockMode.autofill)
+        platformMock = mock {
+            every { formatNumber(any(), any()) } returns ""
+        }
     }
 
     @Test
@@ -51,7 +60,7 @@ class MappersUnitTest {
             emptyList()
         )
 
-        details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
+        details.toUiModel(::formatAmount, dateFormatter, dateTimeFormatter, memoProcessorMock)
 
         verifySuspend(VerifyMode.not) {
             memoProcessorMock.processTemplates(
@@ -88,7 +97,12 @@ class MappersUnitTest {
                     emptyList()
                 )
 
-                details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
+                details.toUiModel(
+                    ::formatAmount,
+                    dateFormatter,
+                    dateTimeFormatter,
+                    memoProcessorMock
+                )
 
                 verifySuspend(VerifyMode.exactly(1)) {
                     memoProcessorMock.processTemplates(
@@ -114,39 +128,51 @@ class MappersUnitTest {
                     - ScheduleEditHistory.EditAndExecute
                     ).forEach { editMode ->
 //                clearMocks(memoProcessorMock)
-                val details = ScheduleHistoryDetails(
-                    HistoryScheduledTransaction(
-                        editMode = editMode,
-                        processingDate = LocalDate(2025, 1, 1).atTime(0, 0),
-                        nextPayDate = LocalDate(2025, 10, 10).atTime(1, 1)
-                    ),
-                    Account.UNKNOWN,
-                    null,
-                    null,
-                    null,
-                    emptyGuid(),
-                    Currency.UNKNOWN,
-                    false,
-                    emptyList(),
-                    null,
-                    null,
-                    emptyList()
-                )
-
-                details.toUiModel(dateFormatter, dateTimeFormatter, memoProcessorMock)
-
-                verifySuspend(VerifyMode.exactly(1)) {
-                    memoProcessorMock.processTemplates(
-                        any<String>(),
-                        details.schedule.nextPayDate
+                    val details = ScheduleHistoryDetails(
+                        HistoryScheduledTransaction(
+                            editMode = editMode,
+                            processingDate = LocalDate(2025, 1, 1).atTime(0, 0),
+                            nextPayDate = LocalDate(2025, 10, 10).atTime(1, 1)
+                        ),
+                        Account.UNKNOWN,
+                        null,
+                        null,
+                        null,
+                        emptyGuid(),
+                        Currency.UNKNOWN,
+                        false,
+                        emptyList(),
+                        null,
+                        null,
+                        emptyList()
                     )
-                }
+
+                    details.toUiModel(
+                        ::formatAmount,
+                        dateFormatter,
+                        dateTimeFormatter,
+                        memoProcessorMock
+                    )
+
+                    verifySuspend(VerifyMode.exactly(1)) {
+                        memoProcessorMock.processTemplates(
+                            any<String>(),
+                            details.schedule.nextPayDate
+                        )
+                    }
                     verifySuspend(VerifyMode.not) {
-                    memoProcessorMock.processTemplates(
-                        any<String>(),
-                        details.schedule.processingDate!!
-                    )
+                        memoProcessorMock.processTemplates(
+                            any<String>(),
+                            details.schedule.processingDate!!
+                        )
+                    }
                 }
-            }
         }
+
+    private fun formatAmount(amount: BigDecimal, currency: Currency) =
+        amount.formatWith(
+            platformMock,
+            currency,
+            true
+        )
 }

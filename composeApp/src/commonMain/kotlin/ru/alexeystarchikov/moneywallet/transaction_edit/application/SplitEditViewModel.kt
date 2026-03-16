@@ -15,11 +15,13 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.uuid.Uuid
@@ -29,6 +31,7 @@ class SplitEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: IMoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    private val platform: Platform
 ) : ViewModel() {
     private val _cid = savedStateHandle.getStateFlow<String?>("cid", null)
     private val _pid = savedStateHandle.getStateFlow<String?>("pid", null)
@@ -86,9 +89,10 @@ class SplitEditViewModel(
     val amount = _amount.map { it.convertToBigDecimal() }
     val amountText = combine(
         _amount.map { it.convertToBigDecimal() },
-        _currency.filterNotNull()
-    ) { amount, currency ->
-        currency.amountToText(amount)
+        _currency.filterNotNull(),
+        transactionPreferenceAccessor.preserveDecimalsFlow
+    ) { amount, currency, preserveDecimals ->
+        amount.formatWith(platform, currency, preserveDecimals)
     }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), "")
     val memo = _memo

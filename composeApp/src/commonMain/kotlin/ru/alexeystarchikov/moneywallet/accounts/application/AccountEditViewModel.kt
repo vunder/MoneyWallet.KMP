@@ -24,6 +24,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
@@ -31,10 +32,11 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.format
@@ -59,11 +61,12 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalCoroutinesApi::class, ExperimentalEncodingApi::class)
 class AccountEditViewModel(
     private val database: IMoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor,
+    preferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val savedStateHandle: SavedStateHandle,
     private val dateFormatUseCase: DateFormatUseCase,
-    private val widgetHelper: WidgetHelper
+    private val widgetHelper: WidgetHelper,
+    private val platform: Platform
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _balance =
@@ -75,12 +78,6 @@ class AccountEditViewModel(
                 database.currencyRepo.mainCurrency
             else
                 database.currencyRepo.observeAll.map { l -> l.first { it.id == id } }
-        }
-        .flatMapLatest { currency ->
-            preferenceAccessor.preserveDecimalsFlow.map {
-                currency.setPreserveDecimals(it)
-                currency
-            }
         }
     private val _additionalInfo = savedStateHandle.getStateFlow<String?>("additional_info", null)
 
@@ -113,12 +110,13 @@ class AccountEditViewModel(
     val balanceText = combine(
         _accountIdFlow,
         _currency,
-        _balance.map { it.convertToBigDecimal() }
-    ) { id, currency, balance ->
+        _balance.map { it.convertToBigDecimal() },
+        preferenceAccessor.preserveDecimalsFlow
+    ) { id, currency, balance, preserveDecimals ->
         if (id.isNotEmpty())
             ""
         else
-            currency.amountToText(balance)
+            balance.formatWith(platform, currency, preserveDecimals)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val currencies = database.currencyRepo.observeAll
@@ -250,9 +248,9 @@ class AccountEditViewModel(
 
     val creditLimit = combine(
         _currency,
-        _additionalInfo
-    ) { currency, _ ->
-        currency.amountToText(getCreditLimitValue())
+        preferenceAccessor.preserveDecimalsFlow
+    ) { currency, preserveDecimals ->
+        getCreditLimitValue().formatWith(platform, currency, preserveDecimals)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     fun setCreditLimitValue(value: BigDecimal) =
@@ -276,9 +274,9 @@ class AccountEditViewModel(
 
     val overdraft = combine(
         _currency,
-        _additionalInfo
-    ) { currency, _ ->
-        currency.amountToText(getOverdraftValue())
+        preferenceAccessor.preserveDecimalsFlow
+    ) { currency, preserveDecimals ->
+        getOverdraftValue().formatWith(platform, currency, preserveDecimals)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     fun setOverdraftValue(value: BigDecimal) =

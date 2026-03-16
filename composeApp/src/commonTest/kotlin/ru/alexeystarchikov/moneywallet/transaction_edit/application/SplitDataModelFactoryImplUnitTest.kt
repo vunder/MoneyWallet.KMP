@@ -5,6 +5,7 @@ import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
@@ -24,6 +25,7 @@ class SplitDataModelFactoryImplUnitTest {
     private lateinit var categoryDaoMock: CategoryDao
     private lateinit var projectDaoMock: ProjectDao
     private lateinit var categoryUiModelFactoryMock: CategoryUiModelFactory
+    private lateinit var platformMock: Platform
 
     private lateinit var sut: SplitDataModelFactoryImpl
 
@@ -40,7 +42,11 @@ class SplitDataModelFactoryImplUnitTest {
             every { from(any(), any()) } returns CategoryUiModel.Empty
         }
 
-        sut = SplitDataModelFactoryImpl(databaseMock, categoryUiModelFactoryMock)
+        platformMock = mock {
+            every { formatNumber(any(), any()) } returns ""
+        }
+
+        sut = SplitDataModelFactoryImpl(databaseMock, categoryUiModelFactoryMock, platformMock)
     }
 
     @Test
@@ -48,7 +54,7 @@ class SplitDataModelFactoryImplUnitTest {
         val split = ScheduledSplit(id = Uuid.new())
 
         SplitState.entries.forEach { state ->
-            val result = sut.from(split, Currency.UNKNOWN, state)
+            val result = sut.from(split, Currency.UNKNOWN, true, state)
             assertEquals(split.id, result.item.id)
         }
     }
@@ -58,7 +64,7 @@ class SplitDataModelFactoryImplUnitTest {
         val split = Split(id = Uuid.new())
 
         SplitState.entries.forEach { state ->
-            val result = sut.from(split, Currency.UNKNOWN, state)
+            val result = sut.from(split, Currency.UNKNOWN, true, state)
             assertEquals(split.id, result.item.id)
         }
     }

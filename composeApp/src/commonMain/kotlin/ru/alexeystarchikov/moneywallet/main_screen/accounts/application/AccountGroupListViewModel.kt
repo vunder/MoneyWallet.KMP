@@ -7,13 +7,13 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
@@ -27,19 +27,15 @@ import kotlin.uuid.Uuid
 class AccountGroupListViewModel(
     private val database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
-    private val accountUiModelFactory: AccountUiModelFactory
+    private val accountUiModelFactory: AccountUiModelFactory,
+    private val platform: Platform
 ) : ViewModel() {
     val accountGroups = combine(
         database.accountRepo.groupsWithDetails,
-        preferenceAccessor.preserveDecimalsFlow.flatMapLatest { preserveDecimals ->
-            database.currencyDao.observeAll()
-                .map { list ->
-                    list.forEach { it.setPreserveDecimals(preserveDecimals) }
-                    list
-                }
-        },
+        database.currencyDao.observeAll(),
+        preferenceAccessor.preserveDecimalsFlow,
         database.currencyRateDao.latestRates()
-    ) { groups, currencies, rates ->
+    ) { groups, currencies, preserveDecimals, rates ->
         val currencySet = currencies.associateBy { it.id }
         val mainCurrency = currencies.firstOrNull { it.isMain } ?: Currency.UNKNOWN
         val ratesSet = rates.associateBy { it.parentCurrencyId }
@@ -53,7 +49,10 @@ class AccountGroupListViewModel(
             AccountGroupUiModel(
                 id = g.accountsGroup.id,
                 name = g.accountsGroup.name,
-                balance = AccountBalance(groupBalance, mainCurrency.amountToText(groupBalance)),
+                balance = AccountBalance(
+                    groupBalance,
+                    groupBalance.formatWith(platform, mainCurrency, preserveDecimals)
+                ),
                 accounts = g.accounts
                     .map { a ->
                         accountUiModelFactory.create(a, currencySet[a.currencyId] ?: mainCurrency)

@@ -5,10 +5,10 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -37,13 +37,14 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.skip
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.domain.ScheduleGroup
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -73,14 +74,7 @@ class ScheduledTransactionsViewModel(
      * Plain list of scheduled transactions
      */
     val schedulesSource = combine(
-        _triggerFlow
-            .flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() }
-            .flatMapLatest { list ->
-                transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
-                    list.forEach { it.currency.setPreserveDecimals(preserveDecimals) }
-                    list
-                }
-            },
+        _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
         transactionPrefsAccessor.transactionTemplateFieldsFlow,
         transactionPrefsAccessor.dateFormatFlow
@@ -103,6 +97,7 @@ class ScheduledTransactionsViewModel(
         val hasProjectField = fields.contains(TransactionTemplateFields.Project)
         val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
         val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
+        val preserveDecimals = transactionPrefsAccessor.preserveDecimalsFlow.first()
 
         data
             .map {
@@ -110,6 +105,7 @@ class ScheduledTransactionsViewModel(
 
                 ScheduleUiModel.from(
                     it,
+                    it.transaction.amount.formatWith(platform, it.currency, preserveDecimals),
                     currencyMultiplier = rate,
                     yearProvider,
                     dateProvider,
@@ -135,13 +131,9 @@ class ScheduledTransactionsViewModel(
      */
     val scheduleGroupsSource = combine(
         schedulesSource,
-        database.currencyRepo.mainCurrency.flatMapLatest { currency ->
-            transactionPrefsAccessor.preserveDecimalsFlow.map { preserveDecimals ->
-                currency.setPreserveDecimals(preserveDecimals)
-                currency
-            }
-        }
-    ) { scheduledTransactions, mainCurrency ->
+        database.currencyRepo.mainCurrency,
+        transactionPrefsAccessor.preserveDecimalsFlow
+    ) { scheduledTransactions, mainCurrency, preserveDecimals ->
         val calendar = timeService.getLocalDate()
         val now = timeService.getLocalDate()
 
@@ -170,7 +162,7 @@ class ScheduledTransactionsViewModel(
             }
             .map {
                 val balanceValue = it.value.sumBigDecimal { i -> i.amount.value }
-                val balanceText = mainCurrency.amountToText(balanceValue)
+                val balanceText = balanceValue.formatWith(platform, mainCurrency, preserveDecimals)
                 when (it.key) {
                     1 -> ScheduleGroup.ExpiredGroup(balanceText, it.value.toImmutableList())
                     2 -> ScheduleGroup.ThisWeekGroup(balanceText, it.value.toImmutableList())
@@ -212,7 +204,7 @@ class ScheduledTransactionsViewModel(
     }
 
     fun skip(scheduleId: Uuid, skipCount: Int) =
-        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+        viewModelScope.launch(Dispatchers.IO) {
             database.runInTransaction {
                 database.scheduledTransactionDao.get(scheduleId)?.let {
                     skip(it, database.scheduledTransactionDao.getOther(scheduleId), skipCount)
@@ -261,7 +253,7 @@ class ScheduledTransactionsViewModel(
     }
 
     fun postpone(id: Uuid, date: LocalDateTime) =
-        viewModelScope.launch(Dispatchers.IO + SupervisorJob()) {
+        viewModelScope.launch(Dispatchers.IO) {
             database.runInTransaction {
                 database.scheduledTransactionDao.get(id)?.let {
                     postpone(it, database.scheduledTransactionDao.getOther(id), date)

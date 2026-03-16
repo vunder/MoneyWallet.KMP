@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.models
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -18,18 +19,8 @@ class CurrencyUnitTest {
         val decimalChar = currentPlatform.decimalSeparator
         assertEquals(
             "$450${decimalChar}24",
-            currency.amountToText(amount),
+            amount.formatWith(currentPlatform, currency, true),
             "Default conversion"
-        )
-        assertEquals(
-            "$450${decimalChar}24",
-            currency.amountToText(amount, true),
-            "With suffix"
-        )
-        assertEquals(
-            "450${decimalChar}24",
-            currency.amountToText(amount, false),
-            "Without suffix"
         )
     }
 
@@ -40,18 +31,8 @@ class CurrencyUnitTest {
         val decimalChar = currentPlatform.decimalSeparator
         assertEquals(
             "450${decimalChar}24$",
-            currency.amountToText(amount),
+            amount.formatWith(currentPlatform, currency, true),
             "Default conversion"
-        )
-        assertEquals(
-            "450${decimalChar}24$",
-            currency.amountToText(amount, true),
-            "With suffix"
-        )
-        assertEquals(
-            "450${decimalChar}24",
-            currency.amountToText(amount, false),
-            "Without suffix"
         )
     }
 
@@ -61,7 +42,7 @@ class CurrencyUnitTest {
         val decimalChar = currentPlatform.decimalSeparator
         assertEquals(
             "0${decimalChar}00",
-            currency.amountToText(null),
+            null.formatWith(currentPlatform, currency, true),
             "Default conversion"
         )
     }

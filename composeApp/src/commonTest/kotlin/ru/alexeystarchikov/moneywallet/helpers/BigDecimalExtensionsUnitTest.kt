@@ -2,6 +2,11 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlin.test.*
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.max
+import ru.alexeystarchikov.moneywallet.extensions.min
+import ru.alexeystarchikov.moneywallet.extensions.roundBy
+import ru.alexeystarchikov.moneywallet.extensions.stripTrailingZeros
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 
 class BigDecimalExtensionsUnitTest {
     @Test

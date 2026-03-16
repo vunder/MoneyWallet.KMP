@@ -40,9 +40,10 @@ import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.ifNullOrEmpty
@@ -53,7 +54,6 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.removeLineBreaks
 import ru.alexeystarchikov.moneywallet.helpers.skip
 import ru.alexeystarchikov.moneywallet.helpers.updateHistory
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
@@ -761,12 +761,12 @@ ${item.name}"""
                 val splits = database.transactionDao.getSplits(transaction.id)
                 val currency = database.currencyDao.getForAccount(transaction.accountId)
                     ?: Currency.UNKNOWN
-                currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
                 _splits.update {
                     splits.map {
                         splitDataModelFactory.from(
                             it,
                             currency,
+                            transactionPreferenceAccessor.preserveDecimalsFlow.first(),
                             if (duplicate) SplitState.Add else SplitState.NoChanges
                         )
                     }
@@ -859,7 +859,6 @@ ${item.name}"""
                     val currency =
                         database.currencyDao.getForAccount(scheduledTransaction.accountId)
                             ?: Currency.UNKNOWN
-                    currency.setPreserveDecimals(transactionPreferenceAccessor.preserveDecimalsFlow.first())
                     _splits.update {
                         splits.map {
                             splitDataModelFactory.from(
@@ -870,6 +869,7 @@ ${item.name}"""
                                     )
                                 },
                                 currency,
+                                transactionPreferenceAccessor.preserveDecimalsFlow.first(),
                                 SplitState.Add
                             )
                         }

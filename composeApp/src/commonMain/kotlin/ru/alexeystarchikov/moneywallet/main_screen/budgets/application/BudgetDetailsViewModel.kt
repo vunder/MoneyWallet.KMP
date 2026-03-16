@@ -45,16 +45,17 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
+import ru.alexeystarchikov.moneywallet.extensions.toFloat
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.toFloat
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountSpend
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
@@ -84,22 +85,15 @@ class BudgetDetailsViewModel(
         .flatMapLatest { database.budgetDao.getLive(it) }
         .filterNotNull()
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
-    private val _mainCurrencyFlow = database.currencyRepo.mainCurrency
-        .flatMapLatest { currency ->
-            preferenceAccessor.preserveDecimalsFlow.map {
-                currency.setPreserveDecimals(it)
-                currency
-            }
-        }
-        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
 
     val budgetId get() = _budgetIdFlow.value.toUUID()
 
     val budgetInfo = combine(
         _budgetFlow,
         _dateFlow,
-        _mainCurrencyFlow
-    ) { b, date, mainCurrency ->
+        database.currencyRepo.mainCurrency,
+        preferenceAccessor.preserveDecimalsFlow
+    ) { b, date, mainCurrency, preserveDecimals ->
         val history = database.budgetDao.changes(b.id, date)
         val budget = b.copy(limit = history?.limit ?: b.limit)
         val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
@@ -113,7 +107,7 @@ class BudgetDetailsViewModel(
             database.budgetDao.update(budget)
             return@combine null
         }
-        return@combine budget.toBudgetInfo(mainCurrency, date)
+        return@combine budget.toBudgetInfo(mainCurrency, preserveDecimals, date)
     }
         .filterNotNull()
         .stateIn(
@@ -138,7 +132,7 @@ class BudgetDetailsViewModel(
                         && old.endDate == new.endDate
             },
         _dateFlow,
-        _mainCurrencyFlow,
+        database.currencyRepo.mainCurrency,
         preferenceAccessor.dateFormatFlow
     ) { budget, date, mainCurrency, dateFormat ->
         getStatistics(budget, mainCurrency, date, dateFormat).toImmutableList()
@@ -202,13 +196,14 @@ class BudgetDetailsViewModel(
             }).flow
                 .map {
                     it
-                        .map { x ->
-                            x.currency.setPreserveDecimals(preserveDecimals)
-                            x
-                        }
                         .map { transactionDetails ->
                             TransactionUiModel.DataUiModel.from(
                                 transactionDetails,
+                                transactionDetails.transaction.amount.formatWith(
+                                    platform,
+                                    transactionDetails.currency,
+                                    preserveDecimals
+                                ),
                                 yearProvider,
                                 dateProvider,
                                 timeProvider,
@@ -395,7 +390,8 @@ class BudgetDetailsViewModel(
         var calendar = date.date
         var totalAmount = BigDecimal.zero()
         var totalDiff = BigDecimal.zero()
-        for (i in 0..2) {
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
+        (0..2).forEach { _ ->
             calendar = when (budget.type) {
                 BudgetType.Weekly -> calendar.minus(7, DateTimeUnit.DAY)
                 BudgetType.Monthly -> calendar.minus(1, DateTimeUnit.MONTH)
@@ -428,7 +424,7 @@ class BudgetDetailsViewModel(
                 helper.dateStart,
                 helper.dateEnd
             )
-            if (amount.compareTo(BigDecimal.ZERO) == 0) continue
+            if (amount.compareTo(BigDecimal.ZERO) == 0) return@forEach
 
             val history = database.budgetDao.changes(budget.id, calendar.atTime(0, 0))
             val budgetLimit = history?.limit ?: budget.limit
@@ -440,11 +436,11 @@ class BudgetDetailsViewModel(
             periods.add(
                 StatisticsModel(
                     period = period,
-                    amount = currency.amountToText(amount),
+                    amount = amount.formatWith(platform, currency, preserveDecimals),
                     amountDiff = if (isDiffPositive)
-                        "+" + currency.amountToText(amountDiff)
+                        "+" + amountDiff.formatWith(platform, currency, preserveDecimals)
                     else
-                        currency.amountToText(amountDiff),
+                        amountDiff.formatWith(platform, currency, preserveDecimals),
                     isDiffPositive = isDiffPositive
                 )
             )
@@ -454,9 +450,8 @@ class BudgetDetailsViewModel(
                 StatisticsModel(
                     period = "",
                     amount = "",
-                    amountDiff = (if (totalDiff >= BigDecimal.ZERO) "+" else "") + currency.amountToText(
-                        totalDiff
-                    ),
+                    amountDiff = (if (totalDiff >= BigDecimal.ZERO) "+" else "")
+                            + totalDiff.formatWith(platform, currency, preserveDecimals),
                     isDiffPositive = totalDiff >= BigDecimal.ZERO
                 )
             )
@@ -475,13 +470,13 @@ class BudgetDetailsViewModel(
                         AmountLeft.SpendOverdraft
                     else
                         AmountLeft.Left
-                    value = currency.amountToText(amount.abs())
+                    value = amount.abs().formatWith(platform, currency, preserveDecimals)
                 } else {
                     state = if (amount < BigDecimal.ZERO)
                         AmountLeft.OverEarned
                     else
                         AmountLeft.NotEarned
-                    value = currency.amountToText(amount.abs())
+                    value = amount.abs().formatWith(platform, currency, preserveDecimals)
                 }
             } else {
                 state = AmountLeft.Unknown
@@ -496,6 +491,7 @@ class BudgetDetailsViewModel(
 
     private fun Budget.toBudgetInfo(
         currency: Currency,
+        preserveDecimals: Boolean,
         date: LocalDateTime
     ): BudgetInfoModel {
         val amount = limit.subtract(balance!!)
@@ -527,12 +523,12 @@ class BudgetDetailsViewModel(
             name = this.name,
             periodStart = periods.first,
             periodEnd = periods.second,
-            limit = currency.amountToText(this.limit.abs()),
+            limit = this.limit.abs().formatWith(platform, currency, preserveDecimals),
             spendStatus = spendStatus,
-            spend = currency.amountToText(this.balance!!.abs()),
+            spend = this.balance!!.abs().formatWith(platform, currency, preserveDecimals),
             spendPart = progress,
             leftStatus = leftStatus,
-            left = currency.amountToText(amount.abs())
+            left = amount.abs().formatWith(platform, currency, preserveDecimals)
         )
     }
 

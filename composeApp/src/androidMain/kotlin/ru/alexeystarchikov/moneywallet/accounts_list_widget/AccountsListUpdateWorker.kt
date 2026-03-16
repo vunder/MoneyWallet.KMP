@@ -12,20 +12,23 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.domain.AccountModel
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Currency
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import kotlin.uuid.Uuid
 
 class AccountsListUpdateWorker(
     context: Context,
     workerParams: WorkerParameters,
-    private val database: MoneyWalletDatabase
+    private val database: MoneyWalletDatabase,
+    private val platform: Platform,
+    private val transactionPreferences: TransactionPreferenceAccessor
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         val manager = GlanceAppWidgetManager(applicationContext)
@@ -33,6 +36,7 @@ class AccountsListUpdateWorker(
         val accounts = database.accountRepo.allWithBalance.first()
         val currencies = database.currencyRepo.observeAll.first().associateBy { it.id }
         val widget = AccountsListWidget()
+        val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
 
         try {
             glanceIds.forEach { glanceId ->
@@ -50,9 +54,10 @@ class AccountsListUpdateWorker(
                                         imageData = new.image
                                             ?.let { d -> Json.encodeToString(d) }
                                             ?: "",
-                                        balance = (currencies[new.currencyId]
-                                            ?: Currency.UNKNOWN).amountToText(
-                                            new.balance ?: BigDecimal.zero()
+                                        balance = new.balance.formatWith(
+                                            platform,
+                                            currencies[new.currencyId] ?: Currency.UNKNOWN,
+                                            preserveDecimals
                                         )
                                     )
                                 } ?: old

@@ -4,7 +4,6 @@ import androidx.compose.runtime.Stable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.RoomRawQuery
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -32,9 +31,11 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
@@ -53,7 +54,8 @@ class MapViewModel(
     private val database: IMoneyWalletDatabase,
     private val locationObserver: LocationObserver,
     private val savedStateHandle: SavedStateHandle,
-    preferenceAccessor: TransactionPreferenceAccessor
+    private val preferenceAccessor: TransactionPreferenceAccessor,
+    private val platform: Platform
 ) : ViewModel() {
     private val _locationData =
         savedStateHandle.getStateFlow("location-data", LocationData.NoLocation.convert())
@@ -119,8 +121,9 @@ class MapViewModel(
         return combine(
             database.accountRepo.all,
             database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
-            _dateFormatFlow
-        ) { accounts, currencies, dateFormat ->
+            _dateFormatFlow,
+            preferenceAccessor.preserveDecimalsFlow
+        ) { accounts, currencies, dateFormat, preserveDecimals ->
             val transactions = mutableListOf<TransactionInfo>()
             val accountCurrencyMap =
                 accounts.associate { it.id to currencies[it.currencyId] }
@@ -140,9 +143,10 @@ class MapViewModel(
                     val info = TransactionInfo(
                         transactionId,
                         dateFormat.format(date),
-                        (accountCurrencyMap[accountId]
-                            ?: Currency.UNKNOWN).amountToText(
-                            amount
+                        amount.formatWith(
+                            platform,
+                            accountCurrencyMap[accountId] ?: Currency.UNKNOWN,
+                            preserveDecimals
                         ),
                         latitude,
                         longitude

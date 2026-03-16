@@ -11,6 +11,7 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.HistoryScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -23,6 +24,7 @@ class ScheduledTransactionHistoryViewModelUnitTest {
     private lateinit var historyScheduledTransactionDaoMock: HistoryScheduledTransactionDao
     private lateinit var memoProcessorMock: MemoProcessor
     private lateinit var platformMock: Platform
+    private lateinit var transactionPreferencesMock: TransactionPreferenceAccessor
 
     private lateinit var sut: ScheduledTransactionHistoryViewModel
 
@@ -35,12 +37,14 @@ class ScheduledTransactionHistoryViewModelUnitTest {
         }
         memoProcessorMock = mock()
         platformMock = mock()
+        transactionPreferencesMock = mock()
 
         sut = ScheduledTransactionHistoryViewModel(
             savedStateHandleMock,
             databaseMock,
             memoProcessorMock,
-            platformMock
+            platformMock,
+            transactionPreferencesMock
         )
     }
 

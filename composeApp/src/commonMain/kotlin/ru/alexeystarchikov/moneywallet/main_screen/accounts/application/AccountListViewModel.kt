@@ -24,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -40,7 +39,6 @@ import kotlin.uuid.Uuid
 class AccountListViewModel(
     private val database: IMoneyWalletDatabase,
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
-    transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val accountUiModelFactory: AccountUiModelFactory,
     private val widgetHelper: WidgetHelper,
@@ -71,13 +69,7 @@ class AccountListViewModel(
 
     val accounts = combine(
         accountsFlow,
-        transactionPreferenceAccessor.preserveDecimalsFlow.flatMapLatest { preserveDecimals ->
-            database.currencyRepo.observeAll.map { list ->
-                list
-                    .onEach { it.setPreserveDecimals(preserveDecimals) }
-                    .associateBy { it.id }
-            }
-        }
+        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } }
     ) { accounts, currencies ->
         accounts
             .map {

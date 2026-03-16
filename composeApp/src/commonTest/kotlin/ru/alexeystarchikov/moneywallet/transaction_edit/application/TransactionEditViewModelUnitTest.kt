@@ -25,14 +25,12 @@ import kotlinx.datetime.LocalDateTime
 import org.jetbrains.compose.resources.InternalResourceApi
 import org.jetbrains.compose.resources.StringResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
-import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
-import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
+import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.convertToBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.convertToString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
@@ -77,7 +75,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         super.setup()
 
         locationsFlow = MutableSharedFlow(1)
-        locationObserverMock = mock<LocationObserver> {
+        locationObserverMock = mock {
             every { locations } returns locationsFlow
         }
 
@@ -108,7 +106,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             locationObserverMock,
             categoryUiModelFactoryMock,
             splitDataModelFactoryMock,
-            mock<SystemContactsProvider>(),
+            mock(),
             mock(MockMode.autofill),
             receiptInfoServiceFactory,
             memoProcessorMock,
@@ -482,13 +480,10 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         fnsLogin.emit("1")
         fnsPassword.emit("1")
         everySuspend {
-            receiptInfoServiceMock.login(any<String>(), any<String>())
+            receiptInfoServiceMock.login(any(), any())
         } returns NetworkResult.Success("123")
         everySuspend {
-            receiptInfoServiceMock.getTicket(
-                "123",
-                any<String>()
-            )
+            receiptInfoServiceMock.getTicket("123", any())
         } returns NetworkResult.Error()
 
         sut.handleReceiptInfo(ReceiptInfo.Success())
@@ -508,16 +503,10 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         fnsLogin.emit("1")
         fnsPassword.emit("1")
         everySuspend {
-            receiptInfoServiceMock.login(
-                any<String>(),
-                any<String>()
-            )
+            receiptInfoServiceMock.login(any(), any())
         } returns NetworkResult.Success("123")
         everySuspend {
-            receiptInfoServiceMock.getTicket(
-                any<String>(),
-                any<String>()
-            )
+            receiptInfoServiceMock.getTicket(any(), any())
         } returns NetworkResult.Success("")
 
         sut.handleReceiptInfo(ReceiptInfo.Success())
@@ -537,16 +526,10 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         fnsLogin.emit("1")
         fnsPassword.emit("1")
         everySuspend {
-            receiptInfoServiceMock.login(
-                any<String>(),
-                any<String>()
-            )
+            receiptInfoServiceMock.login(any(), any())
         } returns NetworkResult.Success("123")
         everySuspend {
-            receiptInfoServiceMock.getTicket(
-                any<String>(),
-                any<String>()
-            )
+            receiptInfoServiceMock.getTicket(any(), any())
         } returns NetworkResult.Success("321")
         everySuspend {
             receiptInfoServiceMock.getReceipt(
@@ -563,21 +546,22 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should set transfer account and amount from the other transaction`() {
         val id = Uuid.new()
-        everySuspend { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
-        everySuspend { currencyDaoMock.getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
+        everySuspend { scheduledTransactionDaoMock.getSplits(any()) } returns emptyList()
+        everySuspend { currencyDaoMock.getForAccount(any()) } returns Currency.UNKNOWN
         everySuspend {
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
-                any<Currency>(),
-                any<SplitState>()
+                any(),
+                any(),
+                any()
             )
-        } calls { (_: ScheduledSplit, _: Currency, state: SplitState) ->
+        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
             SplitDataModel(
                 state,
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        everySuspend { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
 
 
         val otherId = Uuid.new()
@@ -602,21 +586,22 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should process memo with nextPayDate`() {
         val id = Uuid.new()
-        everySuspend { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
-        everySuspend { currencyDaoMock.getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
+        everySuspend { scheduledTransactionDaoMock.getSplits(any()) } returns emptyList()
+        everySuspend { currencyDaoMock.getForAccount(any()) } returns Currency.UNKNOWN
         everySuspend {
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
-                any<Currency>(),
-                any<SplitState>()
+                any(),
+                any(),
+                any()
             )
-        } calls { (_: ScheduledSplit, _: Currency, state: SplitState) ->
+        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
             SplitDataModel(
                 state,
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        everySuspend { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
 
 
         val transaction = ScheduledTransaction(
@@ -641,24 +626,25 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         everySuspend {
             memoProcessorMock.processTemplates(
                 any<String>(),
-                any<LocalDateTime>()
+                any()
             )
         } calls { (x: String, _: LocalDateTime) -> x }
-        everySuspend { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
-        everySuspend { currencyDaoMock.getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
+        everySuspend { scheduledTransactionDaoMock.getSplits(any()) } returns emptyList()
+        everySuspend { currencyDaoMock.getForAccount(any()) } returns Currency.UNKNOWN
         everySuspend {
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
                 any(),
+                any(),
                 any()
             )
-        } calls { (_: ScheduledSplit, _: Currency, state: SplitState) ->
+        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
             SplitDataModel(
                 state,
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        everySuspend { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
 
 
         val transaction = ScheduledTransaction(
@@ -682,21 +668,22 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should have tags from scheduled transaction`() = runTest {
         val id = Uuid.new()
-        everySuspend { scheduledTransactionDaoMock.getSplits(any<Uuid>()) } returns emptyList()
-        everySuspend { currencyDaoMock.getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
+        everySuspend { scheduledTransactionDaoMock.getSplits(any()) } returns emptyList()
+        everySuspend { currencyDaoMock.getForAccount(any()) } returns Currency.UNKNOWN
         everySuspend {
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
                 any(),
+                any(),
                 any()
             )
-        } calls { (_: ScheduledSplit, _: Currency, state: SplitState) ->
+        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
             SplitDataModel(
                 state,
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        everySuspend { tagDaoMock.getScheduledTags(any<Uuid>()) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
 
 
         everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction()
@@ -718,7 +705,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `AccountIdInTransaction - sourceAccount should be UNKNOWN when setting transaction with invalid account`() =
         runTest {
-            every { transactionDaoMock.getFlow(any<Uuid>()) } returns flowOf(
+            every { transactionDaoMock.getFlow(any()) } returns flowOf(
                 Transaction(
                     accountId = Uuid.new()
                 )
@@ -733,7 +720,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     fun `AccountIdInTransaction - should mark changed when setting transaction with invalid account`() =
         runTest {
             allAccountsFlow.emit(emptyList())
-            every { transactionDaoMock.getFlow(any<Uuid>()) } returns flowOf(
+            every { transactionDaoMock.getFlow(any()) } returns flowOf(
                 Transaction(
                     accountId = Uuid.new()
                 )
@@ -750,7 +737,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             val account =
                 Account(id = Uuid.new(), name = "Test account", balance = BigDecimal.ONE)
             allAccountsFlow.emit(listOf(account))
-            every { transactionDaoMock.getFlow(any<Uuid>()) } returns flowOf(
+            every { transactionDaoMock.getFlow(any()) } returns flowOf(
                 Transaction(
                     accountId = account.id
                 )
@@ -849,7 +836,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     fun `TransactionCreation - should generate number when creating new transaction and generateTransactionNumberFlow=true`() =
         runTest {
             generateTransactionNumber.emit(true)
-            everySuspend { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
+            everySuspend { transactionDaoMock.getLatestNumber(any()) } returns "foo"
 
             sut.setId(Uuid.new())
 
@@ -860,7 +847,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     fun `TransactionCreation - should not have number when creating new transaction and generateTransactionNumberFlow=false`() =
         runTest {
             generateTransactionNumber.emit(false)
-            everySuspend { transactionDaoMock.getLatestNumber(any<Uuid>()) } returns "foo"
+            everySuspend { transactionDaoMock.getLatestNumber(any()) } returns "foo"
 
             sut.setId(Uuid.new())
 

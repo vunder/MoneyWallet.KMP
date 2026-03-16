@@ -28,9 +28,9 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
@@ -64,23 +64,23 @@ class AccountProjectionViewModelUnitTest {
         }
         memoProcessor = mock {
             everySuspend {
-                processTemplates(any<String>(), any<LocalDateTime>())
+                processTemplates(any<String>(), any())
             } calls { (text: String, _: LocalDateTime) -> text }
         }
 
         scheduleDaoMock = mock {
-            every { getProjectionFlow(any<Uuid>()) } returns flowOf(emptyList())
+            every { getProjectionFlow(any()) } returns flowOf(emptyList())
         }
         accountDaoMock = mock {
             everySuspend {
-                getBalanceBeforeDate(any<Uuid>(), any<LocalDateTime>())
+                getBalanceBeforeDate(any(), any())
             } returns BigDecimal.ONE
         }
         currencyDaoMock = mock {
-            everySuspend { getForAccount(any<Uuid>()) } returns Currency.UNKNOWN
+            everySuspend { getForAccount(any()) } returns Currency.UNKNOWN
         }
         historyDaoMock = mock {
-            every { getLastHistory(any<Uuid>()) } returns flowOf(null)
+            every { getLastHistory(any()) } returns flowOf(null)
         }
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { scheduledTransactionDao } returns scheduleDaoMock
@@ -91,6 +91,7 @@ class AccountProjectionViewModelUnitTest {
 
         val platformMock = mock<Platform> {
             every { getMonthNames() } returns MonthNames.ENGLISH_ABBREVIATED.names
+            every { formatNumber(any(), any()) } returns ""
         }
 
         sut = AccountProjectionViewModel(
@@ -121,7 +122,7 @@ class AccountProjectionViewModelUnitTest {
             Pair(20f, 120)
         ).forEach { (factor, count) ->
             resetAnswers(scheduleDaoMock)
-            every { scheduleDaoMock.getProjectionFlow(any<Uuid>()) } returns flowOf(
+            every { scheduleDaoMock.getProjectionFlow(any()) } returns flowOf(
                 listOf(
                     ScheduleDetails(
                         transaction = ScheduledTransaction(

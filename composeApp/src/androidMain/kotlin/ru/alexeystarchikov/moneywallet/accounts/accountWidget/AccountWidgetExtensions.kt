@@ -5,9 +5,9 @@ import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.datastore.preferences.core.MutablePreferences
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.toDouble
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import java.io.ByteArrayOutputStream

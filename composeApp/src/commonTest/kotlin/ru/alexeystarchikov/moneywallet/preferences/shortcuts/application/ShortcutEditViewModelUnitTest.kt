@@ -6,6 +6,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
@@ -25,6 +26,7 @@ class ShortcutEditViewModelUnitTest {
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var shortcutsProviderMock: ShortcutsProvider
     private lateinit var systemContactsProviderMock: SystemContactsProvider
+    private lateinit var platformMock: Platform
     private lateinit var sut: ShortcutEditViewModel
 
     @BeforeTest
@@ -41,6 +43,7 @@ class ShortcutEditViewModelUnitTest {
         transactionPrefsAccessorMock = mock(MockMode.autofill)
         shortcutsProviderMock = mock()
         systemContactsProviderMock = mock()
+        platformMock = mock()
 
         sut = ShortcutEditViewModel(
             savedStateHandleMock,
@@ -48,7 +51,8 @@ class ShortcutEditViewModelUnitTest {
             applicationPrefsAccessorMock,
             transactionPrefsAccessorMock,
             shortcutsProviderMock,
-            systemContactsProviderMock
+            systemContactsProviderMock,
+            platformMock
         )
     }
 

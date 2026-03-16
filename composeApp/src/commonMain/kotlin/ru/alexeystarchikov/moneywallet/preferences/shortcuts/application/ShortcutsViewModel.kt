@@ -6,10 +6,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutData
@@ -18,6 +21,8 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsPro
 class ShortcutsViewModel(
     private val provider: ShortcutsProvider,
     private val database: IMoneyWalletDatabase,
+    private val platform: Platform,
+    private val transactionPreferences: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val _updatesFlow = MutableStateFlow(0)
 
@@ -28,7 +33,9 @@ class ShortcutsViewModel(
             val account =
                 database.accountRepo.getWithBalance(item.transaction.accountId) ?: Account()
             val currency = database.currencyDao.get(account.currencyId) ?: Currency.UNKNOWN
-            val amountText = currency.amountToText(item.transaction.amount)
+            val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
+            val amountText =
+                item.transaction.amount.formatWith(platform, currency, preserveDecimals)
             val shortcut = ShortcutData(
                 item.id,
                 item.shortText,

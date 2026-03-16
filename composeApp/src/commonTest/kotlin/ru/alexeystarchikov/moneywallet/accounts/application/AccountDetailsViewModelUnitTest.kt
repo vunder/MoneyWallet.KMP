@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -59,7 +58,7 @@ class AccountDetailsViewModelUnitTest {
         accountDaoMock = mock(MockMode.autofill)
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
-            every { currencyRepo } returns mock<CurrencyRepository>(MockMode.autofill) {
+            every { currencyRepo } returns mock(MockMode.autofill) {
                 every { observeAll } returns flowOf(listOf(Currency.UNKNOWN))
             }
         }
@@ -94,7 +93,7 @@ class AccountDetailsViewModelUnitTest {
     @Test
     fun `deleteAccount should remove account`() = runTest {
         val account = Account()
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(account)
+        every { accountDaoMock.getLive(any()) } returns flowOf(account)
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -103,7 +102,7 @@ class AccountDetailsViewModelUnitTest {
 
     @Test
     fun `deleteAccount should call runDatabaseMaintenance`() = runTest {
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(Account())
+        every { accountDaoMock.getLive(any()) } returns flowOf(Account())
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -112,7 +111,7 @@ class AccountDetailsViewModelUnitTest {
 
     @Test
     fun `deleteAccount should call reset dashboard storage`() = runTest {
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(Account())
+        every { accountDaoMock.getLive(any()) } returns flowOf(Account())
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -121,7 +120,7 @@ class AccountDetailsViewModelUnitTest {
 
     @Test
     fun `deleteAccount should update all widgets`() = runTest {
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(Account())
+        every { accountDaoMock.getLive(any()) } returns flowOf(Account())
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -130,7 +129,7 @@ class AccountDetailsViewModelUnitTest {
 
     @Test
     fun `deleteAccount should not make calls when no account`() = runTest {
-        every { accountDaoMock.getLive(any<Uuid>()) } returns flowOf(null)
+        every { accountDaoMock.getLive(any()) } returns flowOf(null)
 
         sut.deleteAccount(emptyGuid()).join()
 
@@ -138,9 +137,9 @@ class AccountDetailsViewModelUnitTest {
             accountDaoMock.remove(any<Account>())
             accountDaoMock.updateAccountsBalance()
             widgetHelperMock.updateAllAccountWidgets()
-            backgroundWorkerHelperMock.runDatabaseMaintenance(any<Boolean>())
+            backgroundWorkerHelperMock.runDatabaseMaintenance(any())
             dashboardTotalsStorageMock.reset()
-            widgetHelperMock.updateAllWidgets(any<Boolean>())
+            widgetHelperMock.updateAllWidgets(any())
         }
     }
 

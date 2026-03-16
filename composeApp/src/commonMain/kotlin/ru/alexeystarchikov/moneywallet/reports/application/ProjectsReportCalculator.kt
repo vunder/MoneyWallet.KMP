@@ -2,17 +2,19 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.toInt
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.toInt
-import ru.alexeystarchikov.moneywallet.helpers.zero
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
@@ -38,6 +40,7 @@ class ProjectsReportCalculator(
             return ReportCalculationResult()
 
         val currency = getCurrency()
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
         //Projects
         val projects =
             (configuration.projects?.mapNotNull { database.projectDao.get(it) }
@@ -119,14 +122,15 @@ class ProjectsReportCalculator(
         //Summing subprojects
         items.forEach { item ->
             item.valueWithChildren = sumSubprojects(item, items, projects, 0)
-            item.valueWithChildrenText = currency.amountToText(item.valueWithChildren)
+            item.valueWithChildrenText =
+                item.valueWithChildren.formatWith(platform, currency, preserveDecimals)
             item.countWithChildren = countSubprojects(item, items, projects, 0)
             if (!splitProjects) {
                 //Only root projects. To view sum with children reassigning value
                 item.Value = item.valueWithChildren
                 item.count = item.countWithChildren
             }
-            item.ValueText = currency.amountToText(item.Value)
+            item.ValueText = item.Value.formatWith(platform, currency, preserveDecimals)
         }
 
         //Removing items with zero values
@@ -179,7 +183,10 @@ class ProjectsReportCalculator(
         //Calculating total value
         val totalValue = items.sumBigDecimal { x -> x.Value }
 
-        return ReportCalculationResult(items, currency.amountToText(totalValue))
+        return ReportCalculationResult(
+            items,
+            totalValue.formatWith(platform, currency, preserveDecimals)
+        )
     }
 
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {

@@ -1,16 +1,18 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.room.RoomRawQuery
+import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.toInt
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.sumBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.toInt
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
@@ -34,6 +36,7 @@ class TagsReportCalculator(
             return ReportCalculationResult()
 
         val currency = getCurrency()
+        val preserveDecimals = preferenceAccessor.preserveDecimalsFlow.first()
         //Tags
         val tags = (
                 configuration.tags?.mapNotNull { database.tagDao.get(it) }
@@ -75,7 +78,7 @@ class TagsReportCalculator(
                 id = tag.id,
                 title = tag.name,
                 value = value,
-                valueText = currency.amountToText(value)
+                valueText = value.formatWith(platform, currency, preserveDecimals)
             )
             item.count = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsCountQuery) {
@@ -103,7 +106,10 @@ class TagsReportCalculator(
         //Calculating total value
         val totalValue = items.sumBigDecimal { x -> x.Value }
 
-        return ReportCalculationResult(items, currency.amountToText(totalValue))
+        return ReportCalculationResult(
+            items,
+            totalValue.formatWith(platform, currency, preserveDecimals)
+        )
     }
 
     override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {

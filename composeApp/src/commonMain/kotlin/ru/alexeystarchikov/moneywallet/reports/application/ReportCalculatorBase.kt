@@ -5,7 +5,6 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.room.RoomRawQuery
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -31,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 abstract class ReportCalculatorBase(
     protected val configuration: ReportConfiguration,
     protected val database: IMoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor,
+    protected val preferenceAccessor: TransactionPreferenceAccessor,
     protected val platform: Platform
 ) : ReportCalculator {
     override val defaultDateRange: ReportDateRange = ReportDateRange.Months3
@@ -65,7 +64,6 @@ abstract class ReportCalculatorBase(
                 database.currencyDao.get(currencyId)
             else
                 database.currencyDao.main()
-        currency?.setPreserveDecimals(preferenceAccessor.preserveDecimalsFlow.first())
         return currency ?: Currency.UNKNOWN
     }
 
