@@ -55,7 +55,7 @@ lateinit var localSubscriptionHelper: SubscriptionHelper
 @Composable
 fun App() {
     val appAppearanceVM = koinInject<ApplicationAppearanceViewModel>()
-    val isDarkTheme by appAppearanceVM.isDark.collectAsState()
+    val isDarkTheme by appAppearanceVM.isDark.collectAsState(null)
 
     CoroutineScope(Dispatchers.IO).launch {
         val koin = KoinPlatform.getKoin()
