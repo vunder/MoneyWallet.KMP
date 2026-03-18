@@ -48,7 +48,7 @@ fun createTransactionsDetailsSqlQuery(
     ORDER BY t.Date DESC
             """
 
-fun TransactionDao.createTransactionsDetailsQuery(
+fun createTransactionsDetailsQuery(
     sqlBody: String,
     parameters: SqlParameters
 ): RoomRawQuery = RoomRawQuery(createTransactionsDetailsSqlQuery(sqlBody)) {
@@ -88,7 +88,7 @@ fun TransactionDao.getReviewCount(
     return countTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
 }
 
-private fun TransactionDao.getReviewBasicQuery(
+private fun getReviewBasicQuery(
     needAccount: Boolean,
     filters: List<TransactionFilter>,
     parameters: SqlParameters
@@ -287,7 +287,7 @@ fun TransactionDao.getCountForAccount(
     return countTransactionsLive(RoomRawQuery(sqlQuery) { parameters.bind(it) })
 }
 
-private fun TransactionDao.getAccountBasicQuery(
+private fun getAccountBasicQuery(
     accountId: Uuid,
     filters: List<TransactionFilter>,
     parameters: SqlParameters
