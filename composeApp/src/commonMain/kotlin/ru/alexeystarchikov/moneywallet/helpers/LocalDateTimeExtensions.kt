@@ -14,10 +14,6 @@ import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.datetime.until
-import kotlin.time.Clock
-
-fun currentLocalDateTime(): LocalDateTime =
-    Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
 
 fun LocalDateTime.daysInMonth(): Int {
     val start = LocalDate(year, month, 1)

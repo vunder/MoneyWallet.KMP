@@ -53,8 +53,6 @@ fun BigDecimal.toDouble() = this.doubleValue(false)
 fun BigDecimal.toFloat() = this.floatValue(false)
 fun BigDecimal.toInt() = this.intValue(false)
 
-fun BigDecimal.Companion.zero() = BigDecimal.fromInt(0, BigDecimalTypeConverter.DECIMAL_MODE)
-
 fun BigDecimal?.formatWith(
     platform: Platform,
     currency: Currency,
