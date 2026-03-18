@@ -48,7 +48,7 @@ fun createTransactionsDetailsSqlQuery(
     ORDER BY t.Date DESC
             """
 
-fun createTransactionsDetailsQuery(
+fun TransactionDao.createTransactionsDetailsQuery(
     sqlBody: String,
     parameters: SqlParameters
 ): RoomRawQuery = RoomRawQuery(createTransactionsDetailsSqlQuery(sqlBody)) {
