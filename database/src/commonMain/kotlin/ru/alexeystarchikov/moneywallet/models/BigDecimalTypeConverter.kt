@@ -4,7 +4,6 @@ import androidx.room.TypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import com.ionspin.kotlin.bignum.decimal.RoundingMode
-import ru.alexeystarchikov.moneywallet.extensions.toDouble
 
 object BigDecimalTypeConverter {
     //    @TypeConverter
@@ -17,7 +16,7 @@ object BigDecimalTypeConverter {
     //    }
     @TypeConverter
     fun toNullableReal(value: BigDecimal?): Double? {
-        return value?.toDouble()
+        return value?.doubleValue(false)
     }
 
     @TypeConverter

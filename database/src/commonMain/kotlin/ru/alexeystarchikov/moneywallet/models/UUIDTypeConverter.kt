@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room.TypeConverter
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import kotlin.uuid.Uuid
 
 object UUIDTypeConverter {
@@ -14,11 +12,11 @@ object UUIDTypeConverter {
         try {
             Uuid.parse(value)
         } catch (e: Exception) {
-            CrashesHelper.logError(
-                e,
-                "UUIDTypeConverter.toUUID",
-                mutableMapOf("value" to value)
-            )
+//            CrashesHelper.logError(
+//                e,
+//                "UUIDTypeConverter.toUUID",
+//                mutableMapOf("value" to value)
+//            )
             null
         }
     }
