@@ -146,7 +146,6 @@ hms-location = { module = "com.huawei.hms:location", version.ref = "hms-location
 hms-maps = { module = "com.huawei.hms:maps", version.ref = "hms-maps" }
 hms-maps-basic = { module = "com.huawei.hms:maps-basic", version.ref = "hms-maps" }
 hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus" }
-jetbrains-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "serialization" }
 jetbrains-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps-compose" }
 maps-compose-util = { module = "com.google.maps.android:maps-compose-utils", version.ref = "maps-compose" }

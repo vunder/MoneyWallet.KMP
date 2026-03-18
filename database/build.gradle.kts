@@ -4,9 +4,14 @@ plugins {
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.jetbrainsKotlinSerialization)
 }
 
 kotlin {
+    compilerOptions {
+        // To fix compilation in generated DAO files
+        freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
+    }
 
     // Target declarations - add or remove as needed below. These define
     // which platforms this KMP module supports.
@@ -49,7 +54,7 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
-                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.jetbrains.serialization.json)
 
                 implementation(libs.room.runtime)
                 implementation(libs.room.paging)

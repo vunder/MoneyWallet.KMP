@@ -2,9 +2,14 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.jetbrainsKotlinSerialization)
 }
 
 kotlin {
+    compilerOptions {
+        // To fix compilation in generated DAO files
+        freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
+    }
 
     // Target declarations - add or remove as needed below. These define
     // which platforms this KMP module supports.
@@ -48,6 +53,12 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.stdlib)
                 // Add KMP dependencies here
+                implementation(libs.jetbrains.serialization.json)
+
+                // Third-party
+                implementation(libs.kotlin.bignum)
+                implementation(libs.kotlin.bignum.serialization)
+                implementation(libs.kotlinx.datetime)
             }
         }
 

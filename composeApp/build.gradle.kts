@@ -272,7 +272,6 @@ kotlin {
             implementation(libs.paging.compose)
 
             // Kotlin
-            implementation(libs.jetbrains.serialization.core)
             implementation(libs.jetbrains.serialization.json)
 
             // Koin (IoC)
