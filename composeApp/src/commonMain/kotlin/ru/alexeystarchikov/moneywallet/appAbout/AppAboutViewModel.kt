@@ -13,13 +13,14 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.getCurrentStore
 
 class AppAboutViewModel(
     private val appServices: AppServices,
     private val platform: Platform
 ) : ViewModel() {
     val storeName
-        get() = platform.store
+        get() = getCurrentStore()
 
     fun sendEmail() {
         val subject = "#MoneyWallet ${BuildKonfig.VERSION_NAME} support request"
@@ -29,7 +30,7 @@ class AppAboutViewModel(
             appendLine(platform.name)
             appendLine(platform.deviceName)
             appendLine("Platform ${platform.platform} ")
-            append("Flavor=").appendLine(platform.store)
+            append("Flavor=").appendLine(getCurrentStore())
             append("DB_VERSION=").appendLine(DB_VERSION)
             append("Country=").appendLine(platform.country)
             append("Language=").appendLine(platform.language)

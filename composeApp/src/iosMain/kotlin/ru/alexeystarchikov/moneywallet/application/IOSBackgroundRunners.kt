@@ -59,6 +59,10 @@ fun runScheduledTransactions() {
         val widgetHelper = IOSWidgetHelper()
         val notifier = IOSScheduledTransactionsNotifier()
         val permissionsController = IOSPermissionsController()
+        val platform = IOSPlatform()
+        val dataStoreFactory = DataStoreFactoryImpl(IOSFileManager())
+        val transactionPreferences =
+            TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto())
         print("IOSBackgroundRunners.runScheduledTransactions()")
         runBlocking {
             ScheduledTransactionProcessor(
@@ -67,7 +71,9 @@ fun runScheduledTransactions() {
                 calculateInterestUseCase,
                 widgetHelper,
                 notifier,
-                permissionsController
+                permissionsController,
+                platform,
+                transactionPreferences
             ).process(null)
         }
     } catch (ex: Throwable) {
@@ -82,13 +88,16 @@ fun runDatabaseMaintenance() {
                 getMoneyWalletDatabaseInternalBuilder("moneywallet.sqlite")
             )
         )
+        val dataStoreFactory = DataStoreFactoryImpl(IOSFileManager())
         val dashboardStorage = DashboardTotalsStorageImpl(
-            DataStoreFactoryImpl(IOSFileManager()),
+            dataStoreFactory,
             DashboardTotalsAccessorFactoryImpl()
         )
         val widgetHelper = IOSWidgetHelper()
         val notifier = IOSDatabaseMaintenanceNotifier()
         val platform = IOSPlatform()
+        val transactionPreferences =
+            TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto())
         print("IOSBackgroundRunners.runDatabaseMaintenance()")
         runBlocking {
             DatabaseMaintenanceProcessor(
@@ -96,7 +105,8 @@ fun runDatabaseMaintenance() {
                 dashboardStorage,
                 widgetHelper,
                 notifier,
-                platform
+                platform,
+                transactionPreferences
             ).process(false)
         }
     } catch (ex: Throwable) {

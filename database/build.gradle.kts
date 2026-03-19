@@ -1,12 +1,23 @@
+import com.codingfeline.buildkonfig.compiler.FieldSpec
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.jetbrainsKotlinSerialization)
+    alias(libs.plugins.composeMultiplatform)
+    alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.buildKonfig)
 }
 
 kotlin {
+    compilerOptions {
+        // To fix compilation in generated DAO files
+        freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
 
     // Target declarations - add or remove as needed below. These define
     // which platforms this KMP module supports.
@@ -27,7 +38,6 @@ kotlin {
     val xcfName = "databaseKit"
 
     listOf(
-        iosX64(),
         iosArm64(),
         iosSimulatorArm64()
     ).forEach { iosTarget ->
@@ -49,11 +59,17 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
-                implementation(libs.kotlinx.coroutines.core)
+                implementation(libs.jetbrains.serialization.json)
 
                 implementation(libs.room.runtime)
                 implementation(libs.room.paging)
                 implementation(libs.sqlite.bundled)
+
+                implementation(libs.compose.runtime)
+                implementation(libs.compose.foundation)
+                implementation(libs.compose.components.resources)
+
+                implementation(libs.kotlinx.io)
 
                 // Third-party
                 implementation(libs.kotlin.bignum)
@@ -63,6 +79,7 @@ kotlin {
         }
 
         commonTest {
+            resources.srcDirs("$projectDir/schemas")
             dependencies {
                 implementation(libs.test.kotlin)
             }
@@ -93,6 +110,17 @@ kotlin {
 
 }
 
+buildkonfig {
+    packageName = "ru.alexeystarchikov.moneywallet.database"
+
+    defaultConfigs {
+        val taskName = gradle.startParameter.taskNames.toString()
+        val isDebugTask = taskName.isBlank() || !taskName.contains("release", true)
+        println("${taskName}isDebugTask=$isDebugTask")
+        buildConfigField(FieldSpec.Type.BOOLEAN, "IS_DEBUG_GRADLE_TASK", isDebugTask.toString())
+    }
+}
+
 dependencies {
     commonMainImplementation(project(":core"))
 
@@ -110,8 +138,3 @@ room {
     schemaDirectory("$projectDir/schemas")
     generateKotlin = true
 }
-
-//room {
-//    schemaDirectory("$projectDir/schemas")
-//    generateKotlin = true
-//}
