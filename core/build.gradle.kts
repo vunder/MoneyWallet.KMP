@@ -9,6 +9,7 @@ kotlin {
     compilerOptions {
         // To fix compilation in generated DAO files
         freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
+        freeCompilerArgs.add("-Xexpect-actual-classes")
     }
 
     // Target declarations - add or remove as needed below. These define

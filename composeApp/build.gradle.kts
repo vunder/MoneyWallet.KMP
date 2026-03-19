@@ -219,8 +219,6 @@ kotlin {
             implementation(libs.androidx.activity.compose)
             // Android Studio Preview support
             implementation(libs.androidx.compose.ui.tooling.preview)
-            // Tracing
-            //    debugImplementation("androidx.compose.runtime:runtime-tracing:1.0.0-alpha04")
 
             //Glance
             implementation(libs.androidx.glance.appwidget)
