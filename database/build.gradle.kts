@@ -112,7 +112,7 @@ kotlin {
 }
 
 buildkonfig {
-    packageName = "ru.alexeystarchikov.moneywallet"
+    packageName = "ru.alexeystarchikov.moneywallet.database"
 
     defaultConfigs {
         val taskName = gradle.startParameter.taskNames.toString()

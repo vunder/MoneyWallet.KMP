@@ -4,20 +4,12 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.io.files.Path
-import platform.Foundation.NSDocumentDirectory
-import platform.Foundation.NSFileManager
-import platform.Foundation.NSUserDomainMask
+import ru.alexeystarchikov.moneywallet.documentDirectory
 
 @OptIn(ExperimentalForeignApi::class)
 fun getMoneyWalletDatabaseInternalBuilder(databaseName: String): RoomDatabase.Builder<MoneyWalletDatabaseInternal> {
-    val documentDirectory = NSFileManager.defaultManager.URLForDirectory(
-        directory = NSDocumentDirectory,
-        inDomain = NSUserDomainMask,
-        appropriateForURL = null,
-        create = false,
-        error = null,
-    )
-    val dbFile = Path(documentDirectory?.path() ?: "", "databases", databaseName).toString()
+    val documentDirectory = documentDirectory()
+    val dbFile = Path(documentDirectory, databaseName).toString()
     return Room.databaseBuilder<MoneyWalletDatabaseInternal>(
         name = dbFile
     )
