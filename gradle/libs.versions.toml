@@ -75,6 +75,7 @@ ksoup = "0.2.6"
 bignum = "0.3.10"
 reorderable = "3.0.0"
 kotlinx-datetime = "0.7.1"
+kotlinx-io = "0.9.0"
 koalaplot = "0.11.0"
 human-readable = "1.12.3"
 urlencoder = "1.6.0"
@@ -172,6 +173,7 @@ startup-runtime = { module = "androidx.startup:startup-runtime", version.ref = "
 work-runtime-ktx = { module = "androidx.work:work-runtime-ktx", version.ref = "work-runtime-ktx" }
 androidx-compose-material3-adaptive-navigation = { module = "androidx.compose.material3.adaptive:adaptive-navigation", version.ref = "material3-adaptive" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
+kotlinx-io = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "kotlinx-io" }
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 koin-core-coroutines = { module = "io.insert-koin:koin-core-coroutines", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }

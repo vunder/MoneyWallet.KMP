@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.getCurrentStore
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncLicenseStatus
@@ -233,7 +234,7 @@ class SynchronizationPreferencesViewModel(
             .appendLine(BuildKonfig.VERSION_CODE)
             .appendLine(platform.name)
             .appendLine(platform.deviceName)
-            .append("Flavor=").appendLine(platform.store)
+            .append("Flavor=").appendLine(getCurrentStore())
             .appendLine("DB_VERSION=$DB_VERSION")
             .append("Country=").appendLine(platform.country)
             .append("Language=").appendLine(platform.language)

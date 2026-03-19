@@ -49,7 +49,6 @@ inline fun <T> Iterable<T>.sumBigDecimal(selector: (T) -> BigDecimal): BigDecima
 fun BigDecimal.min(other: BigDecimal) = if (this < other) this else other
 fun BigDecimal.max(other: BigDecimal) = if (this > other) this else other
 
-fun BigDecimal.toDouble() = this.doubleValue(false)
 fun BigDecimal.toFloat() = this.floatValue(false)
 fun BigDecimal.toInt() = this.intValue(false)
 

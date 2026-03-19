@@ -238,7 +238,7 @@ class ProjectionViewModel(
                         } else if (item.hasSplits)
                             UIText.Resource(Res.string.has_splits_text)
                         else if (!item.categoryName.isNullOrBlank())
-                            UIText.Text(item.categoryName)
+                            UIText.Text(item.categoryName ?: "")
                         else
                             UIText.None,
                         dest = if (item.transaction.otherTransactionId != null) {

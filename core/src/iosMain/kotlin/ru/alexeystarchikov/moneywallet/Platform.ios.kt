@@ -19,10 +19,6 @@ class IOSPlatform : Platform {
         UIDevice.currentDevice.systemName + " " + UIDevice.currentDevice.systemVersion
     override val deviceName: String = UIDevice.currentDevice.model
     override val platform: String = "ios"
-    override val isDebug: Boolean
-        get() = kotlin.native.Platform.isDebugBinary
-    override val store: String
-        get() = "apple-store"
 
     override val language: String
         get() {
