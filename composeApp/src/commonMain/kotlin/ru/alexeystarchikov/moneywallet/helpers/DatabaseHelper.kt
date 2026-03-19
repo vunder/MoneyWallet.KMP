@@ -10,7 +10,6 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readString
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -19,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
-import kotlin.uuid.Uuid
 
 object DatabaseHelper {
     enum class Error {
