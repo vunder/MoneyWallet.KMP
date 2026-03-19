@@ -1,0 +1,24 @@
+<resources>
+    <!-- Default accounts -->
+    <string name="db_account_cash">Hotovost</string>
+    <string name="db_account_creditcard">Kreditní karta</string>
+    <string name="db_account_bankaccount">Bankovní účet</string>
+    <string name="db_category1_salary">Výplata</string>
+    <string name="db_category1_sub1_basic">Základ</string>
+    <string name="db_category1_sub2_bonus">Bonus</string>
+    <string name="db_category1_sub3_overtime">Přesčas</string>
+    <string name="db_category2_automobile">Automobil</string>
+    <string name="db_category2_sub1_gasoline">Palivo</string>
+    <string name="db_category2_sub2_repair">Oprava</string>
+    <string name="db_category2_sub3_service">Služba</string>
+    <string name="db_category3_food">Jídlo</string>
+    <string name="db_category3_sub1_products">Zboží</string>
+    <string name="db_category3_sub2_lunch">Oběd</string>
+    <string name="db_category3_sub3_restaurant">Restaurace</string>
+    <string name="db_category4_bills">Platby</string>
+    <string name="db_category4_sub1_internet">Internet</string>
+    <string name="db_category4_sub2_phone">Telefon</string>
+    <string name="db_category4_sub3_electricity">Elektřina</string>
+    <string name="db_category4_sub4_rent">Renta</string>
+
+</resources>
