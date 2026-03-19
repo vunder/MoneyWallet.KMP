@@ -1,17 +1,12 @@
-package ru.alexeystarchikov.moneywallet.models
+package ru.alexeystarchikov.moneywallet.extensions
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/**
- * Example local unit test, which will execute on the development machine (host).
- *
- * @see [Testing documentation](http://d.android.com/tools/testing)
- */
-class CurrencyUnitTest {
+class BigDecimalExtensionsUnitTest {
     @Test
     fun amountToText_Prefix_isCorrect() {
         val currency = Currency("", "$", 2, "USD", prefix = true, main = true)
