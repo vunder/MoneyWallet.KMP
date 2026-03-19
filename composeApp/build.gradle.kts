@@ -19,7 +19,6 @@ plugins {
     id("kotlin-parcelize")
 //    id("androidx.navigation.safeargs")
     alias(libs.plugins.ksp)
-    alias(libs.plugins.room)
     alias(libs.plugins.buildKonfig)
     alias(libs.plugins.spmForKmp)
     alias(libs.plugins.stability.analyzer)
@@ -273,12 +272,11 @@ kotlin {
             implementation(libs.jetbrains.serialization.json)
 
             // Koin (IoC)
-            api(libs.koin.core)
+            implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
 
             implementation(libs.room.runtime)
-            implementation(libs.room.paging)
             implementation(libs.sqlite.bundled)
 
             // Third-party
@@ -327,7 +325,6 @@ kotlin {
             implementation(libs.connectivity.device)
         }
         commonTest {
-            resources.srcDirs("$projectDir/schemas")
             dependencies {
                 implementation(libs.test.kotlin)
                 implementation(libs.test.coroutines)
@@ -488,11 +485,6 @@ android {
     }
 }
 
-room {
-    schemaDirectory("$projectDir/schemas")
-    generateKotlin = true
-}
-
 buildkonfig {
     packageName = "ru.alexeystarchikov.moneywallet"
 
@@ -560,18 +552,6 @@ dependencies {
 
     implementation(libs.test.mokkery.gradle)
     debugImplementation(libs.compose.ui.tooling)
-
-    // Android
-    add("kspAndroid", libs.room.compiler)
-    // Mac
-//    add("kspMacosX64", libs.room.compiler)
-//    add("kspMacosArm64", libs.room.compiler)
-    // iOS
-    add("kspIosSimulatorArm64", libs.room.compiler)
-    add("kspIosArm64", libs.room.compiler)
-    // JVM (Desktop)
-//    add("kspJvm", libs.room.compiler)
-    add("kspDesktop", libs.room.compiler)
 
     //Google
     googleImplementation(libs.play.services.base)
