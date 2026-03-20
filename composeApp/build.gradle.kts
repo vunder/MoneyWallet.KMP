@@ -263,7 +263,7 @@ kotlin {
             implementation(libs.navigation.compose)
             implementation(libs.navigationevent)
 
-            api(libs.datastore.preferences)
+            implementation(libs.datastore.preferences)
 
             implementation(libs.paging.common)
             implementation(libs.paging.compose)
@@ -544,6 +544,7 @@ val rustoreImplementation by configurations
 dependencies {
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
+    commonMainImplementation(project(":loanCalculator"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
     // For ui tests
