@@ -53,12 +53,12 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.stdlib)
                 // Add KMP dependencies here
-                implementation(libs.jetbrains.serialization.json)
+                api(libs.jetbrains.serialization.json)
 
                 // Third-party
-                implementation(libs.kotlin.bignum)
-                implementation(libs.kotlin.bignum.serialization)
-                implementation(libs.kotlinx.datetime)
+                api(libs.kotlin.bignum)
+                api(libs.kotlin.bignum.serialization)
+                api(libs.kotlinx.datetime)
             }
         }
 

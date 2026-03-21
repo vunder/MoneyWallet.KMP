@@ -59,11 +59,10 @@ kotlin {
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
-                implementation(libs.jetbrains.serialization.json)
 
-                implementation(libs.room.runtime)
+                api(libs.room.runtime)
                 implementation(libs.room.paging)
-                implementation(libs.sqlite.bundled)
+                api(libs.sqlite.bundled)
 
                 implementation(libs.compose.runtime)
                 implementation(libs.compose.foundation)
@@ -72,9 +71,6 @@ kotlin {
                 implementation(libs.kotlinx.io)
 
                 // Third-party
-                implementation(libs.kotlin.bignum)
-                implementation(libs.kotlin.bignum.serialization)
-                implementation(libs.kotlinx.datetime)
             }
         }
 
