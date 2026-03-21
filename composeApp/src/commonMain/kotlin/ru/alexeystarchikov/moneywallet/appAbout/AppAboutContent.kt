@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,9 +36,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.about_author
 import moneywallet.composeapp.generated.resources.about_icons_author
 import moneywallet.composeapp.generated.resources.about_icons_by
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_email_24
-import moneywallet.composeapp.generated.resources.baseline_schema_24
 import moneywallet.composeapp.generated.resources.ic_icon
 import moneywallet.composeapp.generated.resources.prefs_about
 import moneywallet.composeapp.generated.resources.prefs_about_version
@@ -48,6 +45,7 @@ import moneywallet.composeapp.generated.resources.social_vk
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -76,14 +74,7 @@ fun AppAboutContent(
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
                     title = { Text(text = stringResource(Res.string.prefs_about)) },
-                    navigationIcon = {
-                        IconButton(onClick = onGoBack) {
-                            Icon(
-                                painterResource(Res.drawable.baseline_arrow_back_24),
-                                contentDescription = null
-                            )
-                        }
-                    }
+                    navigationIcon = { BackNavigationButton(onClick = onGoBack) }
                 )
         },
     ) { innerPaddings ->

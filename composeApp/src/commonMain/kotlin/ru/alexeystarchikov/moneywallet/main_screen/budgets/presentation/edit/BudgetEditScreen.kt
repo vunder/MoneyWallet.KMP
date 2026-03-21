@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
@@ -16,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_save_24
 import moneywallet.composeapp.generated.resources.budget_create_title
 import moneywallet.composeapp.generated.resources.budget_edit_title
@@ -28,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -60,14 +59,7 @@ fun BudgetEditScreen(
                         )
                     )
                 },
-                navigationIcon = {
-                    IconButton(onClick = onGoBack) {
-                        Icon(
-                            painterResource(Res.drawable.baseline_arrow_back_24),
-                            contentDescription = null
-                        )
-                    }
-                }
+                navigationIcon = { BackNavigationButton(onClick = onGoBack) }
             )
         },
         floatingActionButton = {

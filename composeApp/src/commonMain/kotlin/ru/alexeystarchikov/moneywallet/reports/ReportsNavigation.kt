@@ -35,7 +35,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_reorder_24
 import moneywallet.composeapp.generated.resources.prefs_activity_title
 import moneywallet.composeapp.generated.resources.title_activity_reports
@@ -43,6 +42,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
@@ -78,11 +78,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                             maxLines = 1
                         )
                     },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
-                        }
-                    },
+                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) },
                     actions = {
                         IconButton(onClick = { isReordering = true }) {
                             Icon(painterResource(Res.drawable.baseline_reorder_24), null)
@@ -235,11 +231,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                             }
                         }
                     },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
-                        }
-                    }
+                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) }
                 )
             }
         ) { innerPaddings ->
@@ -288,11 +280,7 @@ fun NavGraphBuilder.reportsNavigation(navController: NavController) {
                             )
                         }
                     },
-                    navigationIcon = {
-                        IconButton(onClick = { navController.navigateUp() }) {
-                            Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
-                        }
-                    },
+                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) },
                     actions = {
                         val configurationChangeCounter by reportDetailsViewModel.configurationChangeCounter.collectAsState()
 

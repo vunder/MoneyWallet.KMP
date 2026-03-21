@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeContentPadding
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -29,10 +27,8 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
-import org.jetbrains.compose.resources.painterResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
@@ -64,16 +60,14 @@ fun ReportViewTabletScreen(
                     Text(text = title.value, maxLines = 1)
                 },
                 navigationIcon = {
-                    IconButton(onClick = {
+                    BackNavigationButton(onClick = {
                         if (navigator.canNavigateBack())
                             coroutineScope.launch {
                                 navigator.navigateBack()
                             }
                         else
                             onGoBack()
-                    }) {
-                        Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
-                    }
+                    })
                 },
                 actions = {
                     val configurationChangeCounter by reportViewModel.configurationChangeCounter.collectAsState()

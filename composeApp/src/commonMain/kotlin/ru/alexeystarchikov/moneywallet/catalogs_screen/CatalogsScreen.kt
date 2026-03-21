@@ -32,7 +32,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_clear_24
 import moneywallet.composeapp.generated.resources.baseline_search_24
 import moneywallet.composeapp.generated.resources.catalogs_activity_title
@@ -47,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation.C
 import ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation.ProjectsCatalogScreen
 import ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.presentation.ReceiversCatalogScreen
 import ru.alexeystarchikov.moneywallet.catalogs_screen.tags.presentation.TagsCatalogScreen
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
@@ -131,14 +131,7 @@ fun CatalogsScreen(
                         }
                     }
                 },
-                navigationIcon = {
-                    IconButton(onClick = onGoBack) {
-                        Icon(
-                            painterResource(Res.drawable.baseline_arrow_back_24),
-                            contentDescription = null
-                        )
-                    }
-                },
+                navigationIcon = { BackNavigationButton(onClick = onGoBack) },
                 actions = {
                     AnimatedVisibility(visible = !searchMode) {
                         IconButton(onClick = { searchMode = true }) {

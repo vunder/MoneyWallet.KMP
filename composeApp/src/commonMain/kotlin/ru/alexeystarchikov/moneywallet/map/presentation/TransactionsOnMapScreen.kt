@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
@@ -20,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.ic_map_heatmap_24
 import moneywallet.composeapp.generated.resources.ic_map_markers_black_24dp
 import moneywallet.composeapp.generated.resources.transactions_on_map
@@ -35,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.map.application.MapViewModel
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import kotlin.uuid.Uuid
@@ -54,11 +53,7 @@ fun TransactionsOnMapScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = { Text(stringResource(Res.string.transactions_on_map)) },
-                navigationIcon = {
-                    IconButton(onClick = onGoBack) {
-                        Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
-                    }
-                },
+                navigationIcon = { BackNavigationButton(onClick = onGoBack) },
                 actions = {
                     val mode by viewModel.mode.collectAsState()
 

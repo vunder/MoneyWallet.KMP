@@ -28,7 +28,6 @@ import moneywallet.composeapp.generated.resources.account_group_edit_cancel_chan
 import moneywallet.composeapp.generated.resources.account_group_edit_confirm_cancel
 import moneywallet.composeapp.generated.resources.account_group_edit_has_changed
 import moneywallet.composeapp.generated.resources.account_group_edit_title
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_reorder_24
 import moneywallet.composeapp.generated.resources.baseline_save_24
 import moneywallet.composeapp.generated.resources.dialog_no
@@ -37,6 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountGroupSaveErrorSnack
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -115,17 +115,12 @@ fun AccountGroupEditScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = {
+                    BackNavigationButton(onClick = {
                         if (viewModel.changed.value)
                             askToGoBack = true
                         else
                             onGoBack()
-                    }) {
-                        Icon(
-                            painterResource(Res.drawable.baseline_arrow_back_24),
-                            contentDescription = null
-                        )
-                    }
+                    })
                 },
                 actions = {
                     IconButton(onClick = {

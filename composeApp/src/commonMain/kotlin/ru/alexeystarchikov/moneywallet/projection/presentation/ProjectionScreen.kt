@@ -22,13 +22,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_settings_24
 import moneywallet.composeapp.generated.resources.projection
 import moneywallet.composeapp.generated.resources.projection_months
 import moneywallet.composeapp.generated.resources.projection_years
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
@@ -48,14 +48,7 @@ fun ProjectionScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = { Text(text = stringResource(Res.string.projection)) },
-                navigationIcon = {
-                    IconButton(onClick = onGoBack) {
-                        Icon(
-                            painterResource(Res.drawable.baseline_arrow_back_24),
-                            contentDescription = null
-                        )
-                    }
-                },
+                navigationIcon = { BackNavigationButton(onClick = onGoBack) },
                 actions = {
                     var expanded by remember { mutableStateOf(false) }
                     DropdownMenu(

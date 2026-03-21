@@ -15,7 +15,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_add_24
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_refresh_24
 import moneywallet.composeapp.generated.resources.title_activity_currencies
 import org.jetbrains.compose.resources.painterResource
@@ -25,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import kotlin.uuid.Uuid
 
@@ -48,11 +48,7 @@ fun CurrencyListScreen(
                 title = {
                     Text(text = stringResource(Res.string.title_activity_currencies))
                 },
-                navigationIcon = {
-                    IconButton(onClick = onGoBack) {
-                        Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
-                    }
-                },
+                navigationIcon = { BackNavigationButton(onClick = onGoBack) },
                 actions = {
                     IconButton(onClick = { viewModel.refreshCurrencies() }) {
                         Icon(painterResource(Res.drawable.baseline_refresh_24), null)

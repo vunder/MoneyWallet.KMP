@@ -66,7 +66,7 @@ kotlin {
 //                api(libs.compose.animation.graphics)
                 api(libs.compose.material3)
 //                api(libs.compose.material3.adaptive.navigation.suite)
-//                api(libs.compose.material3.adaptive)
+                api(libs.compose.material3.adaptive)
 //                api(libs.compose.material3.adaptive.layout)
 //                api(libs.compose.material3.adaptive.navigation)
 //                api(libs.compose.ui.backhandler)

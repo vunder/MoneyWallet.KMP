@@ -34,7 +34,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_add_24
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_location_on_24
 import moneywallet.composeapp.generated.resources.baseline_more_vert_24
 import moneywallet.composeapp.generated.resources.baseline_save_24
@@ -59,6 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.ScheduledTransactionEditViewModel
@@ -140,9 +140,7 @@ fun TransactionEditScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = { onGoBack(viewModel.hasChanges.value, false) }) {
-                        Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
-                    }
+                    BackNavigationButton(onClick = { onGoBack(viewModel.hasChanges.value, false) })
                 },
                 actions = {
                     val canChangeLocation by viewModel.canChangeLocation.collectAsState()

@@ -12,9 +12,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_settings_24
 import org.jetbrains.compose.resources.painterResource
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import kotlin.uuid.Uuid
@@ -35,11 +35,7 @@ fun ReportViewPhoneScreen(
                     val title = reportViewModel.reportTitle.collectAsState()
                     Text(text = title.value, maxLines = 1)
                 },
-                navigationIcon = {
-                    IconButton(onClick = onGoBack) {
-                        Icon(painterResource(Res.drawable.baseline_arrow_back_24), null)
-                    }
-                },
+                navigationIcon = { BackNavigationButton(onClick = onGoBack) },
                 actions = {
                     IconButton(onClick = onReportSettings) {
                         Icon(painterResource(Res.drawable.baseline_settings_24), null)

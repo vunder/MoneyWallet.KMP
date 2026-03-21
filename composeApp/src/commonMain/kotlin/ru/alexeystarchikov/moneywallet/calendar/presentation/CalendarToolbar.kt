@@ -18,11 +18,11 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_keyboard_arrow_left_24
 import moneywallet.composeapp.generated.resources.baseline_keyboard_arrow_right_24
 import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,13 +85,6 @@ fun CalendarToolbar(
             }
         },
         colors = topAppBarColorsDefault(),
-        navigationIcon = {
-            IconButton(onClick = onGoBack) {
-                Icon(
-                    painterResource(Res.drawable.baseline_arrow_back_24),
-                    contentDescription = null
-                )
-            }
-        }
+        navigationIcon = { BackNavigationButton(onClick = onGoBack) }
     )
 }
