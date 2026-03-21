@@ -268,21 +268,12 @@ kotlin {
             implementation(libs.paging.common)
             implementation(libs.paging.compose)
 
-            // Kotlin
-            implementation(libs.jetbrains.serialization.json)
-
             // Koin (IoC)
             implementation(libs.koin.core)
             implementation(libs.koin.compose)
             implementation(libs.koin.compose.viewmodel)
 
-            implementation(libs.room.runtime)
-            implementation(libs.sqlite.bundled)
-
             // Third-party
-            implementation(libs.kotlin.bignum)
-            implementation(libs.kotlin.bignum.serialization)
-            implementation(libs.kotlinx.datetime)
             implementation(libs.compose.calendar)
             implementation(libs.reorderable) // Compose reorder
             implementation(libs.koalaplot.core)

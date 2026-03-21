@@ -95,6 +95,9 @@ mokkery = "3.2.0"
 spmForKmp = "1.4.12"
 stability-analyzer = "0.7.0"
 gradle-versions = "0.53.0"
+runner = "1.5.2"
+core = "1.5.0"
+junit = "1.1.5"
 
 
 [libraries]
@@ -221,6 +224,9 @@ test-kotlin = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 test-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 test-mokkery-gradle = { module = "dev.mokkery:mokkery-gradle", version.ref = "mokkery" }
 kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
+androidx-runner = { group = "androidx.test", name = "runner", version.ref = "runner" }
+androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }
+androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junit" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
