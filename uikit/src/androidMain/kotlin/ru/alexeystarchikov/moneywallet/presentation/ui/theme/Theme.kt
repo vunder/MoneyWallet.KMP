@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui.theme
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -15,7 +16,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
-import androidx.fragment.app.FragmentActivity
 import androidx.glance.GlanceTheme
 import androidx.glance.material3.ColorProviders
 
@@ -38,13 +38,12 @@ actual fun AppTheme(
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
-            (context as? FragmentActivity)?.window?.let { window ->
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
-                    window.statusBarColor = colors.primary.toArgb()
-                    val insetsController = WindowCompat.getInsetsController(window, view)
-                    insetsController.isAppearanceLightStatusBars = isDark
-                    insetsController.isAppearanceLightNavigationBars = isDark
-                }
+            val window = (view.context as Activity).window
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.VANILLA_ICE_CREAM) {
+                window.statusBarColor = colors.primary.toArgb()
+                val insetsController = WindowCompat.getInsetsController(window, view)
+                insetsController.isAppearanceLightStatusBars = isDark
+                insetsController.isAppearanceLightNavigationBars = isDark
             }
         }
     }

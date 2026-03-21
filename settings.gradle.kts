@@ -69,3 +69,4 @@ plugins {
 include(":core")
 include(":database")
 include(":composeApp")
+include(":uikit")

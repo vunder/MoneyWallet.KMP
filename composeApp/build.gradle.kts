@@ -544,7 +544,7 @@ val rustoreImplementation by configurations
 dependencies {
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
-    commonMainImplementation(project(":loanCalculator"))
+    commonMainImplementation(project(":uikit"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
     // For ui tests
