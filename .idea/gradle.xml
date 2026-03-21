@@ -13,6 +13,8 @@
             <option value="$PROJECT_DIR$/composeApp" />
             <option value="$PROJECT_DIR$/core" />
             <option value="$PROJECT_DIR$/database" />
+            <option value="$PROJECT_DIR$/loanCalculator" />
+            <option value="$PROJECT_DIR$/preferences" />
             <option value="$PROJECT_DIR$/uikit" />
           </set>
         </option>

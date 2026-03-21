@@ -15,9 +15,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.loan_calculator_loan_price
-import moneywallet.composeapp.generated.resources.loan_calculator_monthly_payment
+import moneywallet.loancalculator.generated.resources.Res
+import moneywallet.loancalculator.generated.resources.loan_calculator_loan_price
+import moneywallet.loancalculator.generated.resources.loan_calculator_monthly_payment
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration

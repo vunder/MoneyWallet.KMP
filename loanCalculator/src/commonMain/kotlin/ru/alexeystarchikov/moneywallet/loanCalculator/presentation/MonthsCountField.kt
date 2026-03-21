@@ -7,28 +7,32 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.TextFieldValue
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.loan_calculator_amount
+import androidx.compose.ui.text.style.TextOverflow
+import moneywallet.loancalculator.generated.resources.Res
+import moneywallet.loancalculator.generated.resources.loan_calculator_months_count
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.loanCalculator.GroupedIntegerTransformation
 
 @Composable
-fun LoanAmountField(
+fun MonthsCountField(
     modifier: Modifier = Modifier,
-    value: TextFieldValue,
-    onChange: (TextFieldValue) -> Unit
+    value: String,
+    onChange: (String) -> Unit
 ) {
     TextField(
         modifier = modifier,
-        label = { Text(stringResource(Res.string.loan_calculator_amount)) },
+        label = {
+            Text(
+                text = stringResource(Res.string.loan_calculator_months_count),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
         value = value,
         onValueChange = onChange,
         keyboardOptions = KeyboardOptions.Default.copy(
             keyboardType = KeyboardType.Decimal,
             imeAction = ImeAction.Next
         ),
-        singleLine = true,
-        visualTransformation = GroupedIntegerTransformation
+        singleLine = true
     )
 }

@@ -15,8 +15,8 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.loan_calculator_title
+import moneywallet.loancalculator.generated.resources.Res
+import moneywallet.loancalculator.generated.resources.loan_calculator_title
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton

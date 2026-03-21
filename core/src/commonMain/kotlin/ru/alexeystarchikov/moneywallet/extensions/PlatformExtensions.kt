@@ -7,7 +7,7 @@ fun Platform.format(
     value: BigDecimal?,
     digits: Int,
     isPrefix: Boolean,
-    suffix: String,
+    suffix: String?,
     preserveDecimals: Boolean
 ): String {
     val amountValue = value ?: BigDecimal.zero()

@@ -44,27 +44,3 @@ fun BigDecimal.max(other: BigDecimal) = if (this > other) this else other
 
 fun BigDecimal.toFloat() = this.floatValue(false)
 fun BigDecimal.toInt() = this.intValue(false)
-
-fun BigDecimal?.formatWith(
-    platform: Platform,
-    currency: Currency,
-    preserveDecimals: Boolean
-): String {
-    val amountValue = this ?: BigDecimal.zero()
-    val stringAmount = StringBuilder(
-        platform.formatNumber(
-            try {
-                amountValue.roundBy(currency.digits).toDouble()
-            } catch (_: Throwable) {
-                amountValue.toDouble()
-            },
-            if (preserveDecimals) currency.digits else null
-        )
-    )
-    if (currency.isPrefix) {
-        stringAmount.insert(0, currency.suffix)
-    } else {
-        stringAmount.append(currency.suffix)
-    }
-    return stringAmount.toString()
-}

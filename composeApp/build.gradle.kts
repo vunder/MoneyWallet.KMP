@@ -221,7 +221,7 @@ kotlin {
 
             //Glance
             implementation(libs.androidx.glance.appwidget)
-            implementation(libs.androidx.glance.material3)
+//            implementation(libs.androidx.glance.material3)
 
             // MS Auth
             implementation(libs.msal)
@@ -536,6 +536,8 @@ dependencies {
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
     commonMainImplementation(project(":uikit"))
+    commonMainImplementation(project(":preferences"))
+    commonMainImplementation(project(":loanCalculator"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
     // For ui tests

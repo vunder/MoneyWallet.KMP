@@ -7,8 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.loan_calculator_yearly_percent
+import moneywallet.loancalculator.generated.resources.Res
+import moneywallet.loancalculator.generated.resources.loan_calculator_yearly_percent
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
