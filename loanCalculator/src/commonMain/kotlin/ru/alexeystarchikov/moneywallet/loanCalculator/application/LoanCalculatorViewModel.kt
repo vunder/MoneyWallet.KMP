@@ -79,19 +79,33 @@ class LoanCalculatorViewModel(
         val amount = getAmount().toDouble()
 
         if (months > 0 && percent > 0) {
-            val percentPerMonth = percent / 100.0 / 12.0
-            val power = (1 + percentPerMonth).pow(months)
-            payment = amount * (percentPerMonth + percentPerMonth / (power - 1))
+            val monthlyRate = percent / 100.0 / 12.0
+            val power = (1 + monthlyRate).pow(months)
+            payment = amount * (monthlyRate * power) / (power - 1)
             price = months * payment - amount
-            var currentDate = timeService.getLocalDate().let { LocalDate(it.year, it.month, 1) }
-            var left = amount
+
+            val currentDate = timeService.getLocalDate().let { LocalDate(it.year, it.month, 1) }
+            var remainingBalance = amount
+
             for (i in 0 until months) {
-                val balance = (months - i - 1) * payment
-                val monthAmount = (i + 1) * payment
-                val monthPercent = left * percent / 100.0 / 12.0
-                chartData.add(LoanData(i, currentDate, monthPercent, left, balance, monthAmount))
-                currentDate = currentDate.plus(1, DateTimeUnit.MONTH)
-                left = left + monthPercent - payment
+                val interest = remainingBalance * monthlyRate
+                val principal = payment - interest
+                val principalPercentage = if (payment > 0) (principal / payment) * 100 else 0.0
+                val interestPercentage = if (payment > 0) (interest / payment) * 100 else 0.0
+
+                chartData.add(
+                    LoanData(
+                        period = i,
+                        month = currentDate.plus(i, DateTimeUnit.MONTH),
+                        paymentAmount = payment,
+                        principalAmount = principal,
+                        interestAmount = interest,
+                        principalPercentage = principalPercentage,
+                        interestPercentage = interestPercentage,
+                        remainingBalance = remainingBalance
+                    )
+                )
+                remainingBalance -= principal
             }
         }
 

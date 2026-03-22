@@ -67,6 +67,7 @@ kotlin {
 
                 // Third-party
                 implementation(libs.koalaplot.core)
+                implementation(libs.humanReadable)
             }
         }
 

@@ -4,8 +4,10 @@
     <string name="loan_calculator_title">Kalkulátor půjčky</string>
     <string name="loan_calculator_amount">Půjčená částka</string>
     <string name="loan_calculator_months_count">Počet měsíců</string>
-    <string name="loan_calculator_yearly_percent">RPSN</string>
-    <string name="loan_calculator_monthly_payment">Payment</string>
+    <string name="loan_calculator_yearly_percent">Sazba</string>
+    <string name="loan_calculator_monthly_payment">Splátka</string>
     <string name="loan_calculator_loan_price">Úroky</string>
+    <string name="loan_calculator_principal">Jistina</string>
+    <string name="loan_calculator_interest">Úrok</string>
 
 </resources>
