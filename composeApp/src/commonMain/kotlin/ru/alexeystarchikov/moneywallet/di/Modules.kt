@@ -60,7 +60,6 @@ import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.getPlatform
-import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -275,7 +274,6 @@ val viewModelsModule = module {
         )
     }
 
-    viewModelOf(::LoanCalculatorViewModel)
     // Budgets
     viewModelOf(::BudgetsViewModel)
     viewModelOf(::BudgetDetailsViewModel)

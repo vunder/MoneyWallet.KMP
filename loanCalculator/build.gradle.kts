@@ -65,6 +65,9 @@ kotlin {
 //                implementation(libs.lifecycle.runtime.compose)
 //                implementation(libs.kotlinx.coroutines.core)
 
+                implementation(libs.koin.core)
+                implementation(libs.koin.compose.viewmodel)
+
                 // Third-party
                 implementation(libs.koalaplot.core)
                 implementation(libs.humanReadable)
