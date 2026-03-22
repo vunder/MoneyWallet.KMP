@@ -8,13 +8,12 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.loanCalculator.presentation.LoanCalculatorScreen
-import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 
 @OptIn(KoinExperimentalAPI::class)
 fun NavGraphBuilder.loanCalculatorNavigation(navController: NavController) {
-    composable<MainRoutes.LoanCalculator> {
+    composable<Routes.LoanCalculator> {
         rememberKoinModules(
-            unloadModules = true,
+            unloadOnForgotten = true,
             modules = { listOf(loanCalculatorModule) }
         )
         val viewModel = koinViewModel<LoanCalculatorViewModel>()

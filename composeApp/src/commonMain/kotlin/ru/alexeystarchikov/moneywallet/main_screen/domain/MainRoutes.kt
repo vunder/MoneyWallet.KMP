@@ -23,9 +23,6 @@ sealed interface MainRoutes {
     data object AppAbout : MainRoutes
 
     @Serializable
-    data object LoanCalculator : MainRoutes
-
-    @Serializable
     data object Calendar : MainRoutes
 
     @Serializable

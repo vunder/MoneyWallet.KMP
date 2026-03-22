@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.lint)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.jetbrainsKotlinSerialization)
 }
 
 kotlin {
@@ -64,6 +65,8 @@ kotlin {
                 implementation(libs.lifecycle.viewmodel.compose)
 //                implementation(libs.lifecycle.runtime.compose)
 //                implementation(libs.kotlinx.coroutines.core)
+
+                implementation(libs.navigation.compose)
 
                 implementation(libs.koin.core)
                 implementation(libs.koin.compose.viewmodel)

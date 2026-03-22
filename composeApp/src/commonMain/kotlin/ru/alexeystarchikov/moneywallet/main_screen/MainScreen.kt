@@ -255,7 +255,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.loan_calculator_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoutes.LoanCalculator)
+                                    navController.navigate(ru.alexeystarchikov.moneywallet.loanCalculator.Routes.LoanCalculator)
                                 }
                             )
                             DropdownMenuItem(
