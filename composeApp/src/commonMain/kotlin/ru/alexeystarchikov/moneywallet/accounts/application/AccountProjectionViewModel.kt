@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
@@ -78,35 +79,36 @@ class AccountProjectionViewModel(
             val item = schedule.copy(transaction = schedule.transaction.copy())
             if (item.transaction.type == ScheduleType.Once) {
                 list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
-                continue
-            } else if (item.transaction.type == ScheduleType.None) {
-                database.scheduledTransactionDao.getOther(schedule.transaction.id)
-                    ?.let { otherSchedule ->
-                        schedule.transaction.id = otherSchedule.id
-                        schedule.transaction.type = otherSchedule.type
-                        schedule.transaction.repeatCount = otherSchedule.repeatCount
-                        schedule.transaction.repeatPeriod = otherSchedule.repeatPeriod
-                        schedule.transaction.nextPayDate = otherSchedule.nextPayDate
-                        schedule.transaction.payedCount = otherSchedule.payedCount
-                        schedule.transaction.isBusinessDaysOnly =
-                            otherSchedule.isBusinessDaysOnly
-                    }
-            }
-            var first = true
-            while (item.transaction.nextPayDate < maxDate && !item.transaction.isNothingToExecute()) {
-                list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
-                item.transaction.apply {
-                    ++payedCount
-                    nextPayDate = if (first) {
-                        val history =
-                            database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id)
-                                .first()
-                        history?.let { this.getNextPayDate(it.nextPayDate) }
-                            ?: this.getNextPayDate()
-                    } else
-                        this.getNextPayDate()
+            } else {
+                if (item.transaction.type == ScheduleType.None) {
+                    database.scheduledTransactionDao.getOther(schedule.transaction.id)
+                        ?.let { otherItem ->
+                            item.transaction.id = otherItem.id
+                            item.transaction.type = otherItem.type
+                            item.transaction.repeatCount = otherItem.repeatCount
+                            item.transaction.repeatPeriod = otherItem.repeatPeriod
+                            item.transaction.nextPayDate = otherItem.nextPayDate
+                            item.transaction.payedCount = otherItem.payedCount
+                            item.transaction.isBusinessDaysOnly =
+                                otherItem.isBusinessDaysOnly
+                        }
                 }
-                first = false
+                var first = true
+                while (item.transaction.nextPayDate < maxDate && !item.transaction.isNothingToExecute()) {
+                    list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
+                    item.transaction.apply {
+                        ++payedCount
+                        nextPayDate = if (first) {
+                            val history =
+                                database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id)
+                                    .first()
+                            history?.let { this.getNextPayDate(it.nextPayDate) }
+                                ?: this.getNextPayDate()
+                        } else
+                            this.getNextPayDate()
+                    }
+                    first = false
+                }
             }
         }
         list.sortedBy { it.transaction.date }
@@ -174,7 +176,8 @@ class AccountProjectionViewModel(
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
-            var prevDate = groups.keys.min().atTime(0, 0)
+            var prevDate = groups.keys.minOrNull()?.atTime(0, 0)
+                ?: return@combine persistentListOf()
             var accountBalance = database.accountDao.getBalanceBeforeDate(accountId, prevDate)
 
             val projection = groups.map {

@@ -92,7 +92,7 @@ LEFT JOIN Project ON Project.ProjectID=t.ProjectProjectID
 LEFT JOIN ScheduledTransaction ot ON ot.ScheduleID=t.OtherTransactionScheduleID
 LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ot.AccountAccountID
 WHERE
-    t.Type > 0
+    t.Type >= 0
     AND Account.AccountId=:accountId
 ORDER BY t.NextPayDate
 """
