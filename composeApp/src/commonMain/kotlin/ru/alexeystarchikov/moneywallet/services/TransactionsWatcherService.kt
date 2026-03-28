@@ -79,12 +79,12 @@ class TransactionsWatcherService(
     private suspend fun onTransactionNotification(pair: TransactionNotificationPair) {
         try {
             if (pair.first != null) {
-                processTransactionForReview(pair.first, true)
-                processTransactionForBudgets(pair.first, true)
+                processTransactionForReview(pair.first!!, true)
+                processTransactionForBudgets(pair.first!!, true)
             }
             if (pair.second != null) {
-                processTransactionForReview(pair.second, false)
-                processTransactionForBudgets(pair.second, false)
+                processTransactionForReview(pair.second!!, false)
+                processTransactionForBudgets(pair.second!!, false)
             }
         } catch (ex: Throwable) {
             CrashesHelper.logError(

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.reports.models
+package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.Composable
 import org.jetbrains.compose.resources.StringResource

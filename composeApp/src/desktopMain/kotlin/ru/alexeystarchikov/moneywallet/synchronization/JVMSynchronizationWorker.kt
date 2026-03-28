@@ -34,7 +34,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.InformationNotification
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns

@@ -28,8 +28,8 @@ open class EventsReceiver constructor(
     /**
      * Set the `CoroutineDispatcher` which will be used to launch your callbacks.
      *
-     * If this [EventsReceiver] was created on the main thread the default dispatcher will be [Dispatchers.Main].
-     * In any other case [Dispatchers.Default] will be used.
+     * If this [EventsReceiver] was created on the main thread the default dispatcher will be [kotlinx.coroutines.Dispatchers.Main].
+     * In any other case [kotlinx.coroutines.Dispatchers.Default] will be used.
      */
     fun returnOn(dispatcher: CoroutineDispatcher): EventsReceiver {
         returnDispatcher = dispatcher

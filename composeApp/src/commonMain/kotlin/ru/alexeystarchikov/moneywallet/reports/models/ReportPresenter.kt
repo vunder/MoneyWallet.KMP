@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.models
 
 import androidx.compose.runtime.Immutable
+import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 
 @Immutable

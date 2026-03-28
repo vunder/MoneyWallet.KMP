@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.reports.domain
 
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.reports.models.UIText
 
 interface ReportEnumerator {
     fun getStandardReports(): List<ReportPresenter>

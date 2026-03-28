@@ -38,10 +38,10 @@ open class FlowBus {
      *
      * **This flow never completes.**
      *
-     * The returned Flow is _hot_ as it is based on a [SharedFlow]. This means a call to [collect] never completes normally, calling [toList] will suspend forever, etc.
+     * The returned Flow is _hot_ as it is based on a [kotlinx.coroutines.flow.SharedFlow]. This means a call to [kotlinx.coroutines.flow.collect] never completes normally, calling [kotlinx.coroutines.flow.toList] will suspend forever, etc.
      *
      * You are entirely responsible to cancel this flow. To cancel this flow, the scope in which the coroutine is running needs to be cancelled.
-     * @see [SharedFlow]
+     * @see [kotlinx.coroutines.flow.SharedFlow]
      */
     fun <T : Any> getFlow(clazz: KClass<T>): Flow<T> {
         return forEvent(clazz).asSharedFlow().filterNotNull()
