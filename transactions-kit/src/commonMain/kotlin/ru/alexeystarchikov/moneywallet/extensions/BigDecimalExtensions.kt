@@ -3,9 +3,7 @@ package ru.alexeystarchikov.moneywallet.extensions
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.json.Json
-import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
-import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.math.pow
 
 fun BigDecimal.stripTrailingZeros(): BigDecimal {
