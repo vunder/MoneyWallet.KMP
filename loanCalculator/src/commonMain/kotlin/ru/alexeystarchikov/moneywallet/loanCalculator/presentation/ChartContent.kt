@@ -89,6 +89,13 @@ fun ChartContent(
             )
         ) {
             StackedVerticalBarPlot {
+                series(verticalSolidBar(InterestColor)) {
+                    entries.data.forEach { entry ->
+                        item(entry.period, entry.interestAmount.toFloat()) { _, _, _ ->
+                            DefaultBar(SolidColor(InterestColor))
+                        }
+                    }
+                }
                 series(verticalSolidBar(PrincipalColor)) {
                     entries.data.forEach { entry ->
                         item(entry.period, entry.principalAmount.toFloat()) { _, _, plotItem ->
@@ -108,13 +115,6 @@ fun ChartContent(
                             ) {
                                 DefaultBar(SolidColor(PrincipalColor))
                             }
-                        }
-                    }
-                }
-                series(verticalSolidBar(InterestColor)) {
-                    entries.data.forEach { entry ->
-                        item(entry.period, entry.interestAmount.toFloat()) { _, _, _ ->
-                            DefaultBar(SolidColor(InterestColor))
                         }
                     }
                 }
