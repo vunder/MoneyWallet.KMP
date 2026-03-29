@@ -36,6 +36,7 @@ import moneywallet.composeapp.generated.resources.notifications_backup_sending_f
 import moneywallet.composeapp.generated.resources.notifications_backup_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
@@ -48,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
@@ -69,7 +69,8 @@ class DatabaseBackupProcessor(
     private val storageProvider: CustomReportStorageProvider,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val preferencesToBackup: List<PreferenceBackupRestore>,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) {
     suspend fun process(
         authenticationHeader: String?,
@@ -129,6 +130,7 @@ class DatabaseBackupProcessor(
                         fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
                         encryptedBackupPath,
                         syncEnabled = syncPreferences.syncEnabledFlow.first(),
+                        crashLogger,
                         performVacuum = false
                     )
                 ) {
@@ -175,7 +177,7 @@ class DatabaseBackupProcessor(
                         e.message ?: e.toString()
                     )
                 if (e !is SocketTimeoutException && e !is CancellationException)
-                    CrashesHelper.logError(e, "Create session exception")
+                    crashLogger.logError(e, "Create session exception")
                 return null//retry
             }
             uploadUrl = uploadSession.url
@@ -223,7 +225,7 @@ class DatabaseBackupProcessor(
                                         "Source" to "Send part timeout exception",
 //                                "bytesTransferred" to e.bytesTransferred.toString()
                                     )
-                                    CrashesHelper.logError(e, properties)
+                                    crashLogger.logError(e, properties)
                                     SystemFileSystem.delete(Path(filePath))
                                     runBlocking(Dispatchers.IO + SupervisorJob()) {
                                         wrapper.cancelUploadSession(uploadSession.url)
@@ -243,7 +245,7 @@ class DatabaseBackupProcessor(
                                     "fileLength" to fileLength.toString(),
                                     "sendErrorCount" to sendErrorCount.toString()
                                 )
-                                CrashesHelper.logError(e, properties)
+                                crashLogger.logError(e, properties)
 
                                 ++sendErrorCount
                                 if (sendErrorCount >= 4) {
@@ -325,7 +327,7 @@ class DatabaseBackupProcessor(
                             && exception !is ConnectTimeoutException
                             && exception::class.simpleName?.contains("UnknownHostException") != true
                         )
-                            CrashesHelper.logError(exception, "BackupWorker.exception")
+                            crashLogger.logError(exception, "BackupWorker.exception")
 
                         notifier.genericError(
                             getString(Res.string.notifications_backup_title),

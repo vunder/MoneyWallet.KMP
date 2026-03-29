@@ -53,6 +53,8 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
 
     private val widgetHelper: WidgetHelper by inject()
 
+    private val crashLogger: CrashLogger by inject()
+
 
     override fun onCreate() {
         super.onCreate()
@@ -170,7 +172,8 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                     dashboardTotalsStorage,
                     currentPlatform,
                     widgetHelper,
-                    syncStatusProvider
+                    syncStatusProvider,
+                    crashLogger
                 )
         }
         if (runReviewCheck) {

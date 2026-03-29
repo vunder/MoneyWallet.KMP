@@ -11,12 +11,12 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -28,7 +28,8 @@ import kotlin.uuid.Uuid
 class CurrencyTransferViewModel(
     private val database: IMoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(CurrencyTransferUiState.EMPTY)
 
@@ -163,7 +164,7 @@ class CurrencyTransferViewModel(
                 destCurrencyCode
             )
                 .catch { error ->
-                    CrashesHelper.logError(error, "CurrencyTransferViewModel.refreshRate")
+                    crashLogger.logError(error, "CurrencyTransferViewModel.refreshRate")
                     _uiState.update { it.copy(refreshRateState = RefreshRateState.Error("Error while getting rate for $sourceCurrencyCode")) }
                 }
                 .onCompletion {

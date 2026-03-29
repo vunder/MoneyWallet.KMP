@@ -45,7 +45,7 @@ import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -78,7 +78,8 @@ class JVMSynchronizationWorker(
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper,
     private val fileManager: FileManager,
-    private val appServices: AppServices
+    private val appServices: AppServices,
+    private val crashLogger: CrashLogger
 ) : Thread() {
     //    private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -215,7 +216,7 @@ class JVMSynchronizationWorker(
             } catch (exception: Throwable) {
                 Log.e("sync", "Auth init error", exception)
                 if (exception !is CancellationException) {
-                    CrashesHelper.logError(exception, "SynchronizationWorker.signin")
+                    crashLogger.logError(exception, "SynchronizationWorker.signin")
 
 //                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -280,7 +281,7 @@ class JVMSynchronizationWorker(
                     )
                         authErrorNotification()
                     else if (exception !is UnknownHostException) {
-                        CrashesHelper.logError(exception, "SynchronizationWorker.license")
+                        crashLogger.logError(exception, "SynchronizationWorker.license")
 //                        if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
 //                                .setContentTitle(getString(R.string.notifications_sync_failed))
@@ -328,7 +329,7 @@ class JVMSynchronizationWorker(
                 }
             } catch (exception: Throwable) {
                 Log.e("sync", "Get sync scope", exception)
-                CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
+                crashLogger.logError(exception, "SynchronizationWorker.getSyncScope")
 
 //                if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -359,7 +360,7 @@ class JVMSynchronizationWorker(
                         if (exception is UnauthorizedException)
                             authErrorNotification()
                         else if (exception !is SocketException) {
-                            CrashesHelper.logError(
+                            crashLogger.logError(
                                 exception,
                                 "SynchronizationWorker.SyncService.getUserData"
                             )
@@ -680,7 +681,7 @@ class JVMSynchronizationWorker(
                                     "remote.ctx.syncStage" to (agent.remoteOrchestrator.syncContext?.syncStage?.name
                                         ?: "")
                                 )
-                                CrashesHelper.logError(
+                                crashLogger.logError(
                                     exception,
                                     "SynchronizationWorker.sync",
                                     syncProps

@@ -13,8 +13,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.HuaweiPurchaseModel
@@ -22,7 +22,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscriptio
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 
 class HuaweiPaymentService(
-    private val context: Context
+    private val context: Context,
+    private val crashLogger: CrashLogger
 ) : PaymentService {
     private val scope = CoroutineScope(Dispatchers.IO + Job())
 
@@ -69,7 +70,7 @@ class HuaweiPaymentService(
                         error("Error getting current purchases")
                         val properties =
                             hashMapOf<String, String>().apply { fillOSProperties(context) }
-                        CrashesHelper.logError(
+                        crashLogger.logError(
                             it,
                             "LicenseServiceImpl.getIapClient.obtainOwnedPurchases",
                             properties
@@ -82,7 +83,7 @@ class HuaweiPaymentService(
             .addOnFailureListener { e ->
                 error("Cannot access AppGallery (${e.message})")
                 val properties = hashMapOf<String, String>().apply { fillOSProperties(context) }
-                CrashesHelper.logError(e, "LicenseServiceImpl.getIapClient.isEnvReady", properties)
+                crashLogger.logError(e, "LicenseServiceImpl.getIapClient.isEnvReady", properties)
                 scope.launch {
                     channel.send(null)
                 }

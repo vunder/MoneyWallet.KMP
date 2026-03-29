@@ -9,8 +9,8 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import kotlinx.serialization.ExperimentalSerializationApi
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.GooglePurchaseResponse
@@ -25,7 +25,10 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscriptio
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 
 @ExperimentalSerializationApi
-class ServerLicenseServiceImpl(private val client: HttpClient) : ServerLicenseService {
+class ServerLicenseServiceImpl(
+    private val client: HttpClient,
+    private val crashLogger: CrashLogger
+) : ServerLicenseService {
     override suspend fun purchase(
         authHeader: String,
         model: Subscription
@@ -90,7 +93,7 @@ class ServerLicenseServiceImpl(private val client: HttpClient) : ServerLicenseSe
             }.body<DataResponse<LicenseStatusResponse>>()
         } catch (ex: Throwable) {
             if (!ex.cause.toString().contains("java.net.ConnectException"))
-                CrashesHelper.logError(ex, "PurchaseServiceImpl.licenseStatus")
+                crashLogger.logError(ex, "PurchaseServiceImpl.licenseStatus")
             DataResponse(false, "500", ex.message ?: "error", null)
         }
 

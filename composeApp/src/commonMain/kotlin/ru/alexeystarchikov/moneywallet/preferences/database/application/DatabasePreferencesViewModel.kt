@@ -28,6 +28,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.io.files.SystemFileSystem
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -45,7 +46,6 @@ import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
@@ -74,7 +74,8 @@ class DatabasePreferencesViewModel(
     private val customReportStorageProvider: CustomReportStorageProvider,
     private val preferencesToRestore: List<PreferenceBackupRestore>,
     private val dashboardStorage: DashboardTotalsStorage,
-    private val widgetHelper: WidgetHelper
+    private val widgetHelper: WidgetHelper,
+    private val crashLogger: CrashLogger
 ) : ViewModel() {
     val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
 
@@ -163,15 +164,17 @@ class DatabasePreferencesViewModel(
 
     fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
         val errorHandler = CoroutineExceptionHandler { _, err ->
-            CrashesHelper.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
+            crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
             dbRestoreError.update { DatabaseHelper.Error.NotSqlite }
             onResult(false)
         }
-        return viewModelScope.launch(Dispatchers.IO + SupervisorJob() + errorHandler) {
+        return viewModelScope.launch(Dispatchers.IO + errorHandler) {
             val databaseFullPath = fileManager.getDatabasePath(path)
             val error = DatabaseHelper.checkDatabase(
-                databaseFullPath
-            ) { dbBuilderFactory.create(path) }
+                databaseFullPath,
+                { dbBuilderFactory.create(path) },
+                crashLogger
+            )
             if (error == DatabaseHelper.Error.NoError) {
                 doDatabaseRestore(path)
             }
@@ -199,7 +202,8 @@ class DatabasePreferencesViewModel(
             db.optionDao.all.first(),
             db.idReferenceDao,
             preferencesToRestore,
-            dashboardStorage
+            dashboardStorage,
+            crashLogger
         )
         widgetHelper.updateAllWidgets(true)
 
@@ -254,7 +258,7 @@ class DatabasePreferencesViewModel(
                             sqliteConnection.disableSync()
                         }
                 } catch (e: Exception) {
-                    CrashesHelper.logError(
+                    crashLogger.logError(
                         e,
                         "DatabaseResetPreferenceDialogFragmentCompat.deprovision"
                     )

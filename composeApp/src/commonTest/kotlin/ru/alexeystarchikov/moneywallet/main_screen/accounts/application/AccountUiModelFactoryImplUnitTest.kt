@@ -9,6 +9,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -35,6 +36,7 @@ class AccountUiModelFactoryImplUnitTest {
     private lateinit var accountDetailsFactory: AccountDetailsUseCaseFactory
     private lateinit var platformMock: Platform
     private lateinit var preferencesMock: TransactionPreferenceAccessor
+    private lateinit var crashLoggerMock: CrashLogger
     private lateinit var sut: AccountUiModelFactoryImpl
 
     @BeforeTest
@@ -69,12 +71,14 @@ class AccountUiModelFactoryImplUnitTest {
         preferencesMock = mock {
             every { preserveDecimalsFlow } returns flowOf(true)
         }
+        crashLoggerMock = mock()
 
         sut = AccountUiModelFactoryImpl(
             databaseMock,
             accountDetailsFactory,
             platformMock,
-            preferencesMock
+            preferencesMock,
+            crashLoggerMock
         )
     }
 

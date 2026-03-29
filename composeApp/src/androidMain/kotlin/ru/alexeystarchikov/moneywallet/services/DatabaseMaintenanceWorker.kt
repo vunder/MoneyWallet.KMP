@@ -16,6 +16,7 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -30,8 +31,9 @@ class DatabaseMaintenanceWorker(
     context: Context,
     workerParams: WorkerParameters,
     wdb: IWorkDatabase,
-    private val processor: DatabaseMaintenanceProcessor
-) : BasicCoroutineWorker(context, workerParams, wdb) {
+    private val processor: DatabaseMaintenanceProcessor,
+    crashLogger: CrashLogger
+) : BasicCoroutineWorker(context, workerParams, wdb, crashLogger) {
     override fun getLaunchType(): LaunchType {
         return if (inputData.getBoolean(
                 IS_MANUAL_LAUNCH,

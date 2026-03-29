@@ -10,17 +10,18 @@ import com.fleeksoft.ksoup.parser.Parser
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
 class TransactionPreferenceAccessorImpl(
     dataStoreFactory: DataStoreFactory,
-    private val crypto: Crypto
+    private val crypto: Crypto,
+    private val crashLogger: CrashLogger
 ) : TransactionPreferenceAccessor {
     private val _preferences = dataStoreFactory.create(TRANSACTION_PREFS_NAME)
 
@@ -254,7 +255,7 @@ class TransactionPreferenceAccessorImpl(
                     "Source" to "TransactionPreferenceAccessorImpl.restoreTransactionFieldsOrder",
                     "xmlString" to xmlString
                 )
-                CrashesHelper.logError(e, properties)
+                crashLogger.logError(e, properties)
             }
         }
     }
@@ -270,7 +271,7 @@ class TransactionPreferenceAccessorImpl(
                 "Source" to "TransactionPreferenceAccessorImpl.extractIntFromXml",
                 "xmlString" to xmlString
             )
-            CrashesHelper.logError(e, properties)
+            crashLogger.logError(e, properties)
             -1
         }
     }

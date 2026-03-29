@@ -22,9 +22,9 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.SyncAuthToken
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.SyncNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.UserDataInformation
@@ -37,7 +37,10 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncServic
 import ru.alexeystarchikov.moneywallet.synchronization.getCauseException
 import kotlin.uuid.Uuid
 
-class SyncServiceImpl(private val client: HttpClient) : SyncService {
+class SyncServiceImpl(
+    private val client: HttpClient,
+    private val crashLogger: CrashLogger
+) : SyncService {
     private val serviceAddress: String = "https://sync-api.money-wallet.net/"
 //    private val serviceAddress: String = "http://192.168.0.206:6000/"
 
@@ -51,7 +54,7 @@ class SyncServiceImpl(private val client: HttpClient) : SyncService {
         }
 
         if (!response.status.isSuccess())
-            CrashesHelper.logError(response, "SyncServiceImpl.getUserData")
+            crashLogger.logError(response, "SyncServiceImpl.getUserData")
 
         if (response.status.value == 401 || response.status.value == 403)
             throw UnauthorizedException(response.bodyAsText())
@@ -108,7 +111,7 @@ class SyncServiceImpl(private val client: HttpClient) : SyncService {
             } catch (exception: Throwable) {
                 Log.e("sync", "Auth init error", exception)
                 if (exception !is CancellationException) {
-                    CrashesHelper.logError(exception, "SynchronizationWorker.signin")
+                    crashLogger.logError(exception, "SynchronizationWorker.signin")
                     notifyCallback(
                         SyncNotification.AuthError(
                             exception.getCauseException().message ?: exception.message
@@ -182,7 +185,7 @@ class SyncServiceImpl(private val client: HttpClient) : SyncService {
                     )
                         notifyCallback(SyncNotification.NeedToSignInError)
                     else if (exception::class.simpleName != "UnknownHostException") {
-                        CrashesHelper.logError(exception, "SynchronizationWorker.license")
+                        crashLogger.logError(exception, "SynchronizationWorker.license")
                         notifyCallback(SyncNotification.NetworkError.from(exception))
                     }
                 }

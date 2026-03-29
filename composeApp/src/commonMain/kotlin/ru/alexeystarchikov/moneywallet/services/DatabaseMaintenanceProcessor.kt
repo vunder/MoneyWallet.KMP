@@ -42,7 +42,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -56,7 +56,8 @@ class DatabaseMaintenanceProcessor(
     private val widgetHelper: WidgetHelper,
     private val notifier: DatabaseMaintenanceNotifier,
     private val platform: Platform,
-    private val transactionPreferences: TransactionPreferenceAccessor
+    private val transactionPreferences: TransactionPreferenceAccessor,
+    private val crashLogger: CrashLogger
 ) {
     private val localDateFormat = LocalDateTime.Format {
         year()
@@ -131,7 +132,7 @@ class DatabaseMaintenanceProcessor(
                 hasError = checkTransactionLocationDuplications() > 0 || hasError
             } catch (e: Throwable) {
                 if (e !is CancellationException)
-                    CrashesHelper.logError(e, "DatabaseMaintenanceProcessor")
+                    crashLogger.logError(e, "DatabaseMaintenanceProcessor")
                 hasError = true
                 onError(e)
             }

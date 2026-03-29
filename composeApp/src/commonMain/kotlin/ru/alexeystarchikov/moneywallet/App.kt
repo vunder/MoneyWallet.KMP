@@ -132,7 +132,8 @@ fun App() {
                 koin.get<DashboardTotalsStorage>(),
                 currentPlatform,
                 koin.get<WidgetHelper>(),
-                koin.get<SynchronizationStatusProvider>()
+                koin.get<SynchronizationStatusProvider>(),
+                koin.get<CrashLogger>()
             )
         }
 

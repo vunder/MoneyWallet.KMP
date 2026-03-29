@@ -64,11 +64,11 @@ fun String.parseReceipt(): ReceiptInfo {
                     try {
                         result.type = value.trim().toInt()
                     } catch (ex: Exception) {
-                        CrashesHelper.logError(
-                            ex,
-                            "parseReceipt.type_value",
-                            mutableMapOf("input" to this, "n_value" to "`${value}`")
-                        )
+//                        KoinPlatform.getKoin().get<CrashLogger>().logError(
+//                            ex,
+//                            "parseReceipt.type_value",
+//                            mutableMapOf("input" to this, "n_value" to "`${value}`")
+//                        )
                         return ReceiptInfo.Error(Res.string.qrcode_error_wrong_sign, value)
                     }
                 }

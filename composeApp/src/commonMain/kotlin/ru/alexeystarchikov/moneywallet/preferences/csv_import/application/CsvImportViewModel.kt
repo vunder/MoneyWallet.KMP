@@ -16,13 +16,13 @@ import kotlinx.io.RawSource
 import kotlinx.io.Source
 import kotlinx.io.buffered
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
 import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportStatistics
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -33,7 +33,8 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.time.measureTime
 
 class CsvImportViewModel(
-    private val mDatabase: IMoneyWalletDatabase
+    private val mDatabase: IMoneyWalletDatabase,
+    private val crashLogger: CrashLogger
 ) : ViewModel() {
     override fun onCleared() {
         super.onCleared()
@@ -89,7 +90,7 @@ class CsvImportViewModel(
         try {
             setStep(CsvImportConfigurationStep.entries[_stepFlow.value.ordinal - 1], true)
         } catch (e: Throwable) {
-            CrashesHelper.logError(e, "CSV import - goBack")
+            crashLogger.logError(e, "CSV import - goBack")
             viewModelScope.launch {
                 _errorsFlow.emit(e.message ?: e.toString())
             }
@@ -101,7 +102,7 @@ class CsvImportViewModel(
         try {
             setStep(CsvImportConfigurationStep.entries[_stepFlow.value.ordinal + 1])
         } catch (e: Throwable) {
-            CrashesHelper.logError(e, "CSV import - goForward")
+            crashLogger.logError(e, "CSV import - goForward")
             viewModelScope.launch {
                 _errorsFlow.emit(e.message ?: e.toString())
             }
@@ -293,7 +294,7 @@ class CsvImportViewModel(
                     checkIfCanNextOrPrev(_stepFlow.value)
                     _totalRows = result.second
                 } catch (ex: Throwable) {
-                    CrashesHelper.logError(ex, "CsvImportViewModel.analyzeAccounts")
+                    crashLogger.logError(ex, "CsvImportViewModel.analyzeAccounts")
                     _errorsFlow.emit(ex.message ?: ex.toString())
                     _job?.cancel()
                     _job = null
@@ -311,7 +312,7 @@ class CsvImportViewModel(
             try {
                 mDatabase.runInTransaction {
                     val duration = measureTime {
-                        val importer = CsvDataImporter()
+                        val importer = CsvDataImporter(crashLogger)
                         setImportProgress(0)
                         setImportStatus(ImportProgressStatus.ImportingAccounts)
                         importer.importAccounts(mDatabase, _accountsMappingFlow.value, _job!!)
@@ -332,7 +333,7 @@ class CsvImportViewModel(
                     importStatistics?.duration = duration
                 }
             } catch (e: Throwable) {
-                CrashesHelper.logError(e, "CSV import process")
+                crashLogger.logError(e, "CSV import process")
                 _errorsFlow.emit(e.message ?: e.toString())
             } finally {
                 _job?.cancel()

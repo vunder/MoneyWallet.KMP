@@ -48,7 +48,7 @@ import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
@@ -77,7 +77,8 @@ class IOSSynchronizationWorker(
     private val widgetHelper: WidgetHelper,
     private val fileManager: FileManager,
     private val appServices: AppServices,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) {
     //    private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -212,9 +213,9 @@ class IOSSynchronizationWorker(
                 userId = authWrapper.userId
                 authHeader = authWrapper.authHeader
             } catch (exception: Throwable) {
-                CrashesHelper.logError(exception, "sync - Auth init error")
+                crashLogger.logError(exception, "sync - Auth init error")
                 if (exception !is CancellationException) {
-                    CrashesHelper.logError(exception, "SynchronizationWorker.signin")
+                    crashLogger.logError(exception, "SynchronizationWorker.signin")
 
 //                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -266,7 +267,7 @@ class IOSSynchronizationWorker(
                 return
             }
         } catch (exception: Throwable) {
-            CrashesHelper.logError(exception, "sync - License get error")
+            crashLogger.logError(exception, "sync - License get error")
             when (exception) {
                 is SocketTimeoutException -> networkErrorNotification(
                     exception
@@ -279,7 +280,7 @@ class IOSSynchronizationWorker(
                     )
                         authErrorNotification()
                     else {
-                        CrashesHelper.logError(exception, "SynchronizationWorker.license")
+                        crashLogger.logError(exception, "SynchronizationWorker.license")
 //                        if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
 //                                .setContentTitle(getString(R.string.notifications_sync_failed))
@@ -326,7 +327,7 @@ class IOSSynchronizationWorker(
                             }
                 }
             } catch (exception: Throwable) {
-                CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
+                crashLogger.logError(exception, "SynchronizationWorker.getSyncScope")
 
 //                if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                    val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -349,7 +350,7 @@ class IOSSynchronizationWorker(
             val userData = try {
                 syncService.getUserData(authHeader, scopeId)
             } catch (exception: Throwable) {
-                CrashesHelper.logError(exception, "sync - Get user data error")
+                crashLogger.logError(exception, "sync - Get user data error")
                 when (exception) {
                     is SocketTimeoutException -> networkErrorNotification(exception)
 //                    is CancellationException -> notificationManager.cancel(notificationId)
@@ -357,7 +358,7 @@ class IOSSynchronizationWorker(
                         if (exception is UnauthorizedException)
                             authErrorNotification()
                         else {
-                            CrashesHelper.logError(
+                            crashLogger.logError(
                                 exception,
                                 "SynchronizationWorker.SyncService.getUserData"
                             )
@@ -443,7 +444,7 @@ class IOSSynchronizationWorker(
                         }
                     }
                 } catch (exception: Throwable) {
-                    CrashesHelper.logError(exception, "sync - Unique keys error")
+                    crashLogger.logError(exception, "sync - Unique keys error")
 //                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
 //                            .setContentTitle(getString(R.string.notifications_sync_title))
@@ -652,7 +653,7 @@ class IOSSynchronizationWorker(
                     s1 = agent.synchronize(progress = progress)
                 }
             } catch (exception: Throwable) {
-                CrashesHelper.logError(exception, "sync - Sync in-progress error")
+                crashLogger.logError(exception, "sync - Sync in-progress error")
                 hasError = true
 
                 when (exception) {
@@ -671,7 +672,7 @@ class IOSSynchronizationWorker(
                                 "remote.ctx.syncStage" to (agent.remoteOrchestrator.syncContext?.syncStage?.name
                                     ?: "")
                             )
-                            CrashesHelper.logError(
+                            crashLogger.logError(
                                 exception,
                                 "SynchronizationWorker.sync",
                                 syncProps

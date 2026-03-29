@@ -169,7 +169,8 @@ val sharedModule = module {
             dataStoreFactory = get(),
             timeService = get(),
             connectivity = get(),
-            paymentService = get()
+            paymentService = get(),
+            crashLogger = get()
         )
     }
     factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
@@ -268,7 +269,8 @@ val viewModelsModule = module {
             get(),
             get(),
             get(),
-            getAll(),
+            getAll<PreferenceBackupRestore>(),
+            get(),
             get(),
             get()
         )
@@ -311,7 +313,8 @@ val sharedCloudBackupModule = module {
             storageProvider = get(),
             syncPreferences = get(),
             preferencesToBackup = getAll(),
-            platform = get()
+            platform = get(),
+            crashLogger = get()
         )
     }.bind<DatabaseBackupProcessor>()
 }

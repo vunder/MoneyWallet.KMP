@@ -24,13 +24,13 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
@@ -46,7 +46,8 @@ class CurrencyListViewModel(
     private val database: IMoneyWalletDatabase,
     private val currencyInfoRepository: CurrencyInfoRepository,
     private val dashboardStorage: DashboardTotalsStorage,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) : ViewModel() {
     private val _localChangesFlow = MutableStateFlow(0)
     private val dateFormat = LocalDate.Format {
@@ -101,7 +102,7 @@ class CurrencyListViewModel(
         currencyInfoRepository.getCurrencyRate(currency.isoCode, main.isoCode)
             .catch { error ->
                 if (error !is CancellationException) {
-                    CrashesHelper.logError(
+                    crashLogger.logError(
                         error,
                         "CurrencyListViewModel.currency_item_menu_refresh_rate"
                     )

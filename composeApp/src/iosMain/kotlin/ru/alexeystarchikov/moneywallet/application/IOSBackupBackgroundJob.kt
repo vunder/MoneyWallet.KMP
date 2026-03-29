@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.IOSBackupWorker
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -31,7 +32,8 @@ class IOSBackupBackgroundJob(
     private val preferences: DatabasePreferenceAccessor,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    private val crashLogger: CrashLogger
 ) : BackupBackgroundJob {
     override fun cancelAllSingle() {
 //        TODO("IOSBackupBackgroundJob.cancelAllSingle: Not yet implemented")
@@ -56,7 +58,8 @@ class IOSBackupBackgroundJob(
                 preferences = preferences,
                 syncPreferences = syncPreferences,
                 timeService = timeService,
-                fileManager = fileManager
+                fileManager = fileManager,
+                crashLogger = crashLogger
             ).processWork(wdb, Work())
         }
     }
@@ -76,7 +79,8 @@ class IOSBackupBackgroundJob(
                 preferences = preferences,
                 syncPreferences = syncPreferences,
                 timeService = timeService,
-                fileManager = fileManager
+                fileManager = fileManager,
+                crashLogger = crashLogger
             ).processWork(wdb, Work())
         }
     }

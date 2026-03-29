@@ -19,12 +19,15 @@ import kotlinx.serialization.descriptors.PrimitiveKind
 import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
 import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import kotlin.coroutines.cancellation.CancellationException
 
-class ExchangeRateService(private val client: HttpClient) {
+class ExchangeRateService(
+    private val client: HttpClient,
+    private val crashLogger: CrashLogger
+) {
     @OptIn(FormatStringsInDatetimeFormats::class)
     object DateSerializer : KSerializer<LocalDateTime> {
         private const val dateFormat = "yyyy-MM-dd'T'HH:mm:ss"
@@ -57,7 +60,7 @@ class ExchangeRateService(private val client: HttpClient) {
                 url { appendPathSegments(dest, source) }
             }
             if (!response.status.isSuccess() && response.status.value != 503) {
-                CrashesHelper.logError(response, "ExchangeCurrencyListService.get")
+                crashLogger.logError(response, "ExchangeCurrencyListService.get")
                 return null
             }
 
@@ -71,7 +74,7 @@ class ExchangeRateService(private val client: HttpClient) {
                 && error !is SocketTimeoutException
                 && error !is ConnectTimeoutException
             )
-                CrashesHelper.logError(error, "ExchangeRateService.get")
+                crashLogger.logError(error, "ExchangeRateService.get")
             null
         }
 

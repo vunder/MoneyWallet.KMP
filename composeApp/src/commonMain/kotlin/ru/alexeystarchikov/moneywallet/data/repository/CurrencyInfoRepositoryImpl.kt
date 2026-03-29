@@ -7,6 +7,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
@@ -21,16 +22,25 @@ import ru.alexeystarchikov.moneywallet.services.jsonSerializer
 
 class CurrencyInfoRepositoryImpl internal constructor(
     dataStoreFactory: DataStoreFactory,
-    private val client: HttpClient
+    private val client: HttpClient,
+    private val crashLogger: CrashLogger
 ) : CurrencyInfoRepository {
     private val job = Job()
     private val coroutineScope = CoroutineScope(Dispatchers.IO + job)
     private val listCache: Cache<String, List<CurrencyInfo>> by lazy {
         MapCache<List<CurrencyInfo>>()
             .compose(StoreCache(dataStoreFactory, "CurrencyList").jsonSerializer())
-            .compose(ExchangeCurrencyListService(client).reuseInflight(coroutineScope), expirationDays(7))
+            .compose(
+                ExchangeCurrencyListService(client, crashLogger).reuseInflight(coroutineScope),
+                expirationDays(7)
+            )
     }
-    private val exchangeService: ExchangeRateService by lazy { ExchangeRateService(client) }
+    private val exchangeService: ExchangeRateService by lazy {
+        ExchangeRateService(
+            client,
+            crashLogger
+        )
+    }
 
     override fun getCurrencyList(): Flow<List<CurrencyInfo>> {
         return flow {

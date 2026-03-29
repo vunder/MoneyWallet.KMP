@@ -50,11 +50,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -80,6 +80,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
 
         if (showBottomSheet) {
             val fileManager = koinInject<FileManager>()
+            val crashLogger: CrashLogger = koinInject()
 
             FileBottomSheetDialog(
                 filename = selectedFile.filename,
@@ -100,7 +101,7 @@ fun DatabaseSavedBackupsPreferencesContent() {
                     } catch (e: Exception) {
                         if (SystemFileSystem.exists(outputPath))
                             SystemFileSystem.delete(outputPath)
-                        CrashesHelper.logError(e, "DatabaseSavedBackupsPreferencesContent.encrypt")
+                        crashLogger.logError(e, "DatabaseSavedBackupsPreferencesContent.encrypt")
                         false
                     }
 

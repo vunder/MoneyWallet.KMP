@@ -15,8 +15,8 @@ import moneywallet.composeapp.generated.resources.receipt_error_no_receipt_value
 import moneywallet.composeapp.generated.resources.receipt_error_no_receipt_yet
 import moneywallet.composeapp.generated.resources.receipt_no_data_message
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoService
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.receipt.LoginData
@@ -31,7 +31,10 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.receipt.SessionIn
 // https://github.com/valiotti/get-receipts
 // Описание данных: https://ofd.ru/razrabotchikam/cheki-i-kkt
 // https://github.com/valiotti/get-receipts
-class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoService {
+class ReceiptInfoServiceImpl(
+    private val client: HttpClient,
+    private val crashLogger: CrashLogger
+) : ReceiptInfoService {
     private val BASE_URL = "https://irkkt-mobile.nalog.ru:8888/"
     private val AUTH = "${BASE_URL}v2/mobile/users/lkfl/auth"
     private val RECEIPT = "${BASE_URL}v2/ticket"
@@ -52,7 +55,7 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
                 setBody(data)
             }
             if (!response.status.isSuccess()) {
-                logError(response, "ReceiptInfoService.login")
+                crashLogger.logError(response, "ReceiptInfoService.login")
                 NetworkResult.Error(Throwable(response.bodyAsText()))
             } else {
                 val session = response.body<SessionInfo>()
@@ -77,7 +80,7 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
                 setBody(QRInfo(qr))
             }
             if (!response.status.isSuccess()) {
-                logError(response, "ReceiptInfoService.login")
+                crashLogger.logError(response, "ReceiptInfoService.login")
             }
             val receiptInfo = response.body<ReceiptInfo>()
 
@@ -107,7 +110,7 @@ class ReceiptInfoServiceImpl(private val client: HttpClient) : ReceiptInfoServic
                 headers.append("sessionId", sessionId)
             }
             if (!response.status.isSuccess()) {
-                logError(response, "ReceiptInfoService.login")
+                crashLogger.logError(response, "ReceiptInfoService.login")
             }
             val root = response.body<RootObject>()
 

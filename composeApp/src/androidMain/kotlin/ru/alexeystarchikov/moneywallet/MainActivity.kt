@@ -41,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.onScanActivityResult
 import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
@@ -77,6 +76,7 @@ class MainActivity : ComposableActivityBase() {
     private val appRate: AppRate by inject()
     private val serverLicenseService: ServerLicenseService by inject()
     private val licenseService: LicenseService by inject()
+    private val crashLogger: CrashLogger by inject()
     private lateinit var subscriptionHelper: ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 
     private val shouldShowDialog by lazy { appRateStorage.changesFlow.map { appRate.shouldShowRateDialog() } }
@@ -125,7 +125,7 @@ class MainActivity : ComposableActivityBase() {
                             "prefix" to prefix,
                             "package" to intentPackage
                         )
-                        CrashesHelper.logError(
+                        crashLogger.logError(
                             ex,
                             "appStoreCheck.checkCurrentStore.openStore",
                             props

@@ -8,9 +8,11 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallErrorCode
 import com.google.android.play.core.install.model.UpdateAvailability
 import me.kosert.flowbus.GlobalBus
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 
-class ApplicationUpdateChecker : AppUpdateCheck {
+class ApplicationUpdateChecker(
+    private val crashLogger: CrashLogger
+) : AppUpdateCheck {
     override suspend fun checkForUpdate(activity: Activity) {
         val appUpdateManager = AppUpdateManagerFactory.create(activity)
 
@@ -44,7 +46,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                             .toString(),
                         "appUpdateInfo.updatePriority" to appUpdateInfo.updatePriority().toString()
                     )
-                    CrashesHelper.logError(it, "Start app update (Google)", updateInfoProps)
+                    crashLogger.logError(it, "Start app update (Google)", updateInfoProps)
                 }
             }
         }.addOnFailureListener {
@@ -55,7 +57,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
             } else if (it.message != "Failed to bind to the service." && (it as? InstallException)?.errorCode != InstallErrorCode.ERROR_INSTALL_NOT_ALLOWED
             /** -6 **/
             )
-                CrashesHelper.logError(it, "Check for app update (Google)")
+                crashLogger.logError(it, "Check for app update (Google)")
         }
     }
 

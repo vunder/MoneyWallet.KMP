@@ -11,9 +11,9 @@ import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.io.Source
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -25,7 +25,9 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import kotlin.uuid.Uuid
 
 @OptIn(FormatStringsInDatetimeFormats::class)
-class CsvDataImporter {
+class CsvDataImporter(
+    private val crashLogger: CrashLogger
+) {
     private val defFormatterLongYear =
         LocalDateTime.Format { byUnicodePattern("dd.MM.yyyy HH:mm:ss") }
     private val defFormatterShortYear =
@@ -374,7 +376,7 @@ class CsvDataImporter {
                 .replace(Char(160).toString(), "")
                 .toBigDecimal(decimalMode = BigDecimalTypeConverter.DECIMAL_MODE)
         } catch (ex: Throwable) {
-            CrashesHelper.logError(
+            crashLogger.logError(
                 ex,
                 "CsvDataImporter.resolveAmount",
                 mutableMapOf("value" to value)

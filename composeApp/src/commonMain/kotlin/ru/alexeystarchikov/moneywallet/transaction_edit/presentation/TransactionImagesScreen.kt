@@ -65,10 +65,10 @@ import moneywallet.composeapp.generated.resources.transaction_editor_images_dele
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -297,6 +297,7 @@ fun TransactionImagesScreen(
         val haptics = LocalHapticFeedback.current
         val fileManager = koinInject<FileManager>()
         val appServices = koinInject<AppServices>()
+        val crashLogger = koinInject<CrashLogger>()
         LazyVerticalGrid(
             modifier = Modifier.padding(contentPadding),
             columns = GridCells.Fixed(count = if (isPortraitOrientation) 2 else 4)
@@ -316,7 +317,7 @@ fun TransactionImagesScreen(
                             else
                                 selectedImages.add(image)
                         } else {
-                            viewImage(image, fileManager, appServices)
+                            viewImage(image, fileManager, appServices, crashLogger)
                         }
                     },
                     onLongClick = {
@@ -332,7 +333,8 @@ fun TransactionImagesScreen(
 private fun viewImage(
     transactionImage: TransactionImageData,
     fileManager: FileManager,
-    appServices: AppServices
+    appServices: AppServices,
+    crashLogger: CrashLogger
 ) {
     if (transactionImage is TransactionImageData.Remove)
         return
@@ -367,7 +369,7 @@ private fun viewImage(
             "filename" to filename,
             "imagesFolder" to imagesFolder.toString()
         )
-        CrashesHelper.logError(e, properties)
+        crashLogger.logError(e, properties)
         return
     }
     appServices.openImage(filePath.toString())

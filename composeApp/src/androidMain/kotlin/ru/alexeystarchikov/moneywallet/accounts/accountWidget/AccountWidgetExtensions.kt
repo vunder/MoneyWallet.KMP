@@ -6,7 +6,6 @@ import androidx.datastore.preferences.core.MutablePreferences
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -55,7 +54,7 @@ private fun bitmapToPNGByteArray(bitmap: Bitmap): ByteArray? {
         stream.close()
         bytes
     } catch (e: IOException) {
-        CrashesHelper.logError(e, "AccountWidgetConfigureActivity.bitmapToJPEGByteArray")
+//        KoinPlatform.getKoin().get<CrashLogger>().logError(e, "AccountWidgetConfigureActivity.bitmapToJPEGByteArray")
         null
     }
 }

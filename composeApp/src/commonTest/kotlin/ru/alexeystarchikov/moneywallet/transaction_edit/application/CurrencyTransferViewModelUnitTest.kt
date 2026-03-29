@@ -54,7 +54,8 @@ class CurrencyTransferViewModelUnitTest {
         sut = CurrencyTransferViewModel(
             database = databaseMock,
             currencyInfoRepository = mock(),
-            platform = platformMock
+            platform = platformMock,
+            crashLogger = mock()
         )
     }
 

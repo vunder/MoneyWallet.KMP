@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import android.app.Activity
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.rustore.sdk.appupdate.manager.factory.RuStoreAppUpdateManagerFactory
 import ru.rustore.sdk.appupdate.model.AppUpdateOptions
 import ru.rustore.sdk.appupdate.model.AppUpdateType
@@ -12,7 +12,9 @@ import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
 import ru.rustore.sdk.core.exception.RuStoreOutdatedException
 import ru.rustore.sdk.core.exception.RuStoreUserUnauthorizedException
 
-class ApplicationUpdateChecker : AppUpdateCheck {
+class ApplicationUpdateChecker(
+    private val crashLogger: CrashLogger
+) : AppUpdateCheck {
     override suspend fun checkForUpdate(activity: Activity) {
         val updateManager = RuStoreAppUpdateManagerFactory.create(activity)
         updateManager
@@ -26,7 +28,10 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                                     updateManager
                                         .completeUpdate(AppUpdateOptions.Builder().appUpdateType(AppUpdateType.IMMEDIATE).build())
                                         .addOnFailureListener { throwable ->
-                                            CrashesHelper.logError(throwable, "RuStore.completeUpdate(PENDING)")
+                                            crashLogger.logError(
+                                                throwable,
+                                                "RuStore.completeUpdate(PENDING)"
+                                            )
                                         }
                                 }
                             }
@@ -39,7 +44,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
 
                                 }
                                 .addOnFailureListener { throwable ->
-                                    CrashesHelper.logError(
+                                    crashLogger.logError(
                                         throwable,
                                         "RuStore.startUpdateFlow(PENDING)"
                                     )
@@ -51,7 +56,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                                 .completeUpdate(AppUpdateOptions.Builder().appUpdateType(AppUpdateType.IMMEDIATE).build())
                                 .addOnFailureListener { throwable ->
                                     if (throwable !is RuStoreConnectionTimeout)
-                                        CrashesHelper.logError(
+                                        crashLogger.logError(
                                             throwable,
                                             "RuStore.completeUpdate(DOWNLOADED)"
                                         )
@@ -67,7 +72,7 @@ class ApplicationUpdateChecker : AppUpdateCheck {
                     && throwable !is RuStoreUserUnauthorizedException
                     && throwable !is RuStoreOutdatedException
                 )
-                    CrashesHelper.logError(throwable, "RuStore.getAppUpdateInfo")
+                    crashLogger.logError(throwable, "RuStore.getAppUpdateInfo")
             }
     }
 }

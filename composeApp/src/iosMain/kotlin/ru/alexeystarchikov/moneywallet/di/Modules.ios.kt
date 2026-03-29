@@ -16,6 +16,8 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.IOSCrashLogger
 import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
 import ru.alexeystarchikov.moneywallet.application.IOSAppAnalytics
 import ru.alexeystarchikov.moneywallet.application.IOSAppReviewLauncher
@@ -75,6 +77,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 
 actual val platformModule = module {
+    singleOf(::IOSCrashLogger).bind<CrashLogger>()
     factoryOf(::IOSAppServices).bind<AppServices>()
     factoryOf(::IOSFileManager).bind<FileManager>()
     factory<BackupBackgroundJob> {
@@ -89,7 +92,8 @@ actual val platformModule = module {
             preferences = get(),
             syncPreferences = get(),
             timeService = get(),
-            fileManager = get()
+            fileManager = get(),
+            crashLogger = get()
         )
     }
     factoryOf(::IOSBiometricSystemManager).bind<BiometricSystemManager>()
@@ -148,7 +152,8 @@ actual val synchronizationModule = module {
             fileManager = get(),
             appServices = get(),
             connectivity = get(),
-            platform = get()
+            platform = get(),
+            crashLogger = get()
         )
     }
     single<AuthLayerWrapper>(named("GenericSync")) {
@@ -161,6 +166,7 @@ actual val synchronizationModule = module {
                     "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
                 ),
                 timeService = get(),
+                crashLogger = get()
             ),
             yalWrapper = IOSYALWrapperImpl(
                 clientId = BuildKonfig.YANDEX_CLIENT_ID,
@@ -173,7 +179,8 @@ actual val synchronizationModule = module {
                 dataStoreFactory = get(),
                 client = get(),
                 json = get(),
-                timeService = get()
+                timeService = get(),
+                crashLogger = get()
             )
         )
     }
@@ -187,6 +194,7 @@ actual val cloudBackupModule = module {
                 name = "OneDriveStorageALWrapper",
                 scopes = arrayOf("files.readwrite"),
                 timeService = get(),
+                crashLogger = get()
             ),
             yalWrapper = IOSYALWrapperImpl(
                 clientId = BuildKonfig.YANDEX_CLIENT_ID,
@@ -196,7 +204,8 @@ actual val cloudBackupModule = module {
                 dataStoreFactory = get(),
                 client = get(),
                 json = get(),
-                timeService = get()
+                timeService = get(),
+                crashLogger = get()
             )
         )
     }

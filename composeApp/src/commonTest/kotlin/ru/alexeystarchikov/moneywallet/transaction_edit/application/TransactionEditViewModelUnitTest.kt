@@ -110,7 +110,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             mock(MockMode.autofill),
             receiptInfoServiceFactory,
             memoProcessorMock,
-            fileManagerMock
+            fileManagerMock,
+            mock()
         )
     }
 

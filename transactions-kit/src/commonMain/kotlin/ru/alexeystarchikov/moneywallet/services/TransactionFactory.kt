@@ -29,11 +29,11 @@ object TransactionFactory {
                     transaction.number = number.toString()
                 } catch (e: Throwable) {
                     transaction.number = numberText
-                    CrashesHelper.logError(
-                        e,
-                        "TransactionFactory.fromScheduledTransaction.numberText",
-                        mutableMapOf("numberText" to numberText)
-                    )
+//                    CrashesHelper.logError(
+//                        e,
+//                        "TransactionFactory.fromScheduledTransaction.numberText",
+//                        mutableMapOf("numberText" to numberText)
+//                    )
                 }
             }
         }

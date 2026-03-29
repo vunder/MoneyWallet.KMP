@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.synchroniation.SynchronizationOptions
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import ru.alexeystarchikov.moneywallet.CrashLogger
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class IOSSynchronizationStatusProvider(
@@ -52,6 +53,7 @@ class IOSSynchronizationStatusProvider(
     private val appServices: AppServices,
     private val connectivity: Connectivity,
     private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) : SynchronizationStatusProvider {
     private fun infiniteLoop() = flow {
         while (true) {
@@ -106,7 +108,8 @@ class IOSSynchronizationStatusProvider(
             widgetHelper = widgetHelper,
             fileManager = fileManager,
             appServices = appServices,
-            platform = platform
+            platform = platform,
+            crashLogger = crashLogger
         )
         val thread = NSThread({ worker.run() })
         currentThread.update { thread }
@@ -134,7 +137,8 @@ class IOSSynchronizationStatusProvider(
                     widgetHelper = widgetHelper,
                     fileManager = fileManager,
                     appServices = appServices,
-                    platform = platform
+                    platform = platform,
+                    crashLogger = crashLogger
                 )
                 val thread = NSThread({ worker.run() })
                 currentThread.update { thread }
@@ -175,7 +179,8 @@ class IOSSynchronizationStatusProvider(
                     widgetHelper = widgetHelper,
                     fileManager = fileManager,
                     appServices = appServices,
-                    platform = platform
+                    platform = platform,
+                    crashLogger = crashLogger
                 )
                 val thread = NSThread({ worker.run() })
                 currentThread.update { thread }

@@ -31,7 +31,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.BudgetBalanceHelper
 import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -62,6 +62,7 @@ class TransactionsWatcherService(
     private val platform: Platform,
     private val widgetHelper: WidgetHelper,
     private val syncStatusProvider: SynchronizationStatusProvider,
+    private val crashLogger: CrashLogger,
 ) {
     private val _job = Job()
     private var _eventsReceiver = EventsReceiver()
@@ -87,7 +88,7 @@ class TransactionsWatcherService(
                 processTransactionForBudgets(pair.second!!, false)
             }
         } catch (ex: Throwable) {
-            CrashesHelper.logError(
+            crashLogger.logError(
                 ex,
                 "onTransactionNotification",
                 mutableMapOf("pair" to Json.encodeToString(pair))

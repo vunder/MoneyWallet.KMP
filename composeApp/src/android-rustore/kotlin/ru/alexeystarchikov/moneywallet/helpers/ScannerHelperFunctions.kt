@@ -19,11 +19,14 @@ import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import org.koin.core.component.KoinPlatform
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 
 class GmsCodeScannerWrapper(
     private val activity: FragmentActivity,
-    private val scanner: GmsBarcodeScanner
+    private val scanner: GmsBarcodeScanner,
+    private val crashLogger: CrashLogger
 ) : OnSuccessListener<Barcode>, OnFailureListener {
     private var errorCounter = 0
     private var mLauncher: ActivityResultLauncher<String>? = null
@@ -77,7 +80,7 @@ class GmsCodeScannerWrapper(
                 }
                 .addOnFailureListener {
                     // Handle failure…
-                    CrashesHelper.logError(e, "GmsCodeScannerWrapper.GoogleScan.InstallModule")
+                    crashLogger.logError(e, "GmsCodeScannerWrapper.GoogleScan.InstallModule")
                     GlobalBus.post(ShowSnackbarMessageEvent("Error while installing QR-code scan module (${e.message}). Please contact support"))
                 }
 
@@ -88,7 +91,7 @@ class GmsCodeScannerWrapper(
             if (e is MlKitException) {
                 props["errorCode"] = e.errorCode.toString()
             }
-            CrashesHelper.logError(e, "GmsCodeScannerWrapper.GoogleScan", props)
+            crashLogger.logError(e, "GmsCodeScannerWrapper.GoogleScan", props)
             GlobalBus.post(ShowSnackbarMessageEvent("Error while starting QR-code scan (${e.message}). Please contact support"))
         } else {
             activity.lifecycleScope.launch {

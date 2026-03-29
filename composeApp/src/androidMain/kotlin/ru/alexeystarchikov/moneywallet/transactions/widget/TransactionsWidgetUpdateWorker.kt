@@ -16,6 +16,7 @@ import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.SqlParameters
@@ -24,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
@@ -35,7 +35,8 @@ class TransactionsWidgetUpdateWorker(
     workerParams: WorkerParameters,
     private val database: IMoneyWalletDatabase,
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         val manager = GlanceAppWidgetManager(applicationContext)
@@ -102,7 +103,7 @@ class TransactionsWidgetUpdateWorker(
 
             return Result.success()
         } catch (e: Throwable) {
-            CrashesHelper.logError(e, "TransactionsWidgetUpdateWorker")
+            crashLogger.logError(e, "TransactionsWidgetUpdateWorker")
             return Result.failure(Data.Builder().putString("message", e.message).build())
         }
     }

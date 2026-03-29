@@ -15,10 +15,10 @@ import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionExportModel
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
@@ -27,12 +27,14 @@ import kotlin.uuid.Uuid
 
 actual fun buildExcelDataExporter(
     fieldsOrder: Map<ExportField, Boolean>,
-    database: IMoneyWalletDatabase
-): DataExporter = ExcelDataExporter(fieldsOrder, database)
+    database: IMoneyWalletDatabase,
+    crashLogger: CrashLogger
+): DataExporter = ExcelDataExporter(fieldsOrder, database, crashLogger)
 
 class ExcelDataExporter(
     private val fieldsOrder: Map<ExportField, Boolean>,
-    private val database: IMoneyWalletDatabase
+    private val database: IMoneyWalletDatabase,
+    private val crashLogger: CrashLogger
 ) : DataExporter {
     private val accountNames: MutableMap<Uuid, String> = HashMap()
     private val categoryNames: MutableMap<Uuid, String?> = HashMap()
@@ -91,7 +93,7 @@ class ExcelDataExporter(
                 workbook.write(sink.asOutputStream())
             }
         } catch (e: Exception) {
-            CrashesHelper.logError(e, "ExcelDataExporter.exportAllAccounts")
+            crashLogger.logError(e, "ExcelDataExporter.exportAllAccounts")
             e.printStackTrace()
         }
     }
@@ -118,7 +120,7 @@ class ExcelDataExporter(
             if (job.isActive)
                 workbook.write(sink.asOutputStream())
         } catch (e: Exception) {
-            CrashesHelper.logError(e, "ExcelDataExporter.exportSingleAccount")
+            crashLogger.logError(e, "ExcelDataExporter.exportSingleAccount")
             e.printStackTrace()
         }
     }

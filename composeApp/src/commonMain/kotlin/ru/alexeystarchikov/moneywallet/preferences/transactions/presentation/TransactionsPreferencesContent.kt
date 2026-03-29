@@ -30,7 +30,6 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
-import io.ktor.client.HttpClient
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.AccountText
@@ -100,8 +99,8 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRa
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.OpenAppPermissionSettingsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableMap
-import ru.alexeystarchikov.moneywallet.transaction_edit.application.ReceiptInfoServiceImpl
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
+import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
 
 @Composable
 fun TransactionsPreferencesContent(
@@ -390,7 +389,7 @@ fun TransactionsPreferencesContent(
                 Spacer(modifier = Modifier.then(Modifier.onGloballyPositioned {
                     fnsLoginItemPosition = it.positionInRoot().y
                 }))
-                val httpClient = koinInject<HttpClient>()
+                val factory = koinInject<ReceiptInfoServiceFactory>()
                 SignInToFnsComponent(
                     signedIn = fnsSignedIn,
                     enabled = fillSplitsFromReceipt,
@@ -398,8 +397,7 @@ fun TransactionsPreferencesContent(
                     password = fnsPassword,
                     onSave = { l, p ->
                         coroutineScope.launch {
-                            val loginResult =
-                                ReceiptInfoServiceImpl(httpClient).login(l ?: "", p ?: "")
+                            val loginResult = factory.create().login(l ?: "", p ?: "")
                             if (loginResult is NetworkResult.Error) {
                                 val messageBuilder = StringBuilder(100)
                                     .appendLine("Ошибка входа в сервис")

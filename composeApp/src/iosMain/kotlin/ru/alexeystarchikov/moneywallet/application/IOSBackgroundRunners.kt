@@ -20,6 +20,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.IOSCrashLogger
 import ru.alexeystarchikov.moneywallet.IOSPlatform
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.accounts.application.CalculateInterestUseCaseImpl
@@ -30,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsAccessorFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
@@ -44,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import kotlin.time.Duration.Companion.seconds
 
 fun runScheduledTransactions() {
+    val crashLogger = IOSCrashLogger()
     try {
         val hour = currentLocalDateTime().hour
         if (hour !in 8..22)
@@ -62,7 +64,7 @@ fun runScheduledTransactions() {
         val platform = IOSPlatform()
         val dataStoreFactory = DataStoreFactoryImpl(IOSFileManager())
         val transactionPreferences =
-            TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto())
+            TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto(), crashLogger)
         print("IOSBackgroundRunners.runScheduledTransactions()")
         runBlocking {
             ScheduledTransactionProcessor(
@@ -77,11 +79,12 @@ fun runScheduledTransactions() {
             ).process(null)
         }
     } catch (ex: Throwable) {
-        CrashesHelper.logError(ex, "IOSBackgroundRunners.runScheduledTransactions")
+        crashLogger.logError(ex, "IOSBackgroundRunners.runScheduledTransactions")
     }
 }
 
 fun runDatabaseMaintenance() {
+    val crashLogger = IOSCrashLogger()
     try {
         val database = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(
@@ -97,7 +100,7 @@ fun runDatabaseMaintenance() {
         val notifier = IOSDatabaseMaintenanceNotifier()
         val platform = IOSPlatform()
         val transactionPreferences =
-            TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto())
+            TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto(), crashLogger)
         print("IOSBackgroundRunners.runDatabaseMaintenance()")
         runBlocking {
             DatabaseMaintenanceProcessor(
@@ -106,17 +109,19 @@ fun runDatabaseMaintenance() {
                 widgetHelper,
                 notifier,
                 platform,
-                transactionPreferences
+                transactionPreferences,
+                crashLogger
             ).process(false)
         }
     } catch (ex: Throwable) {
-        CrashesHelper.logError(ex, "IOSBackgroundRunners.runDatabaseMaintenance")
+        crashLogger.logError(ex, "IOSBackgroundRunners.runDatabaseMaintenance")
     }
 }
 
 @OptIn(ExperimentalSerializationApi::class)
 fun runDatabaseBackup(periodic: Boolean): Int {
     Log.d("IOSBackgroundRunners", "runDatabaseBackup with $periodic")
+    val crashLogger = IOSCrashLogger()
     try {
         val platform = IOSPlatform()
         val fileManager = IOSFileManager()
@@ -154,7 +159,8 @@ fun runDatabaseBackup(periodic: Boolean): Int {
             IOSMSALWrapperImpl(
                 "OneDriveStorageALWrapper",
                 arrayOf("files.readwrite"),
-                timeService
+                timeService,
+                crashLogger
             ),
             yalWrapper = IOSYALWrapperImpl(
                 clientId = BuildKonfig.YANDEX_CLIENT_ID,
@@ -164,11 +170,12 @@ fun runDatabaseBackup(periodic: Boolean): Int {
                 dataStoreFactory = dataStoreFactory,
                 client = httpClient,
                 json = json,
-                timeService
+                timeService = timeService,
+                crashLogger = crashLogger
             )
         )
         val cloudStorageFactory =
-            CloudStorageFactoryImpl(databasePreferenceAccessor, httpClient, json)
+            CloudStorageFactoryImpl(databasePreferenceAccessor, httpClient, json, crashLogger)
         val database = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(
                 getMoneyWalletDatabaseInternalBuilder("moneywallet.sqlite")
@@ -192,24 +199,26 @@ fun runDatabaseBackup(periodic: Boolean): Int {
                 syncPreferences = syncPreferences,
                 preferencesToBackup = listOf(
                     //AnalyticsPreferenceAccessorImpl(dataStoreFactory, IOSAppTracerConfigurator()),
-                    ApplicationPreferenceAccessorImpl(dataStoreFactory, platform),
+                    ApplicationPreferenceAccessorImpl(dataStoreFactory, platform, crashLogger),
                     ConfirmationsPreferenceAccessorImpl(dataStoreFactory),
                     DataExportPreferenceAccessorImpl(dataStoreFactory, platform),
                     databasePreferenceAccessor,
-                    TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto())
+                    TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto(), crashLogger)
                 ),
-                platform = platform
+                platform = platform,
+                crashLogger = crashLogger
             ).process(null, null, periodic, {})
         }
         return runBlocking { databasePreferenceAccessor.autoBackupPeriodFlow.first().days }
     } catch (ex: Throwable) {
-        CrashesHelper.logError(ex, "IOSBackgroundRunners.runDatabaseBackup")
+        crashLogger.logError(ex, "IOSBackgroundRunners.runDatabaseBackup")
         return -1
     }
 }
 
 @OptIn(ExperimentalSerializationApi::class)
 fun runBackupTokenRefresh() {
+    val crashLogger = IOSCrashLogger()
     try {
         val fileManager = IOSFileManager()
         val dataStoreFactory = DataStoreFactoryImpl(fileManager)
@@ -244,7 +253,8 @@ fun runBackupTokenRefresh() {
             msalWrapper = IOSMSALWrapperImpl(
                 "OneDriveStorageALWrapper",
                 arrayOf("files.readwrite"),
-                timeService
+                timeService,
+                crashLogger
             ),
             yalWrapper = IOSYALWrapperImpl(
                 clientId = BuildKonfig.YANDEX_CLIENT_ID,
@@ -254,7 +264,8 @@ fun runBackupTokenRefresh() {
                 dataStoreFactory = dataStoreFactory,
                 client = httpClient,
                 json = json,
-                timeService
+                timeService = timeService,
+                crashLogger = crashLogger
             )
         )
 
@@ -300,6 +311,6 @@ fun runBackupTokenRefresh() {
         }
 
     } catch (ex: Throwable) {
-        CrashesHelper.logError(ex, "IOSBackgroundRunners.runBackupTokenRefresh")
+        crashLogger.logError(ex, "IOSBackgroundRunners.runBackupTokenRefresh")
     }
 }

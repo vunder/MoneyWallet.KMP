@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.AvailableViews
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
@@ -15,7 +15,8 @@ class ReportCalculatorFactoryImpl(
     private val queryConditionBuilderFactory: ReportQueryConditionBuilderFactory,
     private val database: IMoneyWalletDatabase,
     private val preferenceAccessor: TransactionPreferenceAccessor,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) : ReportCalculatorFactory {
     override fun createCalculator(
         reportClassType: ReportClassType,
@@ -188,7 +189,7 @@ class ReportCalculatorFactoryImpl(
             )
 
             else -> {
-                CrashesHelper.logError(
+                crashLogger.logError(
                     Throwable(),
                     "Unknown report type",
                     mutableMapOf("type" to reportClassType.name)
