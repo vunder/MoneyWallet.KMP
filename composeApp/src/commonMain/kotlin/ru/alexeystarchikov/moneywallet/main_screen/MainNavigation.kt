@@ -42,7 +42,9 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_backup_error_sign_in_request_error
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import org.koin.compose.module.rememberKoinModules
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -76,6 +78,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnte
 import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
+import ru.alexeystarchikov.moneywallet.projection.projectionModule
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -91,6 +94,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun MainNavigation(
     navController: NavHostController,
@@ -298,6 +302,10 @@ fun MainNavigation(
             reportsNavigation(navController)
 
             composable<MainRoutes.Projection> {
+                rememberKoinModules(
+                    unloadOnForgotten = true,
+                    modules = { listOf(projectionModule) }
+                )
                 val viewModel = koinViewModel<ProjectionViewModel>()
                 ProjectionScreen(
                     viewModel = viewModel,

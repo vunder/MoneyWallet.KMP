@@ -91,7 +91,6 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
@@ -282,8 +281,6 @@ val viewModelsModule = module {
     viewModelOf(::BudgetEditViewModel)
     // Transactions list
     viewModelOf(::TransactionsListViewModel)
-    // Projection
-    viewModelOf(::ProjectionViewModel)
 
     viewModelOf(::ApplicationAppearanceViewModel)
 }
