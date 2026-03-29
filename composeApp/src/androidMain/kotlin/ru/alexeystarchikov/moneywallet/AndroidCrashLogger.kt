@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet
 
 import android.util.Log
 import io.ktor.client.statement.HttpResponse
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DeviceProperties
 import ru.alexeystarchikov.moneywallet.helpers.buildDescription
 import ru.alexeystarchikov.moneywallet.helpers.filterAndTruncateProperties
@@ -22,7 +21,7 @@ internal class AndroidCrashLogger : CrashLogger {
         val exception = Exception(message)
         exception.stackTrace = Thread.currentThread().stackTrace
             .drop(2)
-            .dropWhile { it.className == CrashesHelper::class.java.name }
+            .dropWhile { it.className == AndroidCrashLogger::class.java.name }
             .toTypedArray()
         logError(exception, source, (props ?: emptyMap()).toMutableMap())
     }
@@ -56,7 +55,7 @@ internal class AndroidCrashLogger : CrashLogger {
         val throwable = Exception("Request error")
         throwable.stackTrace = Thread.currentThread().stackTrace
             .drop(2)
-            .dropWhile { it.className == CrashesHelper::class.java.name }
+            .dropWhile { it.className == AndroidCrashLogger::class.java.name }
             .toTypedArray()
         throwable.logThrowable(properties)
 
