@@ -247,7 +247,7 @@ private fun getScheduleReceiverString(item: ScheduleUiModel): String {
     return item.receiverName ?: ""
 }
 
-@Preview//(heightDp = 100)
+@Preview(heightDp = 100)
 @Composable
 fun PreviewScheduledIncome() {
     ScheduledTransactionListItem(
@@ -272,7 +272,7 @@ fun PreviewScheduledIncome() {
     )
 }
 
-@Preview//(heightDp = 100)
+@Preview(heightDp = 100)
 @Composable
 fun PreviewScheduledExpense() {
     ScheduledTransactionListItem(
@@ -294,7 +294,7 @@ fun PreviewScheduledExpense() {
     )
 }
 
-@Preview//(heightDp = 100)
+@Preview(heightDp = 100)
 @Composable
 fun PreviewScheduledTransfer() {
     ScheduledTransactionListItem(

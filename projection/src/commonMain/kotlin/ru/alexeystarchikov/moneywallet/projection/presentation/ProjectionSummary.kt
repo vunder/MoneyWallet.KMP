@@ -10,9 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.projection_scheduled_balance
-import moneywallet.composeapp.generated.resources.projection_total
+import moneywallet.projection.generated.resources.Res
+import moneywallet.projection.generated.resources.projection_scheduled_balance
+import moneywallet.projection.generated.resources.projection_total
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
