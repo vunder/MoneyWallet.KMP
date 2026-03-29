@@ -61,6 +61,9 @@ kotlin {
                 api(libs.kotlin.bignum)
                 api(libs.kotlin.bignum.serialization)
                 api(libs.kotlinx.datetime)
+
+                // Ktor
+                implementation(libs.ktor.client.core)
             }
         }
 

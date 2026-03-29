@@ -14,23 +14,8 @@ actual object CrashesHelper {
         response: HttpResponse,
         source: String,
         additionalProperties: Map<String, String>?
-    ) {
-        val properties = hashMapOf("Source" to source).apply {
-            DeviceProperties.fill(this)
-            additionalProperties?.let { putAll(it) }
-        }
-        response.logResponse(properties)
-
-        val throwable = Exception("Request error")
-        throwable.stackTrace = Thread.currentThread().stackTrace
-            .drop(2)
-            .dropWhile { it.className == CrashesHelper::class.java.name }
-            .toTypedArray()
-        throwable.logThrowable(properties)
-
-        Log.e("CrashesHelper", "Logging response", throwable)
-        logError(throwable, properties)
-    }
+    ) =
+        logger.logError(response, source, additionalProperties)
 
     actual fun logError(throwable: Throwable, properties: MutableMap<String, String>) =
         logger.logError(throwable, properties)
