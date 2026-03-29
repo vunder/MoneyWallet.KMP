@@ -32,17 +32,17 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_attach_file_24
 import moneywallet.composeapp.generated.resources.baseline_check_circle_24
 import moneywallet.composeapp.generated.resources.baseline_my_location_24
-import moneywallet.composeapp.generated.resources.has_splits_text
 import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_transfer_24dp
 import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
-import moneywallet.composeapp.generated.resources.transfer_dest
-import moneywallet.composeapp.generated.resources.transfer_from_account_to_debt_negative
-import moneywallet.composeapp.generated.resources.transfer_from_account_to_debt_positive
-import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_negative
-import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_positive
-import moneywallet.composeapp.generated.resources.transfer_source
+import moneywallet.transactions_kit.generated.resources.has_splits_text
+import moneywallet.transactions_kit.generated.resources.transfer_dest
+import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_negative
+import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_positive
+import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_negative
+import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_positive
+import moneywallet.transactions_kit.generated.resources.transfer_source
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -294,24 +294,27 @@ private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
         if (item.accountType == AccountType.Loan)
             return stringResource(
                 if (item.amount.isIncome)
-                    Res.string.transfer_from_debt_to_account_positive
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_debt_to_account_positive
                 else
-                    Res.string.transfer_from_debt_to_account_negative
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_debt_to_account_negative
             )
         else if (item.otherAccountType == AccountType.Loan)
             return stringResource(
                 if (item.amount.isIncome)
-                    Res.string.transfer_from_account_to_debt_positive
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_account_to_debt_positive
                 else
-                    Res.string.transfer_from_account_to_debt_negative
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_account_to_debt_negative
             )
         else
             return stringResource(
-                if (!item.amount.isIncome) Res.string.transfer_dest else Res.string.transfer_source,
+                if (!item.amount.isIncome)
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_dest
+                else
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_source,
                 item.otherAccountName ?: "<unknown>"
             )
     } else if (item.hasSplits)
-        return stringResource(Res.string.has_splits_text)
+        return stringResource(moneywallet.transactions_kit.generated.resources.Res.string.has_splits_text)
     else if (!item.categoryName.isNullOrBlank())
         return item.categoryName
     else
@@ -327,7 +330,10 @@ private fun getDestString(item: TransactionUiModel.DataUiModel): String {
             "[${item.otherAccountName ?: "<unknown>"}]"
         else
             stringResource(
-                if (!item.amount.isIncome) Res.string.transfer_source else Res.string.transfer_dest,
+                if (!item.amount.isIncome)
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_source
+                else
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_dest,
                 item.accountName ?: "<unknown>"
             )
     }

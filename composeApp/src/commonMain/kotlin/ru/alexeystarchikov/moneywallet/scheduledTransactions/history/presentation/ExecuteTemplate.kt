@@ -27,8 +27,8 @@ import moneywallet.composeapp.generated.resources.baseline_pageview_24
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_execute
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_skip_next
 import moneywallet.composeapp.generated.resources.schedule_history_planned_date
-import moneywallet.composeapp.generated.resources.transfer_dest
-import moneywallet.composeapp.generated.resources.transfer_source
+import moneywallet.transactions_kit.generated.resources.transfer_dest
+import moneywallet.transactions_kit.generated.resources.transfer_source
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -114,9 +114,15 @@ fun ExecuteTemplate(
                 ) {
                     val categoryText = if (item.amount is Amount.TransferAmount) {
                         if (item.amount.isIncome)
-                            stringResource(Res.string.transfer_source, item.otherAccountName ?: "")
+                            stringResource(
+                                moneywallet.transactions_kit.generated.resources.Res.string.transfer_source,
+                                item.otherAccountName ?: ""
+                            )
                         else
-                            stringResource(Res.string.transfer_dest, item.otherAccountName ?: "")
+                            stringResource(
+                                moneywallet.transactions_kit.generated.resources.Res.string.transfer_dest,
+                                item.otherAccountName ?: ""
+                            )
                     } else {
                         item.categoryName
                     }

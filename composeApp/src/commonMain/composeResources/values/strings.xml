@@ -114,21 +114,8 @@
     <string name="schedule_transfer_source">from [%1$s]</string>
     <string name="schedule_transfer_dest">to [%1$s]</string>
 
-    <string name="transfer_source">from [%1$s]</string>
-    <string name="transfer_dest">to [%1$s]</string>
-
-    <string name="template_day">DAY</string>
-    <string name="template_month">MONTH</string>
-    <string name="template_year">YEAR</string>
-    <string name="template_date">DATE</string>
-    <string name="template_time">TIME</string>
-    <string name="day_text">Day</string>
-    <string name="month_text">Month</string>
-    <string name="year_text">Year</string>
-
     <string name="transaction_text">transaction</string>
     <string name="splits_text">splits</string>
-    <string name="has_splits_text">&lt;Split&gt;</string>
     <string name="EmptyText">&lt;Empty&gt;</string>
     <string name="SplitText">&lt;Split&gt;</string>
     <string name="DateText">Date</string>
@@ -149,10 +136,6 @@
     <string name="IsConfirmedText">Is confirmed</string>
     <string name="UseLocationText">Use location</string>
     <string name="transaction_editor_field_tags">Tags</string>
-    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
-    <string name="transfer_from_debt_to_account_negative">Debt borrow</string>
-    <string name="transfer_from_account_to_debt_positive">Debt borrow</string>
-    <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
     <string name="splits_reset_ask">There are several splits in transaction. Sure to reset them?</string>
     <string name="new_split_title">New split</string>
     <string name="edit_split_title">Edit split</string>

@@ -34,7 +34,7 @@ import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_repeat_24
 import moneywallet.composeapp.generated.resources.baseline_today_24
-import moneywallet.composeapp.generated.resources.has_splits_text
+import moneywallet.transactions_kit.generated.resources.has_splits_text
 import moneywallet.composeapp.generated.resources.schedule_transfer_dest
 import moneywallet.composeapp.generated.resources.schedule_transfer_source
 import org.jetbrains.compose.resources.painterResource
@@ -155,7 +155,7 @@ fun ScheduledTransactionListItem(
             if (item.hasSplits || !item.projectName.isNullOrBlank())
                 Text(
                     modifier = Modifier.fillMaxWidth(),
-                    text = if (item.hasSplits) stringResource(Res.string.has_splits_text) else item.projectName!!,
+                    text = if (item.hasSplits) stringResource(moneywallet.transactions_kit.generated.resources.Res.string.has_splits_text) else item.projectName!!,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,

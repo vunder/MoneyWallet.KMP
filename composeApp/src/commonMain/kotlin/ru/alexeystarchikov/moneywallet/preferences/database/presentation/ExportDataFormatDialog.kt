@@ -33,15 +33,15 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_reorder_24
-import moneywallet.composeapp.generated.resources.day_text
+import moneywallet.transactions_kit.generated.resources.day_text
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
-import moneywallet.composeapp.generated.resources.month_text
+import moneywallet.transactions_kit.generated.resources.month_text
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_date
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_number
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_number_empty_separator
 import moneywallet.composeapp.generated.resources.prefs_database_export_csv_data_format_result
-import moneywallet.composeapp.generated.resources.year_text
+import moneywallet.transactions_kit.generated.resources.year_text
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -214,9 +214,9 @@ fun FormatListComponent(
                     Text(
                         text = stringResource(
                             when (data[index]) {
-                                'd' -> Res.string.day_text
-                                'M' -> Res.string.month_text
-                                'y' -> Res.string.year_text
+                                'd' -> moneywallet.transactions_kit.generated.resources.Res.string.day_text
+                                'M' -> moneywallet.transactions_kit.generated.resources.Res.string.month_text
+                                'y' -> moneywallet.transactions_kit.generated.resources.Res.string.year_text
                                 else -> Res.string.dialog_ok
                             }
                         )

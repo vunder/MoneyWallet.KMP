@@ -246,21 +246,8 @@
     <string name="schedule_transfer_source">из [%1$s]</string>
     <string name="schedule_transfer_dest">в [%1$s]</string>
 
-    <string name="transfer_source">из [%1$s]</string>
-    <string name="transfer_dest">в [%1$s]</string>
-
-    <string name="template_day">ДЕНЬ</string>
-    <string name="template_month">МЕСЯЦ</string>
-    <string name="template_year">ГОД</string>
-    <string name="template_date">ДАТА</string>
-    <string name="template_time">ВРЕМЯ</string>
-    <string name="day_text">День</string>
-    <string name="month_text">Месяц</string>
-    <string name="year_text">Год</string>
-
     <string name="transaction_text">платеж</string>
     <string name="splits_text">сплиты</string>
-    <string name="has_splits_text">&lt;Разделенный&gt;</string>
     <string name="EmptyText">&lt;Пусто&gt;</string>
     <string name="SplitText">&lt;Разделенный&gt;</string>
     <string name="DateText">Дата</string>
@@ -281,10 +268,6 @@
     <string name="IsConfirmedText">Согласован</string>
     <string name="UseLocationText">Местоположение</string>
     <string name="transaction_editor_field_tags">Тэги</string>
-    <string name="transfer_from_debt_to_account_positive">Возврат долга</string>
-    <string name="transfer_from_debt_to_account_negative">Заняли в долг</string>
-    <string name="transfer_from_account_to_debt_positive">Возврат долга</string>
-    <string name="transfer_from_account_to_debt_negative">Дали в долг</string>
     <string name="splits_reset_ask">В платеже есть сплиты. Сбросить их?</string>
     <string name="new_split_title">Новый сплит</string>
     <string name="edit_split_title">Изменить сплит</string>

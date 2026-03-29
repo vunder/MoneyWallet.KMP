@@ -116,21 +116,8 @@
     <string name="schedule_transfer_source">from [%1$s]</string>
     <string name="schedule_transfer_dest">to [%1$s]</string>
 
-    <string name="transfer_source">from [%1$s]</string>
-    <string name="transfer_dest">to [%1$s]</string>
-
-    <string name="template_day">DEN</string>
-    <string name="template_month">MĚSÍC</string>
-    <string name="template_year">ROK</string>
-    <string name="template_date">DATUM</string>
-    <string name="template_time">ČAS</string>
-    <string name="day_text">Den</string>
-    <string name="month_text">Měsíc</string>
-    <string name="year_text">Rok</string>
-
     <string name="transaction_text">transaction</string>
     <string name="splits_text">splits</string>
-    <string name="has_splits_text">&lt;Rozdělit&gt;</string>
     <string name="EmptyText">&lt;Prázdné&gt;</string>
     <string name="SplitText">&lt;Split&gt;</string>
     <string name="DateText">Datum</string>
@@ -151,10 +138,6 @@
     <string name="IsConfirmedText">Je potvrzeno</string>
     <string name="UseLocationText">Use location</string>
     <string name="transaction_editor_field_tags">Tags</string>
-    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
-    <string name="transfer_from_debt_to_account_negative">Debt borrow</string>
-    <string name="transfer_from_account_to_debt_positive">Debt borrow</string>
-    <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
     <string name="splits_reset_ask">Je několik rozdělení v transakci. Resetovat je?</string>
     <string name="new_split_title">Nové rozdělení</string>
     <string name="edit_split_title">Editace příjemce</string>
