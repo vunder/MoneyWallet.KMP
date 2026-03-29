@@ -4,6 +4,6 @@ import org.koin.core.module.dsl.viewModelOf
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 
-val projectionModule = module {
+internal val projectionModule = module {
     viewModelOf(::ProjectionViewModel)
 }

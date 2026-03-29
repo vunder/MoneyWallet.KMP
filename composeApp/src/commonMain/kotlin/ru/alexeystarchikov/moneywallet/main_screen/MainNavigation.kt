@@ -42,7 +42,6 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_backup_error_sign_in_request_error
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import org.koin.compose.module.rememberKoinModules
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.qualifier.named
@@ -76,9 +75,7 @@ import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
-import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
-import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
-import ru.alexeystarchikov.moneywallet.projection.projectionModule
+import ru.alexeystarchikov.moneywallet.projection.projectionNavigation
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -301,17 +298,7 @@ fun MainNavigation(
 
             reportsNavigation(navController)
 
-            composable<MainRoutes.Projection> {
-                rememberKoinModules(
-                    unloadOnForgotten = true,
-                    modules = { listOf(projectionModule) }
-                )
-                val viewModel = koinViewModel<ProjectionViewModel>()
-                ProjectionScreen(
-                    viewModel = viewModel,
-                    onGoBack = onGoBack
-                )
-            }
+            projectionNavigation(navController)
 
             composable<MainRoutes.BackupSignInError>(
                 deepLinks = listOf(navDeepLink { uriPattern = "mwapp://backup-sign-in-error" })

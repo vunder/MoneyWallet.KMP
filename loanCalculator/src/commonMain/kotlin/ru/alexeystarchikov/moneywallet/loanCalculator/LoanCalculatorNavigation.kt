@@ -23,3 +23,6 @@ fun NavGraphBuilder.loanCalculatorNavigation(navController: NavController) {
         )
     }
 }
+
+fun NavController.navigateToLoanCalculator() =
+    navigate(Routes.LoanCalculator)
