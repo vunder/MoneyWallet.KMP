@@ -9,13 +9,13 @@ import dev.mokkery.mock
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.reports.models.UIText
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

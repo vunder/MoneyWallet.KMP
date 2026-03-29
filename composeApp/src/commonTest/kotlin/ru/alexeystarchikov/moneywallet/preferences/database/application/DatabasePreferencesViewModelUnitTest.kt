@@ -54,7 +54,8 @@ class DatabasePreferencesViewModelUnitTest {
             customReportStorageProvider = mock(),
             preferencesToRestore = emptyList(),
             dashboardStorage = mock(),
-            widgetHelper = mock()
+            widgetHelper = mock(),
+            crashLogger = mock()
         )
     }
 

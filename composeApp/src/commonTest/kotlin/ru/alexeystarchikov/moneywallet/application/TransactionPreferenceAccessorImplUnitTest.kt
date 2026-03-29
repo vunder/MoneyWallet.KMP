@@ -24,7 +24,7 @@ class TransactionPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
     fun setup() {
         cryptoMock = mock()
 
-        sut = TransactionPreferenceAccessorImpl(dataStoreFactoryMock, cryptoMock)
+        sut = TransactionPreferenceAccessorImpl(dataStoreFactoryMock, cryptoMock, mock())
     }
 
     @Test

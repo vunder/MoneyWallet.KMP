@@ -67,7 +67,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             mock(),
             mock(),
             fileManagerMock,
-            mock()
+            crashLoggerMock
         )
     }
 

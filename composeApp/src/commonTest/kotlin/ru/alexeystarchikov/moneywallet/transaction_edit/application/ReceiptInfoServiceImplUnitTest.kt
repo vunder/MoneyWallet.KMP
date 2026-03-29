@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
+import dev.mokkery.mock
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
@@ -45,13 +46,16 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `login should return sessionId`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            respond(
-                content = ByteReadChannel("""{"sessionId":"12345"}"""),
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        })
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                respond(
+                    content = ByteReadChannel("""{"sessionId":"12345"}"""),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.login("", "")
 
@@ -61,9 +65,12 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `login should return error when exception`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            throw Exception("Some tests error")
-        })
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                throw Exception("Some tests error")
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.login("", "")
 
@@ -72,13 +79,16 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `getTicket should receipt identifier`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            respond(
-                content = ByteReadChannel("""{"kind":"","id":"some-id","status":0}"""),
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        })
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                respond(
+                    content = ByteReadChannel("""{"kind":"","id":"some-id","status":0}"""),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.getTicket("", "")
 
@@ -88,13 +98,16 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `getTicket should return error when status is 3`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            respond(
-                content = ByteReadChannel("""{"kind":"","id":"some-id","status":3}"""),
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        })
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                respond(
+                    content = ByteReadChannel("""{"kind":"","id":"some-id","status":3}"""),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.getTicket("", "")
 
@@ -104,9 +117,12 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `getTicket should return error when exception`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            throw Exception("error")
-        })
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                throw Exception("error")
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.getTicket("", "")
 
@@ -115,13 +131,16 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `getReceipt should return error when no receipt document and status is 3`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            respond(
-                content = ByteReadChannel("""{"status":3}"""),
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        })
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                respond(
+                    content = ByteReadChannel("""{"status":3}"""),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.getReceipt("", "")
 
@@ -131,13 +150,16 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `getReceipt should return error when no receipt document`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            respond(
-                content = ByteReadChannel("""{"status":0}"""),
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        })
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                respond(
+                    content = ByteReadChannel("""{"status":0}"""),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.getReceipt("", "")
 
@@ -147,9 +169,12 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `getReceipt should return error when exception`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            throw Exception("foo")
-        })
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                throw Exception("foo")
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.getReceipt("", "")
 
@@ -158,10 +183,11 @@ class ReceiptInfoServiceImplUnitTest {
 
     @Test
     fun `getReceipt should divide values to 100`() = runTest {
-        val sut = ReceiptInfoServiceImpl(getClient { _ ->
-            respond(
-                content = ByteReadChannel(
-                    """{"status":0,"ticket":{"document":{"receipt":{
+        val sut = ReceiptInfoServiceImpl(
+            client = getClient { _ ->
+                respond(
+                    content = ByteReadChannel(
+                        """{"status":0,"ticket":{"document":{"receipt":{
                     "operationType": 0,
                     "totalSum": 1710,
                     "cashTotalSum": 112,
@@ -170,11 +196,13 @@ class ReceiptInfoServiceImplUnitTest {
                       {"sum":554,"price":10}
                     ],
                     }}}}""".trimMargin()
-                ),
-                status = HttpStatusCode.OK,
-                headers = headersOf(HttpHeaders.ContentType, "application/json")
-            )
-        })
+                    ),
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, "application/json")
+                )
+            },
+            crashLogger = mock()
+        )
 
         val result = sut.getReceipt("", "")
 
@@ -189,10 +217,11 @@ class ReceiptInfoServiceImplUnitTest {
     @Test
     fun `getReceipt should divide values and to 100 and change sign when operationType=1`() =
         runTest {
-            val sut = ReceiptInfoServiceImpl(getClient { _ ->
-                respond(
-                    content = ByteReadChannel(
-                        """{"status":0,"ticket":{"document":{"receipt":{
+            val sut = ReceiptInfoServiceImpl(
+                client = getClient { _ ->
+                    respond(
+                        content = ByteReadChannel(
+                            """{"status":0,"ticket":{"document":{"receipt":{
                     "operationType": 1,
                     "totalSum": 1710,
                     "cashTotalSum": 112,
@@ -201,11 +230,13 @@ class ReceiptInfoServiceImplUnitTest {
                       {"sum":554,"price":10}
                     ],
                     }}}}""".trimMargin()
-                    ),
-                    status = HttpStatusCode.OK,
-                    headers = headersOf(HttpHeaders.ContentType, "application/json")
-                )
-            })
+                        ),
+                        status = HttpStatusCode.OK,
+                        headers = headersOf(HttpHeaders.ContentType, "application/json")
+                    )
+                },
+                crashLogger = mock()
+            )
 
             val result = sut.getReceipt("", "")
 

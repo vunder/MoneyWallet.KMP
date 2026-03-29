@@ -4,9 +4,14 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -22,14 +27,18 @@ import kotlin.uuid.Uuid
 
 class ReportConfigurationImplUnitTest : PreferenceAccessorImplUnitTest() {
     private lateinit var preferencesMock: MutablePreferences
-    private lateinit var sut: ReportConfiguration
+    private lateinit var crashLoggerMock: CrashLogger
+    private lateinit var sut: ReportConfigurationImpl
 
     @BeforeTest
     fun setup() = runTest {
         val dataStore = dataStoreFactoryMock.create("foo")
         preferencesMock = dataStore.data.first().toMutablePreferences()
+        crashLoggerMock = mock {
+            every { logError(any<Throwable>(), any(), any()) } returns Unit
+        }
 
-        sut = ReportConfigurationImpl(preferencesMock)
+        sut = ReportConfigurationImpl(preferencesMock, crashLoggerMock)
     }
 
     @Test

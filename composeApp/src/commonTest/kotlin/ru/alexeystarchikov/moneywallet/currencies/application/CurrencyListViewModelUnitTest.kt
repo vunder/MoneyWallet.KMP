@@ -6,6 +6,7 @@ import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
 import dev.mokkery.mock
+import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.emptyFlow
@@ -74,7 +75,9 @@ class CurrencyListViewModelUnitTest {
         platformMock = mock {
             every { getShortMonthNames() } returns (1..12).map { it.toString() }
         }
-        crashLoggerMock = mock()
+        crashLoggerMock = mock {
+            every { logError(any<Throwable>(), any<String>()) } returns Unit
+        }
 
         sut = CurrencyListViewModel(
             dbMock,
@@ -91,7 +94,7 @@ class CurrencyListViewModelUnitTest {
 
         sut.refreshCurrencyRate(testCurrencyModel.copy(isoCode = "foo")).join()
 
-        verifySuspend { currencyInfoRepoMock.getCurrencyRate("foo", "main") }
+        verify { currencyInfoRepoMock.getCurrencyRate("foo", "main") }
     }
 
     @Test

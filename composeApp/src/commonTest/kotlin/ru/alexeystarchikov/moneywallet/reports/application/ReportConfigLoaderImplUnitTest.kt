@@ -21,7 +21,7 @@ class ReportConfigLoaderImplUnitTest {
     fun setup() {
         storageProviderMock = mock()
 
-        sut = ReportConfigLoaderImpl(storageProviderMock)
+        sut = ReportConfigLoaderImpl(storageProviderMock, mock())
     }
 
     @Test
