@@ -18,8 +18,8 @@ import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 class LocationObserverImpl(
     context: Context,
     checkLastKnowLocation: Boolean = true,
-    private val crashLogger: CrashLogger
-) : LocationObserver(context, checkLastKnowLocation) {
+    crashLogger: CrashLogger
+) : LocationObserver(context, checkLastKnowLocation, crashLogger) {
     private val fusedLocationProviderClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
 

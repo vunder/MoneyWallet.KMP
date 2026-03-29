@@ -135,7 +135,8 @@ val mobileServicesModule = module {
     single {
         LocationObserverImpl(
             get(),
-            true
+            true,
+            get()
         )
     }
         .bind<ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver>()

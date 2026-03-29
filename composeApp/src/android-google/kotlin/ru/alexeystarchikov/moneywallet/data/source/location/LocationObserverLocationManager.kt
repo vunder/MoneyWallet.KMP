@@ -13,8 +13,8 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 class LocationObserverLocationManager(
     context: Context,
     checkLastKnowLocation: Boolean = true,
-    private val crashLogger: CrashLogger
-) : LocationObserver(context, checkLastKnowLocation) {
+    crashLogger: CrashLogger
+) : LocationObserver(context, checkLastKnowLocation, crashLogger) {
     private val locationManager: LocationManager =
         context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val hasGps = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)

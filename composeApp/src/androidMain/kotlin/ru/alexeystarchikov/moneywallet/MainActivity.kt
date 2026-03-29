@@ -141,7 +141,8 @@ class MainActivity : ComposableActivityBase() {
             purchaseService = serverLicenseService,
             licenseService = licenseService,
             authWrapper = authWrapper,
-            scope = lifecycleScope
+            scope = lifecycleScope,
+            crashLogger = crashLogger
         )
         if (savedInstanceState == null) {
             subscriptionHelper.onNewIntent(intent)
