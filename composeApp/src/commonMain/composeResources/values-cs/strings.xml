@@ -573,9 +573,6 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="account_details_debit_card_available_balance">Disponibilní zůstatek</string>
     <string name="account_details_bank_account_interest">Possible interest</string>
     <string name="account_details_bank_account_interest_tax">Interest tax</string>
-    <string name="account_details_projection">Projekce</string>
-    <string name="account_details_projection_months">měsíců: %1$d</string>
-    <string name="account_details_projection_years">let: %1$d</string>
 
     <string name="recurring_text">návrat</string>
     <string name="recurring_create_new">Schedule</string>
@@ -698,9 +695,6 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="tag_delete_title">Deleting tag</string>
     <string name="tag_delete_message">Deleting tag "%1$s" would remove this tag from all transactions that contains it</string>
     <string name="tag_delete_button_yes">Delete</string>
-
-    <!-- Loan calculator -->
-    <string name="loan_calculator_title">Kalkulátor půjčky</string>
 
     <!-- Reports -->
     <string name="title_activity_reports">Reports</string>
@@ -982,13 +976,6 @@ Or you can restore all data from server</string>
 Insufficient free space on your OneDrive account (%1$.1fMb available)\n
 Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
-
-    <!-- Projection -->
-    <string name="projection">Předpověď</string>
-    <string name="projection_months">%1$d měsíce</string>
-    <string name="projection_years">%1$d roky(let)</string>
-    <string name="projection_scheduled_balance">Plánovaný zůstatek</string>
-    <string name="projection_total">Celkem</string>
 
     <!-- App update dialog -->
     <string name="app_update_title">Je k dispozici aktualizace aplikace</string>

@@ -11,9 +11,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.account_details_projection_months
-import moneywallet.composeapp.generated.resources.account_details_projection_years
+import moneywallet.projection.generated.resources.Res
+import moneywallet.projection.generated.resources.projection_months
+import moneywallet.projection.generated.resources.projection_years
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -33,12 +33,12 @@ fun ProjectionContent(
     val length = remember(factor) { factor.toInt() }
     val label = if (length < 11)
         stringResource(
-            Res.string.account_details_projection_months,
+            Res.string.projection_months,
             length + 1
         )
     else
         stringResource(
-            Res.string.account_details_projection_years,
+            Res.string.projection_years,
             length - 10
         )
 

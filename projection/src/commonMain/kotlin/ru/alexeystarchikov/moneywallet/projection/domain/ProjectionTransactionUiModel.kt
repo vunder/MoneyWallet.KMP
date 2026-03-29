@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.projection.domain
 
-import ru.alexeystarchikov.moneywallet.reports.models.UIText
+import ru.alexeystarchikov.moneywallet.UIText
 
 data class ProjectionTransactionUiModel(
     val date: String,

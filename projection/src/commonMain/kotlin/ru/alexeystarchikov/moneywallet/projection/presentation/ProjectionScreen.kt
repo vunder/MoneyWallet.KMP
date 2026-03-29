@@ -21,11 +21,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_settings_24
-import moneywallet.composeapp.generated.resources.projection
-import moneywallet.composeapp.generated.resources.projection_months
-import moneywallet.composeapp.generated.resources.projection_years
+import moneywallet.projection.generated.resources.Res
+import moneywallet.projection.generated.resources.baseline_settings_24
+import moneywallet.projection.generated.resources.projection
+import moneywallet.projection.generated.resources.projection_months
+import moneywallet.projection.generated.resources.projection_years
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton

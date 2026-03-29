@@ -19,15 +19,16 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.has_splits_text
-import moneywallet.composeapp.generated.resources.transfer_dest
-import moneywallet.composeapp.generated.resources.transfer_from_account_to_debt_negative
-import moneywallet.composeapp.generated.resources.transfer_from_account_to_debt_positive
-import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_negative
-import moneywallet.composeapp.generated.resources.transfer_from_debt_to_account_positive
-import moneywallet.composeapp.generated.resources.transfer_source
+import moneywallet.transactions_kit.generated.resources.Res
+import moneywallet.transactions_kit.generated.resources.has_splits_text
+import moneywallet.transactions_kit.generated.resources.transfer_dest
+import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_negative
+import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_positive
+import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_negative
+import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_positive
+import moneywallet.transactions_kit.generated.resources.transfer_source
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -46,7 +47,6 @@ import ru.alexeystarchikov.moneywallet.projection.domain.Period
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionGroup
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionSummaryModel
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionTransactionUiModel
-import ru.alexeystarchikov.moneywallet.reports.models.UIText
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.uuid.Uuid
 

@@ -12,7 +12,7 @@ import androidx.compose.runtime.setValue
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_details_interest_setup
 import moneywallet.composeapp.generated.resources.account_details_match_balance
-import moneywallet.composeapp.generated.resources.account_details_projection
+import moneywallet.projection.generated.resources.projection
 import moneywallet.composeapp.generated.resources.account_details_show_details
 import moneywallet.composeapp.generated.resources.baseline_more_vert_24
 import moneywallet.composeapp.generated.resources.budget_delete
@@ -49,7 +49,7 @@ fun AccountDetailsMenu(
         )
         if (hasProjection) {
             DropdownMenuItem(
-                text = { ContextMenuText(stringResource(Res.string.account_details_projection)) },
+                text = { ContextMenuText(stringResource(moneywallet.projection.generated.resources.Res.string.projection)) },
                 onClick = {
                     menuExpanded = false
                     onProjection()

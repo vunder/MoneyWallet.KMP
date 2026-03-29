@@ -41,10 +41,10 @@ import moneywallet.composeapp.generated.resources.baseline_schedule_24
 import moneywallet.composeapp.generated.resources.calendar_view_title
 import moneywallet.composeapp.generated.resources.catalogs_activity_title
 import moneywallet.composeapp.generated.resources.ic_account_balance_wallet_black_24dp
-import moneywallet.composeapp.generated.resources.loan_calculator_title
+import moneywallet.loancalculator.generated.resources.loan_calculator_title
 import moneywallet.composeapp.generated.resources.prefs_about
 import moneywallet.composeapp.generated.resources.prefs_activity_title
-import moneywallet.composeapp.generated.resources.projection
+import moneywallet.projection.generated.resources.projection
 import moneywallet.composeapp.generated.resources.title_accounts
 import moneywallet.composeapp.generated.resources.title_activity_currencies
 import moneywallet.composeapp.generated.resources.title_activity_reports
@@ -224,7 +224,7 @@ fun MainScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(Res.string.projection)) },
+                                text = { ContextMenuText(stringResource(moneywallet.projection.generated.resources.Res.string.projection)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate(MainRoutes.Projection)
@@ -252,7 +252,7 @@ fun MainScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(Res.string.loan_calculator_title)) },
+                                text = { ContextMenuText(stringResource(moneywallet.loancalculator.generated.resources.Res.string.loan_calculator_title)) },
                                 onClick = {
                                     menuExpanded = false
                                     navController.navigate(ru.alexeystarchikov.moneywallet.loanCalculator.Routes.LoanCalculator)

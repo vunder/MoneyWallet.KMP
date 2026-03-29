@@ -117,3 +117,7 @@ dependencies {
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":uikit"))
 }
+
+compose.resources {
+    publicResClass = true
+}

@@ -24,7 +24,7 @@ import androidx.navigation.toRoute
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.account_details_projection
+import moneywallet.projection.generated.resources.projection
 import moneywallet.composeapp.generated.resources.baseline_keyboard_double_arrow_right_24
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -140,7 +140,7 @@ fun NavGraphBuilder.accountsNavigation(
                     title = {
                         val accountName by viewModel.accountName.collectAsState()
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = stringResource(Res.string.account_details_projection))
+                            Text(text = stringResource(moneywallet.projection.generated.resources.Res.string.projection))
                             Icon(
                                 painterResource(Res.drawable.baseline_keyboard_double_arrow_right_24),
                                 null,

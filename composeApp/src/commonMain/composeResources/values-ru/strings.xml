@@ -574,9 +574,6 @@
     <string name="account_details_debit_card_available_balance">Доступный баланс</string>
     <string name="account_details_bank_account_interest">Возможный процент на остаток</string>
     <string name="account_details_bank_account_interest_tax">Налог</string>
-    <string name="account_details_projection">Прогноз</string>
-    <string name="account_details_projection_months">месяцев: %1$d</string>
-    <string name="account_details_projection_years">лет: %1$d</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_create_new">Запланировать</string>
@@ -699,9 +696,6 @@
     <string name="tag_delete_title">Удаление категории</string>
     <string name="tag_delete_message">Удаление тэга "%1$s" удалит его у всех платежей, которые ссылаются на данный тэг</string>
     <string name="tag_delete_button_yes">Удалить</string>
-
-    <!-- Loan calculator -->
-    <string name="loan_calculator_title">Кредитный калькулятор</string>
 
     <!-- Reports -->
     <string name="title_activity_reports">Отчеты</string>
@@ -983,13 +977,6 @@
 На Вашем OneDrive-аккаунте недостаточно свободного места (доступно %1$.1fМб)\n
 Удалите неиспользуемые файлы или увеличьте объем хранилища</string>
     <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
-
-    <!-- Projection -->
-    <string name="projection">Прогноз</string>
-    <string name="projection_months">%1$d месяцев</string>
-    <string name="projection_years">%1$d года(лет)</string>
-    <string name="projection_scheduled_balance">Баланс по плану</string>
-    <string name="projection_total">Итого</string>
 
     <!-- App update dialog -->
     <string name="app_update_title">Доступно обновление приложения</string>
