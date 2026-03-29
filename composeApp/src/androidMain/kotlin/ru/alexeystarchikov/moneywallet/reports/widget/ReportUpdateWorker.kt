@@ -54,9 +54,11 @@ class ReportUpdateWorker(
     override suspend fun doWork(): Result {
         val language = appPreferenceAccessor.languageFlow.first()
         AppLanguageHelper.changeLanguage(
-            applicationContext,
-            language
-        ) { runBlocking { appPreferenceAccessor.setLanguage(it) } }
+            context = applicationContext,
+            lang = language,
+            onLanguageChange = { runBlocking { appPreferenceAccessor.setLanguage(it) } },
+            crashLogger = crashLogger
+        )
 
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         Log.d("", "ReportUpdateWorker.doWork with widgetId=$widgetId")

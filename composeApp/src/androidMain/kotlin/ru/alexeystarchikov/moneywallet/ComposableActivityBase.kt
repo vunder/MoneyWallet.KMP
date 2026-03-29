@@ -24,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 abstract class ComposableActivityBase : FragmentActivity() {
     private val appPrefs: ApplicationPreferenceAccessor by inject()
+    private val crashLogger: CrashLogger by inject()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,9 +56,11 @@ abstract class ComposableActivityBase : FragmentActivity() {
         val language = runBlocking { appPrefs.languageFlow.first() }
         super.attachBaseContext(
             AppLanguageHelper.changeLanguage(
-                newBase ?: this.applicationContext,
-                language
-            ) { runBlocking { appPrefs.setLanguage(it) } }
+                context = newBase ?: this.applicationContext,
+                lang = language,
+                onLanguageChange = { runBlocking { appPrefs.setLanguage(it) } },
+                crashLogger = crashLogger
+            )
         )
     }
 
