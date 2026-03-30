@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts.application
+package ru.alexeystarchikov.moneywallet.projection.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -6,7 +6,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -29,8 +28,6 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionModel
-import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -48,6 +45,9 @@ import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.projection.domain.Period
+import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionModel
+import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
@@ -58,9 +58,22 @@ class AccountProjectionViewModel(
     private val memoProcessor: MemoProcessor,
     private val platform: Platform
 ) : ViewModel() {
-    private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _monthsCountFlow = MutableStateFlow(2)
-    val monthsCount = _monthsCountFlow.asStateFlow()
+    val period = _monthsCountFlow
+        .map {
+            if (it <= 12)
+                Period.Months(it)
+            else
+                Period.Years(it / 12)
+        }
+
+    fun setFactor(value: Float) = _monthsCountFlow.update {
+        val length = value.toInt()
+        val count = if (length < 12) length + 1 else (length - 10) * 12
+        count
+    }
+
+    private val _accountIdFlow = MutableStateFlow(emptyGuid())
 
     private val _schedules = combine(
         _accountIdFlow
@@ -77,7 +90,7 @@ class AccountProjectionViewModel(
         val list = mutableListOf<ScheduleDetails>()
         for (schedule in schedules) {
             val item = schedule.copy(transaction = schedule.transaction.copy())
-            if (item.transaction.type == ScheduleType.Once) {
+            if (item.transaction.type == ScheduleType.Once && item.transaction.nextPayDate < maxDate) {
                 list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
             } else {
                 if (item.transaction.type == ScheduleType.None) {
@@ -259,10 +272,4 @@ class AccountProjectionViewModel(
         }
 
     fun setAccountId(value: Uuid) = _accountIdFlow.update { value }
-
-    fun setFactor(value: Float) = _monthsCountFlow.update {
-        val length = value.toInt()
-        val count = if (length < 12) length + 1 else (length - 10) * 12
-        count
-    }
 }

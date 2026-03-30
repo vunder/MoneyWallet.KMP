@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts.domain
+package ru.alexeystarchikov.moneywallet.projection.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts.domain
+package ru.alexeystarchikov.moneywallet.projection.domain
 
 import androidx.compose.runtime.Stable
 import com.ionspin.kotlin.bignum.decimal.BigDecimal

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.accounts.presentation
+package ru.alexeystarchikov.moneywallet.projection.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -32,18 +32,18 @@ import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_ac
 import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_positive
 import moneywallet.transactions_kit.generated.resources.transfer_source
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.accounts.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ProjectionItem(
+fun AccountProjectionItem(
     modifier: Modifier = Modifier,
-    item: ProjectionUiModel,
+    item: ProjectionUiModel
 ) {
     Row(
         modifier = Modifier
@@ -257,9 +257,9 @@ private fun getDestString(item: ProjectionUiModel): String {
 
 @Preview(heightDp = 110)
 @Composable
-private fun PreviewProjectionItem() {
+private fun PreviewAccountProjectionItem() {
     AppTheme {
-        ProjectionItem(
+        AccountProjectionItem(
             item = ProjectionUiModel(
                 amount = Amount.ExpenseAmount("$-532.12", BigDecimal.ZERO),
                 memo = "Some new clothes",

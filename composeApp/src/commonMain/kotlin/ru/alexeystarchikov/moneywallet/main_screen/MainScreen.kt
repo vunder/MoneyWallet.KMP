@@ -77,6 +77,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.Schedul
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.projection.navigateToAccountProjection
 import ru.alexeystarchikov.moneywallet.projection.navigateToProjection
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
@@ -327,9 +328,7 @@ fun MainScreen(
                         onAccountEdit = {
                             navController.navigate(AccountRoutes.Edit(it))
                         },
-                        onAccountProjection = {
-                            navController.navigate(AccountRoutes.Projection(it))
-                        },
+                        onAccountProjection = { navController.navigateToAccountProjection(it) },
                         onAccountGroupEdit = {
                             navController.navigate(AccountRoutes.EditGroup(it))
                         }

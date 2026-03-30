@@ -73,6 +73,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSe
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiverSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.SelectTagsDialogContent
+import ru.alexeystarchikov.moneywallet.projection.navigateToAccountProjection
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
@@ -165,9 +166,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
                 }
             },
             onMatchBalance = { navController.navigate(AccountDetailsScreen.MatchBalanceConfirmation.route) },
-            onProjection = {
-                navController.navigate(AccountRoutes.Projection(it))
-            },
+            onProjection = { navController.navigateToAccountProjection(it) },
             onSetupInterest = { account, day, hour, minute ->
                 coroutineScope.launch {
                     navController.navigate(

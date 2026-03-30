@@ -1,49 +1,31 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.projection.generated.resources.projection
-import moneywallet.composeapp.generated.resources.baseline_keyboard_double_arrow_right_24
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
-import ru.alexeystarchikov.moneywallet.accounts.presentation.ProjectionContent
 import ru.alexeystarchikov.moneywallet.accounts.presentation.details.accountDetailsNavigation
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScreen
 import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditScreen
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
-import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.projection.accountProjectionNavigation
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -127,47 +109,7 @@ fun NavGraphBuilder.accountsNavigation(
         )
     }
 
-    composable<AccountRoutes.Projection> { backStackEntry ->
-        val route = backStackEntry.toRoute<AccountRoutes.Projection>()
-        val viewModel =
-            koinViewModel<AccountProjectionViewModel>(viewModelStoreOwner = backStackEntry)
-        viewModel.setAccountId(route.accountId.toUUID())
-
-        Scaffold(
-            topBar = {
-                TopAppBar(
-                    colors = topAppBarColorsDefault(),
-                    title = {
-                        val accountName by viewModel.accountName.collectAsState()
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text(text = stringResource(moneywallet.projection.generated.resources.Res.string.projection))
-                            Icon(
-                                painterResource(Res.drawable.baseline_keyboard_double_arrow_right_24),
-                                null,
-//                                tint = MaterialTheme.colorScheme.onBackground,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-                            Text(text = accountName)
-                        }
-                    },
-                    navigationIcon = { BackNavigationButton(onClick = { navController.popBackStack() }) }
-                )
-            }
-        ) { contentPadding ->
-            val monthsCount by viewModel.monthsCount.collectAsState()
-            val factor = remember(monthsCount) {
-                if (monthsCount < 12) (monthsCount - 1).toFloat() else (monthsCount / 12.0f) + 10
-            }
-            val projection by viewModel.projection.collectAsState(initial = persistentListOf())
-
-            ProjectionContent(
-                modifier = Modifier.padding(contentPadding),
-                factor = factor,
-                onFactorChanged = viewModel::setFactor,
-                projection = projection
-            )
-        }
-    }
+    accountProjectionNavigation(navController)
 
     accountDetailsNavigation(navController = navController)
 }

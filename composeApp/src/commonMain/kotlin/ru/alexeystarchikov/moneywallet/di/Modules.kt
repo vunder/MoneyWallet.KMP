@@ -14,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
@@ -212,7 +211,6 @@ val viewModelsModule = module {
     // Accounts
     viewModelOf(::AccountListViewModel)
     viewModelOf(::AccountGroupListViewModel)
-    viewModelOf(::AccountProjectionViewModel)
     viewModelOf(::AccountDetailsViewModel)
     viewModelOf(::CategorySelectViewModel)
     viewModelOf(::AccountEditViewModel)
