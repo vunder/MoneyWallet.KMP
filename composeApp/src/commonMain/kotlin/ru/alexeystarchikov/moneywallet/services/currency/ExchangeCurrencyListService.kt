@@ -6,12 +6,13 @@ import io.ktor.client.request.get
 import io.ktor.http.isSuccess
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.Cache
 
 class ExchangeCurrencyListService(
-    private val client: HttpClient
+    private val client: HttpClient,
+    private val crashLogger: CrashLogger
 ) : Cache<String, List<CurrencyInfo>> {
     @Serializable
     private class CurrenciesList {
@@ -21,7 +22,7 @@ class ExchangeCurrencyListService(
     override suspend fun get(key: String): List<CurrencyInfo> {
         val response = client.get("https://currency-api.money-wallet.net/currency")
         if (!response.status.isSuccess() && response.status.value != 503) {
-            CrashesHelper.logError(response, "ExchangeCurrencyListService.get")
+            crashLogger.logError(response, "ExchangeCurrencyListService.get")
         }
 
         if (response.status.value == 400) {

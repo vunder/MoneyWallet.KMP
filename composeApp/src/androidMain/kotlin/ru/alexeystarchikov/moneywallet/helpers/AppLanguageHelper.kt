@@ -8,13 +8,15 @@ import android.os.LocaleList
 import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import java.util.Locale
 
 object AppLanguageHelper {
     fun changeLanguage(
         context: Context,
         lang: String,
-        onLanguageChange: (String?) -> Unit
+        onLanguageChange: (String?) -> Unit,
+        crashLogger: CrashLogger
     ): Context {
         var language = lang
         Log.d("AppLanguageHelper", "Prefs language is $language")
@@ -50,7 +52,7 @@ object AppLanguageHelper {
                 return setLocale(context, language.substring(0, 2))
             } catch (exception: Exception) {
                 val props = hashMapOf("Lang" to language)
-                CrashesHelper.logError(exception, "AppLanguageHelper.changeLanguage", props)
+                crashLogger.logError(exception, "AppLanguageHelper.changeLanguage", props)
             }
         }
         return context

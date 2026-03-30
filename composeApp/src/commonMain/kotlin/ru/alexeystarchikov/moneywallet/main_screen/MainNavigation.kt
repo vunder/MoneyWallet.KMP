@@ -43,6 +43,7 @@ import moneywallet.composeapp.generated.resources.notifications_backup_error_sig
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -74,8 +75,7 @@ import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
-import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
-import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
+import ru.alexeystarchikov.moneywallet.projection.projectionNavigation
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -91,6 +91,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import kotlin.time.Duration.Companion.seconds
 
+@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun MainNavigation(
     navController: NavHostController,
@@ -297,13 +298,7 @@ fun MainNavigation(
 
             reportsNavigation(navController)
 
-            composable<MainRoutes.Projection> {
-                val viewModel = koinViewModel<ProjectionViewModel>()
-                ProjectionScreen(
-                    viewModel = viewModel,
-                    onGoBack = onGoBack
-                )
-            }
+            projectionNavigation(navController)
 
             composable<MainRoutes.BackupSignInError>(
                 deepLinks = listOf(navDeepLink { uriPattern = "mwapp://backup-sign-in-error" })

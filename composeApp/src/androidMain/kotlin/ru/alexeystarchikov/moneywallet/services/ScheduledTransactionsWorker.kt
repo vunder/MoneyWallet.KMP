@@ -14,6 +14,7 @@ import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -36,8 +37,9 @@ class ScheduledTransactionsWorker(
     workerParams: WorkerParameters,
     wdb: IWorkDatabase,
     private val scheduledTransactionProcessor: ScheduledTransactionProcessor,
-    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor
-) : BasicCoroutineWorker(context, workerParams, wdb) {
+    private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
+    crashLogger: CrashLogger
+) : BasicCoroutineWorker(context, workerParams, wdb, crashLogger) {
     override suspend fun canDoWork(lastWork: Work?): Boolean {
         val hour = currentLocalDateTime().hour
         val forceExecution = inputData.getBoolean(FORCE_EXECUTION, false)

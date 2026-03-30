@@ -18,6 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
@@ -33,7 +34,8 @@ class AndroidSubscriptionHelper(
     private val purchaseService: ServerLicenseService,
     private val licenseService: LicenseService,
     private val authWrapper: AuthLayerWrapper,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val crashLogger: CrashLogger
 ) : AndroidSubscriptionHelper, Closeable {
     private var showProgressHandler: ((String) -> Unit)? = null
     private var hideProgressHandler: (() -> Unit)? = null
@@ -84,7 +86,7 @@ class AndroidSubscriptionHelper(
                         onError("Error getting current purchases")
                         val properties =
                             hashMapOf<String, String>().apply { fillOSProperties(context) }
-                        CrashesHelper.logError(
+                        crashLogger.logError(
                             it,
                             "SynchronizationPreferenceFragment.getIapClient.obtainOwnedPurchases",
                             properties
@@ -108,7 +110,7 @@ class AndroidSubscriptionHelper(
                                 "SourceStatusErrorString" to e.status.errorString,
                                 "SourceStatusStatusMessage" to e.status.statusMessage,
                             ).apply { fillOSProperties(context) }
-                            CrashesHelper.logError(
+                            crashLogger.logError(
                                 e,
                                 "SynchronizationPreferenceFragment.getIapClient.isEnvReady_resolution",
                                 properties
@@ -133,7 +135,7 @@ class AndroidSubscriptionHelper(
                                     "StatusMessage" to e.status.statusMessage,
                                     "HasResolution" to e.status.hasResolution().toString(),
                                 ).apply { fillOSProperties(context) }
-                                CrashesHelper.logError(e, properties)
+                                crashLogger.logError(e, properties)
                             }
                         }
                     }
@@ -141,7 +143,7 @@ class AndroidSubscriptionHelper(
                     onError("Cannot access AppGallery (${e.message})")
                     val properties =
                         hashMapOf<String, String>().apply { fillOSProperties(context) }
-                    CrashesHelper.logError(
+                    crashLogger.logError(
                         e,
                         "SynchronizationPreferenceFragment.getIapClient.isEnvReady",
                         properties
@@ -170,7 +172,7 @@ class AndroidSubscriptionHelper(
                             "StatusErrorString" to purchaseIntentResult.status.errorString,
                             "StatusStatusMessage" to purchaseIntentResult.status.statusMessage,
                         ).apply { fillOSProperties(context) }
-                        CrashesHelper.logError(
+                        crashLogger.logError(
                             exp,
                             "SynchronizationPreferenceFragment.startResolutionForResult",
                             properties
@@ -179,7 +181,7 @@ class AndroidSubscriptionHelper(
                 }
             }
             .addOnFailureListener { e ->
-                CrashesHelper.logError(
+                crashLogger.logError(
                     e,
                     "SynchronizationPreferenceFragment.launchHuaweiBilling.createPurchaseIntent"
                 )

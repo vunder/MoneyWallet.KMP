@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -12,8 +13,9 @@ class BackupWorker(
     context: Context,
     workerParams: WorkerParameters,
     wdb: IWorkDatabase,
-    private val processor: DatabaseBackupProcessor
-) : BasicCoroutineWorker(context, workerParams, wdb) {
+    private val processor: DatabaseBackupProcessor,
+    crashLogger: CrashLogger
+) : BasicCoroutineWorker(context, workerParams, wdb, crashLogger) {
     override fun getLaunchType(): LaunchType {
         return if (tags.contains(JOB_UNIQUE_NAME))
             LaunchType.Manual

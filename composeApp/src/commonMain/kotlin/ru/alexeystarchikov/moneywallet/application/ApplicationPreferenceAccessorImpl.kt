@@ -9,11 +9,11 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
@@ -24,7 +24,8 @@ import kotlin.uuid.Uuid
 
 class ApplicationPreferenceAccessorImpl(
     dataStoreFactory: DataStoreFactory,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) : ApplicationPreferenceAccessor {
     private val _preferences = dataStoreFactory.create(APP_PREFS_NAME)
 
@@ -152,7 +153,7 @@ class ApplicationPreferenceAccessorImpl(
         .map { it[APP_THEME] ?: "System" }
         .map { Theme.fromString(it) }
         .catch {
-            CrashesHelper.logError(it, "ApplicationPreferenceAccessorImpl.themeFlow")
+            crashLogger.logError(it, "ApplicationPreferenceAccessorImpl.themeFlow")
             _preferences.edit { p -> p -= APP_THEME }
             emit(Theme.System)
         }
@@ -176,7 +177,7 @@ class ApplicationPreferenceAccessorImpl(
     override val languageFlow: Flow<String> = _preferences.data
         .map { it[APP_LANGUAGE] ?: "System" }
         .catch {
-            CrashesHelper.logError(it, "ApplicationPreferenceAccessorImpl.languageFlow")
+            crashLogger.logError(it, "ApplicationPreferenceAccessorImpl.languageFlow")
             _preferences.edit { p -> p -= APP_LANGUAGE }
             emit("System")
         }
@@ -195,7 +196,7 @@ class ApplicationPreferenceAccessorImpl(
     override val yearlyDashboardValuesMonthFlow: Flow<Int> = _preferences.data
         .map { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] ?: 0 }
         .catch {
-            CrashesHelper.logError(
+            crashLogger.logError(
                 it,
                 "ApplicationPreferenceAccessorImpl.yearlyDashboardValuesMonthFlow"
             )
@@ -218,7 +219,7 @@ class ApplicationPreferenceAccessorImpl(
         .map { it[TRANSACTION_OPERATIONS] ?: TransactionOperations.DefaultSet.value }
         .map { TransactionOperations(it) }
         .catch {
-            CrashesHelper.logError(
+            crashLogger.logError(
                 it,
                 "ApplicationPreferenceAccessorImpl.transactionOperationsFlow"
             )

@@ -25,6 +25,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -43,7 +44,6 @@ import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.AutoFillingFieldsHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -82,7 +82,8 @@ abstract class TransactionEditViewModelBase(
     private val categoryUiModelFactory: CategoryUiModelFactory,
     protected val splitDataModelFactory: SplitDataModelFactory,
     private val contactsReader: SystemContactsProvider,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) : ViewModel() {
     protected val _id = savedStateHandle.getStateFlow("id", Id.Empty.convert())
     protected val _id_typed = _id.map { it.toId() }
@@ -521,7 +522,7 @@ abstract class TransactionEditViewModelBase(
                 val number = numberText.toLong() + 1
                 return number.toString()
             } catch (e: NumberFormatException) {
-                CrashesHelper.logError(
+                crashLogger.logError(
                     e,
                     "TransactionEditViewModelBase.getNextNumber.numberText",
                     mutableMapOf("numberText" to numberText)

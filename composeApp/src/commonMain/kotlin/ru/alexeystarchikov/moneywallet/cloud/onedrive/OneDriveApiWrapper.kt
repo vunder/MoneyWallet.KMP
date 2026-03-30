@@ -14,6 +14,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.http.contentType
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
@@ -22,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.Drive
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadProgress
 import ru.alexeystarchikov.moneywallet.cloud.onedrive.models.UploadSession
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 /**
  * Wraps Ktor and REST calls into user methods
@@ -30,7 +30,8 @@ import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 class OneDriveApiWrapper(
     private val authHeader: String = "",
     private val client: HttpClient,
-    private val json: Json
+    private val json: Json,
+    private val crashLogger: CrashLogger
 ) : CloudStorageUploader {
     override suspend fun getQuota(): QuotaInfo {
         val drive = client.get(HttpRoutes.DRIVE) {
@@ -106,7 +107,7 @@ class OneDriveApiWrapper(
                     val progress = json.decodeFromString<UploadProgress>(bodyText)
                     return UploadResult(progress.nextExpectedRanges)
                 } catch (ex: Throwable) {
-                    CrashesHelper.logError(
+                    crashLogger.logError(
                         ex,
                         "uploadBytesToSession",
                         mutableMapOf("body" to bodyText)
@@ -121,7 +122,7 @@ class OneDriveApiWrapper(
             }
 
             else -> {
-                CrashesHelper.logError(response, "OneDrive.uploadBytesToSession")
+                crashLogger.logError(response, "OneDrive.uploadBytesToSession")
 
                 if (response.contentType() == ContentType.Application.Json) {
                     val result = response.body<UploadProgress>()
@@ -140,7 +141,7 @@ class OneDriveApiWrapper(
             }
             return response.status.value == 204
         } catch (ex: Throwable) {
-            CrashesHelper.logError(ex, "OneDriveApiWrapper.cancelUploadSession")
+            crashLogger.logError(ex, "OneDriveApiWrapper.cancelUploadSession")
             return false
         }
     }

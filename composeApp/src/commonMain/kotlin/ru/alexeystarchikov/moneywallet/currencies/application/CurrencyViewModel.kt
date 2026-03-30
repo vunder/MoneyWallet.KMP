@@ -17,12 +17,12 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -40,7 +40,8 @@ import kotlin.uuid.Uuid
 @Stable
 class CurrencyViewModel(
     private val database: IMoneyWalletDatabase,
-    private val currencyInfoRepository: CurrencyInfoRepository
+    private val currencyInfoRepository: CurrencyInfoRepository,
+    private val crashLogger: CrashLogger
 ) : ViewModel() {
     private var _currencyId: Uuid = emptyGuid()
     val isNew get() = _currencyId.isEmpty()
@@ -105,7 +106,7 @@ class CurrencyViewModel(
                 .catch { throwable ->
                     Log.d("", "refreshRate: getCurrencyRate error ${throwable.message}")
                     _rateUpdateStatusFlow.emit(RateUpdateEvent.Error(throwable.message ?: ""))
-                    CrashesHelper.logError(throwable, "CurrencyViewModel.refreshRate")
+                    crashLogger.logError(throwable, "CurrencyViewModel.refreshRate")
                 }
                 .onStart { _rateUpdateStatusFlow.emit(RateUpdateEvent.GettingValue) }
                 .collect { rateInfo ->

@@ -1,0 +1,21 @@
+<resources>
+    <string name="has_splits_text">&lt;Split&gt;</string>
+
+    <string name="transfer_source">from [%1$s]</string>
+    <string name="transfer_dest">to [%1$s]</string>
+
+    <string name="template_day">DAY</string>
+    <string name="template_month">MONTH</string>
+    <string name="template_year">YEAR</string>
+    <string name="template_date">DATE</string>
+    <string name="template_time">TIME</string>
+    <string name="day_text">Day</string>
+    <string name="month_text">Month</string>
+    <string name="year_text">Year</string>
+
+    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
+    <string name="transfer_from_debt_to_account_negative">Debt borrow</string>
+    <string name="transfer_from_account_to_debt_positive">Debt borrow</string>
+    <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
+
+</resources>

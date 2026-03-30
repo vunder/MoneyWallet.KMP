@@ -10,7 +10,6 @@ import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.WorkerParameters
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
@@ -25,7 +24,8 @@ import kotlin.uuid.Uuid
 abstract class BasicCoroutineWorker(
     context: Context,
     workerParams: WorkerParameters,
-    private val wdb: IWorkDatabase
+    private val wdb: IWorkDatabase,
+    protected val crashLogger: CrashLogger
 ) : CoroutineWorker(context, workerParams) {
 
     protected val resultData: Data
@@ -203,7 +203,7 @@ abstract class BasicCoroutineWorker(
             processWork(wdb, work)
         } catch (e: Throwable) {
             if (e !is CancellationException)
-                CrashesHelper.logError(e, "BackgroundWorker")
+                crashLogger.logError(e, "BackgroundWorker")
             work.apply {
                 finishDate = currentLocalDateTime()
                 status = Status.Failure

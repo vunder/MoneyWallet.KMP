@@ -12,6 +12,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.number
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.*
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
@@ -20,7 +21,10 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.uuid.Uuid
 
 @OptIn(FormatStringsInDatetimeFormats::class)
-class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfiguration {
+class ReportConfigurationImpl(
+    val preferences: MutablePreferences,
+    private val crashLogger: CrashLogger
+) : ReportConfiguration {
     private var changed = false
     private val changeListeners = mutableListOf<() -> Unit>()
 
@@ -124,7 +128,7 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
                     "DateRangeEnd" to (preferences[stringPreferencesKey(ReportConfiguration.DateRangeEndName)]
                         ?: "")
                 )
-                CrashesHelper.logError(e, properties)
+                crashLogger.logError(e, properties)
             }
         } else {
             range.getDates(dates)
@@ -177,7 +181,7 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
                 ?: emptyGuid()
         } catch (exception: Exception) {
             if (exception !is ClassCastException)
-                CrashesHelper.logError(
+                crashLogger.logError(
                     exception, "ReportConfiguration.currencyId",
                     mutableMapOf(
                         "value" to (preferences[stringPreferencesKey(ReportConfiguration.CurrencyIdName)]
@@ -206,7 +210,7 @@ class ReportConfigurationImpl(val preferences: MutablePreferences) : ReportConfi
                     try {
                         it.toUUID()
                     } catch (ex: Exception) {
-                        CrashesHelper.logError(
+                        crashLogger.logError(
                             ex,
                             "ReportConfigurationImpl.getList",
                             mutableMapOf(

@@ -4,7 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.rustore.sdk.core.exception.RuStoreNotInstalledException
@@ -13,7 +13,8 @@ import ru.rustore.sdk.review.RuStoreReviewManagerFactory
 
 class AppReviewLauncherImpl(
     private val context: Context,
-    private val storage: AppRateStorage
+    private val storage: AppRateStorage,
+    private val crashLogger: CrashLogger
 ) : AppReviewLauncher {
     override fun launchReview() {
         val manager = RuStoreReviewManagerFactory.create(context)
@@ -27,7 +28,7 @@ class AppReviewLauncherImpl(
                     }
                     .addOnFailureListener { throwable ->
                         // Review flow has finished, continue your app flow.
-                        CrashesHelper.logError(throwable, "RuStore.Review.launchReviewFlow")
+                        crashLogger.logError(throwable, "RuStore.Review.launchReviewFlow")
                         CoroutineScope(Dispatchers.IO).launch {
                             storage.setRemindInterval()
                         }
@@ -36,7 +37,7 @@ class AppReviewLauncherImpl(
             .addOnFailureListener { throwable ->
                 // There was some problem, continue regardless of the result.
                 if (throwable !is RuStoreUserUnauthorizedException && throwable !is RuStoreNotInstalledException) {
-                    CrashesHelper.logError(throwable, "RuStore.Review.requestReviewFlow")
+                    crashLogger.logError(throwable, "RuStore.Review.requestReviewFlow")
                     CoroutineScope(Dispatchers.IO).launch {
                         storage.setRemindInterval()
                     }

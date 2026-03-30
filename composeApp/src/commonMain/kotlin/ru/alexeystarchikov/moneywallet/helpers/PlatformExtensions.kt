@@ -9,15 +9,15 @@ import kotlinx.datetime.format.byUnicodePattern
 @OptIn(FormatStringsInDatetimeFormats::class)
 fun String.getSafeDateFormat(): DateTimeFormat<LocalDate> {
     val df = this
-    val df1 = df.replace(" a", "").trim()
+//    val df1 = df.replace(" a", "").trim()
     try {
         return LocalDate.Format { byUnicodePattern(df) }
     } catch (ex: Throwable) {
-        CrashesHelper.logError(
-            ex,
-            "Apply date format",
-            mutableMapOf("DateFormat" to df, "DateFormat1" to df1)
-        )
+//        KoinPlatform.getKoin().get<CrashLogger>().logError(
+//            ex,
+//            "Apply date format",
+//            mutableMapOf("DateFormat" to df, "DateFormat1" to df1)
+//        )
         return LocalDate.Format { byUnicodePattern("dd.MM.y") }
     }
 }

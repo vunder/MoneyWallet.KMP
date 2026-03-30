@@ -41,10 +41,8 @@ import moneywallet.composeapp.generated.resources.baseline_schedule_24
 import moneywallet.composeapp.generated.resources.calendar_view_title
 import moneywallet.composeapp.generated.resources.catalogs_activity_title
 import moneywallet.composeapp.generated.resources.ic_account_balance_wallet_black_24dp
-import moneywallet.composeapp.generated.resources.loan_calculator_title
 import moneywallet.composeapp.generated.resources.prefs_about
 import moneywallet.composeapp.generated.resources.prefs_activity_title
-import moneywallet.composeapp.generated.resources.projection
 import moneywallet.composeapp.generated.resources.title_accounts
 import moneywallet.composeapp.generated.resources.title_activity_currencies
 import moneywallet.composeapp.generated.resources.title_activity_reports
@@ -52,6 +50,8 @@ import moneywallet.composeapp.generated.resources.title_budgets
 import moneywallet.composeapp.generated.resources.title_review
 import moneywallet.composeapp.generated.resources.title_schedule
 import moneywallet.composeapp.generated.resources.transactions_on_map
+import moneywallet.loancalculator.generated.resources.loan_calculator_title
+import moneywallet.projection.generated.resources.projection
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -59,6 +59,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.loanCalculator.navigateToLoanCalculator
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountsAndGroupsScreen
@@ -76,6 +77,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.Schedul
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.projection.navigateToAccountProjection
+import ru.alexeystarchikov.moneywallet.projection.navigateToProjection
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
@@ -224,10 +227,10 @@ fun MainScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(Res.string.projection)) },
+                                text = { ContextMenuText(stringResource(moneywallet.projection.generated.resources.Res.string.projection)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoutes.Projection)
+                                    navController.navigateToProjection()
                                 }
                             )
                             DropdownMenuItem(
@@ -252,10 +255,10 @@ fun MainScreen(
                                 }
                             )
                             DropdownMenuItem(
-                                text = { ContextMenuText(stringResource(Res.string.loan_calculator_title)) },
+                                text = { ContextMenuText(stringResource(moneywallet.loancalculator.generated.resources.Res.string.loan_calculator_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoutes.LoanCalculator)
+                                    navController.navigateToLoanCalculator()
                                 }
                             )
                             DropdownMenuItem(
@@ -325,9 +328,7 @@ fun MainScreen(
                         onAccountEdit = {
                             navController.navigate(AccountRoutes.Edit(it))
                         },
-                        onAccountProjection = {
-                            navController.navigate(AccountRoutes.Projection(it))
-                        },
+                        onAccountProjection = { navController.navigateToAccountProjection(it) },
                         onAccountGroupEdit = {
                             navController.navigate(AccountRoutes.EditGroup(it))
                         }

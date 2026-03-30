@@ -15,9 +15,4 @@ sealed interface AccountRoutes {
     data class EditGroup(val accountGroupId: String) : AccountRoutes {
         constructor(id: Uuid) : this(id.asString())
     }
-
-    @Serializable
-    data class Projection(val accountId: String) : AccountRoutes {
-        constructor(id: Uuid) : this(id.asString())
-    }
 }

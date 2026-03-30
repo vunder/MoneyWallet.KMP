@@ -22,10 +22,10 @@ import moneywallet.composeapp.generated.resources.report_settings_new_report_des
 import moneywallet.composeapp.generated.resources.report_settings_new_report_name
 import moneywallet.composeapp.generated.resources.report_settings_save_new_report
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.reports.models.UIText
 import kotlin.uuid.Uuid
 
 @Composable

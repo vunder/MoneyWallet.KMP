@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -12,7 +13,6 @@ import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountDetailsUseCaseFactory
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -27,7 +27,8 @@ class AccountUiModelFactoryImpl(
     private val database: IMoneyWalletDatabase,
     private val accountDetailsFactory: AccountDetailsUseCaseFactory,
     private val platform: Platform,
-    private val transactionPreferences: TransactionPreferenceAccessor
+    private val transactionPreferences: TransactionPreferenceAccessor,
+    private val crashLogger: CrashLogger
 ) : AccountUiModelFactory {
     override suspend fun create(account: Account, currency: Currency): AccountUiModel {
         val hasProjection = database.accountDao.hasProjection(account.id).first()
@@ -73,7 +74,7 @@ class AccountUiModelFactoryImpl(
                                 .abs()
                                 .toFloat()
                         } catch (ex: Throwable) {
-                            CrashesHelper.logError(
+                            crashLogger.logError(
                                 ex,
                                 "AccountUiModelFactoryImpl.CreditCard",
                                 mutableMapOf(

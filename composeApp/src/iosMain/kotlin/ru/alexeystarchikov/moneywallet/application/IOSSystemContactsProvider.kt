@@ -8,18 +8,20 @@ import platform.Contacts.CNContactMiddleNameKey
 import platform.Contacts.CNContactStore
 import platform.Contacts.CNContainer
 import platform.Contacts.predicateForContactsInContainerWithIdentifier
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
-class IOSSystemContactsProvider : SystemContactsProvider {
+class IOSSystemContactsProvider(
+    private val crashLogger: CrashLogger
+) : SystemContactsProvider {
     @OptIn(ExperimentalForeignApi::class)
     override fun getContacts(): List<String> {
         val store = CNContactStore.new() ?: return emptyList()
         val containers = try {
             store.containersMatchingPredicate(null, null)
         } catch (e: Throwable) {
-            CrashesHelper.logError(e, "Error getting containers")
+            crashLogger.logError(e, "Error getting containers")
             return emptyList()
         } ?: return emptyList()
         val keysToFetch = listOf(

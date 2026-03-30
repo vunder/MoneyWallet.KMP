@@ -114,21 +114,8 @@
     <string name="schedule_transfer_source">from [%1$s]</string>
     <string name="schedule_transfer_dest">to [%1$s]</string>
 
-    <string name="transfer_source">from [%1$s]</string>
-    <string name="transfer_dest">to [%1$s]</string>
-
-    <string name="template_day">DAY</string>
-    <string name="template_month">MONTH</string>
-    <string name="template_year">YEAR</string>
-    <string name="template_date">DATE</string>
-    <string name="template_time">TIME</string>
-    <string name="day_text">Day</string>
-    <string name="month_text">Month</string>
-    <string name="year_text">Year</string>
-
     <string name="transaction_text">transaction</string>
     <string name="splits_text">splits</string>
-    <string name="has_splits_text">&lt;Split&gt;</string>
     <string name="EmptyText">&lt;Empty&gt;</string>
     <string name="SplitText">&lt;Split&gt;</string>
     <string name="DateText">Date</string>
@@ -149,10 +136,6 @@
     <string name="IsConfirmedText">Is confirmed</string>
     <string name="UseLocationText">Use location</string>
     <string name="transaction_editor_field_tags">Tags</string>
-    <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
-    <string name="transfer_from_debt_to_account_negative">Debt borrow</string>
-    <string name="transfer_from_account_to_debt_positive">Debt borrow</string>
-    <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
     <string name="splits_reset_ask">There are several splits in transaction. Sure to reset them?</string>
     <string name="new_split_title">New split</string>
     <string name="edit_split_title">Edit split</string>
@@ -601,9 +584,6 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_debit_card_available_balance">Available balance</string>
     <string name="account_details_bank_account_interest">Possible interest</string>
     <string name="account_details_bank_account_interest_tax">Interest tax</string>
-    <string name="account_details_projection">Projection</string>
-    <string name="account_details_projection_months">months: %1$d</string>
-    <string name="account_details_projection_years">years: %1$d</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_create_new">Schedule</string>
@@ -727,9 +707,6 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="tag_delete_title">Deleting tag</string>
     <string name="tag_delete_message">Deleting tag "%1$s" would remove this tag from all transactions that contains it</string>
     <string name="tag_delete_button_yes">Delete</string>
-
-    <!-- Loan calculator -->
-    <string name="loan_calculator_title">Loan calculator</string>
 
     <!-- Reports -->
     <string name="title_activity_reports">Reports</string>
@@ -1011,13 +988,6 @@ Or you can restore all data from server</string>
 Insufficient free space on your OneDrive account (%1$.1fMb available)\n
 Delete unused files or increase storage capacity</string>
     <string name="onedrive_insufficient_space_button">Open OneDrive</string>
-
-    <!-- Projection -->
-    <string name="projection">Projection</string>
-    <string name="projection_months">%1$d months</string>
-    <string name="projection_years">%1$d years</string>
-    <string name="projection_scheduled_balance">Scheduled balance</string>
-    <string name="projection_total">Total</string>
 
     <!-- App update dialog -->
     <string name="app_update_title">An app update is available</string>

@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.account_details_projection
+import moneywallet.projection.generated.resources.projection
 import moneywallet.composeapp.generated.resources.baseline_delete_24
 import moneywallet.composeapp.generated.resources.baseline_edit_24
 import moneywallet.composeapp.generated.resources.baseline_info_outlined_24
@@ -102,7 +102,7 @@ fun AccountMenuBottomSheet(
         if (itemValue.hasProjection)
             BottomSheetItem(
                 icon = Res.drawable.baseline_timelapse_24,
-                text = stringResource(Res.string.account_details_projection),
+                text = stringResource(moneywallet.projection.generated.resources.Res.string.projection),
                 onClick = onProjectionClick
             )
         BottomSheetItem(

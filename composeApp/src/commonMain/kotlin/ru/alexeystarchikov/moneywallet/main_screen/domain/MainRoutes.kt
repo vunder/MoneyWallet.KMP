@@ -17,13 +17,7 @@ sealed interface MainRoutes {
     data object QuotaError : MainRoutes
 
     @Serializable
-    data object Projection : MainRoutes
-
-    @Serializable
     data object AppAbout : MainRoutes
-
-    @Serializable
-    data object LoanCalculator : MainRoutes
 
     @Serializable
     data object Calendar : MainRoutes

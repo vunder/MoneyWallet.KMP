@@ -21,9 +21,9 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
@@ -44,7 +44,8 @@ class LicenseServiceImpl(
     dataStoreFactory: DataStoreFactory,
     private val timeService: TimeService,
     private val connectivity: Connectivity,
-    private val paymentService: PaymentService
+    private val paymentService: PaymentService,
+    private val crashLogger: CrashLogger
 ) : LicenseService {
     private val dataStore = dataStoreFactory.create(PREFS_NAME)
     private val _licenseStatus = MutableSharedFlow<LicenseStatusResponse?>(1)
@@ -207,7 +208,7 @@ class LicenseServiceImpl(
             try {
                 json.decodeFromString<LicenseStatusResponse?>(string)
             } catch (exception: Throwable) {
-                CrashesHelper.logError(
+                crashLogger.logError(
                     exception,
                     "loadLicense.decode",
                     mutableMapOf("string" to string)

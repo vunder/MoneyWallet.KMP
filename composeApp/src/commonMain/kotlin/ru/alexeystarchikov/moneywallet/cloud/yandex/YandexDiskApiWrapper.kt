@@ -11,6 +11,7 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.content.OutgoingContent
 import io.ktor.http.isSuccess
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageUploader
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.cloud.models.QuotaInfo
@@ -18,14 +19,14 @@ import ru.alexeystarchikov.moneywallet.cloud.models.UploadResult
 import ru.alexeystarchikov.moneywallet.cloud.models.UploadUrl
 import ru.alexeystarchikov.moneywallet.cloud.yandex.models.DiskInfo
 import ru.alexeystarchikov.moneywallet.cloud.yandex.models.FileUploadResponse
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 
 /**
  * Wraps Ktor and REST calls into user methods
  */
 class YandexDiskApiWrapper(
     private val authHeader: String = "",
-    private val client: HttpClient
+    private val client: HttpClient,
+    private val crashLogger: CrashLogger
 ) : CloudStorageUploader {
     override suspend fun getQuota(): QuotaInfo {
         val disk = client.get(HttpRoutes.DISK) {
@@ -93,7 +94,7 @@ class YandexDiskApiWrapper(
         }
 
         if (!response.status.isSuccess()) {
-            CrashesHelper.logError(response, "YandexDisk.uploadBytesToSession")
+            crashLogger.logError(response, "YandexDisk.uploadBytesToSession")
             if (response.status.value == 401)
                 throw UnauthorizedException(response.bodyAsText())
             throw Throwable(response.status.description + "\n" + response.bodyAsText())

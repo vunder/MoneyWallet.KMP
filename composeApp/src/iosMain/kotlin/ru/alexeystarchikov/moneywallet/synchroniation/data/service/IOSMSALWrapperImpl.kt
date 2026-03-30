@@ -34,9 +34,9 @@ import me.kosert.flowbus.GlobalBus
 import platform.Foundation.NSError
 import platform.UIKit.UIApplication
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.AuthLayerBase
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -47,7 +47,8 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 class IOSMSALWrapperImpl(
     name: String,
     scopes: Array<String>,
-    timeService: TimeService
+    timeService: TimeService,
+    private val crashLogger: CrashLogger
 ) : AuthLayerBase(name, scopes, timeService) {
     private var msalApp: MSALPublicClientApplication? = null
     private var authenticationResult: MSALResult? = null
@@ -138,7 +139,7 @@ class IOSMSALWrapperImpl(
                     }
                 )
             } catch (ex: Throwable) {
-                CrashesHelper.logError(ex, "IOSMSALWrapperImpl.doSignin->Interactive")
+                crashLogger.logError(ex, "IOSMSALWrapperImpl.doSignin->Interactive")
                 resetState()
             }
         } else {
@@ -204,7 +205,7 @@ class IOSMSALWrapperImpl(
                     }
                 )
             } catch (ex: Exception) {
-                CrashesHelper.logError(
+                crashLogger.logError(
                     ex,
                     "IOSMSALWrapperImpl.doSignin->Silent(not MsalException)"
                 )

@@ -74,7 +74,7 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -115,8 +115,9 @@ class SynchronizationWorker(
     private val fileManager: FileManager,
     private val appServices: AppServices,
     private val analyticsPreferenceAccessor: AnalyticsPreferenceAccessor,
-    private val appTracerConfigurator: AppTracerConfigurator
-) : BasicCoroutineWorker(context, workerParams, wdb) {
+    private val appTracerConfigurator: AppTracerConfigurator,
+    crashLogger: CrashLogger
+) : BasicCoroutineWorker(context, workerParams, wdb, crashLogger) {
     private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
     private var showSyncResults = false
@@ -259,7 +260,7 @@ class SynchronizationWorker(
             } catch (exception: Throwable) {
                 Log.e("sync", "Auth init error", exception)
                 if (exception !is CancellationException) {
-                    CrashesHelper.logError(exception, "SynchronizationWorker.signin")
+                    crashLogger.logError(exception, "SynchronizationWorker.signin")
 
                     if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                         val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -322,7 +323,7 @@ class SynchronizationWorker(
                     )
                         authErrorNotification()
                     else if (exception !is UnknownHostException) {
-                        CrashesHelper.logError(exception, "SynchronizationWorker.license")
+                        crashLogger.logError(exception, "SynchronizationWorker.license")
                         if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                             val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                                 .setContentTitle(getString(R.string.notifications_sync_failed))
@@ -370,7 +371,7 @@ class SynchronizationWorker(
                 }
             } catch (exception: Throwable) {
                 Log.e("sync", "Get sync scope", exception)
-                CrashesHelper.logError(exception, "SynchronizationWorker.getSyncScope")
+                crashLogger.logError(exception, "SynchronizationWorker.getSyncScope")
 
                 if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
                     val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -400,7 +401,7 @@ class SynchronizationWorker(
                         if (exception is UnauthorizedException)
                             authErrorNotification()
                         else if (exception !is SocketException) {
-                            CrashesHelper.logError(
+                            crashLogger.logError(
                                 exception,
                                 "SynchronizationWorker.SyncService.getUserData"
                             )
@@ -785,7 +786,7 @@ class SynchronizationWorker(
                                     "remote.ctx.syncStage" to (agent.remoteOrchestrator.syncContext?.syncStage?.name
                                         ?: "")
                                 )
-                                CrashesHelper.logError(
+                                crashLogger.logError(
                                     exception,
                                     "SynchronizationWorker.sync",
                                     syncProps

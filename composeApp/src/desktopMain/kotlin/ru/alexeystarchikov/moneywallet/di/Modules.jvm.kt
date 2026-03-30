@@ -17,6 +17,8 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.JVMCrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
 import ru.alexeystarchikov.moneywallet.application.JVMAppAnalytics
@@ -73,6 +75,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 
 actual val platformModule = module {
+    singleOf(::JVMCrashLogger).bind<CrashLogger>()
     factoryOf(::JVMAppServices).bind<AppServices>()
     factoryOf(::JVMFileManager).bind<FileManager>()
     factoryOf(::JVMBiometricSystemManager).bind<BiometricSystemManager>()
@@ -182,7 +185,8 @@ actual val synchronizationModule = module {
             widgetHelper = get(),
             fileManager = get(),
             appServices = get(),
-            connectivity = get()
+            connectivity = get(),
+            crashLogger = get()
         )
     }
     single<AuthLayerWrapper>(named("GenericSync")) {
@@ -195,7 +199,8 @@ actual val synchronizationModule = module {
                     "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
                 ),
                 timeService = get(),
-                dataStoreFactory = get()
+                dataStoreFactory = get(),
+                crashLogger = get()
             ),
             yalWrapper = JVMYALAuthLayer(
                 clientId = BuildKonfig.YANDEX_CLIENT_ID,
@@ -208,7 +213,8 @@ actual val synchronizationModule = module {
                 dataStoreFactory = get(),
                 client = get(),
                 json = get(),
-                timeService = get()
+                timeService = get(),
+                crashLogger = get()
             )
         )
     }
@@ -222,7 +228,8 @@ actual val cloudBackupModule = module {
                 name = "OneDriveStorageALWrapper",
                 scopes = arrayOf("files.readwrite"),
                 timeService = get(),
-                dataStoreFactory = get()
+                dataStoreFactory = get(),
+                crashLogger = get()
             ),
             yalWrapper = JVMYALAuthLayer(
                 clientId = BuildKonfig.YANDEX_CLIENT_ID,
@@ -232,7 +239,8 @@ actual val cloudBackupModule = module {
                 dataStoreFactory = get(),
                 client = get(),
                 json = get(),
-                timeService = get()
+                timeService = get(),
+                crashLogger = get()
             )
         )
     }
@@ -248,7 +256,8 @@ actual val cloudBackupModule = module {
             preferences = get(),
             syncPreferences = get(),
             timeService = get(),
-            fileManager = get()
+            fileManager = get(),
+            crashLogger = get()
         )
     }
 }

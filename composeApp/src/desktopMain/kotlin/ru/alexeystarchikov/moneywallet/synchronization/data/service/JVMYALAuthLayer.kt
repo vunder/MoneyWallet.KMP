@@ -32,9 +32,9 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -58,7 +58,8 @@ class JVMYALAuthLayer(
     dataStoreFactory: DataStoreFactory,
     private val client: HttpClient,
     private val json: Json,
-    timeService: TimeService
+    timeService: TimeService,
+    private val crashLogger: CrashLogger
 ) : AuthLayerBase("SyncYALWrapper", scopes, timeService) {
     private val DEFAULT_SUCCESS_MESSAGE: String =
         "<html><head><title>Authentication Complete</title></head>" +
@@ -385,7 +386,7 @@ class JVMYALAuthLayer(
         if (response.status.isSuccess()) {
             return response.body<YandexUserInfo>()
         } else {
-            CrashesHelper.logError(response, "YALWrapper.doSigninInternal")
+            crashLogger.logError(response, "YALWrapper.doSigninInternal")
             clearToken()
             return null
         }

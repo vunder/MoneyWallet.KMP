@@ -9,12 +9,14 @@ import androidx.core.app.ActivityCompat
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onSubscription
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
 import java.util.concurrent.atomic.AtomicBoolean
 
 abstract class LocationObserver(
     protected val context: Context,
-    override var checkLastKnowLocation: Boolean
+    override var checkLastKnowLocation: Boolean,
+    protected val crashLogger: CrashLogger
 ) : ru.alexeystarchikov.moneywallet.domain.LocationObserver {
     private var location: Location? = null
     private var temporaryValue = false

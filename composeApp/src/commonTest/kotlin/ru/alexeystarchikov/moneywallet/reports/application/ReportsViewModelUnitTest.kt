@@ -1,7 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import androidx.datastore.core.DataStore
-import androidx.datastore.preferences.core.Preferences
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -13,12 +11,12 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.reports.models.UIText
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertSame

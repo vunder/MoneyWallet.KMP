@@ -29,12 +29,12 @@ import moneywallet.composeapp.generated.resources.report_receivers
 import moneywallet.composeapp.generated.resources.report_receivers_description
 import moneywallet.composeapp.generated.resources.report_tags
 import moneywallet.composeapp.generated.resources.report_tags_description
+import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDescriptor
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
-import ru.alexeystarchikov.moneywallet.reports.models.UIText
 
 class ReportEnumeratorImpl(
     private val storageProvider: CustomReportStorageProvider

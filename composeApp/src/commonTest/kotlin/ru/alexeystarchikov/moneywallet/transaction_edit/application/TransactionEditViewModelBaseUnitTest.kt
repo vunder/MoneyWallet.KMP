@@ -25,6 +25,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -81,6 +82,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
     private lateinit var useLocationByDefault: MutableStateFlow<Boolean>
     protected lateinit var generateTransactionNumber: MutableStateFlow<Boolean>
     protected lateinit var fileManagerMock: FileManager
+    protected lateinit var crashLoggerMock: CrashLogger
 
     protected lateinit var _sut: TransactionEditViewModelBase
 
@@ -180,6 +182,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { getCachePath(any(), any()) } calls { (name: String) -> Path("cache", name) }
             every { listFiles(any()) } returns emptyList()
         }
+        crashLoggerMock = mock()
     }
 
     @Test

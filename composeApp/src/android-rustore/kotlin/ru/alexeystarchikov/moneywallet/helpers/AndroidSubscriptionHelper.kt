@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.CoroutineScope
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -16,7 +17,8 @@ class AndroidSubscriptionHelper(
     private val purchaseService: ServerLicenseService,
     private val licenseService: LicenseService,
     private val authWrapper: AuthLayerWrapper,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val crashLogger: CrashLogger
 ) : AndroidSubscriptionHelper, Closeable {
     override fun setShowProgressHandler(handler: ((String) -> Unit)?) {}
 

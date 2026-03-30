@@ -110,7 +110,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             mock(MockMode.autofill),
             receiptInfoServiceFactory,
             memoProcessorMock,
-            fileManagerMock
+            fileManagerMock,
+            crashLoggerMock
         )
     }
 
@@ -837,6 +838,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         runTest {
             generateTransactionNumber.emit(true)
             everySuspend { transactionDaoMock.getLatestNumber(any()) } returns "foo"
+            every { crashLoggerMock.logError(any<Throwable>(), any(), any()) } returns Unit
 
             sut.setId(Uuid.new())
 

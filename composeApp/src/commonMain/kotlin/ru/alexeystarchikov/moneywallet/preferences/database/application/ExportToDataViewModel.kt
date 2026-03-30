@@ -30,6 +30,7 @@ import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemPathSeparator
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -40,7 +41,6 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -58,7 +58,8 @@ class ExportToDataViewModel(
     appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val savedStateHandle: SavedStateHandle,
     private val accountModelFactory: AccountUiModelFactory,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    private val crashLogger: CrashLogger
 ) : ViewModel() {
     private val _allAccountsFlow = MutableStateFlow(true)
     private val _selectedAccount = MutableStateFlow<AccountUiModel?>(null)
@@ -290,7 +291,7 @@ class ExportToDataViewModel(
                     "Filename" to filename,
                     "exportFolder" to getPath(exportFolder)
                 )
-                CrashesHelper.logError(e, properties)
+                crashLogger.logError(e, properties)
 
                 _dataExportStateFlow.update {
                     DataExportState.ExportError(
@@ -353,7 +354,8 @@ class ExportToDataViewModel(
                 fieldsOrder.first().forEach { map[it.first] = it.second }
                 val exporter = buildExcelDataExporter(
                     map,
-                    database
+                    database,
+                    crashLogger
                 )
                 SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
                     val sDate = startDateValue
@@ -403,7 +405,7 @@ class ExportToDataViewModel(
                     "Filename" to filename,
                     "exportFolder" to getPath(exportFolder)
                 )
-                CrashesHelper.logError(e, properties)
+                crashLogger.logError(e, properties)
 
                 _dataExportStateFlow.update {
                     DataExportState.ExportError(

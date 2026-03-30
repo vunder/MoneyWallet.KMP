@@ -39,6 +39,8 @@ import moneywallet.composeapp.generated.resources.transaction_editor_confirm_can
 import moneywallet.composeapp.generated.resources.transaction_editor_has_changed
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.compose.koinInject
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
@@ -46,7 +48,6 @@ import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -760,10 +761,11 @@ fun NavGraphBuilder.transactionEditNavigation(
         val route = backStackEntry.toRoute<TransactionEditRoutes.CurrencyTransfer>()
 
         if (route.sourceAccountId.isEmpty() || route.destAccountId.isEmpty() || route.amount.isEmpty()) {
+            val crashLogger: CrashLogger = koinInject()
             val snackbarHostState = LocalSnackbarHostState.current
             LaunchedEffect(Unit) {
                 snackbarHostState.showSnackbar("Cannot process with wrong transfer arguments")
-                CrashesHelper.logError(
+                crashLogger.logError(
                     Throwable("wrong transfer"),
                     "currency-transfer-navigation",
                     mutableMapOf(

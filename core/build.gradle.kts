@@ -53,12 +53,17 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.stdlib)
                 // Add KMP dependencies here
+                implementation(libs.kotlinx.coroutines.core)
+
                 api(libs.jetbrains.serialization.json)
 
                 // Third-party
                 api(libs.kotlin.bignum)
                 api(libs.kotlin.bignum.serialization)
                 api(libs.kotlinx.datetime)
+
+                // Ktor
+                implementation(libs.ktor.client.core)
             }
         }
 
@@ -73,6 +78,7 @@ kotlin {
                 // Add Android-specific dependencies here. Note that this source set depends on
                 // commonMain by default and will correctly pull the Android artifacts of any KMP
                 // dependencies declared in commonMain.
+                implementation(libs.kotlinx.coroutines.android)
             }
         }
 
@@ -87,7 +93,7 @@ kotlin {
         }
 
         desktopMain.dependencies {
-
+            implementation(libs.kotlinx.coroutines.swing)
         }
     }
 }

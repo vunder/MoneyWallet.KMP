@@ -26,8 +26,8 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import kotlin.time.Instant
@@ -36,7 +36,8 @@ class MSALWrapperImpl(
     name: String,
     scopes: Array<String>,
     timeService: TimeService,
-    private val context: Context
+    private val context: Context,
+    private val crashLogger: CrashLogger
 ) : AuthLayerBase(name, scopes, timeService) {
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
@@ -302,6 +303,6 @@ class MSALWrapperImpl(
             properties["operationName"] = this.operationName
             properties["argumentName"] = this.argumentName
         }
-        CrashesHelper.logError(this, properties)
+        crashLogger.logError(this, properties)
     }
 }

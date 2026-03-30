@@ -8,12 +8,13 @@ import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
 import androidx.core.app.ActivityCompat
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 
 class LocationObserverLocationManager(
     context: Context,
-    checkLastKnowLocation: Boolean = true
-) : LocationObserver(context, checkLastKnowLocation) {
+    checkLastKnowLocation: Boolean = true,
+    crashLogger: CrashLogger
+) : LocationObserver(context, checkLastKnowLocation, crashLogger) {
     private val locationManager: LocationManager =
         context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val hasGps = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
@@ -53,7 +54,7 @@ class LocationObserverLocationManager(
                 )
             } catch (e: IllegalArgumentException) {
                 if (e.message == null || !e.message!!.contains("provider doesn't exist"))
-                    CrashesHelper.logError(e, "startLocationTracking.NETWORK_PROVIDER")
+                    crashLogger.logError(e, "startLocationTracking.NETWORK_PROVIDER")
             }
 
         if (hasNetwork)
@@ -66,7 +67,7 @@ class LocationObserverLocationManager(
                 )
             } catch (e: IllegalArgumentException) {
                 if (e.message == null || !e.message!!.contains("provider doesn't exist"))
-                    CrashesHelper.logError(e, "startLocationTracking.GPS_PROVIDER")
+                    crashLogger.logError(e, "startLocationTracking.GPS_PROVIDER")
             }
     }
 

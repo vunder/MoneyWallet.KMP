@@ -16,10 +16,11 @@ import moneywallet.composeapp.generated.resources.prefs_security_biometrics_prom
 import moneywallet.composeapp.generated.resources.prefs_security_enter_pin
 import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.AndroidApp
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 
 class AndroidBiometricSystemManager(
-    private val context: Context
+    private val context: Context,
+    private val crashLogger: CrashLogger
 ) : BiometricSystemManager, AutoCloseable {
     private val biometricManager = BiometricManager.from(context)
     private val resultsChannel = Channel<BiometricResult>()
@@ -37,7 +38,7 @@ class AndroidBiometricSystemManager(
 
     override suspend fun tryToAuthenticate() {
         if (((context as? AndroidApp)?.activity as? FragmentActivity) == null) {
-            CrashesHelper.d(
+            crashLogger.d(
                 "AndroidBiometricSystemManager.tryToAuthenticate",
                 "Necessary activity is null",
                 mapOf(

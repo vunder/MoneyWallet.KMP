@@ -13,6 +13,7 @@ import com.fleeksoft.ksoup.parser.Parser
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.number
 import kotlinx.serialization.json.Json
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IdReferenceDao
 import ru.alexeystarchikov.moneywallet.dao.OptionDao
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -40,7 +41,8 @@ object PreferencesHelper {
         options: List<Option>,
         database: IdReferenceDao,
         preferencesToRestore: List<PreferenceBackupRestore>,
-        dashboardStorage: DashboardTotalsStorage
+        dashboardStorage: DashboardTotalsStorage,
+        crashLogger: CrashLogger
     ) {
         // Removing custom reports
         val customReportsContainer = storageProvider.get()
@@ -53,14 +55,16 @@ object PreferencesHelper {
                     preferencesFactory = storageProvider::get,
                     xmlString = value!!,
                     options = options,
-                    database = database
+                    database = database,
+                    crashLogger = crashLogger
                 )
 
                 APPLICATION_PREFIX + "containers" -> restoreDefaultReports(
                     preferencesFactory = storageProvider::get,
                     containers = value,
                     options = options,
-                    database = database
+                    database = database,
+                    crashLogger = crashLogger
                 )
 
                 "reports_order" -> restoreStandardReportsOrder(
@@ -73,7 +77,7 @@ object PreferencesHelper {
             try {
                 p.restore(options)
             } catch (ex: Throwable) {
-                CrashesHelper.logError(ex, "PreferenceHelper.restoreValues.restore-preferences")
+                crashLogger.logError(ex, "PreferenceHelper.restoreValues.restore-preferences")
             }
         }
         // Removing review data
@@ -85,7 +89,8 @@ object PreferencesHelper {
         preferencesFactory: (String) -> DataStore<Preferences>,
         xmlString: String,
         options: List<Option>,
-        database: IdReferenceDao
+        database: IdReferenceDao,
+        crashLogger: CrashLogger
     ) {
         val configs = ArrayList<Pair<ReportDescriptor, String>>()
         try {
@@ -136,7 +141,7 @@ object PreferencesHelper {
                 "Source" to "PreferencesHelper.restoreCustomReports",
                 "xmlString" to xmlString
             )
-            CrashesHelper.logError(e, properties)
+            crashLogger.logError(e, properties)
         }
         if (configs.isNotEmpty()) {
             for (config in configs) {
@@ -150,7 +155,12 @@ object PreferencesHelper {
                         val reportPreferencesName =
                             "Report_${config.first.type}_${config.first.config}"
                         val reportPreferences = preferencesFactory(reportPreferencesName)
-                        processReportConfiguration(reportPreferences, it.value!!, database)
+                        processReportConfiguration(
+                            reportPreferences,
+                            it.value!!,
+                            database,
+                            crashLogger
+                        )
                     }
             }
         }
@@ -159,7 +169,8 @@ object PreferencesHelper {
     private suspend fun processReportConfiguration(
         preferences: DataStore<Preferences>,
         preferencesXmlString: String,
-        database: IdReferenceDao
+        database: IdReferenceDao,
+        crashLogger: CrashLogger
     ) {
         var xmlString = preferencesXmlString
         // Checking wherever need to update report
@@ -304,7 +315,7 @@ object PreferencesHelper {
                     "Source" to "PreferencesHelper.processReportConfiguration",
                     "preferencesXmlString" to preferencesXmlString
                 )
-                CrashesHelper.logError(e, properties)
+                crashLogger.logError(e, properties)
             }
         }
     }
@@ -313,7 +324,8 @@ object PreferencesHelper {
         preferencesFactory: (String) -> DataStore<Preferences>,
         containers: String?,
         options: List<Option>,
-        database: IdReferenceDao
+        database: IdReferenceDao,
+        crashLogger: CrashLogger
     ) {
         for (containerName in containers!!.split(",".toRegex()).toTypedArray()) {
             if (containerName.startsWith("Report_") && containerName.endsWith("_Default")) {
@@ -326,7 +338,7 @@ object PreferencesHelper {
                         val prefsName = "Report_${reportType}_Default"
                         val prefs = preferencesFactory(prefsName)
 
-                        processReportConfiguration(prefs, option.value!!, database)
+                        processReportConfiguration(prefs, option.value!!, database, crashLogger)
                     }
             }
         }
@@ -390,7 +402,8 @@ object PreferencesHelper {
         reportEnumerator: ReportEnumerator,
         storageProvider: CustomReportStorageProvider,
         preferencesToBackup: List<PreferenceBackupRestore>,
-        dao: OptionDao
+        dao: OptionDao,
+        crashLogger: CrashLogger
     ) {
         dao.clean()
         for (p in preferencesToBackup) {
@@ -398,16 +411,17 @@ object PreferencesHelper {
         }
 
         //Reports
-        backupStandardReportSettings(reportEnumerator, storageProvider, dao)
-        backupCustomReportSettings(reportEnumerator, storageProvider, dao)
+        backupStandardReportSettings(reportEnumerator, storageProvider, dao, crashLogger)
+        backupCustomReportSettings(reportEnumerator, storageProvider, dao, crashLogger)
         //Containers
-        backupContainers(reportEnumerator, storageProvider, dao)
+        backupContainers(reportEnumerator, storageProvider, dao, crashLogger)
     }
 
     private suspend fun backupStandardReportSettings(
         reportEnumerator: ReportEnumerator,
         storageProvider: CustomReportStorageProvider,
-        dao: OptionDao
+        dao: OptionDao,
+        crashLogger: CrashLogger
     ) {
         for (report in reportEnumerator.getStandardReports()) {
             val reportPrefs =
@@ -418,7 +432,7 @@ object PreferencesHelper {
                 """<?xml version="1.0" encoding="utf-16"?>
 <ArrayOfContainerValue xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">"""
             )
-            backupReportPreferences(reportPrefs, configBuilder)
+            backupReportPreferences(reportPrefs, configBuilder, crashLogger)
             configBuilder.append("</ArrayOfContainerValue>")
             //Сохраняем параметры конректного отчета
             val reportClassName = getReportExternalClassName(report.reportType.name) ?: continue
@@ -466,6 +480,7 @@ object PreferencesHelper {
         reportEnumerator: ReportEnumerator,
         storageProvider: CustomReportStorageProvider,
         dao: OptionDao,
+        crashLogger: CrashLogger
     ) {
         val customReports = reportEnumerator.customReports.first()
         var reports = dao.find("customreports")
@@ -513,7 +528,7 @@ object PreferencesHelper {
                 )
                 val customReportPrefs =
                     storageProvider.get("Report_${reportType}_${configName}").data.first()
-                backupReportPreferences(customReportPrefs, configBuilder)
+                backupReportPreferences(customReportPrefs, configBuilder, crashLogger)
                 configBuilder.append("</ArrayOfContainerValue>")
                 //Сохраняем параметры конректного отчета
                 if (configName.isNullOrBlank()) continue
@@ -550,9 +565,10 @@ object PreferencesHelper {
 
     private fun backupReportPreferences(
         preferences: Preferences,
-        builder: StringBuilder
+        builder: StringBuilder,
+        crashLogger: CrashLogger
     ) {
-        val cfg = ReportConfigurationImpl(preferences.toMutablePreferences())
+        val cfg = ReportConfigurationImpl(preferences.toMutablePreferences(), crashLogger)
         if (preferences.contains(stringPreferencesKey(ReportConfiguration.DateRangeName))) {
             fillContainer(
                 builder,
@@ -769,7 +785,8 @@ object PreferencesHelper {
     private suspend fun backupContainers(
         reportEnumerator: ReportEnumerator,
         storageProvider: CustomReportStorageProvider,
-        dao: OptionDao
+        dao: OptionDao,
+        crashLogger: CrashLogger
     ) {
         val containers = ArrayList<String?>()
         var option = dao.find("containers")

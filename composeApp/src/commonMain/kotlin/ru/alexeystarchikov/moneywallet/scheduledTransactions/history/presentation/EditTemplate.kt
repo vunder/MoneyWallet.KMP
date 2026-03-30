@@ -22,8 +22,8 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_edit
 import moneywallet.composeapp.generated.resources.schedule_history_edit_type_skip_next
-import moneywallet.composeapp.generated.resources.transfer_dest
-import moneywallet.composeapp.generated.resources.transfer_source
+import moneywallet.transactions_kit.generated.resources.transfer_dest
+import moneywallet.transactions_kit.generated.resources.transfer_source
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -91,9 +91,15 @@ fun EditTemplate(
                 ) {
                     val categoryText = if (item.amount is Amount.TransferAmount) {
                         if (item.amount.isIncome)
-                            stringResource(Res.string.transfer_source, item.otherAccountName ?: "")
+                            stringResource(
+                                moneywallet.transactions_kit.generated.resources.Res.string.transfer_source,
+                                item.otherAccountName ?: ""
+                            )
                         else
-                            stringResource(Res.string.transfer_dest, item.otherAccountName ?: "")
+                            stringResource(
+                                moneywallet.transactions_kit.generated.resources.Res.string.transfer_dest,
+                                item.otherAccountName ?: ""
+                            )
                     } else {
                         item.categoryName
                     }

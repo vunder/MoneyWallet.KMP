@@ -29,6 +29,7 @@ import kotlinx.io.readByteArray
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -98,7 +99,8 @@ open class TransactionEditViewModel(
     platform: Platform,
     private val receiptInfoServiceFactory: ReceiptInfoServiceFactory,
     private val memoProcessor: MemoProcessor,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    crashLogger: CrashLogger
 ) : TransactionEditViewModelBase(
     savedStateHandle,
     database,
@@ -107,7 +109,8 @@ open class TransactionEditViewModel(
     categoryUiModelFactory,
     splitDataModelFactory,
     contactsReader,
-    platform
+    platform,
+    crashLogger
 ) {
     private val eventsReceiver = EventsReceiver()
 

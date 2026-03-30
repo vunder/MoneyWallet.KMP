@@ -30,7 +30,6 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -56,7 +55,8 @@ class JVMBackupWorker(
     private val preferences: DatabasePreferenceAccessor,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    private val crashLogger: CrashLogger
 ) : Thread() {
     override fun run() {
         runBlocking {
@@ -123,6 +123,7 @@ class JVMBackupWorker(
                         fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
                         encryptedBackupPath,
                         syncEnabled = syncPreferences.syncEnabledFlow.first(),
+                        crashLogger,
                         performVacuum = true
                     )
                 ) {
@@ -220,7 +221,7 @@ class JVMBackupWorker(
                                 "Source" to "Send part timeout exception",
                                 "bytesTransferred" to e.bytesTransferred.toString()
                             )
-                            CrashesHelper.logError(e, properties)
+                            crashLogger.logError(e, properties)
                             file.delete()
 //                            finishWithError(wdb, work, "file-request.socket", e)
                             wrapper.cancelUploadSession(uploadSession.url)
@@ -242,7 +243,7 @@ class JVMBackupWorker(
                             "absSkipped" to absSkipped.toString(),
                             "sendErrorCount" to sendErrorCount.toString()
                         )
-                        CrashesHelper.logError(e, properties)
+                        crashLogger.logError(e, properties)
 
                         if (absSkipped != length && absSkipped > 0) {
                             position += length - absSkipped

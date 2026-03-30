@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
@@ -66,7 +67,8 @@ class ScheduledTransactionEditViewModel(
     platform: Platform,
     receiptInfoServiceFactory: ReceiptInfoServiceFactory,
     memoProcessor: MemoProcessor,
-    fileManager: FileManager
+    fileManager: FileManager,
+    crashLogger: CrashLogger
 ) : TransactionEditViewModel(
     savedStateHandle,
     database,
@@ -79,7 +81,8 @@ class ScheduledTransactionEditViewModel(
     platform,
     receiptInfoServiceFactory,
     memoProcessor,
-    fileManager
+    fileManager,
+    crashLogger
 ) {
     private val _scheduleType =
         savedStateHandle.getStateFlow("schedule-type", ScheduleType.Once.name)

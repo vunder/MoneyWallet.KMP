@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.JVMBackupWorker
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -27,7 +28,8 @@ class JVMBackupBackgroundJob(
     private val preferences: DatabasePreferenceAccessor,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    private val crashLogger: CrashLogger
 ) : BackupBackgroundJob {
     override fun cancelAllSingle() {
     }
@@ -49,7 +51,8 @@ class JVMBackupBackgroundJob(
             preferences = preferences,
             syncPreferences = syncPreferences,
             timeService = timeService,
-            fileManager = fileManager
+            fileManager = fileManager,
+            crashLogger = crashLogger
         ).start()
     }
 
@@ -67,7 +70,8 @@ class JVMBackupBackgroundJob(
             preferences = preferences,
             syncPreferences = syncPreferences,
             timeService = timeService,
-            fileManager = fileManager
+            fileManager = fileManager,
+            crashLogger = crashLogger
         ).start()
     }
 

@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.lint)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.jetbrainsKotlinSerialization)
 }
 
 kotlin {
@@ -16,15 +17,6 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
 
         androidResources.enable = true
-
-        withHostTestBuilder {
-        }
-
-        withDeviceTestBuilder {
-            sourceSetTreeName = "test"
-        }.configure {
-            instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        }
     }
 
     // For iOS targets, this is also where you should
@@ -65,6 +57,11 @@ kotlin {
 //                implementation(libs.lifecycle.runtime.compose)
 //                implementation(libs.kotlinx.coroutines.core)
 
+                implementation(libs.navigation.compose)
+
+                implementation(libs.koin.core)
+                implementation(libs.koin.compose.viewmodel)
+
                 // Third-party
                 implementation(libs.koalaplot.core)
                 implementation(libs.humanReadable)
@@ -85,19 +82,11 @@ kotlin {
             }
         }
 
-        getByName("androidDeviceTest") {
-            dependencies {
-                implementation(libs.androidx.runner)
-                implementation(libs.androidx.core)
-                implementation(libs.androidx.junit)
-            }
-        }
-
         iosMain {
             dependencies {
                 // Add iOS-specific dependencies here. This a source set created by Kotlin Gradle
                 // Plugin (KGP) that each specific iOS target (e.g., iosX64) depends on as
-                // part of KMP’s default source set hierarchy. Note that this source set depends
+                // part of KMPâ€™s default source set hierarchy. Note that this source set depends
                 // on common by default and will correctly pull the iOS artifacts of any
                 // KMP dependencies declared in commonMain.
             }
@@ -110,4 +99,8 @@ dependencies {
     commonMainImplementation(project(":database"))
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":uikit"))
+}
+
+compose.resources {
+    publicResClass = true
 }

@@ -19,12 +19,12 @@ import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper.logError
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
@@ -48,14 +48,17 @@ class ReportUpdateWorker(
     private val reportConfigLoader: ReportConfigLoader,
     private val reportEnumerator: ReportEnumerator,
     private val reportCalculatorFactory: ReportCalculatorFactory,
-    private val platform: Platform
+    private val platform: Platform,
+    private val crashLogger: CrashLogger
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         val language = appPreferenceAccessor.languageFlow.first()
         AppLanguageHelper.changeLanguage(
-            applicationContext,
-            language
-        ) { runBlocking { appPreferenceAccessor.setLanguage(it) } }
+            context = applicationContext,
+            lang = language,
+            onLanguageChange = { runBlocking { appPreferenceAccessor.setLanguage(it) } },
+            crashLogger = crashLogger
+        )
 
         val widgetId = inputData.getInt(AppWidgetManager.EXTRA_APPWIDGET_ID, 0)
         Log.d("", "ReportUpdateWorker.doWork with widgetId=$widgetId")
@@ -165,7 +168,7 @@ class ReportUpdateWorker(
                 stream = FileOutputStream(file)
                 bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
             } catch (e: FileNotFoundException) {
-                logError(e, "ReportUpdateWorker.saveImageToFile")
+                crashLogger.logError(e, "ReportUpdateWorker.saveImageToFile")
                 return Result.failure()
             }
         } finally {

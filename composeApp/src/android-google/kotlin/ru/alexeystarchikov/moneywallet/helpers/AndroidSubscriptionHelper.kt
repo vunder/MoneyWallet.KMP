@@ -16,6 +16,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.AndroidSubscriptionHelper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.SyncInfo
@@ -30,7 +31,8 @@ class AndroidSubscriptionHelper(
     private val purchaseService: ServerLicenseService,
     private val licenseService: LicenseService,
     private val authWrapper: AuthLayerWrapper,
-    private val scope: CoroutineScope
+    private val scope: CoroutineScope,
+    private val crashLogger: CrashLogger
 ) : AndroidSubscriptionHelper, Closeable {
     private var googleBillingClient: BillingClient? = null
     private var showProgressHandler: ((String) -> Unit)? = null

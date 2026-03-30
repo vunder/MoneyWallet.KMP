@@ -9,6 +9,7 @@ import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readString
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.ALL_MIGRATIONS
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -34,7 +35,8 @@ object DatabaseHelper {
 
     suspend fun checkDatabase(
         databaseFileFullPath: Path,
-        databaseBuilderFactory: () -> RoomDatabase.Builder<MoneyWalletDatabaseInternal>
+        databaseBuilderFactory: () -> RoomDatabase.Builder<MoneyWalletDatabaseInternal>,
+        crashLogger: CrashLogger
     ): Error {
         SystemFileSystem.source(databaseFileFullPath).use {
             val header = it.buffered().readString(15)
@@ -85,7 +87,7 @@ object DatabaseHelper {
                     ALL_MIGRATIONS.filter { migration -> version == 0 || migration.startVersion >= version }
                 for (migration in migrations) {
                     if ((version == 0 || migration.startVersion >= version) && error == Error.NoError) {
-                        val stepResult = runMigration(migration, sqliteConnection)
+                        val stepResult = runMigration(migration, sqliteConnection, crashLogger)
                         if (!stepResult) {
                             error = Error.RunMigration
                             break
@@ -108,7 +110,7 @@ object DatabaseHelper {
                     db.close()
                     error = Error.NoError
                 } catch (exception: Exception) {
-                    CrashesHelper.logError(
+                    crashLogger.logError(
                         exception,
                         "DatabaseHelper.checkDatabase",
                         mutableMapOf(
@@ -123,7 +125,11 @@ object DatabaseHelper {
         }
     }
 
-    private fun runMigration(migration: Migration, database: SQLiteConnection): Boolean {
+    private fun runMigration(
+        migration: Migration,
+        database: SQLiteConnection,
+        crashLogger: CrashLogger
+    ): Boolean {
         database.execSQL("BEGIN TRANSACTION")
         return try {
             migration.migrate(database)
@@ -133,7 +139,7 @@ object DatabaseHelper {
             val properties = mutableMapOf(
                 "migration" to "${migration.startVersion}-${migration.endVersion}"
             )
-            CrashesHelper.logError(error, "runMigration", properties)
+            crashLogger.logError(error, "runMigration", properties)
             database.execSQL("ROLLBACK TRANSACTION")
             false
         }
@@ -148,6 +154,7 @@ object DatabaseHelper {
         databaseCopyFile: Path,
         outputFilePath: Path,
         syncEnabled: Boolean,
+        crashLogger: CrashLogger,
         performVacuum: Boolean = true
     ): Boolean {
         // Preparing database file
@@ -156,7 +163,8 @@ object DatabaseHelper {
             reportEnumerator,
             storageProvider,
             preferencesToBack,
-            database.optionDao
+            database.optionDao,
+            crashLogger
         )
         if (performVacuum) {
             Log.d("db helper", "prepare: vacuum")
@@ -181,7 +189,7 @@ object DatabaseHelper {
                 BundledSQLiteDriver().open(databaseCopyFile.toString()).use { it.disableSync() }
                 Log.d("db helper", "prepare: disableSync finish")
             } catch (e: Exception) {
-                CrashesHelper.logError(
+                crashLogger.logError(
                     e,
                     "DatabaseHelper.prepareDatabaseBackup.deprovision"
                 )
@@ -208,7 +216,7 @@ object DatabaseHelper {
             Log.d("db helper", "prepare: finish")
             true
         } catch (e: Exception) {
-            CrashesHelper.logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
+            crashLogger.logError(e, "DatabasePreferenceFragment.prepareDatabaseBackup")
             SystemFileSystem.delete(outputFilePath)
             false
         }

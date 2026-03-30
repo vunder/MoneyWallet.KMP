@@ -6,8 +6,12 @@ import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
 import ru.alexeystarchikov.moneywallet.AndroidApp
+import ru.alexeystarchikov.moneywallet.CrashLogger
 
-class GoogleScanQrCodeLauncher(private val context: Context) : ScanQrCodeLauncher {
+class GoogleScanQrCodeLauncher(
+    private val context: Context,
+    private val crashLogger: CrashLogger
+) : ScanQrCodeLauncher {
     override fun startScanQrCode() {
         val options = GmsBarcodeScannerOptions.Builder()
             .setBarcodeFormats(
@@ -17,7 +21,7 @@ class GoogleScanQrCodeLauncher(private val context: Context) : ScanQrCodeLaunche
             )
             .build()
         if (((context as? AndroidApp)?.activity as? FragmentActivity) == null) {
-            CrashesHelper.d(
+            crashLogger.d(
                 "GoogleScanQrCodeLauncher.startScanQrCode",
                 "Necessary activity is null",
                 mapOf(
@@ -32,6 +36,6 @@ class GoogleScanQrCodeLauncher(private val context: Context) : ScanQrCodeLaunche
         }
         val activity = context.activity as FragmentActivity
         val scanner = GmsBarcodeScanning.getClient(activity, options)
-        GmsCodeScannerWrapper(activity, scanner).start()
+        GmsCodeScannerWrapper(activity, scanner, crashLogger).start()
     }
 }

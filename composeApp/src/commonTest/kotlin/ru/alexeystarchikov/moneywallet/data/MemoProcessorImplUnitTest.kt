@@ -7,11 +7,11 @@ import dev.mokkery.mock
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.atTime
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.template_date
-import moneywallet.composeapp.generated.resources.template_day
-import moneywallet.composeapp.generated.resources.template_time
-import moneywallet.composeapp.generated.resources.template_year
+import moneywallet.transactions_kit.generated.resources.Res
+import moneywallet.transactions_kit.generated.resources.template_date
+import moneywallet.transactions_kit.generated.resources.template_day
+import moneywallet.transactions_kit.generated.resources.template_time
+import moneywallet.transactions_kit.generated.resources.template_year
 import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
 import kotlin.test.BeforeTest
 import kotlin.test.Test

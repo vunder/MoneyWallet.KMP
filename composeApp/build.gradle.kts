@@ -536,8 +536,10 @@ dependencies {
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
     commonMainImplementation(project(":uikit"))
+    commonMainImplementation(project(":transactions-kit"))
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":loanCalculator"))
+    commonMainImplementation(project(":projection"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
     // For ui tests

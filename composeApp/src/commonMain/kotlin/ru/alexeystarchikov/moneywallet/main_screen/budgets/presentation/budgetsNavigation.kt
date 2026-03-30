@@ -18,10 +18,11 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_categories
 import moneywallet.composeapp.generated.resources.budget_projects
 import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetDetailsViewModel
@@ -106,7 +107,7 @@ fun NavGraphBuilder.budgetsNavigation(
     dialog<BudgetRoutes.Delete> { backStackEntry ->
         val route = backStackEntry.toRoute<BudgetRoutes.Delete>()
         if (route.budgetId.isEmpty()) {
-            CrashesHelper.logError(
+            koinInject<CrashLogger>().logError(
                 Throwable("budgetId is null or empty, ${route.budgetName}"),
                 "Navigation.budget-delete"
             )

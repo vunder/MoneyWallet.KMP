@@ -12,13 +12,14 @@ import com.huawei.hms.location.LocationRequest
 import com.huawei.hms.location.LocationResult
 import com.huawei.hms.location.LocationServices
 import com.huawei.hms.location.LocationSettingsRequest
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 
 class LocationObserverImpl(
     context: Context,
-    checkLastKnowLocation: Boolean = true
-) : LocationObserver(context, checkLastKnowLocation) {
+    checkLastKnowLocation: Boolean = true,
+    crashLogger: CrashLogger
+) : LocationObserver(context, checkLastKnowLocation, crashLogger) {
     private val fusedLocationProviderClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(context)
 
@@ -36,11 +37,11 @@ class LocationObserverImpl(
                                 "Source" to "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation_ApiException",
                                 "statusCode" to it.statusCode.toString(),
                             ).apply { fillOSProperties(context) }
-                            CrashesHelper.logError(it, properties)
+                            crashLogger.logError(it, properties)
                         }
                     }
 
-                    else -> CrashesHelper.logError(
+                    else -> crashLogger.logError(
                         it,
                         "HuaweiLocationObserver.fusedLocationProviderClient.getLastLocation"
                     )
@@ -80,14 +81,14 @@ class LocationObserverImpl(
                         Looper.getMainLooper()
                     )
                     .addOnFailureListener {
-                        CrashesHelper.logError(
+                        crashLogger.logError(
                             it,
                             "HuaweiLocationObserver.fusedLocationProviderClient.requestLocationUpdates"
                         )
                     }
             }
             .addOnFailureListener {
-                CrashesHelper.logError(
+                crashLogger.logError(
                     it,
                     "HuaweiLocationObserver.settingsClient.checkLocationSettings"
                 )
@@ -99,7 +100,7 @@ class LocationObserverImpl(
             .removeLocationUpdates(locationCallback)
             .addOnFailureListener {
                 if (it !is ApiException || (it.statusCode != 10104 && it.statusCode != 10804)) //NO_MATCHED_CALLBACK for SDK and Service
-                    CrashesHelper.logError(
+                    crashLogger.logError(
                         it,
                         "HuaweiLocationObserver.fusedLocationProviderClient.removeLocationUpdates"
                     )

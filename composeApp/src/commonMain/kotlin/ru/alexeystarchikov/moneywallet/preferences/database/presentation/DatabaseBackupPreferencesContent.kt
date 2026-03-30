@@ -67,7 +67,7 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -101,6 +101,7 @@ fun DatabaseBackupPreferencesContent() {
         val fileManager = koinInject<FileManager>()
         val appServices = koinInject<AppServices>()
         val syncPreferences = koinInject<SynchronizationPreferenceAccessor>()
+        val crashLogger = koinInject<CrashLogger>()
         val snackbar = LocalSnackbarHostState.current
 
         BackupDialog(
@@ -119,7 +120,8 @@ fun DatabaseBackupPreferencesContent() {
                             fileManager = fileManager,
                             appServices = appServices,
                             syncEnabled = syncPreferences.syncEnabledFlow.first(),
-                            launchScope = coroutineScope
+                            launchScope = coroutineScope,
+                            crashLogger = crashLogger
                         ) { error ->
                             coroutineScope.launch {
                                 snackbar.showSnackbar(
@@ -344,6 +346,7 @@ private suspend fun backupToOtherApp(
     appServices: AppServices,
     syncEnabled: Boolean,
     launchScope: CoroutineScope,
+    crashLogger: CrashLogger,
     onError: (String) -> Unit
 ) {
     val backupFolder = fileManager.getBackupsFolder()
@@ -385,6 +388,7 @@ private suspend fun backupToOtherApp(
             fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
             outfile,
             syncEnabled = syncEnabled,
+            crashLogger = crashLogger,
             performVacuum = true
         )
         if (!prepared) {
@@ -392,7 +396,7 @@ private suspend fun backupToOtherApp(
             return
         }
     } catch (e: Exception) {
-        CrashesHelper.logError(e, "DatabasePreferenceFragment.backupToOtherApp")
+        crashLogger.logError(e, "DatabasePreferenceFragment.backupToOtherApp")
         onError(e.message ?: e.toString())
         return
     }

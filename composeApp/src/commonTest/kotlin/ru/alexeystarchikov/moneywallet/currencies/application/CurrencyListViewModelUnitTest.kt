@@ -5,8 +5,8 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
-import dev.mokkery.matcher.matching
 import dev.mokkery.mock
+import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.emptyFlow
@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel
@@ -41,6 +42,7 @@ class CurrencyListViewModelUnitTest {
     private lateinit var currencyInfoRepoMock: CurrencyInfoRepository
     private lateinit var dashboardTotalsMock: DashboardTotalsStorage
     private lateinit var platformMock: Platform
+    private lateinit var crashLoggerMock: CrashLogger
     private lateinit var sut: CurrencyListViewModel
 
     private val testMainCurrency = Currency(isoCode = "main", isMain = true)
@@ -73,12 +75,16 @@ class CurrencyListViewModelUnitTest {
         platformMock = mock {
             every { getShortMonthNames() } returns (1..12).map { it.toString() }
         }
+        crashLoggerMock = mock {
+            every { logError(any<Throwable>(), any<String>()) } returns Unit
+        }
 
         sut = CurrencyListViewModel(
             dbMock,
             currencyInfoRepoMock,
             dashboardTotalsMock,
-            platformMock
+            platformMock,
+            crashLoggerMock
         )
     }
 
@@ -88,7 +94,7 @@ class CurrencyListViewModelUnitTest {
 
         sut.refreshCurrencyRate(testCurrencyModel.copy(isoCode = "foo")).join()
 
-        verifySuspend { currencyInfoRepoMock.getCurrencyRate("foo", "main") }
+        verify { currencyInfoRepoMock.getCurrencyRate("foo", "main") }
     }
 
     @Test

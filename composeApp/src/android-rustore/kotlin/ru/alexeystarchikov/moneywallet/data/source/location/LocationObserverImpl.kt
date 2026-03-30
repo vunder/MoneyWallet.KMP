@@ -5,11 +5,13 @@ import android.content.Context
 import android.location.Location
 import android.os.Looper
 import com.google.android.gms.location.*
+import ru.alexeystarchikov.moneywallet.CrashLogger
 
 class LocationObserverImpl(
     context: Context,
-    checkLastKnowLocation: Boolean = true
-) : LocationObserver(context, checkLastKnowLocation) {
+    checkLastKnowLocation: Boolean = true,
+    crashLogger: CrashLogger
+) : LocationObserver(context, checkLastKnowLocation, crashLogger) {
     private val locationProvider = LocationServices.getFusedLocationProviderClient(context)
 
     @SuppressLint("MissingPermission")

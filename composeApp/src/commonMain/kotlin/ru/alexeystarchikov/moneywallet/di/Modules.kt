@@ -14,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
-import ru.alexeystarchikov.moneywallet.accounts.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.AnalyticsPreferenceAccessorImpl
@@ -60,7 +59,6 @@ import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.getPlatform
-import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -92,7 +90,6 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
-import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
@@ -170,7 +167,8 @@ val sharedModule = module {
             dataStoreFactory = get(),
             timeService = get(),
             connectivity = get(),
-            paymentService = get()
+            paymentService = get(),
+            crashLogger = get()
         )
     }
     factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
@@ -213,7 +211,6 @@ val viewModelsModule = module {
     // Accounts
     viewModelOf(::AccountListViewModel)
     viewModelOf(::AccountGroupListViewModel)
-    viewModelOf(::AccountProjectionViewModel)
     viewModelOf(::AccountDetailsViewModel)
     viewModelOf(::CategorySelectViewModel)
     viewModelOf(::AccountEditViewModel)
@@ -269,21 +266,19 @@ val viewModelsModule = module {
             get(),
             get(),
             get(),
-            getAll(),
+            getAll<PreferenceBackupRestore>(),
+            get(),
             get(),
             get()
         )
     }
 
-    viewModelOf(::LoanCalculatorViewModel)
     // Budgets
     viewModelOf(::BudgetsViewModel)
     viewModelOf(::BudgetDetailsViewModel)
     viewModelOf(::BudgetEditViewModel)
     // Transactions list
     viewModelOf(::TransactionsListViewModel)
-    // Projection
-    viewModelOf(::ProjectionViewModel)
 
     viewModelOf(::ApplicationAppearanceViewModel)
 }
@@ -313,7 +308,8 @@ val sharedCloudBackupModule = module {
             storageProvider = get(),
             syncPreferences = get(),
             preferencesToBackup = getAll(),
-            platform = get()
+            platform = get(),
+            crashLogger = get()
         )
     }.bind<DatabaseBackupProcessor>()
 }

@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -62,7 +61,8 @@ class IOSBackupWorker(
     private val preferences: DatabasePreferenceAccessor,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
-    private val fileManager: FileManager
+    private val fileManager: FileManager,
+    private val crashLogger: CrashLogger
 ) {
     suspend fun processWork(wdb: IWorkDatabase, work: Work) {
 //        if (database.openHelper.readableDatabase.inTransaction())
@@ -129,6 +129,7 @@ class IOSBackupWorker(
                         fileManager.getDatabasePath("dbBackup_${Uuid.new()}.sqlite"),
                         encryptedBackupPath,
                         syncEnabled = syncPreferences.syncEnabledFlow.first(),
+                        crashLogger,
                         performVacuum = true
                     )
                 ) {
@@ -234,7 +235,7 @@ class IOSBackupWorker(
                                         "Source" to "Send part timeout exception",
 //                                "bytesTransferred" to e.bytesTransferred.toString()
                                     )
-                                    CrashesHelper.logError(e, properties)
+                                    crashLogger.logError(e, properties)
                                     SystemFileSystem.delete(Path(filePath))
 //                            finishWithError(wdb, work, "file-request.socket", e)
                                     wrapper.cancelUploadSession(uploadSession.url)
@@ -253,7 +254,7 @@ class IOSBackupWorker(
                                     "fileLength" to fileLength.toString(),
                                     "sendErrorCount" to sendErrorCount.toString()
                                 )
-                                CrashesHelper.logError(e, properties)
+                                crashLogger.logError(e, properties)
 
                                 ++sendErrorCount
                                 if (sendErrorCount >= 4) {

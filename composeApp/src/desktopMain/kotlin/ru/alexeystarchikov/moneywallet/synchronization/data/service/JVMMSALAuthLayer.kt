@@ -15,8 +15,8 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
-import ru.alexeystarchikov.moneywallet.helpers.CrashesHelper
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import java.net.URI
@@ -28,7 +28,8 @@ class JVMMSALAuthLayer(
     name: String,
     scopes: Array<String>,
     timeService: TimeService,
-    dataStoreFactory: DataStoreFactory
+    dataStoreFactory: DataStoreFactory,
+    private val crashLogger: CrashLogger
 ) : AuthLayerBase(name, scopes, timeService) {
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
@@ -72,7 +73,7 @@ class JVMMSALAuthLayer(
                 else
                     resetState()
             } catch (ex: Throwable) {
-                CrashesHelper.logError(ex, "JVMMSALAuthLayer.doSignin->Interactive")
+                crashLogger.logError(ex, "JVMMSALAuthLayer.doSignin->Interactive")
                 resetState()
             }
         } else {
@@ -108,7 +109,7 @@ class JVMMSALAuthLayer(
                     else
                         resetState()
                 } else {
-                    CrashesHelper.logError(
+                    crashLogger.logError(
                         ex,
                         "JVMMSALAuthLayer.doSignin->Silent(not MsalException)"
                     )
@@ -160,7 +161,7 @@ class JVMMSALAuthLayer(
         if (this is com.microsoft.aad.msal4j.MsalInteractionRequiredException) {
             properties["reason"] = this.reason().name
         }
-        CrashesHelper.logError(this, properties)
+        crashLogger.logError(this, properties)
     }
 
     @OptIn(ExperimentalEncodingApi::class)
