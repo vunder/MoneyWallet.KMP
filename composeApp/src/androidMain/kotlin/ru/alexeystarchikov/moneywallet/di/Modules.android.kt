@@ -139,7 +139,7 @@ val mobileServicesModule = module {
             get()
         )
     }
-        .bind<ru.alexeystarchikov.moneywallet.data.source.location.LocationObserver>()
+        .bind<ru.alexeystarchikov.moneywallet.locationikit.LocationObserver>()
         .bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
     singleOf(::ApplicationUpdateChecker).bind<AppUpdateCheck>()
 }

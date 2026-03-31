@@ -14,6 +14,7 @@ import com.huawei.hms.location.LocationServices
 import com.huawei.hms.location.LocationSettingsRequest
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
+import ru.alexeystarchikov.moneywallet.locationikit.LocationObserver
 
 class LocationObserverImpl(
     context: Context,

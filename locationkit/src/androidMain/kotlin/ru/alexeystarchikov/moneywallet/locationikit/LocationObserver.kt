@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.data.source.location
+package ru.alexeystarchikov.moneywallet.locationikit
 
 import android.Manifest
 import android.content.Context
@@ -10,14 +10,14 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onSubscription
 import ru.alexeystarchikov.moneywallet.CrashLogger
-import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
+import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import java.util.concurrent.atomic.AtomicBoolean
 
 abstract class LocationObserver(
     protected val context: Context,
     override var checkLastKnowLocation: Boolean,
     protected val crashLogger: CrashLogger
-) : ru.alexeystarchikov.moneywallet.domain.LocationObserver {
+) : LocationObserver {
     private var location: Location? = null
     private var temporaryValue = false
     private val tracking = AtomicBoolean(false)
@@ -61,10 +61,10 @@ abstract class LocationObserver(
                     accuracy = this.location!!.accuracy.toDouble(),
                     verticalAccuracyMeters = if (this.location!!.hasVerticalAccuracy()) this.location!!.verticalAccuracyMeters.toDouble() else null,
                     source = when (this.location!!.provider) {
-                        LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite.toString()
-                        LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular.toString()
-                        "fused" -> LocationSourceEnum.Unknown.toString()
-                        else -> LocationSourceEnum.Unknown.toString()
+                        LocationManager.GPS_PROVIDER -> "Satellite"//LocationSourceEnum.Satellite.toString()
+                        LocationManager.NETWORK_PROVIDER -> "Cellular"//LocationSourceEnum.Cellular.toString()
+                        "fused" -> "Unknown"//LocationSourceEnum.Unknown.toString()
+                        else -> "Unknown"//LocationSourceEnum.Unknown.toString()
                     }
                 )
             )

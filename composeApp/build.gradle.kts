@@ -536,6 +536,7 @@ dependencies {
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
     commonMainImplementation(project(":uikit"))
+    commonMainImplementation(project(":locationkit"))
     commonMainImplementation(project(":transactions-kit"))
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":loanCalculator"))

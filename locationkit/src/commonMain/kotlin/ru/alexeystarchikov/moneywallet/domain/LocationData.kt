@@ -1,6 +1,4 @@
-package ru.alexeystarchikov.moneywallet.transaction_edit.domain
-
-import ru.alexeystarchikov.moneywallet.models.TransactionLocation
+package ru.alexeystarchikov.moneywallet.domain
 
 sealed interface LocationData {
     data object NoLocation : LocationData
@@ -26,15 +24,6 @@ sealed interface LocationData {
             acc = location.accuracy,
             altAcc = location.verticalAccuracyMeters,
             source = location.source
-        )
-
-        fun from(location: TransactionLocation) = Value(
-            lat = location.latitude,
-            lon = location.longitude,
-            alt = location.altitude,
-            acc = location.accuracy,
-            altAcc = location.altitudeAccuracy,
-            source = location.locationSource?.name
         )
     }
 }

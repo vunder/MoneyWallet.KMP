@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.data.source.location
+package ru.alexeystarchikov.moneywallet.locationikit
 
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
@@ -17,18 +17,19 @@ import platform.darwin.NSObject
 import platform.darwin.dispatch_get_main_queue
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.Location
-import ru.alexeystarchikov.moneywallet.models.LocationSourceEnum
+import ru.alexeystarchikov.moneywallet.domain.LocationObserver
+import kotlin.concurrent.atomics.AtomicBoolean
 import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 @OptIn(ExperimentalAtomicApi::class, ExperimentalForeignApi::class)
-class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObserver {
+internal class IOSLocationObserver : LocationObserver {
     private val locationManager = CLLocationManager().apply {
         desiredAccuracy = kCLLocationAccuracyBestForNavigation
         pausesLocationUpdatesAutomatically = false
         distanceFilter = kCLDistanceFilterNone
     }
     private var temporaryValue = false
-    private val tracking = kotlin.concurrent.atomics.AtomicBoolean(false)
+    private val tracking = AtomicBoolean(false)
     private val _locationFlow = MutableSharedFlow<Location?>(1)
     private var _subscribers = 0
     private var _checkLastKnowLocation = false
@@ -77,7 +78,7 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
                         altitude = it.altitude,
                         accuracy = it.courseAccuracy,
                         verticalAccuracyMeters = it.verticalAccuracy,
-                        source = LocationSourceEnum.Satellite.toString()
+                        source = "Satellite"//LocationSourceEnum.Satellite.toString()
                     )
                 )
             } ?: run {
@@ -103,7 +104,7 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
                                 altitude = location.altitude,
                                 accuracy = location.horizontalAccuracy,
                                 verticalAccuracyMeters = location.verticalAccuracy,
-                                source = LocationSourceEnum.Satellite.toString(),
+                                source = "Satellite"//LocationSourceEnum.Satellite.toString(),
 //                    source = when (this.location!!.provider) {
 //                        LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite.toString()
 //                        LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular.toString()
@@ -149,7 +150,7 @@ class IOSLocationObserver : ru.alexeystarchikov.moneywallet.domain.LocationObser
                             altitude = location.altitude,
                             accuracy = location.horizontalAccuracy,
                             verticalAccuracyMeters = location.verticalAccuracy,
-                            source = LocationSourceEnum.Satellite.toString(),
+                            source = "Satellite"//LocationSourceEnum.Satellite.toString(),
 //                    source = when (this.location!!.provider) {
 //                        LocationManager.GPS_PROVIDER -> LocationSourceEnum.Satellite.toString()
 //                        LocationManager.NETWORK_PROVIDER -> LocationSourceEnum.Cellular.toString()

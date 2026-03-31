@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.domain
 
-import androidx.compose.runtime.Immutable
+//import androidx.compose.runtime.Immutable
 
-@Immutable
+//@Immutable
 data class Location(
     val latitude: Double,
     val longitude: Double,

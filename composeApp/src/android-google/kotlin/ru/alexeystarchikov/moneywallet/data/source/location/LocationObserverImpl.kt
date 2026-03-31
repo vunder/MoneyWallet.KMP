@@ -6,6 +6,7 @@ import android.location.Location
 import android.os.Looper
 import com.google.android.gms.location.*
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.locationikit.LocationObserver
 
 class LocationObserverImpl(
     context: Context,

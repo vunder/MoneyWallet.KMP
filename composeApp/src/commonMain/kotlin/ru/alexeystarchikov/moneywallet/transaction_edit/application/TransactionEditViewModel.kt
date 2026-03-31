@@ -37,12 +37,16 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.domain.LocationData
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.convert
+import ru.alexeystarchikov.moneywallet.domain.toLocationData
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.toLocationData
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -70,7 +74,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.Id
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
@@ -83,7 +86,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convertToString
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toImageData
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -782,7 +784,7 @@ ${item.name}"""
                 if (!duplicate) {
                     savedStateHandle["location-data"] =
                         (database.transactionDao.getLocation(transaction.id)
-                            ?.let { LocationData.from(it) }
+                            ?.let { it.toLocationData() }
                             ?: LocationData.NoLocation).convert()
 
                     savedStateHandle["images"] =

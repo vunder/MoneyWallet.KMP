@@ -45,7 +45,6 @@ import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.data.source.location.JVMLocationObserver
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
@@ -61,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.JVMScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
+import ru.alexeystarchikov.moneywallet.locationikit.locationKitModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.measure.MeasureSdk
@@ -85,7 +85,6 @@ actual val platformModule = module {
     singleOf(::JVMCustomReportStorageProvider).bind<CustomReportStorageProvider>()
     factoryOf(::JVMWidgetHelper).bind<WidgetHelper>()
     factoryOf(::JVMBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
-    factoryOf(::JVMLocationObserver).bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
     factoryOf(::JVMScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
     factoryOf(::JVMAppTracerConfigurator).bind<AppTracerConfigurator>()
     factoryOf(::JVMSystemContactsProvider).bind<SystemContactsProvider>()
@@ -156,6 +155,7 @@ actual val platformModule = module {
     factoryOf(::JVMPermissionsController).bind<PermissionsController>()
     singleOf(::AppUpdateCheck)
     singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
+    includes(locationKitModule)
 }
 
 actual val databaseModule = module {
