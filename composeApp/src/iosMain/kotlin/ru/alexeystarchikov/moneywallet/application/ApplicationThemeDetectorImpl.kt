@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.application
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
 
 class ApplicationThemeDetectorImpl : ApplicationThemeDetector {
@@ -16,5 +16,5 @@ object IOSThemeDetector {
         flow.tryEmit(value)
     }
 
-    val isDarkFlow = flow.asSharedFlow()
+    val isDarkFlow = flow.distinctUntilChanged()
 }
