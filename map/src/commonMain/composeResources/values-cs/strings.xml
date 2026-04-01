@@ -1,0 +1,5 @@
+<resources>
+    <string name="transactions_on_map">Transakce na mapě</string>
+    <string name="transactions_on_map_markers">Markery</string>
+    <string name="transactions_on_map_heatmap">Teplotní mapa</string>
+</resources>

@@ -33,8 +33,11 @@ import kotlinx.datetime.format.byUnicodePattern
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.domain.LocationData
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.convert
+import ru.alexeystarchikov.moneywallet.domain.toLocationData
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
@@ -44,9 +47,6 @@ import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.LocationData
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convert
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toLocationData
 
 @OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class, FlowPreview::class)
 @Stable

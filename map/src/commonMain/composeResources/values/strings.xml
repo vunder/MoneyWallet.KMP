@@ -1,0 +1,5 @@
+<resources>
+    <string name="transactions_on_map">Transactions on Map</string>
+    <string name="transactions_on_map_markers">Markers</string>
+    <string name="transactions_on_map_heatmap">Heatmap</string>
+</resources>

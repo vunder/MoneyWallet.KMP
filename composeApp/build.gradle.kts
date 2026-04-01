@@ -541,6 +541,7 @@ dependencies {
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":loanCalculator"))
     commonMainImplementation(project(":projection"))
+    commonMainImplementation(project(":map"))
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
 
     // For ui tests
