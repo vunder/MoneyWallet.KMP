@@ -2,6 +2,9 @@ package ru.alexeystarchikov.moneywallet
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.window.ComposeUIViewController
+import kotlinx.cinterop.CPointer
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.staticCFunction
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +18,11 @@ import me.kosert.flowbus.GlobalBus
 import org.koin.compose.koinInject
 import org.koin.core.qualifier.named
 import platform.AppTrackingTransparency.ATTrackingManager
+import platform.Foundation.NSException
+import platform.Foundation.NSSetUncaughtExceptionHandler
+import platform.Foundation.NSUncaughtExceptionHandler
 import platform.Foundation.NSUserDefaults
+import ru.alexeystarchikov.moneywallet.application.AppTracker
 import ru.alexeystarchikov.moneywallet.application.requestAppTracking
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
@@ -27,13 +34,29 @@ import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import kotlin.experimental.ExperimentalNativeApi
 
-@OptIn(DelicateCoroutinesApi::class)
+@OptIn(DelicateCoroutinesApi::class, ExperimentalNativeApi::class, ExperimentalForeignApi::class)
 fun MainViewController() = ComposeUIViewController(
     configure = {
         initKoin()
     }
 ) {
+    setUnhandledExceptionHook { exception ->
+        AppTracker.trackErrorWithMeasure(
+            exception,
+            mapOf("Source" to "setUnhandledExceptionHook"),
+            "setUnhandledExceptionHook"
+        )
+        terminateWithUnhandledException(exception)
+    }
+    val handler: CPointer<NSUncaughtExceptionHandler> = staticCFunction { nsException ->
+        nsException?.let {
+            nsUncaughtExceptionHandler(it, mapOf("Source" to "NSSetUncaughtExceptionHandler"))
+        }
+    }
+    NSSetUncaughtExceptionHandler(handler)
+
     val appPrefs = koinInject<ApplicationPreferenceAccessor>()
     runBlocking {
         val language = appPrefs.languageFlow.first()
@@ -133,3 +156,5 @@ fun MainViewController() = ComposeUIViewController(
 
     App()
 }
+
+lateinit var nsUncaughtExceptionHandler: (exception: NSException, attributes: Map<String, String>) -> Unit

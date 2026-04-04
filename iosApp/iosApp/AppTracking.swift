@@ -78,7 +78,15 @@ func registerAppTracking() {
             collectStackTraces: true
         )
         Measure.trackBugReport(description: description, attributes: attrs)
+        Measure.trackException(NSException(name: NSExceptionName(error.message ?? "exception"), reason: error.description()), attributes: attrs, collectStackTraces: true)
     })
+    MainViewControllerKt.nsUncaughtExceptionHandler = { (exception: NSException, attributes: [String: String]) -> Void in
+        var attrs: [String: AttributeValue] = [:]
+        for (key, value) in attributes {
+            attrs[key] = AttributeValue.string(value)
+        }
+        Measure.trackException(exception, attributes: attrs, collectStackTraces: true)
+    }
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         print("TrackScreenWithMeasure \(name)")
         var attrs: [String: AttributeValue] = [:]
