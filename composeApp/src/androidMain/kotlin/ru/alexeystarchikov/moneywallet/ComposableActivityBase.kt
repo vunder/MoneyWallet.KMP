@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet
 
 import android.content.Context
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.MenuItem
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
 import org.koin.compose.koinInject
+import ru.alexeystarchikov.moneywallet.application.AndroidThemeDetector
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.AppLanguageHelper
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
@@ -31,6 +33,7 @@ abstract class ComposableActivityBase : FragmentActivity() {
 
 //        WindowCompat.enableEdgeToEdge(window)
 //        WindowCompat.setDecorFitsSystemWindows(window, false)
+        AndroidThemeDetector.setIsDark(this.resources.configuration.uiMode == Configuration.UI_MODE_NIGHT_YES)
 
         onSettingContent(savedInstanceState)
 
@@ -70,6 +73,11 @@ abstract class ComposableActivityBase : FragmentActivity() {
             return true
         }
         return super.onOptionsItemSelected(item)
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AndroidThemeDetector.setIsDark(newConfig.uiMode == Configuration.UI_MODE_NIGHT_YES)
     }
 
     protected open fun onSettingContent(savedInstanceState: Bundle?) {}

@@ -42,6 +42,7 @@ import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
 import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
+import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
@@ -59,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
 import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
@@ -114,6 +116,8 @@ actual val platformModule = module {
     singleOf(::AndroidScheduledTransactionsNotifier).bind<ScheduledTransactionsNotifier>()
     singleOf(::AndroidDatabaseMaintenanceNotifier).bind<DatabaseMaintenanceNotifier>()
     singleOf(::AndroidDatabaseBackupNotifier).bind<DatabaseBackupNotifier>()
+
+    singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
 
     includes(androidModule)
 }

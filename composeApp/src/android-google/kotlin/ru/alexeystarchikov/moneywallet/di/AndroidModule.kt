@@ -14,5 +14,4 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentSer
 val androidModule = module {
     factoryOf(::GooglePaymentService).bind<PaymentService>()
     factoryOf(::GoogleScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
-    singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
 }
