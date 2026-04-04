@@ -157,7 +157,7 @@ kotlin {
             linkerOpts.add("-lsqlite3")
         }
         iosTarget.swiftPackageConfig(cinteropName = "cinterop") {
-            minIos = "16.0"
+            minIos = libs.versions.ios.version.min.get()
             dependency {
                 remotePackageVersion(
                     url = URI("https://github.com/AzureAD/microsoft-authentication-library-for-objc"),

@@ -1,7 +1,12 @@
+import io.github.frankois944.spmForKmp.swiftPackageConfig
+
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.android.lint)
+    alias(libs.plugins.composeMultiplatform)
+    alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.spmForKmp)
 }
 
 kotlin {
@@ -37,6 +42,9 @@ kotlin {
     ).forEach { iosTarget ->
         iosTarget.binaries.framework {
             baseName = xcfName
+        }
+        iosTarget.swiftPackageConfig(cinteropName = "cinterop") {
+            minIos = libs.versions.ios.version.min.get()
         }
     }
 

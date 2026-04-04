@@ -4,6 +4,7 @@ agp = "8.13.2"
 android-compileSdk = "36"
 android-minSdk = "26"
 android-targetSdk = "36"
+ios-version-min = "16.0"
 
 # Android
 activity-ktx = "1.13.0"
