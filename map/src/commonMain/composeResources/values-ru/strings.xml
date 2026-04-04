@@ -3,4 +3,7 @@
     <string name="transactions_on_map">Платежи на карте</string>
     <string name="transactions_on_map_markers">Маркеры</string>
     <string name="transactions_on_map_heatmap">Тепловая карта</string>
+
+    <string name="dialog_ok">OK</string>
+    <string name="dialog_cancel">Отмена</string>
 </resources>

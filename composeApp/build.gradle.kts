@@ -13,11 +13,7 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 
-//    alias(libs.plugins.jetbrainsKotlin)
-    alias(libs.plugins.jetbrainsKotlinParcelize)
     alias(libs.plugins.jetbrainsKotlinSerialization)
-    id("kotlin-parcelize")
-//    id("androidx.navigation.safeargs")
     alias(libs.plugins.ksp)
     alias(libs.plugins.buildKonfig)
     alias(libs.plugins.spmForKmp)
@@ -301,7 +297,6 @@ kotlin {
             implementation(libs.connectivity.http)
             implementation(libs.msal4j)
             implementation(libs.cryptography.jdk)
-            implementation(libs.jxmapviewer2)
             implementation(libs.jSystemThemeDetector)
 
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
@@ -553,33 +548,28 @@ dependencies {
 
     //Google
     googleImplementation(libs.play.services.base)
-    googleImplementation(libs.play.services.maps)
     googleImplementation(libs.play.services.basement)
     googleImplementation(libs.play.services.location)
     googleImplementation(libs.billingclient.billing.ktx)
     googleImplementation(libs.play.services.code.scanner)
     googleImplementation(libs.play.app.update.ktx)
     googleImplementation(libs.play.review.ktx)
-    googleImplementation(libs.maps.compose)
-    googleImplementation(libs.maps.compose.util)
+    googleImplementation(project(":map-google"))
     //RuStore
 //    rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.review)
     rustoreImplementation(libs.play.services.code.scanner)
-    rustoreImplementation(libs.play.services.maps)
     rustoreImplementation(libs.play.services.location)
     rustoreImplementation(libs.rustore.appupdate)
-    rustoreImplementation(libs.maps.compose)
-    rustoreImplementation(libs.maps.compose.util)
+    rustoreImplementation(project(":map-google"))
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
     huaweiImplementation(libs.hms.location)
-    huaweiImplementation(libs.hms.maps)
-    huaweiImplementation(libs.hms.maps.basic)
     huaweiImplementation(libs.hms.iap)
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation(libs.hms.appservice)
     huaweiImplementation(libs.hms.scanplus)
+    huaweiImplementation(project(":map-huawei"))
 }
 
 compose.desktop {

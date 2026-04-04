@@ -63,9 +63,11 @@ kotlin {
                 implementation(libs.kotlin.stdlib)
                 // Add KMP dependencies here
                 // Compose
+                implementation(libs.compose.foundation)
+                implementation(libs.compose.ui)
                 implementation(libs.compose.components.resources)
                 implementation(libs.compose.components.uiToolingPreview)
-                implementation(libs.compose.material3.adaptive)
+                implementation(libs.compose.material3)
 
                 implementation(libs.lifecycle.viewmodel.compose)
 
@@ -99,6 +101,11 @@ kotlin {
                 // KMP dependencies declared in commonMain.
             }
         }
+
+        desktopMain.dependencies {
+            implementation(compose.desktop.currentOs)
+            implementation(libs.jxmapviewer2)
+        }
     }
 }
 
@@ -108,4 +115,8 @@ dependencies {
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":uikit"))
     commonMainImplementation(project(":locationkit"))
+}
+
+compose.resources {
+    publicResClass = true
 }

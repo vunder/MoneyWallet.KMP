@@ -26,7 +26,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.MapsHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
@@ -134,8 +133,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
                 }
             }
         }
-
-        MapsHelper.initialize(applicationContext)
     }
 
     override fun onTerminate() {

@@ -11,7 +11,6 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
 
     alias(libs.plugins.jetbrainsKotlin) apply false
-    alias(libs.plugins.jetbrainsKotlinParcelize) apply false
     alias(libs.plugins.jetbrainsKotlinSerialization) apply false
     alias(libs.plugins.ksp) apply false
     alias(libs.plugins.googleServices) apply false
