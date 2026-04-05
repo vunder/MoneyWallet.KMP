@@ -55,7 +55,7 @@ kotlin {
                 api(libs.compose.foundation)
                 api(libs.compose.ui)
                 api(libs.compose.components.resources)
-//                api(libs.compose.components.uiToolingPreview)
+                api(libs.compose.components.uiToolingPreview)
 //                api(libs.compose.animation)
 //                api(libs.compose.animation.graphics)
                 api(libs.compose.material3)

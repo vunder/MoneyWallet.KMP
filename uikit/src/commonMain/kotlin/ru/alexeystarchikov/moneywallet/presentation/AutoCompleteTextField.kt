@@ -24,8 +24,8 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_clear_24
+import moneywallet.uikit.generated.resources.Res
+import moneywallet.uikit.generated.resources.baseline_clear_24
 import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 

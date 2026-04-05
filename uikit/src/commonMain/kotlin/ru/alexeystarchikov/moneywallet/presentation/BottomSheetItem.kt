@@ -17,9 +17,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_clear_all_24
-import moneywallet.composeapp.generated.resources.baseline_refresh_24
+import moneywallet.uikit.generated.resources.Res
+import moneywallet.uikit.generated.resources.baseline_clear_all_24
+import moneywallet.uikit.generated.resources.baseline_refresh_24
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
