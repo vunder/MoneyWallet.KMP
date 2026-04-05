@@ -1,9 +1,12 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import com.jthemedetecor.OsThemeDetector
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
 
 class ApplicationThemeDetectorImpl : ApplicationThemeDetector {
@@ -13,9 +16,14 @@ class ApplicationThemeDetectorImpl : ApplicationThemeDetector {
 
     init {
         val detector = OsThemeDetector.getDetector()
+        val scope = CoroutineScope(Dispatchers.Default)
         detector.registerListener { isDark ->
-            flow.tryEmit(isDark)
+            scope.launch {
+                flow.emit(isDark)
+            }
         }
-        flow.tryEmit(detector.isDark)
+        scope.launch {
+            flow.emit(detector.isDark)
+        }
     }
 }

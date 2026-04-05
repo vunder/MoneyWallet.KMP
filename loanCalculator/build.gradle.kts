@@ -54,8 +54,6 @@ kotlin {
                 implementation(libs.compose.material3.adaptive)
 
                 implementation(libs.lifecycle.viewmodel.compose)
-//                implementation(libs.lifecycle.runtime.compose)
-//                implementation(libs.kotlinx.coroutines.core)
 
                 implementation(libs.navigation.compose)
 

@@ -2,12 +2,21 @@
   "originHash" : "c0cead782cd5640906f17be2c359c376e7b1cd4cf44c0e3211226e5118e04dea",
   "pins" : [
     {
+      "identity" : "kscrash",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/kstenerud/KSCrash.git",
+      "state" : {
+        "revision" : "95a8895d75f3c22aa9ad9f2a15d2fbd97b0a55e2",
+        "version" : "2.5.1"
+      }
+    },
+    {
       "identity" : "measure",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/measure-sh/measure.git",
       "state" : {
-        "branch" : "ios-v0.9.2",
-        "revision" : "c81027ba86b7ffcd9f38b194d64a74a927a86432"
+        "branch" : "ios-v0.10.0",
+        "revision" : "80294096207a1e14950512d44ddb32bea2e61301"
       }
     },
     {
@@ -17,15 +26,6 @@
       "state" : {
         "revision" : "dca588d8715cf668beb6057989147ed6df737cc6",
         "version" : "2.9.0"
-      }
-    },
-    {
-      "identity" : "plcrashreporter",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/microsoft/plcrashreporter.git",
-      "state" : {
-        "revision" : "0254f941c646b1ed17b243654723d0f071e990d0",
-        "version" : "1.12.2"
       }
     }
   ],

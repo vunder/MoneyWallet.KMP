@@ -24,7 +24,7 @@ object HistoryScheduledTransactionFactory {
             this.editMode = editMode
             processingDate = currentLocalDateTime().let {
                 if (increaseTime)
-                    it.date.atTime(LocalTime.Companion.fromMillisecondOfDay(it.time.toMillisecondOfDay() + 1))
+                    it.date.atTime(LocalTime.fromMillisecondOfDay(it.time.toMillisecondOfDay() + 1))
                 else
                     it
             }

@@ -24,7 +24,9 @@ struct ComposeView: UIViewControllerRepresentable {
         return controller
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {
+        print("updateUIViewController")
+    }
 }
 
 struct ContentView: View {
@@ -32,8 +34,11 @@ struct ContentView: View {
 
     var body: some View {
         ComposeView()
-        .onChange(of: colorScheme) { newScheme in
-            IOSThemeDetector.shared.setIsDark(value: newScheme == .dark)
+        .onChange(of: colorScheme) { _ in
+            IOSThemeDetector.shared.setIsDark(value: UITraitCollection.current.userInterfaceStyle == .dark)
+        }
+        .onAppear {
+            IOSThemeDetector.shared.setIsDark(value: UITraitCollection.current.userInterfaceStyle == .dark)
         }
         .ignoresSafeArea(.keyboard) // Compose has own keyboard handler
     }
