@@ -37,10 +37,6 @@ import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
-import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyInfoRepositoryImpl
-import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
-import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
-import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessorFactory
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
@@ -171,7 +167,6 @@ val sharedModule = module {
             crashLogger = get()
         )
     }
-    factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
     factoryOf(::ScheduledTransactionProcessor)
     factoryOf(::DatabaseMaintenanceProcessor)
 }
@@ -218,8 +213,6 @@ val viewModelsModule = module {
 
     viewModelOf(::CalendarViewModel)
 
-    viewModelOf(::CurrencyListViewModel)
-    viewModelOf(::CurrencyViewModel)
     // Transaction edit
     viewModelOf(::TransactionEditViewModel)
     viewModelOf(::SplitEditViewModel)

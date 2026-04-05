@@ -15,9 +15,8 @@ import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
 import ru.alexeystarchikov.moneywallet.currencies.extensions.expirationDays
 import ru.alexeystarchikov.moneywallet.currencies.extensions.jsonSerializer
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
-import ru.alexeystarchikov.moneywallet.services.currency.ExchangeCurrencyListService
 
-class CurrencyInfoRepositoryImpl constructor(
+class CurrencyInfoRepositoryImpl(
     dataStoreFactory: DataStoreFactory,
     private val client: HttpClient,
     private val crashLogger: CrashLogger
