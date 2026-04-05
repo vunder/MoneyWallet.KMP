@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.data.repository
+package ru.alexeystarchikov.moneywallet.currencies.application
 
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.CoroutineScope
@@ -8,19 +8,16 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.currencies.domain.Cache
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
+import ru.alexeystarchikov.moneywallet.currencies.extensions.expirationDays
+import ru.alexeystarchikov.moneywallet.currencies.extensions.jsonSerializer
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
-import ru.alexeystarchikov.moneywallet.services.Cache
-import ru.alexeystarchikov.moneywallet.services.MapCache
-import ru.alexeystarchikov.moneywallet.services.StoreCache
 import ru.alexeystarchikov.moneywallet.services.currency.ExchangeCurrencyListService
-import ru.alexeystarchikov.moneywallet.services.currency.ExchangeRateService
-import ru.alexeystarchikov.moneywallet.services.expirationDays
-import ru.alexeystarchikov.moneywallet.services.jsonSerializer
 
-class CurrencyInfoRepositoryImpl internal constructor(
+class CurrencyInfoRepositoryImpl constructor(
     dataStoreFactory: DataStoreFactory,
     private val client: HttpClient,
     private val crashLogger: CrashLogger

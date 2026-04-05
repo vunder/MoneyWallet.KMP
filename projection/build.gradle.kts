@@ -71,7 +71,6 @@ kotlin {
                 implementation(libs.koin.compose.viewmodel)
 
                 // Third-party
-                implementation(libs.compose.calendar)
             }
         }
 

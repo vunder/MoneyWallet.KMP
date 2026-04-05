@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.services
+package ru.alexeystarchikov.moneywallet.currencies.application
 
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
+import ru.alexeystarchikov.moneywallet.currencies.domain.Cache
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import kotlin.time.Clock
 
@@ -38,7 +39,7 @@ class StoreCache(
             it[stringPreferencesKey(key)] = value
             expirationDate?.let { time ->
                 it[longPreferencesKey("$key date")] =
-                    time.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+                    time.toInstant(TimeZone.Companion.currentSystemDefault()).toEpochMilliseconds()
             } ?: run {
                 if (it.contains(longPreferencesKey("$key date")))
                     it.remove(longPreferencesKey("$key date"))

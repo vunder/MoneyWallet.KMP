@@ -1,6 +1,7 @@
-package ru.alexeystarchikov.moneywallet.services
+package ru.alexeystarchikov.moneywallet.currencies.application
 
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.currencies.domain.Cache
 
 class MapCache<Value : Any> : Cache<String, Value> {
     private val map = mutableMapOf<String, Pair<LocalDateTime?, Value?>>()

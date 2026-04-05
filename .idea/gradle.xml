@@ -12,6 +12,7 @@
             <option value="$PROJECT_DIR$" />
             <option value="$PROJECT_DIR$/composeApp" />
             <option value="$PROJECT_DIR$/core" />
+            <option value="$PROJECT_DIR$/currencies" />
             <option value="$PROJECT_DIR$/database" />
             <option value="$PROJECT_DIR$/loanCalculator" />
             <option value="$PROJECT_DIR$/locationkit" />

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.services
+package ru.alexeystarchikov.moneywallet.currencies.domain
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred

@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.services.currency
+package ru.alexeystarchikov.moneywallet.currencies.application
 
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body

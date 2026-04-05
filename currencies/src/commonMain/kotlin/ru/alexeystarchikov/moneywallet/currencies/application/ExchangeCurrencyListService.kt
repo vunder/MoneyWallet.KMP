@@ -7,8 +7,8 @@ import io.ktor.http.isSuccess
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.currencies.domain.Cache
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
-import ru.alexeystarchikov.moneywallet.services.Cache
 
 class ExchangeCurrencyListService(
     private val client: HttpClient,

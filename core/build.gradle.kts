@@ -56,6 +56,7 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.core)
 
                 api(libs.jetbrains.serialization.json)
+                implementation(libs.datastore.preferences)
 
                 // Third-party
                 api(libs.kotlin.bignum)
