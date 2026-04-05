@@ -7,44 +7,6 @@
     <string name="new_item">New</string>
     <string name="total">Součet</string>
 
-    <!-- Currency strings -->
-    <string name="currency_add">Nová měna</string>
-    <string name="currency_edit">Editovat</string>
-    <string name="currency_delete">Delete</string>
-    <string name="currency_maincurrency">Hlavní měna</string>
-    <string name="currency_name">Název měny</string>
-    <string name="currency_iso_code">ISO kód</string>
-    <string name="currency_suffix">Suffix</string>
-    <string name="currency_suffix_or_prefix">Přípona nebo předpona</string>
-    <string name="currency_use_suffix">Přípona</string>
-    <string name="currency_use_prefix">Předpona</string>
-    <string name="currency_digits">Číslice</string>
-    <string-array name="currency_digits_values">
-        <item>ne</item>
-        <item>2 číslice</item>
-        <item>3 číslice</item>
-        <item>6 číslice</item>
-        <item>8 číslice</item>
-    </string-array>
-    <string name="currency_create_title">Create currency</string>
-    <string name="currency_edit_title">Editace měny</string>
-    <string name="currency_delete_title">Delete currency "%1$s, %2$s"</string>
-    <string name="currency_delete_cannot_delete_main">Nelze smazat aktuální měnu !</string>
-    <string name="currency_delete_cannot_delete_because_accounts">Could not delete currency because of some accounts are using it (%1$s)</string>
-    <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
-    <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
-    <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
-    <string name="currency_save_error_parse_rate">Cannot parse rate value %1$s</string>
-    <string name="currency_set_as_current">Nastavit jako hlavní měnu</string>
-    <string name="currency_set_as_current_message">Opravdu chcete nastavit  "%1$s" jako aktuální měnu (sazby všech měn budou přepočteny)</string>
-    <string name="currency_transfer">Převod měny</string>
-    <string name="currency_transfer_source">vyloučit převody</string>
-    <string name="currency_transfer_dest">Na měnu</string>
-    <string name="currency_refresh_rate">Aktualizovat kurz</string>
-    <string name="currency_refresh_rates">Refresh rates</string>
-    <string name="currency_refreshing_rate">Aktualizace měnového kurzu…</string>
-    <string name="currency_refreshing_rates">Aktualizace měnových kurzů…</string>
-
     <string name="title_activity_currencies">Měny</string>
     <string name="account_type_bankaccount">Bankovní účet</string>
     <string name="account_type_cash">Hotovost</string>
@@ -167,9 +129,9 @@
     <string name="transaction_editor_unknown_account">Could not save transaction with unknown account</string>
 
     <string name="dialog_ok">OK</string>
-    <string name="dialog_cancel">Cancel</string>
-    <string name="dialog_yes">Yes</string>
-    <string name="dialog_no">No</string>
+    <string name="dialog_cancel">Zrušit</string>
+    <string name="dialog_yes">Ano</string>
+    <string name="dialog_no">Ne</string>
     <string name="dialog_save">Ulož</string>
     <string name="dialog_contact_support">Contact support</string>
     <string name="dialog_ignore">Ignore</string>

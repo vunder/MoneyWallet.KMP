@@ -19,7 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.currency_maincurrency
+import moneywallet.currencies.generated.resources.currency_maincurrency
 import moneywallet.composeapp.generated.resources.report_settings_report_currency
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -31,7 +31,7 @@ fun getReportCurrencySettingsValue(viewModel: ReportSettingsViewModel): String {
     val currency by viewModel.currency.collectAsState(initial = Currency.UNKNOWN)
 
     return if (currency == null || currency!!.isMain)
-        stringResource(Res.string.currency_maincurrency)
+        stringResource(moneywallet.currencies.generated.resources.Res.string.currency_maincurrency)
     else
         "${currency?.name}, ${currency?.suffix}"
 

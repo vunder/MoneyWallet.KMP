@@ -6,43 +6,6 @@
     <string name="title_schedule">Schedule</string>
     <string name="new_item">New</string>
     <string name="total">Total</string>
-    <!-- Currency strings -->
-    <string name="currency_add">Add</string>
-    <string name="currency_edit">Edit</string>
-    <string name="currency_delete">Delete</string>
-    <string name="currency_maincurrency">Primary currency</string>
-    <string name="currency_name">Name</string>
-    <string name="currency_iso_code">ISO code</string>
-    <string name="currency_suffix">Suffix</string>
-    <string name="currency_suffix_or_prefix">Suffix or prefix</string>
-    <string name="currency_use_suffix">Suffix</string>
-    <string name="currency_use_prefix">Prefix</string>
-    <string name="currency_digits">Digits</string>
-    <string-array name="currency_digits_values">
-        <item>No digits</item>
-        <item>Two digits</item>
-        <item>Three digits</item>
-        <item>Six digits</item>
-        <item>Eight digits</item>
-    </string-array>
-    <string name="currency_create_title">Create currency</string>
-    <string name="currency_edit_title">Edit currency</string>
-    <string name="currency_delete_title">Delete currency "%1$s, %2$s"</string>
-    <string name="currency_delete_cannot_delete_main">You cannot delete currency that is currently primary</string>
-    <string name="currency_delete_cannot_delete_because_accounts">Could not delete currency because of some accounts are using it (%1$s)</string>
-    <string name="currency_save_error_empty_name">Currency name cannot be empty</string>
-    <string name="currency_save_error_empty_iso_code">Currency ISO code cannot be empty</string>
-    <string name="currency_save_error_empty_suffix">Currency suffix cannot be empty</string>
-    <string name="currency_save_error_parse_rate">Cannot parse rate value %1$s</string>
-    <string name="currency_set_as_current">Set as primary currency</string>
-    <string name="currency_set_as_current_message">Are you sure to set "%1$s" as current currency (rates of all currencies will be recalculated)?</string>
-    <string name="currency_transfer">Currency transfer</string>
-    <string name="currency_transfer_source">From currency</string>
-    <string name="currency_transfer_dest">To currency</string>
-    <string name="currency_refresh_rate">Refresh rate</string>
-    <string name="currency_refresh_rates">Refresh rates</string>
-    <string name="currency_refreshing_rate">Refreshing currency rate…</string>
-    <string name="currency_refreshing_rates">Refreshing currencies rates…</string>
 
     <string name="title_activity_currencies">Currencies</string>
     <string name="account_type_bankaccount">Bank account</string>

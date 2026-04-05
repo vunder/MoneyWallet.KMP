@@ -103,11 +103,14 @@ kotlin {
     }
 }
 
-
 dependencies {
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":uikit"))
     commonMainImplementation(project(":transactions-kit"))
+}
+
+compose.resources {
+    publicResClass = true
 }
