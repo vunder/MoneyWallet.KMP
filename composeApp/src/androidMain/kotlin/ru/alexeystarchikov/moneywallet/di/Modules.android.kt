@@ -55,7 +55,6 @@ import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
 import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
-import ru.alexeystarchikov.moneywallet.data.source.location.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
@@ -136,15 +135,6 @@ val androidInternalInfrastructureModule = module {
 }
 
 val mobileServicesModule = module {
-    single {
-        LocationObserverImpl(
-            get(),
-            true,
-            get()
-        )
-    }
-        .bind<ru.alexeystarchikov.moneywallet.locationikit.LocationObserver>()
-        .bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
     singleOf(::ApplicationUpdateChecker).bind<AppUpdateCheck>()
 }
 

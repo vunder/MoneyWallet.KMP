@@ -6,6 +6,7 @@ import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.helpers.GoogleScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
+import ru.alexeystarchikov.moneywallet.locationkit_google.LocationObserverImpl
 import ru.alexeystarchikov.moneywallet.map.LocationSelectUseCase
 import ru.alexeystarchikov.moneywallet.map.TransactionsOnMapUseCase
 import ru.alexeystarchikov.moneywallet.map_google.presentation.GoogleLocationSelectUseCase
@@ -18,4 +19,13 @@ val androidModule = module {
     factoryOf(::GoogleScanQrCodeLauncher).bind<ScanQrCodeLauncher>()
     singleOf(::GoogleLocationSelectUseCase).bind<LocationSelectUseCase>()
     singleOf(::GoogleTransactionsOnMapUseCase).bind<TransactionsOnMapUseCase>()
+    single {
+        LocationObserverImpl(
+            get(),
+            true,
+            get()
+        )
+    }
+        .bind<ru.alexeystarchikov.moneywallet.locationikit.LocationObserver>()
+        .bind<ru.alexeystarchikov.moneywallet.domain.LocationObserver>()
 }

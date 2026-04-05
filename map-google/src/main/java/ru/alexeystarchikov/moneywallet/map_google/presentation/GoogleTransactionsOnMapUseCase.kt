@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.map_google.presentation
 
+import android.content.Context
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
@@ -28,11 +29,12 @@ import ru.alexeystarchikov.moneywallet.map.TransactionsOnMapUseCase
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
+import ru.alexeystarchikov.moneywallet.map_google.MapsHelper
 import ru.alexeystarchikov.moneywallet.map_google.domain.MapMarker
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-class GoogleTransactionsOnMapUseCase : TransactionsOnMapUseCase {
+class GoogleTransactionsOnMapUseCase(context: Context) : TransactionsOnMapUseCase {
     @OptIn(MapsComposeExperimentalApi::class, ExperimentalUuidApi::class)
     @Composable
     override fun invoke(
@@ -130,5 +132,9 @@ class GoogleTransactionsOnMapUseCase : TransactionsOnMapUseCase {
                 }
             }
         }
+    }
+
+    init {
+        MapsHelper.initialize(context)
     }
 }

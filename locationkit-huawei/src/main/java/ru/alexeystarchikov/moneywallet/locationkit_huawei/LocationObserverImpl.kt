@@ -1,10 +1,13 @@
-package ru.alexeystarchikov.moneywallet.data.source.location
+package ru.alexeystarchikov.moneywallet.locationkit_huawei
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Looper
 import androidx.core.app.ActivityCompat
+import com.huawei.hms.api.HuaweiApiAvailability
 import com.huawei.hms.common.ApiException
 import com.huawei.hms.location.FusedLocationProviderClient
 import com.huawei.hms.location.LocationCallback
@@ -13,7 +16,6 @@ import com.huawei.hms.location.LocationResult
 import com.huawei.hms.location.LocationServices
 import com.huawei.hms.location.LocationSettingsRequest
 import ru.alexeystarchikov.moneywallet.CrashLogger
-import ru.alexeystarchikov.moneywallet.helpers.fillOSProperties
 import ru.alexeystarchikov.moneywallet.locationikit.LocationObserver
 
 class LocationObserverImpl(
@@ -113,5 +115,27 @@ class LocationObserverImpl(
             //Process the location callback result.
             checkForBetterPosition(locationResult?.lastLocation, true)
         }
+    }
+
+    private val EMUI_API = "ro.build.hw_emui_api_level"
+    private val UNKNOWN_API_LEVEL = -1
+
+    @SuppressLint("PrivateApi")
+    internal fun MutableMap<String, String>.fillOSProperties(context: Context) {
+        this["StoreFlavor"] = "huawei"
+
+        val clazz = Class.forName("android.os.SystemProperties")
+        val get = clazz.getMethod("getInt", String::class.java, Int::class.java)
+        val currentApiLevel = get.invoke(clazz, EMUI_API, UNKNOWN_API_LEVEL) as Int
+        this["EmuiApiLevel"] = currentApiLevel.toString()
+
+        val source = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+            context.packageManager.getInstallSourceInfo(context.packageName).initiatingPackageName
+        else
+            context.packageManager.getInstallerPackageName(context.packageName)
+        this["InstallerPackageName"] = source ?: ""
+
+        this["isHuaweiMobileServicesAvailable"] =
+            HuaweiApiAvailability.getInstance().isHuaweiMobileServicesAvailable(context).toString()
     }
 }

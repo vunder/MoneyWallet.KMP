@@ -547,28 +547,26 @@ dependencies {
     debugImplementation(libs.compose.ui.tooling)
 
     //Google
-    googleImplementation(libs.play.services.base)
-    googleImplementation(libs.play.services.basement)
-    googleImplementation(libs.play.services.location)
     googleImplementation(libs.billingclient.billing.ktx)
     googleImplementation(libs.play.services.code.scanner)
     googleImplementation(libs.play.app.update.ktx)
     googleImplementation(libs.play.review.ktx)
+    googleImplementation(project(":locationkit-google"))
     googleImplementation(project(":map-google"))
     //RuStore
 //    rustoreImplementation(libs.rustore.billingclient)
     rustoreImplementation(libs.rustore.review)
     rustoreImplementation(libs.play.services.code.scanner)
-    rustoreImplementation(libs.play.services.location)
     rustoreImplementation(libs.rustore.appupdate)
+    rustoreImplementation(project(":locationkit-rustore"))
     rustoreImplementation(project(":map-google"))
     //HMS
     //https://developer.huawei.com/consumer/en/doc/development/hmscore-common-Guides/hmssdk-kit-0000001050042513
-    huaweiImplementation(libs.hms.location)
     huaweiImplementation(libs.hms.iap)
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation(libs.hms.appservice)
     huaweiImplementation(libs.hms.scanplus)
+    huaweiImplementation(project(":locationkit-huawei"))
     huaweiImplementation(project(":map-huawei"))
 }
 

@@ -15,7 +15,12 @@
             <option value="$PROJECT_DIR$/database" />
             <option value="$PROJECT_DIR$/loanCalculator" />
             <option value="$PROJECT_DIR$/locationkit" />
+            <option value="$PROJECT_DIR$/locationkit-google" />
+            <option value="$PROJECT_DIR$/locationkit-huawei" />
+            <option value="$PROJECT_DIR$/locationkit-rustore" />
             <option value="$PROJECT_DIR$/map" />
+            <option value="$PROJECT_DIR$/map-google" />
+            <option value="$PROJECT_DIR$/map-huawei" />
             <option value="$PROJECT_DIR$/preferences" />
             <option value="$PROJECT_DIR$/projection" />
             <option value="$PROJECT_DIR$/transactions-kit" />

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.map_google.presentation
 
+import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,8 +31,9 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.take
 import ru.alexeystarchikov.moneywallet.domain.Location
 import ru.alexeystarchikov.moneywallet.map.LocationSelectUseCase
+import ru.alexeystarchikov.moneywallet.map_google.MapsHelper
 
-class GoogleLocationSelectUseCase : LocationSelectUseCase {
+class GoogleLocationSelectUseCase(context: Context) : LocationSelectUseCase {
     @Composable
     override fun invoke(
         modifier: Modifier,
@@ -133,5 +135,9 @@ class GoogleLocationSelectUseCase : LocationSelectUseCase {
                 }
             }
         }
+    }
+
+    init {
+        MapsHelper.initialize(context)
     }
 }
