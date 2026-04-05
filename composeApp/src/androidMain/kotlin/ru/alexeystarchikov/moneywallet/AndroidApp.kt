@@ -18,6 +18,7 @@ import org.koin.core.runOnKoinStarted
 import org.koin.core.waitAllStartJobs
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
@@ -27,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider

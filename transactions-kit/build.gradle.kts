@@ -56,6 +56,7 @@ kotlin {
                 // Compose
                 implementation(libs.compose.components.resources)
                 implementation(libs.compose.components.uiToolingPreview)
+                implementation(libs.datastore.preferences)
             }
         }
 
