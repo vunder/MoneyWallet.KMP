@@ -13,10 +13,10 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_add_24
-import moneywallet.composeapp.generated.resources.baseline_refresh_24
-import moneywallet.composeapp.generated.resources.title_activity_currencies
+import moneywallet.currencies.generated.resources.Res
+import moneywallet.currencies.generated.resources.baseline_add_24
+import moneywallet.currencies.generated.resources.baseline_refresh_24
+import moneywallet.currencies.generated.resources.title_activity_currencies
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState

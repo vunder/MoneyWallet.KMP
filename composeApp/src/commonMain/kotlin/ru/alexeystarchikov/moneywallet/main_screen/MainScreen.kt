@@ -58,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
+import ru.alexeystarchikov.moneywallet.currencies.navigateToCurrencies
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.loanCalculator.navigateToLoanCalculator
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
@@ -237,7 +238,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.title_activity_currencies)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoutes.Currencies)
+                                    navController.navigateToCurrencies()
                                 }
                             )
                             DropdownMenuItem(

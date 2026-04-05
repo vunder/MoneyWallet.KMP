@@ -17,10 +17,10 @@ import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.currency_create_title
-import moneywallet.composeapp.generated.resources.currency_edit_title
-import moneywallet.composeapp.generated.resources.currency_refreshing_rate
+import moneywallet.currencies.generated.resources.Res
+import moneywallet.currencies.generated.resources.currency_create_title
+import moneywallet.currencies.generated.resources.currency_edit_title
+import moneywallet.currencies.generated.resources.currency_refreshing_rate
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState

@@ -26,8 +26,5 @@ sealed interface MainRoutes {
     data object MapView : MainRoutes
 
     @Serializable
-    data object Currencies : MainRoutes
-
-    @Serializable
     data class ScheduleHistory(val scheduleId: String) : MainRoutes
 }

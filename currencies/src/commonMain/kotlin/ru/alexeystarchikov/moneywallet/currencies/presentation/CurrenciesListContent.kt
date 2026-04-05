@@ -15,11 +15,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.launch
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.currency_set_as_current_message
-import moneywallet.composeapp.generated.resources.dialog_cancel
-import moneywallet.composeapp.generated.resources.dialog_ok
-import moneywallet.composeapp.generated.resources.title_activity_currencies
+import moneywallet.currencies.generated.resources.Res
+import moneywallet.currencies.generated.resources.currency_set_as_current_message
+import moneywallet.currencies.generated.resources.dialog_cancel
+import moneywallet.currencies.generated.resources.dialog_ok
+import moneywallet.currencies.generated.resources.title_activity_currencies
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyDeleteEvent

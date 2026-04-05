@@ -20,8 +20,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.currency_maincurrency
+import moneywallet.currencies.generated.resources.Res
+import moneywallet.currencies.generated.resources.currency_maincurrency
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyModel

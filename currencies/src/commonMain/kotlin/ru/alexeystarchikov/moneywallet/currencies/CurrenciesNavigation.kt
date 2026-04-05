@@ -15,10 +15,9 @@ import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyEditScree
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 
 fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
-    navigation<MainRoutes.Currencies>(startDestination = CurrencyRoutes.List::class) {
+    navigation<CurrencyRoutes.Root>(startDestination = CurrencyRoutes.List::class) {
         composable<CurrencyRoutes.List> { backStackEntry ->
             val viewModel =
                 koinViewModel<CurrencyListViewModel>(viewModelStoreOwner = backStackEntry)
@@ -45,3 +44,5 @@ fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
         }
     }
 }
+
+fun NavController.navigateToCurrencies() = this.navigate(CurrencyRoutes.Root)

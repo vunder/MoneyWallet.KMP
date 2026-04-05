@@ -7,8 +7,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.currency_refreshing_rate
+import moneywallet.currencies.generated.resources.Res
+import moneywallet.currencies.generated.resources.currency_refreshing_rate
 import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log

@@ -35,23 +35,23 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.account_details_exchange_rate
-import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
-import moneywallet.composeapp.generated.resources.baseline_refresh_24
-import moneywallet.composeapp.generated.resources.baseline_save_24
-import moneywallet.composeapp.generated.resources.currency_create_title
-import moneywallet.composeapp.generated.resources.currency_digits
-import moneywallet.composeapp.generated.resources.currency_digits_values
-import moneywallet.composeapp.generated.resources.currency_iso_code
-import moneywallet.composeapp.generated.resources.currency_name
-import moneywallet.composeapp.generated.resources.currency_save_error_empty_iso_code
-import moneywallet.composeapp.generated.resources.currency_save_error_empty_name
-import moneywallet.composeapp.generated.resources.currency_save_error_empty_suffix
-import moneywallet.composeapp.generated.resources.currency_save_error_parse_rate
-import moneywallet.composeapp.generated.resources.currency_suffix_or_prefix
-import moneywallet.composeapp.generated.resources.currency_use_prefix
-import moneywallet.composeapp.generated.resources.currency_use_suffix
+import moneywallet.currencies.generated.resources.Res
+import moneywallet.currencies.generated.resources.currency_exchange_rate
+import moneywallet.currencies.generated.resources.baseline_arrow_drop_down_24
+import moneywallet.currencies.generated.resources.baseline_refresh_24
+import moneywallet.currencies.generated.resources.baseline_save_24
+import moneywallet.currencies.generated.resources.currency_create_title
+import moneywallet.currencies.generated.resources.currency_digits
+import moneywallet.currencies.generated.resources.currency_digits_values
+import moneywallet.currencies.generated.resources.currency_iso_code
+import moneywallet.currencies.generated.resources.currency_name
+import moneywallet.currencies.generated.resources.currency_save_error_empty_iso_code
+import moneywallet.currencies.generated.resources.currency_save_error_empty_name
+import moneywallet.currencies.generated.resources.currency_save_error_empty_suffix
+import moneywallet.currencies.generated.resources.currency_save_error_parse_rate
+import moneywallet.currencies.generated.resources.currency_suffix_or_prefix
+import moneywallet.currencies.generated.resources.currency_use_prefix
+import moneywallet.currencies.generated.resources.currency_use_suffix
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -302,7 +302,7 @@ fun CurrencyScreen(
 
             TextField(
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text(text = stringResource(Res.string.account_details_exchange_rate)) },
+                label = { Text(text = stringResource(Res.string.currency_exchange_rate)) },
                 isError = hasRateError,
                 supportingText = {
                     if (hasRateError)
