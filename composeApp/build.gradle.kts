@@ -315,6 +315,7 @@ kotlin {
                 implementation(libs.test.kotlin)
                 implementation(libs.test.coroutines)
                 implementation(libs.test.ktor.client)
+                implementation(libs.test.turbine)
                 // For ui tests
 //            @OptIn(ExperimentalComposeLibrary::class)
 //            implementation(compose.uiTest)

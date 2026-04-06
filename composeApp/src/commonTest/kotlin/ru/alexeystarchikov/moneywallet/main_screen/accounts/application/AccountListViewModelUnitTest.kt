@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import app.cash.turbine.test
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
@@ -13,11 +14,8 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -129,13 +127,17 @@ class AccountListViewModelUnitTest {
             )
         )
 
-        val accounts = sut.accounts.drop(1).first()
+        sut.accounts.test {
+            var accounts = awaitItem()
+            if (accounts.isEmpty())
+                accounts = awaitItem()
 
-        assertEquals(
-            3,
-            accounts.size,
-            "Have all accounts"
-        )
+            assertEquals(
+                3,
+                accounts.size,
+                "Have all accounts"
+            )
+        }
     }
 
     @Test
@@ -149,19 +151,21 @@ class AccountListViewModelUnitTest {
             )
         )
 
-        val accounts = sut.accounts.drop(1).first()
+        sut.accounts.test {
+            var accounts = awaitItem()
+            if (accounts.isEmpty())
+                accounts = awaitItem()
 
-        assertEquals(
-            3,
-            accounts.size,
-            "Have all accounts"
-        )
+            assertEquals(
+                3,
+                accounts.size,
+                "Have all accounts"
+            )
+        }
     }
 
     @Test
-    fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest(
-        UnconfinedTestDispatcher()
-    ) {
+    fun accountsFetch_shouldReturnOnlyOpenAccounts_whenNotShowClosed() = runTest {
         _showClosedAccountsFlow.update { false }
         _all.emit(
             listOf(
@@ -172,18 +176,22 @@ class AccountListViewModelUnitTest {
         )
         _showClosedAccountsFlow.update { false }
 
-        val accounts = sut.accounts.drop(1).first()
+        sut.accounts.test {
+            var accounts = awaitItem()
+            if (accounts.isEmpty())
+                accounts = awaitItem()
 
-        assertEquals(
-            2,
-            accounts.size,
-            "Should have all accounts",
-        )
-        assertContentEquals(
-            arrayOf("a1", "a3"),
-            accounts.map { it.name }.toTypedArray(),
-            "Should have open accounts"
-        )
+            assertEquals(
+                2,
+                accounts.size,
+                "Should have all accounts",
+            )
+            assertContentEquals(
+                arrayOf("a1", "a3"),
+                accounts.map { it.name }.toTypedArray(),
+                "Should have open accounts"
+            )
+        }
     }
 
     @Test

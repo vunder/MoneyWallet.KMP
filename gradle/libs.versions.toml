@@ -15,6 +15,7 @@ measure-android-sdk = "0.17.0"
 startup-runtime = "1.2.0"
 work-runtime-ktx = "2.11.2"
 maps-compose = "8.2.2"
+appcompat = "1.7.1"
 
 # Google
 android-billing-ktx = "8.3.0"
@@ -48,7 +49,7 @@ jxmapviewer2 = "2.8.1"
 jSystemThemeDetector = "3.6"
 
 # KMP
-kotlin = "2.3.10"
+kotlin = "2.3.20"
 kotlin-ksp = "2.3.3"
 serialization = "1.10.0"
 
@@ -89,17 +90,17 @@ coil = "3.4.0"
 dotmimsync = "1.1.1-beta13"
 
 # Test
-kover = "0.9.7"
-mokkery = "3.2.0"
+kover = "0.9.8"
+mokkery = "3.3.0"
+turbine = "1.2.1"
+runner = "1.5.2"
+core = "1.5.0"
+junit = "1.1.5"
 
 # Plugins
 spmForKmp = "1.7.0"
 stability-analyzer = "0.7.2"
 gradle-versions = "0.53.0"
-runner = "1.5.2"
-core = "1.5.0"
-junit = "1.1.5"
-appcompat = "1.7.1"
 
 
 [libraries]
@@ -154,6 +155,7 @@ hms-maps = { module = "com.huawei.hms:maps", version.ref = "hms-maps" }
 hms-maps-basic = { module = "com.huawei.hms:maps-basic", version.ref = "hms-maps" }
 hms-scanplus = { module = "com.huawei.hms:scanplus", version.ref = "hms-scanplus" }
 jetbrains-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
+kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
 maps-compose = { module = "com.google.maps.android:maps-compose", version.ref = "maps-compose" }
 maps-compose-util = { module = "com.google.maps.android:maps-compose-utils", version.ref = "maps-compose" }
 koalaplot-core = { group = "io.github.koalaplot", name = "koalaplot-core", version.ref = "koalaplot" }
@@ -226,7 +228,7 @@ sh-measure-android = { module = "sh.measure:measure-android", version.ref = "mea
 test-kotlin = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 test-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 test-mokkery-gradle = { module = "dev.mokkery:mokkery-gradle", version.ref = "mokkery" }
-kotlin-stdlib = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib", version.ref = "kotlin" }
+test-turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 androidx-runner = { group = "androidx.test", name = "runner", version.ref = "runner" }
 androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junit" }
