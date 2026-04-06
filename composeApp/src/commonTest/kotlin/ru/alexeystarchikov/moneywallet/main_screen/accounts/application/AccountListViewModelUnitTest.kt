@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
@@ -32,7 +33,6 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency

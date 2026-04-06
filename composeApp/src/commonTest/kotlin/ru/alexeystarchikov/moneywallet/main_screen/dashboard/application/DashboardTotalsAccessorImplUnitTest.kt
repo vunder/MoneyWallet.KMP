@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessor
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals

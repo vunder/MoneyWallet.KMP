@@ -10,8 +10,8 @@ import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessor
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardTotalsAccessorFactory
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessor
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessorFactory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
