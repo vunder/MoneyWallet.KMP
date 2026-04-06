@@ -48,7 +48,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.getSystemTheme
 import ru.alexeystarchikov.moneywallet.models.Theme
 import ru.alexeystarchikov.moneywallet.persistentMapOf
 import ru.alexeystarchikov.moneywallet.preferences.app.application.ApplicationPreferencesViewModel
@@ -155,11 +154,6 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
             visibility = extendedPreferences,
             onClick = viewModel::sendEmailWithLogs
         )
-        if (extendedPreferences.value) {
-            val at by viewModel.settingsTheme.collectAsState("")
-            val st = getSystemTheme()
-            AppThemeDebug(at, st)
-        }
     }
 }
 

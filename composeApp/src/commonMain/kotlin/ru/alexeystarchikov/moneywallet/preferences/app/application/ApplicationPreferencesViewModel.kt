@@ -6,7 +6,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
@@ -79,8 +78,6 @@ class ApplicationPreferencesViewModel(
 
     val extendedPreferences = preferenceAccessor.extendedPreferencesFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
-    val settingsTheme = preferenceAccessor.themeFlow.map { it.toString() }
 
     fun setExtendedPreferences(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setExtendedPreferences(value)
