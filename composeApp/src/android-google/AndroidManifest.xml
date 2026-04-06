@@ -12,6 +12,6 @@
             android:value="barcode_ui"/>
         <meta-data
             android:name="sh.measure.android.API_KEY"
-            android:value="msrsh_ac4c93ad838292ac3c1599e8fa864bbb0fca35dd457d042f12d07493bc0c0304_052eb5bd" />
+            android:value="msrsh_d6ed4f040ae173d74f3c60ff8513bba1c07bb1dedec51c0cd08a93e46112c173_71505b04" />
     </application>
 </manifest>

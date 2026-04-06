@@ -38,7 +38,9 @@
         android:localeConfig="@xml/locales_config"
         android:hasFragileUserData="true">
 
-        <meta-data android:name="sh.measure.android.API_URL" android:value="https://measure-api.money-wallet.net/" />
+        <meta-data
+            android:name="sh.measure.android.API_URL"
+            android:value="https://measure-ingest.money-wallet.net/" />
 
         <activity
             android:name=".MainActivity"
