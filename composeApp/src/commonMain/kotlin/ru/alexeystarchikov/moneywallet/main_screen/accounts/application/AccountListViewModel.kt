@@ -8,12 +8,12 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
-import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -65,7 +66,7 @@ class AccountListViewModel(
             }
         }
         accounts.filter { showClosed || it.isOpen }
-    }
+    }.distinctUntilChanged()
 
     val accounts = combine(
         accountsFlow,
@@ -77,7 +78,7 @@ class AccountListViewModel(
             }
             .toImmutableList()
     }
-        .shareIn(viewModelScope, SharingStarted.Lazily, 1)
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     val showClosedAccounts = appPreferenceAccessor.showClosedAccountsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, true)

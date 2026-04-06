@@ -12,16 +12,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.SnapshotStateMap
-import moneywallet.composeapp.generated.resources.*
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.account_group_delete_button_yes
+import moneywallet.composeapp.generated.resources.account_group_delete_message
+import moneywallet.composeapp.generated.resources.account_group_delete_title
+import moneywallet.composeapp.generated.resources.account_list_reorder
+import moneywallet.composeapp.generated.resources.account_list_show_all
+import moneywallet.composeapp.generated.resources.account_list_show_only_open
+import moneywallet.composeapp.generated.resources.dialog_cancel
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
-import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
+import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
@@ -36,7 +42,7 @@ fun AccountsAndGroupsScreen(
     onAccountProjection: (Uuid) -> Unit,
     onAccountGroupEdit: (Uuid) -> Unit
 ) {
-    val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
+    val accounts by viewModel.accounts.collectAsState()
     var reorder by remember { mutableStateOf(false) }
     val viewAccounts by viewModel.showAccounts.collectAsState()
 
