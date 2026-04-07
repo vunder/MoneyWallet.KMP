@@ -407,27 +407,36 @@ android {
         create("google") {
             isDefault = true
             dimension = "store"
+            val measureApiKey = project.properties["MEASURE_GOOGLE_API_KEY"] as String
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
+            resValue("string", "measure_api_key", measureApiKey)
         }
         create("huawei") {
             dimension = "store"
+            val measureApiKey = project.properties["MEASURE_HUAWEI_API_KEY"] as String
+            resValue("string", "measure_api_key", measureApiKey)
         }
         create("rustore") {
             dimension = "store"
             val consoleApplicationId =
                 project.properties["RU_STORE_CONSOLE_APPLICATION_ID"] as String
+            val measureApiKey = project.properties["MEASURE_RUSTORE_API_KEY"] as String
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
             resValue("string", "CONSOLE_APPLICATION_ID", consoleApplicationId)
+            resValue("string", "measure_api_key", measureApiKey)
         }
     }
     buildTypes {
         all {
+            val measureApiUrl = project.properties["MEASURE_API_URL"] as String
+
             buildConfigField("String", "ShortVersion", "\"$appVersion\"")
             resValue("string", "full_version", appFullVersion)
             resValue("string", "short_version", appVersion)
             resValue("string", "app_copyright", copyrightString)
+            resValue("string", "measure_api_url", measureApiUrl)
 
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(

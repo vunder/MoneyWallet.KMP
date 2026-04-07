@@ -40,7 +40,10 @@
 
         <meta-data
             android:name="sh.measure.android.API_URL"
-            android:value="https://measure-ingest.money-wallet.net/" />
+            android:value="@string/measure_api_url" />
+        <meta-data
+            android:name="sh.measure.android.API_KEY"
+            android:value="@string/measure_api_key" />
 
         <activity
             android:name=".MainActivity"

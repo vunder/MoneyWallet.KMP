@@ -66,6 +66,10 @@ before_script:
   - echo 'YANDEX_CLIENT_ID=$YANDEX_CLIENT_ID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'YANDEX_CLIENT_SECRET=$YANDEX_CLIENT_SECRET' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'RU_STORE_CONSOLE_APPLICATION_ID=$RU_STORE_CONSOLE_APPLICATION_ID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'MEASURE_API_URL=$MEASURE_API_URL' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'MEASURE_GOOGLE_API_KEY=$MEASURE_GOOGLE_API_KEY' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'MEASURE_HUAWEI_API_KEY=$MEASURE_HUAWEI_API_KEY' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'MEASURE_RUSTORE_API_KEY=$MEASURE_RUSTORE_API_KEY' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - cp $GOOGLE_SERVICES_JSON /builds/vunder/MoneyWallet.Android/composeApp/google-services.json
 
 # Basic android and gradle stuff
