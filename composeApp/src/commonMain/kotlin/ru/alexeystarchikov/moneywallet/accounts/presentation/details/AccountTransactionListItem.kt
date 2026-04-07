@@ -18,6 +18,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -87,18 +88,26 @@ fun AccountTransactionListItem(
                 .padding(top = 2.dp, end = 10.dp, start = 0.dp),
         ) {
             //Income or Expense
+            val amountKey = remember(item.amount) {
+                when (item.amount) {
+                    is Amount.TransferAmount -> 0
+                    is Amount.IncomeAmount -> 1
+                    else -> 2
+                }
+            }
+
             DrawableResource(
                 modifier = Modifier
                     .size(14.dp)
                     .offset(x = 4.dp, y = 10.dp),
-                drawableRes = when (item.amount) {
-                    is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
-                    is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
+                drawableRes = when (amountKey) {
+                    0 -> Res.drawable.ic_arrow_transfer_24dp
+                    1 -> Res.drawable.ic_arrow_income_24dp
                     else -> Res.drawable.ic_arrow_expense_24dp
                 },
-                tint = when (item.amount) {
-                    is Amount.TransferAmount -> customColors.amountTransferColor
-                    is Amount.IncomeAmount -> customColors.amountPositiveColor
+                tint = when (amountKey) {
+                    0 -> customColors.amountTransferColor
+                    1 -> customColors.amountPositiveColor
                     else -> customColors.amountNegativeColor
                 }
             )

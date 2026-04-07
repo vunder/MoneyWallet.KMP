@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +46,7 @@ import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_ac
 import moneywallet.transactions_kit.generated.resources.transfer_source
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -86,20 +88,28 @@ fun TransactionListItem(
                 .padding(top = 2.dp, end = 10.dp, start = 0.dp),
         ) {
             //Income or Expense
+            val amountKey = remember(item.amount) {
+                when (item.amount) {
+                    is Amount.TransferAmount -> 0
+                    is Amount.IncomeAmount -> 1
+                    else -> 2
+                }
+            }
+
             Icon(
                 modifier = Modifier
                     .size(14.dp)
                     .offset(x = 4.dp, y = 10.dp),
                 painter = painterResource(
-                    when (item.amount) {
-                        is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
-                        is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
+                    when (amountKey) {
+                        0 -> Res.drawable.ic_arrow_transfer_24dp
+                        1 -> Res.drawable.ic_arrow_income_24dp
                         else -> Res.drawable.ic_arrow_expense_24dp
                     }
                 ),
-                tint = when (item.amount) {
-                    is Amount.TransferAmount -> customColors.amountTransferColor
-                    is Amount.IncomeAmount -> customColors.amountPositiveColor
+                tint = when (amountKey) {
+                    0 -> customColors.amountTransferColor
+                    1 -> customColors.amountPositiveColor
                     else -> customColors.amountNegativeColor
                 },
                 contentDescription = null

@@ -520,8 +520,8 @@ buildkonfig {
 //        create("android") {
 //        }
         create("desktop") {
-            val url = project.properties.getOrDefault("MEASURE_URL", "") as String
-            val key = project.properties.getOrDefault("MEASURE_KEY", "") as String
+            val url = project.properties.getOrDefault("MEASURE_API_URL", "") as String
+            val key = project.properties.getOrDefault("MEASURE_DESKTOP_KEY", "") as String
             buildConfigField(FieldSpec.Type.STRING, "MEASURE_URL", url)
             buildConfigField(FieldSpec.Type.STRING, "MEASURE_KEY", key)
         }

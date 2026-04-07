@@ -7,6 +7,8 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed interface Amount {
     val text: String
+
+    @Serializable(with = BigDecimalArraySerializer::class)
     val value: BigDecimal
 
     @Serializable
@@ -34,6 +36,7 @@ sealed interface Amount {
         val isIncome: Boolean
     ) : Amount
 
+    @Serializable
     data object Unknown : Amount {
         override val text = "<none>"
         override val value: BigDecimal = BigDecimal.ZERO
