@@ -5,5 +5,5 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal data class EventRequest(
     val events: List<Event>,
-    val spans: List<Event> = emptyList()
+    val spans: List<Span> = emptyList()
 )

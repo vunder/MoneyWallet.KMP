@@ -23,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import java.util.concurrent.ConcurrentLinkedDeque
-import kotlin.jvm.optionals.getOrDefault
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
