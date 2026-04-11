@@ -5,6 +5,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data class Span(
+    /**
+     * The name of the span. Used to identify spans on the dashboard.
+     */
     val name: String,
     @SerialName("trace_id")
     val traceId: String,
@@ -19,11 +22,23 @@ internal data class Span(
     @SerialName("end_time")
     val endTime: String,
     val duration: Long,
+    /**
+     * One of:
+     * - ok: 0
+     * - error: 1
+     * - unset: 2
+     * Signifies operation success/failure.
+     */
     val status: Int,
 
-    //event type fields
     @SerialName("attribute")
     val attributes: EventAttribute? = null,
 
+    @SerialName("user_defined_attribute")
+    val userAttributes: Map<String, String>? = null,
+
+    /**
+     * Named time markers within a span. Example: lifecycle events like on_create, on_resume.
+     */
     val checkpoints: List<Checkpoint> = emptyList()
 )

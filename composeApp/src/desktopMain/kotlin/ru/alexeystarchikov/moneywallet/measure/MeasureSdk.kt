@@ -20,6 +20,7 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.domain.TraceSpan
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import java.util.concurrent.ConcurrentLinkedDeque
@@ -47,6 +48,7 @@ internal object MeasureSdk {
         }
     private val memoryUsageItems = ConcurrentLinkedDeque<Pair<Long, MemoryUsageData>>()
     private val cpuUsageItems = ConcurrentLinkedDeque<Pair<Long, CpuUsageData>>()
+    private val spanItems = ConcurrentLinkedDeque<SpanObject>()
     private var memoryMonitoringThread: Thread? = null
     private var cpuMonitoringThread: Thread? = null
     private var metricsSenderThread: Thread? = null
@@ -143,10 +145,17 @@ internal object MeasureSdk {
         if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty()) {
             memoryUsageItems.clear()
             cpuUsageItems.clear()
+            spanItems.clear()
             return
         }
 
         sendEventRequest()
+    }
+
+    fun startSpan(name: String): TraceSpan {
+        val span = SpanObject(name)
+        spanItems.push(span)
+        return span
     }
 
     private fun createExceptionEvent(error: Throwable, properties: Map<String, String>): Event =
@@ -257,6 +266,49 @@ internal object MeasureSdk {
         return result
     }
 
+    private fun createSpans(): List<Span> {
+        val result = ArrayList<Span>()
+        // Memory utilization data
+        while (spanItems.isNotEmpty() && spanItems.peek().hasEnded()) {
+            val item = spanItems.pop()
+            result.add(item.toSpan(null))
+            result.addAll(item.childrenToSpans())
+        }
+        return result
+    }
+
+    private fun SpanObject.toSpan(parentId: String?): Span =
+        Span(
+            name = this.name,
+            traceId = this.traceId,
+            spanId = this.id,
+            parentId = parentId,
+            sessionId = this@MeasureSdk.sessionId,
+            startTime = dateFormatter.format(
+                Instant.fromEpochMilliseconds(this.startTime)
+                    .toLocalDateTime(TimeZone.currentSystemDefault())
+            ),
+            endTime = dateFormatter.format(
+                Instant.fromEpochMilliseconds(this.getStopTime())
+                    .toLocalDateTime(TimeZone.currentSystemDefault())
+            ),
+            duration = this.getDuration(),
+            status = this.getStatus(),
+            checkpoints = this.getCheckpoints().map {
+                Checkpoint(
+                    it.first, dateFormatter.format(
+                        Instant.fromEpochMilliseconds(it.second)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                    )
+                )
+            }
+        )
+
+    private fun SpanObject.childrenToSpans(): List<Span> =
+        this.getChildren().flatMap {
+            listOf(it.toSpan(this.id)) + it.childrenToSpans()
+        }
+
     private fun createHttpEvent(data: HttpData): Event =
         Event(
             id = Uuid.new().toString(),
@@ -289,7 +341,14 @@ internal object MeasureSdk {
     private suspend fun sendEventRequest(event: Event? = null) {
         httpClient.put("$baseUrl/events") {
             setMeasureHeaders()
-            setBody(json.encodeToString(EventRequest((createMetricsEvents() + event).filterNotNull())))
+            setBody(
+                json.encodeToString(
+                    EventRequest(
+                        (createMetricsEvents() + event).filterNotNull(),
+                        createSpans()
+                    )
+                )
+            )
         }
     }
 
