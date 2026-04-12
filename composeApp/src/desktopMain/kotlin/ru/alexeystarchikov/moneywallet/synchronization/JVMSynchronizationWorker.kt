@@ -83,8 +83,6 @@ class JVMSynchronizationWorker(
     private val crashLogger: CrashLogger,
     private val appAnalytics: AppAnalytics
 ) : Thread() {
-    //    private lateinit var notificationManager: NotificationManagerCompat
-    private val notificationId = Random.nextInt()
     private var showSyncResults = false
     private var showWithResultsOnly = false
 
@@ -151,6 +149,7 @@ class JVMSynchronizationWorker(
 
     suspend fun processWork(wdb: IWorkDatabase, work: Work) {
         val topSpan = appAnalytics.startSpan("sync.processWork")
+        topSpan.checkpoint(options.jobType)
         val timestamp = utcNow()
 
 //        setProgress(resultData)
