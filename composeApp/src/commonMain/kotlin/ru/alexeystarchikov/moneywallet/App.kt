@@ -137,35 +137,32 @@ fun App() {
             )
         }
 
-        val localLifecycleOwner = LocalLifecycleOwner.current
         val mainVM = koinInject<MainViewModel>()
         val appAnalytics = koinInject<AppAnalytics>()
         LaunchedEffect(Unit) {
-            localLifecycleOwner.lifecycleScope.launch {
-                navController.currentBackStackEntryFlow.collect {
+            navController.currentBackStackEntryFlow.collect {
 //                    navController.previousBackStackEntry?.let { prev ->
 //                        screenLogger.pageEnd(prev.destination.route ?: "")
 //                    }
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    val listOfValues =
-                        if (it.arguments != null)
-                            it.destination.arguments
-                                .map { a -> a.key to "${a.value.type[it.arguments!!, a.key]}" }
-                                .toMap()
-                        else
-                            emptyMap()
-                    val argumentsValues = listOfValues
-                        .map { a -> "${a.key}=${a.value}" }
-                        .joinToString(", ")
-                    Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
-                    appAnalytics.trackScreen(
-                        name = it.destination.route?.replace(
-                            BuildKonfig.APPLICATION_ID,
-                            ""
-                        )?.trim('.') ?: "",
-                        properties = listOfValues
-                    )
-                }
+                snackbarHostState.currentSnackbarData?.dismiss()
+                val listOfValues =
+                    if (it.arguments != null)
+                        it.destination.arguments
+                            .map { a -> a.key to "${a.value.type[it.arguments!!, a.key]}" }
+                            .toMap()
+                    else
+                        emptyMap()
+                val argumentsValues = listOfValues
+                    .map { a -> "${a.key}=${a.value}" }
+                    .joinToString(", ")
+                Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
+                appAnalytics.trackScreen(
+                    name = it.destination.route?.replace(
+                        BuildKonfig.APPLICATION_ID,
+                        ""
+                    )?.trim('.') ?: "",
+                    properties = listOfValues
+                )
             }
         }
 
