@@ -7,7 +7,9 @@ internal class MetricsPeriodicSenderThread : Thread() {
         while (isAlive && !isInterrupted) {
             try {
                 sleep(METRICS_SENDING_INTERVAL)
-            } catch (_: Throwable) {
+            } catch (ex: Throwable) {
+                if (ex is InterruptedException)
+                    break
             }
             if (isAlive && !isInterrupted) {
                 runBlocking {

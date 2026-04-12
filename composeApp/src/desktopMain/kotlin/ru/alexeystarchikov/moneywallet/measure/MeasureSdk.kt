@@ -375,8 +375,6 @@ internal object MeasureSdk {
     }
 
     private fun stopMetricsMonitoring() {
-        memoryUsageItems.clear()
-        cpuUsageItems.clear()
         metricsSenderThread?.interrupt()
         metricsSenderThread = null
         memoryMonitoringThread?.interrupt()

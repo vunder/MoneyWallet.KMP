@@ -28,7 +28,9 @@ internal class MemoryMonitoringThread(
             queue.push(clock to memoryUsage)
             try {
                 sleep(MEMORY_TRACKING_INTERVAL)
-            } catch (_: Throwable) {
+            } catch (ex: Throwable) {
+                if (ex is InterruptedException)
+                    break
             }
         }
     }
