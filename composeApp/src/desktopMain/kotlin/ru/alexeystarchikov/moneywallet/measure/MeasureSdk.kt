@@ -339,16 +339,13 @@ internal object MeasureSdk {
     }
 
     private suspend fun sendEventRequest(event: Event? = null) {
+        val events = (createMetricsEvents() + event).filterNotNull()
+        val spans = createSpans()
+        if (events.isEmpty() && spans.isEmpty())
+            return
         httpClient.put("$baseUrl/events") {
             setMeasureHeaders()
-            setBody(
-                json.encodeToString(
-                    EventRequest(
-                        (createMetricsEvents() + event).filterNotNull(),
-                        createSpans()
-                    )
-                )
-            )
+            setBody(json.encodeToString(EventRequest(events, spans)))
         }
     }
 
