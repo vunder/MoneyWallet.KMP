@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import ru.alexeystarchikov.moneywallet.domain.TraceSpan
+
 object AppTracker {
     private var _measureStart: () -> Unit = {}
     private var _measureStop: () -> Unit = {}
@@ -11,6 +13,25 @@ object AppTracker {
         { _, _, _ -> }
     private var _trackScreenWithMeasure: (name: String, properties: Map<String, String>) -> Unit =
         { _, _ -> }
+    private var _createSpan: (name: String) -> TraceSpan = { _ ->
+        object : TraceSpan {
+            override fun startNew(name: String): TraceSpan {
+                TODO("Not yet implemented")
+            }
+
+            override fun checkpoint(name: String) {
+                TODO("Not yet implemented")
+            }
+
+            override fun end(ok: Boolean) {
+                TODO("Not yet implemented")
+            }
+
+            override fun close() {
+                TODO("Not yet implemented")
+            }
+        }
+    }
 
 
     fun setMeasureStart(
@@ -43,6 +64,12 @@ object AppTracker {
         _trackScreenWithMeasure = callback
     }
 
+    fun setCreateSpan(
+        callback: (name: String) -> TraceSpan
+    ) {
+        _createSpan = callback
+    }
+
     fun measureStart() = _measureStart()
     fun measureStop() = _measureStop()
     fun measureInit(analyticReports: Boolean, crashReports: Boolean) =
@@ -60,4 +87,7 @@ object AppTracker {
 
     fun trackScreenWithMeasure(name: String, properties: Map<String, String>) =
         _trackScreenWithMeasure(name, properties)
+
+    fun createSpan(name: String): TraceSpan =
+        _createSpan(name)
 }

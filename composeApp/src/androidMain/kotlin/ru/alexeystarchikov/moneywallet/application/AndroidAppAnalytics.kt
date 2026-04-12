@@ -22,23 +22,23 @@ class AndroidAppAnalytics : AppAnalytics {
     }
 
     override fun startSpan(name: String): TraceSpan =
-        AndroidSpan(Measure.startSpan(name))
+        AndroidSpan(Measure.startSpan(name, Measure.getCurrentTime()))
 }
 
 private class AndroidSpan(val s: sh.measure.android.tracing.Span) : TraceSpan {
     override fun startNew(name: String): TraceSpan =
-        AndroidSpan(Measure.startSpan(name).setParent(s))
+        AndroidSpan(Measure.startSpan(name, Measure.getCurrentTime()).setParent(s))
 
     override fun checkpoint(name: String) {
         s.setCheckpoint(name)
     }
 
     override fun end(ok: Boolean) {
-        s.setStatus(if (ok) SpanStatus.Ok else SpanStatus.Error).end()
+        s.setStatus(if (ok) SpanStatus.Ok else SpanStatus.Error).end(Measure.getCurrentTime())
     }
 
     override fun close() {
         if (!s.hasEnded())
-            s.setStatus(SpanStatus.Unset).end()
+            s.setStatus(SpanStatus.Unset).end(Measure.getCurrentTime())
     }
 }
