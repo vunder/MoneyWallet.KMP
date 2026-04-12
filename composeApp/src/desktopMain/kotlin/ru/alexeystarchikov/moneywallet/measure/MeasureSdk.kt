@@ -100,8 +100,7 @@ internal object MeasureSdk {
         sessionId = Uuid.new().toString()
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             val sessionStartEvent = createSessionsStartEvent()
-            val lifecycleAppEventEvent = createLifecycleAppEvent()
-            sendEventRequest(listOf(sessionStartEvent, lifecycleAppEventEvent))
+            sendEventRequest(sessionStartEvent)
         }
     }
 
@@ -129,6 +128,26 @@ internal object MeasureSdk {
         }
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             val event = createScreenEvent(screen, properties)
+            sendEventRequest(event)
+        }
+    }
+
+    fun sendAppForegroundEvent() {
+        if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty())
+            return
+
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            val event = createLifecycleAppEvent("foreground")
+            sendEventRequest(event)
+        }
+    }
+
+    fun sendAppBackgroundEvent() {
+        if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty())
+            return
+
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            val event = createLifecycleAppEvent("background")
             sendEventRequest(event)
         }
     }
@@ -206,11 +225,11 @@ internal object MeasureSdk {
             userAttributes = fillUserAttributes(emptyMap())
         )
 
-    private fun createLifecycleAppEvent(): Event =
+    private fun createLifecycleAppEvent(type: String): Event =
         Event(
             id = Uuid.new().toString(),
             type = "lifecycle_app",
-            lifecycleApp = LifecycleAppData("foreground"),
+            lifecycleApp = LifecycleAppData(type),
             sessionId = sessionId,
             timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = true,
@@ -361,11 +380,8 @@ internal object MeasureSdk {
         put("os-arch", System.getProperty("os.arch"))
     }
 
-    private suspend fun sendEventRequest(event: Event? = null) =
-        sendEventRequest(listOfNotNull(event))
-
-    private suspend fun sendEventRequest(events: List<Event>) {
-        val events = createMetricsEvents() + events
+    private suspend fun sendEventRequest(event: Event? = null) {
+        val events = createMetricsEvents() + listOfNotNull(event)
         val spans = createSpans()
         if (events.isEmpty() && spans.isEmpty())
             return

@@ -60,6 +60,8 @@ import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.presentation.VersionUpdateDialog
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import java.awt.Desktop
+import java.awt.event.WindowEvent
+import java.awt.event.WindowFocusListener
 
 @OptIn(FlowPreview::class)
 fun main() {
@@ -301,6 +303,46 @@ fun main() {
             icon = painterResource(Res.drawable.ic_icon)
         ) {
             setComposeWindowProvider { window }
+            window.addWindowFocusListener(object : WindowFocusListener {
+                override fun windowGainedFocus(p0: WindowEvent?) {
+                    Log.d("WindowFocusListener", "windowGainedFocus")
+                    MeasureSdk.sendAppForegroundEvent()
+                }
+
+                override fun windowLostFocus(p0: WindowEvent?) {
+                    Log.d("WindowFocusListener", "windowLostFocus")
+                    MeasureSdk.sendAppBackgroundEvent()
+                }
+            })
+//            window.addWindowListener(object : WindowListener {
+//                override fun windowOpened(p0: WindowEvent?) {
+//                    Log.d("WindowListener", "windowOpened")
+//                }
+//
+//                override fun windowClosing(p0: WindowEvent?) {
+//                    Log.d("WindowListener", "windowClosing")
+//                }
+//
+//                override fun windowClosed(p0: WindowEvent?) {
+//                    Log.d("WindowListener", "windowClosed")
+//                }
+//
+//                override fun windowIconified(p0: WindowEvent?) {
+//                    Log.d("WindowListener", "windowIconified")
+//                }
+//
+//                override fun windowDeiconified(p0: WindowEvent?) {
+//                    Log.d("WindowListener", "windowDeiconified")
+//                }
+//
+//                override fun windowActivated(p0: WindowEvent?) {
+//                    Log.d("WindowListener", "windowActivated")
+//                }
+//
+//                override fun windowDeactivated(p0: WindowEvent?) {
+//                    Log.d("WindowListener", "windowDeactivated")
+//                }
+//            })
 
             val showAnalyticsDialog = remember { mutableStateOf(false) }
             AppAnalyticsDialogWrapper(showAnalyticsDialog)
