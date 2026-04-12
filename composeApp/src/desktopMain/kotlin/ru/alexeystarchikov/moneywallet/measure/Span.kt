@@ -31,8 +31,8 @@ internal data class Span(
      */
     val status: Int,
 
-    @SerialName("attribute")
-    val attributes: EventAttribute? = null,
+    @SerialName("attributes")
+    val attributes: SpanAttribute? = null,
 
     @SerialName("user_defined_attribute")
     val userAttributes: Map<String, String>? = null,

@@ -301,7 +301,8 @@ internal object MeasureSdk {
                             .toLocalDateTime(TimeZone.currentSystemDefault())
                     )
                 )
-            }
+            },
+            attributes = createSpanAttributes()
         )
 
     private fun SpanObject.childrenToSpans(): List<Span> =
@@ -328,6 +329,14 @@ internal object MeasureSdk {
             appBuild = BuildKonfig.VERSION_CODE.toString(),
             appId = BuildKonfig.APPLICATION_ID,
             threadName = Thread.currentThread().name
+        )
+
+    private fun createSpanAttributes(): SpanAttribute =
+        SpanAttribute(
+            installationId = Uuid.new().toString(),//installationId,
+            appVersion = BuildKonfig.FullVersion,
+            appBuild = BuildKonfig.VERSION_CODE.toString(),
+            appId = BuildKonfig.APPLICATION_ID,
         )
 
     private fun fillUserAttributes(properties: Map<String, String>) = buildMap<String, String> {
