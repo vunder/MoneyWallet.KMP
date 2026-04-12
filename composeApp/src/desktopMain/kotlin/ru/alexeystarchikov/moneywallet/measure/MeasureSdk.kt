@@ -154,7 +154,8 @@ internal object MeasureSdk {
 
     fun startSpan(name: String): TraceSpan {
         val span = SpanObject(name)
-        spanItems.push(span)
+        if (sendAnalytics)
+            spanItems.push(span)
         return span
     }
 
