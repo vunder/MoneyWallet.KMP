@@ -34,7 +34,7 @@ func registerAppTracking() {
         }
         let config = BaseMeasureConfig(
             enableLogging: true,
-            autoStart: crashReports.boolValue,
+            autoStart: crashReports.boolValue || analyticReports.boolValue,
             enableFullCollectionMode: analyticReports.boolValue
         )
         print("""
@@ -126,7 +126,7 @@ class IOSSpan: TraceSpan {
     }
 
     func end(ok: Bool) {
-        s.setStatus(ok ? .ok : .error)
+        s.setStatus(ok ? .ok : .error).end(timestamp: Measure.getCurrentTime())
     }
 
     func startNew(name: String) -> any TraceSpan {

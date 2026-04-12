@@ -6,13 +6,18 @@ import sh.measure.android.Measure
 import sh.measure.android.config.MeasureConfig
 
 class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConfigurator {
+    private var _analyticReports: Boolean = false
+    private var _crashReports: Boolean = false
+
     override fun init(analyticReports: Boolean, crashReports: Boolean) {
+        _analyticReports = analyticReports
+        _crashReports = crashReports
         Measure.init(
             context,
             MeasureConfig(
                 enableLogging = false,
                 trackActivityIntentData = analyticReports,
-                autoStart = crashReports,
+                autoStart = crashReports || analyticReports,
                 enableFullCollectionMode = analyticReports
             )
         )
@@ -38,15 +43,14 @@ class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConf
     }
 
     override fun setCrashReportEnabled(value: Boolean) {
-        if (value)
-            Measure.start()
-        else
-            Measure.stop()
+        Measure.stop()
+        init(_analyticReports, value)
+        Measure.start()
     }
 
     override fun setAnalyticsEnabled(value: Boolean) {
         Measure.stop()
-        init(value, true)
+        init(value, _crashReports)
         Measure.start()
     }
 }
