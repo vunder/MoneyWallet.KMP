@@ -20,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -49,7 +50,8 @@ class JVMSynchronizationStatusProvider(
     private val fileManager: FileManager,
     private val appServices: AppServices,
     private val connectivity: Connectivity,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val appAnalytics: AppAnalytics
 ) : SynchronizationStatusProvider {
     private fun infiniteLoop() = flow {
         while (true) {
@@ -103,7 +105,8 @@ class JVMSynchronizationStatusProvider(
             widgetHelper = widgetHelper,
             fileManager = fileManager,
             appServices = appServices,
-            crashLogger = crashLogger
+            crashLogger = crashLogger,
+            appAnalytics = appAnalytics
         )
         currentThread.update { thread }
         thread.start()
@@ -131,7 +134,8 @@ class JVMSynchronizationStatusProvider(
                     widgetHelper = widgetHelper,
                     fileManager = fileManager,
                     appServices = appServices,
-                    crashLogger = crashLogger
+                    crashLogger = crashLogger,
+                    appAnalytics = appAnalytics
                 )
                 currentThread.update { thread }
                 thread.start()
@@ -171,7 +175,8 @@ class JVMSynchronizationStatusProvider(
                     widgetHelper = widgetHelper,
                     fileManager = fileManager,
                     appServices = appServices,
-                    crashLogger = crashLogger
+                    crashLogger = crashLogger,
+                    appAnalytics = appAnalytics
                 )
                 currentThread.update { thread }
                 thread.start()

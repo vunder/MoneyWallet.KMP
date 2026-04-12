@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -79,7 +80,8 @@ class JVMSynchronizationWorker(
     private val widgetHelper: WidgetHelper,
     private val fileManager: FileManager,
     private val appServices: AppServices,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val appAnalytics: AppAnalytics
 ) : Thread() {
     //    private lateinit var notificationManager: NotificationManagerCompat
     private val notificationId = Random.nextInt()
@@ -148,6 +150,7 @@ class JVMSynchronizationWorker(
 //        }
 
     suspend fun processWork(wdb: IWorkDatabase, work: Work) {
+        val topSpan = appAnalytics.startSpan("sync.processWork")
         val timestamp = utcNow()
 
 //        setProgress(resultData)
@@ -179,6 +182,7 @@ class JVMSynchronizationWorker(
 //            updateNotification(R.string.prefs_sync_signing_in)
             try {
                 if (!authWrapper.initialize()) {
+                    val authSpan = topSpan.startNew("auth")
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
                         authWrapper.currentState.let { state ->
@@ -205,16 +209,22 @@ class JVMSynchronizationWorker(
                     s1.cancelAndJoin()
                     s.cancelAndJoin()
                     if (!state.isSuccess || state.getOrNull() == AuthState.WaitingToStart || authWrapper.authHeader.isBlank()) {
+                        authSpan.checkpoint("authErrorNotification")
                         authErrorNotification()
 //                        finishWithError(wdb, work, "auth", "bad auth status")
 //                        return Result.failure(resultData)
+                        authSpan.end(false)
+                        topSpan.end(false)
                         return
                     }
+                    authSpan.end(false)
+                    topSpan.end(false)
                 }
                 userId = authWrapper.userId
                 authHeader = authWrapper.authHeader
             } catch (exception: Throwable) {
-                Log.e("sync", "Auth init error", exception)
+                topSpan.checkpoint("auth-exception")
+                crashLogger.logError(exception, "sync - Auth init error")
                 if (exception !is CancellationException) {
                     crashLogger.logError(exception, "SynchronizationWorker.signin")
 
@@ -234,14 +244,17 @@ class JVMSynchronizationWorker(
 //                finishWithError(wdb, work, "signin", exception)
 
 //                return Result.failure(resultData)
+                topSpan.end(false)
                 return
             }
         }
 
 //        updateNotification(R.string.prefs_sync_license_getting_data)
         try {
+            val licenseSpan = topSpan.startNew("license")
             val licenseData = purchaseService.licenseStatus(authHeader)
             if (!licenseData.succeed || licenseData.data?.isValid == false) {
+                licenseSpan.checkpoint("invalid")
                 if (licenseData.data == null) {
                     licenseCheckErrorNotification(
                         userId,
@@ -263,12 +276,15 @@ class JVMSynchronizationWorker(
                     )
 //                    finishWithError(wdb, work, "license", "license not found")
                 }
+                licenseSpan.end(false)
+                topSpan.end(false)
 
 //                return Result.failure(resultData)
                 return
             }
         } catch (exception: Throwable) {
-            Log.e("sync", "License get error", exception)
+            topSpan.checkpoint("exception-license")
+            crashLogger.logError(exception, "sync - License get error")
             when (exception) {
                 is SocketTimeoutException, is SocketException -> networkErrorNotification(
                     exception
@@ -299,19 +315,21 @@ class JVMSynchronizationWorker(
 
 //            finishWithError(wdb, work, "license", exception)
 
+            topSpan.end(false)
 //            return Result.failure(resultData)
             return
         }
 
-        delay(5000)
         val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite").toString()
         BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
+            topSpan.checkpoint("fillSyncSetup")
             val syncSetup = sqliteConnection.fillSyncSetup()
 
 //            updateNotification(R.string.notifications_sync_getting_user_data)
             var scopeId: Uuid? = null
             var deleteMetaData = false
             try {
+                topSpan.checkpoint("getting-scope")
                 val hasScopeTable =
                     sqliteConnection.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';")
                         .use { cursor ->
@@ -328,7 +346,7 @@ class JVMSynchronizationWorker(
                             }
                 }
             } catch (exception: Throwable) {
-                Log.e("sync", "Get sync scope", exception)
+                topSpan.checkpoint("exception-getSyncScope")
                 crashLogger.logError(exception, "SynchronizationWorker.getSyncScope")
 
 //                if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -347,12 +365,17 @@ class JVMSynchronizationWorker(
 //                finishWithError(wdb, work, "getSyncScope", exception)
 
 //                return Result.failure(resultData)
+                topSpan.end(false)
                 return
             }
+            val getUserDataSpan = topSpan.startNew("getUserData")
             val userData = try {
-                syncService.getUserData(authHeader, scopeId)
+                val r = syncService.getUserData(authHeader, scopeId)
+                getUserDataSpan.end(true)
+                r
             } catch (exception: Throwable) {
-                Log.e("sync", "Get user data error", exception)
+                topSpan.checkpoint("exception-getUserData")
+                crashLogger.logError(exception, "sync - Get user data error")
                 when (exception) {
                     is SocketTimeoutException -> networkErrorNotification(exception)
 //                    is CancellationException -> notificationManager.cancel(notificationId)
@@ -382,6 +405,8 @@ class JVMSynchronizationWorker(
 
 //                finishWithError(wdb, work, "getUserData", exception)
 
+                getUserDataSpan.end(false)
+                topSpan.end(false)
 //                return Result.failure(resultData)
                 return
             }
@@ -390,9 +415,11 @@ class JVMSynchronizationWorker(
             var clearCurrentData =
                 options.syncType == SynchronizationOptions.SYNC_REPLACE_DATA_FROM_SERVER
             //No sync on client -> checking for unique primary keys
-            if (scopeId == null && !clearCurrentData)// && !hasServerData)
+            if (scopeId == null && !clearCurrentData) {// && !hasServerData)
+                val queryDataSpan = topSpan.startNew("query-data")
                 try {
                     var updated = 0
+                    val keysSpans = queryDataSpan.startNew("keys-update")
                     for (table in syncSetup.tables) {
                         // Executing query to update all duplicated primary key values
                         // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
@@ -407,7 +434,10 @@ class JVMSynchronizationWorker(
                                     0
                             }
                     }
+                    keysSpans.end(true)
                     if (updated == 0 && hasServerData) {
+                        val querySpan = queryDataSpan.startNew("query-data-count")
+                        querySpan.checkpoint("transaction")
                         val transactionsCount =
                             sqliteConnection.prepare("SELECT COUNT(*) FROM `Transaction`")
                                 .use { cursor ->
@@ -416,6 +446,7 @@ class JVMSynchronizationWorker(
                                     else
                                         0
                                 }
+                        querySpan.checkpoint("budget")
                         val budgetsCount =
                             sqliteConnection.prepare("SELECT COUNT(*) FROM `Budget`")
                                 .use { cursor ->
@@ -424,6 +455,7 @@ class JVMSynchronizationWorker(
                                     else
                                         0
                                 }
+                        querySpan.checkpoint("scheduled-transaction")
                         val scheduledTransactionsCount =
                             sqliteConnection.prepare("SELECT COUNT(*) FROM `ScheduledTransaction`")
                                 .use { cursor ->
@@ -432,6 +464,7 @@ class JVMSynchronizationWorker(
                                     else
                                         0
                                 }
+                        querySpan.checkpoint("project")
                         val projectsCount =
                             sqliteConnection.prepare("SELECT COUNT(*) FROM `Project`")
                                 .use { cursor ->
@@ -440,13 +473,16 @@ class JVMSynchronizationWorker(
                                     else
                                         0
                                 }
+                        querySpan.end(true)
                         if (transactionsCount == 0 && budgetsCount == 0 && scheduledTransactionsCount == 0 && projectsCount == 0) {
                             //"Empty" database. Clearing all tables and processing sync
                             clearCurrentData = true
                         }
                     }
+                    queryDataSpan.end(true)
                 } catch (exception: Throwable) {
-                    Log.e("sync", "Unique keys error", exception)
+                    topSpan.checkpoint("exception-getKeys")
+                    crashLogger.logError(exception, "sync - Unique keys error")
 //                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
 //                            .setContentTitle(getString(R.string.notifications_sync_title))
@@ -460,13 +496,17 @@ class JVMSynchronizationWorker(
 //                    finishWithError(wdb, work, "getData", exception)
 
 //                    return Result.failure(resultData)
+                    queryDataSpan.end(false)
+                    topSpan.end(false)
                     return
                 }
+            }
             if (scopeId == null
                 && hasServerData
                 && !clearCurrentData
                 && options.syncType == SynchronizationOptions.SYNC_UNKNOWN
             ) {
+                topSpan.checkpoint("request-manual-resolution")
                 //Takes a lot of time
                 //Options:
                 // -get server changes
@@ -488,6 +528,7 @@ class JVMSynchronizationWorker(
 //                finishWithSuccess(wdb, work, "sync-has-data", "need response from user")
                 sqliteConnection.close()
 //                return Result.success()
+                topSpan.end(true)
                 return
             } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
                 //No data on server!!!
@@ -502,9 +543,11 @@ class JVMSynchronizationWorker(
 //            )
 
             if (clearCurrentData) {
+                val cleanupSpan = topSpan.startNew("cleanup-data")
                 for (table in syncSetup.tables) {
                     sqliteConnection.execSQL("DELETE FROM [${table.tableName}]")
                 }
+                cleanupSpan.end(true)
                 // Forcing to delete metadata to get all data from the server
                 deleteMetaData = true
             }
@@ -623,6 +666,7 @@ class JVMSynchronizationWorker(
 //                    localOrchestrator.onMigrating { args -> args.cancel = true }
 
             if (deleteMetaData) {
+                val deleteMetadataSpan = topSpan.startNew("delete-metadata")
                 agent.localOrchestrator.deleteMetadatas(progress = progress)
                 agent.localOrchestrator.deprovision(
                     EnumSet.of(
@@ -632,18 +676,24 @@ class JVMSynchronizationWorker(
                         SyncProvision.ClientScope
                     )
                 )
+                deleteMetadataSpan.end(true)
             } else {
                 // Creating tracking tables if necessary
+                val trackingTableSpan = topSpan.startNew("create-tracking-tables")
                 agent.localOrchestrator.provision(
                     agent.localOrchestrator.getSchema(),
                     EnumSet.of(SyncProvision.TrackingTable),
                     progress = progress
                 )
+                trackingTableSpan.end(true)
             }
 
             var s1: SyncResult
+            val syncSpan = topSpan.startNew("sync")
             try {
+                syncSpan.checkpoint("get-client-scope")
                 val scope = agent.localOrchestrator.getClientScope(progress = progress)
+                syncSpan.checkpoint("start-sync")
                 s1 = agent.synchronize(progress = progress)
                 if (scope.isNewScope && !clearCurrentData) {
                     wdb.worklogDao.add(
@@ -654,14 +704,19 @@ class JVMSynchronizationWorker(
                             value = Json.encodeToString(s1)
                         )
                     )
+                    syncSpan.checkpoint("get-schema")
                     // Get local schema
                     val schema = agent.localOrchestrator.getSchema(progress = progress)
                     // Update all rows on the client side that does not have any tracking rows
+                    syncSpan.checkpoint("update-untracked-rows")
                     agent.localOrchestrator.updateUntrackedRows(schema, progress = progress)
+                    syncSpan.checkpoint("re-sync")
                     s1 = agent.synchronize(progress = progress)
                 }
+                syncSpan.end(true)
             } catch (exception: Throwable) {
-                Log.e("sync", "Sync in-progress error", exception)
+                topSpan.checkpoint("exception-sync")
+                crashLogger.logError(exception, "sync - Sync in-progress error")
                 hasError = true
 
                 when (exception) {
@@ -705,6 +760,8 @@ class JVMSynchronizationWorker(
 
 //                finishWithError(wdb, work, "sync", exception)
 
+                syncSpan.end(false)
+                topSpan.end(false)
 //                return Result.failure(resultData)
                 return
             }
@@ -715,6 +772,7 @@ class JVMSynchronizationWorker(
 
             // Resetting dashboard data
             if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated) {
+                topSpan.checkpoint("dashboard-reset-and-widget-update")
                 dashboardStorage.reset()
                 widgetHelper.updateAllWidgets()
             }
@@ -730,11 +788,13 @@ class JVMSynchronizationWorker(
             if (budgetsUpdated)
                 GlobalBus.post(SqlTableNotification("Budget"))
             if (clearCurrentData) {
+                topSpan.checkpoint("app-restart-notify")
                 appPreferenceAccessor.readyToRestore()
                 appServices.restartApp()
             }
         }
 
+        topSpan.end(true)
 //        return Result.success(resultData)
         return
     }
