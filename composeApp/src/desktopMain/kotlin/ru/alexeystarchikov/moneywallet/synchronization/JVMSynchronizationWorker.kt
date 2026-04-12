@@ -223,8 +223,8 @@ class JVMSynchronizationWorker(
                 userId = authWrapper.userId
                 authHeader = authWrapper.authHeader
             } catch (exception: Throwable) {
-                topSpan.checkpoint("auth-exception")
-                crashLogger.logError(exception, "sync - Auth init error")
+                topSpan.checkpoint("exception-auth")
+                Log.e("sync", "Auth init error", exception)
                 if (exception !is CancellationException) {
                     crashLogger.logError(exception, "SynchronizationWorker.signin")
 
@@ -282,9 +282,10 @@ class JVMSynchronizationWorker(
 //                return Result.failure(resultData)
                 return
             }
+            licenseSpan.end(true)
         } catch (exception: Throwable) {
             topSpan.checkpoint("exception-license")
-            crashLogger.logError(exception, "sync - License get error")
+            Log.e("sync", "License get error", exception)
             when (exception) {
                 is SocketTimeoutException, is SocketException -> networkErrorNotification(
                     exception
@@ -375,7 +376,7 @@ class JVMSynchronizationWorker(
                 r
             } catch (exception: Throwable) {
                 topSpan.checkpoint("exception-getUserData")
-                crashLogger.logError(exception, "sync - Get user data error")
+                Log.e("sync", "Get user data error", exception)
                 when (exception) {
                     is SocketTimeoutException -> networkErrorNotification(exception)
 //                    is CancellationException -> notificationManager.cancel(notificationId)
@@ -482,7 +483,7 @@ class JVMSynchronizationWorker(
                     queryDataSpan.end(true)
                 } catch (exception: Throwable) {
                     topSpan.checkpoint("exception-getKeys")
-                    crashLogger.logError(exception, "sync - Unique keys error")
+                    Log.e("sync", "Unique keys error", exception)
 //                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
 //                            .setContentTitle(getString(R.string.notifications_sync_title))
@@ -716,7 +717,7 @@ class JVMSynchronizationWorker(
                 syncSpan.end(true)
             } catch (exception: Throwable) {
                 topSpan.checkpoint("exception-sync")
-                crashLogger.logError(exception, "sync - Sync in-progress error")
+                Log.e("sync", "Sync in-progress error", exception)
                 hasError = true
 
                 when (exception) {
