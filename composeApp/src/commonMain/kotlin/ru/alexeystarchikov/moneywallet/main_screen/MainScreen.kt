@@ -303,75 +303,105 @@ fun MainScreen(
                         dashboardViewModel = dashboardViewModel,
                         scheduleViewModel = scheduleViewModel,
                         budgetsViewModel = budgetsViewModel,
-                        onDashboardTransactions = {
+                        onDashboardTransactions = remember {
+                            {
                             navController.navigate(TransactionsScreen.List.navigate(it))
+                            }
                         },
-                        onAddTransaction = { navController.navigate(TransactionEditRoutes.Editor.new()) },
-                        onScheduleClick = {
+                        onAddTransaction = remember { { navController.navigate(TransactionEditRoutes.Editor.new()) } },
+                        onScheduleClick = remember {
+                            {
                             navController.navigate(MainRoutes.ScheduleHistory(it.asString()))
+                            }
                         },
-                        onEditAndExecuteSchedule = {
+                        onEditAndExecuteSchedule = remember {
+                            {
                             navController.navigate(
                                 TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
+                            }
                         },
-                        onBudgetClick = { navController.navigate(BudgetRoutes.Details(it.asString())) }
+                        onBudgetClick = remember { { navController.navigate(BudgetRoutes.Details(it.asString())) } }
                     )
 
                     1 -> AccountsAndGroupsScreen(
                         viewModel = accountListViewModel,
                         groupsViewModel = accountGroupsViewModel,
                         additionalActions = additionalActions,
-                        onCloseMenu = { menuExpanded = false },
-                        onAccountClick = {
+                        onCloseMenu = remember { { menuExpanded = false } },
+                        onAccountClick = remember {
+                            {
                             navController.navigate(AccountDetailsScreen.Details.details(it))
+                            }
                         },
-                        onAccountEdit = {
+                        onAccountEdit = remember {
+                            {
                             navController.navigate(AccountRoutes.Edit(it))
+                            }
                         },
-                        onAccountProjection = { navController.navigateToAccountProjection(it) },
-                        onAccountGroupEdit = {
+                        onAccountProjection = remember {
+                            {
+                                navController.navigateToAccountProjection(
+                                    it
+                                )
+                            }
+                        },
+                        onAccountGroupEdit = remember {
+                            {
                             navController.navigate(AccountRoutes.EditGroup(it))
+                            }
                         }
                     )
 
                     2 -> ScheduleScreen(
                         viewModel = scheduleViewModel,
-                        onAddSchedule = {
+                        onAddSchedule = remember {
+                            {
                             navController.navigate(
                                 TransactionEditRoutes.Editor.newSchedule()
                             )
+                            }
                         },
-                        onEditSchedule = {
+                        onEditSchedule = remember {
+                            {
                             navController.navigate(
                                 TransactionEditRoutes.Editor.editSchedule(it)
                             )
+                            }
                         },
-                        onEditAndExecuteSchedule = {
+                        onEditAndExecuteSchedule = remember {
+                            {
                             navController.navigate(
                                 TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
+                            }
                         },
-                        onDuplicateSchedule = {
+                        onDuplicateSchedule = remember {
+                            {
                             navController.navigate(
                                 TransactionEditRoutes.Editor.duplicateSchedule(it)
                             )
+                            }
                         },
-                        onScheduleHistory = {
+                        onScheduleHistory = remember {
+                            {
                             navController.navigate(MainRoutes.ScheduleHistory(it.asString()))
+                            }
                         }
                     )
 
                     else -> BudgetListScreen(
                         viewModel = budgetsViewModel,
-                        onDetails = { navController.navigate(BudgetRoutes.Details(it.asString())) },
-                        onAdd = { navController.navigate(BudgetRoutes.Edit()) },
-                        onEdit = { navController.navigate(BudgetRoutes.Edit(it.asString())) },
-                        onDelete = { id, name ->
+                        onDetails = remember { { navController.navigate(BudgetRoutes.Details(it.asString())) } },
+                        onAdd = remember { { navController.navigate(BudgetRoutes.Edit()) } },
+                        onEdit = remember { { navController.navigate(BudgetRoutes.Edit(it.asString())) } },
+                        onDelete = remember {
+                            { id, name ->
                             navController.navigate(BudgetRoutes.Delete(id.asString(), name))
+                            }
                         },
                         additionalActions = additionalActions,
-                        onCloseMenu = { menuExpanded = false }
+                        onCloseMenu = remember { { menuExpanded = false } }
                     )
                 }
             }
