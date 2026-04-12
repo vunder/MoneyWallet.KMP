@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -53,14 +54,14 @@ class IOSSynchronizationStatusProvider(
     private val appServices: AppServices,
     private val connectivity: Connectivity,
     private val platform: Platform,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val appAnalytics: AppAnalytics
 ) : SynchronizationStatusProvider {
     private fun infiniteLoop() = flow {
         while (true) {
             Log.d("", "iteration")
             emit(Unit)
             delay(1000)
-            NSThread
         }
     }
 
@@ -109,9 +110,10 @@ class IOSSynchronizationStatusProvider(
             fileManager = fileManager,
             appServices = appServices,
             platform = platform,
-            crashLogger = crashLogger
+            crashLogger = crashLogger,
+            appAnalytics = appAnalytics
         )
-        val thread = NSThread({ worker.run() })
+        val thread = NSThread { worker.run() }
         currentThread.update { thread }
         thread.start()
     }
@@ -138,9 +140,10 @@ class IOSSynchronizationStatusProvider(
                     fileManager = fileManager,
                     appServices = appServices,
                     platform = platform,
-                    crashLogger = crashLogger
+                    crashLogger = crashLogger,
+                    appAnalytics = appAnalytics
                 )
-                val thread = NSThread({ worker.run() })
+                val thread = NSThread { worker.run() }
                 currentThread.update { thread }
                 thread.start()
             }
@@ -180,9 +183,10 @@ class IOSSynchronizationStatusProvider(
                     fileManager = fileManager,
                     appServices = appServices,
                     platform = platform,
-                    crashLogger = crashLogger
+                    crashLogger = crashLogger,
+                    appAnalytics = appAnalytics
                 )
-                val thread = NSThread({ worker.run() })
+                val thread = NSThread { worker.run() }
                 currentThread.update { thread }
                 thread.start()
             }

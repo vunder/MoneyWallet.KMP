@@ -154,7 +154,8 @@ actual val synchronizationModule = module {
             appServices = get(),
             connectivity = get(),
             platform = get(),
-            crashLogger = get()
+            crashLogger = get(),
+            appAnalytics = get()
         )
     }
     single<AuthLayerWrapper>(named("GenericSync")) {

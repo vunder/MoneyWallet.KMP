@@ -114,7 +114,7 @@ func registerAppTracking() {
     }
 }
 
-class IOSSpan: TraceSpan {
+private class IOSSpan: TraceSpan {
     private var s: Span
 
     required init(span: Span) {
