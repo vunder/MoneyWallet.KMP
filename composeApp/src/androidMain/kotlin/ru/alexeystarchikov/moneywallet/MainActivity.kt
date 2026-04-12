@@ -70,7 +70,6 @@ class MainActivity : ComposableActivityBase() {
     private val appAnalytics: AppAnalytics by inject()
     private var passwordProtection = false
     private var lockInBackground = false
-    private var sendAnalyticsData = false
 
     private val appRateStorage: AppRateStorage by inject()
     private val appRate: AppRate by inject()
@@ -164,11 +163,6 @@ class MainActivity : ComposableActivityBase() {
                 lockInBackground = it
             }
         }
-        coroutineScope.launch {
-            analyticsPreferenceAccessor.sendAnalyticsFlow.collect {
-                sendAnalyticsData = it
-            }
-        }
 
         CoroutineScope(Dispatchers.IO).launch {
             if (databasePreferenceAccessor.autoRunDatabaseCheckFlow.first())
@@ -245,14 +239,13 @@ class MainActivity : ComposableActivityBase() {
                         .map { a -> "${a.key}=${a.value}" }
                         .joinToString(", ")
                     Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
-                    if (sendAnalyticsData)
-                        appAnalytics.trackScreen(
-                            name = it.destination.route?.replace(
-                                BuildKonfig.APPLICATION_ID,
-                                ""
-                            )?.trim('.') ?: "",
-                            properties = listOfValues
-                        )
+                    appAnalytics.trackScreen(
+                        name = it.destination.route?.replace(
+                            BuildKonfig.APPLICATION_ID,
+                            ""
+                        )?.trim('.') ?: "",
+                        properties = listOfValues
+                    )
                 }
             }
         }

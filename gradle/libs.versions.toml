@@ -14,7 +14,7 @@ android-material = "1.13.0"
 measure-android-sdk = "0.17.0"
 startup-runtime = "1.2.0"
 work-runtime-ktx = "2.11.2"
-maps-compose = "8.2.2"
+maps-compose = "8.3.0"
 appcompat = "1.7.1"
 
 # Google
@@ -38,11 +38,11 @@ hms-scanplus = "2.12.0.301"
 huawei-publish = "1.5.0"
 
 msal = "8.3.0"
-msal4j = "1.24.0"
+msal4j = "1.24.1"
 rustore-appupdate = "10.1.0"
 #rustore-billingclient = "9.1.0"
 rustore-review = "10.1.0"
-koin = "4.2.0"
+koin = "4.2.1"
 ktor = "3.4.2"
 measure-android-gradle = "0.11.0"
 jxmapviewer2 = "2.8.1"
@@ -51,7 +51,7 @@ jSystemThemeDetector = "3.6"
 # KMP
 kotlin = "2.3.20"
 kotlin-ksp = "2.3.3"
-serialization = "1.10.0"
+serialization = "1.11.0"
 
 # CMP
 compose-multiplatform = "1.10.3"
@@ -99,7 +99,7 @@ junit = "1.1.5"
 
 # Plugins
 spmForKmp = "1.7.0"
-stability-analyzer = "0.7.2"
+stability-analyzer = "0.7.3"
 gradle-versions = "0.53.0"
 
 
