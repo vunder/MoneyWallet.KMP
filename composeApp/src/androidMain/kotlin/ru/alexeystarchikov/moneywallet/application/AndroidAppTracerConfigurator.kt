@@ -6,10 +6,14 @@ import sh.measure.android.Measure
 import sh.measure.android.config.MeasureConfig
 
 class AndroidAppTracerConfigurator(private val context: Context) : AppTracerConfigurator {
+    private var initialized = false
     private var _analyticReports: Boolean = false
     private var _crashReports: Boolean = false
 
     override fun init(analyticReports: Boolean, crashReports: Boolean) {
+        if (initialized && analyticReports == _analyticReports && crashReports == _crashReports)
+            return
+        initialized = true
         _analyticReports = analyticReports
         _crashReports = crashReports
         Measure.init(

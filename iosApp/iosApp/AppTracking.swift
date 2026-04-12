@@ -33,7 +33,7 @@ func registerAppTracking() {
             return
         }
         let config = BaseMeasureConfig(
-            enableLogging: true,
+            enableLogging: false,
             autoStart: crashReports.boolValue || analyticReports.boolValue,
             enableFullCollectionMode: analyticReports.boolValue
         )
