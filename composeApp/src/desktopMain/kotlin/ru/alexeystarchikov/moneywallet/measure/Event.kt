@@ -21,6 +21,8 @@ internal data class Event(
     val memoryUsageAbsolute: MemoryUsageAbsoluteData? = null,
     @SerialName("cpu_usage")
     val cpuUsage: CpuUsageData? = null,
+    @SerialName("lifecycle_app")
+    val lifecycleApp: LifecycleAppData? = null,
     @SerialName("http")
     val http: HttpData? = null,
 

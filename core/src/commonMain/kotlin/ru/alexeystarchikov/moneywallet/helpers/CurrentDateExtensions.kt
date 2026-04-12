@@ -7,3 +7,6 @@ import kotlin.time.Clock
 
 fun currentLocalDateTime(): LocalDateTime =
     Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+
+fun currentUtcDateTime(): LocalDateTime =
+    Clock.System.now().toLocalDateTime(TimeZone.UTC)

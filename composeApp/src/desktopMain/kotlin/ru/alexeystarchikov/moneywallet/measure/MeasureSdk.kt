@@ -21,7 +21,7 @@ import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.domain.TraceSpan
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.currentUtcDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import java.util.concurrent.ConcurrentLinkedDeque
 import kotlin.time.Clock
@@ -99,8 +99,9 @@ internal object MeasureSdk {
 
         sessionId = Uuid.new().toString()
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
-            val event = createSessionsStartEvent()
-            sendEventRequest(event)
+            val sessionStartEvent = createSessionsStartEvent()
+            val lifecycleAppEventEvent = createLifecycleAppEvent()
+            sendEventRequest(listOf(sessionStartEvent, lifecycleAppEventEvent))
         }
     }
 
@@ -170,7 +171,7 @@ internal object MeasureSdk {
                 true
             ),
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = false,
             attributes = createAttributes(),
             userAttributes = properties
@@ -188,7 +189,7 @@ internal object MeasureSdk {
             type = "screen_view",
             screenView = ScreenViewData(name = screen),
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(properties)
@@ -199,8 +200,20 @@ internal object MeasureSdk {
             id = Uuid.new().toString(),
             type = "session_start",
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = false,
+            attributes = createAttributes(),
+            userAttributes = fillUserAttributes(emptyMap())
+        )
+
+    private fun createLifecycleAppEvent(): Event =
+        Event(
+            id = Uuid.new().toString(),
+            type = "lifecycle_app",
+            lifecycleApp = LifecycleAppData("foreground"),
+            sessionId = sessionId,
+            timestamp = dateFormatter.format(currentUtcDateTime()),
+            userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
         )
@@ -218,7 +231,7 @@ internal object MeasureSdk {
                 timestamp = Clock.System.now().toEpochMilliseconds().toString()
             ),
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
@@ -237,7 +250,7 @@ internal object MeasureSdk {
                     sessionId = sessionId,
                     timestamp = dateFormatter.format(
                         Instant.fromEpochMilliseconds(item.first)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .toLocalDateTime(TimeZone.UTC)
                     ),
                     userTriggered = false,
                     attributes = createAttributes(),
@@ -256,7 +269,7 @@ internal object MeasureSdk {
                     sessionId = sessionId,
                     timestamp = dateFormatter.format(
                         Instant.fromEpochMilliseconds(item.first)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .toLocalDateTime(TimeZone.UTC)
                     ),
                     userTriggered = false,
                     attributes = createAttributes(),
@@ -287,11 +300,11 @@ internal object MeasureSdk {
             sessionId = this@MeasureSdk.sessionId,
             startTime = dateFormatter.format(
                 Instant.fromEpochMilliseconds(this.startTime)
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                    .toLocalDateTime(TimeZone.UTC)
             ),
             endTime = dateFormatter.format(
                 Instant.fromEpochMilliseconds(this.getStopTime())
-                    .toLocalDateTime(TimeZone.currentSystemDefault())
+                    .toLocalDateTime(TimeZone.UTC)
             ),
             duration = this.getDuration(),
             status = this.getStatus(),
@@ -299,7 +312,7 @@ internal object MeasureSdk {
                 Checkpoint(
                     it.first, dateFormatter.format(
                         Instant.fromEpochMilliseconds(it.second)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .toLocalDateTime(TimeZone.UTC)
                     )
                 )
             },
@@ -317,7 +330,7 @@ internal object MeasureSdk {
             type = "http",
             http = data,
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
@@ -348,8 +361,11 @@ internal object MeasureSdk {
         put("os-arch", System.getProperty("os.arch"))
     }
 
-    private suspend fun sendEventRequest(event: Event? = null) {
-        val events = (createMetricsEvents() + event).filterNotNull()
+    private suspend fun sendEventRequest(event: Event? = null) =
+        sendEventRequest(listOfNotNull(event))
+
+    private suspend fun sendEventRequest(events: List<Event>) {
+        val events = createMetricsEvents() + events
         val spans = createSpans()
         if (events.isEmpty() && spans.isEmpty())
             return
