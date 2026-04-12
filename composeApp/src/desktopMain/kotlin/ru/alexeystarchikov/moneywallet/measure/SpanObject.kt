@@ -15,9 +15,9 @@ internal class SpanObject(
     private var result: Boolean? = null
     fun getStatus(): Int =
         when (result) {
-            true -> 0
-            false -> 1
-            else -> 2
+            true -> 1
+            false -> 2
+            else -> 0
         }
 
     private val children = ArrayList<SpanObject>()
