@@ -19,6 +19,8 @@ import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.domain.TraceSpan
 import ru.alexeystarchikov.moneywallet.helpers.currentUtcDateTime
@@ -336,13 +338,30 @@ internal object MeasureSdk {
                 )
             },
             attributes = createSpanAttributes(),
-            userAttributes = this.getAttributes().ifEmpty { null }
+            userAttributes = serializeAttributes(this.getAttributes().ifEmpty { null })
         )
 
     private fun SpanObject.childrenToSpans(): List<Span> =
         this.getChildren().flatMap {
             listOf(it.toSpan(this.id)) + it.childrenToSpans()
         }
+
+    private fun serializeAttributes(attributes: Map<String, Any>?): JsonObject? {
+        if (attributes == null)
+            return null
+
+        val items = attributes.map {
+            when (val v = it.value) {
+                is String -> it.key to JsonPrimitive(v)
+                is Int -> it.key to JsonPrimitive(v)
+                is Double -> it.key to JsonPrimitive(v)
+                is Boolean -> it.key to JsonPrimitive(v)
+                else -> it.key to JsonPrimitive(v.toString())
+            }
+        }.toMap()
+
+        return JsonObject(items)
+    }
 
     private fun createHttpEvent(data: HttpData): Event =
         Event(

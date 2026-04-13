@@ -28,7 +28,7 @@ internal class SpanObject(
     private var stopTime: Long = 0
     fun getDuration(): Long = stopTime - startTime
     private val attributes = mutableMapOf<String, String>()
-    fun getAttributes(): Map<String, String> = attributes
+    fun getAttributes(): Map<String, Any> = attributes
 
     fun getStopTime() = stopTime
 

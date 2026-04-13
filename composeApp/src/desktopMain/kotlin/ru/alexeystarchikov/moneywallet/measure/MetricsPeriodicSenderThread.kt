@@ -20,6 +20,6 @@ internal class MetricsPeriodicSenderThread : Thread() {
     }
 
     companion object {
-        const val METRICS_SENDING_INTERVAL = 30_000L;
+        const val METRICS_SENDING_INTERVAL = 30_000L
     }
 }

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.measure
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 
 @Serializable
 internal data class Span(
@@ -35,7 +36,7 @@ internal data class Span(
     val attributes: SpanAttribute? = null,
 
     @SerialName("user_defined_attribute")
-    val userAttributes: Map<String, String>? = null,
+    val userAttributes: JsonObject? = null,
 
     /**
      * Named time markers within a span. Example: lifecycle events like on_create, on_resume.
