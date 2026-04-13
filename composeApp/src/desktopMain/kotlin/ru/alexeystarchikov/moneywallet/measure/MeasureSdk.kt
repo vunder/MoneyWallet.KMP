@@ -335,7 +335,8 @@ internal object MeasureSdk {
                     )
                 )
             },
-            attributes = createSpanAttributes()
+            attributes = createSpanAttributes(),
+            userAttributes = this.getAttributes().ifEmpty { null }
         )
 
     private fun SpanObject.childrenToSpans(): List<Span> =

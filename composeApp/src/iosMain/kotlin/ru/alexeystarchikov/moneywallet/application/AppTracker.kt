@@ -30,6 +30,10 @@ object AppTracker {
             override fun close() {
                 TODO("Not yet implemented")
             }
+
+            override fun setAttribute(key: String, value: String) {
+                TODO("Not yet implemented")
+            }
         }
     }
 

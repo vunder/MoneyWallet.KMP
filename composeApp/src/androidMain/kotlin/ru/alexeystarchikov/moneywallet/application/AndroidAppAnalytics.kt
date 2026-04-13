@@ -41,4 +41,8 @@ private class AndroidSpan(val s: sh.measure.android.tracing.Span) : TraceSpan {
         if (!s.hasEnded())
             s.setStatus(SpanStatus.Unset).end(Measure.getCurrentTime())
     }
+
+    override fun setAttribute(key: String, value: String) {
+        s.setAttribute(key, value)
+    }
 }

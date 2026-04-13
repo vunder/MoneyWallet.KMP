@@ -196,7 +196,7 @@ class SynchronizationWorker(
 
     override suspend fun processWork(wdb: IWorkDatabase, work: Work): Result {
         val topSpan = appAnalytics.startSpan("sync.processWork")
-        topSpan.checkpoint(inputData.getString(JOB_TYPE) ?: "unknown job type")
+        topSpan.setAttribute("job-type", inputData.getString(JOB_TYPE) ?: "unknown job type")
         val timestamp = utcNow()
 
         setProgress(resultData)

@@ -138,4 +138,8 @@ private class IOSSpan: TraceSpan {
             s.setStatus(.unset).end(timestamp: Measure.getCurrentTime())
         }
     }
+
+    func setAttribute(key: String, value: String) {
+        s.setAttribute(key, value: value)
+    }
 }

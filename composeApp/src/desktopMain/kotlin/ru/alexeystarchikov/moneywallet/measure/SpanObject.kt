@@ -27,6 +27,8 @@ internal class SpanObject(
     val startTime = Clock.System.now().toEpochMilliseconds()
     private var stopTime: Long = 0
     fun getDuration(): Long = stopTime - startTime
+    private val attributes = mutableMapOf<String, String>()
+    fun getAttributes(): Map<String, String> = attributes
 
     fun getStopTime() = stopTime
 
@@ -59,17 +61,7 @@ internal class SpanObject(
     fun hasEnded(): Boolean =
         stopTime != 0L
 
-//    private fun appendSpans(list: ArrayList<Span>, trace: String? = null) {
-//        val traceId = trace ?: run {
-//            val traceBytes = Random.nextBytes(16)
-//            traceBytes.toHexString()
-//        }
-//        list.add(Span(
-//            name = this.name,
-//            traceId = traceId,
-//            spanId = id,
-//            parentId = null,
-//            sessionId = ""
-//        ))
-//    }
+    override fun setAttribute(key: String, value: String) {
+        attributes[key] = value
+    }
 }
