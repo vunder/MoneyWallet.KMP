@@ -187,7 +187,8 @@ actual val synchronizationModule = module {
             appServices = get(),
             analyticsPreferenceAccessor = get(),
             appTracerConfigurator = get(),
-            crashLogger = get()
+            crashLogger = get(),
+            appAnalytics = get()
         )
     }
 }
