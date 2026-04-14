@@ -63,7 +63,7 @@ class JVMSynchronizationStatusProvider(
 
     private val currentThread = MutableStateFlow<Thread?>(null)
 
-    override val workName: String = "SynchronizationWorker"
+    override val workName: String = JVMSynchronizationWorker::class.qualifiedName ?: ""
 
     override val syncInProgress: Flow<Boolean> = currentThread
         .flatMapLatest { thread ->
