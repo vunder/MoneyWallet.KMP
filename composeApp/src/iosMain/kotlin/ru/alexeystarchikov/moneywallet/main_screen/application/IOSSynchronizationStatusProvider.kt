@@ -67,7 +67,7 @@ class IOSSynchronizationStatusProvider(
 
     private val currentThread = MutableStateFlow<NSThread?>(null)
 
-    override val workName: String = "SynchronizationWorker"
+    override val workName: String = IOSSynchronizationWorker::class.qualifiedName ?: ""
 
     override val syncInProgress: Flow<Boolean> = currentThread
         .flatMapLatest { thread ->

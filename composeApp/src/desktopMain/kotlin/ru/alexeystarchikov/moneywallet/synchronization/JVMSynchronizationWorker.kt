@@ -97,10 +97,11 @@ class JVMSynchronizationWorker(
 
     override fun run() {
         runBlocking {
-            Log.d("", "run ${this.javaClass.name}")
+            Log.d("", "run ${this@JVMSynchronizationWorker.javaClass.name}")
             val startDate = currentLocalDateTime()
 
-            val lastWork = wdb.workDao.lastTaskWorkSingle(this.javaClass.name)
+            val lastWork =
+                wdb.workDao.lastTaskWorkSingle(this@JVMSynchronizationWorker.javaClass.name)
 
             Log.d("", "run. Checking condition with lastWork=${lastWork}")
             if (!canDoWork(lastWork))
