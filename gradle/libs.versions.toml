@@ -22,11 +22,9 @@ android-billing-ktx = "8.3.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
 google-app-update-ktx = "2.1.0"
-google-play-services-basement = "18.10.0"
 google-publish = "3.13.0"
 google-review-ktx = "2.0.2"
 google-services = "4.4.4"
-play-services-base = "18.10.0"
 play-services-maps = "20.0.0"
 
 # HMS
@@ -164,8 +162,6 @@ paging-common = { module = "androidx.paging:paging-common", version.ref = "andro
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "androidx-paging" }
 play-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "google-app-update-ktx" }
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "google-review-ktx" }
-play-services-base = { module = "com.google.android.gms:play-services-base", version.ref = "play-services-base" }
-play-services-basement = { module = "com.google.android.gms:play-services-basement", version.ref = "google-play-services-basement" }
 play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "com-google-android-gms-play-services-code-scanner" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "com-google-android-gms-play-services-location" }
 play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "play-services-maps" }

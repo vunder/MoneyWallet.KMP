@@ -4,9 +4,12 @@ import android.content.Context
 import androidx.room.Room
 import androidx.room.RoomDatabase
 
-fun getMoneyWalletDatabaseInternalBuilder(context: Context, databaseName: String): RoomDatabase.Builder<MoneyWalletDatabaseInternal> {
+inline fun <reified T : RoomDatabase> getDatabaseBuilder(
+    context: Context,
+    databaseName: String
+): RoomDatabase.Builder<T> {
     val dbFile = context.getDatabasePath(databaseName)
-    return Room.databaseBuilder<MoneyWalletDatabaseInternal>(
+    return Room.databaseBuilder<T>(
         context = context.applicationContext,
         name = dbFile.absolutePath
     )
