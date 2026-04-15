@@ -19,11 +19,13 @@ import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.domain.TraceSpan
+import ru.alexeystarchikov.moneywallet.helpers.currentUtcDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import java.util.concurrent.ConcurrentLinkedDeque
-import kotlin.jvm.optionals.getOrDefault
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -48,6 +50,7 @@ internal object MeasureSdk {
         }
     private val memoryUsageItems = ConcurrentLinkedDeque<Pair<Long, MemoryUsageData>>()
     private val cpuUsageItems = ConcurrentLinkedDeque<Pair<Long, CpuUsageData>>()
+    private val spanItems = ConcurrentLinkedDeque<SpanObject>()
     private var memoryMonitoringThread: Thread? = null
     private var cpuMonitoringThread: Thread? = null
     private var metricsSenderThread: Thread? = null
@@ -98,8 +101,8 @@ internal object MeasureSdk {
 
         sessionId = Uuid.new().toString()
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
-            val event = createSessionsStartEvent()
-            sendEventRequest(event)
+            val sessionStartEvent = createSessionsStartEvent()
+            sendEventRequest(sessionStartEvent)
         }
     }
 
@@ -131,6 +134,26 @@ internal object MeasureSdk {
         }
     }
 
+    fun sendAppForegroundEvent() {
+        if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty())
+            return
+
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            val event = createLifecycleAppEvent("foreground")
+            sendEventRequest(event)
+        }
+    }
+
+    fun sendAppBackgroundEvent() {
+        if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty())
+            return
+
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            val event = createLifecycleAppEvent("background")
+            sendEventRequest(event)
+        }
+    }
+
     suspend fun sendAppExit() {
         stopMetricsMonitoring()
         if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty())
@@ -144,10 +167,18 @@ internal object MeasureSdk {
         if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty()) {
             memoryUsageItems.clear()
             cpuUsageItems.clear()
+            spanItems.clear()
             return
         }
 
         sendEventRequest()
+    }
+
+    fun startSpan(name: String): TraceSpan {
+        val span = SpanObject(name)
+        if (sendAnalytics)
+            spanItems.push(span)
+        return span
     }
 
     private fun createExceptionEvent(error: Throwable, properties: Map<String, String>): Event =
@@ -161,7 +192,7 @@ internal object MeasureSdk {
                 true
             ),
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = false,
             attributes = createAttributes(),
             userAttributes = properties
@@ -179,7 +210,7 @@ internal object MeasureSdk {
             type = "screen_view",
             screenView = ScreenViewData(name = screen),
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(properties)
@@ -190,8 +221,20 @@ internal object MeasureSdk {
             id = Uuid.new().toString(),
             type = "session_start",
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = false,
+            attributes = createAttributes(),
+            userAttributes = fillUserAttributes(emptyMap())
+        )
+
+    private fun createLifecycleAppEvent(type: String): Event =
+        Event(
+            id = Uuid.new().toString(),
+            type = "lifecycle_app",
+            lifecycleApp = LifecycleAppData(type),
+            sessionId = sessionId,
+            timestamp = dateFormatter.format(currentUtcDateTime()),
+            userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
         )
@@ -209,7 +252,7 @@ internal object MeasureSdk {
                 timestamp = Clock.System.now().toEpochMilliseconds().toString()
             ),
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
@@ -228,7 +271,7 @@ internal object MeasureSdk {
                     sessionId = sessionId,
                     timestamp = dateFormatter.format(
                         Instant.fromEpochMilliseconds(item.first)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .toLocalDateTime(TimeZone.UTC)
                     ),
                     userTriggered = false,
                     attributes = createAttributes(),
@@ -247,7 +290,7 @@ internal object MeasureSdk {
                     sessionId = sessionId,
                     timestamp = dateFormatter.format(
                         Instant.fromEpochMilliseconds(item.first)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .toLocalDateTime(TimeZone.UTC)
                     ),
                     userTriggered = false,
                     attributes = createAttributes(),
@@ -258,13 +301,75 @@ internal object MeasureSdk {
         return result
     }
 
+    private fun createSpans(): List<Span> {
+        val result = ArrayList<Span>()
+        // Memory utilization data
+        while (spanItems.isNotEmpty() && spanItems.peek().hasEnded()) {
+            val item = spanItems.pop()
+            result.add(item.toSpan(null))
+            result.addAll(item.childrenToSpans())
+        }
+        return result
+    }
+
+    private fun SpanObject.toSpan(parentId: String?): Span =
+        Span(
+            name = this.name,
+            traceId = this.traceId,
+            spanId = this.id,
+            parentId = parentId,
+            sessionId = this@MeasureSdk.sessionId,
+            startTime = dateFormatter.format(
+                Instant.fromEpochMilliseconds(this.startTime)
+                    .toLocalDateTime(TimeZone.UTC)
+            ),
+            endTime = dateFormatter.format(
+                Instant.fromEpochMilliseconds(this.getStopTime())
+                    .toLocalDateTime(TimeZone.UTC)
+            ),
+            duration = this.getDuration(),
+            status = this.getStatus(),
+            checkpoints = this.getCheckpoints().map {
+                Checkpoint(
+                    it.first, dateFormatter.format(
+                        Instant.fromEpochMilliseconds(it.second)
+                            .toLocalDateTime(TimeZone.UTC)
+                    )
+                )
+            },
+            attributes = createSpanAttributes(),
+            userAttributes = serializeAttributes(this.getAttributes().ifEmpty { null })
+        )
+
+    private fun SpanObject.childrenToSpans(): List<Span> =
+        this.getChildren().flatMap {
+            listOf(it.toSpan(this.id)) + it.childrenToSpans()
+        }
+
+    private fun serializeAttributes(attributes: Map<String, Any>?): JsonObject? {
+        if (attributes == null)
+            return null
+
+        val items = attributes.map {
+            when (val v = it.value) {
+                is String -> it.key to JsonPrimitive(v)
+                is Int -> it.key to JsonPrimitive(v)
+                is Double -> it.key to JsonPrimitive(v)
+                is Boolean -> it.key to JsonPrimitive(v)
+                else -> it.key to JsonPrimitive(v.toString())
+            }
+        }.toMap()
+
+        return JsonObject(items)
+    }
+
     private fun createHttpEvent(data: HttpData): Event =
         Event(
             id = Uuid.new().toString(),
             type = "http",
             http = data,
             sessionId = sessionId,
-            timestamp = dateFormatter.format(currentLocalDateTime()),
+            timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = true,
             attributes = createAttributes(),
             userAttributes = fillUserAttributes(emptyMap())
@@ -279,6 +384,14 @@ internal object MeasureSdk {
             threadName = Thread.currentThread().name
         )
 
+    private fun createSpanAttributes(): SpanAttribute =
+        SpanAttribute(
+            installationId = Uuid.new().toString(),//installationId,
+            appVersion = BuildKonfig.FullVersion,
+            appBuild = BuildKonfig.VERSION_CODE.toString(),
+            appId = BuildKonfig.APPLICATION_ID,
+        )
+
     private fun fillUserAttributes(properties: Map<String, String>) = buildMap<String, String> {
         putAll(properties)
 
@@ -288,9 +401,13 @@ internal object MeasureSdk {
     }
 
     private suspend fun sendEventRequest(event: Event? = null) {
+        val events = createMetricsEvents() + listOfNotNull(event)
+        val spans = createSpans()
+        if (events.isEmpty() && spans.isEmpty())
+            return
         httpClient.put("$baseUrl/events") {
             setMeasureHeaders()
-            setBody(json.encodeToString(EventRequest((createMetricsEvents() + event).filterNotNull())))
+            setBody(json.encodeToString(EventRequest(events, spans)))
         }
     }
 
@@ -310,8 +427,6 @@ internal object MeasureSdk {
     }
 
     private fun stopMetricsMonitoring() {
-        memoryUsageItems.clear()
-        cpuUsageItems.clear()
         metricsSenderThread?.interrupt()
         metricsSenderThread = null
         memoryMonitoringThread?.interrupt()

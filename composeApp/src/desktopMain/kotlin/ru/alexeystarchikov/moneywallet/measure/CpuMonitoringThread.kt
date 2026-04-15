@@ -30,7 +30,9 @@ internal class CpuMonitoringThread(
             queue.push(clock to cpuUsage)
             try {
                 sleep(CPU_TRACKING_INTERVAL)
-            } catch (_: Throwable) {
+            } catch (ex: Throwable) {
+                if (ex is InterruptedException)
+                    break
             }
         }
     }

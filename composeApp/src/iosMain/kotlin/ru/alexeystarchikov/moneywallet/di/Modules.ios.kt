@@ -42,8 +42,7 @@ import ru.alexeystarchikov.moneywallet.dao.IOSMoneyWalletInternalDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
-import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
-import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
+import ru.alexeystarchikov.moneywallet.dao.getDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
@@ -129,12 +128,12 @@ actual val databaseModule = module {
     single {
         MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(
-                getMoneyWalletDatabaseInternalBuilder("moneywallet.sqlite")
+                getDatabaseBuilder("moneywallet.sqlite")
             )
         )
     }.bind<MoneyWalletDatabase>().bind<IMoneyWalletDatabase>()
     single {
-        WorkDatabase.createInstance(getWorkDatabaseBuilder("work.sqlite"))
+        WorkDatabase.createInstance(getDatabaseBuilder("work.sqlite"))
     }.bind<WorkDatabase>().bind<IWorkDatabase>()
 }
 
@@ -154,7 +153,8 @@ actual val synchronizationModule = module {
             appServices = get(),
             connectivity = get(),
             platform = get(),
-            crashLogger = get()
+            crashLogger = get(),
+            appAnalytics = get()
         )
     }
     single<AuthLayerWrapper>(named("GenericSync")) {

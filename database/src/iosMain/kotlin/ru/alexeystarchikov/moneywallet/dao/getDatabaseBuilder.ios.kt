@@ -7,10 +7,8 @@ import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.documentDirectory
 
 @OptIn(ExperimentalForeignApi::class)
-fun getMoneyWalletDatabaseInternalBuilder(databaseName: String): RoomDatabase.Builder<MoneyWalletDatabaseInternal> {
+inline fun <reified T : RoomDatabase> getDatabaseBuilder(databaseName: String): RoomDatabase.Builder<T> {
     val documentDirectory = documentDirectory()
     val dbFile = Path(documentDirectory, databaseName).toString()
-    return Room.databaseBuilder<MoneyWalletDatabaseInternal>(
-        name = dbFile
-    )
+    return Room.databaseBuilder<T>(name = dbFile)
 }

@@ -7,6 +7,13 @@ func registerAppTracking() {
         fatalError("PList file not found")
     }
 
+    MainViewControllerKt.nsUncaughtExceptionHandler = { (exception: NSException, attributes: [String: String]) -> Void in
+        var attrs: [String: AttributeValue] = [:]
+        for (key, value) in attributes {
+            attrs[key] = AttributeValue.string(value)
+        }
+        Measure.trackException(exception, attributes: attrs, collectStackTraces: true)
+    }
     AppTracker.shared.setMeasureStop(callback: {
         print("[Measure.stop]")
         Measure.stop()
@@ -27,7 +34,7 @@ func registerAppTracking() {
         }
         let config = BaseMeasureConfig(
             enableLogging: false,
-            autoStart: crashReports.boolValue,
+            autoStart: crashReports.boolValue || analyticReports.boolValue,
             enableFullCollectionMode: analyticReports.boolValue
         )
         print("""
@@ -80,13 +87,6 @@ func registerAppTracking() {
         Measure.trackBugReport(description: description, attributes: attrs)
         Measure.trackException(NSException(name: NSExceptionName(error.message ?? "exception"), reason: error.description()), attributes: attrs, collectStackTraces: true)
     })
-    MainViewControllerKt.nsUncaughtExceptionHandler = { (exception: NSException, attributes: [String: String]) -> Void in
-        var attrs: [String: AttributeValue] = [:]
-        for (key, value) in attributes {
-            attrs[key] = AttributeValue.string(value)
-        }
-        Measure.trackException(exception, attributes: attrs, collectStackTraces: true)
-    }
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         print("TrackScreenWithMeasure \(name)")
         var attrs: [String: AttributeValue] = [:]
@@ -94,6 +94,9 @@ func registerAppTracking() {
             attrs[key] = AttributeValue.string(value)
         }
         Measure.trackScreenView(name, attributes: attrs)
+    })
+    AppTracker.shared.setCreateSpan(callback: { (name: String) -> TraceSpan in
+        return IOSSpan(span: Measure.startSpan(name: name, timestamp: Measure.getCurrentTime()))
     })
     IOSPermissionsControllerKt.requestAppTracking = { (callback: @escaping (KotlinBoolean?) -> KotlinUnit) -> Void in
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
@@ -108,5 +111,35 @@ func registerAppTracking() {
                 }
             }
         }
+    }
+}
+
+private class IOSSpan: TraceSpan {
+    private var s: Span
+
+    required init(span: Span) {
+        s = span
+    }
+
+    func checkpoint(name: String) {
+        s.setCheckpoint(name)
+    }
+
+    func end(ok: Bool) {
+        s.setStatus(ok ? .ok : .error).end(timestamp: Measure.getCurrentTime())
+    }
+
+    func startNew(name: String) -> any TraceSpan {
+        return IOSSpan(span: Measure.startSpan(name: name, timestamp: Measure.getCurrentTime()).setParent(s))
+    }
+
+    func close() {
+        if (!s.hasEnded()) {
+            s.setStatus(.unset).end(timestamp: Measure.getCurrentTime())
+        }
+    }
+
+    func setAttribute(key: String, value: String) {
+        s.setAttribute(key, value: value)
     }
 }

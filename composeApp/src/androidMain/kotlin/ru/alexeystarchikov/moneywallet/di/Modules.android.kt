@@ -51,8 +51,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletInternalDatabaseBuilderFactory
-import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
-import ru.alexeystarchikov.moneywallet.dao.getWorkDatabaseBuilder
+import ru.alexeystarchikov.moneywallet.dao.getDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
@@ -187,7 +186,8 @@ actual val synchronizationModule = module {
             appServices = get(),
             analyticsPreferenceAccessor = get(),
             appTracerConfigurator = get(),
-            crashLogger = get()
+            crashLogger = get(),
+            appAnalytics = get()
         )
     }
 }
@@ -196,12 +196,12 @@ actual val databaseModule = module {
     single {
         MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(
-                getMoneyWalletDatabaseInternalBuilder(get(), "moneywallet.sqlite")
+                getDatabaseBuilder(get(), "moneywallet.sqlite")
             )
         )
     }.bind<MoneyWalletDatabase>().bind<IMoneyWalletDatabase>()
     single {
-        WorkDatabase.createInstance(getWorkDatabaseBuilder(get(), "work.sqlite"))
+        WorkDatabase.createInstance(getDatabaseBuilder(get(), "work.sqlite"))
     }.bind<WorkDatabase>().bind<IWorkDatabase>()
 }
 

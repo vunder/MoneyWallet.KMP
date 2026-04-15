@@ -14,7 +14,7 @@ android-material = "1.13.0"
 measure-android-sdk = "0.17.0"
 startup-runtime = "1.2.0"
 work-runtime-ktx = "2.11.2"
-maps-compose = "8.2.2"
+maps-compose = "8.3.0"
 appcompat = "1.7.1"
 
 # Google
@@ -22,11 +22,9 @@ android-billing-ktx = "8.3.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
 google-app-update-ktx = "2.1.0"
-google-play-services-basement = "18.10.0"
 google-publish = "3.13.0"
 google-review-ktx = "2.0.2"
 google-services = "4.4.4"
-play-services-base = "18.10.0"
 play-services-maps = "20.0.0"
 
 # HMS
@@ -38,11 +36,11 @@ hms-scanplus = "2.12.0.301"
 huawei-publish = "1.5.0"
 
 msal = "8.3.0"
-msal4j = "1.24.0"
+msal4j = "1.24.1"
 rustore-appupdate = "10.1.0"
 #rustore-billingclient = "9.1.0"
 rustore-review = "10.1.0"
-koin = "4.2.0"
+koin = "4.2.1"
 ktor = "3.4.2"
 measure-android-gradle = "0.11.0"
 jxmapviewer2 = "2.8.1"
@@ -51,7 +49,7 @@ jSystemThemeDetector = "3.6"
 # KMP
 kotlin = "2.3.20"
 kotlin-ksp = "2.3.3"
-serialization = "1.10.0"
+serialization = "1.11.0"
 
 # CMP
 compose-multiplatform = "1.10.3"
@@ -64,7 +62,7 @@ androidx-paging = "3.4.2"
 room = "2.8.4"
 sqlite = "2.6.2"
 compose-calendar = "2.10.1"
-build-konfig = "0.17.1"
+build-konfig = "0.18.0"
 core-ktx = "1.18.0"
 datastore-preferences = "1.2.1"
 exifinterface = "1.4.2"
@@ -99,7 +97,7 @@ junit = "1.1.5"
 
 # Plugins
 spmForKmp = "1.7.0"
-stability-analyzer = "0.7.2"
+stability-analyzer = "0.7.3"
 gradle-versions = "0.53.0"
 
 
@@ -164,8 +162,6 @@ paging-common = { module = "androidx.paging:paging-common", version.ref = "andro
 paging-compose = { module = "androidx.paging:paging-compose", version.ref = "androidx-paging" }
 play-app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.ref = "google-app-update-ktx" }
 play-review-ktx = { module = "com.google.android.play:review-ktx", version.ref = "google-review-ktx" }
-play-services-base = { module = "com.google.android.gms:play-services-base", version.ref = "play-services-base" }
-play-services-basement = { module = "com.google.android.gms:play-services-basement", version.ref = "google-play-services-basement" }
 play-services-code-scanner = { module = "com.google.android.gms:play-services-code-scanner", version.ref = "com-google-android-gms-play-services-code-scanner" }
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "com-google-android-gms-play-services-location" }
 play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "play-services-maps" }

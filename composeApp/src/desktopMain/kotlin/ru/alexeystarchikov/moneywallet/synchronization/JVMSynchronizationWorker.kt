@@ -32,6 +32,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.until
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.CrashLogger
@@ -40,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -47,8 +52,11 @@ import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
+import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
@@ -63,7 +71,9 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.EnumSet
 import java.util.Locale
-import kotlin.random.Random
+import kotlin.collections.iterator
+import kotlin.math.pow
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 class JVMSynchronizationWorker(
@@ -79,75 +89,154 @@ class JVMSynchronizationWorker(
     private val widgetHelper: WidgetHelper,
     private val fileManager: FileManager,
     private val appServices: AppServices,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val appAnalytics: AppAnalytics
 ) : Thread() {
-    //    private lateinit var notificationManager: NotificationManagerCompat
-    private val notificationId = Random.nextInt()
     private var showSyncResults = false
     private var showWithResultsOnly = false
 
     override fun run() {
         runBlocking {
-            processWork(wdb, Work())
+            Log.d("", "run ${this@JVMSynchronizationWorker.javaClass.name}")
+            val startDate = currentLocalDateTime()
+
+            val lastWork =
+                wdb.workDao.lastTaskWorkSingle(this@JVMSynchronizationWorker.javaClass.name)
+
+            Log.d("", "run. Checking condition with lastWork=${lastWork}")
+            if (!canDoWork(lastWork))
+                return@runBlocking
+
+            val work = Work(
+                id = Uuid.new(),
+                name = this@JVMSynchronizationWorker.javaClass.name,
+                startDate = startDate,
+                type = getLaunchType()
+            )
+            wdb.workDao.add(work)
+//            for (kv in inputData.keyValueMap) {
+            wdb.worklogDao.add(
+                Worklog(
+                    id = Uuid.new(),
+                    parentId = work.id,
+                    name = "syncType",
+                    value = options.syncType.toString(),
+                    type = "inputData"
+                )
+            )
+            wdb.worklogDao.add(
+                Worklog(
+                    id = Uuid.new(),
+                    parentId = work.id,
+                    name = "jobType",
+                    value = options.jobType,
+                    type = "inputData"
+                )
+            )
+//            }
+//            if (tags.isNotEmpty())
+//                wdb.worklogDao.add(
+//                    Worklog(
+//                        id = Uuid.new(),
+//                        parentId = work.id,
+//                        name = "tags",
+//                        value = tags.joinToString(","),
+//                        type = "tags"
+//                    )
+//                )
+
+            try {
+                processWork(wdb, work)
+            } catch (e: Throwable) {
+                if (e !is kotlin.coroutines.cancellation.CancellationException)
+                    crashLogger.logError(e, "BackgroundWorker")
+                work.apply {
+                    finishDate = currentLocalDateTime()
+                    status = Status.Failure
+                }
+                wdb.workDao.update(work)
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = Uuid.new(),
+                        parentId = work.id,
+                        name = "doWork.exception.message",
+                        value = e.message
+                    )
+                )
+                wdb.worklogDao.add(
+                    Worklog(
+                        id = Uuid.new(),
+                        parentId = work.id,
+                        name = "doWork.exception.stackTrace",
+                        value = e.stackTraceToString()
+                    )
+                )
+
+//                onException(e)
+            }
         }
     }
 
-//    override val resultDataBuilder: Data.Builder
-//        get() = super.resultDataBuilder
-//            .putString(JOB_TYPE, inputData.getString(JOB_TYPE))
-//
-//    override suspend fun canDoWork(lastWork: Work?): Boolean {
-//        // Do not process in case sync disabled
-//        if (!syncPreferenceAccessor.syncEnabledFlow.first()) {
-//            Log.d("sync", "Can not run sync, it is disabled")
-//            return false
-//        }
-//
-//        // Do not process in case auto-sync disabled and this is periodic task
-//        if (inputData.getString(JOB_TYPE) == "periodic"
-//            && !syncPreferenceAccessor.autoSyncEnabledFlow.first()
-//        ) {
-//            Log.d("sync", "Can not run periodic sync, autosync it is disabled")
-//            return false
-//        }
-//
-//        // Do not process if there is a running task
-////        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
+    private suspend fun canDoWork(lastWork: Work?): Boolean {
+        // Do not process in case sync disabled
+        if (!syncPreferenceAccessor.syncEnabledFlow.first()) {
+            Log.d("sync", "Can not run sync, it is disabled")
+            return false
+        }
+
+        // Do not process in case auto-sync disabled and this is periodic task
+        if (options.jobType == "periodic"
+            && !syncPreferenceAccessor.autoSyncEnabledFlow.first()
+        ) {
+            Log.d("sync", "Can not run periodic sync, autosync it is disabled")
+            return false
+        }
+
+        // Do not process if there is a running task
+//        getWorkInfos(applicationContext).filter { it.state == WorkInfo.State.RUNNING || it.state == WorkInfo.State.ENQUEUED }
 //        if (getWorkInfos(applicationContext).count { it.state == WorkInfo.State.RUNNING } > 1) {
 //            Log.d("sync", "Can not run sync, while other is in progress")
 //            return false
 //        }
-//
-//        // For manual sync and sync after changes in app - always allow to run
-//        if (inputData.getString(JOB_TYPE) == "auto" || inputData.getString(JOB_TYPE) == "manual")
-//            return true
-//
-//        if (lastWork != null) {
-//            val period = syncPreferenceAccessor.autoSyncPeriodFlow.first().value
-//            val daysPeriod = 2.0.pow(period) / 24
-//
-//            // Do process if difference between last run and current time is less than 75% of sync period
-//            if (lastWork.status == Status.Success
-//                && lastWork.finishDate != null
-//                && lastWork.finishDate!!.date.daysUntil(currentLocalDateTime().date) < daysPeriod * 0.75
-//            ) {
-//                Log.d("sync", "Can not run periodic sync, sync period was not reached")
-//                return false
-//            }
-//        }
-//
-//        return true
-//    }
-//
-//    override fun getLaunchType(): LaunchType =
-//        when (inputData.getString(JOB_TYPE)) {
-//            "periodic" -> LaunchType.Periodical
-//            "auto" -> LaunchType.Auto
-//            "manual" -> LaunchType.Manual
-//            else -> LaunchType.Unknown
-//        }
+
+        // For manual sync and sync after changes in app - always allow to run
+        if (options.jobType == "auto" || options.jobType == "manual")
+            return true
+
+        if (lastWork != null) {
+            val period = syncPreferenceAccessor.autoSyncPeriodFlow.first().value
+            val minutesPeriod = 2.0.pow(period) * 60
+            val minutesSinceLastRun =
+                lastWork.finishDate?.toInstant(TimeZone.currentSystemDefault())
+                    ?.until(Clock.System.now(), DateTimeUnit.MINUTE)
+
+            // Do process if difference between last run and current time is less than 75% of sync period
+            if (lastWork.status == Status.Success
+                && minutesSinceLastRun != null
+                && minutesSinceLastRun < minutesPeriod * 0.75
+            ) {
+                Log.d(
+                    "sync",
+                    "Can not run periodic sync, sync period was not reached. LastTime=${lastWork.finishDate} minutesPeriod=$minutesPeriod minutesSinceLastRun=$minutesSinceLastRun"
+                )
+                return false
+            }
+        }
+
+        return true
+    }
+
+    private fun getLaunchType(): LaunchType =
+        when (options.jobType) {
+            "periodic" -> LaunchType.Periodical
+            "auto" -> LaunchType.Auto
+            "manual" -> LaunchType.Manual
+            else -> LaunchType.Unknown
+        }
 
     suspend fun processWork(wdb: IWorkDatabase, work: Work) {
+        val topSpan = appAnalytics.startSpan("sync.processWork")
+        topSpan.setAttribute("job-type", options.jobType)
         val timestamp = utcNow()
 
 //        setProgress(resultData)
@@ -179,6 +268,7 @@ class JVMSynchronizationWorker(
 //            updateNotification(R.string.prefs_sync_signing_in)
             try {
                 if (!authWrapper.initialize()) {
+                    val authSpan = topSpan.startNew("auth")
                     val msalChannel = Channel<AuthState>()
                     val s = CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
                         authWrapper.currentState.let { state ->
@@ -205,15 +295,20 @@ class JVMSynchronizationWorker(
                     s1.cancelAndJoin()
                     s.cancelAndJoin()
                     if (!state.isSuccess || state.getOrNull() == AuthState.WaitingToStart || authWrapper.authHeader.isBlank()) {
+                        authSpan.checkpoint("authErrorNotification")
                         authErrorNotification()
-//                        finishWithError(wdb, work, "auth", "bad auth status")
-//                        return Result.failure(resultData)
+                        finishWithError(wdb, work, "auth", "bad auth status")
+                        authSpan.end(false)
+                        topSpan.end(false)
                         return
                     }
+                    authSpan.end(false)
+                    topSpan.end(false)
                 }
                 userId = authWrapper.userId
                 authHeader = authWrapper.authHeader
             } catch (exception: Throwable) {
+                topSpan.checkpoint("exception-auth")
                 Log.e("sync", "Auth init error", exception)
                 if (exception !is CancellationException) {
                     crashLogger.logError(exception, "SynchronizationWorker.signin")
@@ -231,43 +326,48 @@ class JVMSynchronizationWorker(
                 }
 //                notificationManager.cancel(notificationId)
 
-//                finishWithError(wdb, work, "signin", exception)
-
-//                return Result.failure(resultData)
+                finishWithError(wdb, work, "signin", exception)
+                topSpan.end(false)
                 return
             }
         }
 
 //        updateNotification(R.string.prefs_sync_license_getting_data)
         try {
+            val licenseSpan = topSpan.startNew("license")
             val licenseData = purchaseService.licenseStatus(authHeader)
             if (!licenseData.succeed || licenseData.data?.isValid == false) {
+                licenseSpan.checkpoint("invalid")
                 if (licenseData.data == null) {
                     licenseCheckErrorNotification(
                         userId,
                         licenseData.error ?: ""
                     )
-//                    finishWithError(wdb, work, "license", "license get error")
+                    finishWithError(wdb, work, "license", "license get error")
                 } else if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data.validity < Validity.Valid) {
                     licenseErrorNotification(
                         userId,
                         licenseData.error ?: "",
                         licenseData.data.validity
                     )
-//                    finishWithError(wdb, work, "license", "license invalid")
+                    finishWithError(wdb, work, "license", "license invalid")
                 } else {
                     noLicenseErrorNotification(
                         userId,
                         licenseData.error ?: "",
                         licenseData.statusCode != "404" && licenseData.statusCode != "NotFound"
                     )
-//                    finishWithError(wdb, work, "license", "license not found")
+                    finishWithError(wdb, work, "license", "license not found")
                 }
+                licenseSpan.end(false)
+                topSpan.end(false)
 
 //                return Result.failure(resultData)
                 return
             }
+            licenseSpan.end(true)
         } catch (exception: Throwable) {
+            topSpan.checkpoint("exception-license")
             Log.e("sync", "License get error", exception)
             when (exception) {
                 is SocketTimeoutException, is SocketException -> networkErrorNotification(
@@ -297,21 +397,22 @@ class JVMSynchronizationWorker(
                 }
             }
 
-//            finishWithError(wdb, work, "license", exception)
+            finishWithError(wdb, work, "license", exception)
 
-//            return Result.failure(resultData)
+            topSpan.end(false)
             return
         }
 
-        delay(5000)
         val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite").toString()
         BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
+            topSpan.checkpoint("fillSyncSetup")
             val syncSetup = sqliteConnection.fillSyncSetup()
 
 //            updateNotification(R.string.notifications_sync_getting_user_data)
             var scopeId: Uuid? = null
             var deleteMetaData = false
             try {
+                topSpan.checkpoint("getting-scope")
                 val hasScopeTable =
                     sqliteConnection.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='scope_info';")
                         .use { cursor ->
@@ -328,7 +429,7 @@ class JVMSynchronizationWorker(
                             }
                 }
             } catch (exception: Throwable) {
-                Log.e("sync", "Get sync scope", exception)
+                topSpan.checkpoint("exception-getSyncScope")
                 crashLogger.logError(exception, "SynchronizationWorker.getSyncScope")
 
 //                if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
@@ -344,14 +445,17 @@ class JVMSynchronizationWorker(
 //                    notificationManager.cancel(notificationId)
 //                }
 
-//                finishWithError(wdb, work, "getSyncScope", exception)
-
-//                return Result.failure(resultData)
+                finishWithError(wdb, work, "getSyncScope", exception)
+                topSpan.end(false)
                 return
             }
+            val getUserDataSpan = topSpan.startNew("getUserData")
             val userData = try {
-                syncService.getUserData(authHeader, scopeId)
+                val r = syncService.getUserData(authHeader, scopeId)
+                getUserDataSpan.end(true)
+                r
             } catch (exception: Throwable) {
+                topSpan.checkpoint("exception-getUserData")
                 Log.e("sync", "Get user data error", exception)
                 when (exception) {
                     is SocketTimeoutException -> networkErrorNotification(exception)
@@ -380,9 +484,10 @@ class JVMSynchronizationWorker(
                     }
                 }
 
-//                finishWithError(wdb, work, "getUserData", exception)
+                finishWithError(wdb, work, "getUserData", exception)
 
-//                return Result.failure(resultData)
+                getUserDataSpan.end(false)
+                topSpan.end(false)
                 return
             }
 
@@ -390,9 +495,11 @@ class JVMSynchronizationWorker(
             var clearCurrentData =
                 options.syncType == SynchronizationOptions.SYNC_REPLACE_DATA_FROM_SERVER
             //No sync on client -> checking for unique primary keys
-            if (scopeId == null && !clearCurrentData)// && !hasServerData)
+            if (scopeId == null && !clearCurrentData) {// && !hasServerData)
+                val queryDataSpan = topSpan.startNew("query-data")
                 try {
                     var updated = 0
+                    val keysSpans = queryDataSpan.startNew("keys-update")
                     for (table in syncSetup.tables) {
                         // Executing query to update all duplicated primary key values
                         // SELECT {TABLE_COLUMN} FROM `{TABLE_NAME}` GROUP BY {TABLE_COLUMN} HAVING COUNT(*)>1
@@ -407,7 +514,10 @@ class JVMSynchronizationWorker(
                                     0
                             }
                     }
+                    keysSpans.end(true)
                     if (updated == 0 && hasServerData) {
+                        val querySpan = queryDataSpan.startNew("query-data-count")
+                        querySpan.checkpoint("transaction")
                         val transactionsCount =
                             sqliteConnection.prepare("SELECT COUNT(*) FROM `Transaction`")
                                 .use { cursor ->
@@ -416,6 +526,7 @@ class JVMSynchronizationWorker(
                                     else
                                         0
                                 }
+                        querySpan.checkpoint("budget")
                         val budgetsCount =
                             sqliteConnection.prepare("SELECT COUNT(*) FROM `Budget`")
                                 .use { cursor ->
@@ -424,6 +535,7 @@ class JVMSynchronizationWorker(
                                     else
                                         0
                                 }
+                        querySpan.checkpoint("scheduled-transaction")
                         val scheduledTransactionsCount =
                             sqliteConnection.prepare("SELECT COUNT(*) FROM `ScheduledTransaction`")
                                 .use { cursor ->
@@ -432,6 +544,7 @@ class JVMSynchronizationWorker(
                                     else
                                         0
                                 }
+                        querySpan.checkpoint("project")
                         val projectsCount =
                             sqliteConnection.prepare("SELECT COUNT(*) FROM `Project`")
                                 .use { cursor ->
@@ -440,12 +553,15 @@ class JVMSynchronizationWorker(
                                     else
                                         0
                                 }
+                        querySpan.end(true)
                         if (transactionsCount == 0 && budgetsCount == 0 && scheduledTransactionsCount == 0 && projectsCount == 0) {
                             //"Empty" database. Clearing all tables and processing sync
                             clearCurrentData = true
                         }
                     }
+                    queryDataSpan.end(true)
                 } catch (exception: Throwable) {
+                    topSpan.checkpoint("exception-getKeys")
                     Log.e("sync", "Unique keys error", exception)
 //                    if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
 //                        val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
@@ -457,16 +573,19 @@ class JVMSynchronizationWorker(
 //                        notificationManager.cancel(notificationId)
 //                    }
 //
-//                    finishWithError(wdb, work, "getData", exception)
+                    finishWithError(wdb, work, "getData", exception)
 
-//                    return Result.failure(resultData)
+                    queryDataSpan.end(false)
+                    topSpan.end(false)
                     return
                 }
+            }
             if (scopeId == null
                 && hasServerData
                 && !clearCurrentData
                 && options.syncType == SynchronizationOptions.SYNC_UNKNOWN
             ) {
+                topSpan.checkpoint("request-manual-resolution")
                 //Takes a lot of time
                 //Options:
                 // -get server changes
@@ -485,9 +604,10 @@ class JVMSynchronizationWorker(
                     )
                 )
 
-//                finishWithSuccess(wdb, work, "sync-has-data", "need response from user")
+                finishWithSuccess(wdb, work, "sync-has-data", "need response from user")
                 sqliteConnection.close()
 //                return Result.success()
+                topSpan.end(true)
                 return
             } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
                 //No data on server!!!
@@ -502,9 +622,11 @@ class JVMSynchronizationWorker(
 //            )
 
             if (clearCurrentData) {
+                val cleanupSpan = topSpan.startNew("cleanup-data")
                 for (table in syncSetup.tables) {
                     sqliteConnection.execSQL("DELETE FROM [${table.tableName}]")
                 }
+                cleanupSpan.end(true)
                 // Forcing to delete metadata to get all data from the server
                 deleteMetaData = true
             }
@@ -623,6 +745,7 @@ class JVMSynchronizationWorker(
 //                    localOrchestrator.onMigrating { args -> args.cancel = true }
 
             if (deleteMetaData) {
+                val deleteMetadataSpan = topSpan.startNew("delete-metadata")
                 agent.localOrchestrator.deleteMetadatas(progress = progress)
                 agent.localOrchestrator.deprovision(
                     EnumSet.of(
@@ -632,18 +755,24 @@ class JVMSynchronizationWorker(
                         SyncProvision.ClientScope
                     )
                 )
+                deleteMetadataSpan.end(true)
             } else {
                 // Creating tracking tables if necessary
+                val trackingTableSpan = topSpan.startNew("create-tracking-tables")
                 agent.localOrchestrator.provision(
                     agent.localOrchestrator.getSchema(),
                     EnumSet.of(SyncProvision.TrackingTable),
                     progress = progress
                 )
+                trackingTableSpan.end(true)
             }
 
             var s1: SyncResult
+            val syncSpan = topSpan.startNew("sync")
             try {
+                syncSpan.checkpoint("get-client-scope")
                 val scope = agent.localOrchestrator.getClientScope(progress = progress)
+                syncSpan.checkpoint("start-sync")
                 s1 = agent.synchronize(progress = progress)
                 if (scope.isNewScope && !clearCurrentData) {
                     wdb.worklogDao.add(
@@ -654,13 +783,18 @@ class JVMSynchronizationWorker(
                             value = Json.encodeToString(s1)
                         )
                     )
+                    syncSpan.checkpoint("get-schema")
                     // Get local schema
                     val schema = agent.localOrchestrator.getSchema(progress = progress)
                     // Update all rows on the client side that does not have any tracking rows
+                    syncSpan.checkpoint("update-untracked-rows")
                     agent.localOrchestrator.updateUntrackedRows(schema, progress = progress)
+                    syncSpan.checkpoint("re-sync")
                     s1 = agent.synchronize(progress = progress)
                 }
+                syncSpan.end(true)
             } catch (exception: Throwable) {
+                topSpan.checkpoint("exception-sync")
                 Log.e("sync", "Sync in-progress error", exception)
                 hasError = true
 
@@ -703,18 +837,21 @@ class JVMSynchronizationWorker(
                     }
                 }
 
-//                finishWithError(wdb, work, "sync", exception)
+                finishWithError(wdb, work, "sync", exception)
 
+                syncSpan.end(false)
+                topSpan.end(false)
 //                return Result.failure(resultData)
                 return
             }
 
-//            finishWithSuccess(wdb, work, "SyncResult", Json.encodeToString(s1))
+            finishWithSuccess(wdb, work, "SyncResult", Json.encodeToString(s1))
 
             finishNotification(s1, SyncResult.getVConfDuration(timestamp, utcNow()))
 
             // Resetting dashboard data
             if (s1.totalChangesApplied > 0 || clearCurrentData || currencyUpdated) {
+                topSpan.checkpoint("dashboard-reset-and-widget-update")
                 dashboardStorage.reset()
                 widgetHelper.updateAllWidgets()
             }
@@ -730,11 +867,13 @@ class JVMSynchronizationWorker(
             if (budgetsUpdated)
                 GlobalBus.post(SqlTableNotification("Budget"))
             if (clearCurrentData) {
+                topSpan.checkpoint("app-restart-notify")
                 appPreferenceAccessor.readyToRestore()
                 appServices.restartApp()
             }
         }
 
+        topSpan.end(true)
 //        return Result.success(resultData)
         return
     }
@@ -1051,6 +1190,89 @@ class JVMSynchronizationWorker(
 //            )
 //        notificationManager.notify(notificationId, builder.build())
         GlobalBus.post(ShowSnackbarMessageEvent("Network error"))
+    }
+
+    private suspend fun finishWithError(
+        wdb: IWorkDatabase,
+        work: Work,
+        source: String,
+        exception: Throwable
+    ) {
+        if (exception is kotlin.coroutines.cancellation.CancellationException)
+            cancelWork(wdb, work)
+        else {
+            work.apply {
+                finishDate = currentLocalDateTime()
+                status = Status.Failure
+            }
+            wdb.workDao.update(work)
+            wdb.worklogDao.add(
+                Worklog(
+                    id = Uuid.new(),
+                    parentId = work.id,
+                    name = "${source}.exception.message",
+                    value = exception.message
+                )
+            )
+            wdb.worklogDao.add(
+                Worklog(
+                    id = Uuid.new(),
+                    parentId = work.id,
+                    name = "${source}.exception.type",
+                    value = exception.javaClass.name
+                )
+            )
+        }
+    }
+
+    private suspend fun cancelWork(
+        wdb: IWorkDatabase,
+        work: Work,
+    ) {
+        wdb.worklogDao.removeChildren(work.id)
+        wdb.workDao.remove(work)
+    }
+
+    private suspend fun finishWithError(
+        wdb: IWorkDatabase,
+        work: Work,
+        source: String,
+        explanation: String
+    ) {
+        work.apply {
+            finishDate = currentLocalDateTime()
+            status = Status.Failure
+        }
+        wdb.workDao.update(work)
+        wdb.worklogDao.add(
+            Worklog(
+                id = Uuid.new(),
+                parentId = work.id,
+                name = "$source.reason",
+                value = explanation
+            )
+        )
+    }
+
+    private suspend fun finishWithSuccess(
+        wdb: IWorkDatabase,
+        work: Work,
+        source: String,
+        explanation: String
+    ) {
+        work.apply {
+            finishDate = currentLocalDateTime()
+            status = Status.Success
+        }
+        wdb.workDao.update(work)
+        wdb.worklogDao.add(
+            Worklog(
+                id = Uuid.new(),
+                parentId = work.id,
+                name = "$source.finish",
+                value = explanation
+            )
+        )
     }
 
     private fun SyncStage.toMessage(): String =
