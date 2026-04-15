@@ -20,7 +20,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.IOSCrashLogger
 import ru.alexeystarchikov.moneywallet.IOSPlatform
 import ru.alexeystarchikov.moneywallet.Log
@@ -29,7 +28,7 @@ import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
-import ru.alexeystarchikov.moneywallet.dao.getMoneyWalletDatabaseInternalBuilder
+import ru.alexeystarchikov.moneywallet.dao.getDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -52,9 +51,7 @@ fun runScheduledTransactions() {
             return
 
         val database = MoneyWalletDatabase(
-            MoneyWalletDatabaseInternal.createInstance(
-                getMoneyWalletDatabaseInternalBuilder("moneywallet.sqlite")
-            )
+            MoneyWalletDatabaseInternal.createInstance(getDatabaseBuilder("moneywallet.sqlite"))
         )
         val memoProcessor = MemoProcessorImpl(StringResourceProviderImpl())
         val calculateInterestUseCase = CalculateInterestUseCaseImpl(database)
@@ -87,9 +84,7 @@ fun runDatabaseMaintenance() {
     val crashLogger = IOSCrashLogger()
     try {
         val database = MoneyWalletDatabase(
-            MoneyWalletDatabaseInternal.createInstance(
-                getMoneyWalletDatabaseInternalBuilder("moneywallet.sqlite")
-            )
+            MoneyWalletDatabaseInternal.createInstance(getDatabaseBuilder("moneywallet.sqlite"))
         )
         val dataStoreFactory = DataStoreFactoryImpl(IOSFileManager())
         val dashboardStorage = DashboardTotalsStorageImpl(
@@ -177,9 +172,7 @@ fun runDatabaseBackup(periodic: Boolean): Int {
         val cloudStorageFactory =
             CloudStorageFactoryImpl(databasePreferenceAccessor, httpClient, json, crashLogger)
         val database = MoneyWalletDatabase(
-            MoneyWalletDatabaseInternal.createInstance(
-                getMoneyWalletDatabaseInternalBuilder("moneywallet.sqlite")
-            )
+            MoneyWalletDatabaseInternal.createInstance(getDatabaseBuilder("moneywallet.sqlite"))
         )
         val storageProvider = IOSCustomReportStorageProvider(fileManager)
         val reportEnumerator = ReportEnumeratorImpl(storageProvider)
