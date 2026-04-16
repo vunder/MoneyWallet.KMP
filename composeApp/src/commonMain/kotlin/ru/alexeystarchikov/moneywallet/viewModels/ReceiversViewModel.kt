@@ -50,13 +50,9 @@ class ReceiversViewModel(
     private val _query = MutableStateFlow("")
     private val _useLocation = MutableStateFlow(false)
 
-    private val _receivers = _query
-        .flatMapLatest {
-            if (it.isBlank())
-                database.receiverDao.all
-            else
-                database.receiverDao.getAll(it)
-        }
+    private val _receivers = database.receiverDao.all.combine(_query) { list, query ->
+        list.filter { query.isBlank() || it.name.contains(query) }
+    }
         .map { list ->
             list.map {
                 ReceiverUiModel.SimpleReceiverUiModel(it.id, it.name)
