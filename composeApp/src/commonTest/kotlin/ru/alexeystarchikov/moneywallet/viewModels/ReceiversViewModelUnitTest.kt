@@ -88,8 +88,8 @@ class ReceiversViewModelUnitTest {
         sut.setQuery("foo")
         sut.uiState.firstOrNull()
 
-        verify(VerifyMode.not) { daoMock.all }
-        verify { daoMock.getAll("foo") }
+        verify { daoMock.all }
+        verify(VerifyMode.not) { daoMock.getAll("foo") }
     }
 
     @Test

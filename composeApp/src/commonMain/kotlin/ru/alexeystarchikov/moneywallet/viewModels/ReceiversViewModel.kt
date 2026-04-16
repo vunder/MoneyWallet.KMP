@@ -51,7 +51,7 @@ class ReceiversViewModel(
     private val _useLocation = MutableStateFlow(false)
 
     private val _receivers = database.receiverDao.all.combine(_query) { list, query ->
-        list.filter { query.isBlank() || it.name.contains(query) }
+        list.filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
     }
         .map { list ->
             list.map {
