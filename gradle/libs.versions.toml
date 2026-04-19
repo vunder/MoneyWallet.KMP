@@ -29,10 +29,10 @@ play-services-maps = "20.0.0"
 
 # HMS
 hms-appservice = "6.14.0.300"
-hms-iap = "6.16.6.301"
+hms-iap = "6.16.6.303"
 hms-location = "6.11.0.301"
 hms-maps = "6.11.2.301"
-hms-scanplus = "2.12.0.301"
+hms-scanplus = "2.15.0.301"
 huawei-publish = "1.5.0"
 
 msal = "8.3.0"
@@ -237,7 +237,6 @@ googleServices = { id = "com.google.gms.google-services", version.ref = "google-
 gradleVersions = { id = "com.github.ben-manes.versions", version.ref = "gradle-versions" }
 huaweiPublish = { id = "ru.cian.huawei-publish-gradle-plugin", version.ref = "huawei-publish" }
 jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 #compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
