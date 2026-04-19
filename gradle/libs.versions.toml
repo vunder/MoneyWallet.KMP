@@ -29,10 +29,10 @@ play-services-maps = "20.0.0"
 
 # HMS
 hms-appservice = "6.14.0.300"
-hms-iap = "6.16.6.301"
+hms-iap = "6.16.6.303"
 hms-location = "6.11.0.301"
 hms-maps = "6.11.2.301"
-hms-scanplus = "2.12.0.301"
+hms-scanplus = "2.15.0.301"
 huawei-publish = "1.5.0"
 
 msal = "8.3.0"
@@ -48,14 +48,14 @@ jSystemThemeDetector = "3.6"
 
 # KMP
 kotlin = "2.3.20"
-kotlin-ksp = "2.3.3"
+kotlin-ksp = "2.3.6"
 serialization = "1.11.0"
 
 # CMP
 compose-multiplatform = "1.10.3"
 jetbrains-lifecycle = "2.10.0"
 adaptive = "1.3.0-alpha06"
-kotlinx-coroutines = "1.10.2"
+kotlinx-coroutines = "1.11.0-rc01"
 material3-adaptive = "1.2.0"
 navigation-compose = "2.9.2"
 androidx-paging = "3.4.2"
@@ -85,15 +85,12 @@ cryptography-kotlin = "0.5.0"
 csv = "1.3"
 coil = "3.4.0"
 
-dotmimsync = "1.1.1-beta14"
+dotmimsync = "1.1.1-beta15"
 
 # Test
 kover = "0.9.8"
 mokkery = "3.3.0"
 turbine = "1.2.1"
-runner = "1.5.2"
-core = "1.5.0"
-junit = "1.1.5"
 
 # Plugins
 spmForKmp = "1.7.0"
@@ -225,9 +222,6 @@ test-kotlin = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 test-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 test-mokkery-gradle = { module = "dev.mokkery:mokkery-gradle", version.ref = "mokkery" }
 test-turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
-androidx-runner = { group = "androidx.test", name = "runner", version.ref = "runner" }
-androidx-core = { group = "androidx.test", name = "core", version.ref = "core" }
-androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junit" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
@@ -243,7 +237,6 @@ googleServices = { id = "com.google.gms.google-services", version.ref = "google-
 gradleVersions = { id = "com.github.ben-manes.versions", version.ref = "gradle-versions" }
 huaweiPublish = { id = "ru.cian.huawei-publish-gradle-plugin", version.ref = "huawei-publish" }
 jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
-jetbrainsKotlinParcelize = { id = "org.jetbrains.kotlin.plugin.parcelize", version.ref = "kotlin" }
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 #compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }

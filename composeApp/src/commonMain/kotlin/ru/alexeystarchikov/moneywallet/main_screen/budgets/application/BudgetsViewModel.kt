@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
@@ -48,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNot
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
+@Immutable
 @OptIn(ExperimentalCoroutinesApi::class)
 class BudgetsViewModel(
     private val database: IMoneyWalletDatabase,

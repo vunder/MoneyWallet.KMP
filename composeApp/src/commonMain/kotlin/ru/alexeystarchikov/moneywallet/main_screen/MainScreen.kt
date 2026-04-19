@@ -305,20 +305,20 @@ fun MainScreen(
                         budgetsViewModel = budgetsViewModel,
                         onDashboardTransactions = remember {
                             {
-                            navController.navigate(TransactionsScreen.List.navigate(it))
+                                navController.navigate(TransactionsScreen.List.navigate(it))
                             }
                         },
                         onAddTransaction = remember { { navController.navigate(TransactionEditRoutes.Editor.new()) } },
                         onScheduleClick = remember {
                             {
-                            navController.navigate(MainRoutes.ScheduleHistory(it.asString()))
+                                navController.navigate(MainRoutes.ScheduleHistory(it.asString()))
                             }
                         },
                         onEditAndExecuteSchedule = remember {
                             {
-                            navController.navigate(
-                                TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
-                            )
+                                navController.navigate(
+                                    TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
+                                )
                             }
                         },
                         onBudgetClick = remember { { navController.navigate(BudgetRoutes.Details(it.asString())) } }
@@ -331,12 +331,12 @@ fun MainScreen(
                         onCloseMenu = remember { { menuExpanded = false } },
                         onAccountClick = remember {
                             {
-                            navController.navigate(AccountDetailsScreen.Details.details(it))
+                                navController.navigate(AccountDetailsScreen.Details.details(it))
                             }
                         },
                         onAccountEdit = remember {
                             {
-                            navController.navigate(AccountRoutes.Edit(it))
+                                navController.navigate(AccountRoutes.Edit(it))
                             }
                         },
                         onAccountProjection = remember {
@@ -348,7 +348,7 @@ fun MainScreen(
                         },
                         onAccountGroupEdit = remember {
                             {
-                            navController.navigate(AccountRoutes.EditGroup(it))
+                                navController.navigate(AccountRoutes.EditGroup(it))
                             }
                         }
                     )
@@ -357,35 +357,35 @@ fun MainScreen(
                         viewModel = scheduleViewModel,
                         onAddSchedule = remember {
                             {
-                            navController.navigate(
-                                TransactionEditRoutes.Editor.newSchedule()
-                            )
+                                navController.navigate(
+                                    TransactionEditRoutes.Editor.newSchedule()
+                                )
                             }
                         },
                         onEditSchedule = remember {
                             {
-                            navController.navigate(
-                                TransactionEditRoutes.Editor.editSchedule(it)
-                            )
+                                navController.navigate(
+                                    TransactionEditRoutes.Editor.editSchedule(it)
+                                )
                             }
                         },
                         onEditAndExecuteSchedule = remember {
                             {
-                            navController.navigate(
-                                TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
-                            )
+                                navController.navigate(
+                                    TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
+                                )
                             }
                         },
                         onDuplicateSchedule = remember {
                             {
-                            navController.navigate(
-                                TransactionEditRoutes.Editor.duplicateSchedule(it)
-                            )
+                                navController.navigate(
+                                    TransactionEditRoutes.Editor.duplicateSchedule(it)
+                                )
                             }
                         },
                         onScheduleHistory = remember {
                             {
-                            navController.navigate(MainRoutes.ScheduleHistory(it.asString()))
+                                navController.navigate(MainRoutes.ScheduleHistory(it.asString()))
                             }
                         }
                     )
@@ -397,7 +397,7 @@ fun MainScreen(
                         onEdit = remember { { navController.navigate(BudgetRoutes.Edit(it.asString())) } },
                         onDelete = remember {
                             { id, name ->
-                            navController.navigate(BudgetRoutes.Delete(id.asString(), name))
+                                navController.navigate(BudgetRoutes.Delete(id.asString(), name))
                             }
                         },
                         additionalActions = additionalActions,

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transactions.application
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -60,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNot
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.uuid.Uuid
 
+@Immutable
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class, FormatStringsInDatetimeFormats::class)
 class TransactionsListViewModel(
     private val database: IMoneyWalletDatabase,
@@ -321,7 +323,7 @@ class TransactionsListViewModel(
 
     private fun getSelectedIds(value: List<String>) = value.map { it.toUUID() }
 
-    fun deleteSelected() = viewModelScope.launch {
+    fun deleteSelected() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getDeleteTransactionsUseCase()(getSelectedIds(_selectedIds.value))
         widgetHelper.updateAllWidgets()
         clearSelectedIds()

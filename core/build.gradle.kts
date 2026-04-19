@@ -53,7 +53,7 @@ kotlin {
             dependencies {
                 implementation(libs.kotlin.stdlib)
                 // Add KMP dependencies here
-                implementation(libs.kotlinx.coroutines.core)
+                api(libs.kotlinx.coroutines.core)
 
                 api(libs.jetbrains.serialization.json)
                 implementation(libs.datastore.preferences)
@@ -79,7 +79,7 @@ kotlin {
                 // Add Android-specific dependencies here. Note that this source set depends on
                 // commonMain by default and will correctly pull the Android artifacts of any KMP
                 // dependencies declared in commonMain.
-                implementation(libs.kotlinx.coroutines.android)
+                api(libs.kotlinx.coroutines.android)
             }
         }
 
@@ -94,7 +94,7 @@ kotlin {
         }
 
         desktopMain.dependencies {
-            implementation(libs.kotlinx.coroutines.swing)
+            api(libs.kotlinx.coroutines.swing)
         }
     }
 }
