@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.uuid.Uuid
 
+@Immutable
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountListViewModel(
     private val database: IMoneyWalletDatabase,

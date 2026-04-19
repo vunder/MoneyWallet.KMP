@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.schedule.application
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
@@ -56,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNot
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
+@Immutable
 @OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
 class ScheduledTransactionsViewModel(
     private val database: IMoneyWalletDatabase,
