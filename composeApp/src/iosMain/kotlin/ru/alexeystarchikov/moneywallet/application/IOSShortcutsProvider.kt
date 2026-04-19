@@ -19,7 +19,7 @@ import kotlin.time.Clock
 
 class IOSShortcutsProvider : ShortcutsProvider {
     private fun getSystemShortcuts() =
-        (UIApplication.sharedApplication.shortcutItems as List<UIApplicationShortcutItem>?)
+        (UIApplication.sharedApplication.shortcutItems?.mapNotNull { it as? UIApplicationShortcutItem })
             ?: emptyList()
 
     override fun shortcutsSupported(): Boolean = true
