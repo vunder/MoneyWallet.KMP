@@ -40,7 +40,6 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.until
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
-import platform.posix.sync
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
@@ -760,7 +759,7 @@ class IOSSynchronizationWorker(
                 val trackingTableSpan = topSpan.startNew("create-tracking-tables")
                 agent.localOrchestrator.provision(
                     agent.localOrchestrator.getSchema(),
-                    mutableSetOf(SyncProvision.TrackingTable),
+                    mutableSetOf(SyncProvision.TrackingTable, SyncProvision.Triggers),
                     progress = progress
                 )
                 trackingTableSpan.end(true)
