@@ -761,7 +761,7 @@ class JVMSynchronizationWorker(
                 val trackingTableSpan = topSpan.startNew("create-tracking-tables")
                 agent.localOrchestrator.provision(
                     agent.localOrchestrator.getSchema(),
-                    EnumSet.of(SyncProvision.TrackingTable),
+                    EnumSet.of(SyncProvision.TrackingTable, SyncProvision.Triggers),
                     progress = progress
                 )
                 trackingTableSpan.end(true)

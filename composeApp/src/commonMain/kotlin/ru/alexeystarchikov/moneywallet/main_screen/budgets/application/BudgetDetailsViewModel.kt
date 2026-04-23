@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -67,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
+@Stable
 @OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
 class BudgetDetailsViewModel(
     private val savedStateHandle: SavedStateHandle,

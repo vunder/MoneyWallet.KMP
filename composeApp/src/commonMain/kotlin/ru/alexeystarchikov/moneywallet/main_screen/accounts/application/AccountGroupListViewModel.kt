@@ -45,7 +45,7 @@ class AccountGroupListViewModel(
         groups.map { g ->
             var groupBalance = BigDecimal.ZERO
             g.accounts.forEach { a ->
-                val rate = ratesSet[a.id]?.rate ?: 1.0
+                val rate = ratesSet[a.currencyId]?.rate ?: 1.0
                 groupBalance = groupBalance.add(a.balance!!.multiply(BigDecimal.fromDouble(rate)))
             }
             AccountGroupUiModel(

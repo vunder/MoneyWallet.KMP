@@ -10,10 +10,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_edit_24
@@ -34,7 +35,7 @@ fun BudgetDetailsScreen(
     onTransactionClick: (Uuid) -> Unit,
     onGoBack: () -> Unit
 ) {
-    val info = viewModel.budgetInfo.collectAsState()
+    val info = viewModel.budgetInfo.collectAsStateWithLifecycle()
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
@@ -61,17 +62,17 @@ fun BudgetDetailsScreen(
             )
         }
     ) { innerPaddings ->
-        val statistics by viewModel.statistics.collectAsState(initial = persistentListOf())
-        val periodsInfo by viewModel.infoWithPeriods.collectAsState()
+        val statistics by viewModel.statistics.collectAsStateWithLifecycle(initialValue = persistentListOf())
+        val periodsInfo by viewModel.infoWithPeriods.collectAsStateWithLifecycle()
         val transactions = viewModel.transactions.collectAsLazyPagingItems()
-        val canGoForward = viewModel.canGoForward.collectAsState(false)
+        val canGoForward = viewModel.canGoForward.collectAsStateWithLifecycle(false)
 
         BudgetDetailsContent(
             modifier = Modifier.padding(innerPaddings),
             info = info,
-            onPrevPeriod = viewModel::prevPeriod,
+            onPrevPeriod = remember { { viewModel.prevPeriod() } },
             canGoForward = canGoForward,
-            onNextPeriod = viewModel::nextPeriod,
+            onNextPeriod = remember { { viewModel.nextPeriod() } },
             statistics = statistics,
             periodsInfo = periodsInfo,
             transactions = transactions,
