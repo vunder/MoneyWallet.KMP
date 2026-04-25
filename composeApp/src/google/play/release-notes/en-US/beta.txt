@@ -1,2 +1,3 @@
 Dynamic theme switching
 Fixed tags processing during CSV import
+Fixed backup of custom reports
