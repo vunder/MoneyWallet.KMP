@@ -131,7 +131,7 @@ class DatabaseBackupProcessor(
                         encryptedBackupPath,
                         syncEnabled = syncPreferences.syncEnabledFlow.first(),
                         crashLogger,
-                        performVacuum = false
+                        performVacuum = true
                     )
                 ) {
                     errorNotification(Res.string.notifications_backup_error_database_prepare)
