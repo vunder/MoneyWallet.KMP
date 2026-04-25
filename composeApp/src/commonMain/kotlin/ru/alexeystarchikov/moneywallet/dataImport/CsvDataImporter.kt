@@ -6,7 +6,9 @@ import de.halfbit.csv.CsvNoHeader
 import de.halfbit.csv.CsvWithHeader
 import io.ktor.utils.io.core.readText
 import kotlinx.coroutines.Job
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
@@ -26,8 +28,11 @@ import kotlin.uuid.Uuid
 
 @OptIn(FormatStringsInDatetimeFormats::class)
 class CsvDataImporter(
+    dateFormat: String,
     private val crashLogger: CrashLogger
 ) {
+    private val defFormatter =
+        LocalDate.Format { byUnicodePattern(dateFormat) }
     private val defFormatterLongYear =
         LocalDateTime.Format { byUnicodePattern("dd.MM.yyyy HH:mm:ss") }
     private val defFormatterShortYear =
@@ -182,7 +187,8 @@ class CsvDataImporter(
 
                     // Tags
                     if (tags >= 0) {
-                        for (tag in values[tags].split(',').filter { it.isNotBlank() }) {
+                        for (tag in values[tags].replace("|", ",").split(',')
+                            .filter { it.isNotBlank() }) {
                             resolveTag(tag, database)
                             database.tagDao.addTransactionTag(Uuid.new(), transaction.id, tag)
                         }
@@ -195,6 +201,7 @@ class CsvDataImporter(
                         if (items.size > 1)
                             database.transactionDao.add(
                                 TransactionLocation(
+                                    id = Uuid.new(),
                                     transactionId = transaction.id,
                                     latitude = items[0],
                                     longitude = items[1],
@@ -351,7 +358,7 @@ class CsvDataImporter(
         if (value.isNullOrBlank())
             return null
         return try {
-            LocalDateTime.parse(value)
+            defFormatter.parse(value).atTime(0, 0)
         } catch (ex: IllegalArgumentException) {
             try {
                 if (!::dateFormat.isInitialized) {
@@ -374,6 +381,7 @@ class CsvDataImporter(
         return try {
             value
                 .replace(Char(160).toString(), "")
+                .replace(",", ".")
                 .toBigDecimal(decimalMode = BigDecimalTypeConverter.DECIMAL_MODE)
         } catch (ex: Throwable) {
             crashLogger.logError(

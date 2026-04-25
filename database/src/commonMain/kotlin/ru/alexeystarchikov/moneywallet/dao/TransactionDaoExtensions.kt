@@ -35,7 +35,7 @@ fun createTransactionsDetailsSqlQuery(
         Project.FullName AS ProjectName,
         OtherAccount.Name AS OtherAccountName,
         OtherAccount.Type AS OtherAccountType,
-        (SELECT group_concat(Name,'|') FROM TrnTags WHERE TrnTags.TransactionID=t.TransactionID) AS Tags
+        (SELECT group_concat(Name,',') FROM TrnTags WHERE TrnTags.TransactionID=t.TransactionID) AS Tags
     FROM `Transaction` t
     JOIN TrdIds ON TrdIds.TransactionID=t.TransactionID
     LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=t.TransactionID

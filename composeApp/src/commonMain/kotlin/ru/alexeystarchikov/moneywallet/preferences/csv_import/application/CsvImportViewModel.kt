@@ -9,6 +9,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -23,6 +24,7 @@ import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportStatistics
+import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -34,6 +36,7 @@ import kotlin.time.measureTime
 
 class CsvImportViewModel(
     private val mDatabase: IMoneyWalletDatabase,
+    private val exportPreferenceAccessor: DataExportPreferenceAccessor,
     private val crashLogger: CrashLogger
 ) : ViewModel() {
     override fun onCleared() {
@@ -312,7 +315,10 @@ class CsvImportViewModel(
             try {
                 mDatabase.runInTransaction {
                     val duration = measureTime {
-                        val importer = CsvDataImporter(crashLogger)
+                        val importer = CsvDataImporter(
+                            exportPreferenceAccessor.exportDateFormatFlow.first(),
+                            crashLogger
+                        )
                         setImportProgress(0)
                         setImportStatus(ImportProgressStatus.ImportingAccounts)
                         importer.importAccounts(mDatabase, _accountsMappingFlow.value, _job!!)

@@ -31,7 +31,7 @@ class CsvDataExporter(
     private val categoryNames: MutableMap<Uuid, String?> = HashMap()
     private val projectNames: MutableMap<Uuid, String?> = HashMap()
     private val receiverNames: MutableMap<Uuid, String?> = HashMap()
-    private val sdf = LocalDateTime.Format { byUnicodePattern(dateFormat) }
+    private val sdf = LocalDateTime.Format { byUnicodePattern(dateFormat + "HH:mm:ss") }
 
     override suspend fun exportAllAccounts(
         startDate: LocalDateTime,
@@ -108,7 +108,7 @@ class CsvDataExporter(
                 fieldsOrder.filter { it.value }.forEach { column(it.key.toString()) }
             }
         }
-        sink.writeString(csvHeaders.toCsvText(escapeWhitespaces = true))
+        sink.writeString(csvHeaders.toCsvText(escapeWhitespaces = true, trailingNewLine = true))
 
         val row = mutableMapOf<String, String?>()
         fieldsOrder.filter { it.value }.forEach {
@@ -236,7 +236,7 @@ class CsvDataExporter(
                         row.values.forEach { x -> value(x ?: "") }
                     }
                 }
-                sink.writeString(csvRow.toCsvText(escapeWhitespaces = true))
+                sink.writeString(csvRow.toCsvText(escapeWhitespaces = true, trailingNewLine = true))
 
                 row.forEach { row[it.key] = null }
 
@@ -300,7 +300,12 @@ class CsvDataExporter(
                                 row.values.forEach { x -> value(x ?: "") }
                             }
                         }
-                        sink.writeString(csvSplitRow.toCsvText(escapeWhitespaces = true))
+                        sink.writeString(
+                            csvSplitRow.toCsvText(
+                                escapeWhitespaces = true,
+                                trailingNewLine = true
+                            )
+                        )
                         row.forEach { row[it.key] = null }
                     }
                 }
