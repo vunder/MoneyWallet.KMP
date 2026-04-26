@@ -24,6 +24,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_details_no_transactions
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
 import kotlin.uuid.Uuid
@@ -31,7 +32,7 @@ import kotlin.uuid.Uuid
 @Composable
 fun TransactionsListContent(
     transactions: LazyPagingItems<TransactionUiModel>,
-    selectedItems: SnapshotStateList<Uuid>,
+    selectedItems: SnapshotStateList<String>,
     onItemClick: (Uuid) -> Unit,
     onItemLongClick: (Uuid) -> Unit,
     modifier: Modifier,
@@ -90,7 +91,7 @@ fun TransactionsListContent(
                             modifier = Modifier
                                 .animateItem()
                                 .padding(horizontal = 10.dp),
-                            isSelected = selectedItems.contains(item.id)
+                            isSelected = selectedItems.contains(item.id.asString())
                         )
                     }
 

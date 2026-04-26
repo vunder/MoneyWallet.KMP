@@ -67,6 +67,7 @@ import moneywallet.composeapp.generated.resources.transactions_filter_total_sum
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -113,7 +114,7 @@ fun TransactionsListScreen(
     onAddTransaction: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val selectedState = remember { mutableStateListOf<Uuid>() }
+    val selectedState = remember { mutableStateListOf<String>() }
     val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
     var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
     val searchFocusRequester = remember { FocusRequester() }
@@ -313,10 +314,10 @@ fun TransactionsListScreen(
             selectedItems = selectedState,
             onItemClick = { id ->
                 if (selectedState.isNotEmpty()) {
-                    if (selectedState.contains(id))
-                        selectedState.remove(id)
+                    if (selectedState.contains(id.asString()))
+                        selectedState.remove(id.asString())
                     else
-                        selectedState.add((id))
+                        selectedState.add(id.asString())
 
                     viewModel.triggerSelected(id)
                 } else {
@@ -325,10 +326,10 @@ fun TransactionsListScreen(
             },
             onItemLongClick = { id ->
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                if (selectedState.contains(id))
-                    selectedState.remove(id)
+                if (selectedState.contains(id.asString()))
+                    selectedState.remove(id.asString())
                 else
-                    selectedState.add((id))
+                    selectedState.add(id.asString())
 
                 viewModel.triggerSelected(id)
             },

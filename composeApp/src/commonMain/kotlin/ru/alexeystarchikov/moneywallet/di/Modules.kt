@@ -37,6 +37,10 @@ import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCases
 import ru.alexeystarchikov.moneywallet.calendar.useCases.CalendarUseCasesImpl
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactory
 import ru.alexeystarchikov.moneywallet.cloud.CloudStorageFactoryImpl
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyInfoRepositoryImpl
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
+import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
+import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessorFactory
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
@@ -57,6 +61,7 @@ import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.getPlatform
+import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountDetailsUseCaseFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountGroupListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
@@ -86,6 +91,8 @@ import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.Shortcu
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationLogViewModel
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.transactions.application.TransactionsPreferencesViewModel
+import ru.alexeystarchikov.moneywallet.projection.application.AccountProjectionViewModel
+import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.application.ScheduledTransactionHistoryViewModel
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
@@ -328,3 +335,21 @@ val jsonModule = module {
 }
 
 expect val networkModule: Module
+
+//internal val loanCalculatorModule = module {
+//    viewModelOf(::LoanCalculatorViewModel)
+//}
+//
+//internal val projectionModule = module {
+//    viewModelOf(::ProjectionViewModel)
+//}
+//
+//internal val accountProjectionModule = module {
+//    viewModelOf(::AccountProjectionViewModel)
+//}
+//
+//internal val currenciesModule = module {
+//    factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
+//    viewModelOf(::CurrencyListViewModel)
+//    viewModelOf(::CurrencyViewModel)
+//}

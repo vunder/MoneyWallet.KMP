@@ -67,6 +67,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
+import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
@@ -123,7 +124,7 @@ fun AccountDetailsScreen(
     onDelete: (Uuid, String) -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val selectedState = remember { mutableStateListOf<Uuid>() }
+    val selectedState = remember { mutableStateListOf<String>() }
     val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
     var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
     val searchFocusRequester = remember { FocusRequester() }
@@ -377,10 +378,10 @@ fun AccountDetailsScreen(
             selectedItems = selectedState,
             onItemClick = { id ->
                 if (selectedState.isNotEmpty()) {
-                    if (selectedState.contains(id))
-                        selectedState.remove(id)
+                    if (selectedState.contains(id.asString()))
+                        selectedState.remove(id.asString())
                     else
-                        selectedState.add((id))
+                        selectedState.add(id.asString())
 
                     viewModel.triggerSelected(id)
                 } else {
@@ -389,10 +390,10 @@ fun AccountDetailsScreen(
             },
             onItemLongClick = { id ->
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                if (selectedState.contains(id))
-                    selectedState.remove(id)
+                if (selectedState.contains(id.asString()))
+                    selectedState.remove(id.asString())
                 else
-                    selectedState.add((id))
+                    selectedState.add(id.asString())
 
                 viewModel.triggerSelected(id)
             },

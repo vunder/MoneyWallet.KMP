@@ -9,11 +9,11 @@ import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewMo
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 
-val currencyRepositoryModule = module {
+internal val currencyRepositoryModule = module {
     factoryOf(::CurrencyInfoRepositoryImpl).bind<CurrencyInfoRepository>()
 }
 
-internal val currenciesModule = module {
+val currenciesModule = module {
     includes(currencyRepositoryModule)
     viewModelOf(::CurrencyListViewModel)
     viewModelOf(::CurrencyViewModel)

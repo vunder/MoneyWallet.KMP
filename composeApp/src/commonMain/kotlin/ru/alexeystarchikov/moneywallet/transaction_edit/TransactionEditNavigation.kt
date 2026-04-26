@@ -39,7 +39,6 @@ import moneywallet.composeapp.generated.resources.transaction_editor_confirm_can
 import moneywallet.composeapp.generated.resources.transaction_editor_has_changed
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
-import org.koin.compose.module.rememberKoinModules
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.annotation.KoinExperimentalAPI
 import ru.alexeystarchikov.moneywallet.CrashLogger
@@ -47,7 +46,6 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
-import ru.alexeystarchikov.moneywallet.currencies.currencyRepositoryModule
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.LocationData
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
@@ -762,11 +760,6 @@ fun NavGraphBuilder.transactionEditNavigation(
         typeMap = mapOf(typeMapOf<TransactionEditRoutes.CurrencyTransfer>()),
         dialogProperties = DialogProperties(dismissOnClickOutside = false)
     ) { backStackEntry ->
-        rememberKoinModules(
-            unloadOnForgotten = true,
-            modules = { listOf(currencyRepositoryModule) }
-        )
-
         val route = backStackEntry.toRoute<TransactionEditRoutes.CurrencyTransfer>()
 
         if (route.sourceAccountId.isEmpty() || route.destAccountId.isEmpty() || route.amount.isEmpty()) {

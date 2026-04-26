@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
+import androidx.compose.runtime.Stable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -79,6 +80,7 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesF
 import kotlin.uuid.Uuid
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class)
+@Stable
 class AccountDetailsViewModel(
     private val database: IMoneyWalletDatabase,
     private val savedStateHandle: SavedStateHandle,
