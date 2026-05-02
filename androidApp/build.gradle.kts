@@ -75,6 +75,7 @@ android {
     buildFeatures {
         buildConfig = true
         compose = true
+        resValues = true
     }
     signingConfigs {
         create("release") {
@@ -84,21 +85,6 @@ android {
             keyPassword = project.properties["RELEASE_KEY_PASSWORD"] as String
 
             enableV2Signing = true
-        }
-    }
-
-    sourceSets {
-        create("google").apply {
-            java.directories.add("src/android-google/kotlin")
-            manifest.srcFile("src/android-google/AndroidManifest.xml")
-        }
-        create("huawei").apply {
-            java.directories.add("src/android-huawei/kotlin")
-            manifest.srcFile("src/android-huawei/AndroidManifest.xml")
-        }
-        create("rustore").apply {
-            java.directories.add("src/android-rustore/kotlin")
-            manifest.srcFile("src/android-rustore/AndroidManifest.xml")
         }
     }
 
@@ -128,6 +114,21 @@ android {
             resValue("string", "maps_api_key", googleMapsApiKey)
             resValue("string", "CONSOLE_APPLICATION_ID", consoleApplicationId)
             resValue("string", "measure_api_key", measureApiKey)
+        }
+    }
+
+    sourceSets {
+        getByName("google") {
+            kotlin.directories.add("src/android-google/kotlin")
+            manifest.srcFile("src/android-google/AndroidManifest.xml")
+        }
+        getByName("huawei") {
+            kotlin.directories.add("src/android-huawei/kotlin")
+            manifest.srcFile("src/android-huawei/AndroidManifest.xml")
+        }
+        getByName("rustore") {
+            kotlin.directories.add("src/android-rustore/kotlin")
+            manifest.srcFile("src/android-rustore/AndroidManifest.xml")
         }
     }
     buildTypes {

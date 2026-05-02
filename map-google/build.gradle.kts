@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.android.built.in1.kotlin)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 }
@@ -49,6 +50,6 @@ dependencies {
 
     implementation(project(":core"))
     implementation(project(":uikit"))
-    implementation(project(":locationkit"))
-    implementation(project(":map"))
+    api(project(":locationkit"))
+    api(project(":map"))
 }

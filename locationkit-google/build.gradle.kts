@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.android.built.in1.kotlin)
 }
 
 android {
@@ -37,5 +38,5 @@ dependencies {
     implementation(libs.koin.core)
 
     implementation(project(":core"))
-    implementation(project(":locationkit"))
+    api(project(":locationkit"))
 }
