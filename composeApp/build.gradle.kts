@@ -387,15 +387,15 @@ android {
     }
     sourceSets {
         create("google").apply {
-            java.srcDirs("src/android-google/kotlin")
+            java.directories.add("src/android-google/kotlin")
             manifest.srcFile("src/android-google/AndroidManifest.xml")
         }
         create("huawei").apply {
-            java.srcDirs("src/android-huawei/kotlin")
+            java.directories.add("src/android-huawei/kotlin")
             manifest.srcFile("src/android-huawei/AndroidManifest.xml")
         }
         create("rustore").apply {
-            java.srcDirs("src/android-rustore/kotlin")
+            java.directories.add("src/android-rustore/kotlin")
             manifest.srcFile("src/android-rustore/AndroidManifest.xml")
         }
     }
