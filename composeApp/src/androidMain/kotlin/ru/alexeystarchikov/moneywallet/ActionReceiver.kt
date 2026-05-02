@@ -55,7 +55,8 @@ class ActionReceiver : BroadcastReceiver(), KoinComponent {
                 .appendLine("PUT YOUR TEXT HERE")
                 .appendLine()
                 .appendLine("App ${BuildKonfig.VERSION_NAME}")
-                .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} Platform ${BuildConfig.FLAVOR} ")
+                .append("Android ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} ")
+                .append("Platform ${getCurrentStore()} ")
 
             val emailIntent = Intent(Intent.ACTION_SENDTO).apply {
                 data = "mailto:".toUri()

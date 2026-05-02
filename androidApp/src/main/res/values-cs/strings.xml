@@ -1,0 +1,5 @@
+<resources>
+    <string name="dialog_ignore">Ignore</string>
+    <string name="prefs_sync_license_finishing_google_purchase">Finishing Google purchase…</string>
+    <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
+</resources>

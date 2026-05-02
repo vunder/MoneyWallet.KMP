@@ -20,6 +20,7 @@ import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.di.androidInternalInfrastructureModule
+import ru.alexeystarchikov.moneywallet.di.getFlavorModule
 import ru.alexeystarchikov.moneywallet.di.initKoin
 import ru.alexeystarchikov.moneywallet.di.mobileServicesModule
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
@@ -27,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.helpers.StoreHelper
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
@@ -69,7 +69,8 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
             modules(
                 androidInternalInfrastructureModule,
                 mobileServicesModule,
-                appRateModule
+                appRateModule,
+                getFlavorModule()
             )
         }
         val koin = KoinPlatform.getKoin()
@@ -114,8 +115,6 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
             val analyticReports = analyticsPreferenceAccessor.sendAnalyticsFlow.first()
             appTracerConfigurator.init(crashReports, analyticReports)
         }
-
-        StoreHelper.configure(this)
 
         registerActivityLifecycleCallbacks(this)
 

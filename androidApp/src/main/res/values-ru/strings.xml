@@ -1,0 +1,5 @@
+<resources>
+    <string name="dialog_ignore">Пропустить</string>
+    <string name="prefs_sync_license_finishing_google_purchase">Завершение покупки Google…</string>
+    <string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
+</resources>

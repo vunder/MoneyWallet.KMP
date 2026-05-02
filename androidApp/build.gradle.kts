@@ -1,5 +1,5 @@
 plugins {
-    alias(libs.plugins.androidLibrary)
+    alias(libs.plugins.androidApplication)
     alias(libs.plugins.android.built.in1.kotlin)
     alias(libs.plugins.composeCompiler)
 }
@@ -18,6 +18,61 @@ if (taskName.contains("huawei", true)) {
 //    }
 }
 
+fun String.runCommand(): String {
+    val parts = this.split("\\s".toRegex())
+    return providers.exec {
+        commandLine(parts)
+    }.standardOutput.asText.get().trim()
+}
+
+fun getVersionCode(): Int {
+    return try {
+        val branchName = "git rev-parse --abbrev-ref HEAD".runCommand()
+        println("branchName: $branchName")
+        val codeText = "git rev-list $branchName --count".runCommand()
+//        val codeText = "git rev-list master --count".runCommand()
+//        val codeText = "git rev-list --all --count".runCommand()
+        println("codeText: $codeText")
+        if (codeText.isNotBlank()) {
+            val code = Integer.parseInt(codeText)
+            println("code: $code")
+            code
+        } else {
+            1
+        }
+    } catch (ex: Exception) {
+        println(ex)
+        1
+    }
+}
+
+fun getFullVersion(): String {
+    return try {
+        val tagText = "git describe --tags --long".runCommand()
+        println("version: $tagText")
+        tagText
+    } catch (ex: Exception) {
+        println(ex)
+        "0.0.1"
+    }
+}
+
+fun getVersionTag(): String {
+    return try {
+        val tagText = "git describe --tags --abbrev=0".runCommand()
+        println("tag: $tagText")
+        tagText
+    } catch (ex: Exception) {
+        println(ex)
+        "1.0"
+    }
+}
+
+val appVersionCode = getVersionCode()
+val appVersion = getVersionTag()
+val appFullVersion = getFullVersion()
+val copyrightString = "Copyright © 2018-2026"
+
 android {
     namespace = "ru.alexeystarchikov.moneywallet"
     compileSdk {
@@ -25,10 +80,13 @@ android {
     }
 
     defaultConfig {
+        applicationId = "ru.alexeystarchikov.moneywallet"
         minSdk = libs.versions.android.minSdk.get().toInt()
+        targetSdk = libs.versions.android.targetSdk.get().toInt()
+        versionCode = appVersionCode
+        versionName = appFullVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        consumerProguardFiles("consumer-rules.pro")
     }
     buildTypes {
         release {
@@ -135,10 +193,10 @@ android {
         all {
             val measureApiUrl = project.properties["MEASURE_API_URL"] as String
 
-//            buildConfigField("String", "ShortVersion", "\"$appVersion\"")
-//            resValue("string", "full_version", appFullVersion)
-//            resValue("string", "short_version", appVersion)
-//            resValue("string", "app_copyright", copyrightString)
+            buildConfigField("String", "ShortVersion", "\"$appVersion\"")
+            resValue("string", "full_version", appFullVersion)
+            resValue("string", "short_version", appVersion)
+            resValue("string", "app_copyright", copyrightString)
             resValue("string", "measure_api_url", measureApiUrl)
 
             signingConfig = signingConfigs.getByName("release")
@@ -182,13 +240,38 @@ val huaweiImplementation by configurations
 val rustoreImplementation by configurations
 
 dependencies {
+    implementation(projects.core)
+    implementation(projects.preferences)
+    implementation(projects.uikit)
+    implementation(projects.database)
+    implementation(projects.composeApp)
+
+    implementation(platform(libs.androidx.compose.bom))
+    debugImplementation(libs.androidx.compose.ui.tooling)
+    debugImplementation(libs.androidx.compose.ui.tooling.preview)
+
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.compose.ui)
+    implementation(libs.androidx.compose.ui.graphics)
+    implementation(libs.androidx.compose.ui.tooling.preview)
+    implementation(libs.androidx.compose.material3)
+
     implementation(libs.android.material)
     implementation(libs.androidx.appcompat)
     implementation(libs.core.ktx)
-    testImplementation(libs.junit)
-    androidTestImplementation(libs.androidx.espresso.core)
-    androidTestImplementation(libs.androidx.junit)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
+
+    implementation(libs.navigation.compose)
+
+    implementation(libs.startup.runtime)
+
+    // Koin (IoC)
+    implementation(libs.koin.android)
+    implementation(libs.koin.androidx.compose)
+//    implementation(libs.koin.core.coroutines)
+//    implementation(libs.koin.compose.viewmodel.navigation)
+//    implementation(libs.koin.navigation)
+//    implementation(libs.koin.workmanager)
 
     // For ui tests
     implementation(libs.test.mokkery.gradle)

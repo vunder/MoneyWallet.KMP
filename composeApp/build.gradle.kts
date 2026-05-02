@@ -8,9 +8,9 @@ import java.net.URI
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.android.kotlin.multiplatform.library)
 
     alias(libs.plugins.jetbrainsKotlinSerialization)
     alias(libs.plugins.ksp)
@@ -117,7 +117,7 @@ kotlin {
         freeCompilerArgs.add("-Xcontext-parameters")
     }
 
-    androidLibrary {
+    android {
         namespace = "ru.alexeystarchikov.moneywallet"
         compileSdk = libs.versions.android.compileSdk.get().toInt()
         minSdk = libs.versions.android.minSdk.get().toInt()

@@ -241,7 +241,7 @@ class MainActivity : ComposableActivityBase() {
                     Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
                     appAnalytics.trackScreen(
                         name = it.destination.route?.replace(
-                            BuildKonfig.APPLICATION_ID,
+                            BuildConfig.APPLICATION_ID,
                             ""
                         )?.trim('.') ?: "",
                         properties = listOfValues
