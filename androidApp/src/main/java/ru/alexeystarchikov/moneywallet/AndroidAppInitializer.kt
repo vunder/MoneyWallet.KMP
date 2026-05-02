@@ -24,6 +24,7 @@ class AndroidAppInitializer : Initializer<AndroidApp> {
                 includes(androidModule)
             }
         }
+        getActivityClass = { MainActivity::class.java }
         return p0 as AndroidApp
     }
 

@@ -8,8 +8,8 @@ import android.content.pm.ShortcutManager
 import android.graphics.drawable.Icon
 import androidx.core.net.toUri
 import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.getActivityClass
 import ru.alexeystarchikov.moneywallet.helpers.ShortcutsHelper
 import ru.alexeystarchikov.moneywallet.helpers.ShortcutsHelper.ID
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -194,7 +194,7 @@ class AndroidShortcutsProvider(
 
         val intent = Intent(Intent.ACTION_VIEW)
             .setPackage(BuildKonfig.APPLICATION_ID)
-            .setClass(context, MainActivity::class.java)
+            .setClass(context, getActivityClass())
         intent.data = "SCAN_QR_CODE".toUri()
         intent.putExtra(ID, "qrcode_scan")
         val shortcutInfo = ShortcutInfo.Builder(context, "qrcode_scan")
