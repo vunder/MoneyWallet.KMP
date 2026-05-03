@@ -96,7 +96,7 @@ releaseTests:
   stage: test
   script:
 #     - ./gradlew -Pci --console=plain :composeApp:testGoogleDebugUnitTest
-    - ./gradlew -Pci --console=plain :composeApp:koverXmlReportGoogleDebug
+    - ./gradlew -Pci --console=plain :composeApp:koverXmlReportAndroid
   coverage: '/Total.*?([0-9]{1,3})%/'
   artifacts:
 #    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
