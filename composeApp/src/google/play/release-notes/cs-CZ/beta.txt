@@ -1,3 +1,4 @@
 Dynamic theme switching
+Show month-year in tooltip to loan calculator chart
 Fixed tags processing during CSV import
 Fixed backup of custom reports

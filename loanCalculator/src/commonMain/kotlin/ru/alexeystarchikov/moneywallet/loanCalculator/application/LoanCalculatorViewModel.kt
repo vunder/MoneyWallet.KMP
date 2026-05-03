@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.format.MonthNames
+import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Platform
@@ -31,6 +33,11 @@ class LoanCalculatorViewModel(
     private val _paymentFlow = MutableStateFlow<BigDecimal?>(null)
     private val _priceFlow = MutableStateFlow<BigDecimal?>(null)
     private val _chartFlow = MutableStateFlow<ImmutableList<LoanData>>(persistentListOf())
+    private val dateFormat = LocalDate.Format {
+        monthName(MonthNames(platform.getMonthNames()))
+        char(' ')
+        year()
+    }
 
     val payment = _paymentFlow.asStateFlow()
     val paymentText = combine(
@@ -92,11 +99,13 @@ class LoanCalculatorViewModel(
                 val principal = payment - interest
                 val principalPercentage = if (payment > 0) (principal / payment) * 100 else 0.0
                 val interestPercentage = if (payment > 0) (interest / payment) * 100 else 0.0
+                val monthDate = currentDate.plus(i, DateTimeUnit.MONTH)
 
                 chartData.add(
                     LoanData(
                         period = i,
-                        month = currentDate.plus(i, DateTimeUnit.MONTH),
+                        month = monthDate,
+                        monthText = dateFormat.format(monthDate),
                         paymentAmount = payment,
                         principalAmount = principal,
                         interestAmount = interest,

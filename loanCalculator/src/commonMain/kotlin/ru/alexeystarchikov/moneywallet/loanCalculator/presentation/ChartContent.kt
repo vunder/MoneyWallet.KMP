@@ -145,6 +145,8 @@ private fun buildTooltipText(entry: LoanData): String {
     }
     return buildString {
 //        append("Payment: ${currentPlatform.formatNumber(entry.paymentAmount)} (100%)\n")
+        append(entry.monthText)
+        appendLine()
         append(
             stringResource(Res.string.loan_calculator_principal) + ": ${
                 currentPlatform.formatNumber(
@@ -154,8 +156,9 @@ private fun buildTooltipText(entry: LoanData): String {
                 formatPercent(
                     entry.principalPercentage
                 )
-            }%)\n"
+            }%)"
         )
+        appendLine()
         append(
             stringResource(Res.string.loan_calculator_interest) + ": ${
                 currentPlatform.formatNumber(
@@ -175,9 +178,29 @@ private fun PreviewChartContent() {
         val today = currentLocalDateTime().date
         ChartContent(
             entries = persistentListOf(
-                LoanData(0, today, 10.0, 1.0, 9.0, 10.0, 0.0, 0.0),
-                LoanData(1, today.plus(1, DateTimeUnit.MONTH), 10.0, 3.0, 7.0, 30.0, 0.0, 0.0),
-                LoanData(2, today.plus(2, DateTimeUnit.MONTH), 10.0, 5.0, 5.0, 40.0, 0.0, 0.0),
+                LoanData(0, today, "May 2026", 10.0, 1.0, 9.0, 10.0, 0.0, 0.0),
+                LoanData(
+                    1,
+                    today.plus(1, DateTimeUnit.MONTH),
+                    "June 2026",
+                    10.0,
+                    3.0,
+                    7.0,
+                    30.0,
+                    0.0,
+                    0.0
+                ),
+                LoanData(
+                    2,
+                    today.plus(2, DateTimeUnit.MONTH),
+                    "July 2026",
+                    10.0,
+                    5.0,
+                    5.0,
+                    40.0,
+                    0.0,
+                    0.0
+                ),
             )
         )
     }

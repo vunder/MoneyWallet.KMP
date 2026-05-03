@@ -7,6 +7,7 @@ import kotlinx.datetime.LocalDate
 data class LoanData(
     val period: Int,
     val month: LocalDate,
+    val monthText: String,
     val paymentAmount: Double,
     val principalAmount: Double,
     val interestAmount: Double,
