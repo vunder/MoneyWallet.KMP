@@ -105,7 +105,7 @@ releaseTests:
     #    paths:
     #      - app/build/test-results/
     reports:
-      junit: composeApp/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
+      junit: composeApp/build/test-results/testAndroidHostTest/**/TEST-*.xml
       coverage_report:
         coverage_format: jacoco
         path: composeApp/build/reports/kover/reportAndroid.xml
