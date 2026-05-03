@@ -55,7 +55,7 @@ serialization = "1.11.0"
 # CMP
 compose-multiplatform = "1.10.3"
 jetbrains-lifecycle = "2.10.0"
-adaptive = "1.3.0-alpha06"
+adaptive = "1.3.0-alpha07"
 kotlinx-coroutines = "1.11.0-rc02"
 material3-adaptive = "1.2.0"
 navigation-compose = "2.9.2"
@@ -86,7 +86,7 @@ cryptography-kotlin = "0.5.0"
 csv = "1.3"
 coil = "3.4.0"
 
-dotmimsync = "1.1.1-beta15"
+dotmimsync = "1.1.1-beta16"
 
 # Test
 kover = "0.9.8"
