@@ -108,7 +108,7 @@ releaseTests:
       junit: composeApp/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
       coverage_report:
         coverage_format: jacoco
-        path: composeApp/build/reports/kover/reportGoogleDebug.xml
+        path: composeApp/build/reports/kover/reportAndroid.xml
 
 #instrumentation_tests:
 #  interruptible: true
