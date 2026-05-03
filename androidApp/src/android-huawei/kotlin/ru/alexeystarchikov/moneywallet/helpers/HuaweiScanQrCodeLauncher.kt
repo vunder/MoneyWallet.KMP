@@ -15,7 +15,6 @@ import com.huawei.hms.ml.scan.HmsScan
 import com.huawei.hms.ml.scan.HmsScanAnalyzerOptions
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.AndroidApp
-import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 
@@ -98,12 +97,12 @@ fun onScanActivityResult(
                                     Intent.EXTRA_SUBJECT,
                                     String.format(
                                         "#MoneyWallet %s support request",
-                                        BuildKonfig.VERSION_NAME
+                                        ru.alexeystarchikov.moneywallet.BuildConfig.VERSION_NAME
                                     )
                                 )
                                 putExtra(
                                     Intent.EXTRA_TEXT,
-                                    "App ${BuildKonfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} "
+                                    "App ${ru.alexeystarchikov.moneywallet.BuildConfig.VERSION_NAME}\nAndroid ${Build.VERSION.RELEASE} SDK${Build.VERSION.SDK_INT}\n${Build.MANUFACTURER}, ${Build.MODEL} "
                                 )
                             }
                             activity.startActivity(

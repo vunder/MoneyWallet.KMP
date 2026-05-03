@@ -91,15 +91,6 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
-    buildTypes {
-        release {
-            isMinifyEnabled = false
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
-        }
-    }
     packaging {
         jniLibs {
             excludes += listOf("repackage/**", "META-INF/maven/**", "META-INF/maven/**")
@@ -210,21 +201,21 @@ android {
         }
 
         getByName("debug") {
-//            isDebuggable = true
+            isDebuggable = true
         }
         getByName("release") {
             isMinifyEnabled = false
             isShrinkResources = false
-//            isCrunchPngs = false
+            isCrunchPngs = false
         }
-//        // Configuring release uploads
-//        playConfigs {
-//            create("google") {
-//                enabled.set(true)
-//            }
-//        }
+        // Configuring release uploads
+        playConfigs {
+            create("google") {
+                enabled.set(true)
+            }
+        }
     }
-//
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_18
         targetCompatibility = JavaVersion.VERSION_18

@@ -1,5 +1,9 @@
 <resources>
     <string name="dialog_ignore">Пропустить</string>
     <string name="prefs_sync_license_finishing_google_purchase">Завершение покупки Google…</string>
+    <string name="prefs_sync_license_finishing_huawei_purchase">Завершение покупки Huawei…</string>
+    <string name="prefs_sync_license_finishing_rustore_purchase">Завершение покупки RuStore…</string>
     <string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
+    <string name="dialog_contact_support">Обратиться в поддержку</string>
+    <string name="ru_store_payments_not_supported">К сожалению, платежи для RuStore не поддерживаются</string>
 </resources>

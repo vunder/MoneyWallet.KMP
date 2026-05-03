@@ -11,10 +11,10 @@
     <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
 
     <string name="dialog_ok">OK</string>
-    <string name="dialog_cancel">Cancel</string>
+    <string name="dialog_cancel">Zrušit</string>
     <string name="dialog_save">Ulož</string>
-    <string name="dialog_ignore">Ignore</string>
-    <string name="dialog_contact_support">Contact support</string>
+    <string name="dialog_ignore">Ignorovat</string>
+    <string name="dialog_contact_support">Kontaktovat podporu</string>
 
     <string name="account_type_bankaccount">Bankovní účet</string>
     <string name="account_type_cash">Hotovost</string>

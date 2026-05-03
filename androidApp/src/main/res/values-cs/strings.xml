@@ -1,5 +1,9 @@
 <resources>
     <string name="dialog_ignore">Ignore</string>
     <string name="prefs_sync_license_finishing_google_purchase">Finishing Google purchase…</string>
+    <string name="prefs_sync_license_finishing_huawei_purchase">Finishing Huawei purchase…</string>
+    <string name="prefs_sync_license_finishing_rustore_purchase">Finishing RuStore purchase…</string>
     <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
+    <string name="dialog_contact_support">Kontaktovat podporu</string>
+    <string name="ru_store_payments_not_supported">Unfortunately payments for RuStore are not supported</string>
 </resources>

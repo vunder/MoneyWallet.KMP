@@ -1,7 +1,7 @@
 [versions]
 agp = "9.2.0"
 # Android
-android-compileSdk = "36"
+android-compileSdk = "37"
 android-minSdk = "26"
 android-targetSdk = "36"
 ios-version-min = "16.0"
