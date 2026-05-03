@@ -68,7 +68,7 @@ core-ktx = "1.18.0"
 datastore-preferences = "1.2.1"
 exifinterface = "1.4.2"
 cmp-material3 = "1.10.0-alpha05"
-cmp-navigation3 = "1.0.0-alpha06"
+cmp-navigation3 = "1.1.0"
 cmp-navigiation-event = "1.0.1"
 
 # CMP 3rd-party
