@@ -60,6 +60,7 @@ class LoanCalculatorViewModelUnitTest {
                     any()
                 )
             } calls { (value: Double, digits: Int?) -> value.toString(digits ?: 0) }
+            every { getMonthNames() } returns (1..12).map { it.toString() }
         }
 
         viewModel = LoanCalculatorViewModel(
