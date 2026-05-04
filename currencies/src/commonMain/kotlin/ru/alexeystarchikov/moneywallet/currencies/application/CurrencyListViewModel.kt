@@ -6,9 +6,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filterNotNull
@@ -18,6 +17,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -85,11 +85,11 @@ class CurrencyListViewModel(
             .toImmutableList()
     }
 
-    private val _rateUpdateEventFlow = MutableSharedFlow<RateUpdateEvent>(1)
-    val rateUpdateEvent = _rateUpdateEventFlow.asSharedFlow()
+    private val _rateUpdateEventFlow = Channel<RateUpdateEvent>(Channel.BUFFERED)
+    val rateUpdateEvent = _rateUpdateEventFlow.receiveAsFlow()
 
-    private val _currenciesUpdateEventFlow = MutableSharedFlow<RateUpdateEvent>(1)
-    val currenciesUpdateEventFlow = _currenciesUpdateEventFlow.asSharedFlow()
+    private val _currenciesUpdateEventFlow = Channel<RateUpdateEvent>(Channel.BUFFERED)
+    val currenciesUpdateEventFlow = _currenciesUpdateEventFlow.receiveAsFlow()
 
     val mainCurrency = database.currencyRepo.mainCurrency
 
@@ -107,12 +107,12 @@ class CurrencyListViewModel(
                         "CurrencyListViewModel.currency_item_menu_refresh_rate"
                     )
                 }
-                _rateUpdateEventFlow.emit(RateUpdateEvent.Error(error.message ?: ""))
+                _rateUpdateEventFlow.send(RateUpdateEvent.Error(error.message ?: ""))
             }
-            .onStart { _rateUpdateEventFlow.emit(RateUpdateEvent.GettingValue) }
+            .onStart { _rateUpdateEventFlow.send(RateUpdateEvent.GettingValue) }
             .collect { rateInfo ->
                 if (rateInfo == null || rateInfo.code.isBlank()) {
-                    _rateUpdateEventFlow.emit(RateUpdateEvent.NotFound(currency.isoCode))
+                    _rateUpdateEventFlow.send(RateUpdateEvent.NotFound(currency.isoCode))
                 } else {
                     val currentCalendar = LocalDateTime.fromEpochMilliseconds(rateInfo.updateTime)
 
@@ -128,10 +128,10 @@ class CurrencyListViewModel(
                         )
                         database.currencyRateDao.add(rate)
                         GlobalBus.post(DataChangeNotification("CurrencyRate", rate))
-                        _rateUpdateEventFlow.emit(RateUpdateEvent.Updated())
+                        _rateUpdateEventFlow.send(RateUpdateEvent.Updated())
                         dashboardStorage.reset()
                     } else {
-                        _rateUpdateEventFlow.emit(RateUpdateEvent.None)
+                        _rateUpdateEventFlow.send(RateUpdateEvent.None)
                     }
                 }
             }
@@ -211,13 +211,13 @@ class CurrencyListViewModel(
             .flatMapMerge { currencyInfoRepository.getCurrencyRate(it, main.isoCode) }
             .filterNotNull()
             .catch { error ->
-                _currenciesUpdateEventFlow.emit(RateUpdateEvent.Error(error.message ?: ""))
+                _currenciesUpdateEventFlow.send(RateUpdateEvent.Error(error.message ?: ""))
             }
-            .onStart { _currenciesUpdateEventFlow.emit(RateUpdateEvent.GettingValue) }
+            .onStart { _currenciesUpdateEventFlow.send(RateUpdateEvent.GettingValue) }
             .onCompletion {
                 Log.d("", "currenciesUpdateEvent onComplete")
-                _currenciesUpdateEventFlow.emit(RateUpdateEvent.Updated(0))
-                _currenciesUpdateEventFlow.emit(RateUpdateEvent.Updated(updated))
+                _currenciesUpdateEventFlow.send(RateUpdateEvent.Updated(0))
+                _currenciesUpdateEventFlow.send(RateUpdateEvent.Updated(updated))
                 if (updated > 0)
                     dashboardStorage.reset()
             }

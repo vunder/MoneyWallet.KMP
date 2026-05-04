@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.currencies.application
 
+import app.cash.turbine.test
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -118,9 +119,12 @@ class CurrencyListViewModelUnitTest {
 
             sut.refreshCurrencyRate(testCurrencyModel).join()
 
-            val state = sut.rateUpdateEvent.first()
-            assertIs<RateUpdateEvent.Error>(state)
-            assertEquals("foo error", state.message)
+            sut.rateUpdateEvent.test {
+                skipItems(1)
+                val state = awaitItem()
+                assertIs<RateUpdateEvent.Error>(state)
+                assertEquals("foo error", state.message)
+            }
         }
 
     @Test
@@ -130,9 +134,12 @@ class CurrencyListViewModelUnitTest {
 
             sut.refreshCurrencyRate(testCurrencyModel.copy(isoCode = "NULL")).join()
 
-            val state = sut.rateUpdateEvent.first()
-            assertIs<RateUpdateEvent.NotFound>(state)
-            assertEquals("NULL", state.isoCode)
+            sut.rateUpdateEvent.test {
+                skipItems(1)
+                val state = awaitItem()
+                assertIs<RateUpdateEvent.NotFound>(state)
+                assertEquals("NULL", state.isoCode)
+            }
         }
 
     @Test
@@ -144,9 +151,12 @@ class CurrencyListViewModelUnitTest {
 
             sut.refreshCurrencyRate(testCurrencyModel.copy(isoCode = "EMPTY")).join()
 
-            val state = sut.rateUpdateEvent.first()
-            assertIs<RateUpdateEvent.NotFound>(state)
-            assertEquals("EMPTY", state.isoCode)
+            sut.rateUpdateEvent.test {
+                skipItems(1)
+                val state = awaitItem()
+                assertIs<RateUpdateEvent.NotFound>(state)
+                assertEquals("EMPTY", state.isoCode)
+            }
         }
 
     @Test
@@ -159,8 +169,11 @@ class CurrencyListViewModelUnitTest {
 
             sut.refreshCurrencyRate(testCurrencyModel).join()
 
-            val state = sut.rateUpdateEvent.first()
-            assertIs<RateUpdateEvent.None>(state)
+            sut.rateUpdateEvent.test {
+                skipItems(1)
+                val state = awaitItem()
+                assertIs<RateUpdateEvent.None>(state)
+            }
         }
 
     @Test
@@ -177,8 +190,11 @@ class CurrencyListViewModelUnitTest {
 
             sut.refreshCurrencyRate(testCurrencyModel).join()
 
-            val state = sut.rateUpdateEvent.first()
-            assertIs<RateUpdateEvent.None>(state)
+            sut.rateUpdateEvent.test {
+                skipItems(1)
+                val state = awaitItem()
+                assertIs<RateUpdateEvent.None>(state)
+            }
         }
 
     @Test
@@ -215,11 +231,14 @@ class CurrencyListViewModelUnitTest {
 
             sut.refreshCurrencyRate(testCurrencyModel.copy(id = id)).join()
 
-            val state = sut.rateUpdateEvent.first()
-            assertIs<RateUpdateEvent.None>(state)
-            verifySuspend(VerifyMode.not) {
-                currencyDaoMock.add(any())
-                dashboardTotalsMock.reset()
+            sut.rateUpdateEvent.test {
+                skipItems(1)
+                val state = awaitItem()
+                assertIs<RateUpdateEvent.None>(state)
+                verifySuspend(VerifyMode.not) {
+                    currencyDaoMock.add(any())
+                    dashboardTotalsMock.reset()
+                }
             }
         }
 
@@ -262,10 +281,14 @@ class CurrencyListViewModelUnitTest {
 
             sut.refreshCurrencyRate(testCurrencyModel.copy(id = id)).join()
 
-            val state = sut.rateUpdateEvent.first()
-            verifySuspend { currencyRateDaoMock.add(matches { it.date == date && it.rate == 42.42 && it.parentCurrencyId == id }) }
-            assertIs<RateUpdateEvent.Updated>(state)
-            assertEquals(1, state.updatedCount)
-            verifySuspend { dashboardTotalsMock.reset() }
+            sut.rateUpdateEvent.test {
+                skipItems(1)
+                val state = awaitItem()
+
+                verifySuspend { currencyRateDaoMock.add(matches { it.date == date && it.rate == 42.42 && it.parentCurrencyId == id }) }
+                assertIs<RateUpdateEvent.Updated>(state)
+                assertEquals(1, state.updatedCount)
+                verifySuspend { dashboardTotalsMock.reset() }
+            }
         }
 }

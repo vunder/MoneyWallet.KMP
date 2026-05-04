@@ -9,9 +9,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,6 +23,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -79,13 +79,11 @@ class MapViewModel(
     }
 
     private val mViewMode = MutableStateFlow(MapMode.Markers)
-    private val mBoundariesFlow = MutableSharedFlow<GeoBounds>(
-        replay = 1,
-        onBufferOverflow = BufferOverflow.DROP_OLDEST,
-    )
+    private val mBoundariesFlow = Channel<GeoBounds>(Channel.BUFFERED)
 
     val mode = mViewMode.asStateFlow()
     val data = mBoundariesFlow
+        .receiveAsFlow()
         .debounce(500)
         .distinctUntilChanged()
         .onEach { Log.d("", "mBoundariesFlow=$it") }
@@ -160,7 +158,7 @@ class MapViewModel(
     }
 
     fun setBounds(bounds: GeoBounds) =
-        viewModelScope.launch { mBoundariesFlow.emit(bounds) }
+        viewModelScope.launch { mBoundariesFlow.send(bounds) }
 
     fun viewMarkers() =
         mViewMode.update { MapMode.Markers }
