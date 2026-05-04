@@ -259,6 +259,7 @@ class TransactionsListViewModel(
     }
 
     val filterPanelText = commonParameters
+        .combine(_forceTransactionsUpdate) { source, _ -> source }
         .flatMapLatest {
             if (it.searchPattern.isBlank() && it.filterMode.isNone)
                 flowOf("" to 0)

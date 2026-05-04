@@ -304,13 +304,13 @@ class AccountDetailsViewModel(
     }
 
     val filterPanelText = combine(
-        commonParameters,
+        commonParameters.combine(_forceTransactionsUpdate) { source, _ -> source },
         transactionPrefsAccessor.preserveDecimalsFlow
     ) { params, preserveDecimals -> Triple(params.first, params.second, preserveDecimals) }
         .flatMapLatest { (accountId, filters, preserveDecimals) ->
             if (filters.isEmpty())
                 flowOf("" to 0)
-            else
+            else {
                 combine(
                     database.currencyRepo.mainCurrency,
                     database.transactionDao.getSumForAccount(
@@ -324,6 +324,7 @@ class AccountDetailsViewModel(
                 ) { mainCurrency, amount, count ->
                     amount.formatWith(platform, mainCurrency, preserveDecimals) to count
                 }
+            }
         }
 
     fun setSearchPattern(value: String) {
