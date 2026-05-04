@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.androidApplication)
-    alias(libs.plugins.android.built.in1.kotlin)
     alias(libs.plugins.composeCompiler)
 
     alias(libs.plugins.googlePublish)

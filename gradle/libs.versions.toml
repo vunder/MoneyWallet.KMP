@@ -252,4 +252,3 @@ test-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 test-mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
 spmForKmp = { id = "io.github.frankois944.spmForKmp", version.ref = "spmForKmp" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }
-android-built-in1-kotlin = { id = "com.android.built-in-kotlin", version.ref = "agp" }
