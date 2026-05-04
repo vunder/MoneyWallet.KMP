@@ -1,7 +1,7 @@
 [versions]
-agp = "8.13.2"
+agp = "9.2.0"
 # Android
-android-compileSdk = "36"
+android-compileSdk = "37"
 android-minSdk = "26"
 android-targetSdk = "36"
 ios-version-min = "16.0"
@@ -16,13 +16,14 @@ startup-runtime = "1.2.0"
 work-runtime-ktx = "2.11.2"
 maps-compose = "8.3.0"
 appcompat = "1.7.1"
+composeBom = "2026.04.01"
 
 # Google
 android-billing-ktx = "8.3.0"
 com-google-android-gms-play-services-code-scanner = "16.1.0"
 com-google-android-gms-play-services-location = "21.3.0"
 google-app-update-ktx = "2.1.0"
-google-publish = "3.13.0"
+google-publish = "4.0.0"
 google-review-ktx = "2.0.2"
 google-services = "4.4.4"
 play-services-maps = "20.0.0"
@@ -35,10 +36,9 @@ hms-maps = "6.11.2.301"
 hms-scanplus = "2.15.0.301"
 huawei-publish = "1.5.0"
 
-msal = "8.3.1"
+msal = "8.3.2"
 msal4j = "1.24.1"
 rustore-appupdate = "10.1.0"
-#rustore-billingclient = "9.1.0"
 rustore-review = "10.1.0"
 koin = "4.2.1"
 ktor = "3.4.3"
@@ -54,20 +54,20 @@ serialization = "1.11.0"
 # CMP
 compose-multiplatform = "1.10.3"
 jetbrains-lifecycle = "2.10.0"
-adaptive = "1.3.0-alpha06"
-kotlinx-coroutines = "1.11.0-rc01"
+adaptive = "1.3.0-alpha07"
+kotlinx-coroutines = "1.11.0-rc02"
 material3-adaptive = "1.2.0"
 navigation-compose = "2.9.2"
 androidx-paging = "3.4.2"
 room = "2.8.4"
 sqlite = "2.6.2"
 compose-calendar = "2.10.1"
-build-konfig = "0.18.0"
+build-konfig = "0.19.0"
 core-ktx = "1.18.0"
 datastore-preferences = "1.2.1"
 exifinterface = "1.4.2"
 cmp-material3 = "1.10.0-alpha05"
-cmp-navigation3 = "1.0.0-alpha06"
+cmp-navigation3 = "1.1.0"
 cmp-navigiation-event = "1.0.1"
 
 # CMP 3rd-party
@@ -76,7 +76,7 @@ bignum = "0.3.10"
 reorderable = "3.1.0"
 kotlinx-datetime = "0.7.1"
 kotlinx-io = "0.9.0"
-koalaplot = "0.11.0"
+koalaplot = "0.11.2"
 human-readable = "1.12.3"
 urlencoder = "1.6.0"
 filekit = "0.12.0"
@@ -85,7 +85,7 @@ cryptography-kotlin = "0.5.0"
 csv = "1.3"
 coil = "3.4.0"
 
-dotmimsync = "1.1.1-beta15"
+dotmimsync = "1.1.1-beta16"
 
 # Test
 kover = "0.9.8"
@@ -93,9 +93,9 @@ mokkery = "3.3.0"
 turbine = "1.2.1"
 
 # Plugins
-spmForKmp = "1.9.0"
+spmForKmp = "1.9.1"
 stability-analyzer = "0.7.4"
-gradle-versions = "0.53.0"
+gradle-versions = "0.54.0"
 
 
 [libraries]
@@ -127,11 +127,16 @@ navigationevent = { module = "org.jetbrains.androidx.navigationevent:navigatione
 lifecycle-viewmodel-navigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "compose-multiplatform" }
 compose-material3-adaptive-navigation3 = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation3", version.ref = "compose-multiplatform" }
 
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
+androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
+androidx-compose-ui-graphics = { group = "androidx.compose.ui", name = "ui-graphics" }
+androidx-compose-ui-tooling = { group = "androidx.compose.ui", name = "ui-tooling" }
+androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
+androidx-compose-material3 = { group = "androidx.compose.material3", name = "material3" }
+
 android-material = { module = "com.google.android.material:material", version.ref = "android-material" }
 activity-ktx = { module = "androidx.activity:activity-ktx", version.ref = "activity-ktx" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-ktx" }
-androidx-compose-ui = { group = "androidx.compose.ui", name = "ui" }
-androidx-compose-ui-tooling-preview = { group = "androidx.compose.ui", name = "ui-tooling-preview" }
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
@@ -230,6 +235,7 @@ composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose-mu
 composeCompiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 stability-analyzer = { id = "com.github.skydoves.compose.stability.analyzer", version.ref = "stability-analyzer" }
+android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 
 buildKonfig = { id = "com.codingfeline.buildkonfig", version.ref = "build-konfig" }
 googlePublish = { id = "com.github.triplet.play", version.ref = "google-publish" }
@@ -245,5 +251,5 @@ room = { id = "androidx.room", version.ref = "room" }
 test-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 test-mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
 spmForKmp = { id = "io.github.frankois944.spmForKmp", version.ref = "spmForKmp" }
-android-kotlin-multiplatform-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }
+android-built-in1-kotlin = { id = "com.android.built-in-kotlin", version.ref = "agp" }

@@ -14,6 +14,7 @@ import io.ktor.http.content.OutgoingContent
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import org.koin.androidx.workmanager.dsl.worker
 import org.koin.androidx.workmanager.dsl.workerOf
+import org.koin.core.module.Module
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModelOf
@@ -24,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.AndroidCrashLogger
 import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.CrashLogger
-import ru.alexeystarchikov.moneywallet.StoreCheck
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.application.AndroidAppAnalytics
@@ -41,7 +41,7 @@ import ru.alexeystarchikov.moneywallet.application.AndroidScheduledTransactionsN
 import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
-import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
+//import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
@@ -59,7 +59,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
-import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
+//import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -94,7 +94,7 @@ actual val platformModule = module {
     factoryOf(::AndroidAppServices).bind<AppServices>()
     factoryOf(::AndroidFileManager).bind<FileManager>()
     factoryOf(::AndroidBiometricSystemManager).bind<BiometricSystemManager>()
-    factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
+//    factoryOf(::AppReviewLauncherImpl).bind<AppReviewLauncher>()
     factoryOf(::AndroidMoneyWalletInternalDatabaseBuilderFactory).bind<MoneyWalletInternalDatabaseBuilderFactory>()
     singleOf(::AndroidAppAnalytics).bind<AppAnalytics>()
     singleOf(::AndroidCustomReportStorageProvider).bind<CustomReportStorageProvider>()
@@ -117,11 +117,11 @@ actual val platformModule = module {
 
     singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
 
-    includes(androidModule)
+//    includes(androidModule)
 }
 
 val androidInternalInfrastructureModule = module {
-    factoryOf(::StoreCheck).bind<AppStoreCheck>()
+//    factoryOf(::StoreCheck).bind<AppStoreCheck>()
     singleOf(::AndroidAppTracerConfigurator).bind<AppTracerConfigurator>()
     singleOf(::AndroidWidgetHelper).bind<WidgetHelper>()
     factoryOf(::AndroidBackgroundWorkerHelper).bind<BackgroundWorkerHelper>()
@@ -134,7 +134,7 @@ val androidInternalInfrastructureModule = module {
 }
 
 val mobileServicesModule = module {
-    singleOf(::ApplicationUpdateChecker).bind<AppUpdateCheck>()
+//    singleOf(::ApplicationUpdateChecker).bind<AppUpdateCheck>()
 }
 
 actual val synchronizationModule = module {
@@ -264,3 +264,5 @@ actual val networkModule = module {
         }
     }
 }
+
+lateinit var getFlavorModule: () -> Module

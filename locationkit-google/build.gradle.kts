@@ -1,8 +1,6 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.jetbrainsKotlin)
+    alias(libs.plugins.android.built.in1.kotlin)
 }
 
 android {
@@ -32,12 +30,6 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_18
-    }
-}
-
 dependencies {
     implementation(libs.core.ktx)
 
@@ -46,5 +38,5 @@ dependencies {
     implementation(libs.koin.core)
 
     implementation(project(":core"))
-    implementation(project(":locationkit"))
+    api(project(":locationkit"))
 }

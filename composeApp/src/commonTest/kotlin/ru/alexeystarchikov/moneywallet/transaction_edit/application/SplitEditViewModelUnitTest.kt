@@ -126,10 +126,10 @@ class SplitEditViewModelUnitTest {
         }
 
     @Test
-    fun `setCategoryId should save category`() {
+    fun `setCategoryId should save category`() = runTest {
         val id = Uuid.new()
 
-        sut.setCategoryId(id)
+        sut.setCategoryId(id).join()
 
         assertEquals(id.asString(), savedStateHandle["cid"])
     }
@@ -138,7 +138,7 @@ class SplitEditViewModelUnitTest {
     fun `setCategoryId should change amount from positive to negative`() = runTest {
         autoCorrectAmount.emit(true)
         sut.setAmount(BigDecimal.fromDouble(14.5))
-        sut.setCategoryId(null, false)
+        sut.setCategoryId(null, false).join()
 
         assertEquals(BigDecimal.fromDouble(-14.5), sut.amount.first())
     }
@@ -148,7 +148,7 @@ class SplitEditViewModelUnitTest {
         runTest {
             autoCorrectAmount.emit(false)
             sut.setAmount(BigDecimal.fromDouble(14.5))
-            sut.setCategoryId(null, false)
+            sut.setCategoryId(null, false).join()
 
             assertEquals(BigDecimal.fromDouble(14.5), sut.amount.first())
         }
@@ -157,7 +157,7 @@ class SplitEditViewModelUnitTest {
     fun `setCategoryId should change amount from negative to positive`() = runTest {
         autoCorrectAmount.emit(true)
         sut.setAmount(BigDecimal.fromDouble(-14.5))
-        sut.setCategoryId(null, true)
+        sut.setCategoryId(null, true).join()
 
         assertEquals(BigDecimal.fromDouble(14.5), sut.amount.first())
     }
@@ -167,7 +167,7 @@ class SplitEditViewModelUnitTest {
         runTest {
             autoCorrectAmount.emit(false)
             sut.setAmount(BigDecimal.fromDouble(-14.5))
-            sut.setCategoryId(null, true)
+            sut.setCategoryId(null, true).join()
 
             assertEquals(BigDecimal.fromDouble(-14.5), sut.amount.first())
         }
@@ -203,7 +203,7 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `should be negative when amount is zero and category is null`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(null)
-        sut.setCategoryId(Uuid.random())// explicitly setting value to trigger flow
+        sut.setCategoryId(Uuid.random()).join()// explicitly setting value to trigger flow
         sut.setAmount(BigDecimal.ZERO)
 
         assertTrue(sut.isNegativeFlow.first())
@@ -212,7 +212,7 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `should be negative when amount is negative and category is null`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(null)
-        sut.setCategoryId(Uuid.random())// explicitly setting value to trigger flow
+        sut.setCategoryId(Uuid.random()).join()// explicitly setting value to trigger flow
         sut.setAmount(BigDecimal.ONE.negate())
 
         assertTrue(sut.isNegativeFlow.first())
@@ -221,7 +221,7 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `should be positive when amount is positive and category is null`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(null)
-        sut.setCategoryId(Uuid.random())// explicitly setting value to trigger flow
+        sut.setCategoryId(Uuid.random()).join()// explicitly setting value to trigger flow
         sut.setAmount(BigDecimal.ONE)
 
         assertFalse(sut.isNegativeFlow.first())
@@ -230,7 +230,7 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `should be negative when amount is zero and category is expense`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = false))
-        sut.setCategoryId(Uuid.random())
+        sut.setCategoryId(Uuid.random()).join()
         sut.setAmount(BigDecimal.ZERO)
 
         assertTrue(sut.isNegativeFlow.first())
@@ -239,7 +239,7 @@ class SplitEditViewModelUnitTest {
     @Test
     fun `should be positive when amount is zero and category is income`() = runTest {
         every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(Category(isIncome = true))
-        sut.setCategoryId(Uuid.random())
+        sut.setCategoryId(Uuid.random()).join()
         sut.setAmount(BigDecimal.ZERO)
 
         assertFalse(sut.isNegativeFlow.first())

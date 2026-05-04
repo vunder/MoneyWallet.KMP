@@ -24,6 +24,7 @@ plugins {
     alias(libs.plugins.room) apply false
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.android.lint) apply false
+    alias(libs.plugins.android.built.in1.kotlin) apply false
 }
 
 buildscript {
@@ -41,12 +42,12 @@ buildscript {
 
         val taskName = gradle.startParameter.taskNames.toString()
         if (taskName.contains("google", true) || taskName.contains("rustore", true))
-            classpath("com.google.gms:google-services:4.4.1")
+            classpath("com.google.gms:google-services:4.4.4")
         // https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/agc-sdk-changenotes-0000001058732550
         // TODO: Apply conditionally
         if (taskName.contains("huawei", true)) {
-            classpath("com.android.tools.build:gradle:8.1.2")
-            classpath("com.huawei.agconnect:agcp:1.9.1.303")
+            classpath("com.android.tools.build:gradle:9.2.0")
+            classpath("com.huawei.agconnect:agcp:1.9.5.302")
         }
 
 //        classpath(libs.androidx.navigation.safeargs)

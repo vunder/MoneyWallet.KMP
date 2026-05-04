@@ -96,7 +96,7 @@ releaseTests:
   stage: test
   script:
 #     - ./gradlew -Pci --console=plain :composeApp:testGoogleDebugUnitTest
-    - ./gradlew -Pci --console=plain :composeApp:koverXmlReportGoogleDebug
+    - ./gradlew -Pci --console=plain :composeApp:koverXmlReportAndroid
   coverage: '/Total.*?([0-9]{1,3})%/'
   artifacts:
 #    name: "reports_${CI_PROJECT_NAME}_${CI_BUILD_REF_NAME}"
@@ -105,10 +105,10 @@ releaseTests:
     #    paths:
     #      - app/build/test-results/
     reports:
-      junit: composeApp/build/test-results/testGoogleDebugUnitTest/**/TEST-*.xml
+      junit: composeApp/build/test-results/testAndroidHostTest/**/TEST-*.xml
       coverage_report:
         coverage_format: jacoco
-        path: composeApp/build/reports/kover/reportGoogleDebug.xml
+        path: composeApp/build/reports/kover/reportAndroid.xml
 
 #instrumentation_tests:
 #  interruptible: true

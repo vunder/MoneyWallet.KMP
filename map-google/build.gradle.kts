@@ -1,8 +1,6 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     alias(libs.plugins.androidLibrary)
-    alias(libs.plugins.jetbrainsKotlin)
+    alias(libs.plugins.android.built.in1.kotlin)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
 }
@@ -34,12 +32,6 @@ android {
     }
 }
 
-kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_18
-    }
-}
-
 dependencies {
     implementation(libs.core.ktx)
     implementation(libs.androidx.appcompat)
@@ -58,6 +50,6 @@ dependencies {
 
     implementation(project(":core"))
     implementation(project(":uikit"))
-    implementation(project(":locationkit"))
-    implementation(project(":map"))
+    api(project(":locationkit"))
+    api(project(":map"))
 }

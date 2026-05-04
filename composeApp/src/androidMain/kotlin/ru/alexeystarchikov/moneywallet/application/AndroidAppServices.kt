@@ -10,8 +10,8 @@ import androidx.core.content.FileProvider
 import androidx.core.net.toUri
 import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.BuildKonfig
-import ru.alexeystarchikov.moneywallet.MainActivity
 import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.getActivityClass
 import java.io.BufferedReader
 import java.io.File
 import java.io.IOException
@@ -94,7 +94,7 @@ class AndroidAppServices(private val context: Context) : AppServices {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
 
     override fun restartApp() {
-        val intent = Intent(context, MainActivity::class.java).apply {
+        val intent = Intent(context, getActivityClass()).apply {
             flags = Intent.FLAG_ACTIVITY_CLEAR_TOP
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         }
