@@ -21,60 +21,9 @@ if (taskName.contains("huawei", true)) {
 //    }
 }
 
-fun String.runCommand(): String {
-    val parts = this.split("\\s".toRegex())
-    return providers.exec {
-        commandLine(parts)
-    }.standardOutput.asText.get().trim()
-}
-
-fun getVersionCode(): Int {
-    return try {
-        val branchName = "git rev-parse --abbrev-ref HEAD".runCommand()
-        println("branchName: $branchName")
-        val codeText = "git rev-list $branchName --count".runCommand()
-//        val codeText = "git rev-list master --count".runCommand()
-//        val codeText = "git rev-list --all --count".runCommand()
-        println("codeText: $codeText")
-        if (codeText.isNotBlank()) {
-            val code = Integer.parseInt(codeText)
-            println("code: $code")
-            code
-        } else {
-            1
-        }
-    } catch (ex: Exception) {
-        println(ex)
-        1
-    }
-}
-
-fun getFullVersion(): String {
-    return try {
-        val tagText = "git describe --tags --long".runCommand()
-        println("version: $tagText")
-        tagText
-    } catch (ex: Exception) {
-        println(ex)
-        "0.0.1"
-    }
-}
-
-fun getVersionTag(): String {
-    return try {
-        val tagText = "git describe --tags --abbrev=0".runCommand()
-        println("tag: $tagText")
-        tagText
-    } catch (ex: Exception) {
-        println(ex)
-        "1.0"
-    }
-}
-
 val appVersionCode = getVersionCode()
 val appVersion = getVersionTag()
 val appFullVersion = getFullVersion()
-val copyrightString = "Copyright © 2018-2026"
 
 android {
     namespace = "ru.alexeystarchikov.moneywallet"

@@ -26,64 +26,10 @@ plugins {
     alias(libs.plugins.test.mokkery)
 }
 
-val taskName = gradle.startParameter.taskNames.toString()
-
-fun String.runCommand(): String {
-    val parts = this.split("\\s".toRegex())
-    return providers.exec {
-        commandLine(parts)
-    }.standardOutput.asText.get().trim()
-}
-
-fun getFullVersion(): String {
-    return try {
-        val tagText = "git describe --tags --long".runCommand()
-        println("version: $tagText")
-        tagText
-    } catch (ex: Exception) {
-        println(ex)
-        "0.0.1"
-    }
-}
-
+val appVersionCode = getVersionCode()
 val appVersion = getVersionTag()
 val appFullVersion = getFullVersion()
-
-fun getSemanticVersion(): String {
-    try {
-        val index = appFullVersion.indexOfLast { it == '-' }
-        val semanticVersion = appFullVersion.take(index).replace('-', '.')
-        println("SemanticVersion: $semanticVersion")
-        return semanticVersion
-    } catch (_: Exception) {
-        return "1.0.0"
-    }
-}
-
-fun getVersionCode(): Int {
-    return try {
-        val branchName = "git rev-parse --abbrev-ref HEAD".runCommand()
-        println("branchName: $branchName")
-        val codeText = "git rev-list $branchName --count".runCommand()
-//        val codeText = "git rev-list master --count".runCommand()
-//        val codeText = "git rev-list --all --count".runCommand()
-        println("codeText: $codeText")
-        if (codeText.isNotBlank()) {
-            val code = Integer.parseInt(codeText)
-            println("code: $code")
-            code
-        } else {
-            1
-        }
-    } catch (ex: Exception) {
-        println(ex)
-        1
-    }
-}
-
-val appVersionCode = getVersionCode()
 val appVersionSemantic = getSemanticVersion()
-val copyrightString = "Copyright © 2018-2026"
 
 file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
     .use { outputStream ->
@@ -94,17 +40,6 @@ file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
             writer.write(content)
         }
     }
-
-fun getVersionTag(): String {
-    return try {
-        val tagText = "git describe --tags --abbrev=0".runCommand()
-        println("tag: $tagText")
-        tagText
-    } catch (ex: Exception) {
-        println(ex)
-        "1.0"
-    }
-}
 
 kotlin {
     compilerOptions {
@@ -359,6 +294,7 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_ID", yandexClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_SECRET", yandexClientSecret)
 
+        val taskName = gradle.startParameter.taskNames.toString()
         val isDebugTask = taskName.isBlank() || !taskName.contains("release", true)
         println("${taskName}isDebugTask=$isDebugTask")
         buildConfigField(FieldSpec.Type.BOOLEAN, "IS_DEBUG_GRADLE_TASK", isDebugTask.toString())
