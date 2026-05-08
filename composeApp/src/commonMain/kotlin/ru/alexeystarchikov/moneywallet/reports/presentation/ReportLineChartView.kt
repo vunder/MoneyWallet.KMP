@@ -119,6 +119,21 @@ fun ReportLineChartView(
     } else {
         min = min.coerceAtLeast(0f)
     }
+    var decimalsInFormat = 0
+    val minAbbreviation = HumanReadable.abbreviation(min)
+    val maxAbbreviation = HumanReadable.abbreviation(max)
+    when {
+        minAbbreviation.length == maxAbbreviation.length -> {
+            while (HumanReadable.abbreviation(min, decimalsInFormat) == HumanReadable.abbreviation(
+                    max,
+                    decimalsInFormat
+                )
+            )
+                ++decimalsInFormat
+        }
+
+        minAbbreviation.length == 2 || maxAbbreviation.length == 2 -> decimalsInFormat = 1
+    }
 
 //    val color = Color(107, 212, 224)
     val color = remember { generateHueColorPalette(1)[0] }// JOYFUL_COLORS
@@ -154,7 +169,7 @@ fun ReportLineChartView(
         ),
         yAxisContent = AxisContent(
             labels = {
-                val text = HumanReadable.abbreviation(it)
+                val text = HumanReadable.abbreviation(it, decimalsInFormat)
                 Text(
                     text,
                     color = MaterialTheme.colorScheme.onBackground,

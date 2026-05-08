@@ -98,6 +98,21 @@ fun ProfitAndLossBarChartView(
     ).toFloat()
     val min = minValue - (maxValue - minValue) * 0.025f
     val max = maxValue + (maxValue - minValue) * 0.025f
+    var decimalsInFormat = 0
+    val minAbbreviation = HumanReadable.abbreviation(min)
+    val maxAbbreviation = HumanReadable.abbreviation(max)
+    when {
+        minAbbreviation.length == maxAbbreviation.length -> {
+            while (HumanReadable.abbreviation(min, decimalsInFormat) == HumanReadable.abbreviation(
+                    max,
+                    decimalsInFormat
+                )
+            )
+                ++decimalsInFormat
+        }
+
+        minAbbreviation.length == 2 || maxAbbreviation.length == 2 -> decimalsInFormat = 1
+    }
 
     XYGraph(
         modifier = modifier,
@@ -124,7 +139,7 @@ fun ProfitAndLossBarChartView(
         ),
         yAxisContent = AxisContent(
             labels = @Composable {
-                val text = HumanReadable.abbreviation(it.absoluteValue)
+                val text = HumanReadable.abbreviation(it.absoluteValue, decimalsInFormat)
                 Text(
                     if (it < 0)
                         "-$text"
