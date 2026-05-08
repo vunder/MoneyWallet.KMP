@@ -272,7 +272,7 @@ huaweiPublish {
             )
             val files = fileTree(
                 mapOf(
-                    "dir" to "${rootDir.toPath()}/composeApp/src/google/play/release-notes",
+                    "dir" to "${project.projectDir.toPath()}/src/google/play/release-notes",
                     "include" to "**/beta.txt"
                 )
             )
