@@ -36,10 +36,14 @@ import platform.UIKit.UIApplication
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.AuthLayerBase
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -49,9 +53,16 @@ class IOSMSALWrapperImpl(
     scopes: Array<String>,
     timeService: TimeService,
     private val crashLogger: CrashLogger
-) : AuthLayerBase(name, scopes, timeService) {
+) : AuthLayerBase(name, scopes, timeService), SynchronizationAuthenticationProvider,
+    CloudStorageAuthenticationProvider {
     private var msalApp: MSALPublicClientApplication? = null
     private var authenticationResult: MSALResult? = null
+
+    override val syncProvider: SyncAuthProvider
+        get() = SyncAuthProvider.Microsoft
+
+    override val storageProvider: CloudStorageAuthProvider
+        get() = CloudStorageAuthProvider.Microsoft
 
     override val authHeader: String
         get() = authenticationResult?.accessToken?.let { "Bearer $it" } ?: ""

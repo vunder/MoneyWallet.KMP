@@ -34,10 +34,14 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Instant
@@ -54,7 +58,8 @@ class YALWrapperImpl(
     private val json: Json,
     timeService: TimeService,
     private val crashLogger: CrashLogger
-) : AuthLayerBase("SyncYALWrapper", scopes, timeService) {
+) : AuthLayerBase("SyncYALWrapper", scopes, timeService), SynchronizationAuthenticationProvider,
+    CloudStorageAuthenticationProvider {
     private var _receiver: EventsReceiver? = null
 
     private val redirectUrl = "yauth://yandex.oauth?jwt=$jwtResult"
@@ -64,6 +69,12 @@ class YALWrapperImpl(
     private var oauthToken: YandexTokenResponse? = null
     private var tokenTimestamp: Long = 0L
     private val _preferences = dataStoreFactory.create("${name}_$jwtResult")
+
+    override val syncProvider: SyncAuthProvider
+        get() = SyncAuthProvider.Yandex
+
+    override val storageProvider: CloudStorageAuthProvider
+        get() = CloudStorageAuthProvider.Yandex
 
     override val authHeader: String
         get() =

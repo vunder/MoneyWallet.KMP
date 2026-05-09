@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.application.JVMWidgetHelper
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.JVMBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.JVMMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -72,6 +73,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMPaymentSe
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMYALAuthLayer
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 
 actual val platformModule = module {
     singleOf(::JVMCrashLogger).bind<CrashLogger>()
@@ -189,59 +191,69 @@ actual val synchronizationModule = module {
             appAnalytics = get()
         )
     }
+    single<SynchronizationAuthenticationProvider>(named("sync-msal")) {
+        JVMMSALAuthLayer(
+            name = "SyncMSALWrapper",
+            scopes = arrayOf(
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+            ),
+            timeService = get(),
+            dataStoreFactory = get(),
+            crashLogger = get()
+        )
+    }
+    single<SynchronizationAuthenticationProvider>(named("sync-yal")) {
+        JVMYALAuthLayer(
+            clientId = BuildKonfig.YANDEX_CLIENT_ID,
+            clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+            scopes = arrayOf(
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+            ),
+            jwtResult = true,
+            dataStoreFactory = get(),
+            client = get(),
+            json = get(),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
     single<AuthLayerWrapper>(named("GenericSync")) {
         GenericALWrapperImpl(
             syncPreferenceAccessor = get(),
-            msalWrapper = JVMMSALAuthLayer(
-                name = "SyncMSALWrapper",
-                scopes = arrayOf(
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
-                ),
-                timeService = get(),
-                dataStoreFactory = get(),
-                crashLogger = get()
-            ),
-            yalWrapper = JVMYALAuthLayer(
-                clientId = BuildKonfig.YANDEX_CLIENT_ID,
-                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
-                scopes = arrayOf(
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
-                ),
-                jwtResult = true,
-                dataStoreFactory = get(),
-                client = get(),
-                json = get(),
-                timeService = get(),
-                crashLogger = get()
-            )
+            authLayerWrappers = getAll()
         )
     }
 }
 
 actual val cloudBackupModule = module {
+    single<CloudStorageAuthenticationProvider>(named("storage-msal")) {
+        JVMMSALAuthLayer(
+            name = "OneDriveStorageALWrapper",
+            scopes = arrayOf("files.readwrite"),
+            timeService = get(),
+            dataStoreFactory = get(),
+            crashLogger = get()
+        )
+    }
+    single<CloudStorageAuthenticationProvider>(named("storage-yal")) {
+        JVMYALAuthLayer(
+            clientId = BuildKonfig.YANDEX_CLIENT_ID,
+            clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+            scopes = emptyArray(),
+            jwtResult = false,
+            dataStoreFactory = get(),
+            client = get(),
+            json = get(),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
         GenericCloudStorageALWrapperImpl(
             preferenceAccessor = get(),
-            msalWrapper = JVMMSALAuthLayer(
-                name = "OneDriveStorageALWrapper",
-                scopes = arrayOf("files.readwrite"),
-                timeService = get(),
-                dataStoreFactory = get(),
-                crashLogger = get()
-            ),
-            yalWrapper = JVMYALAuthLayer(
-                clientId = BuildKonfig.YANDEX_CLIENT_ID,
-                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
-                scopes = emptyArray(),
-                jwtResult = false,
-                dataStoreFactory = get(),
-                client = get(),
-                json = get(),
-                timeService = get(),
-                crashLogger = get()
-            )
+            authLayerWrappers = getAll()
         )
     }
     factory<BackupBackgroundJob> {

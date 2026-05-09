@@ -28,8 +28,12 @@ import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 import kotlin.time.Instant
 
 class MSALWrapperImpl(
@@ -38,11 +42,18 @@ class MSALWrapperImpl(
     timeService: TimeService,
     private val context: Context,
     private val crashLogger: CrashLogger
-) : AuthLayerBase(name, scopes, timeService) {
+) : AuthLayerBase(name, scopes, timeService), SynchronizationAuthenticationProvider,
+    CloudStorageAuthenticationProvider {
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: ISingleAccountPublicClientApplication? = null
     private var authenticationResult: IAuthenticationResult? = null
+
+    override val syncProvider: SyncAuthProvider
+        get() = SyncAuthProvider.Microsoft
+
+    override val storageProvider: CloudStorageAuthProvider
+        get() = CloudStorageAuthProvider.Microsoft
 
     override val authHeader: String
         get() = authenticationResult?.authorizationHeader ?: ""

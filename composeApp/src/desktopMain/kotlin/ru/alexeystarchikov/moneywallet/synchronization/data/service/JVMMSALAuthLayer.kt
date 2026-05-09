@@ -16,9 +16,13 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 import java.net.URI
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -30,12 +34,19 @@ class JVMMSALAuthLayer(
     timeService: TimeService,
     dataStoreFactory: DataStoreFactory,
     private val crashLogger: CrashLogger
-) : AuthLayerBase(name, scopes, timeService) {
+) : AuthLayerBase(name, scopes, timeService), SynchronizationAuthenticationProvider,
+    CloudStorageAuthenticationProvider {
     private val tenant = "common"//"7c04df0e-c4b8-4960-a04f-18bdddabbc4b"
     private val authority = "https://login.microsoftonline.com/$tenant"
     private var msalApp: PublicClientApplication? = null
     private var authenticationResult: IAuthenticationResult? = null
     private val dataStore = dataStoreFactory.create("jvm_msal_$name")
+
+    override val syncProvider: SyncAuthProvider
+        get() = SyncAuthProvider.Microsoft
+
+    override val storageProvider: CloudStorageAuthProvider
+        get() = CloudStorageAuthProvider.Microsoft
 
     override val authHeader: String
         get() = authenticationResult?.accessToken()?.let { "Bearer $it" } ?: ""

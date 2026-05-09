@@ -150,23 +150,25 @@ fun runDatabaseBackup(periodic: Boolean): Int {
         }
 
         val authenticator = GenericCloudStorageALWrapperImpl(
-            databasePreferenceAccessor,
-            IOSMSALWrapperImpl(
-                "OneDriveStorageALWrapper",
-                arrayOf("files.readwrite"),
-                timeService,
-                crashLogger
-            ),
-            yalWrapper = IOSYALWrapperImpl(
-                clientId = BuildKonfig.YANDEX_CLIENT_ID,
-                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
-                scopes = emptyArray(),
-                jwtResult = false,
-                dataStoreFactory = dataStoreFactory,
-                client = httpClient,
-                json = json,
-                timeService = timeService,
-                crashLogger = crashLogger
+            preferenceAccessor = databasePreferenceAccessor,
+            authLayerWrappers = listOf(
+                IOSMSALWrapperImpl(
+                    "OneDriveStorageALWrapper",
+                    arrayOf("files.readwrite"),
+                    timeService,
+                    crashLogger
+                ),
+                IOSYALWrapperImpl(
+                    clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                    clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+                    scopes = emptyArray(),
+                    jwtResult = false,
+                    dataStoreFactory = dataStoreFactory,
+                    client = httpClient,
+                    json = json,
+                    timeService = timeService,
+                    crashLogger = crashLogger
+                )
             )
         )
         val cloudStorageFactory =
@@ -243,22 +245,24 @@ fun runBackupTokenRefresh() {
         }
         val wrapper = GenericCloudStorageALWrapperImpl(
             preferenceAccessor = databasePreferenceAccessor,
-            msalWrapper = IOSMSALWrapperImpl(
-                "OneDriveStorageALWrapper",
-                arrayOf("files.readwrite"),
-                timeService,
-                crashLogger
-            ),
-            yalWrapper = IOSYALWrapperImpl(
-                clientId = BuildKonfig.YANDEX_CLIENT_ID,
-                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
-                scopes = emptyArray(),
-                jwtResult = false,
-                dataStoreFactory = dataStoreFactory,
-                client = httpClient,
-                json = json,
-                timeService = timeService,
-                crashLogger = crashLogger
+            authLayerWrappers = listOf(
+                IOSMSALWrapperImpl(
+                    "OneDriveStorageALWrapper",
+                    arrayOf("files.readwrite"),
+                    timeService,
+                    crashLogger
+                ),
+                IOSYALWrapperImpl(
+                    clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                    clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+                    scopes = emptyArray(),
+                    jwtResult = false,
+                    dataStoreFactory = dataStoreFactory,
+                    client = httpClient,
+                    json = json,
+                    timeService = timeService,
+                    crashLogger = crashLogger
+                )
             )
         )
 
