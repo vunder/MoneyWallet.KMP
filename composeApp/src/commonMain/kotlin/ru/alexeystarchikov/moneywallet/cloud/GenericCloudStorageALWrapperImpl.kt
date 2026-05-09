@@ -9,10 +9,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 
 /**
@@ -28,7 +28,7 @@ class GenericCloudStorageALWrapperImpl(
 
     override val state: Flow<AuthState> =
         preferenceAccessor.autoBackupAuthProviderFlow.flatMapLatest {
-            val wrapper = if (it == AuthProvider.Microsoft)
+            val wrapper = if (it == CloudStorageAuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
@@ -44,7 +44,7 @@ class GenericCloudStorageALWrapperImpl(
 
     override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
         _wrapper =
-            if (preferenceAccessor.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
+            if (preferenceAccessor.autoBackupAuthProviderFlow.first() == CloudStorageAuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
@@ -53,7 +53,7 @@ class GenericCloudStorageALWrapperImpl(
 
     override suspend fun initialize(): Boolean {
         _wrapper =
-            if (preferenceAccessor.autoBackupAuthProviderFlow.first() == AuthProvider.Microsoft)
+            if (preferenceAccessor.autoBackupAuthProviderFlow.first() == CloudStorageAuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
@@ -66,7 +66,7 @@ class GenericCloudStorageALWrapperImpl(
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             preferenceAccessor.autoBackupAuthProviderFlow.collect {
                 Log.d("", "GenericCloudStorageALWrapperImpl.autoBackupAuthProviderFlow: $it")
-                _wrapper = if (it == AuthProvider.Microsoft)
+                _wrapper = if (it == CloudStorageAuthProvider.Microsoft)
                     msalWrapper
                 else
                     yalWrapper

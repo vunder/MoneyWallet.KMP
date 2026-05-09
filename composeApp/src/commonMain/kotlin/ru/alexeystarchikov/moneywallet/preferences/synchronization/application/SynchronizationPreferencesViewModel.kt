@@ -31,10 +31,10 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPe
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncStatus
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseCheckState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 import kotlin.math.pow
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -81,10 +81,10 @@ class SynchronizationPreferencesViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            AuthProvider.Microsoft
+            SyncAuthProvider.Microsoft
         )
 
-    fun setAuthProvider(value: AuthProvider) = viewModelScope.launch(Dispatchers.IO) {
+    fun setAuthProvider(value: SyncAuthProvider) = viewModelScope.launch(Dispatchers.IO) {
         syncPreferenceAccessor.setAuthProvider(value)
     }
 

@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 
 class SynchronizationPreferenceAccessorImpl(
     dataStoreFactory: DataStoreFactory
@@ -23,13 +23,15 @@ class SynchronizationPreferenceAccessorImpl(
     override val everShowedDataProcessing: Flow<Boolean> = preferences.data
         .map { it[EVER_SHOWED] ?: false }
 
-    override suspend fun setAuthProvider(value: AuthProvider) {
+    override suspend fun setAuthProvider(value: SyncAuthProvider) {
         preferences.edit { it[AUTH_PROVIDER] = value.name }
     }
 
-    override val authProviderFlow: Flow<AuthProvider> = preferences.data
+    override val authProviderFlow: Flow<SyncAuthProvider> = preferences.data
         .map {
-            AuthProvider.valueOf(it[AUTH_PROVIDER] ?: AuthProvider.Microsoft.name)
+            runCatching {
+                SyncAuthProvider.valueOf(it[AUTH_PROVIDER] ?: SyncAuthProvider.Microsoft.name)
+            }.getOrElse { SyncAuthProvider.Microsoft }
         }
 
     override suspend fun setSyncEnabled(value: Boolean) {

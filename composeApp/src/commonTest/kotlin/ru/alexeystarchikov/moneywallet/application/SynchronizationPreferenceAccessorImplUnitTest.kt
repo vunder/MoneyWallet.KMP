@@ -7,7 +7,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncPeriod
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,7 +48,7 @@ class SynchronizationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnit
 
     @Test
     fun `setAuthProvider should set data store value`() = runTest {
-        AuthProvider.entries.forEach { value ->
+        SyncAuthProvider.entries.forEach { value ->
             sut.setAuthProvider(value)
 
             assertEquals(
@@ -60,12 +60,12 @@ class SynchronizationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnit
 
     @Test
     fun `authProviderFlow is Microsoft by default`() = runTest {
-        assertEquals(AuthProvider.Microsoft, sut.authProviderFlow.first())
+        assertEquals(SyncAuthProvider.Microsoft, sut.authProviderFlow.first())
     }
 
     @Test
     fun `authProviderFlow should return data store value`() = runTest {
-        AuthProvider.entries.forEach { value ->
+        SyncAuthProvider.entries.forEach { value ->
             dataStoreMock.edit {
                 it[stringPreferencesKey("auth_provider")] = value.name
             }

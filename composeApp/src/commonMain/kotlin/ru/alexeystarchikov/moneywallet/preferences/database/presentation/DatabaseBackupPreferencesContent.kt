@@ -61,6 +61,7 @@ import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -81,7 +82,6 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 import kotlin.uuid.Uuid
@@ -278,12 +278,12 @@ fun AutoBackupComponent(
 
 @Composable
 fun BackupProviderComponent(
-    value: State<AuthProvider>,
-    onChange: (AuthProvider) -> Unit,
+    value: State<CloudStorageAuthProvider>,
+    onChange: (CloudStorageAuthProvider) -> Unit,
     signInState: State<AuthState?>,
     onSignOut: () -> Unit
 ) {
-    val providerValues = AuthProvider.entries.associateWith { it.name }.toImmutableMap()
+    val providerValues = CloudStorageAuthProvider.entries.associateWith { it.name }.toImmutableMap()
     Box {
         SettingsSelector(
             name = stringResource(Res.string.prefs_sync_provider),
@@ -442,7 +442,7 @@ private fun PreviewAutoBackupComponent() {
 private fun PreviewBackupProviderComponent_Microsoft() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BackupProviderComponent(
-            value = remember { mutableStateOf(AuthProvider.Microsoft) },
+            value = remember { mutableStateOf(CloudStorageAuthProvider.Microsoft) },
             onChange = {},
             signInState = remember { mutableStateOf(AuthState.SignedIn) },
             onSignOut = {}
@@ -455,7 +455,7 @@ private fun PreviewBackupProviderComponent_Microsoft() {
 private fun PreviewBackupProviderComponent_Yandex() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BackupProviderComponent(
-            value = remember { mutableStateOf(AuthProvider.Yandex) },
+            value = remember { mutableStateOf(CloudStorageAuthProvider.Yandex) },
             onChange = {},
             signInState = remember { mutableStateOf(AuthState.SignedIn) },
             onSignOut = {}

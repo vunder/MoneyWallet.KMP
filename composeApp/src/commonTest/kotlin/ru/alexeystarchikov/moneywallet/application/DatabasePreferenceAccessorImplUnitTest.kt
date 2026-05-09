@@ -4,9 +4,9 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -100,7 +100,7 @@ class DatabasePreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest() 
 
     @Test
     fun `setAutoBackupAuthProvider should change provider`() = runTest {
-        AuthProvider.entries.forEach { value ->
+        CloudStorageAuthProvider.entries.forEach { value ->
             sut.setAutoBackupAuthProvider(value)
 
             assertEquals(value, sut.autoBackupAuthProviderFlow.first())

@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.synchronization.domain.service
 
-enum class AuthProvider {
+enum class SyncAuthProvider {
     /**
      * Microsoft Authentication Layer
      */

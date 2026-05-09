@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 
 /**
  * Common wrapper to authenticate to Synchronization
@@ -27,7 +27,7 @@ class GenericALWrapperImpl(
 
     override val state: Flow<AuthState> =
         syncPreferenceAccessor.authProviderFlow.flatMapLatest {
-            val wrapper = if (it == AuthProvider.Microsoft)
+            val wrapper = if (it == SyncAuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
@@ -43,7 +43,7 @@ class GenericALWrapperImpl(
 
     override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
         _wrapper =
-            if (syncPreferenceAccessor.authProviderFlow.first() == AuthProvider.Microsoft)
+            if (syncPreferenceAccessor.authProviderFlow.first() == SyncAuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
@@ -52,7 +52,7 @@ class GenericALWrapperImpl(
 
     override suspend fun initialize(): Boolean {
         _wrapper =
-            if (syncPreferenceAccessor.authProviderFlow.first() == AuthProvider.Microsoft)
+            if (syncPreferenceAccessor.authProviderFlow.first() == SyncAuthProvider.Microsoft)
                 msalWrapper
             else
                 yalWrapper
@@ -64,7 +64,7 @@ class GenericALWrapperImpl(
     init {
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             syncPreferenceAccessor.authProviderFlow.collect {
-                _wrapper = if (it == AuthProvider.Microsoft)
+                _wrapper = if (it == SyncAuthProvider.Microsoft)
                     msalWrapper
                 else
                     yalWrapper
