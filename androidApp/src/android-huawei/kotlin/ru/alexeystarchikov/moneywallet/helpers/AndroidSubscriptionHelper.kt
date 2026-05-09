@@ -41,6 +41,8 @@ class AndroidSubscriptionHelper(
     private var hideProgressHandler: (() -> Unit)? = null
     private var errorHandler: (() -> Unit)? = null
 
+    override fun isAvailable() = true
+
     override fun setShowProgressHandler(handler: ((String) -> Unit)?) {
         this.showProgressHandler = handler
     }

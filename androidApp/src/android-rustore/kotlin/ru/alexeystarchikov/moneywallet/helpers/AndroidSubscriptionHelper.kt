@@ -20,6 +20,8 @@ class AndroidSubscriptionHelper(
     private val scope: CoroutineScope,
     private val crashLogger: CrashLogger
 ) : AndroidSubscriptionHelper, Closeable {
+    override fun isAvailable() = true
+
     override fun setShowProgressHandler(handler: ((String) -> Unit)?) {}
 
     override fun setHideProgressHandler(handler: (() -> Unit)?) {}

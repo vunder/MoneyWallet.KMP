@@ -101,6 +101,8 @@ fun main() {
     val syncPreferenceAccessor = koin.get<SynchronizationPreferenceAccessor>()
 
     localSubscriptionHelper = object : SubscriptionHelper {
+        override fun isAvailable(): Boolean = false
+
         override fun setShowProgressHandler(handler: ((String) -> Unit)?) {
 //            TODO("Not yet implemented")
         }

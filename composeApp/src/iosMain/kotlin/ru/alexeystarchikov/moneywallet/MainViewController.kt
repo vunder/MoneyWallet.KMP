@@ -73,6 +73,8 @@ fun MainViewController() = ComposeUIViewController(
     }
 
     localSubscriptionHelper = object : SubscriptionHelper {
+        override fun isAvailable(): Boolean = false
+
         override fun setShowProgressHandler(handler: ((String) -> Unit)?) {
 //            TODO("Not yet implemented")
         }
@@ -86,7 +88,7 @@ fun MainViewController() = ComposeUIViewController(
         }
 
         override fun launchBilling(onError: (String) -> Unit) {
-            GlobalBus.post(ShowSnackbarMessageEvent("Billing is not available yet on desktop"))
+            GlobalBus.post(ShowSnackbarMessageEvent("Billing is not available yet on iOS"))
         }
     }
 

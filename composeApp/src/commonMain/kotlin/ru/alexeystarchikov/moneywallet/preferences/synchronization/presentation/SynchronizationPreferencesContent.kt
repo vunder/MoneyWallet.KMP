@@ -66,7 +66,7 @@ fun SynchronizationPreferencesContent(
                 .map { it is SyncLicenseStatus.FreeSubscription || it is SyncLicenseStatus.Subscription }
                 .collectAsState(initial = false)
 
-            if (!hasLicense) {
+            if (!hasLicense && subscriptionHelper.isAvailable()) {
                 val coroutineScope = rememberCoroutineScope()
                 PurchaseSubscriptionComponent {
                     subscriptionHelper.setShowProgressHandler {
