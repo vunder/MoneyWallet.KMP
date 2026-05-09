@@ -136,6 +136,7 @@ kotlin {
             implementation(libs.androidx.compose.ui)
             implementation(libs.androidx.activity.compose)
             // Android Studio Preview support
+            implementation(libs.androidx.compose.ui.tooling)
             implementation(libs.androidx.compose.ui.tooling.preview)
 
             //Glance

@@ -28,6 +28,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.io.files.SystemFileSystem
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
@@ -54,7 +55,6 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
@@ -93,14 +93,14 @@ class DatabasePreferencesViewModel(
     }
 
     val authProvider = dbPreferenceAccessor.autoBackupAuthProviderFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, AuthProvider.Microsoft)
+        .stateIn(viewModelScope, SharingStarted.Lazily, CloudStorageAuthProvider.Microsoft)
     val signedIn = authenticator.state
         .onEach {
             Log.d("", "Cloud backup sign-in state=$it")
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, null)
 
-    fun setAuthProvider(value: AuthProvider) = viewModelScope.launch(Dispatchers.IO) {
+    fun setAuthProvider(value: CloudStorageAuthProvider) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setAutoBackupAuthProvider(value)
     }
 

@@ -20,7 +20,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSelector
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.application.SynchronizationPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 
 @Composable
@@ -48,11 +48,11 @@ fun SyncSigninComponent(viewModel: SynchronizationPreferencesViewModel) {
 
 @Composable
 fun SyncProviderComponent(
-    value: State<AuthProvider>,
+    value: State<SyncAuthProvider>,
     enabled: Boolean,
-    onChange: (AuthProvider) -> Unit
+    onChange: (SyncAuthProvider) -> Unit
 ) {
-    val providerValues = AuthProvider.entries.associateWith { it.name }.toImmutableMap()
+    val providerValues = SyncAuthProvider.entries.associateWith { it.name }.toImmutableMap()
     SettingsSelector(
         name = stringResource(Res.string.prefs_sync_provider),
         enabled = enabled,
@@ -86,7 +86,7 @@ fun SignoutComponent(onClick: () -> Unit) {
 private fun PreviewSyncProviderComponent_Microsoft() {
     AppTheme {
         SyncProviderComponent(
-            value = remember { mutableStateOf(AuthProvider.Microsoft) },
+            value = remember { mutableStateOf(SyncAuthProvider.Microsoft) },
             enabled = true,
             onChange = {}
         )
@@ -98,7 +98,7 @@ private fun PreviewSyncProviderComponent_Microsoft() {
 private fun PreviewSyncProviderComponent_Yandex() {
     AppTheme {
         SyncProviderComponent(
-            value = remember { mutableStateOf(AuthProvider.Yandex) },
+            value = remember { mutableStateOf(SyncAuthProvider.Yandex) },
             enabled = true,
             onChange = {}
         )

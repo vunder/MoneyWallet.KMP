@@ -6,12 +6,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 
 class DatabasePreferenceAccessorImpl(
     dataStoreFactory: DataStoreFactory
@@ -58,13 +58,16 @@ class DatabasePreferenceAccessorImpl(
         .map { it[DATABASE_AUTO_BACKUP_PERIOD] ?: DaysEnum.`3days`.name }
         .map { DaysEnum.valueOf(it) }
 
-    override suspend fun setAutoBackupAuthProvider(value: AuthProvider) {
+    override suspend fun setAutoBackupAuthProvider(value: CloudStorageAuthProvider) {
         _preferences.edit { it[DATABASE_AUTO_BACKUP_AUTH_PROVIDER] = value.name }
     }
 
-    override val autoBackupAuthProviderFlow: Flow<AuthProvider> = _preferences.data
-        .map { it[DATABASE_AUTO_BACKUP_AUTH_PROVIDER] ?: AuthProvider.Microsoft.name }
-        .map { AuthProvider.valueOf(it) }
+    override val autoBackupAuthProviderFlow: Flow<CloudStorageAuthProvider> = _preferences.data
+        .map { it[DATABASE_AUTO_BACKUP_AUTH_PROVIDER] ?: CloudStorageAuthProvider.Microsoft.name }
+        .map {
+            runCatching { CloudStorageAuthProvider.valueOf(it) }
+                .getOrElse { CloudStorageAuthProvider.Microsoft }
+        }
 
     override suspend fun setAutoRunDatabaseCheck(value: Boolean) {
         _preferences.edit { it[AUTORUN_DATABASE_CHECK] = value }

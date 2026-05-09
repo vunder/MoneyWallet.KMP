@@ -37,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.application.IOSWidgetHelper
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.IOSBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.IOSMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -68,12 +69,14 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSAppleWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSPaymentService
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSYALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 
 actual val platformModule = module {
     singleOf(::IOSCrashLogger).bind<CrashLogger>()
@@ -157,57 +160,74 @@ actual val synchronizationModule = module {
             appAnalytics = get()
         )
     }
+    single<SynchronizationAuthenticationProvider>(named("sync-msal")) {
+        IOSMSALWrapperImpl(
+            name = "SyncMSALWrapper",
+            scopes = arrayOf(
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+            ),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
+    single<SynchronizationAuthenticationProvider>(named("sync-yal")) {
+        IOSYALWrapperImpl(
+            clientId = BuildKonfig.YANDEX_CLIENT_ID,
+            clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+            scopes = arrayOf(
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+            ),
+            jwtResult = true,
+            dataStoreFactory = get(),
+            client = get(),
+            json = get(),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
+    single<SynchronizationAuthenticationProvider>(named("sync-apple")) {
+        IOSAppleWrapperImpl(
+            timeService = get(),
+            dataStoreFactory = get(),
+            crashLogger = get()
+        )
+    }
     single<AuthLayerWrapper>(named("GenericSync")) {
         GenericALWrapperImpl(
             syncPreferenceAccessor = get(),
-            msalWrapper = IOSMSALWrapperImpl(
-                name = "SyncMSALWrapper",
-                scopes = arrayOf(
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
-                ),
-                timeService = get(),
-                crashLogger = get()
-            ),
-            yalWrapper = IOSYALWrapperImpl(
-                clientId = BuildKonfig.YANDEX_CLIENT_ID,
-                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
-                scopes = arrayOf(
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
-                ),
-                jwtResult = true,
-                dataStoreFactory = get(),
-                client = get(),
-                json = get(),
-                timeService = get(),
-                crashLogger = get()
-            )
+            authLayerWrappers = getAll()
         )
     }
 }
 
 actual val cloudBackupModule = module {
+    single<CloudStorageAuthenticationProvider>(named("storage-msal")) {
+        IOSMSALWrapperImpl(
+            name = "OneDriveStorageALWrapper",
+            scopes = arrayOf("files.readwrite"),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
+    single<CloudStorageAuthenticationProvider>(named("storage-yal")) {
+        IOSYALWrapperImpl(
+            clientId = BuildKonfig.YANDEX_CLIENT_ID,
+            clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+            scopes = emptyArray(),
+            jwtResult = false,
+            dataStoreFactory = get(),
+            client = get(),
+            json = get(),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
         GenericCloudStorageALWrapperImpl(
             preferenceAccessor = get(),
-            msalWrapper = IOSMSALWrapperImpl(
-                name = "OneDriveStorageALWrapper",
-                scopes = arrayOf("files.readwrite"),
-                timeService = get(),
-                crashLogger = get()
-            ),
-            yalWrapper = IOSYALWrapperImpl(
-                clientId = BuildKonfig.YANDEX_CLIENT_ID,
-                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
-                scopes = emptyArray(),
-                jwtResult = false,
-                dataStoreFactory = get(),
-                client = get(),
-                json = get(),
-                timeService = get(),
-                crashLogger = get()
-            )
+            authLayerWrappers = getAll()
         )
     }
 }

@@ -11,8 +11,9 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 
 /**
  * Common wrapper to authenticate to Synchronization
@@ -20,18 +21,15 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 @OptIn(ExperimentalCoroutinesApi::class)
 class GenericALWrapperImpl(
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
-    private val msalWrapper: AuthLayerWrapper,
-    private val yalWrapper: AuthLayerWrapper
+    authLayerWrappers: List<SynchronizationAuthenticationProvider>
 ) : AuthLayerWrapper {
+    private val wrappers: Map<SyncAuthProvider, AuthLayerWrapper> =
+        authLayerWrappers.associateBy { it.syncProvider }
     private lateinit var _wrapper: AuthLayerWrapper
 
     override val state: Flow<AuthState> =
         syncPreferenceAccessor.authProviderFlow.flatMapLatest {
-            val wrapper = if (it == AuthProvider.Microsoft)
-                msalWrapper
-            else
-                yalWrapper
-
+            val wrapper = wrappers[it]!!
             wrapper.state
         }
     override val currentState: AuthState
@@ -42,20 +40,12 @@ class GenericALWrapperImpl(
         get() = _wrapper.userId
 
     override suspend fun initialize(canUseInteractiveFlow: Boolean): Boolean {
-        _wrapper =
-            if (syncPreferenceAccessor.authProviderFlow.first() == AuthProvider.Microsoft)
-                msalWrapper
-            else
-                yalWrapper
+        _wrapper = wrappers[syncPreferenceAccessor.authProviderFlow.first()]!!
         return _wrapper.initialize(canUseInteractiveFlow)
     }
 
     override suspend fun initialize(): Boolean {
-        _wrapper =
-            if (syncPreferenceAccessor.authProviderFlow.first() == AuthProvider.Microsoft)
-                msalWrapper
-            else
-                yalWrapper
+        _wrapper = wrappers[syncPreferenceAccessor.authProviderFlow.first()]!!
         return _wrapper.initialize()
     }
 
@@ -64,10 +54,7 @@ class GenericALWrapperImpl(
     init {
         CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
             syncPreferenceAccessor.authProviderFlow.collect {
-                _wrapper = if (it == AuthProvider.Microsoft)
-                    msalWrapper
-                else
-                    yalWrapper
+                _wrapper = wrappers[it]!!
             }
         }
     }

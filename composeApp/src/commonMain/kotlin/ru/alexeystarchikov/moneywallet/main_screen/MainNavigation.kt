@@ -78,8 +78,8 @@ import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
 import ru.alexeystarchikov.moneywallet.projection.projectionNavigation
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
@@ -366,8 +366,8 @@ fun MainNavigation(
                 LaunchedEffect(Unit) {
                     val provider = databasePreferences.autoBackupAuthProviderFlow.first()
                     when (provider) {
-                        AuthProvider.Microsoft -> appServices.openUrl("https://onedrive.live.com/?v=managestorage")
-                        AuthProvider.Yandex -> appServices.openUrl("https://disk.yandex.ru/client/memory-management")
+                        CloudStorageAuthProvider.Microsoft -> appServices.openUrl("https://onedrive.live.com/?v=managestorage")
+                        CloudStorageAuthProvider.Yandex -> appServices.openUrl("https://disk.yandex.ru/client/memory-management")
                     }
                 }
             }

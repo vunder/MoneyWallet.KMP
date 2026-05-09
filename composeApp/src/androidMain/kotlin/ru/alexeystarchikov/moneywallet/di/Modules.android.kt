@@ -22,7 +22,6 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.bind
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.AndroidCrashLogger
-import ru.alexeystarchikov.moneywallet.AppStoreCheck
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
@@ -41,11 +40,11 @@ import ru.alexeystarchikov.moneywallet.application.AndroidScheduledTransactionsN
 import ru.alexeystarchikov.moneywallet.application.AndroidShortcutsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidSystemContactsProvider
 import ru.alexeystarchikov.moneywallet.application.AndroidWidgetHelper
-//import ru.alexeystarchikov.moneywallet.application.AppReviewLauncherImpl
 import ru.alexeystarchikov.moneywallet.application.ApplicationThemeDetectorImpl
 import ru.alexeystarchikov.moneywallet.biometrics.AndroidBiometricSystemManager
 import ru.alexeystarchikov.moneywallet.biometrics.BiometricSystemManager
 import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.dao.AndroidMoneyWalletInternalDatabaseBuilderFactory
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -57,9 +56,7 @@ import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
-import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
 import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
-//import ru.alexeystarchikov.moneywallet.domain.ApplicationUpdateChecker
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
@@ -71,7 +68,6 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduledTransactionsNotifier
 import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.application.AndroidSynchronizationStatusProvider
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsPreferenceSection
@@ -86,6 +82,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperI
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.TokenRefreshWorker
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.YALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -139,34 +136,39 @@ val mobileServicesModule = module {
 
 actual val synchronizationModule = module {
     singleOf(::AndroidSynchronizationStatusProvider).bind<SynchronizationStatusProvider>()
+    single<SynchronizationAuthenticationProvider>(named("sync-msal")) {
+        MSALWrapperImpl(
+            name = "SyncMSALWrapper",
+            scopes = arrayOf(
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+            ),
+            timeService = get(),
+            context = get(),
+            crashLogger = get()
+        )
+    }
+    single<SynchronizationAuthenticationProvider>(named("sync-yal")) {
+        YALWrapperImpl(
+            clientId = BuildKonfig.YANDEX_CLIENT_ID,
+            clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+            scopes = arrayOf(
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+            ),
+            jwtResult = true,
+            context = get(),
+            dataStoreFactory = get(),
+            client = get(),
+            json = get(),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
     single<AuthLayerWrapper>(named("GenericSync")) {
         GenericALWrapperImpl(
-            get(),
-            MSALWrapperImpl(
-                name = "SyncMSALWrapper",
-                scopes = arrayOf(
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
-                ),
-                timeService = get(),
-                context = get(),
-                crashLogger = get()
-            ),
-            YALWrapperImpl(
-                clientId = BuildKonfig.YANDEX_CLIENT_ID,
-                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
-                scopes = arrayOf(
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
-                    "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
-                ),
-                jwtResult = true,
-                context = get(),
-                dataStoreFactory = get(),
-                client = get(),
-                json = get(),
-                timeService = get(),
-                crashLogger = get()
-            )
+            syncPreferenceAccessor = get(),
+            authLayerWrappers = getAll()
         )
     }
     worker {
@@ -206,28 +208,33 @@ actual val databaseModule = module {
 }
 
 actual val cloudBackupModule = module {
+    single<CloudStorageAuthenticationProvider>(named("storage-msal")) {
+        MSALWrapperImpl(
+            name = "OneDriveStorageALWrapper",
+            scopes = arrayOf("files.readwrite"),
+            timeService = get(),
+            context = get(),
+            crashLogger = get()
+        )
+    }
+    single<CloudStorageAuthenticationProvider>(named("storage-yal")) {
+        YALWrapperImpl(
+            clientId = BuildKonfig.YANDEX_CLIENT_ID,
+            clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+            scopes = emptyArray(),
+            jwtResult = false,
+            context = get(),
+            dataStoreFactory = get(),
+            client = get(),
+            json = get(),
+            timeService = get(),
+            crashLogger = get()
+        )
+    }
     single<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator")) {
         GenericCloudStorageALWrapperImpl(
-            get(),
-            MSALWrapperImpl(
-                name = "OneDriveStorageALWrapper",
-                scopes = arrayOf("files.readwrite"),
-                timeService = get(),
-                context = get(),
-                crashLogger = get()
-            ),
-            YALWrapperImpl(
-                clientId = BuildKonfig.YANDEX_CLIENT_ID,
-                clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
-                scopes = emptyArray(),
-                jwtResult = false,
-                context = get(),
-                dataStoreFactory = get(),
-                client = get(),
-                json = get(),
-                timeService = get(),
-                crashLogger = get()
-            )
+            preferenceAccessor = get(),
+            authLayerWrappers = getAll()
         )
     }
     factoryOf(::AndroidBackupBackgroundJob).bind<BackupBackgroundJob>()
