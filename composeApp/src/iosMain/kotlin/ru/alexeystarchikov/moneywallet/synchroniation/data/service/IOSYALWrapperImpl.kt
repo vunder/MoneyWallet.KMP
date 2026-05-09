@@ -32,6 +32,9 @@ import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
 import platform.AdSupport.ASIdentifierManager
+import platform.AuthenticationServices.ASAuthorizationAppleIDProvider
+import platform.AuthenticationServices.ASAuthorizationController
+import platform.AuthenticationServices.ASAuthorizationControllerRequestOptions
 import platform.Foundation.NSDictionary
 import platform.Foundation.NSURL
 import platform.Foundation.dictionary
@@ -121,6 +124,11 @@ class IOSYALWrapperImpl(
     )
 
     override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
+        val appleIDProvider = ASAuthorizationAppleIDProvider()
+        appleIDProvider.getCredentialStateForUserID("") { a, b ->
+        }
+        val controller = ASAuthorizationController(listOf(appleIDProvider.createRequest()))
+        controller.delegate()
         updateState(AuthState.SigningIn)
         if (checkToken()) {
             updateState(AuthState.SignedIn)

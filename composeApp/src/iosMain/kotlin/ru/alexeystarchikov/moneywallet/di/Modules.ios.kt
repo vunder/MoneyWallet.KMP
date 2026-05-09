@@ -69,6 +69,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSAppleWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSPaymentService
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSYALWrapperImpl
@@ -183,6 +184,13 @@ actual val synchronizationModule = module {
             client = get(),
             json = get(),
             timeService = get(),
+            crashLogger = get()
+        )
+    }
+    single<SynchronizationAuthenticationProvider>(named("sync-apple")) {
+        IOSAppleWrapperImpl(
+            timeService = get(),
+            dataStoreFactory = get(),
             crashLogger = get()
         )
     }

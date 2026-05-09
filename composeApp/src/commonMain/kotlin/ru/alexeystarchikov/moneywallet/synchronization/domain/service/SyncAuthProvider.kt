@@ -9,5 +9,7 @@ enum class SyncAuthProvider {
     /**
      * Yandex Authentication Layer
      */
-    Yandex
+    Yandex,
+
+    Apple
 }
