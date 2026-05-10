@@ -123,7 +123,7 @@ class AndroidAppleAuthLayer(
         }
 
         try {
-            val result = withTimeoutOrNull(60_000L) { deferred.await() }
+            val result = withTimeoutOrNull(120_000L) { deferred.await() }
             if (result == null) {
                 Log.w(TAG, "Apple auth timed out")
                 resetState()
