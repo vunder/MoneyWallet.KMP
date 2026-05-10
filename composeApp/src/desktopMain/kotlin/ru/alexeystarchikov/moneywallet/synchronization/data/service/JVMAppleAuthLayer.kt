@@ -153,6 +153,9 @@ class JVMAppleAuthLayer(
             }
 
             exchangeCode(code)
+        } catch (ex: kotlinx.coroutines.CancellationException) {
+            resetState()
+            throw ex
         } finally {
             server.stop(0)
         }
@@ -163,10 +166,13 @@ class JVMAppleAuthLayer(
         server.createContext("/") { exchange ->
             val params = parseQueryParams(exchange.requestURI.query ?: "")
             val html = SUCCESS_HTML.toByteArray()
-            exchange.responseHeaders["Content-Type"] = listOf("text/html; charset=UTF-8")
-            exchange.sendResponseHeaders(200, html.size.toLong())
-            exchange.responseBody.use { it.write(html) }
-            deferred.complete(params)
+            try {
+                exchange.responseHeaders["Content-Type"] = listOf("text/html; charset=UTF-8")
+                exchange.sendResponseHeaders(200, html.size.toLong())
+                exchange.responseBody.use { it.write(html) }
+            } finally {
+                deferred.complete(params)
+            }
         }
         return server
     }
