@@ -77,6 +77,7 @@ import ru.alexeystarchikov.moneywallet.services.BackupWorker
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.AndroidAppleAuthLayer
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.MSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.TokenRefreshWorker
@@ -162,6 +163,15 @@ actual val synchronizationModule = module {
             client = get(),
             json = get(),
             timeService = get(),
+            crashLogger = get()
+        )
+    }
+    single<SynchronizationAuthenticationProvider>(named("sync-apple")) {
+        AndroidAppleAuthLayer(
+            timeService = get(),
+            dataStoreFactory = get(),
+            context = get(),
+            client = get(),
             crashLogger = get()
         )
     }
