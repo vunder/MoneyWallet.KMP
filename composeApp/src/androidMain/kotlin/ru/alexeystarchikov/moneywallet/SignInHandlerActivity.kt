@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.cloud.checkQuotaAndShowDialog
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.AppleCallbackEvent
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.YALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -154,6 +155,11 @@ class SignInHandlerActivity : AppCompatActivity() {
             val jwt = uri.getQueryParameter("jwt")
             Log.d("", "Received $code")
             GlobalBus.post(YALWrapperImpl.YALEvent(code ?: "", jwt.toBoolean()), retain = false)
+            finish()
+        } else if (uri.scheme == "apple-auth" && uri.host == "apple-callback") {
+            val code = uri.getQueryParameter("code") ?: ""
+            val state = uri.getQueryParameter("state") ?: ""
+            GlobalBus.post(AppleCallbackEvent(code, state), retain = false)
             finish()
         }
     }
