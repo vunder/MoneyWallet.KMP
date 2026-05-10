@@ -29,4 +29,12 @@ MEASURE_API_URL=<url>
 MEASURE_GOOGLE_API_KEY=<some-key>
 MEASURE_HUAWEI_API_KEY=<some-key>
 MEASURE_RUSTORE_API_KEY=<some-key>
+
+#Apple
+apple.services.id=XXXXXX
+apple.team.id=XXXXXX
+apple.key.id=XXXXXX
+apple.private.key=XXXXXX
+apple.callback.port=XXXXXX
+apple.relay.url=XXXXXX
 ```
