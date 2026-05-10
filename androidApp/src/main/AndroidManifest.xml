@@ -130,6 +130,14 @@
 
                 <data android:scheme="yauth" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:scheme="apple-auth" android:host="apple-callback" />
+            </intent-filter>
         </activity>
 
         <receiver
