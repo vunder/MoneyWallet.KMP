@@ -66,9 +66,9 @@ In `composeApp/build.gradle.kts`, inside `desktopMain.dependencies { ... }` (aft
 implementation(libs.nimbus.jose.jwt)
 ```
 
-- [ ] **Step 3: Add Apple credentials to local.properties**
+- [ ] **Step 3: Add Apple credentials to gradle.properties**
 
-Add to your `local.properties` (this file is not committed to git):
+Add to your `gradle.properties` (this file is not committed to git):
 ```properties
 APPLE_SERVICES_ID=com.your.service.id
 APPLE_TEAM_ID=XXXXXXXXXX
