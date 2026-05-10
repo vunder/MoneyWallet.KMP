@@ -13,13 +13,13 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -97,23 +97,11 @@ class AndroidAppleAuthLayer(
         val stateNonce = UUID.randomUUID().toString()
         pendingStateParam = "$stateNonce|android"
 
+        val deferred = CompletableDeferred<Pair<String, String>>()
+
         _receiver = EventsReceiver()
         _receiver?.subscribe<AppleCallbackEvent> { event ->
-            _receiver?.unsubscribe()
-            _receiver = null
-            if (event.state != pendingStateParam) {
-                Log.e(TAG, "Apple auth state nonce mismatch — possible CSRF")
-                resetState()
-                return@subscribe
-            }
-            if (event.code.isEmpty()) {
-                Log.w(TAG, "Empty code in Apple callback")
-                resetState()
-                return@subscribe
-            }
-            CoroutineScope(Dispatchers.IO).launch {
-                exchangeCode(event.code)
-            }
+            deferred.complete(event.code to event.state)
         }
 
         val authUrl = "https://appleid.apple.com/auth/authorize" +
@@ -127,6 +115,33 @@ class AndroidAppleAuthLayer(
         val browserIntent = Intent(Intent.ACTION_VIEW, authUrl.toUri())
             .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
         context.startActivity(browserIntent)
+
+        try {
+            val result = withTimeoutOrNull(60_000L) { deferred.await() }
+            if (result == null) {
+                Log.w(TAG, "Apple auth timed out")
+                resetState()
+                return
+            }
+            val (code, state) = result
+            if (state != pendingStateParam) {
+                Log.e(TAG, "Apple auth state nonce mismatch — possible CSRF")
+                resetState()
+                return
+            }
+            if (code.isEmpty()) {
+                Log.w(TAG, "Empty code in Apple callback")
+                resetState()
+                return
+            }
+            exchangeCode(code)
+        } catch (ex: CancellationException) {
+            resetState()
+            throw ex
+        } finally {
+            _receiver?.unsubscribe()
+            _receiver = null
+        }
     }
 
     override suspend fun doSignin() = doSignin(false)
@@ -192,7 +207,7 @@ class AndroidAppleAuthLayer(
             resetState()
             return
         }
-        val sub = parseAppleJwtClaim(idToken, "sub") ?: run {
+        val sub = parseAppleJwtClaim(idToken, "sub", crashLogger) ?: run {
             Log.e(TAG, "No sub claim in Apple id_token")
             resetState()
             return
@@ -211,7 +226,7 @@ class AndroidAppleAuthLayer(
             storedUserId = _preferences.data.map { it[USER_ID] ?: "" }.first().ifBlank { null }
             saved
         }
-        return parseAppleJwtExpiration(token)
+        return parseAppleJwtExpiration(token, crashLogger)
     }
 
     override suspend fun onTokenExpired() {
@@ -244,7 +259,7 @@ class AndroidAppleAuthLayer(
 }
 
 @OptIn(ExperimentalEncodingApi::class)
-internal fun parseAppleJwtClaim(token: String, claim: String): String? = try {
+internal fun parseAppleJwtClaim(token: String, claim: String, crashLogger: CrashLogger? = null): String? = try {
     val parts = token.split('.')
     if (parts.size < 2) null
     else {
@@ -252,10 +267,13 @@ internal fun parseAppleJwtClaim(token: String, claim: String): String? = try {
         val obj = Json.decodeFromString<JsonObject>(decoded.decodeToString())
         obj[claim]?.toString()?.trim('"')
     }
-} catch (ex: Throwable) { null }
+} catch (ex: Throwable) {
+    crashLogger?.logError(ex, "AndroidAppleAuthLayer.parseAppleJwtClaim")
+    null
+}
 
 @OptIn(ExperimentalEncodingApi::class)
-internal fun parseAppleJwtExpiration(token: String): LocalDateTime? = try {
+internal fun parseAppleJwtExpiration(token: String, crashLogger: CrashLogger? = null): LocalDateTime? = try {
     val parts = token.split('.')
     if (parts.size < 2) null
     else {
@@ -264,4 +282,7 @@ internal fun parseAppleJwtExpiration(token: String): LocalDateTime? = try {
         val exp = obj["exp"]?.toString()?.toLongOrNull() ?: return null
         Instant.fromEpochSeconds(exp).toLocalDateTime(TimeZone.currentSystemDefault())
     }
-} catch (ex: Throwable) { null }
+} catch (ex: Throwable) {
+    crashLogger?.logError(ex, "AndroidAppleAuthLayer.parseAppleJwtExpiration")
+    null
+}

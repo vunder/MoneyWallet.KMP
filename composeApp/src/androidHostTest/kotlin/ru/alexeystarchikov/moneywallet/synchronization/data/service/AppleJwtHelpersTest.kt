@@ -35,7 +35,12 @@ class AppleJwtHelpersTest {
     }
 
     @Test
-    fun parseAppleJwtClaim_returnsNullForMalformedToken() {
+    fun parseAppleJwtClaim_returnsNullForTooFewParts() {
+        assertNull(parseAppleJwtClaim("onepart", "sub"))
+    }
+
+    @Test
+    fun parseAppleJwtClaim_returnsNullForUndecodablePayload() {
         assertNull(parseAppleJwtClaim("not.a.valid.jwt.at.all.with.too.many.parts", "sub"))
     }
 
