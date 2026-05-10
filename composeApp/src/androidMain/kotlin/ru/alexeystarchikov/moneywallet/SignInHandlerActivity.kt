@@ -155,11 +155,19 @@ class SignInHandlerActivity : AppCompatActivity() {
             val jwt = uri.getQueryParameter("jwt")
             Log.d("", "Received $code")
             GlobalBus.post(YALWrapperImpl.YALEvent(code ?: "", jwt.toBoolean()), retain = false)
+            packageManager.getLaunchIntentForPackage(packageName)?.let { launchIntent ->
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                startActivity(launchIntent)
+            }
             finish()
         } else if (uri.scheme == "apple-auth" && uri.host == "apple-callback") {
             val code = uri.getQueryParameter("code") ?: ""
             val state = uri.getQueryParameter("state") ?: ""
             GlobalBus.post(AppleCallbackEvent(code, state), retain = false)
+            packageManager.getLaunchIntentForPackage(packageName)?.let { launchIntent ->
+                launchIntent.addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                startActivity(launchIntent)
+            }
             finish()
         }
     }
