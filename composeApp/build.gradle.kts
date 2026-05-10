@@ -152,6 +152,8 @@ kotlin {
             // Ktor
             implementation(libs.ktor.client.okhttp)
 
+            implementation(libs.nimbus.jose.jwt)
+
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.android)
             implementation(libs.cryptography.jdk)
