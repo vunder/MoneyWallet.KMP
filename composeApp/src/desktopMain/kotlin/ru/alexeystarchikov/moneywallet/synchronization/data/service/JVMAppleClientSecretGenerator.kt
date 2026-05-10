@@ -14,9 +14,12 @@ import java.util.Date
 object JVMAppleClientSecretGenerator {
 
     fun generate(teamId: String, servicesId: String, keyId: String, privateKeyBase64: String): String {
-        val keyBytes = Base64.getDecoder().decode(privateKeyBase64)
-        val privateKey = KeyFactory.getInstance("EC")
-            .generatePrivate(PKCS8EncodedKeySpec(keyBytes)) as ECPrivateKey
+        val privateKey = try {
+            val keyBytes = Base64.getDecoder().decode(privateKeyBase64)
+            KeyFactory.getInstance("EC").generatePrivate(PKCS8EncodedKeySpec(keyBytes)) as ECPrivateKey
+        } catch (ex: Exception) {
+            throw IllegalArgumentException("Invalid Apple private key configuration: ${ex.message}", ex)
+        }
 
         val now = System.currentTimeMillis()
         val header = JWSHeader.Builder(JWSAlgorithm.ES256).keyID(keyId).build()

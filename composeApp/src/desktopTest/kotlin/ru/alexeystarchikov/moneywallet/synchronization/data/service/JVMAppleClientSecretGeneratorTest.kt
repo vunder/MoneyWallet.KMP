@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import com.nimbusds.jwt.SignedJWT
 import java.security.KeyPairGenerator
-import java.security.interfaces.ECPrivateKey
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
