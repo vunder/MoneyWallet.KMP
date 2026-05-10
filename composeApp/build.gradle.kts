@@ -296,19 +296,6 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_ID", yandexClientId)
         buildConfigField(FieldSpec.Type.STRING, "YANDEX_CLIENT_SECRET", yandexClientSecret)
 
-        val appleServicesId = project.properties["APPLE_SERVICES_ID"] as? String ?: ""
-        val appleTeamId = project.properties["APPLE_TEAM_ID"] as? String ?: ""
-        val appleKeyId = project.properties["APPLE_KEY_ID"] as? String ?: ""
-        val applePrivateKey = project.properties["APPLE_PRIVATE_KEY"] as? String ?: ""
-        val appleRelayUrl = project.properties["APPLE_RELAY_URL"] as? String ?: ""
-
-        buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
-        buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)
-        buildConfigField(FieldSpec.Type.STRING, "APPLE_KEY_ID", appleKeyId)
-        buildConfigField(FieldSpec.Type.STRING, "APPLE_PRIVATE_KEY", applePrivateKey)
-        buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
-        buildConfigField(FieldSpec.Type.INT, "APPLE_CALLBACK_PORT", "38472")
-
         val taskName = gradle.startParameter.taskNames.toString()
         val isDebugTask = taskName.isBlank() || !taskName.contains("release", true)
         println("${taskName}isDebugTask=$isDebugTask")
@@ -324,6 +311,20 @@ buildkonfig {
             val key = project.properties.getOrDefault("MEASURE_DESKTOP_KEY", "") as String
             buildConfigField(FieldSpec.Type.STRING, "MEASURE_URL", url)
             buildConfigField(FieldSpec.Type.STRING, "MEASURE_KEY", key)
+
+            val appleServicesId = project.properties["APPLE_SERVICES_ID"] as? String ?: ""
+            val appleTeamId = project.properties["APPLE_TEAM_ID"] as? String ?: ""
+            val appleKeyId = project.properties["APPLE_KEY_ID"] as? String ?: ""
+            val applePrivateKey = project.properties["APPLE_PRIVATE_KEY"] as? String ?: ""
+            val appleCallbackPort = project.properties["APPLE_CALLBACK_PORT"] as? String ?: "38472"
+            val appleRelayUrl = project.properties["APPLE_RELAY_URL"] as? String ?: ""
+
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_KEY_ID", appleKeyId)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_PRIVATE_KEY", applePrivateKey)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
+            buildConfigField(FieldSpec.Type.INT, "APPLE_CALLBACK_PORT", appleCallbackPort)
         }
     }
 //    targetConfigs {

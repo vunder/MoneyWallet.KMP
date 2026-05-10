@@ -74,6 +74,7 @@ APPLE_SERVICES_ID=com.your.service.id
 APPLE_TEAM_ID=XXXXXXXXXX
 APPLE_KEY_ID=XXXXXXXXXX
 APPLE_PRIVATE_KEY=MIGHAgEAMBMGByqGSM49...your stripped base64 key...
+APPLE_CALLBACK_PORT=38472
 APPLE_RELAY_URL=https://your-domain.com/apple-callback
 ```
 
@@ -398,7 +399,7 @@ class JVMAppleAuthLayer(
                 "?client_id=$servicesId" +
                 "&redirect_uri=${UrlEncoderUtil.encode(relayUrl)}" +
                 "&response_type=code" +
-                "&scope=name%20email" +
+                    "&scope=" +
                 "&response_mode=query" +
                 "&state=$stateNonce"
             withContext(Dispatchers.IO) { Desktop.getDesktop().browse(URI(authUrl)) }

@@ -31,10 +31,10 @@ MEASURE_HUAWEI_API_KEY=<some-key>
 MEASURE_RUSTORE_API_KEY=<some-key>
 
 #Apple
-apple.services.id=XXXXXX
-apple.team.id=XXXXXX
-apple.key.id=XXXXXX
-apple.private.key=XXXXXX
-apple.callback.port=XXXXXX
-apple.relay.url=XXXXXX
+APPLE_SERVICES_ID=com.your.service.id
+APPLE_TEAM_ID=XXXXXXXXXX
+APPLE_KEY_ID=XXXXXXXXXX
+APPLE_PRIVATE_KEY=MIGHAgEAMBMGByqGSM49...your stripped base64 key...
+APPLE_CALLBACK_PORT=38472
+APPLE_RELAY_URL=https://your-domain.com/apple-callback
 ```

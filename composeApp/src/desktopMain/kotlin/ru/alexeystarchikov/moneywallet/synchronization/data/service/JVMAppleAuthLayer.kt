@@ -121,7 +121,7 @@ class JVMAppleAuthLayer(
                 "?client_id=$servicesId" +
                 "&redirect_uri=${UrlEncoderUtil.encode(relayUrl)}" +
                 "&response_type=code" +
-                "&scope=name%20email" +
+                    "&scope" +
                 "&response_mode=query" +
                 "&state=$stateNonce"
             withContext(Dispatchers.IO) { Desktop.getDesktop().browse(URI(authUrl)) }
@@ -209,10 +209,12 @@ class JVMAppleAuthLayer(
                 "&refresh_token=${UrlEncoderUtil.encode(refreshToken)}"
             )
         }
-        if (!response.status.isSuccess()) return false
-        val tokenResponse = response.body<AppleTokenResponse>()
-        if (tokenResponse.error != null || tokenResponse.identityToken == null) return false
-        handleTokenResponse(tokenResponse)
+        if (!response.status.isSuccess()) {
+            Log.e(TAG, "Token refresh failed: ${response.status} ${response.bodyAsText()}")
+            resetState()
+            return false
+        }
+        handleTokenResponse(response.body<AppleTokenResponse>())
         return currentState == AuthState.SignedIn
     }
 
