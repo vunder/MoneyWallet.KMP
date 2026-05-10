@@ -58,7 +58,6 @@ class AndroidAppleAuthLayer(
     private var identityToken: String? = null
     private var storedUserId: String? = null
     private var pendingStateParam: String? = null
-    private var _receiver: EventsReceiver? = null
     private val _preferences = dataStoreFactory.create("apple_auth")
 
     override val syncProvider: SyncAuthProvider get() = SyncAuthProvider.Apple
@@ -99,8 +98,8 @@ class AndroidAppleAuthLayer(
 
         val deferred = CompletableDeferred<Pair<String, String>>()
 
-        _receiver = EventsReceiver()
-        _receiver?.subscribe<AppleCallbackEvent> { event ->
+        val receiver = EventsReceiver()
+        receiver.subscribe<AppleCallbackEvent> { event ->
             deferred.complete(event.code to event.state)
         }
 
@@ -114,7 +113,14 @@ class AndroidAppleAuthLayer(
 
         val browserIntent = Intent(Intent.ACTION_VIEW, authUrl.toUri())
             .apply { flags = Intent.FLAG_ACTIVITY_NEW_TASK }
-        context.startActivity(browserIntent)
+        try {
+            context.startActivity(browserIntent)
+        } catch (ex: android.content.ActivityNotFoundException) {
+            Log.e(TAG, "No browser found for Apple sign-in: ${ex.message}")
+            receiver.unsubscribe()
+            resetState()
+            return
+        }
 
         try {
             val result = withTimeoutOrNull(60_000L) { deferred.await() }
@@ -139,8 +145,7 @@ class AndroidAppleAuthLayer(
             resetState()
             throw ex
         } finally {
-            _receiver?.unsubscribe()
-            _receiver = null
+            receiver.unsubscribe()
         }
     }
 
