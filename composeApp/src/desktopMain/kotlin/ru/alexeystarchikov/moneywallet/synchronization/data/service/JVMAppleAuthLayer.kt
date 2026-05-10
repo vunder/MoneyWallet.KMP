@@ -78,6 +78,7 @@ class JVMAppleAuthLayer(
     )
 
     override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
+        updateState(AuthState.SigningIn)
         if (identityToken != null) {
             updateState(AuthState.GettingTokenSilently)
             commitState(AuthState.SignedIn)
