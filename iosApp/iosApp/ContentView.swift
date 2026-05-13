@@ -40,6 +40,6 @@ struct ContentView: View {
         .onAppear {
             IOSThemeDetector.shared.setIsDark(value: UITraitCollection.current.userInterfaceStyle == .dark)
         }
-        .ignoresSafeArea(.keyboard) // Compose has own keyboard handler
+        .ignoresSafeArea(.all) // Compose handles all insets (safe area + keyboard) since CMP 1.11
     }
 }
