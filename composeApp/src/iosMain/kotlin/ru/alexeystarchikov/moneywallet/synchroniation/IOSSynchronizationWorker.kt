@@ -64,7 +64,6 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.hasAnyData
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
@@ -494,11 +493,10 @@ class IOSSynchronizationWorker(
                 return
             }
 
-            val hasServerData = userData.data.hasAnyData()
             var clearCurrentData =
                 options.syncType == SynchronizationOptions.SYNC_REPLACE_DATA_FROM_SERVER
             //No sync on client -> checking for unique primary keys
-            if (scopeId == null && !clearCurrentData) {// && !hasServerData)
+            if (scopeId == null && !clearCurrentData) {// && !userData.hasAnyData)
                 val queryDataSpan = topSpan.startNew("query-data")
                 try {
                     var updated = 0
@@ -518,7 +516,7 @@ class IOSSynchronizationWorker(
                             }
                     }
                     keysSpans.end(true)
-                    if (updated == 0 && hasServerData) {
+                    if (updated == 0 && userData.hasAnyData) {
                         val querySpan = queryDataSpan.startNew("query-data-count")
                         querySpan.checkpoint("transaction")
                         val transactionsCount =
@@ -585,7 +583,7 @@ class IOSSynchronizationWorker(
                 }
             }
             if (scopeId == null
-                && hasServerData
+                && userData.hasAnyData
                 && !clearCurrentData
                 && options.syncType == SynchronizationOptions.SYNC_UNKNOWN
             ) {
@@ -613,7 +611,7 @@ class IOSSynchronizationWorker(
 //                return Result.success()
                 topSpan.end(true)
                 return
-            } else if (scopeId != null && !hasServerData && !userData.data.hasScope) {
+            } else if (scopeId != null && !userData.hasAnyData && !userData.hasScope) {
                 //No data on server!!!
                 //Forcing sync to server
                 //Need to remove tracking and then sync. Otherwise "looks like there are no changes and nothing to send to server"
