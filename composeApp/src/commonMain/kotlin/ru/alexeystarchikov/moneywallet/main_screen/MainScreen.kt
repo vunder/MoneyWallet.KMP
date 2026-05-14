@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -176,6 +177,7 @@ fun MainScreen(
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
+//            contentWindowInsets = WindowInsets(0),
             snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
             topBar = {
                 TopAppBar(
@@ -341,9 +343,7 @@ fun MainScreen(
                         },
                         onAccountProjection = remember {
                             {
-                                navController.navigateToAccountProjection(
-                                    it
-                                )
+                                navController.navigateToAccountProjection(it)
                             }
                         },
                         onAccountGroupEdit = remember {
