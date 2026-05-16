@@ -1,9 +1,14 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.lifecycle.SavedStateHandle
+import app.cash.turbine.test
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.sequentially
 import dev.mokkery.every
+import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
@@ -11,22 +16,30 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -39,6 +52,7 @@ import kotlin.uuid.Uuid
 
 class AccountDetailsViewModelUnitTest {
     private lateinit var accountDaoMock: AccountDao
+    private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var savedStateHandleMock: SavedStateHandle
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
@@ -56,11 +70,13 @@ class AccountDetailsViewModelUnitTest {
     fun setup() {
         savedStateHandleMock = SavedStateHandle()
         accountDaoMock = mock(MockMode.autofill)
+        currencyDaoMock = mock {
+            every { observeAll() } returns flowOf(listOf(Currency.UNKNOWN))
+        }
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
-            every { currencyRepo } returns mock(MockMode.autofill) {
-                every { observeAll } returns flowOf(listOf(Currency.UNKNOWN))
-            }
+            every { accountRepo } returns AccountRepository(accountDaoMock)
+            every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
         }
 
         applicationPrefsAccessorMock = mock(MockMode.autofill)
@@ -225,5 +241,44 @@ class AccountDetailsViewModelUnitTest {
         savedStateHandleMock["selected_ids"] = listOf(id1.asString(), id2.asString())
 
         assertContentEquals(listOf(id1, id2), sut.selectedIds.first())
+    }
+
+    @Test
+    fun `accountFlow should be re-triggered on SqlTableNotification with 'Account'`() = runTest {
+        val accountId = Uuid.random()
+        savedStateHandleMock["accountId"] = accountId.asString()
+        everySuspend { accountDaoMock.get(any()) } returns Account(accountId, "Some account")
+        everySuspend {
+            accountUiModelFactoryMock.create(
+                any(),
+                any()
+            )
+        } sequentially {
+            calls { (account: Account, currency: Currency) ->
+                AccountUiModel.GenericAccountUiModel(
+                    account.id,
+                    account.name,
+                    account.type,
+                    balance = AccountBalance(BigDecimal.zero(), "1"),
+                    currencyCode = currency.isoCode
+                )
+            }
+            calls { (account: Account, currency: Currency) ->
+                AccountUiModel.GenericAccountUiModel(
+                    account.id,
+                    account.name,
+                    account.type,
+                    balance = AccountBalance(BigDecimal.zero(), "2"),
+                    currencyCode = currency.isoCode
+                )
+            }
+        }
+
+        sut.accountFlow.test {
+            skipItems(2)
+            GlobalBus.post(SqlTableNotification("Account"))
+            val account = awaitItem()
+            assertEquals("2", account.balance.text)
+        }
     }
 }
