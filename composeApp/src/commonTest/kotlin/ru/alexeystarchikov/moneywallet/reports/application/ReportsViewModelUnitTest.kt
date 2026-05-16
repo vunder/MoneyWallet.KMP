@@ -31,6 +31,7 @@ class ReportsViewModelUnitTest : PreferenceAccessorImplUnitTest() {
 
     @BeforeTest
     fun setup() {
+        setupBase()
         enumeratorMock = mock {
             every { customReports } returns customReportsFlow
             every { standardReports } returns standardReportsFlow

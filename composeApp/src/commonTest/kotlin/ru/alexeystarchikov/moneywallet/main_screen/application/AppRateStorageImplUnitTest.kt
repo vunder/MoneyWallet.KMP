@@ -18,6 +18,7 @@ class AppRateStorageImplUnitTest : PreferenceAccessorImplUnitTest() {
 
     @BeforeTest
     fun setup() {
+        setupBase()
         sut = AppRateStorageImpl(dataStoreFactoryMock)
     }
 

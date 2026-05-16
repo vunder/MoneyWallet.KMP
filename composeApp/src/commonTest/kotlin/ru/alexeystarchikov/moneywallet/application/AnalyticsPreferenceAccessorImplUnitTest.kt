@@ -19,6 +19,7 @@ class AnalyticsPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest()
 
     @BeforeTest
     fun setup() {
+        setupBase()
         appTracerConfiguratorMock = mock(MockMode.autofill)
 
         sut = AnalyticsPreferenceAccessorImpl(dataStoreFactoryMock, appTracerConfiguratorMock)

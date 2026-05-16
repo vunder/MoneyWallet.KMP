@@ -26,6 +26,7 @@ class SecurityPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest() 
 
     @BeforeTest
     fun setup() {
+        setupBase()
         cryptoMock = mock()
 
         sut = SecurityPreferenceAccessorImpl(dataStoreFactoryMock, cryptoMock)

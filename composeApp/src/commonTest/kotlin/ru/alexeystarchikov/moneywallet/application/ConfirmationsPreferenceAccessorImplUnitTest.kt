@@ -17,6 +17,7 @@ class ConfirmationsPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTe
 
     @BeforeTest
     fun setup() {
+        setupBase()
         sut = ConfirmationsPreferenceAccessorImpl(dataStoreFactoryMock)
     }
 

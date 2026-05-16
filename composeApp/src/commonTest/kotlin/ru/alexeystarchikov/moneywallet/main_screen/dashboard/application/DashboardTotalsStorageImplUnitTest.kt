@@ -23,6 +23,7 @@ class DashboardTotalsStorageImplUnitTest : PreferenceAccessorImplUnitTest() {
 
     @BeforeTest
     fun setup() {
+        setupBase()
         accessorFactoryMock = mock()
 
         sut = DashboardTotalsStorageImpl(

@@ -24,6 +24,7 @@ class DataExportPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest(
 
     @BeforeTest
     fun setup() {
+        setupBase()
         platformMock = mock()
 
         sut = DataExportPreferenceAccessorImpl(dataStoreFactoryMock, platformMock)

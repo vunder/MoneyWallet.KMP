@@ -21,6 +21,7 @@ class DashboardTotalsAccessorImplUnitTest : PreferenceAccessorImplUnitTest() {
 
     @BeforeTest
     fun setup() {
+        setupBase()
         dataStoreMock = createDataStore("dashboard_totals")
     }
 
