@@ -341,7 +341,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         sut.setUseLocation(true)
 
-        assertNotEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+        assertNotEquals(LocationData.NoLocation.convert(), savedStateHandle["location-data"])
         assertEquals(
             LocationData.ManualValue(1.0, 1.0).convert(),
             savedStateHandle["location-data"]
@@ -363,7 +363,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         sut.setCanTrackLocation(true)
 
-        assertNotEquals(LocationData.NoLocation, savedStateHandle["location-data"])
+        assertNotEquals(LocationData.NoLocation.convert(), savedStateHandle["location-data"])
         assertEquals(
             LocationData.ManualValue(1.0, 1.0).convert(),
             savedStateHandle["location-data"]

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
+import app.cash.turbine.test
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -7,8 +8,13 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
@@ -16,10 +22,13 @@ import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DatabasePreferencesViewModelUnitTest {
     private lateinit var databasePrefsAccessorMock: DatabasePreferenceAccessor
     private lateinit var fileManagerMock: FileManager
@@ -29,6 +38,8 @@ class DatabasePreferencesViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+
         databasePrefsAccessorMock = mock(MockMode.autofill)
         fileManagerMock = mock()
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
@@ -59,6 +70,11 @@ class DatabasePreferencesViewModelUnitTest {
         )
     }
 
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
     @Test
     fun `refreshSavedBackups should update savedBackups with result from FileManager`() = runTest {
         val files = listOf(
@@ -68,7 +84,10 @@ class DatabasePreferencesViewModelUnitTest {
 
         sut.refreshSavedBackups()
 
-        assertEquals(files, sut.savedBackups.first())
+        sut.savedBackups.test {
+            val items = awaitItem()
+            assertContentEquals(files, items)
+        }
     }
 
     @Test
