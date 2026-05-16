@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list
 
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -77,7 +76,7 @@ fun BudgetListScreen(
 
         BudgetsList(
             modifier = Modifier
-                .padding(innerPaddings)
+//                .padding(innerPaddings)
                 .fillMaxSize(),
             budgets,
             onItemClick = { onDetails(it.id) },

@@ -225,7 +225,7 @@ fun DashboardContent(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPaddings)
+//                .padding(innerPaddings)
                 .padding(16.dp),
             state = lazyListState
         ) {

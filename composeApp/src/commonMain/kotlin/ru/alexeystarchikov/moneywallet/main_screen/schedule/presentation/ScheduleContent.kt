@@ -274,8 +274,8 @@ fun ScheduleContent(
 
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPaddings),
+                .fillMaxSize(),
+//                .padding(innerPaddings),
             state = lazyListState
         ) {
             if (schedules.isEmpty()) {

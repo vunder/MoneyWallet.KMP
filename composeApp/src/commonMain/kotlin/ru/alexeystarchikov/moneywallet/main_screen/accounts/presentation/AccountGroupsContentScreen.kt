@@ -78,8 +78,8 @@ fun AccountGroupsContentScreen(
 
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPaddings),
+                .fillMaxSize(),
+//                .padding(innerPaddings),
             state = lazyListState
         ) {
             if (groups.isEmpty())
