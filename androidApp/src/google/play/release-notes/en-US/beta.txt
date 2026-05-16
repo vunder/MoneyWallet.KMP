@@ -1,5 +1,2 @@
-Dynamic theme switching
-Show month-year in tooltip to loan calculator chart
-Minor improvements in reports
-Fixed tags processing during CSV import
-Fixed backup of custom reports
+Added Apple sign-in
+Small fixes
