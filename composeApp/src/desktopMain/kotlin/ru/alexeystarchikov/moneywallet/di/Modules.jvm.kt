@@ -68,6 +68,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsInfo
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMAppleAuthLayer
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMMSALAuthLayer
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMPaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.JVMYALAuthLayer
@@ -216,6 +217,14 @@ actual val synchronizationModule = module {
             client = get(),
             json = get(),
             timeService = get(),
+            crashLogger = get()
+        )
+    }
+    single<SynchronizationAuthenticationProvider>(named("sync-apple")) {
+        JVMAppleAuthLayer(
+            timeService = get(),
+            dataStoreFactory = get(),
+            client = get(),
             crashLogger = get()
         )
     }
