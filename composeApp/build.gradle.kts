@@ -152,6 +152,8 @@ kotlin {
             // Ktor
             implementation(libs.ktor.client.okhttp)
 
+            implementation(libs.nimbus.jose.jwt)
+
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.android)
             implementation(libs.cryptography.jdk)
@@ -304,8 +306,19 @@ buildkonfig {
 
     targetConfigs {
 //        // this name should be the same as target names you specified
-//        create("android") {
-//        }
+        create("android") {
+            val appleServicesId = project.properties["APPLE_SERVICES_ID"] as? String ?: ""
+            val appleTeamId = project.properties["APPLE_TEAM_ID"] as? String ?: ""
+            val appleKeyId = project.properties["APPLE_KEY_ID"] as? String ?: ""
+            val applePrivateKey = project.properties["APPLE_PRIVATE_KEY"] as? String ?: ""
+            val appleRelayUrl = project.properties["APPLE_RELAY_URL"] as? String ?: ""
+
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_KEY_ID", appleKeyId)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_PRIVATE_KEY", applePrivateKey)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
+        }
         create("desktop") {
             val url = project.properties.getOrDefault("MEASURE_API_URL", "") as String
             val key = project.properties.getOrDefault("MEASURE_DESKTOP_KEY", "") as String

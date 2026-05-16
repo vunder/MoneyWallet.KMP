@@ -126,7 +126,7 @@ class JVMAppleAuthLayer(
                 "&state=$stateNonce"
             withContext(Dispatchers.IO) { Desktop.getDesktop().browse(URI(authUrl)) }
 
-            val params = withTimeoutOrNull(60_000L) { deferred.await() }
+            val params = withTimeoutOrNull(120_000L) { deferred.await() }
             if (params == null) {
                 Log.w(TAG, "Apple auth timed out after 2 minutes")
                 resetState()
