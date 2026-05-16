@@ -2,14 +2,13 @@ package ru.alexeystarchikov.moneywallet.reports
 
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.mutablePreferencesOf
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.application.PreferenceAccessorImplUnitTest
@@ -31,9 +30,9 @@ class ReportConfigurationImplUnitTest : PreferenceAccessorImplUnitTest() {
     private lateinit var sut: ReportConfigurationImpl
 
     @BeforeTest
-    fun setup() = runTest {
-        val dataStore = dataStoreFactoryMock.create("foo")
-        preferencesMock = dataStore.data.first().toMutablePreferences()
+    fun setup() {
+        setupBase()
+        preferencesMock = mutablePreferencesOf()
         crashLoggerMock = mock {
             every { logError(any<Throwable>(), any(), any()) } returns Unit
         }
