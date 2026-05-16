@@ -47,7 +47,7 @@ class SyncServiceImpl(
     override suspend fun getUserData(authHeader: String, scopeId: Uuid?): UserDataInformation {
         //401 or 403 -> UnauthorizedException
         val response = client.post(serviceAddress) {
-            url { appendPathSegments("sync", "user-data") }
+            url { appendPathSegments("sync", "user-data-v2") }
             headers.append(HttpHeaders.Authorization, authHeader)
             contentType(ContentType.Application.Json)
             setBody(UserDataRequest(scopeId))
