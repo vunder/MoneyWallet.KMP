@@ -107,7 +107,8 @@ class AccountDetailsViewModel(
     private val _accountFlow = _accountIdFlow
         .map { it.toUUID() }
         .filter { it.isNotEmpty() }
-        .flatMapLatest { id -> database.accountRepo.allWithBalance.map { list -> list.firstOrNull { it.id == id } } }
+        .combine(_forceAccountUpdate) { id, _ -> id }
+        .map { database.accountRepo.getWithBalance(it) }
         .filterNotNull()
         .combine(database.currencyRepo.observeAll) { account, currencies ->
             account to (currencies.firstOrNull { it.id == account.currencyId } ?: Currency.UNKNOWN)
@@ -120,7 +121,7 @@ class AccountDetailsViewModel(
             Account(balance = BigDecimal.zero()) to Currency.UNKNOWN
         )
 
-    val accountFlow = combine(_accountFlow, _forceAccountUpdate) { account, _ -> account }
+    val accountFlow = _accountFlow
         .map { accountUiModelFactory.create(it.first, it.second) }
         .stateIn(viewModelScope, SharingStarted.Lazily, AccountUiModel.EMPTY)
 
@@ -370,7 +371,6 @@ class AccountDetailsViewModel(
     fun maskSelectedAsConfirmed() = viewModelScope.launch(Dispatchers.IO) {
         useCasesFactory.getConfirmTransactionsUseCase()(getSelectedIds(_selectedIds.value))
         clearSelectedIds()
-        _forceAccountUpdate.update { it + 1 }
     }
 
     private fun getSelectedIds(value: List<String>) = value.map { it.toUUID() }
@@ -465,9 +465,11 @@ class AccountDetailsViewModel(
 
     init {
         viewModelScope.launch {
-            EventsReceiver().subscribe<SqlTableNotification> {
-                if (it.tableName == "Transaction") {
-                    _forceTransactionsUpdate.update { x -> x + 1 }
+            EventsReceiver().subscribe<SqlTableNotification> { event ->
+                if (event.tableName == "Transaction") {
+                    _forceTransactionsUpdate.update { it + 1 }
+                } else if (event.tableName == "Account") {
+                    _forceAccountUpdate.update { it + 1 }
                 }
             }
         }
