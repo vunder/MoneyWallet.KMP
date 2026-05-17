@@ -24,6 +24,7 @@ plugins {
 
     alias(libs.plugins.test.kover)
     alias(libs.plugins.test.mokkery)
+    alias(libs.plugins.kotlinx.resources)
 }
 
 val appVersionCode = getVersionCode()
@@ -130,7 +131,6 @@ kotlin {
             implementation(libs.koin.compose.viewmodel.navigation)
             implementation(libs.koin.navigation)
             implementation(libs.koin.workmanager)
-//            //    implementation(libs.koin.startup)
 
             //To combine View and Compose
             implementation(libs.androidx.compose.ui)
@@ -243,31 +243,12 @@ kotlin {
                 implementation(libs.test.coroutines)
                 implementation(libs.test.ktor.client)
                 implementation(libs.test.turbine)
-                // For ui tests
-//            @OptIn(ExperimentalComposeLibrary::class)
-//            implementation(compose.uiTest)
+                implementation(libs.kotlinx.resources)
+                implementation(libs.room.testing)
             }
         }
     }
 }
-
-//android {
-//    namespace = "ru.alexeystarchikov.moneywallet"
-//    compileSdk = libs.versions.android.compileSdk.get().toInt()
-//
-//    defaultConfig {
-//        applicationId = "ru.alexeystarchikov.moneywallet"
-//        minSdk = libs.versions.android.minSdk.get().toInt()
-//        targetSdk = libs.versions.android.targetSdk.get().toInt()
-//        compileSdk = libs.versions.android.compileSdk.get().toInt()
-//        versionCode = appVersionCode
-//        versionName = appFullVersion
-//
-//        // For ui tests
-////        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-//    }
-//
-//}
 
 buildkonfig {
     packageName = "ru.alexeystarchikov.moneywallet"
@@ -276,13 +257,6 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.STRING, "APPLICATION_ID", "ru.alexeystarchikov.moneywallet")
         buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", appFullVersion)
         buildConfigField(FieldSpec.Type.INT, "VERSION_CODE", appVersionCode.toString())
-        /*
-        For DEBUG value
-        https://kotlinlang.org/api/latest/jvm/stdlib/kotlin.native/-platform/is-debug-binary.html
-            if (Platform.isDebugBinary) {
-                println("hello")
-            }
-         */
 
         val fnsClientSecret = project.properties["FnsClientSecret"] as? String
         val yandexClientId = project.properties["YANDEX_CLIENT_ID"] as? String
@@ -305,7 +279,7 @@ buildkonfig {
     }
 
     targetConfigs {
-//        // this name should be the same as target names you specified
+//        this name should be the same as target names you specified
         create("android") {
             val appleServicesId = project.properties["APPLE_SERVICES_ID"] as? String ?: ""
             val appleTeamId = project.properties["APPLE_TEAM_ID"] as? String ?: ""
@@ -340,11 +314,6 @@ buildkonfig {
             buildConfigField(FieldSpec.Type.INT, "APPLE_CALLBACK_PORT", appleCallbackPort)
         }
     }
-//    targetConfigs {
-////        // this name should be the same as target names you specified
-//        create("android") {
-//        }
-//    }
 }
 
 dependencies {
