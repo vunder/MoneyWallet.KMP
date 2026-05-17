@@ -8,7 +8,6 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
-import kotlinx.serialization.ExperimentalSerializationApi
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
@@ -24,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurc
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 
-@ExperimentalSerializationApi
 class ServerLicenseServiceImpl(
     private val client: HttpClient,
     private val crashLogger: CrashLogger
