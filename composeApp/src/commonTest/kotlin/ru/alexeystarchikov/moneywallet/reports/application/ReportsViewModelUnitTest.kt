@@ -31,6 +31,7 @@ class ReportsViewModelUnitTest : PreferenceAccessorImplUnitTest() {
 
     @BeforeTest
     fun setup() {
+        setupBase()
         enumeratorMock = mock {
             every { customReports } returns customReportsFlow
             every { standardReports } returns standardReportsFlow
@@ -49,7 +50,7 @@ class ReportsViewModelUnitTest : PreferenceAccessorImplUnitTest() {
             ReportPresenter(ReportClassType.ProfitAndLoss, UIText.Text("Foo"), UIText.Text("Bar"))
         everySuspend { enumeratorMock.addCustomReport(any()) } returns Unit
 
-        sut.addCustomReport(presenter)
+        sut.addCustomReport(presenter).join()
 
         verifySuspend { enumeratorMock.addCustomReport(presenter) }
     }
@@ -60,14 +61,14 @@ class ReportsViewModelUnitTest : PreferenceAccessorImplUnitTest() {
             ReportPresenter(ReportClassType.ProfitAndLoss, UIText.Text("Foo"), UIText.Text("Bar"))
         everySuspend { enumeratorMock.deleteCustomReport(any()) } returns Unit
 
-        sut.deleteCustomReport(presenter)
+        sut.deleteCustomReport(presenter).join()
 
         verifySuspend { enumeratorMock.deleteCustomReport(presenter) }
     }
 
     @Test
     fun `setReportsOrder should get order storage`() = runTest {
-        sut.setReportsOrder(emptyList())
+        sut.setReportsOrder(emptyList()).join()
 
         verifySuspend { storageProviderMock.get("reports_order") }
     }

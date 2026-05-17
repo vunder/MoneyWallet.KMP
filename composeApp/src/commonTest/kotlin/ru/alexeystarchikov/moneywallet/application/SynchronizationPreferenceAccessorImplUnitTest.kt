@@ -18,6 +18,7 @@ class SynchronizationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnit
 
     @BeforeTest
     fun setup() {
+        setupBase()
         sut = SynchronizationPreferenceAccessorImpl(dataStoreFactoryMock)
     }
 

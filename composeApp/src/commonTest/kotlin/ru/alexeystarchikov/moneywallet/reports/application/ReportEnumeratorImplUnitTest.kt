@@ -23,6 +23,7 @@ class ReportEnumeratorImplUnitTest : PreferenceAccessorImplUnitTest() {
 
     @BeforeTest
     fun setup() {
+        setupBase()
         storageProviderMock = mock {
             every { get() } returns dataStoreFactoryMock.create("default")
             every { get(any()) } calls { (name: String) -> dataStoreFactoryMock.create(name) }

@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import ru.alexeystarchikov.moneywallet.Platform
@@ -27,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -88,6 +90,11 @@ class BudgetEditViewModelUnitTest {
             transactionPrefsAccessorMock,
             platformMock
         )
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -225,7 +232,7 @@ class BudgetEditViewModelUnitTest {
     }
 
     @Test
-    fun `should set budget data when loading data`() = runTest(UnconfinedTestDispatcher()) {
+    fun `should set budget data when loading data`() = runTest {
         val budget = Budget(
             id = Uuid.new(),
             startDate = 2,

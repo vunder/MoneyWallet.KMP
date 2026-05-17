@@ -31,6 +31,7 @@ class ApplicationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
 
     @BeforeTest
     fun setup() {
+        setupBase()
         platformMock = mock(MockMode.autofill)
 
         sut = ApplicationPreferenceAccessorImpl(dataStoreFactoryMock, platformMock, mock())

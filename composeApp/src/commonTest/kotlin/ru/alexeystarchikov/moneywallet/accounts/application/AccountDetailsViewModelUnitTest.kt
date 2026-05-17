@@ -6,16 +6,21 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
-import dev.mokkery.answering.sequentially
+import dev.mokkery.answering.sequentiallyRepeat
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
@@ -41,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -50,6 +56,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountDetailsViewModelUnitTest {
     private lateinit var accountDaoMock: AccountDao
     private lateinit var currencyDaoMock: CurrencyDao
@@ -68,6 +75,8 @@ class AccountDetailsViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+
         savedStateHandleMock = SavedStateHandle()
         accountDaoMock = mock(MockMode.autofill)
         currencyDaoMock = mock {
@@ -104,6 +113,11 @@ class AccountDetailsViewModelUnitTest {
             backgroundWorkerHelperMock,
             platformMock
         )
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test
@@ -248,12 +262,13 @@ class AccountDetailsViewModelUnitTest {
         val accountId = Uuid.random()
         savedStateHandleMock["accountId"] = accountId.asString()
         everySuspend { accountDaoMock.get(any()) } returns Account(accountId, "Some account")
+        everySuspend { accountDaoMock.getBalance(any()) } returns BigDecimal.zero()
         everySuspend {
             accountUiModelFactoryMock.create(
                 any(),
                 any()
             )
-        } sequentially {
+        } sequentiallyRepeat {
             calls { (account: Account, currency: Currency) ->
                 AccountUiModel.GenericAccountUiModel(
                     account.id,
@@ -275,7 +290,10 @@ class AccountDetailsViewModelUnitTest {
         }
 
         sut.accountFlow.test {
-            skipItems(2)
+            val item = awaitItem()
+            if (item.balance.text == AccountUiModel.EMPTY.balance.text)
+                skipItems(1)
+//            skipItems(2)
             GlobalBus.post(SqlTableNotification("Account"))
             val account = awaitItem()
             assertEquals("2", account.balance.text)

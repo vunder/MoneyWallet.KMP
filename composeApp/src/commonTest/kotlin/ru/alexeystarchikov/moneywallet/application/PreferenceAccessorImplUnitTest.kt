@@ -38,11 +38,12 @@ open class PreferenceAccessorImplUnitTest {
             return existingStore.third
 
         val fileName = "PreferenceAccessorUnitTest${Random.nextInt()}.preferences_pb"
+        val absoluteFilePath = "/tmp/$fileName"
         val dataStore = PreferenceDataStoreFactory.createWithPath(
             scope = testScope,
-            produceFile = { fileName.toPath() }
+            produceFile = { absoluteFilePath.toPath() }
         )
-        dataStories.add(Triple(name, fileName, dataStore))
+        dataStories.add(Triple(name, absoluteFilePath, dataStore))
         return dataStore
     }
 
@@ -51,7 +52,7 @@ open class PreferenceAccessorImplUnitTest {
         Dispatchers.setMain(testDispatcher)
 
         dataStoreFactoryMock = mock {
-            every { create(any<String>()) } calls { (name: String) ->
+            every { create(any()) } calls { (name: String) ->
                 dataStoreMock = createDataStore(name)
                 dataStoreMock
             }

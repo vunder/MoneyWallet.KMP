@@ -7,7 +7,12 @@ import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verifySuspend
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -16,10 +21,12 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportConfigLoader
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class ReportDetailsViewModelUnitTest {
     private lateinit var savedStateHandleMock: SavedStateHandle
     private lateinit var configLoaderMock: ReportConfigLoader
@@ -32,6 +39,8 @@ class ReportDetailsViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+
         savedStateHandleMock = SavedStateHandle()
         configLoaderMock = mock()
         reportEnumeratorMock = mock()
@@ -48,6 +57,11 @@ class ReportDetailsViewModelUnitTest {
             preferenceAccessorMock,
             platformMock
         )
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     @Test

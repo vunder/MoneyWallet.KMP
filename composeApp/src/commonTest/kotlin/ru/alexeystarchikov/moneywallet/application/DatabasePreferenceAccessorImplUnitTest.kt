@@ -19,6 +19,7 @@ class DatabasePreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest() 
 
     @BeforeTest
     fun setup() {
+        setupBase()
         sut = DatabasePreferenceAccessorImpl(dataStoreFactoryMock)
     }
 

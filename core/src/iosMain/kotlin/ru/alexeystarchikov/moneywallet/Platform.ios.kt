@@ -113,7 +113,7 @@ class IOSPlatform : Platform {
             setNumberStyle(1u) //Decimal
         }
         if (digits != null) {
-            numberFormat.minimumFractionDigits = 0u
+            numberFormat.minimumFractionDigits = digits.toULong()
             numberFormat.maximumFractionDigits = digits.toULong()
         }
         return numberFormat.stringFromNumber(NSNumber(value)) ?: ""
@@ -125,7 +125,7 @@ class IOSPlatform : Platform {
             setNumberStyle(1u) //Decimal
         }
         if (digits != null) {
-            numberFormat.minimumFractionDigits = 0u
+            numberFormat.minimumFractionDigits = digits.toULong()
             numberFormat.maximumFractionDigits = digits.toULong()
         }
         return numberFormat.stringFromNumber(NSNumber(value)) ?: ""

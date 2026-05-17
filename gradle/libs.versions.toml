@@ -10,7 +10,7 @@ ios-version-min = "16.0"
 activity-ktx = "1.13.0"
 biometric = "1.1.0"
 glance = "1.1.1"
-android-material = "1.13.0"
+android-material = "1.14.0"
 measure-android-sdk = "0.17.0"
 startup-runtime = "1.2.0"
 work-runtime-ktx = "2.11.2"
@@ -38,7 +38,7 @@ huawei-publish = "1.5.0"
 
 msal = "8.3.2"
 msal4j = "1.24.1"
-nimbus-jose-jwt = "9.48"
+nimbus-jose-jwt = "10.9"
 rustore-appupdate = "10.1.0"
 rustore-review = "10.1.0"
 koin = "4.2.1"
@@ -92,6 +92,7 @@ dotmimsync = "1.1.1-beta16"
 kover = "0.9.8"
 mokkery = "3.3.0"
 turbine = "1.2.1"
+kotlinx-resources = "0.15.0"
 
 # Plugins
 spmForKmp = "1.9.2"
@@ -172,6 +173,7 @@ reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reo
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
+room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 rustore-appupdate = { module = "ru.rustore.sdk:appupdate", version.ref = "rustore-appupdate" }
 #rustore-billingclient = { module = "ru.rustore.sdk:billingclient", version.ref = "rustore-billingclient" }
@@ -229,6 +231,7 @@ test-kotlin = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotl
 test-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 test-mokkery-gradle = { module = "dev.mokkery:mokkery-gradle", version.ref = "mokkery" }
 test-turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
+kotlinx-resources = { module = "com.goncalossilva:resources", version.ref = "kotlinx-resources" }
 
 [plugins]
 androidApplication = { id = "com.android.application", version.ref = "agp" }
@@ -247,10 +250,10 @@ huaweiPublish = { id = "ru.cian.huawei-publish-gradle-plugin", version.ref = "hu
 jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
-#compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 sh-measure-android-gradle = { id = "sh.measure.android.gradle", version.ref = "measure-android-gradle" }
 room = { id = "androidx.room", version.ref = "room" }
 test-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 test-mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
 spmForKmp = { id = "io.github.frankois944.spmForKmp", version.ref = "spmForKmp" }
 android-lint = { id = "com.android.lint", version.ref = "agp" }
+kotlinx-resources = { id = "com.goncalossilva.resources", version.ref = "kotlinx-resources" }

@@ -41,8 +41,8 @@ fun AccountsListScreen(
     ) { innerPaddings ->
         LazyColumn(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPaddings),
+                .fillMaxSize(),
+//                .padding(innerPaddings),
             state = lazyListState,
         ) {
             items(
