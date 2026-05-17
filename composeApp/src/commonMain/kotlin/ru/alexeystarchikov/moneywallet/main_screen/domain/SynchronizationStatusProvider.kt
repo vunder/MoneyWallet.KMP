@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.domain
 
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
@@ -22,9 +23,9 @@ interface SynchronizationStatusProvider {
      * Run sync when autosync is on and there were changes
      * Do not keep sync notification
      */
-    fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String = "", authHeader: String = "")
+    fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String = "", authHeader: String = ""): Job
     fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean)
     fun cancelPeriodical()
 
-    fun syncWithOptions(options: NotificationSyncConflictResolution)
+    fun syncWithOptions(options: NotificationSyncConflictResolution): Job
 }

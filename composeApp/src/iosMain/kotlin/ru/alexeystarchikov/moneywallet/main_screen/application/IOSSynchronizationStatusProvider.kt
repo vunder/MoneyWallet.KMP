@@ -118,7 +118,7 @@ class IOSSynchronizationStatusProvider(
         thread.start()
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) {
+    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) =
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!wifiOnly || !status.isMetered)) {
@@ -148,7 +148,6 @@ class IOSSynchronizationStatusProvider(
                 thread.start()
             }
         }
-    }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) {
         GlobalBus.post(ShowSnackbarMessageEvent("Periodical synchronization is not available yet on iOS"))
@@ -157,7 +156,7 @@ class IOSSynchronizationStatusProvider(
     override fun cancelPeriodical() {
     }
 
-    override fun syncWithOptions(options: NotificationSyncConflictResolution) {
+    override fun syncWithOptions(options: NotificationSyncConflictResolution) =
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!options.wifiOnly || !status.isMetered)) {
@@ -191,5 +190,4 @@ class IOSSynchronizationStatusProvider(
                 thread.start()
             }
         }
-    }
 }
