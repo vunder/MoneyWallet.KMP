@@ -34,7 +34,7 @@ class AndroidPermissionsController(
         val notificationsAllowed = ActivityCompat.checkSelfPermission(
             context,
             Manifest.permission.POST_NOTIFICATIONS
-        ) != PackageManager.PERMISSION_GRANTED
+        ) == PackageManager.PERMISSION_GRANTED
         return flowOf(notificationsAllowed)
     }
 
