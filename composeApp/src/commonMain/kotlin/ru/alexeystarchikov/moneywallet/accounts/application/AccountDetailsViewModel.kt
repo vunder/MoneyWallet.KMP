@@ -108,9 +108,11 @@ class AccountDetailsViewModel(
         .map { it.toUUID() }
         .filter { it.isNotEmpty() }
         .combine(_forceAccountUpdate) { id, _ -> id }
-        .map { database.accountRepo.getWithBalance(it) }
+        .flatMapLatest { database.accountDao.getLive(it) }
         .filterNotNull()
         .combine(database.currencyRepo.observeAll) { account, currencies ->
+            if (account.balance == null)
+                account.balance = database.accountDao.getBalance(account.id)
             account to (currencies.firstOrNull { it.id == account.currencyId } ?: Currency.UNKNOWN)
         }
 
