@@ -805,7 +805,6 @@ class JVMSynchronizationWorker(
                             authErrorNotification()
                         } else {
                             if (exception !is UnknownHostException) {
-                                agent.localOrchestrator.getClientScope()
                                 val syncProps = mutableMapOf(
                                     "local.ctx.syncStage" to (agent.localOrchestrator.syncContext?.syncStage?.name
                                         ?: ""),
