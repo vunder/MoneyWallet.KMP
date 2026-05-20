@@ -76,8 +76,9 @@ fun runScheduledTransactions() {
 
         print("IOSBackgroundRunners.runScheduledTransactions()")
         runBlocking {
+            var synchronizationStatusProvider: IOSSynchronizationStatusProvider? = null
             if (syncPreferences.syncEnabledFlow.first()) {
-                print("IOSBackgroundRunners.runScheduledTransactions() - run sync")
+                print("IOSBackgroundRunners.runScheduledTransactions() - run sync before schedule notifications")
                 val json = Json {
                     ignoreUnknownKeys = true
                     isLenient = true
@@ -148,7 +149,7 @@ fun runScheduledTransactions() {
                 val appAnalytics = IOSAppAnalytics()
                 val purchaseService = ServerLicenseServiceImpl(httpClient, crashLogger)
                 val connectivity = Connectivity {}
-                IOSSynchronizationStatusProvider(
+                synchronizationStatusProvider = IOSSynchronizationStatusProvider(
                     syncService = syncService,
                     authenticator = authenticator,
                     purchaseService = purchaseService,
@@ -164,8 +165,9 @@ fun runScheduledTransactions() {
                     platform = platform,
                     crashLogger = crashLogger,
                     appAnalytics = appAnalytics
-                ).singleAutoLaunch(false).join()
-                print("IOSBackgroundRunners.runScheduledTransactions() - run sync end")
+                )
+                synchronizationStatusProvider.singleAutoLaunch(false).join()
+                print("IOSBackgroundRunners.runScheduledTransactions() - run sync end before schedule notifications")
             }
             ScheduledTransactionProcessor(
                 database,
@@ -177,6 +179,11 @@ fun runScheduledTransactions() {
                 platform,
                 transactionPreferences
             ).process(null)
+            synchronizationStatusProvider?.let {
+                print("IOSBackgroundRunners.runScheduledTransactions() - run sync after schedule notifications")
+                it.singleAutoLaunch(false).join()
+                print("IOSBackgroundRunners.runScheduledTransactions() - run sync end after schedule notifications")
+            }
         }
     } catch (ex: Throwable) {
         crashLogger.logError(ex, "IOSBackgroundRunners.runScheduledTransactions")
