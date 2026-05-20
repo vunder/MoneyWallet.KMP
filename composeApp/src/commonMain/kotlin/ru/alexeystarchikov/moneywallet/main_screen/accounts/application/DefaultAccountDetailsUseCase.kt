@@ -35,21 +35,20 @@ open class DefaultAccountDetailsUseCase(
         currency: Currency
     ) {
         if (!currency.isMain) {
-            database.currencyRepo.mainCurrency.take(1).collect { mainCurrency ->
-                if (mainCurrency.id != currency.id) {
-                    val rate = database.currencyRateDao.getRateForCurrency(currency.id)
-                    result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
-                    val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
-                    val exchangeRateBalance =
-                        (account.balance ?: BigDecimal.zero()).multiply(BigDecimal.fromDouble(rate))
-                    result.add(
-                        "exchange_rate_balance" to exchangeRateBalance.formatWith(
-                            platform,
-                            mainCurrency,
-                            preserveDecimals
-                        )
+            val mainCurrency = database.currencyRepo.mainCurrency.first()
+            if (mainCurrency.id != currency.id) {
+                val rate = database.currencyRateDao.getRateForCurrency(currency.id)
+                result.add("exchange_rate" to "1 ${currency.isoCode} = $rate ${mainCurrency.isoCode}")
+                val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
+                val exchangeRateBalance =
+                    (account.balance ?: BigDecimal.zero()).multiply(BigDecimal.fromDouble(rate))
+                result.add(
+                    "exchange_rate_balance" to exchangeRateBalance.formatWith(
+                        platform,
+                        mainCurrency,
+                        preserveDecimals
                     )
-                }
+                )
             }
         }
     }
