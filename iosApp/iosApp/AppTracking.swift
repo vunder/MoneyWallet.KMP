@@ -9,7 +9,13 @@ func registerAppTracking() {
 
     MainViewControllerKt.nsUncaughtExceptionHandler = { (exception: NSException, attributes: [String: String]) -> Void in
         var attrs: [String: AttributeValue] = [:]
-        for (key, value) in attributes {
+        for (key, original) in attributes {
+            let value: String
+            if original.count > 254 {
+                value = String(original.prefix(254))
+            } else {
+                value = original
+            }
             attrs[key] = AttributeValue.string(value)
         }
         Measure.trackException(exception, attributes: attrs, collectStackTraces: true)
@@ -66,7 +72,13 @@ func registerAppTracking() {
     })
     AppTracker.shared.setTrackEventWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         var attrs: [String: AttributeValue] = [:]
-        for (key, value) in attributes {
+        for (key, original) in attributes {
+            let value: String
+            if original.count > 254 {
+                value = String(original.prefix(254))
+            } else {
+                value = original
+            }
             attrs[key] = AttributeValue.string(value)
         }
         Measure.trackEvent(
@@ -76,7 +88,13 @@ func registerAppTracking() {
     })
     AppTracker.shared.setTrackErrorWithMeasure(callback: { (error: KotlinThrowable, attributes: [String: String], description: String) -> Void in
         var attrs: [String: AttributeValue] = [:]
-        for (key, value) in attributes {
+        for (key, original) in attributes {
+            let value: String
+            if original.count > 254 {
+                value = String(original.prefix(254))
+            } else {
+                value = original
+            }
             attrs[key] = AttributeValue.string(value)
         }
         Measure.trackError(
@@ -90,7 +108,13 @@ func registerAppTracking() {
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         print("TrackScreenWithMeasure \(name)")
         var attrs: [String: AttributeValue] = [:]
-        for (key, value) in attributes {
+        for (key, original) in attributes {
+            let value: String
+            if original.count > 254 {
+                value = String(original.prefix(254))
+            } else {
+                value = original
+            }
             attrs[key] = AttributeValue.string(value)
         }
         Measure.trackScreenView(name, attributes: attrs)
