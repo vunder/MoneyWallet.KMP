@@ -20,8 +20,6 @@ plugins {
 
     alias(libs.plugins.gradleVersions)
 
-    alias(libs.plugins.sh.measure.android.gradle) apply false
-
     alias(libs.plugins.test.kover)
     alias(libs.plugins.test.mokkery)
     alias(libs.plugins.kotlinx.resources)

@@ -4,6 +4,7 @@ plugins {
 
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
+    alias(libs.plugins.sh.measure.android.gradle)
 }
 
 val taskName = gradle.startParameter.taskNames.toString()
