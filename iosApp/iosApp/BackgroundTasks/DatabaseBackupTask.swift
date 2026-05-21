@@ -71,6 +71,7 @@ func registerPeriodicDatabaseBackup() {
             task.setTaskCompleted(success: false)
             schedulePeriodicDatabaseBackup(days: -1)
         }
+        registerAppTracking()
         let daysToNextRun = IOSBackgroundRunnersKt.runDatabaseBackup(periodic: true)
         task.setTaskCompleted(success: daysToNextRun > 0)
         schedulePeriodicDatabaseBackup(days: Int(daysToNextRun))
