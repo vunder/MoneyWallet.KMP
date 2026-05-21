@@ -4,13 +4,11 @@ import android.util.Log
 import io.ktor.client.statement.HttpResponse
 import ru.alexeystarchikov.moneywallet.helpers.DeviceProperties
 import ru.alexeystarchikov.moneywallet.helpers.buildDescription
-import ru.alexeystarchikov.moneywallet.helpers.filterAndTruncateProperties
 import ru.alexeystarchikov.moneywallet.helpers.logResponse
 import ru.alexeystarchikov.moneywallet.helpers.logThrowable
 import ru.alexeystarchikov.moneywallet.helpers.prepareThrowableProperties
 import sh.measure.android.Measure
 import sh.measure.android.attributes.AttributesBuilder
-import sh.measure.android.attributes.StringAttr
 
 internal class AndroidCrashLogger : CrashLogger {
     override fun d(
@@ -66,16 +64,22 @@ internal class AndroidCrashLogger : CrashLogger {
 
     private fun trackBugReport(throwable: Throwable, properties: Map<String, String>) {
         val attributes = AttributesBuilder().apply {
-            properties.forEach { put(it.key, it.value) }
+            filterAndTruncateProperties(properties).forEach { put(it.key, it.value) }
         }.build()
         Measure.trackHandledException(throwable, attributes)
         Measure.trackEvent(
             "exception_details",
-            filterAndTruncateProperties(properties).mapValues { StringAttr(it.value) }
+            attributes
         )
+//        MsrAttachment("attributes", "", "layout_snapshot_json")
         Measure.trackBugReport(
             description = buildDescription(throwable, properties),
             attributes = attributes
         )
     }
+
+    private fun filterAndTruncateProperties(properties: Map<String, String>): Map<String, String> =
+        properties.filter { it.value.isNotBlank() }.mapValues {
+            if (it.value.length > 255) it.value.substring(0..255) else it.value
+        }
 }

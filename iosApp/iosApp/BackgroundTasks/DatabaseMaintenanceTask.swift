@@ -48,6 +48,7 @@ func registerDatabaseMaintenance() {
         guard let task = task as? BGAppRefreshTask else {
             return
         }
+        registerAppTracking()
         IOSBackgroundRunnersKt.runDatabaseMaintenance()
         task.setTaskCompleted(success: true)
         scheduleDatabaseMaintenance()

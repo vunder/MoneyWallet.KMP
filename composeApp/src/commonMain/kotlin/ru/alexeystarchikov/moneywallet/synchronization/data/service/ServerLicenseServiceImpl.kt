@@ -8,7 +8,6 @@ import io.ktor.client.request.setBody
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
-import kotlinx.serialization.ExperimentalSerializationApi
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
@@ -24,7 +23,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.RuStorePurc
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 
-@ExperimentalSerializationApi
 class ServerLicenseServiceImpl(
     private val client: HttpClient,
     private val crashLogger: CrashLogger
@@ -101,7 +99,7 @@ class ServerLicenseServiceImpl(
         private val TAG = ServerLicenseServiceImpl::class.simpleName ?: ""
         private const val BASE_URL = "https://purchase-api.money-wallet.net/"
 
-        //        private const val BASE_URL = "http://192.168.0.206:7000/"
+        //        private const val BASE_URL = "http://10.0.2.2:7000/"
         private const val HUAWEI = "${BASE_URL}purchase/huawei"
         private const val GOOGLE = "${BASE_URL}purchase/google"
         private const val RUSTORE = "${BASE_URL}purchase/rustore"

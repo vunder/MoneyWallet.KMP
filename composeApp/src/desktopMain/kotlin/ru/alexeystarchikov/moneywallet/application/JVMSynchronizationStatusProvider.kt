@@ -112,7 +112,7 @@ class JVMSynchronizationStatusProvider(
         thread.start()
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) {
+    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) =
         // Checking connectivity type and if autosync is enabled for none-wifi connection
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
@@ -141,7 +141,6 @@ class JVMSynchronizationStatusProvider(
                 thread.start()
             }
         }
-    }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) {
         GlobalBus.post(ShowSnackbarMessageEvent("Periodical synchronization is not available yet on desktop"))
@@ -150,7 +149,7 @@ class JVMSynchronizationStatusProvider(
     override fun cancelPeriodical() {
     }
 
-    override fun syncWithOptions(options: NotificationSyncConflictResolution) {
+    override fun syncWithOptions(options: NotificationSyncConflictResolution) =
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!options.wifiOnly || !status.isMetered)) {
@@ -182,5 +181,4 @@ class JVMSynchronizationStatusProvider(
                 thread.start()
             }
         }
-    }
 }

@@ -803,7 +803,6 @@ class IOSSynchronizationWorker(
                         ) {
                             authErrorNotification()
                         } else {
-                            agent.localOrchestrator.getClientScope()
                             val syncProps = mutableMapOf(
                                 "local.ctx.syncStage" to (agent.localOrchestrator.syncContext?.syncStage?.name
                                     ?: ""),

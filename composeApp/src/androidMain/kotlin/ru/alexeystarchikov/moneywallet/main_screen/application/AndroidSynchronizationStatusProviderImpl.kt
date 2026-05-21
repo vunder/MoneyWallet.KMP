@@ -2,8 +2,11 @@ package ru.alexeystarchikov.moneywallet.main_screen.application
 
 import android.content.Context
 import androidx.work.WorkInfo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
@@ -64,19 +67,20 @@ class AndroidSynchronizationStatusProvider(
         }
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) {
-        try {
-            SynchronizationWorker.launchOnce(
-                context,
-                userId = authUserId,
-                authHeader = authHeader,
-                forceHideNotification = true,
-                autoLaunch = true,
-                wifiOnly = wifiOnly
-            )
-        } catch (ignored: ExecutionException) {
+    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) =
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                SynchronizationWorker.launchOnce(
+                    context,
+                    userId = authUserId,
+                    authHeader = authHeader,
+                    forceHideNotification = true,
+                    autoLaunch = true,
+                    wifiOnly = wifiOnly
+                )
+            } catch (ignored: ExecutionException) {
+            }
         }
-    }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) =
         SynchronizationWorker.launchPeriodically(
@@ -89,23 +93,24 @@ class AndroidSynchronizationStatusProvider(
         SynchronizationWorker.cancelPeriodically(context)
     }
 
-    override fun syncWithOptions(options: NotificationSyncConflictResolution) {
-        try {
-            SynchronizationWorker.launchOnce(
-                context,
-                userId = options.userId,
-                authHeader = options.authHeader,
-                hideEmptyNotification = options.hideEmptyNotifications,
-                forceHideNotification = options.forceHideNotifications,
-                scheduleSyncState = when (options) {
-                    is NotificationSyncConflictResolution.NormalSync -> SignInHandlerActivity.SYNC_NORMAL
-                    is NotificationSyncConflictResolution.ReplaceData -> SignInHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
-                    else -> return
-                },
-                forceJobType = options.jobType,
-                wifiOnly = options.wifiOnly
-            )
-        } catch (ignored: ExecutionException) {
+    override fun syncWithOptions(options: NotificationSyncConflictResolution) =
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                SynchronizationWorker.launchOnce(
+                    context,
+                    userId = options.userId,
+                    authHeader = options.authHeader,
+                    hideEmptyNotification = options.hideEmptyNotifications,
+                    forceHideNotification = options.forceHideNotifications,
+                    scheduleSyncState = when (options) {
+                        is NotificationSyncConflictResolution.NormalSync -> SignInHandlerActivity.SYNC_NORMAL
+                        is NotificationSyncConflictResolution.ReplaceData -> SignInHandlerActivity.SYNC_REPLACE_DATA_FROM_SERVER
+                        else -> return@launch
+                    },
+                    forceJobType = options.jobType,
+                    wifiOnly = options.wifiOnly
+                )
+            } catch (ignored: ExecutionException) {
+            }
         }
-    }
 }

@@ -65,29 +65,35 @@ class ScheduledTransactionProcessor(
 ) {
     private val minDateTime = LocalDateTime(1900, 1, 1, 0, 0)
 
-    suspend fun process(lastRun: LocalDateTime?): Boolean {
+    suspend fun process(lastRun: LocalDateTime?, madeChanges: () -> Unit = {}): Boolean {
         notifier.init()
-        processAutoExecution()
-        processAccountInterestExecution()
+        val executed = processAutoExecution()
+        val addedInterest = processAccountInterestExecution()
+        if (executed || addedInterest) {
+            madeChanges()
+        }
         return processScheduleNotifications(lastRun ?: minDateTime)
     }
 
-    private suspend fun processAutoExecution() {
+    private suspend fun processAutoExecution(): Boolean {
         // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = currentLocalDateTime().date
             .plus(1, DateTimeUnit.DAY)
             .atTime(0, 0)
         val schedules = database.scheduledTransactionDao.getSchedule()
+        var hadChanges = false
         for (scheduledTransaction in schedules) {
             if (scheduledTransaction.nextPayDate > tomorrow || !scheduledTransaction.isExecuteAutomatically)
                 continue
 
             val id = scheduledTransaction.execute(database, memoProcessor, automatically = true)
+            hadChanges = true
             val transactionNotification =
                 ModelFactory.toNotification(database, database.transactionDao.get(id))!!
             GlobalBus.post(TransactionNotificationPair(null, transactionNotification))
             notifyAutoExecutedTransaction(id, database)
         }
+        return hadChanges
     }
 
     private suspend fun notifyAutoExecutedTransaction(id: Uuid, database: IMoneyWalletDatabase) {
@@ -105,8 +111,9 @@ class ScheduledTransactionProcessor(
         )
     }
 
-    private suspend fun processAccountInterestExecution() {
+    private suspend fun processAccountInterestExecution(): Boolean {
         val schedules = database.scheduledTransactionDao.getAccountInterestSchedule()
+        var hadChanges = false
         for (scheduledTransaction in schedules) {
             val account =
                 database.accountDao.get(scheduledTransaction.accountId) ?: Account.UNKNOWN
@@ -139,6 +146,7 @@ class ScheduledTransactionProcessor(
                 automatically = true,
                 mutator = { it.date = scheduleToExecute.nextPayDate }
             )
+            hadChanges = true
             val interestTransaction = database.transactionDao.get(id)!!
             val transactionNotification =
                 ModelFactory.toNotification(database, interestTransaction)!!
@@ -177,6 +185,7 @@ class ScheduledTransactionProcessor(
         if (schedules.isNotEmpty()) {
             widgetHelper.updateAllWidgets(updateAccounts = true)
         }
+        return hadChanges
     }
 
     private suspend fun notifyAutoExecutedInterestTransaction(

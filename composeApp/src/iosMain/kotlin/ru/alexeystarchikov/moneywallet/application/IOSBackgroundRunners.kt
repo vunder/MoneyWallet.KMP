@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.application
 
+import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -29,17 +30,23 @@ import ru.alexeystarchikov.moneywallet.cloud.GenericCloudStorageALWrapperImpl
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.dao.getDatabaseBuilder
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.data.MemoProcessorImpl
 import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.main_screen.application.IOSSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsAccessorFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.reports.application.ReportEnumeratorImpl
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
+import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSAppleWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSYALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.ServerLicenseServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import kotlin.time.Duration.Companion.seconds
 
@@ -59,11 +66,110 @@ fun runScheduledTransactions() {
         val notifier = IOSScheduledTransactionsNotifier()
         val permissionsController = IOSPermissionsController()
         val platform = IOSPlatform()
-        val dataStoreFactory = DataStoreFactoryImpl(IOSFileManager())
+        val fileManager = IOSFileManager()
+        val dataStoreFactory = DataStoreFactoryImpl(fileManager)
         val transactionPreferences =
             TransactionPreferenceAccessorImpl(dataStoreFactory, IOSCrypto(), crashLogger)
+
+        // Checking if synchronization is enabled to run it first
+        val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
+
         print("IOSBackgroundRunners.runScheduledTransactions()")
         runBlocking {
+            var synchronizationStatusProvider: IOSSynchronizationStatusProvider? = null
+            if (syncPreferences.syncEnabledFlow.first()) {
+                print("IOSBackgroundRunners.runScheduledTransactions() - run sync before schedule notifications")
+                val json = Json {
+                    ignoreUnknownKeys = true
+                    isLenient = true
+                    allowStructuredMapKeys = true
+                    coerceInputValues = true
+                    useArrayPolymorphism = true
+                    prettyPrint = true
+                    encodeDefaults = true
+                    allowTrailingComma = true
+                }
+                val httpClient = HttpClient(Darwin.create()) {
+                    install(ContentNegotiation) {
+                        json(json)
+                    }
+                    install(HttpCookies)
+//        install(HttpRequestRetry) {
+//            maxRetries = 5
+//            retryOnExceptionIf { request, cause ->
+//                cause is SocketTimeoutException
+//                        || cause is HttpRequestTimeoutException
+//            }
+//            exponentialDelay()
+//        }
+                }
+                val appPreferences =
+                    ApplicationPreferenceAccessorImpl(dataStoreFactory, platform, crashLogger)
+                val syncService = SyncServiceImpl(httpClient, crashLogger)
+                val dashboardStorage = DashboardTotalsStorageImpl(
+                    dataStoreFactory,
+                    DashboardTotalsAccessorFactoryImpl()
+                )
+                val widgetHelper = IOSWidgetHelper()
+                val timeService = TimeServiceImpl()
+                val authenticator = GenericALWrapperImpl(
+                    syncPreferenceAccessor = syncPreferences,
+                    authLayerWrappers = listOf(
+                        IOSMSALWrapperImpl(
+                            name = "SyncMSALWrapper",
+                            scopes = arrayOf(
+                                "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                                "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+                            ),
+                            timeService = timeService,
+                            crashLogger = crashLogger
+                        ),
+                        IOSYALWrapperImpl(
+                            clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                            clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+                            scopes = arrayOf(
+                                "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                                "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+                            ),
+                            jwtResult = true,
+                            dataStoreFactory = dataStoreFactory,
+                            client = httpClient,
+                            json = json,
+                            timeService = timeService,
+                            crashLogger = crashLogger
+                        ),
+                        IOSAppleWrapperImpl(
+                            timeService = timeService,
+                            dataStoreFactory = dataStoreFactory,
+                            crashLogger = crashLogger
+                        )
+                    )
+                )
+                val appService = IOSAppServices()
+                val appAnalytics = IOSAppAnalytics()
+                val purchaseService = ServerLicenseServiceImpl(httpClient, crashLogger)
+                val connectivity = Connectivity {}
+                synchronizationStatusProvider = IOSSynchronizationStatusProvider(
+                    syncService = syncService,
+                    authenticator = authenticator,
+                    purchaseService = purchaseService,
+                    httpClient = httpClient,
+                    wdb = WorkDatabase.createInstance(getDatabaseBuilder("work.sqlite")),
+                    syncPreferenceAccessor = syncPreferences,
+                    appPreferenceAccessor = appPreferences,
+                    dashboardStorage = dashboardStorage,
+                    widgetHelper = widgetHelper,
+                    fileManager = fileManager,
+                    appServices = appService,
+                    connectivity = connectivity,
+                    platform = platform,
+                    crashLogger = crashLogger,
+                    appAnalytics = appAnalytics
+                )
+                synchronizationStatusProvider.singleAutoLaunch(false).join()
+                print("IOSBackgroundRunners.runScheduledTransactions() - run sync end before schedule notifications")
+            }
+            var shouldRerunSync = false
             ScheduledTransactionProcessor(
                 database,
                 memoProcessor,
@@ -73,7 +179,14 @@ fun runScheduledTransactions() {
                 permissionsController,
                 platform,
                 transactionPreferences
-            ).process(null)
+            ).process(null, { shouldRerunSync = true })
+            if (shouldRerunSync) {
+                synchronizationStatusProvider?.let {
+                    print("IOSBackgroundRunners.runScheduledTransactions() - run sync after schedule notifications")
+                    it.singleAutoLaunch(false).join()
+                    print("IOSBackgroundRunners.runScheduledTransactions() - run sync end after schedule notifications")
+                }
+            }
         }
     } catch (ex: Throwable) {
         crashLogger.logError(ex, "IOSBackgroundRunners.runScheduledTransactions")
