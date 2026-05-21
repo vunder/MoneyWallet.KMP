@@ -5,7 +5,6 @@ import platform.Foundation.NSThread
 import ru.alexeystarchikov.moneywallet.application.AppTracker
 import ru.alexeystarchikov.moneywallet.helpers.DeviceProperties
 import ru.alexeystarchikov.moneywallet.helpers.buildDescription
-import ru.alexeystarchikov.moneywallet.helpers.filterAndTruncateProperties
 import ru.alexeystarchikov.moneywallet.helpers.logResponse
 import ru.alexeystarchikov.moneywallet.helpers.logThrowable
 import ru.alexeystarchikov.moneywallet.helpers.prepareThrowableProperties
@@ -15,7 +14,7 @@ internal class IOSCrashLogger : CrashLogger {
         val properties = (props ?: emptyMap()).toMutableMap()
         properties["stacktrace"] = NSThread.callStackSymbols.joinToString("\n") { it.toString() }
         properties["source"] = source
-        AppTracker.trackEventWithMeasure("debug_event", filterAndTruncateProperties(properties))
+        AppTracker.trackEventWithMeasure("debug_event", properties)
     }
 
     override fun logError(throwable: Throwable, properties: MutableMap<String, String>) {
@@ -29,11 +28,11 @@ internal class IOSCrashLogger : CrashLogger {
 
         AppTracker.trackEventWithMeasure(
             "exception_details",
-            filterAndTruncateProperties(properties)
+            properties
         )
         AppTracker.trackErrorWithMeasure(
             throwable,
-            filterAndTruncateProperties(properties),
+            properties,
             buildDescription(throwable, properties)
         )
     }

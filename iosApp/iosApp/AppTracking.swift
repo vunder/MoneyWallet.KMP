@@ -8,16 +8,7 @@ func registerAppTracking() {
     }
 
     MainViewControllerKt.nsUncaughtExceptionHandler = { (exception: NSException, attributes: [String: String]) -> Void in
-        var attrs: [String: AttributeValue] = [:]
-        for (key, original) in attributes {
-            let value: String
-            if original.count > 254 {
-                value = String(original.prefix(254))
-            } else {
-                value = original
-            }
-            attrs[key] = AttributeValue.string(value)
-        }
+        var attrs = createAttributes(attributes: attributes)
         Measure.trackException(exception, attributes: attrs, collectStackTraces: true)
     }
     AppTracker.shared.setMeasureStop(callback: {
@@ -71,52 +62,25 @@ func registerAppTracking() {
         // }
     })
     AppTracker.shared.setTrackEventWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
-        var attrs: [String: AttributeValue] = [:]
-        for (key, original) in attributes {
-            let value: String
-            if original.count > 254 {
-                value = String(original.prefix(254))
-            } else {
-                value = original
-            }
-            attrs[key] = AttributeValue.string(value)
-        }
+        let attrs = createAttributes(attributes: attributes)
         Measure.trackEvent(
             name: name,
             attributes: attrs
         )
     })
     AppTracker.shared.setTrackErrorWithMeasure(callback: { (error: KotlinThrowable, attributes: [String: String], description: String) -> Void in
-        var attrs: [String: AttributeValue] = [:]
-        for (key, original) in attributes {
-            let value: String
-            if original.count > 254 {
-                value = String(original.prefix(254))
-            } else {
-                value = original
-            }
-            attrs[key] = AttributeValue.string(value)
-        }
+        let attrs = createAttributes(attributes: attributes)
         Measure.trackError(
             error.asError(),
             attributes: attrs,
             collectStackTraces: true
         )
-        Measure.trackBugReport(description: description, attributes: attrs)
+        Measure.trackBugReport(description: description, attachments: createAttributeAttachments(attributes: attributes), attributes: attrs)
         Measure.trackException(NSException(name: NSExceptionName(error.message ?? "exception"), reason: error.description()), attributes: attrs, collectStackTraces: true)
     })
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         print("TrackScreenWithMeasure \(name)")
-        var attrs: [String: AttributeValue] = [:]
-        for (key, original) in attributes {
-            let value: String
-            if original.count > 254 {
-                value = String(original.prefix(254))
-            } else {
-                value = original
-            }
-            attrs[key] = AttributeValue.string(value)
-        }
+        let attrs = createAttributes(attributes: attributes)
         Measure.trackScreenView(name, attributes: attrs)
     })
     AppTracker.shared.setCreateSpan(callback: { (name: String) -> TraceSpan in
@@ -165,5 +129,29 @@ private class IOSSpan: TraceSpan {
 
     func setAttribute(key: String, value: String) {
         s.setAttribute(key, value: value)
+    }
+}
+
+private func createAttributes(attributes: [String: String]) -> [String: AttributeValue] {
+    var attrs: [String: AttributeValue] = [:]
+    for (key, original) in attributes {
+        let value: String
+        if original.count > 255 {
+            value = String(original.prefix(255))
+        } else {
+            value = original
+        }
+        attrs[key] = AttributeValue.string(value)
+    }
+    return attrs
+}
+
+private func createAttributeAttachments(attributes: [String: String]) -> [MsrAttachment] {
+    do {
+        let data = try JSONSerialization.data(withJSONObject: attributes, options: [])
+        let attachment = MsrAttachment(name: "attributes", type: AttachmentType.layoutSnapshotJson, size: Int64(data.count), id: UUID().uuidString, bytes: data)
+        return [attachment]
+    } catch {
+        return []
     }
 }
