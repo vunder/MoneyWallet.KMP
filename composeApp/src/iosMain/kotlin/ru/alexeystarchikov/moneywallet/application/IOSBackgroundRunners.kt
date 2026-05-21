@@ -169,6 +169,7 @@ fun runScheduledTransactions() {
                 synchronizationStatusProvider.singleAutoLaunch(false).join()
                 print("IOSBackgroundRunners.runScheduledTransactions() - run sync end before schedule notifications")
             }
+            var shouldRerunSync = false
             ScheduledTransactionProcessor(
                 database,
                 memoProcessor,
@@ -178,11 +179,13 @@ fun runScheduledTransactions() {
                 permissionsController,
                 platform,
                 transactionPreferences
-            ).process(null)
-            synchronizationStatusProvider?.let {
-                print("IOSBackgroundRunners.runScheduledTransactions() - run sync after schedule notifications")
-                it.singleAutoLaunch(false).join()
-                print("IOSBackgroundRunners.runScheduledTransactions() - run sync end after schedule notifications")
+            ).process(null, { shouldRerunSync = true })
+            if (shouldRerunSync) {
+                synchronizationStatusProvider?.let {
+                    print("IOSBackgroundRunners.runScheduledTransactions() - run sync after schedule notifications")
+                    it.singleAutoLaunch(false).join()
+                    print("IOSBackgroundRunners.runScheduledTransactions() - run sync end after schedule notifications")
+                }
             }
         }
     } catch (ex: Throwable) {
