@@ -63,11 +63,6 @@ internal fun buildDescription(throwable: Throwable, properties: Map<String, Stri
         }
     }
 
-internal fun filterAndTruncateProperties(properties: Map<String, String>): Map<String, String> =
-    properties.filter { it.value.isNotBlank() }.mapValues {
-        if (it.value.length > 256) it.value.substring(0..255) else it.value
-    }
-
 internal fun MutableMap<String, String>.prepareThrowableProperties(throwable: Throwable) {
     DeviceProperties.fill(this)
     this["message"] = throwable.message ?: ""
