@@ -115,7 +115,7 @@ fun ReportViewScreen(
         val reportCalculationProgress by viewModel.progress.collectAsState()
 
         Box(
-            modifier = Modifier//.padding(innerPaddings)
+            modifier = Modifier.padding(innerPaddings)
         ) {
             if (reportCalculationProgress != null) {
                 LinearProgressIndicator(
