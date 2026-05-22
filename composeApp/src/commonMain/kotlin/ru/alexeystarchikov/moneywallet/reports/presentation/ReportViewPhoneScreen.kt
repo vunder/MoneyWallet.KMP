@@ -47,7 +47,7 @@ fun ReportViewPhoneScreen(
         ReportViewScreen(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPaddings),
+                .padding(top = innerPaddings.calculateTopPadding()),
             viewModel = reportViewModel,
             onReportTransactionsClick = onReportTransactions
         )
