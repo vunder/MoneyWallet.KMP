@@ -261,7 +261,8 @@ actual val cloudBackupModule = module {
         TokenRefreshWorker(
             context = get(),
             workerParams = get(),
-            wrapper = get(named("GenericCloudStorageAuthenticator"))
+            wrapper = get(named("GenericCloudStorageAuthenticator")),
+            crashLogger = get()
         )
     }
 }
