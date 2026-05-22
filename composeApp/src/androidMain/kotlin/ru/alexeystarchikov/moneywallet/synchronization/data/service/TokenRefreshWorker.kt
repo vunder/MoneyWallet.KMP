@@ -6,6 +6,7 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -15,6 +16,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -24,14 +26,19 @@ import kotlin.time.Duration.Companion.seconds
 class TokenRefreshWorker(
     context: Context,
     workerParams: WorkerParameters,
-    private val wrapper: AuthLayerWrapper
+    private val wrapper: AuthLayerWrapper,
+    private val crashLogger: CrashLogger
 ) : CoroutineWorker(context, workerParams) {
     override suspend fun doWork(): Result {
         if (!wrapper.initialize()) {
             Log.d("TokenRefreshWorker", "starting sign-in scope")
             val channel = Channel<AuthState>()
             val job = Job()
-            val scope = CoroutineScope(Dispatchers.IO + job)
+            val handler = CoroutineExceptionHandler { context, throwable ->
+                println("CoroutineExceptionHandler got $throwable")
+                crashLogger.logError(throwable, "TokenRefreshWorker.CoroutineExceptionHandler")
+            }
+            val scope = CoroutineScope(Dispatchers.IO + job + handler)
             scope.launch {
                 wrapper.state
                     .onEach { Log.d("TokenRefreshWorker", "wrapper.state=$it") }

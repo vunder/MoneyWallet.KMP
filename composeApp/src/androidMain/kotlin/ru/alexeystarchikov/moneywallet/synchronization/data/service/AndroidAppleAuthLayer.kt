@@ -221,6 +221,8 @@ class AndroidAppleAuthLayer(
         storedUserId = sub
         saveCredentials(idToken, sub, tokenResponse.refreshToken)
         commitState(AuthState.SignedIn)
+        Log.d("AndroidAppleAuthLayer", "Launching token refresh worker")
+        TokenRefreshWorker.launchPeriodically(context)
     }
 
     override suspend fun getTokenExpiration(): LocalDateTime? {
@@ -245,6 +247,8 @@ class AndroidAppleAuthLayer(
         onTokenExpired()
         commitState(AuthState.SignedOut)
         emit(true)
+        Log.d("AndroidAppleAuthLayer", "Stopping token refresh worker")
+        TokenRefreshWorker.cancel(context)
     }
 
     private suspend fun saveCredentials(token: String, userId: String, refreshToken: String?) {
