@@ -95,14 +95,14 @@ android {
             isDefault = true
             dimension = "store"
             val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
-            val measureApiKey = project.properties["MEASURE_GOOGLE_API_KEY"] as String
+            val measureApiKey = (project.properties["MEASURE_GOOGLE_API_KEY"] as String).trim()
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
             resValue("string", "measure_api_key", measureApiKey)
         }
         create("huawei") {
             dimension = "store"
-            val measureApiKey = project.properties["MEASURE_HUAWEI_API_KEY"] as String
+            val measureApiKey = (project.properties["MEASURE_HUAWEI_API_KEY"] as String).trim()
             resValue("string", "measure_api_key", measureApiKey)
         }
         create("rustore") {
@@ -110,7 +110,7 @@ android {
             val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
             val consoleApplicationId =
                 project.properties["RU_STORE_CONSOLE_APPLICATION_ID"] as String
-            val measureApiKey = project.properties["MEASURE_RUSTORE_API_KEY"] as String
+            val measureApiKey = (project.properties["MEASURE_RUSTORE_API_KEY"] as String).trim()
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
             resValue("string", "CONSOLE_APPLICATION_ID", consoleApplicationId)
