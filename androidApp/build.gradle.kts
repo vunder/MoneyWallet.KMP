@@ -91,11 +91,10 @@ android {
 
     flavorDimensions += "store"
     productFlavors {
-        val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
-
         create("google") {
             isDefault = true
             dimension = "store"
+            val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
             val measureApiKey = project.properties["MEASURE_GOOGLE_API_KEY"] as String
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
@@ -108,6 +107,7 @@ android {
         }
         create("rustore") {
             dimension = "store"
+            val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
             val consoleApplicationId =
                 project.properties["RU_STORE_CONSOLE_APPLICATION_ID"] as String
             val measureApiKey = project.properties["MEASURE_RUSTORE_API_KEY"] as String
