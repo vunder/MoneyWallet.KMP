@@ -1,5 +1,5 @@
 [versions]
-agp = "9.2.0"
+agp = "9.2.1"
 # Android
 android-compileSdk = "37"
 android-minSdk = "26"
@@ -48,7 +48,7 @@ jxmapviewer2 = "2.8.1"
 jSystemThemeDetector = "3.6"
 
 # KMP
-kotlin = "2.3.20"
+kotlin = "2.3.21"
 kotlin-ksp = "2.3.6"
 serialization = "1.11.0"
 
