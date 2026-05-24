@@ -15,7 +15,6 @@ import java.awt.Desktop
 import java.io.File
 import java.lang.management.ManagementFactory
 import java.net.URI
-import java.net.URLEncoder
 import kotlin.system.exitProcess
 
 class JVMAppServices : AppServices {
@@ -59,7 +58,10 @@ class JVMAppServices : AppServices {
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
         CoroutineScope(Dispatchers.Main).launch {
-            FileKit.openFileSaver(Path(fullPath).name)?.let { file ->
+            FileKit.openFileSaver(
+                suggestedName = Path(fullPath).name,
+                defaultExtension = null
+            )?.let { file ->
                 SystemFileSystem.atomicMove(Path(fullPath), Path(file.file.absolutePath))
             }
         }
