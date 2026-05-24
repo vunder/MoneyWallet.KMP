@@ -229,7 +229,7 @@ fun DashboardContent(
                 .padding(16.dp),
             state = lazyListState
         ) {
-            item {
+            item(key = 1) {
                 CardsContent(
                     state = valuesState,
                     format = format,
@@ -238,7 +238,7 @@ fun DashboardContent(
             }
 
             if (schedules.isNotEmpty()) {
-                item {
+                item(key = 2) {
                     Spacer(Modifier.size(8.dp))
                     Text(
                         modifier = Modifier
@@ -266,7 +266,7 @@ fun DashboardContent(
             }
 
             if (budgets.isNotEmpty()) {
-                item {
+                item(key = 3) {
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()

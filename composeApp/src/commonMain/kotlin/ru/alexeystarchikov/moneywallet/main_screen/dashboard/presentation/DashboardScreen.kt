@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -29,14 +30,14 @@ fun DashboardScreen(
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit
 ) {
-    val budgets by budgetsViewModel.budgets.collectAsStateWithLifecycle()
+    val budgets by budgetsViewModel.budgets.collectAsState()
     val filteredBudgets = remember(budgets) {
         val factor = BigDecimal.fromDouble(0.7)
         budgets
             .filter { it.balance.abs() > it.limit.abs() * factor }
             .toImmutableList()
     }
-    val schedules by scheduleViewModel.schedules.collectAsStateWithLifecycle()
+    val schedules by scheduleViewModel.schedules.collectAsState()
     val filteredSchedules = remember(schedules) {
         val calendar = currentLocalDateTime().date
             .plus(3, DateTimeUnit.DAY)
@@ -45,9 +46,8 @@ fun DashboardScreen(
             .filter { it.date.value < calendar }
             .toImmutableList()
     }
-    val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
-    val noAccounts =
-        dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
+    val dashboardValues = dashboardViewModel.totalValues.collectAsState()
+    val noAccounts = dashboardViewModel.noAccountsFlow.collectAsState(initial = true)
 
     DashboardContent(
         valuesState = dashboardValues,

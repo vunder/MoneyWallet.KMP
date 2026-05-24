@@ -1,2 +1,3 @@
 Added Apple sign-in
+Fixed animations on dashboard screen
 Small fixes

@@ -103,12 +103,11 @@ class DashboardViewModel(
     val totalValues = _initialDashboardState
         .flatMapLatest { state ->
             dashboardStorage.data
-                .map {
+                .onEach {
                     if (it == null) {
                         Log.d("DashboardViewModel", "null total values: triggering updates")
                         updateValues(forceUpdate = true)
                     }
-                    it
                 }
                 .filterNotNull()
                 .runningFold(
