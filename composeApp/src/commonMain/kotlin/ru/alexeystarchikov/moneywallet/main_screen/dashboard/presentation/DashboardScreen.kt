@@ -30,14 +30,14 @@ fun DashboardScreen(
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit
 ) {
-    val budgets by budgetsViewModel.budgets.collectAsState()
+    val budgets by budgetsViewModel.budgets.collectAsStateWithLifecycle()
     val filteredBudgets = remember(budgets) {
         val factor = BigDecimal.fromDouble(0.7)
         budgets
             .filter { it.balance.abs() > it.limit.abs() * factor }
             .toImmutableList()
     }
-    val schedules by scheduleViewModel.schedules.collectAsState()
+    val schedules by scheduleViewModel.schedules.collectAsStateWithLifecycle()
     val filteredSchedules = remember(schedules) {
         val calendar = currentLocalDateTime().date
             .plus(3, DateTimeUnit.DAY)
@@ -46,8 +46,9 @@ fun DashboardScreen(
             .filter { it.date.value < calendar }
             .toImmutableList()
     }
-    val dashboardValues = dashboardViewModel.totalValues.collectAsState()
-    val noAccounts = dashboardViewModel.noAccountsFlow.collectAsState(initial = true)
+    val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
+    val noAccounts =
+        dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
 
     DashboardContent(
         valuesState = dashboardValues,
