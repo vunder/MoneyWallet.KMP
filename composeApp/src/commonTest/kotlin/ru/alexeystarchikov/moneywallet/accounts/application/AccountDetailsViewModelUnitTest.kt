@@ -261,7 +261,8 @@ class AccountDetailsViewModelUnitTest {
     fun `accountFlow should be re-triggered on SqlTableNotification with 'Account'`() = runTest {
         val accountId = Uuid.random()
         savedStateHandleMock["accountId"] = accountId.asString()
-        everySuspend { accountDaoMock.get(any()) } returns Account(accountId, "Some account")
+        every { accountDaoMock.getLive(any()) } returns flowOf(Account(accountId, "Some account"))
+        every { currencyDaoMock.observeAll() } returns flowOf(listOf(Currency.UNKNOWN))
         everySuspend { accountDaoMock.getBalance(any()) } returns BigDecimal.zero()
         everySuspend {
             accountUiModelFactoryMock.create(
