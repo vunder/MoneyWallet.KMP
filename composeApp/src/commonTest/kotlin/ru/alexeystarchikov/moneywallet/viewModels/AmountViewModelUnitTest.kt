@@ -131,7 +131,7 @@ class AmountViewModelUnitTest {
         sut.back()
         sut.back()
         sut.back()
-        assertEquals(12.0, sut.getCurrentNumber().toDouble(), 0.0)
+        assertEquals(123.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -149,7 +149,7 @@ class AmountViewModelUnitTest {
         sut.back()
         sut.back()
         sut.inputNumber("1")
-        assertEquals(121.0, sut.getCurrentNumber().toDouble(), 0.0)
+        assertEquals(1231.0, sut.getCurrentNumber().toDouble(), 0.0)
     }
 
     @Test
@@ -462,6 +462,56 @@ class AmountViewModelUnitTest {
         sut.inputNumber("1")
         sut.inputNumber("7")
         assertEquals(0.17, sut.getCurrentNumber().toDouble(), 1e-2)
+    }
+
+    @Test
+    fun `separator should be visible after integer input`() = runTest {
+        sut.setup(BigDecimal.ZERO, 2, false)
+        sut.inputNumber("1")
+        sut.inputNumber("0")
+        sut.inputNumber("0")
+
+        sut.separator()
+
+        val currentValue = sut.currentNumber.first()
+        assertTrue(
+            currentValue == "100." || currentValue == "100,",
+            "Unexpected value: $currentValue"
+        )
+    }
+
+    @Test
+    fun `backspace should remove only trailing separator`() = runTest {
+        sut.setup(BigDecimal.ZERO, 2, false)
+        sut.inputNumber("1")
+        sut.inputNumber("0")
+        sut.inputNumber("0")
+        sut.separator()
+
+        sut.back()
+
+        assertEquals(BigDecimal.fromInt(100), sut.getCurrentNumber())
+        assertEquals("100", sut.currentNumber.first())
+    }
+
+    @Test
+    fun `setup integer should not show separator until typed`() = runTest {
+        sut.setup(BigDecimal.fromInt(100), 2, false)
+
+        val setupValue = sut.currentNumber.first()
+        assertEquals(100.0, sut.getCurrentNumber().toDouble(), 0.0)
+        assertTrue(!setupValue.endsWith('.') && !setupValue.endsWith(','), "Unexpected value: $setupValue")
+    }
+
+    @Test
+    fun `backspace should clear separator when value is zero`() = runTest {
+        sut.setup(BigDecimal.ZERO, 2, false)
+        sut.separator()
+
+        sut.back()
+
+        assertEquals("0", sut.currentNumber.first())
+        assertEquals(false, savedStateHandleMock["has-decimal-separator"])
     }
 
     @Test

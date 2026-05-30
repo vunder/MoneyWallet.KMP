@@ -26,9 +26,14 @@ class AmountViewModel(
     private val _currentNumber = savedStateHandle.getStateFlow("current-number", "")
     val currentNumber = combine(
         _currentNumber,
-        savedStateHandle.getStateFlow("decimal-points", 0)
-    ) { number, precision ->
-        number.convertToBigDecimal().toDouble().format(precision)
+        savedStateHandle.getStateFlow("decimal-points", 0),
+        savedStateHandle.getStateFlow("has-decimal-separator", false)
+    ) { number, decimalPoints, hasDecimalSeparator ->
+        val formattedNumber = number.convertToBigDecimal().toDouble().format(decimalPoints)
+        if (hasDecimalSeparator && decimalPoints == 0)
+            "$formattedNumber${getDecimalSeparator()}"
+        else
+            formattedNumber
     }
 
     val history = savedStateHandle.getStateFlow("history", "")
@@ -58,6 +63,11 @@ class AmountViewModel(
     }
 
     private fun getDecimalPoints(): Int = savedStateHandle.get<Int>("decimal-points") ?: 0
+
+    private fun getDecimalSeparator(): Char {
+        val sample = 1.1.format(1)
+        return sample.firstOrNull { !it.isDigit() } ?: '.'
+    }
 
     // Is the current number > 1. Otherwise, it is between 0..1
     private fun isGreaterThenOne(): Boolean =
@@ -192,15 +202,18 @@ class AmountViewModel(
     fun back() {
         val hasOperation = getOperation().isNotBlank()
         val digits = getDigits()
-        if ((isNewInput() && hasOperation) || digits == 0)
+        if (isNewInput() && hasOperation)
+            return
+
+        if (digits == 0 && !hasDecimalSeparator())
             return
 
         setNewInput(false)
-        setDigits(digits - 1)
         var current = getCurrentNumber()
         if (hasDecimalSeparator()) {
             var fraction = getDecimalPoints()
             if (fraction > 0) {
+                setDigits(digits - 1)
                 var exponent = digits - 1 - (fraction--).toLong()
                 if (!isGreaterThenOne())
                     exponent = -exponent.absoluteValue
@@ -210,10 +223,13 @@ class AmountViewModel(
                 )
                 setDecimalPoints(fraction, current.abs() > BigDecimal.ONE)
             } else {
-                current = BigDecimal.fromBigInteger(current.significand.divide(BigInteger.TEN))
                 setHasDecimalSeparator(false)
+                setDecimalPoints(0, current.abs() > BigDecimal.ONE)
+                setCurrentNumber(current)
+                return
             }
         } else {
+            setDigits(digits - 1)
             current = BigDecimal.fromBigInteger(current.significand.divide(BigInteger.TEN))
         }
         setCurrentNumber(current)
