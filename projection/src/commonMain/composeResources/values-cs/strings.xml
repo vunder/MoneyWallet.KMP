@@ -4,4 +4,8 @@
     <string name="projection_years">%1$d roky(let)</string>
     <string name="projection_scheduled_balance">Plánovaný zůstatek</string>
     <string name="projection_total">Celkem</string>
+    <string name="projection_budgets">Rozpočty</string>
+    <string name="projection_budget_type_weekly">tydenni</string>
+    <string name="projection_budget_type_monthly">mesicni</string>
+    <string name="projection_budget_type_yearly">rocni</string>
 </resources>

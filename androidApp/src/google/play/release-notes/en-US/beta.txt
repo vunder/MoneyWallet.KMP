@@ -1,3 +1,4 @@
 Added Apple sign-in
+Projection now includes budgets in monthly spending
 Fixed animations on Dashboard screen
 Small fixes

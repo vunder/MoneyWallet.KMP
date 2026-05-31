@@ -1,3 +1,4 @@
 Added Apple sign-in
+Projekce nyní zahrnuje rozpocty do mesicnich vydaju
 Fixed animations on dashboard screen
 Small fixes

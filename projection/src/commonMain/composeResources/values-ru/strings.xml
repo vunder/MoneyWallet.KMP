@@ -5,4 +5,8 @@
     <string name="projection_years">%1$d года(лет)</string>
     <string name="projection_scheduled_balance">Баланс по плану</string>
     <string name="projection_total">Итого</string>
+    <string name="projection_budgets">Бюджеты</string>
+    <string name="projection_budget_type_weekly">недельный</string>
+    <string name="projection_budget_type_monthly">месячный</string>
+    <string name="projection_budget_type_yearly">годовой</string>
 </resources>

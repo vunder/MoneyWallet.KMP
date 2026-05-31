@@ -5,21 +5,31 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import moneywallet.projection.generated.resources.Res
 import moneywallet.projection.generated.resources.projection
+import moneywallet.projection.generated.resources.projection_budgets
+import moneywallet.projection.generated.resources.projection_budget_type_monthly
+import moneywallet.projection.generated.resources.projection_budget_type_weekly
+import moneywallet.projection.generated.resources.projection_budget_type_yearly
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionSummaryModel
 
@@ -90,6 +100,43 @@ fun ProjectionScreen(
                         balance = item.balance
                     )
                 }
+                item {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 8.dp, vertical = 10.dp)
+                    ) {
+                        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                            Text(
+                                text = stringResource(Res.string.projection_budgets),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = group.budgetAmount,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
+                        group.budgetContributions.forEach { budget ->
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(start = 16.dp, top = 4.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween
+                            ) {
+                                Text(
+                                    text = "${budget.name} [${budgetTypeLabel(budget.type)}]" +
+                                            if (budget.limitAmount != null) " ${budget.limitAmount}" else "",
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                                Text(
+                                    text = budget.amount,
+                                    style = MaterialTheme.typography.bodySmall
+                                )
+                            }
+                        }
+                    }
+                }
             }
             if (summary != ProjectionSummaryModel.EMPTY) {
                 item {
@@ -104,4 +151,11 @@ fun ProjectionScreen(
             }
         }
     }
+}
+
+@Composable
+private fun budgetTypeLabel(type: BudgetType): String = when (type) {
+    BudgetType.Weekly -> stringResource(Res.string.projection_budget_type_weekly)
+    BudgetType.Monthly -> stringResource(Res.string.projection_budget_type_monthly)
+    BudgetType.Yearly -> stringResource(Res.string.projection_budget_type_yearly)
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.room.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -40,10 +41,13 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
+import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionBudgetContribution
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionGroup
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionSummaryModel
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionTransactionUiModel
@@ -73,19 +77,22 @@ class ProjectionViewModel(
         count
     }
 
-    private val _schedules = _monthsCountFlow
+    private val _projectionData = _monthsCountFlow
         .flatMapLatest { months ->
-            database.scheduledTransactionDao
-                .getProjectionFlow()
-                .map { months to it }
+            combine(
+                database.scheduledTransactionDao.getProjectionFlow(),
+                database.budgetDao.allObservable
+            ) { schedules, budgets ->
+                Triple(months, schedules, budgets)
+            }
         }
-        .map { (monthsCount, items) ->
+        .map { (monthsCount, items, budgets) ->
             val maxDate = timeService.getLocalDate().let {
                 LocalDate(it.year, it.month, 1)
                     .plus(monthsCount, DateTimeUnit.MONTH)
                     .atTime(0, 0)
             }
-            expandProjection(items, maxDate)
+            expandProjection(items, maxDate) to budgets
         }
 
     private suspend fun expandProjection(
@@ -140,7 +147,10 @@ class ProjectionViewModel(
         return forecast
     }
 
-    private suspend fun getProjectedTransactions(scheduledTransactions: List<ScheduleDetails>): List<Pair<ProjectionGroup, List<ProjectionTransactionUiModel>>> {
+    private suspend fun getProjectedTransactions(
+        scheduledTransactions: List<ScheduleDetails>,
+        budgets: List<Budget>
+    ): List<Pair<ProjectionGroup, List<ProjectionTransactionUiModel>>> {
         val dateFormat = transactionPreferenceAccessor.dateFormatFlow.first().let { fmt ->
             LocalDateTime.Format { byUnicodePattern(fmt) }
         }
@@ -209,6 +219,22 @@ class ProjectionViewModel(
             .sortedBy { it.transaction.nextPayDate }
             .groupBy { x -> groupingDateFormat.format(x.transaction.nextPayDate) }
             .map { group ->
+                val monthBudgetBreakdown = ProjectionBudgetCalculator.getMonthlyBudgetBreakdown(
+                    budgets = budgets,
+                    monthDate = group.value[0].transaction.nextPayDate
+                )
+                val monthBudgetAmount = monthBudgetBreakdown.sumBigDecimal { it.amount }
+                val budgetContributions = monthBudgetBreakdown.map {
+                    ProjectionBudgetContribution(
+                        name = it.name,
+                        type = it.type,
+                        amount = it.amount.formatWith(platform, mainCurrency, preserveDecimals),
+                        limitAmount = if (it.type == BudgetType.Monthly)
+                            null
+                        else
+                            it.limitAmount.formatWith(platform, mainCurrency, preserveDecimals)
+                    )
+                }
                 val projectionTransactions = group.value.map { item ->
                     val nextDate = item.transaction.date.date.plus(1, DateTimeUnit.DAY).atTime(0, 0)
                     val itemBalanceDifference =
@@ -275,15 +301,20 @@ class ProjectionViewModel(
                 }
                 val projectionGroup = ProjectionGroup(
                     monthTitle = groupDateFormat.format(group.value[0].transaction.nextPayDate),
-                    amount = groupAmount.formatWith(platform, mainCurrency, preserveDecimals),
+                    amount = groupAmount
+                        .add(monthBudgetAmount)
+                        .formatWith(platform, mainCurrency, preserveDecimals),
+                    budgetAmount = monthBudgetAmount
+                        .formatWith(platform, mainCurrency, preserveDecimals),
+                    budgetContributions = budgetContributions,
                     balance = balance.formatWith(platform, mainCurrency, preserveDecimals)
                 )
                 projectionGroup to projectionTransactions
             }
     }
 
-    val summary = _schedules
-        .map { getSummary(it) }
+    val summary = _projectionData
+        .map { (schedules, _) -> getSummary(schedules) }
 
     private suspend fun getSummary(scheduledTransactions: List<ScheduleDetails>): ProjectionSummaryModel {
         val balanceQuery = "SELECT total(Amount * (" +
@@ -331,10 +362,10 @@ class ProjectionViewModel(
         )
     }
 
-    val uiState = _schedules
-        .map {
-            val summary = getSummary(it)
-            val projection = getProjectedTransactions(it)
+    val uiState = _projectionData
+        .map { (schedules, budgets) ->
+            val summary = getSummary(schedules)
+            val projection = getProjectedTransactions(schedules, budgets)
             summary to projection
         }
 }
