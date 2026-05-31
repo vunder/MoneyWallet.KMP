@@ -96,7 +96,7 @@ kotlinx-resources = "0.15.0"
 
 # Plugins
 spmForKmp = "1.9.2"
-stability-analyzer = "0.7.5"
+stability-analyzer = "0.8.0"
 gradle-versions = "0.54.0"
 
 

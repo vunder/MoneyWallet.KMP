@@ -219,9 +219,11 @@ class ProjectionViewModel(
             .sortedBy { it.transaction.nextPayDate }
             .groupBy { x -> groupingDateFormat.format(x.transaction.nextPayDate) }
             .map { group ->
+                val currentDate = timeService.getLocalDate()
                 val monthBudgetBreakdown = ProjectionBudgetCalculator.getMonthlyBudgetBreakdown(
                     budgets = budgets,
-                    monthDate = group.value[0].transaction.nextPayDate
+                    monthDate = group.value[0].transaction.nextPayDate,
+                    currentDate = currentDate
                 )
                 val monthBudgetAmount = monthBudgetBreakdown.sumBigDecimal { it.amount }
                 val budgetContributions = monthBudgetBreakdown.map {

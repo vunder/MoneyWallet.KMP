@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.projection.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
@@ -18,25 +19,63 @@ internal object ProjectionBudgetCalculator {
 
     fun getMonthlyBudgetAmount(
         budgets: List<Budget>,
-        monthDate: LocalDateTime
-    ): BigDecimal = getMonthlyBudgetBreakdown(budgets, monthDate).sumBigDecimal { it.amount }
+        monthDate: LocalDateTime,
+        currentDate: LocalDate
+    ): BigDecimal =
+        getMonthlyBudgetBreakdown(budgets, monthDate, currentDate).sumBigDecimal { it.amount }
 
     fun getMonthlyBudgetBreakdown(
         budgets: List<Budget>,
-        monthDate: LocalDateTime
+        monthDate: LocalDateTime,
+        currentDate: LocalDate
     ): List<BudgetContributionAmount> {
+        val monthStart = LocalDate(monthDate.year, monthDate.month, 1)
+        val currentMonthStart = LocalDate(currentDate.year, currentDate.month, 1)
+        if (monthStart < currentMonthStart) {
+            return emptyList()
+        }
+
+        val isCurrentMonth = monthStart == currentMonthStart
         val daysInMonth = monthDate.daysInMonth()
         val weeksInMonth = (daysInMonth + 6) / 7
-        return budgets.map {
-            val amount = when (it.type) {
-                BudgetType.Monthly -> it.limit
-                BudgetType.Yearly -> it.limit.divide(
-                    BigDecimal.fromInt(12),
-                    BigDecimalTypeConverter.DECIMAL_MODE
-                )
+        val remainingWeeksInCurrentMonth = if (isCurrentMonth) {
+            val elapsedWeeks = (currentDate.day - 1) / 7
+            (weeksInMonth - elapsedWeeks).coerceAtLeast(0)
+        } else {
+            weeksInMonth
+        }
 
-                BudgetType.Weekly -> it.limit.multiply(BigDecimal.fromInt(weeksInMonth))
+        return budgets.map {
+            val amount = if (isCurrentMonth && it.balance != null) {
+                when (it.type) {
+                    BudgetType.Monthly -> {
+                        val value = it.limit.subtract(it.balance!!)
+                        if (value.isPositive && it.limit.isNegative)
+                            it.balance!!
+                        else
+                            value
+                    }
+
+                    BudgetType.Yearly -> it.balance!!
+                    BudgetType.Weekly -> it.balance!!
+                }
+            } else {
+                when (it.type) {
+                    BudgetType.Monthly -> it.limit
+                    BudgetType.Yearly -> it.limit.divide(
+                        BigDecimal.fromInt(12),
+                        BigDecimalTypeConverter.DECIMAL_MODE
+                    )
+
+                    BudgetType.Weekly ->
+                        it.limit.multiply(
+                            BigDecimal.fromInt(
+                                if (isCurrentMonth) remainingWeeksInCurrentMonth else weeksInMonth
+                            )
+                        )
+                }
             }
+
             BudgetContributionAmount(
                 name = it.name,
                 type = it.type,

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.projection.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.Budget
@@ -19,7 +20,8 @@ class ProjectionBudgetCalculatorUnitTest {
 
         val result = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
             budgets = listOf(budget),
-            monthDate = LocalDateTime(2026, 5, 1, 0, 0)
+            monthDate = LocalDateTime(2026, 5, 1, 0, 0),
+            currentDate = LocalDate(2026, 5, 1)
         )
 
         assertEquals(BigDecimal.fromInt(100), result)
@@ -35,7 +37,8 @@ class ProjectionBudgetCalculatorUnitTest {
 
         val result = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
             budgets = listOf(budget),
-            monthDate = LocalDateTime(2026, 5, 1, 0, 0)
+            monthDate = LocalDateTime(2026, 5, 1, 0, 0),
+            currentDate = LocalDate(2026, 5, 1)
         )
 
         assertEquals(BigDecimal.fromInt(100), result)
@@ -51,11 +54,13 @@ class ProjectionBudgetCalculatorUnitTest {
 
         val februaryResult = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
             budgets = listOf(budget),
-            monthDate = LocalDateTime(2026, 2, 1, 0, 0)
+            monthDate = LocalDateTime(2026, 2, 1, 0, 0),
+            currentDate = LocalDate(2026, 2, 1)
         )
         val marchResult = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
             budgets = listOf(budget),
-            monthDate = LocalDateTime(2026, 3, 1, 0, 0)
+            monthDate = LocalDateTime(2026, 3, 1, 0, 0),
+            currentDate = LocalDate(2026, 3, 1)
         )
 
         assertEquals(BigDecimal.fromInt(40), februaryResult)
@@ -82,9 +87,80 @@ class ProjectionBudgetCalculatorUnitTest {
 
         val result = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
             budgets = listOf(monthly, yearly, weekly),
-            monthDate = LocalDateTime(2026, 5, 1, 0, 0)
+            monthDate = LocalDateTime(2026, 5, 1, 0, 0),
+            currentDate = LocalDate(2026, 5, 1)
         )
 
         assertEquals(BigDecimal.fromInt(250), result)
+    }
+
+    @Test
+    fun `past months should not include budgets`() {
+        val budget = Budget(
+            id = emptyGuid(),
+            type = BudgetType.Monthly,
+            limit = BigDecimal.fromInt(100)
+        )
+
+        val result = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
+            budgets = listOf(budget),
+            monthDate = LocalDateTime(2026, 4, 1, 0, 0),
+            currentDate = LocalDate(2026, 5, 1)
+        )
+
+        assertEquals(BigDecimal.ZERO, result)
+    }
+
+    @Test
+    fun `current month monthly budget should use limit minus balance`() {
+        val budget = Budget(
+            id = emptyGuid(),
+            type = BudgetType.Monthly,
+            limit = BigDecimal.fromInt(100),
+            balance = BigDecimal.fromInt(30)
+        )
+
+        val result = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
+            budgets = listOf(budget),
+            monthDate = LocalDateTime(2026, 5, 1, 0, 0),
+            currentDate = LocalDate(2026, 5, 15)
+        )
+
+        assertEquals(BigDecimal.fromInt(70), result)
+    }
+
+    @Test
+    fun `current month overspend monthly budget should use balance`() {
+        val budget = Budget(
+            id = emptyGuid(),
+            type = BudgetType.Monthly,
+            limit = BigDecimal.fromInt(-100),
+            balance = BigDecimal.fromInt(-150)
+        )
+
+        val result = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
+            budgets = listOf(budget),
+            monthDate = LocalDateTime(2026, 5, 1, 0, 0),
+            currentDate = LocalDate(2026, 5, 15)
+        )
+
+        assertEquals(BigDecimal.fromInt(-150), result)
+    }
+
+    @Test
+    fun `current month weekly budget should ignore past weeks when balance is null`() {
+        val budget = Budget(
+            id = emptyGuid(),
+            type = BudgetType.Weekly,
+            limit = BigDecimal.fromInt(10)
+        )
+
+        val result = ProjectionBudgetCalculator.getMonthlyBudgetAmount(
+            budgets = listOf(budget),
+            monthDate = LocalDateTime(2026, 5, 1, 0, 0),
+            currentDate = LocalDate(2026, 5, 15)
+        )
+
+        assertEquals(BigDecimal.fromInt(30), result)
     }
 }

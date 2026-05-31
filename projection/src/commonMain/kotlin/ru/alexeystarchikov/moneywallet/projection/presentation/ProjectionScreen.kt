@@ -100,39 +100,44 @@ fun ProjectionScreen(
                         balance = item.balance
                     )
                 }
-                item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 8.dp, vertical = 10.dp)
-                    ) {
-                        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                            Text(
-                                text = stringResource(Res.string.projection_budgets),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = group.budgetAmount,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
-                        }
-                        group.budgetContributions.forEach { budget ->
+                if (group.budgetContributions.isNotEmpty()) {
+                    item {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 8.dp, vertical = 10.dp)
+                        ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 16.dp, top = 4.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
-                                    text = "${budget.name} [${budgetTypeLabel(budget.type)}]" +
-                                            if (budget.limitAmount != null) " ${budget.limitAmount}" else "",
-                                    style = MaterialTheme.typography.bodySmall
+                                    text = stringResource(Res.string.projection_budgets),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold
                                 )
                                 Text(
-                                    text = budget.amount,
-                                    style = MaterialTheme.typography.bodySmall
+                                    text = group.budgetAmount,
+                                    style = MaterialTheme.typography.bodyMedium
                                 )
+                            }
+                            group.budgetContributions.forEach { budget ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(start = 16.dp, top = 4.dp),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        text = "${budget.name} [${budgetTypeLabel(budget.type)}]" +
+                                                if (budget.limitAmount != null) " ${budget.limitAmount}" else "",
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                    Text(
+                                        text = budget.amount,
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
                             }
                         }
                     }
