@@ -3,18 +3,17 @@ package ru.alexeystarchikov.moneywallet.services
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
@@ -400,35 +399,49 @@ class DatabaseBackupProcessor(
     }
 
     private suspend fun initCloudStorage(): Boolean {
-        val channel = Channel<AuthState>()
-        if (!authenticator.initialize())
-            return false
-
-        val handler = CoroutineExceptionHandler { context, throwable ->
-            crashLogger.logError(throwable, "DatabaseBackupProcessor.CoroutineExceptionHandler")
-        }
-        val s = CoroutineScope(Dispatchers.IO + Job() + handler).launch {
-            authenticator.currentState.let { state ->
-                if (state.isDeterministic()) {
-                    channel.send(state)
-                    this.cancel()
-                }
-            }
+//        val channel = Channel<AuthState>()
+//        if (!authenticator.initialize())
+//            return false
+//
+//        val handler = CoroutineExceptionHandler { context, throwable ->
+//            crashLogger.logError(throwable, "DatabaseBackupProcessor.CoroutineExceptionHandler")
+//        }
+//        val s = CoroutineScope(Dispatchers.IO + Job() + handler).launch {
+//            authenticator.currentState.let { state ->
+//                if (state.isDeterministic()) {
+//                    channel.send(state)
+//                    this.cancel()
+//                }
+//            }
+//            authenticator.state
+//                .filter { it.isDeterministic() }
+//                .collect { state ->
+//                    channel.send(state)
+//                    this.cancel()
+//                }
+//        }
+//        val s1 = CoroutineScope(Dispatchers.IO + Job() + handler).launch {
+//            delay(10_000)
+//            s.cancelAndJoin()
+//        }
+//        val state = channel.receiveCatching()
+//        s1.cancelAndJoin()
+//        s.cancelAndJoin()
+//        return state.isSuccess && state.getOrNull() == AuthState.SignedIn && authenticator.authHeader.isNotBlank()
+        val channel = Channel<Boolean>()
+        authenticator.initialize()
+        CoroutineScope(Dispatchers.IO + Job()).launch {
             authenticator.state
                 .filter { it.isDeterministic() }
-                .collect { state ->
-                    channel.send(state)
-                    this.cancel()
+                .map { it == AuthState.SignedIn }
+                .take(1)
+                .catch {
+                    channel.send(false)
                 }
+                .collect { channel.send(it) }
         }
-        val s1 = CoroutineScope(Dispatchers.IO + Job() + handler).launch {
-            delay(10_000)
-            s.cancelAndJoin()
-        }
-        val state = channel.receiveCatching()
-        s1.cancelAndJoin()
-        s.cancelAndJoin()
-        return state.isSuccess && state.getOrNull() == AuthState.SignedIn && authenticator.authHeader.isNotBlank()
+
+        return channel.receive()
     }
 
     companion object {
