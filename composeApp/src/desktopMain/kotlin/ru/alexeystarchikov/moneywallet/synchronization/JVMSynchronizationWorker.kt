@@ -342,6 +342,7 @@ class JVMSynchronizationWorker(
                         licenseData.error ?: ""
                     )
                     finishWithError(wdb, work, "license", "license get error")
+                    licenseSpan.setAttribute("error-type", "license get error")
                 } else if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data.validity < Validity.Valid) {
                     licenseErrorNotification(
                         userId,
@@ -349,6 +350,7 @@ class JVMSynchronizationWorker(
                         licenseData.data.validity
                     )
                     finishWithError(wdb, work, "license", "license invalid")
+                    licenseSpan.setAttribute("error-type", "invalid license")
                 } else {
                     noLicenseErrorNotification(
                         userId,
@@ -356,7 +358,9 @@ class JVMSynchronizationWorker(
                         licenseData.statusCode != "404" && licenseData.statusCode != "NotFound"
                     )
                     finishWithError(wdb, work, "license", "license not found")
+                    finishWithError(wdb, work, "license", "license not found")
                 }
+                licenseSpan.setAttribute("error", licenseData.error ?: "")
                 licenseSpan.end(false)
                 topSpan.end(false)
 
@@ -1122,7 +1126,7 @@ class JVMSynchronizationWorker(
 //                )
 //            )
 //        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("No license"))
+        GlobalBus.post(ShowSnackbarMessageEvent("No license: $error"))
     }
 
     private fun licenseCheckErrorNotification(userId: String, error: String) {
@@ -1163,7 +1167,7 @@ class JVMSynchronizationWorker(
 //                )
 //            )
 //        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("License check error"))
+        GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
     }
 
     private fun networkErrorNotification(exception: Throwable) {
