@@ -4,6 +4,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Budget
@@ -46,19 +47,12 @@ internal object ProjectionBudgetCalculator {
         }
 
         return budgets.map {
-            val amount = if (isCurrentMonth && it.balance != null) {
-                when (it.type) {
-                    BudgetType.Monthly -> {
-                        val value = it.limit.subtract(it.balance!!)
-                        if (value.isPositive && it.limit.isNegative)
-                            it.balance!!
-                        else
-                            value
-                    }
-
-                    BudgetType.Yearly -> it.balance!!
-                    BudgetType.Weekly -> it.balance!!
-                }
+            val amount = if (isCurrentMonth && it.type == BudgetType.Monthly) {
+                val value = it.limit.subtract(it.balance ?: BigDecimal.zero())
+                if (value.isPositive && it.limit.isNegative)
+                    it.balance ?: BigDecimal.zero()
+                else
+                    value
             } else {
                 when (it.type) {
                     BudgetType.Monthly -> it.limit
