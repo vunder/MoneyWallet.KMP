@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -226,7 +226,9 @@ fun DashboardContent(
             modifier = Modifier
                 .fillMaxSize()
 //                .padding(innerPaddings)
-                .padding(16.dp),
+            ,
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             state = lazyListState
         ) {
             item(key = 1) {
@@ -239,11 +241,10 @@ fun DashboardContent(
 
             if (schedules.isNotEmpty()) {
                 item(key = 2) {
-                    Spacer(Modifier.size(8.dp))
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp)
+                            .padding(top = 8.dp)
                             .animateItem(),
                         text = stringResource(Res.string.title_schedule),
                         textAlign = TextAlign.Center,
@@ -256,7 +257,7 @@ fun DashboardContent(
                 items(items = schedules, key = { it.id }) {
                     ScheduleItem(
                         modifier = Modifier
-                            .padding(bottom = 8.dp)
+                            .fillMaxWidth()
                             .animateItem(),
                         item = it,
                         onClick = { onScheduleClick(it.id) },
@@ -283,7 +284,7 @@ fun DashboardContent(
                 items(items = budgets, key = { it.id }) {
                     BudgetItem(
                         modifier = Modifier
-                            .padding(vertical = 8.dp)
+                            .fillMaxWidth()
                             .animateItem(),
                         name = it.name,
                         balance = it.balanceText,
