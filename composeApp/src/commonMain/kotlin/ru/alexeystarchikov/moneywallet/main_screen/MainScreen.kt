@@ -177,7 +177,7 @@ fun MainScreen(
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-//            contentWindowInsets = WindowInsets(0),
+            contentWindowInsets = WindowInsets(0),
             snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
             topBar = {
                 TopAppBar(
