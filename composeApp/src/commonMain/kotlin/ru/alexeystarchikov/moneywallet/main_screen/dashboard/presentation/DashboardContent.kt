@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -228,7 +227,6 @@ fun DashboardContent(
 //                .padding(innerPaddings)
             ,
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
             state = lazyListState
         ) {
             item(key = 1) {
@@ -244,7 +242,7 @@ fun DashboardContent(
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 8.dp)
+                            .padding(top = 16.dp, bottom = 8.dp)
                             .animateItem(),
                         text = stringResource(Res.string.title_schedule),
                         textAlign = TextAlign.Center,
@@ -258,6 +256,7 @@ fun DashboardContent(
                     ScheduleItem(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(bottom = 8.dp)
                             .animateItem(),
                         item = it,
                         onClick = { onScheduleClick(it.id) },
@@ -271,7 +270,10 @@ fun DashboardContent(
                     Text(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(top = 8.dp)
+                            .padding(
+                                top = if (schedules.isNotEmpty()) 8.dp else 16.dp,
+                                bottom = 8.dp
+                            )
                             .animateItem(),
                         text = stringResource(Res.string.title_budgets),
                         textAlign = TextAlign.Center,
@@ -285,6 +287,7 @@ fun DashboardContent(
                     BudgetItem(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .padding(vertical = 4.dp)
                             .animateItem(),
                         name = it.name,
                         balance = it.balanceText,
