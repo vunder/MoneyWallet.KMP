@@ -90,7 +90,9 @@ class ServerLicenseServiceImpl(
                 headers.append(HttpHeaders.Authorization, authHeader)
             }.body<DataResponse<LicenseStatusResponse>>()
         } catch (ex: Throwable) {
-            if (!ex.cause.toString().contains("java.net.ConnectException"))
+            if (!ex.cause.toString()
+                    .contains("java.net.ConnectException") && ex !is io.ktor.client.network.sockets.SocketTimeoutException
+            )
                 crashLogger.logError(ex, "PurchaseServiceImpl.licenseStatus")
             DataResponse(false, "500", ex.message ?: "error", null)
         }
