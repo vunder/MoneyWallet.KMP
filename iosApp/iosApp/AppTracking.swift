@@ -8,8 +8,8 @@ func registerAppTracking() {
     }
 
     MainViewControllerKt.nsUncaughtExceptionHandler = { (exception: NSException, attributes: [String: String]) -> Void in
-        var attrs = createAttributes(attributes: attributes)
-        Measure.trackException(exception, attributes: attrs, collectStackTraces: true)
+        let attrs = createAttributes(attributes: attributes)
+        Measure.trackException(exception, attributes: attrs)
     }
     AppTracker.shared.setMeasureStop(callback: {
         print("[Measure.stop]")
@@ -70,13 +70,9 @@ func registerAppTracking() {
     })
     AppTracker.shared.setTrackErrorWithMeasure(callback: { (error: KotlinThrowable, attributes: [String: String], description: String) -> Void in
         let attrs = createAttributes(attributes: attributes)
-        Measure.trackError(
-            error.asError(),
-            attributes: attrs,
-            collectStackTraces: true
-        )
+        Measure.trackError(error.asError(), attributes: attrs)
         Measure.trackBugReport(description: description, attachments: createAttributeAttachments(attributes: attributes), attributes: attrs)
-        Measure.trackException(NSException(name: NSExceptionName(error.message ?? "exception"), reason: error.description()), attributes: attrs, collectStackTraces: true)
+        Measure.trackException(NSException(name: NSExceptionName(error.message ?? "exception"), reason: error.description()), attributes: attrs)
     })
     AppTracker.shared.setTrackScreenWithMeasure(callback: { (name: String, attributes: [String: String]) -> Void in
         print("TrackScreenWithMeasure \(name)")

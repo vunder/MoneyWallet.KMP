@@ -46,7 +46,6 @@ kotlin {
         freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
         freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
         freeCompilerArgs.add("-Xexpect-actual-classes")
-        freeCompilerArgs.add("-Xcontext-parameters")
     }
 
     android {
@@ -82,7 +81,7 @@ kotlin {
                     products = {
                         add("MSAL", exportToKotlin = true)
                     },
-                    version = "2.11.0"
+                    version = "2.12.1"
                 )
             }
         }
