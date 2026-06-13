@@ -67,7 +67,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "So the user can select payment contact's name from the existing address book\n    "
+            "value" : "So the user can select payment contact's name from the existing address book"
           }
         }
       }
@@ -127,7 +127,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "Collect app usage to improve user experience"
+            "value" : "Application tracks your activity to analyze how you navigate our app and understand budgeting patterns, show you relevant financial product ads, and improve app stability and performance. We collect: navigation data to understand which features you use and when, device resource metrics to identify performance problems, and error reports including the actions that triggered them. Example: if you frequently use expense tracking, we may show you relevant financial service ads, and if we detect stability issues in a specific feature, we'll optimize it."
           }
         }
       }

@@ -373,7 +373,7 @@ compose.desktop {
                         <key>NSFaceIDUsageDescription</key>
                         <string>So the user can restrict access to the app</string>
                         <key>NSUserTrackingUsageDescription</key>
-                        <string>Collect app usage to improve user experience</string>
+                        <string>Application tracks your activity to analyze how you navigate our app and understand budgeting patterns, show you relevant financial product ads, and improve app stability and performance. We collect: navigation data to understand which features you use and when, device resource metrics to identify performance problems, and error reports including the actions that triggered them. Example: if you frequently use expense tracking, we may show you relevant financial service ads, and if we detect stability issues in a specific feature, we'll optimize it.</string>
                         <key>CFBundleIdentifier</key>
                         <string>ru.alexeystarchikov.moneywallet</string>
                         <key>CFBundleShortVersionString</key>
