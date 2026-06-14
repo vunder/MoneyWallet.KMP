@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
 import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -48,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.math.absoluteValue
 
 private val LOSS_COLOR = Color(0xFF, 0, 0, 0xCF)
@@ -114,6 +116,8 @@ fun ProfitAndLossBarChartView(
         minAbbreviation.length == 2 || maxAbbreviation.length == 2 -> decimalsInFormat = 1
     }
 
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+    val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
     XYGraph(
         modifier = modifier,
         xAxisModel = remember(list) { CategoryAxisModel(dates) },
@@ -135,7 +139,7 @@ fun ProfitAndLossBarChartView(
                 )
             },
             title = {},
-            style = rememberAxisStyle()
+            style = rememberAxisStyle(labelRotation = if (deviceConfiguration == DeviceConfiguration.DESKTOP || deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE) 0 else 90)
         ),
         yAxisContent = AxisContent(
             labels = @Composable {
