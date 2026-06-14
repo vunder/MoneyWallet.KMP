@@ -6,9 +6,12 @@ import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 
-internal fun expirationDays(days: Int): (() -> LocalDateTime) {
+internal fun expirationDays(
+    days: Int,
+    clock: () -> LocalDateTime = ::currentLocalDateTime
+): (() -> LocalDateTime) {
     return {
-        val now = currentLocalDateTime()
+        val now = clock()
         now.date.plus(days, DateTimeUnit.DAY).atTime(now.time)
     }
 }

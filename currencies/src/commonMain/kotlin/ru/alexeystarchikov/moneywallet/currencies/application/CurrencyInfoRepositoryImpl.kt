@@ -15,11 +15,13 @@ import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
 import ru.alexeystarchikov.moneywallet.currencies.extensions.expirationDays
 import ru.alexeystarchikov.moneywallet.currencies.extensions.jsonSerializer
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
+import ru.alexeystarchikov.moneywallet.services.TimeService
 
 class CurrencyInfoRepositoryImpl(
     dataStoreFactory: DataStoreFactory,
     private val client: HttpClient,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val timeService: TimeService
 ) : CurrencyInfoRepository {
     private val job = Job()
     private val coroutineScope = CoroutineScope(Dispatchers.IO + job)
@@ -34,7 +36,8 @@ class CurrencyInfoRepositoryImpl(
     private val exchangeService: ExchangeRateService by lazy {
         ExchangeRateService(
             client,
-            crashLogger
+            crashLogger,
+            timeService
         )
     }
 
