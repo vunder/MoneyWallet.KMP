@@ -189,7 +189,7 @@ fun ReportViewScreen(
                                         )
                                     }
                                 },
-                                onExpandLeft = { viewModel.expandLeftBorder() }.takeIf { canExpandLeft }
+                                onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
                             )
                         }
 

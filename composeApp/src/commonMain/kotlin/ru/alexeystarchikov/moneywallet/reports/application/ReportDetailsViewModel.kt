@@ -157,8 +157,7 @@ class ReportDetailsViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.Lazily, false)
 
-    fun expandLeftBorder() {
-        viewModelScope.launch(Dispatchers.IO) {
+    fun expandLeftBorder() = viewModelScope.launch(Dispatchers.IO) {
         val config = _configuration.first()
         val calculator = _calculator.first()
         val defaultRange = calculator.defaultDateRange
@@ -177,7 +176,6 @@ class ReportDetailsViewModel(
 
         config.setDateRange(ReportDateRange.Custom, defaultRange)
         config.setDates(dates)
-        }
     }
 
     val items = _calculator
