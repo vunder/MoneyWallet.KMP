@@ -131,6 +131,7 @@ fun ReportViewScreen(
                 val frequency by viewModel.reportFrequency.collectAsState()
                 val chartItems by viewModel.items.collectAsState()
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
+                val canExpandLeft by viewModel.canExpandLeft.collectAsState()
 
                 val viewModifier = Modifier
                     .fillMaxWidth()
@@ -187,7 +188,8 @@ fun ReportViewScreen(
                                             true
                                         )
                                     }
-                                }
+                                },
+                                onExpandLeft = { viewModel.expandLeftBorder() }.takeIf { canExpandLeft }
                             )
                         }
 

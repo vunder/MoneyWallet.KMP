@@ -27,10 +27,13 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.zip
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
+import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -51,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.CategoryChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IExcludableChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ProjectChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.reports.models.TagChartItem
@@ -145,6 +149,36 @@ class ReportDetailsViewModel(
         .flatMapLatest { config -> _changes.map { config } }
         .map { it.reportFrequency(ReportFrequency.Month) }
         .stateIn(viewModelScope, SharingStarted.Lazily, ReportFrequency.Month)
+
+    val canExpandLeft = _configuration
+        .flatMapLatest { config -> _changes.map { config } }
+        .combine(_calculator) { config, calculator ->
+            !config.isAllTheTime(calculator.defaultDateRange)
+        }
+        .stateIn(viewModelScope, SharingStarted.Lazily, false)
+
+    fun expandLeftBorder() {
+        viewModelScope.launch(Dispatchers.IO) {
+        val config = _configuration.first()
+        val calculator = _calculator.first()
+        val defaultRange = calculator.defaultDateRange
+        val frequency = config.reportFrequency(ReportFrequency.Month)
+
+        val dates = Array(2) { currentLocalDateTime() }
+        config.getDateRange(dates, defaultRange)
+
+        val unit: DateTimeUnit.DateBased = when (frequency) {
+            ReportFrequency.Day -> DateTimeUnit.DAY
+            ReportFrequency.Week -> DateTimeUnit.WEEK
+            ReportFrequency.Month -> DateTimeUnit.MONTH
+            ReportFrequency.Year, ReportFrequency.CustomYear -> DateTimeUnit.YEAR
+        }
+        dates[0] = dates[0].date.minus(3, unit).atTime(0, 0)
+
+        config.setDateRange(ReportDateRange.Custom, defaultRange)
+        config.setDates(dates)
+        }
+    }
 
     val items = _calculator
         .flatMapLatest { calculator -> _changes.map { calculator } }

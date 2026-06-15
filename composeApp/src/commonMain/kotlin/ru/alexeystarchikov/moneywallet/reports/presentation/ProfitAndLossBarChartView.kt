@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +15,7 @@ import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -66,7 +69,8 @@ fun ProfitAndLossBarChartView(
 //    title: String,
     frequency: ReportFrequency,
     list: ImmutableList<ChartItem>,
-    amount2Text: (BigDecimal) -> String
+    amount2Text: (BigDecimal) -> String,
+    onExpandLeft: (() -> Unit)? = null
 ) {
     if (list.isEmpty())
         return
@@ -118,128 +122,141 @@ fun ProfitAndLossBarChartView(
 
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
-    XYGraph(
-        modifier = modifier,
-        xAxisModel = remember(list) { CategoryAxisModel(dates) },
-        yAxisModel = rememberFloatLinearAxisModel(
-            if (min == max)
-                min..(min + 1)
-            else
-                min..max,
-            minorTickCount = 0
-        ),
-        xAxisContent = AxisContent(
-            labels = {
-                Text(
-                    it,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 2.dp),
-                    textAlign = TextAlign.Center
-                )
-            },
-            title = {},
-            style = rememberAxisStyle(labelRotation = if (deviceConfiguration == DeviceConfiguration.DESKTOP || deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE) 0 else 90)
-        ),
-        yAxisContent = AxisContent(
-            labels = @Composable {
-                val text = HumanReadable.abbreviation(it.absoluteValue, decimalsInFormat)
-                Text(
-                    if (it < 0)
-                        "-$text"
-                    else
-                        text,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            },
-            title = {},
-            style = rememberAxisStyle()
-        ),
-        gestureConfig = GestureConfig(
-            panXEnabled = true,
-            panYEnabled = true,
-            zoomXEnabled = true,
-            zoomYEnabled = true,
-            independentZoomEnabled = true
-        )
-    ) {
-        VerticalBarPlot2 {
-            dates.forEachIndexed { dateIndex, date ->
-                item(date, 0f, data[dateIndex].profit.floatValue(false)) { _, _, plotItem ->
-                    TooltipBox(
-                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                            TooltipAnchorPosition.Above
-                        ),
-                        tooltip = {
-                            PlainTooltip {
-                                Text(
-                                    text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            }
-                        },
-                        state = rememberTooltipState()
-                    ) {
-                        DefaultBar(
-                            brush = SolidColor(PROFIT_COLOR),
-                            shape = RectangleShape
-                        )
-                    }
-                }
-            }
-        }
-        VerticalBarPlot2 {
-            dates.forEachIndexed { dateIndex, date ->
-                item(date, 0f, data[dateIndex].loss.floatValue(false)) { _, _, plotItem ->
-                    TooltipBox(
-                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                            TooltipAnchorPosition.Below
-                        ),
-                        tooltip = {
-                            PlainTooltip {
-                                Text(
-                                    text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            }
-                        },
-                        state = rememberTooltipState()
-                    ) {
-                        DefaultBar(
-                            brush = SolidColor(LOSS_COLOR),
-                            shape = RectangleShape
-                        )
-                    }
-                }
-            }
-        }
-
-        val areaData = dates.mapIndexed { index, s -> Point(s, data[index].Value.toFloat()) }
-        AreaPlot2(
-            data = areaData,
-            lineStyle = LineStyle(
-                brush = SolidColor(DIFF_COLOR),
-                strokeWidth = 2.dp,
-                pathEffect = PathEffect.cornerPathEffect(30f)
+    Box(modifier = modifier) {
+        XYGraph(
+            modifier = Modifier.fillMaxSize(),
+            xAxisModel = remember(list) { CategoryAxisModel(dates) },
+            yAxisModel = rememberFloatLinearAxisModel(
+                if (min == max)
+                    min..(min + 1)
+                else
+                    min..max,
+                minorTickCount = 0
             ),
-            areaStyle = AreaStyle(
-                brush = SolidColor(DIFF_COLOR),
-                alpha = 0.5f,
-            ),
-            areaBaseline = AreaBaseline.HorizontalLine(0f),
-            symbol = {
-                Box(Modifier.drawBehind {
-                    drawCircle(color = DIFF_COLOR, radius = 10f, alpha = 0.5f)
-                }) {
+            xAxisContent = AxisContent(
+                labels = {
                     Text(
-                        modifier = Modifier.padding(bottom = 30.dp),
-                        text = amount2Text(BigDecimal.fromFloat(it.y)),
-                        style = MaterialTheme.typography.bodySmall
+                        it,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp),
+                        textAlign = TextAlign.Center
                     )
+                },
+                title = {},
+                style = rememberAxisStyle(labelRotation = if (deviceConfiguration == DeviceConfiguration.DESKTOP || deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE) 0 else 90)
+            ),
+            yAxisContent = AxisContent(
+                labels = @Composable {
+                    val text = HumanReadable.abbreviation(it.absoluteValue, decimalsInFormat)
+                    Text(
+                        if (it < 0)
+                            "-$text"
+                        else
+                            text,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                },
+                title = {},
+                style = rememberAxisStyle()
+            ),
+            gestureConfig = GestureConfig(
+                panXEnabled = true,
+                panYEnabled = true,
+                zoomXEnabled = true,
+                zoomYEnabled = true,
+                independentZoomEnabled = true
+            )
+        ) {
+            VerticalBarPlot2 {
+                dates.forEachIndexed { dateIndex, date ->
+                    item(date, 0f, data[dateIndex].profit.floatValue(false)) { _, _, plotItem ->
+                        TooltipBox(
+                            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                TooltipAnchorPosition.Above
+                            ),
+                            tooltip = {
+                                PlainTooltip {
+                                    Text(
+                                        text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            },
+                            state = rememberTooltipState()
+                        ) {
+                            DefaultBar(
+                                brush = SolidColor(PROFIT_COLOR),
+                                shape = RectangleShape
+                            )
+                        }
+                    }
                 }
             }
-        )
+            VerticalBarPlot2 {
+                dates.forEachIndexed { dateIndex, date ->
+                    item(date, 0f, data[dateIndex].loss.floatValue(false)) { _, _, plotItem ->
+                        TooltipBox(
+                            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                TooltipAnchorPosition.Below
+                            ),
+                            tooltip = {
+                                PlainTooltip {
+                                    Text(
+                                        text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
+                                        style = MaterialTheme.typography.labelSmall
+                                    )
+                                }
+                            },
+                            state = rememberTooltipState()
+                        ) {
+                            DefaultBar(
+                                brush = SolidColor(LOSS_COLOR),
+                                shape = RectangleShape
+                            )
+                        }
+                    }
+                }
+            }
+
+            val areaData = dates.mapIndexed { index, s -> Point(s, data[index].Value.toFloat()) }
+            AreaPlot2(
+                data = areaData,
+                lineStyle = LineStyle(
+                    brush = SolidColor(DIFF_COLOR),
+                    strokeWidth = 2.dp,
+                    pathEffect = PathEffect.cornerPathEffect(30f)
+                ),
+                areaStyle = AreaStyle(
+                    brush = SolidColor(DIFF_COLOR),
+                    alpha = 0.5f,
+                ),
+                areaBaseline = AreaBaseline.HorizontalLine(0f),
+                symbol = {
+                    Box(Modifier.drawBehind {
+                        drawCircle(color = DIFF_COLOR, radius = 10f, alpha = 0.5f)
+                    }) {
+                        Text(
+                            modifier = Modifier.padding(bottom = 30.dp),
+                            text = amount2Text(BigDecimal.fromFloat(it.y)),
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            )
+        }
+        if (onExpandLeft != null) {
+            Text(
+                text = "<",
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .clickable(onClick = onExpandLeft)
+                    .padding(8.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
