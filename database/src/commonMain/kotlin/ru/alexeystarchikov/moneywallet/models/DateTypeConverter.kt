@@ -4,8 +4,6 @@ import androidx.room.TypeConverter
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
-
 object DateTypeConverter {
     // yyyy-MM-dd HH:mm:ss
     private val FMT by lazy {
@@ -46,7 +44,7 @@ object DateTypeConverter {
                 "value(hex)" to hexValue
             )
 //            CrashesHelper.logError(e, properties)
-            currentLocalDateTime()
+            null
         }
     }
 

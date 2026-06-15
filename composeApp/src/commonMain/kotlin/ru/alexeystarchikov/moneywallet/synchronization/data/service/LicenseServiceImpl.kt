@@ -24,7 +24,6 @@ import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
@@ -34,7 +33,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseChe
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
-import kotlin.time.Clock
 import kotlin.time.Instant
 
 class LicenseServiceImpl(
@@ -108,7 +106,7 @@ class LicenseServiceImpl(
             if (lastPositiveCheck == null) {
                 dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
-                        Clock.System.now().toEpochMilliseconds()
+                        timeService.getTime()
                 }
             } else {
                 if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
@@ -124,7 +122,7 @@ class LicenseServiceImpl(
             || (isSyncEnabled
                     && (lastCheck == null
                     || lastCheck < threeDaysAgo
-                    || (license != null && license.isValid && currentLocalDateTime() > license.expiresOn)))
+                    || (license != null && license.isValid && timeService.getLocalDateTime() > license.expiresOn)))
         ) {
             setCurrentStatus(LicenseCheckState.SigningIn)
             val state: AuthState = if (!authWrapper.initialize()) {
@@ -175,14 +173,14 @@ class LicenseServiceImpl(
         val licenseData = purchaseService.licenseStatus(authWrapper.authHeader)
         _licenseDataStatus.emit(licenseData)
         dataStore.edit {
-            it[longPreferencesKey(LICENSE_LAST_CHECK)] = Clock.System.now().toEpochMilliseconds()
+            it[longPreferencesKey(LICENSE_LAST_CHECK)] = timeService.getTime()
         }
         if (licenseData.succeed) {
             saveLicense(licenseData.data!!)
             if (licenseData.data.isValid)
                 dataStore.edit {
                     it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
-                        Clock.System.now().toEpochMilliseconds()
+                        timeService.getTime()
                 }
         } else if (licenseData.statusCode == "404" || licenseData.statusCode == "NotFound") {
             saveLicense(null)

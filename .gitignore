@@ -34,3 +34,4 @@ huawei-appgallery-builds-upload-key.json
 /androidApp/gradle.properties
 /androidApp/moneywallet.android.jks
 .opencode
+graphify-out

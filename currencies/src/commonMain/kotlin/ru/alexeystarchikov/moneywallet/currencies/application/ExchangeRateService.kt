@@ -21,12 +21,13 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.coroutines.cancellation.CancellationException
 
 class ExchangeRateService(
     private val client: HttpClient,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val timeService: TimeService
 ) {
     @OptIn(FormatStringsInDatetimeFormats::class)
     object DateSerializer : KSerializer<LocalDateTime> {
@@ -51,7 +52,7 @@ class ExchangeRateService(
         val rate: Double = 0.0,
         @SerialName("dateTime")
         @Serializable(DateSerializer::class)
-        val date: LocalDateTime = currentLocalDateTime()
+        val date: LocalDateTime? = null
     )
 
     suspend fun get(source: String, dest: String): CurrencyRateInfo? {
@@ -85,7 +86,8 @@ class ExchangeRateService(
             code = apiResult.mainCode,
             mainCode = apiResult.code,
             rate = apiResult.rate,
-            updateTime = apiResult.date.toInstant(TimeZone.currentSystemDefault())
+            updateTime = (apiResult.date ?: timeService.getLocalDateTime())
+                .toInstant(TimeZone.currentSystemDefault())
                 .toEpochMilliseconds()
         )
     }

@@ -67,7 +67,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "So the user can select payment contact's name from the existing address book"
+            "value" : "So the user can select payment contact's name from the existing address book\n    "
           }
         }
       }

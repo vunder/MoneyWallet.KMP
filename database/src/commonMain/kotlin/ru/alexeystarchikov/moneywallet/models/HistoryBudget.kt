@@ -56,10 +56,10 @@ data class HistoryBudget(
     val endDate: Int? = null
 ) : SyncModel() {
     companion object {
-        fun budgetCreated(budget: Budget) = HistoryBudget(
+        fun budgetCreated(budget: Budget, now: LocalDateTime = currentLocalDateTime()) = HistoryBudget(
             id = Uuid.new(),
             editMode = BudgetEditHistory.Create,
-            editDate = currentLocalDateTime(),
+            editDate = now,
             budgetId = budget.id,
             name = budget.name,
             type = budget.type,
@@ -68,10 +68,10 @@ data class HistoryBudget(
             endDate = budget.endDate
         )
 
-        fun budgetUpdated(budget: Budget) = HistoryBudget(
+        fun budgetUpdated(budget: Budget, now: LocalDateTime = currentLocalDateTime()) = HistoryBudget(
             id = Uuid.new(),
             editMode = BudgetEditHistory.Update,
-            editDate = currentLocalDateTime(),
+            editDate = now,
             budgetId = budget.id,
             name = budget.name,
             type = budget.type,
@@ -80,10 +80,10 @@ data class HistoryBudget(
             endDate = budget.endDate
         )
 
-        fun budgetDeleted(budget: Budget) = HistoryBudget(
+        fun budgetDeleted(budget: Budget, now: LocalDateTime = currentLocalDateTime()) = HistoryBudget(
             id = Uuid.new(),
             editMode = BudgetEditHistory.Delete,
-            editDate = currentLocalDateTime(),
+            editDate = now,
             budgetId = budget.id,
             name = budget.name,
             type = budget.type,
