@@ -50,7 +50,6 @@ internal class IOSCrashLogger : CrashLogger {
 
         val throwable = Exception("Request error")
         properties["ns-stacktrace"] = NSThread.callStackSymbols.joinToString("\n") { it.toString() }
-        throwable.logThrowable(properties)
 
         logError(throwable, properties)
     }

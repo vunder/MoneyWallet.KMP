@@ -19,9 +19,8 @@ internal suspend fun HttpResponse.logResponse(properties: MutableMap<String, Str
     } catch (e: Exception) {
         properties["Response body"] = "<Cannot read body>: $e"
     }
-    var requestBody = ""
     if (request.content is OutgoingContent.ByteArrayContent) {
-        requestBody = (request.content as OutgoingContent.ByteArrayContent).bytes()
+        val requestBody = (request.content as OutgoingContent.ByteArrayContent).bytes()
             .decodeToString()
         properties["Request body"] = requestBody
     }

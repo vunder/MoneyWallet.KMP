@@ -822,6 +822,13 @@ class SynchronizationWorker(
                 syncSpan.end(true)
             } catch (exception: Throwable) {
                 topSpan.checkpoint("exception-sync")
+                topSpan.setAttribute("exception-class", exception::class.simpleName ?: "")
+                topSpan.setAttribute("exception-message", exception.message ?: "")
+                topSpan.setAttribute("exception-cause-message", exception.cause?.message ?: "")
+                topSpan.setAttribute(
+                    "exception-stackTrace",
+                    exception.stackTrace.joinToString("\n")
+                )
                 Log.e("sync", "Sync in-progress error", exception)
                 hasError = true
 
