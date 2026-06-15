@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,6 +15,7 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -64,7 +66,8 @@ fun AccountBalanceLineChartView(
     modifier: Modifier,
     frequency: ReportFrequency,
     list: ImmutableList<ChartItem>,
-    amount2Text: (BigDecimal) -> String
+    amount2Text: (BigDecimal) -> String,
+    onExpandLeft: (() -> Unit)? = null
 ) {
     if (list.isEmpty())
         return
@@ -122,8 +125,9 @@ fun AccountBalanceLineChartView(
 
     val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
     val minimumEndXValue = dates.first() + 10
+    Box(modifier = modifier) {
     ChartLayout(
-        modifier = modifier,
+        modifier = Modifier.fillMaxSize(),
         legend = {
             FlowLegend2(
                 itemCount = data.size,
@@ -251,5 +255,17 @@ fun AccountBalanceLineChartView(
                 )
             }
         }
+    }
+    if (onExpandLeft != null) {
+        Text(
+            text = "<",
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .clickable(onClick = onExpandLeft)
+                .padding(8.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
     }
 }

@@ -152,7 +152,8 @@ fun ReportViewScreen(
                             modifier = viewModifier,
                             frequency = frequency,
                             list = chartItems,
-                            amount2Text = amountFormatFunction
+                            amount2Text = amountFormatFunction,
+                            onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
                         )
                     } else if (reportType != ReportClassType.None) {
                         ReportLineChartView(
@@ -160,7 +161,8 @@ fun ReportViewScreen(
                             frequency = frequency,
 //                            title = reportTitle,
                             list = chartItems,
-                            amount2Text = amountFormatFunction
+                            amount2Text = amountFormatFunction,
+                            onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
                         )
                     }
                 }

@@ -1,4 +1,2 @@
-Added Apple sign-in
-Projekce nyní zahrnuje rozpocty do mesicnich vydaju
-Fixed animations on dashboard screen
+Klepnutím na "<" v libovolném grafu přehledu rozšíříte časový rozsah doleva.
 Small fixes
