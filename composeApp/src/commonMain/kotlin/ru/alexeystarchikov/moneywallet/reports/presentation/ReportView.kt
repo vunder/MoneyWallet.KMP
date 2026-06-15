@@ -131,6 +131,7 @@ fun ReportViewScreen(
                 val frequency by viewModel.reportFrequency.collectAsState()
                 val chartItems by viewModel.items.collectAsState()
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
+                val canExpandLeft by viewModel.canExpandLeft.collectAsState()
 
                 val viewModifier = Modifier
                     .fillMaxWidth()
@@ -151,7 +152,8 @@ fun ReportViewScreen(
                             modifier = viewModifier,
                             frequency = frequency,
                             list = chartItems,
-                            amount2Text = amountFormatFunction
+                            amount2Text = amountFormatFunction,
+                            onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
                         )
                     } else if (reportType != ReportClassType.None) {
                         ReportLineChartView(
@@ -159,7 +161,8 @@ fun ReportViewScreen(
                             frequency = frequency,
 //                            title = reportTitle,
                             list = chartItems,
-                            amount2Text = amountFormatFunction
+                            amount2Text = amountFormatFunction,
+                            onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
                         )
                     }
                 }
@@ -187,7 +190,8 @@ fun ReportViewScreen(
                                             true
                                         )
                                     }
-                                }
+                                },
+                                onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
                             )
                         }
 

@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -13,6 +15,7 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.PathEffect
@@ -62,7 +65,8 @@ fun ReportLineChartView(
     frequency: ReportFrequency,
 //    title: String,
     list: ImmutableList<ChartItem>,
-    amount2Text: (BigDecimal) -> String
+    amount2Text: (BigDecimal) -> String,
+    onExpandLeft: (() -> Unit)? = null
 ) {
     if (list.isEmpty())
         return
@@ -138,6 +142,7 @@ fun ReportLineChartView(
 //    val color = Color(107, 212, 224)
     val color = remember { generateHueColorPalette(1)[0] }// JOYFUL_COLORS
     val minimumEndXValue = dates.first() + 10
+    Box(modifier = modifier) {
     XYGraph(
         xAxisModel = rememberLongLinearAxisModel(
             dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
@@ -149,7 +154,7 @@ fun ReportLineChartView(
                 min..max,
             minorTickCount = 0
         ),
-        modifier = modifier,
+        modifier = Modifier.fillMaxSize(),
         xAxisContent = AxisContent(
             labels = {
                 val text = dateFormat.format(
@@ -250,6 +255,18 @@ fun ReportLineChartView(
                 }
             }
         )
+    }
+    if (onExpandLeft != null) {
+        Text(
+            text = "<",
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .clickable(onClick = onExpandLeft)
+                .padding(8.dp),
+            style = MaterialTheme.typography.labelLarge,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
     }
 }
 
