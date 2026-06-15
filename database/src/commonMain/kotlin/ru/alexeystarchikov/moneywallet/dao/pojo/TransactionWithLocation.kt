@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
-import androidx.room.Embedded
-import androidx.room.Relation
+import androidx.room3.Embedded
+import androidx.room3.Relation
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 
@@ -10,8 +10,8 @@ class TransactionWithLocation {
     lateinit var transaction: Transaction
 
     @Relation(
-        parentColumn = "TransactionID",
-        entityColumn = "ParentTransactionTransactionID"
+        parentColumns = ["TransactionID"],
+        entityColumns = ["ParentTransactionTransactionID"]
     )
     lateinit var location: TransactionLocation
 }

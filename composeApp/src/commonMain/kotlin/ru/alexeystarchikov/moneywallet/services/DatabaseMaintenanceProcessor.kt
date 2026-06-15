@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.services
 
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit

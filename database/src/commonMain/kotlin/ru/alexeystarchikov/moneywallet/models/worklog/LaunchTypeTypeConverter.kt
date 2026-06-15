@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models.worklog
 
-import androidx.room.TypeConverter
+import androidx.room3.TypeConverter
 
 object LaunchTypeTypeConverter {
     @TypeConverter

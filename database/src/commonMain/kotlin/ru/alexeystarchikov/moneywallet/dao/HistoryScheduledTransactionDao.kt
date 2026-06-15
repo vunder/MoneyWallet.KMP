@@ -1,12 +1,14 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.paging.PagingSource
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.Transaction
-import androidx.room.TypeConverters
-import androidx.room.Update
+import androidx.room3.Dao
+import androidx.room3.DaoReturnTypeConverters
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.Transaction
+import androidx.room3.TypeConverters
+import androidx.room3.Update
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledSplit
@@ -15,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 @Dao
+@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface HistoryScheduledTransactionDao {
     @Insert
     suspend fun add(transaction: HistoryScheduledTransaction)

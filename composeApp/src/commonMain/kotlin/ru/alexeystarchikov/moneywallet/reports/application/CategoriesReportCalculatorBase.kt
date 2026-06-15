@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
 import androidx.compose.ui.util.fastCoerceAtMost
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.Platform

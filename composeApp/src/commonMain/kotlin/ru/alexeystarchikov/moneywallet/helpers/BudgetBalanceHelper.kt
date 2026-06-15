@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase

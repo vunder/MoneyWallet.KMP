@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter
+import androidx.room3.TypeConverter
 import kotlin.uuid.Uuid
 
 object UUIDTypeConverter {

@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter
+import androidx.room3.TypeConverter
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char

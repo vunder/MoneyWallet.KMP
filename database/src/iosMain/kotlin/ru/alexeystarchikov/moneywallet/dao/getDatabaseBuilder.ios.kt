@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.Room
-import androidx.room.RoomDatabase
+import androidx.room3.Room
+import androidx.room3.RoomDatabase
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.documentDirectory

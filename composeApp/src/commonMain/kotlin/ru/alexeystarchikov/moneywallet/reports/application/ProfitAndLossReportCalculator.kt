@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime

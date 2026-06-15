@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.calendar.useCases
 
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine

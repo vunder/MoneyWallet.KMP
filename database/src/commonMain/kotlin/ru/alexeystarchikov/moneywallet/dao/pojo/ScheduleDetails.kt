@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
-import androidx.room.ColumnInfo
-import androidx.room.Embedded
-import androidx.room.Junction
-import androidx.room.Relation
-import androidx.room.TypeConverters
+import androidx.room3.ColumnInfo
+import androidx.room3.Embedded
+import androidx.room3.Junction
+import androidx.room3.Relation
+import androidx.room3.TypeConverters
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -46,19 +46,19 @@ data class ScheduleDetails(
     val currencyID: Uuid,
 
     @Relation(
-        parentColumn = "AccountCurrencyID",
-        entityColumn = "CurrencyID"
+        parentColumns = ["AccountCurrencyID"],
+        entityColumns = ["CurrencyID"]
     )
-    val currency: Currency,
+    var currency: Currency = Currency(),
 
     @Relation(
-        parentColumn = "ScheduleID",
-        entityColumn = "Id",
+        parentColumns = ["ScheduleID"],
+        entityColumns = ["Id"],
         associateBy = Junction(
             value = TagScheduledTransaction::class,
-            parentColumn = "TransactionId",
-            entityColumn = "TagId"
+            parentColumns = ["TransactionId"],
+            entityColumns = ["TagId"]
         )
     )
-    val tags: List<Tag>
+    var tags: List<Tag> = emptyList()
 )

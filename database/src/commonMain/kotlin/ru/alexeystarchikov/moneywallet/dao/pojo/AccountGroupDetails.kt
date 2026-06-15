@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
-import androidx.room.Embedded
-import androidx.room.Junction
-import androidx.room.Relation
+import androidx.room3.Embedded
+import androidx.room3.Junction
+import androidx.room3.Relation
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
@@ -12,19 +12,19 @@ class AccountGroupDetails {
     lateinit var accountsGroup: AccountsGroup
 
     @Relation(
-        parentColumn = "AccountsGroupID",
-        entityColumn = "AccountID",
+        parentColumns = ["AccountsGroupID"],
+        entityColumns = ["AccountID"],
         associateBy = Junction(
             AccountGroupPair::class,
-            parentColumn = "ParentGroupAccountsGroupID",
-            entityColumn = "AccountAccountID"
+            parentColumns = ["ParentGroupAccountsGroupID"],
+            entityColumns = ["AccountAccountID"]
         )
     )
     lateinit var accounts: List<Account>
 
     @Relation(
-        parentColumn = "AccountsGroupID",
-        entityColumn = "ParentGroupAccountsGroupID",
+        parentColumns = ["AccountsGroupID"],
+        entityColumns = ["ParentGroupAccountsGroupID"],
     )
     lateinit var pairs: List<AccountGroupPair>
 }
