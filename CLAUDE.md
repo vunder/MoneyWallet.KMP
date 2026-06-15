@@ -111,7 +111,7 @@ build task name. Flavor source sets live under `androidApp/android-{flavor}/`.
 
 ### Issue tracker
 
-Issues live in Azure DevOps; skills use the `az boards` CLI. See `docs/agents/issue-tracker.md`.
+Issues live as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
