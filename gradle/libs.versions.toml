@@ -86,7 +86,7 @@ cryptography-kotlin = "0.6.0"
 csv = "1.3"
 coil = "3.5.0"
 
-dotmimsync = "1.1.1-beta18"
+dotmimsync = "1.1.1-beta19"
 
 # Test
 kover = "0.9.8"
