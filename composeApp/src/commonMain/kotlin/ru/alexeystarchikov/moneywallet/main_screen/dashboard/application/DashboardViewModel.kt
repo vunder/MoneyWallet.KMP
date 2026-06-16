@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardVal
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.time.Instant
 
 @Immutable
@@ -53,7 +54,8 @@ class DashboardViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val platform: Platform,
-    private val transactionPreferences: TransactionPreferenceAccessor
+    private val transactionPreferences: TransactionPreferenceAccessor,
+    private val timeService: TimeService
 ) : ViewModel() {
     private val dailyFormat = LocalDate.Format {
         day()
@@ -81,13 +83,13 @@ class DashboardViewModel(
     private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
     private val _currentDate = savedStateHandle.getStateFlow(
         "Date",
-        dateFormat.format(currentLocalDateTime().date)
+        dateFormat.format(timeService.getLocalDate())
     ).onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
 
     private val _initialDashboardState = appPreferenceAccessor.yearlyDashboardValuesFlow
         .map { _valuesState.value.copy(showAnnualValue = it) }
         .map { state ->
-            val today = currentLocalDateTime().date
+            val today = timeService.getLocalDate()
             val dailyText = dailyFormat.format(today)
             val monthlyText = monthlyFormat.format(today)
             val yearlyText = yearlyFormat.format(today)
@@ -160,7 +162,7 @@ class DashboardViewModel(
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
 
-    fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(currentLocalDateTime().date))
+    fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(timeService.getLocalDate()))
 
     private suspend fun updateValues(forceUpdate: Boolean) {
         Log.d("DashboardViewModel", "updateValues $forceUpdate")
