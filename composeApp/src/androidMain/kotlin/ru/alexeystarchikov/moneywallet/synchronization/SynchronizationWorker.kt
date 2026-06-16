@@ -854,7 +854,12 @@ class SynchronizationWorker(
                                     syncProps
                                 )
                             }
-                            if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+                            if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)
+                                || exception.message?.contains(
+                                    "HttpSessionLostException",
+                                    true
+                                ) == true
+                            ) {
                                 val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
                                     .setContentTitle(getString(R.string.notifications_sync_title))
                                     .setStyle(
