@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.transactions.application
 
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
@@ -11,7 +11,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import kotlin.uuid.Uuid
 
 class ConfirmTransactionsUseCase(
-    private var database: MoneyWalletDatabase
+    private var database: IMoneyWalletDatabase
 ) {
     suspend operator fun invoke(transactionIds: List<Uuid>) {
         Log.d(
