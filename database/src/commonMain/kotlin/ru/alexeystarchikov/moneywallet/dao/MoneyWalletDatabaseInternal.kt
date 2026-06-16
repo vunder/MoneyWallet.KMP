@@ -8,6 +8,7 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.TypeConverters
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
@@ -162,7 +163,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
         fun createInstance(builder: Builder<MoneyWalletDatabaseInternal>): MoneyWalletDatabaseInternal =
             builder
                 .addMigrations(*ALL_MIGRATIONS)
-                .setDriver(getSQLiteDriver())
+                .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .addCallback(object : Callback() {
                     override suspend fun onCreate(connection: SQLiteConnection) {
