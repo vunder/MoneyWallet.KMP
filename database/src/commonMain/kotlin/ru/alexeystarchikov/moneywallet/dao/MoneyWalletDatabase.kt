@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.immediateTransaction
-import androidx.room.useWriterConnection
+import androidx.room3.immediateTransaction
+import androidx.room3.useWriterConnection
 import androidx.sqlite.SQLiteStatement
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.BudgetRepository

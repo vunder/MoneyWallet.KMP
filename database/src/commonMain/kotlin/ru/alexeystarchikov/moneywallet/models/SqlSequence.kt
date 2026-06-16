@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
+import androidx.room3.ColumnInfo
+import androidx.room3.Entity
 
 @Entity
 data class SqlSequence(

@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.reports.application
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate

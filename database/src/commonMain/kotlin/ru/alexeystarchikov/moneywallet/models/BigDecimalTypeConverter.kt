@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter
+import androidx.room3.TypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import com.ionspin.kotlin.bignum.decimal.RoundingMode

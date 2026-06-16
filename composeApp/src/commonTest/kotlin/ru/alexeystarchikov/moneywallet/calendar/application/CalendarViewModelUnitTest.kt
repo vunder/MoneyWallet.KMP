@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.calendar.application
 
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.matcher.any

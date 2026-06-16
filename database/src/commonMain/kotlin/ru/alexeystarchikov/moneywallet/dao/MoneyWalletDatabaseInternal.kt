@@ -1,14 +1,15 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.ConstructedBy
-import androidx.room.Database
-import androidx.room.RoomDatabase
-import androidx.room.RoomDatabaseConstructor
-import androidx.room.TypeConverters
+import androidx.room3.ConstructedBy
+import androidx.room3.DaoReturnTypeConverters
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
+import androidx.room3.RoomDatabaseConstructor
+import androidx.room3.TypeConverters
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.sqlite.SQLiteConnection
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration10
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration11
@@ -125,6 +126,7 @@ val ALL_MIGRATIONS = arrayOf(
     version = DB_VERSION
 )
 @TypeConverters(UUIDTypeConverter::class)
+@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 @ConstructedBy(MoneyWalletInternalDatabaseConstructor::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val currencyDao: CurrencyDao
@@ -159,7 +161,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                 .setDriver(getSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .addCallback(object : Callback() {
-                    override fun onCreate(connection: SQLiteConnection) {
+                    override suspend fun onCreate(connection: SQLiteConnection) {
                         super.onCreate(connection)
 
                         val dbVersion =
@@ -173,9 +175,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                         if (dbVersion == 0 || dbVersion < ALL_MIGRATIONS.last().endVersion)
                             ALL_MIGRATIONS.last().doUpdateVersion(connection)
                         // TODO: Populate database
-                        runBlocking {
-                            DatabasePopulator().populate(connection)
-                        }
+                        DatabasePopulator().populate(connection)
                         Triggers.createTriggers(connection)
                         Indices.createIndices(connection)
                     }

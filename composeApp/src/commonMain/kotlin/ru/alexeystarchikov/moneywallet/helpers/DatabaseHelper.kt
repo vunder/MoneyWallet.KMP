@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
-import androidx.room.RoomDatabase
-import androidx.room.migration.Migration
+import androidx.room3.RoomDatabase
+import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
@@ -125,7 +125,7 @@ object DatabaseHelper {
         }
     }
 
-    private fun runMigration(
+    private suspend fun runMigration(
         migration: Migration,
         database: SQLiteConnection,
         crashLogger: CrashLogger

@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.answering.repeat
 import dev.mokkery.answering.returns

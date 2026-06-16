@@ -2,7 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.database.application
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope

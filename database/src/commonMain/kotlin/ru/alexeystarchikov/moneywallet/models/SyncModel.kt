@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.ColumnInfo
+import androidx.room3.ColumnInfo
 import kotlinx.serialization.Serializable
 
 @Serializable

@@ -132,7 +132,12 @@ dependencies {
     add("kspDesktop", libs.room.compiler)
 }
 
-room {
+room3 {
     schemaDirectory("$projectDir/schemas")
-    generateKotlin = true
+}
+
+lint {
+    lintConfig = file("lint.xml")
+    // Room 3 alpha generates code that uses @RestrictTo(LIBRARY_GROUP_PREFIX) internal APIs.
+    disable += "RestrictedApi"
 }

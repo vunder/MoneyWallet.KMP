@@ -60,7 +60,7 @@ kotlinx-coroutines = "1.11.0"
 material3-adaptive = "1.2.0"
 navigation-compose = "2.9.2"
 androidx-paging = "3.5.0"
-room = "2.8.4"
+room = "3.0.0-alpha06"
 sqlite = "2.6.2"
 compose-calendar = "2.10.1"
 build-konfig = "0.21.2"
@@ -170,10 +170,10 @@ play-services-code-scanner = { module = "com.google.android.gms:play-services-co
 play-services-location = { module = "com.google.android.gms:play-services-location", version.ref = "com-google-android-gms-play-services-location" }
 play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "play-services-maps" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }
-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
-room-paging = { module = "androidx.room:room-paging", version.ref = "room" }
-room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
+room-runtime = { module = "androidx.room3:room3-runtime", version.ref = "room" }
+room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room" }
+room-paging = { module = "androidx.room3:room3-paging", version.ref = "room" }
+room-testing = { module = "androidx.room3:room3-testing", version.ref = "room" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 rustore-appupdate = { module = "ru.rustore.sdk:appupdate", version.ref = "rustore-appupdate" }
 #rustore-billingclient = { module = "ru.rustore.sdk:billingclient", version.ref = "rustore-billingclient" }
@@ -251,7 +251,7 @@ jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" 
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
 sh-measure-android-gradle = { id = "sh.measure.android.gradle", version.ref = "measure-android-gradle" }
-room = { id = "androidx.room", version.ref = "room" }
+room = { id = "androidx.room3", version.ref = "room" }
 test-kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 test-mokkery = { id = "dev.mokkery", version.ref = "mokkery" }
 spmForKmp = { id = "io.github.frankois944.spmForKmp", version.ref = "spmForKmp" }

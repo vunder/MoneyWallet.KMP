@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter
+import androidx.room3.TypeConverter
 
 object LocationSourceEnumTypeConverter {
     @TypeConverter

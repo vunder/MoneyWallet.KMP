@@ -106,3 +106,17 @@ build task name. Flavor source sets live under `androidApp/android-{flavor}/`.
 - **expect/actual** pattern used for platform-specific implementations across `androidMain/`,
   `iosMain/`, `desktopMain/`.
 - GitHub token for private BigDecimal library must be set in `local.properties`.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Five canonical triage roles mapped to default label strings (applied as ADO tags). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Multi-context layout: `CONTEXT-MAP.md` at root, per-context `CONTEXT.md` and `docs/adr/` per module. See `docs/agents/domain.md`.
