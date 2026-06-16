@@ -12,6 +12,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -36,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
@@ -102,8 +102,13 @@ class DashboardViewModel(
             )
         }
 
+    private val _forceTransactionsUpdate = MutableStateFlow(0)
+
     val totalValues = _initialDashboardState
+        .combine(_forceTransactionsUpdate) { source, _ -> source }
+        .filter { mainCurrency != Currency.UNKNOWN }
         .flatMapLatest { state ->
+            var isFirstEmission = true
             dashboardStorage.data
                 .onEach {
                     if (it == null) {
@@ -115,40 +120,42 @@ class DashboardViewModel(
                 .runningFold(
                     initial = state,
                     operation = { accumulator, new ->
+                        val skipAnimation =
+                            (new.isNew || isFirstEmission).also { isFirstEmission = false }
                         accumulator.copy(
                             dailyIncome = accumulator.dailyIncome.mutateWith(
                                 new.dailyIncome,
-                                new.isNew
+                                skipAnimation
                             ),
                             dailyExpense = accumulator.dailyExpense.mutateWith(
                                 new.dailyExpense,
-                                new.isNew
+                                skipAnimation
                             ),
                             weeklyIncome = accumulator.weeklyIncome.mutateWith(
                                 new.weeklyIncome,
-                                new.isNew
+                                skipAnimation
                             ),
                             weeklyExpense = accumulator.weeklyExpense.mutateWith(
                                 new.weeklyExpense,
-                                new.isNew
+                                skipAnimation
                             ),
                             monthlyIncome = accumulator.monthlyIncome.mutateWith(
                                 new.monthlyIncome,
-                                new.isNew
+                                skipAnimation
                             ),
                             monthlyExpense = accumulator.monthlyExpense.mutateWith(
                                 new.monthlyExpense,
-                                new.isNew
+                                skipAnimation
                             ),
                             yearlyIncome = accumulator.yearlyIncome.mutateWith(
                                 new.yearlyIncome,
-                                new.isNew
+                                skipAnimation
                             ),
                             yearlyExpense = accumulator.yearlyExpense.mutateWith(
                                 new.yearlyExpense,
-                                new.isNew
+                                skipAnimation
                             ),
-                            total = accumulator.total.mutateWith(new.total, new.isNew)
+                            total = accumulator.total.mutateWith(new.total, skipAnimation)
                         )
                     }
                 )
@@ -310,7 +317,10 @@ class DashboardViewModel(
                 }
         }
         viewModelScope.launch {
-            database.currencyRepo.mainCurrency.collect { mainCurrency = it }
+            database.currencyRepo.mainCurrency.collect {
+                mainCurrency = it
+                _forceTransactionsUpdate.update { x -> x + 1 }
+            }
         }
         viewModelScope.launch {
             transactionPreferences.preserveDecimalsFlow.collect { preserveDecimals = it }
