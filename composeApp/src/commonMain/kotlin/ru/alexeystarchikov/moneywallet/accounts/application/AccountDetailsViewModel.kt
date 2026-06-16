@@ -60,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -145,7 +146,8 @@ class AccountDetailsViewModel(
             filters.add(TransactionFilter.TransactionTypeFilter(filter))
 
         if (pattern.isNotBlank()) {
-            filters.add(TransactionFilter.TextFilter(pattern.lowercase()))
+            val ftsQuery = buildFtsQuery(pattern)
+            if (ftsQuery != null) filters.add(TransactionFilter.TextFilter(ftsQuery))
 
             val dateFormat = LocalDate.Format { byUnicodePattern(platform.shortDateFormat) }
             dateFormat.parseOrNull(pattern)?.let { date ->
