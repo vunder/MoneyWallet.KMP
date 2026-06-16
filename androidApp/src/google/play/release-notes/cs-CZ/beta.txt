@@ -1,2 +1,3 @@
+Opraveno vyhledávání pro nelatinskové texty.
 Klepnutím na "<" v libovolném grafu přehledu rozšíříte časový rozsah doleva.
 Small fixes
