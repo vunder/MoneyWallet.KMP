@@ -8,6 +8,7 @@ import androidx.room3.RoomDatabaseConstructor
 import androidx.room3.TypeConverters
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
@@ -32,6 +33,8 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration26
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration27
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration28
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration29
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration30
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration31
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
@@ -77,7 +80,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Version
 
-const val DB_VERSION = 29
+const val DB_VERSION = 31
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -107,6 +110,8 @@ val ALL_MIGRATIONS = arrayOf(
     Migration27.MIGRATION,
     Migration28.MIGRATION,
     Migration29.MIGRATION,
+    Migration30.MIGRATION,
+    Migration31.MIGRATION,
 )
 
 @Database(
@@ -158,7 +163,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
         fun createInstance(builder: Builder<MoneyWalletDatabaseInternal>): MoneyWalletDatabaseInternal =
             builder
                 .addMigrations(*ALL_MIGRATIONS)
-                .setDriver(getSQLiteDriver())
+                .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .addCallback(object : Callback() {
                     override suspend fun onCreate(connection: SQLiteConnection) {

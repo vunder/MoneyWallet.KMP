@@ -43,7 +43,7 @@ rustore-appupdate = "10.1.0"
 rustore-review = "10.1.0"
 koin = "4.2.1"
 ktor = "3.5.0"
-measure-android-gradle = "0.12.0"
+measure-android-gradle = "0.13.0"
 jxmapviewer2 = "2.8.1"
 jSystemThemeDetector = "3.6"
 

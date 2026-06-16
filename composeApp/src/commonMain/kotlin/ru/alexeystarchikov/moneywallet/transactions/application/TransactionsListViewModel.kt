@@ -53,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -142,7 +143,8 @@ class TransactionsListViewModel(
             filters.add(TransactionFilter.TransactionTypeFilter(params.filterMode))
 
         if (params.searchPattern.isNotBlank()) {
-            filters.add(TransactionFilter.TextFilter(params.searchPattern.lowercase()))
+            val ftsQuery = buildFtsQuery(params.searchPattern)
+            if (ftsQuery != null) filters.add(TransactionFilter.TextFilter(ftsQuery))
 
             val dateFormat = LocalDate.Format { byUnicodePattern(platform.shortDateFormat) }
             dateFormat.parseOrNull(params.searchPattern)?.let { date ->
