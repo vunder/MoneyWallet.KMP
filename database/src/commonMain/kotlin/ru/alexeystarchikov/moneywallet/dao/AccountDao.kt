@@ -63,8 +63,17 @@ interface AccountDao {
     @Query("SELECT * FROM Account ORDER BY Name")
     suspend fun all(): List<Account>
 
-    @Query("SELECT * FROM Account WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    fun query(query: String): Flow<List<Account>>
+    @RawQuery(observedEntities = [Account::class])
+    fun queryFts(query: RoomRawQuery): Flow<List<Account>>
+
+    fun query(query: String): Flow<List<Account>> {
+        if (query.isBlank()) return all
+        return queryFts(
+            RoomRawQuery(
+                "SELECT Account.* FROM Account INNER JOIN AccountFts ON Account.AccountID = AccountFts.id WHERE AccountFts MATCH ? ORDER BY Account.Name"
+            ) { it.bindText(1, query) }
+        )
+    }
 
     @Query("SELECT * FROM Account WHERE AccountID=:id")
     suspend fun get(id: Uuid): Account?

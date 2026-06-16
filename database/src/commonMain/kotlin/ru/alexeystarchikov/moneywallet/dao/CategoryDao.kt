@@ -30,8 +30,17 @@ interface CategoryDao {
     @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
     val all: Flow<List<Category>>
 
-    @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
-    fun getAll(query: String): Flow<List<Category>>
+    @RawQuery(observedEntities = [Category::class])
+    fun getAllFts(query: RoomRawQuery): Flow<List<Category>>
+
+    fun getAll(query: String): Flow<List<Category>> {
+        if (query.isBlank()) return all
+        return getAllFts(
+            RoomRawQuery(
+                "SELECT Category.* FROM Category INNER JOIN CategoryFts ON Category.CategoryID = CategoryFts.id WHERE CategoryFts MATCH ? ORDER BY Category.IsIncome DESC, Category.FullName"
+            ) { it.bindText(1, query) }
+        )
+    }
 
     @Query(
         "WITH RECURSIVE\n" +
