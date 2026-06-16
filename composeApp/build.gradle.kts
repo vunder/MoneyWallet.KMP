@@ -242,6 +242,7 @@ kotlin {
                 implementation(libs.test.turbine)
                 implementation(libs.kotlinx.resources)
                 implementation(libs.room.testing)
+                implementation(libs.test.compose.uiTest)
             }
         }
     }
