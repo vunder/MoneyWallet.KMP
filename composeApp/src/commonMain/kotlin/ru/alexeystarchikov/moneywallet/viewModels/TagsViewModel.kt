@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Tag
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -27,10 +28,11 @@ class TagsViewModel(
 
     val tags = query
         .flatMapMerge {
-            if (it.isBlank())
+            val fts = buildFtsQuery(it)
+            if (fts == null)
                 database.tagDao.allFlow()
             else
-                database.tagDao.queryAll(it)
+                database.tagDao.queryAll(fts)
         }
         .map {
             it.groupBy { x ->
