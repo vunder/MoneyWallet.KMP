@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration27
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration28
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration29
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration30
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration31
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
@@ -78,7 +79,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Version
 
-const val DB_VERSION = 30
+const val DB_VERSION = 31
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -109,6 +110,7 @@ val ALL_MIGRATIONS = arrayOf(
     Migration28.MIGRATION,
     Migration29.MIGRATION,
     Migration30.MIGRATION,
+    Migration31.MIGRATION,
 )
 
 @Database(
