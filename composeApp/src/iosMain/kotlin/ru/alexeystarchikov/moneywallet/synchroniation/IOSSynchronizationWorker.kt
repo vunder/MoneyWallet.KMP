@@ -1184,7 +1184,8 @@ class IOSSynchronizationWorker(
 //                )
 //            )
 //        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
+        if (!error.contains("Timeout"))
+            GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
     }
 
     private fun networkErrorNotification(exception: Throwable) {
