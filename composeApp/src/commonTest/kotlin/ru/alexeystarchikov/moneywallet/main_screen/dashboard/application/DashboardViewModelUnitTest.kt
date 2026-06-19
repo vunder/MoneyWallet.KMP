@@ -7,6 +7,8 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
+import dev.mokkery.verifySuspend
+import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -174,6 +176,17 @@ class DashboardViewModelUnitTest {
     fun `triggerDate stores today formatted date in saved state`() {
         sut.triggerDate()
         assertEquals("15.06.2024", savedStateHandle["Date"])
+    }
+
+    @Test
+    fun `triggerDate forces recalculation of total values`() = runTest {
+        val nextDay = LocalDate(2024, 6, 16)
+        every { timeServiceMock.getLocalDate() } returns nextDay
+
+        sut.triggerDate()
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.atLeast(1)) { dashboardStorageMock.update(any()) }
     }
 
     // --- title formatting ---
