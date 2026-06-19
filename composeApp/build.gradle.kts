@@ -314,6 +314,20 @@ buildkonfig {
     }
 }
 
+kover {
+    currentProject {
+        sources {
+            // Exclude Kover's internal "dev" compilation for the desktop JVM target.
+            // Kover reads ALL compilations of a KMP JVM target, including the "dev" variant it
+            // creates for instrumentation. BuildKonfig then auto-generates an `actual BuildKonfig`
+            // for the resulting `desktopDev` source set — but with no matching `expect` in
+            // commonMain, `compileDevKotlinDesktop` fails. Excluding "dev" here removes that
+            // task from Kover's dependency graph so koverXmlReportDesktop can succeed.
+            excludedSourceSets.add("dev")
+        }
+    }
+}
+
 dependencies {
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
