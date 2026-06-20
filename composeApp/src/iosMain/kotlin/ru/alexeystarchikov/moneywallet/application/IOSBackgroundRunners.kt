@@ -41,9 +41,9 @@ import ru.alexeystarchikov.moneywallet.reports.application.ReportEnumeratorImpl
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
-import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSAppleWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSMSALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchroniation.data.service.IOSYALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSAppleWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSMSALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSYALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.ServerLicenseServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl

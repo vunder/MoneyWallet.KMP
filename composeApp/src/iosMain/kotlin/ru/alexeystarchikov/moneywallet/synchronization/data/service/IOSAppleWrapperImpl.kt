@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.synchroniation.data.service
+package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -36,7 +36,6 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.AuthLayerBase
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider

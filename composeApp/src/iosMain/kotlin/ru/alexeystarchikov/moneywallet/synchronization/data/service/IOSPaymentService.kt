@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.synchroniation.data.service
+package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Subscription
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
