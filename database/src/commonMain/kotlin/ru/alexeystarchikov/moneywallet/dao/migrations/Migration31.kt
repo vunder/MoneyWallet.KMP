@@ -3,6 +3,10 @@ package ru.alexeystarchikov.moneywallet.dao.migrations
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
+/**
+ * Added FTS5 virtual tables for full-text search on Transaction.
+ * Uses the unicode61 tokenizer for case-insensitive Cyrillic search.
+ */
 object Migration31 {
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(30, 31) {
         override fun doMigrate(connection: SQLiteConnection) {
