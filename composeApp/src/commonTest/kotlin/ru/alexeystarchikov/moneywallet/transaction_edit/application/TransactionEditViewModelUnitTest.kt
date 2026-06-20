@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.application
 
+import app.cash.turbine.test
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
@@ -57,6 +58,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -767,9 +769,13 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         )
         lastUsedAccountFlow.emit(id2)
         sut.setId(Uuid.new())
-//        kotlinx.coroutines.delay(2000)
 
-        assertEquals(id2, _sut.account.first().id)
+        withContext(Dispatchers.Default) { delay(100.milliseconds) }
+
+        _sut.account.test {
+            val account = awaitItem()
+            assertEquals(id2, account.id)
+        }
     }
 
     @Test
@@ -815,7 +821,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         savedStateHandle["account"] = Uuid.new().asString()
         sut.setId(Uuid.new())
 
-        withContext(Dispatchers.Default) { delay(100) }
+        withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
@@ -827,9 +833,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         sut.setId(Uuid.new())
 //        kotlinx.coroutines.delay(1000)
 
-        withContext(Dispatchers.Default) {
-            delay(100)
-        }
+        withContext(Dispatchers.Default) { delay(100.milliseconds) }
+
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
 
