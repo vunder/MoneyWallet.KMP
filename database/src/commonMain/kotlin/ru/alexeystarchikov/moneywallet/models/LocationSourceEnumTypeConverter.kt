@@ -1,14 +1,14 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room3.TypeConverter
+import androidx.room3.ColumnTypeConverter
 
 object LocationSourceEnumTypeConverter {
-    @TypeConverter
+    @ColumnTypeConverter
     fun toInt(value: LocationSourceEnum): Int {
         return value.ordinal
     }
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toEnum(value: Int): LocationSourceEnum {
         return LocationSourceEnum.entries[value]
     }

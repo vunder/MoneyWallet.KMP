@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
-import androidx.room3.TypeConverters
 import kotlinx.datetime.LocalDateTime
 
 @Entity(tableName = "Version")
-@TypeConverters(DateTypeConverter::class)
+@ColumnTypeConverters(DateTypeConverter::class)
 data class Version(
     @PrimaryKey(autoGenerate = true)
     @ColumnInfo(name = "VersionID")

@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao.worklog
 
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.ConstructedBy
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
-import androidx.room3.TypeConverters
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -13,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.StatusTypeConverter
-import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 
@@ -21,7 +21,7 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
     entities = [Work::class, Worklog::class],
     version = 1
 )
-@TypeConverters(
+@ColumnTypeConverters(
     UUIDTypeConverter::class,
     DateTypeConverter::class,
     LaunchTypeTypeConverter::class,

@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.ConstructedBy
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
-import androidx.room3.TypeConverters
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -33,9 +33,9 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration26
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration27
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration28
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration29
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration30
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration31
-import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration6
@@ -130,7 +130,7 @@ val ALL_MIGRATIONS = arrayOf(
     ],
     version = DB_VERSION
 )
-@TypeConverters(UUIDTypeConverter::class)
+@ColumnTypeConverters(UUIDTypeConverter::class)
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 @ConstructedBy(MoneyWalletInternalDatabaseConstructor::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {

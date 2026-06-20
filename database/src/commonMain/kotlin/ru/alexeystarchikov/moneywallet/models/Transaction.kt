@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.models
 
 import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
-import androidx.room3.TypeConverters
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.extensions.zero
@@ -24,7 +24,7 @@ import kotlin.uuid.Uuid
         Index(name = "TransactionDateIndex", value = ["Date"])
     ]
 )
-@TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+@ColumnTypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
 data class Transaction(
     @PrimaryKey
     @ColumnInfo(name = "TransactionID")

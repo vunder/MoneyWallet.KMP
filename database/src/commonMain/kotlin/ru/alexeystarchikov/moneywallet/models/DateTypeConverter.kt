@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room3.TypeConverter
+import androidx.room3.ColumnTypeConverter
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
+
 object DateTypeConverter {
     // yyyy-MM-dd HH:mm:ss
     private val FMT by lazy {
@@ -22,7 +23,7 @@ object DateTypeConverter {
         }
     }
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toDate(value: String?): LocalDateTime? {
         return try {
             if (value.isNullOrBlank()) null else LocalDateTime.parse(value, FMT)//.replace("T", ""))
@@ -52,7 +53,7 @@ object DateTypeConverter {
         return value.format(FMT)
     }
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toNullableString(value: LocalDateTime?): String? {
         return value?.format(FMT)
     }

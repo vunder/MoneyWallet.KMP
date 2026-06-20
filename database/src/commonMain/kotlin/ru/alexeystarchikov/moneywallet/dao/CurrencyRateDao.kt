@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.RoomWarnings
-import androidx.room3.TypeConverters
 import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
@@ -44,7 +44,7 @@ interface CurrencyRateDao {
     suspend fun get(currencyId: Uuid): CurrencyRate?
 
     @Query("SELECT * FROM (SELECT *, min(abs(strftime('%s', 'now')-strftime('%s', Date)+(:seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId)")
-    @TypeConverters(UUIDTypeConverter::class)
+    @ColumnTypeConverters(UUIDTypeConverter::class)
     @Suppress(RoomWarnings.QUERY_MISMATCH)
     suspend fun getActualRate(
         currencyId: Uuid,
@@ -52,7 +52,7 @@ interface CurrencyRateDao {
     ): CurrencyRate
 
     @Query("SELECT * FROM (SELECT *, min(abs(strftime('%s', :date)-strftime('%s', Date)+(:seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId)")
-    @TypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
+    @ColumnTypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
     @Suppress(RoomWarnings.QUERY_MISMATCH)
     suspend fun getActualRate(
         currencyId: Uuid,

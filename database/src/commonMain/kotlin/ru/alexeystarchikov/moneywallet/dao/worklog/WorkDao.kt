@@ -1,16 +1,16 @@
 package ru.alexeystarchikov.moneywallet.dao.worklog
 
 import androidx.paging.PagingSource
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Dao
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
-import androidx.room3.TypeConverters
 import androidx.room3.Update
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
-import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 
@@ -32,7 +32,7 @@ interface WorkDao {
     @Query("SELECT * FROM Work WHERE Status!=0 AND Name=:name ORDER BY StartDate DESC LIMIT 1")
     suspend fun lastTaskWorkSingle(name: String): Work?
 
-    @TypeConverters(DateTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class)
     @Query("SELECT StartDate FROM Work WHERE Name=:name AND Status<>0 ORDER BY StartDate DESC LIMIT 1")
     suspend fun getLastRun(name: String): LocalDateTime?
 

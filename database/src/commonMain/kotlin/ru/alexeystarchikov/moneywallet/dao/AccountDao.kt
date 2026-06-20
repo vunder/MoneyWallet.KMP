@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
@@ -7,7 +8,6 @@ import androidx.room3.Query
 import androidx.room3.RawQuery
 import androidx.room3.RoomRawQuery
 import androidx.room3.Transaction
-import androidx.room3.TypeConverters
 import androidx.room3.Update
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
@@ -54,7 +54,7 @@ interface AccountDao {
     suspend fun remove(pair: AccountGroupPair)
 
     @Query("UPDATE Account SET Balance=:balance WHERE AccountID=:accountId")
-    @TypeConverters(UUIDTypeConverter::class, BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(UUIDTypeConverter::class, BigDecimalTypeConverter::class)
     suspend fun updateBalance(accountId: Uuid, balance: BigDecimal)
 
     @get:Query("SELECT * FROM Account ORDER BY Name")
@@ -82,15 +82,15 @@ interface AccountDao {
     fun getLive(id: Uuid): Flow<Account?>
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId")
-    @TypeConverters(BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(BigDecimalTypeConverter::class)
     suspend fun getBalance(accountId: Uuid): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(`Transaction`.Date) < date(:date)")
-    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
     suspend fun getBalanceBeforeDate(accountId: Uuid, date: LocalDateTime): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
-    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
     suspend fun getBalanceBetweenDates(
         accountId: Uuid,
         startDate: LocalDateTime,
@@ -98,7 +98,7 @@ interface AccountDao {
     ): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND Amount > 0 AND date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
-    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
     suspend fun getIncomesBetween(
         accountId: Uuid,
         startDate: LocalDateTime,
@@ -106,7 +106,7 @@ interface AccountDao {
     ): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=:accountId AND IsConfirmed=1")
-    @TypeConverters(BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(BigDecimalTypeConverter::class)
     fun getConfirmedBalance(accountId: Uuid): Flow<BigDecimal>
 
     @Query("SELECT ConsiderBalance FROM Account WHERE AccountID=:accountId")
@@ -158,7 +158,7 @@ interface AccountDao {
         ORDER BY COUNT(1) DESC
     """
     )
-    @TypeConverters(DateTypeConverter::class, UUIDTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class, UUIDTypeConverter::class)
     suspend fun getAccountIdsByUsageRating(
         startDate: LocalDateTime,
         endDate: LocalDateTime

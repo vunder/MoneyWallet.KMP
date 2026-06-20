@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao
 
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Dao
 import androidx.room3.Delete
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.RawQuery
 import androidx.room3.RoomRawQuery
-import androidx.room3.TypeConverters
 import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
@@ -84,13 +84,13 @@ interface CategoryDao {
         )
         INNER JOIN Category ON Category.CategoryID=category
         LIMIT :topLimit
-    
+
 """
     )
-    @TypeConverters(DateTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class)
     suspend fun getTopFrequentCategories(date: LocalDateTime, topLimit: Int): List<Category>
 
     @Query("WITH RECURSIVE category_levels(n, Level) AS (SELECT CategoryID, 0 AS Level FROM Category WHERE ParentCategoryCategoryID IS NULL UNION ALL SELECT CategoryID, category_levels.Level+1 FROM Category JOIN category_levels ON Category.ParentCategoryCategoryID=category_levels.n) select Level from category_levels where category_levels.n=:categoryId")
-    @TypeConverters(UUIDTypeConverter::class)
+    @ColumnTypeConverters(UUIDTypeConverter::class)
     suspend fun getLevel(categoryId: Uuid): Int
 }

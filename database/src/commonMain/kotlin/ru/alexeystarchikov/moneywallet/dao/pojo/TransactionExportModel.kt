@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
 import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
-import androidx.room3.TypeConverters
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.extensions.zero
@@ -15,7 +15,11 @@ import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 @Entity
-@TypeConverters(UUIDTypeConverter::class, BigDecimalTypeConverter::class, DateTypeConverter::class)
+@ColumnTypeConverters(
+    UUIDTypeConverter::class,
+    BigDecimalTypeConverter::class,
+    DateTypeConverter::class
+)
 data class TransactionExportModel(
     @PrimaryKey
     @ColumnInfo(name = "TransactionID")

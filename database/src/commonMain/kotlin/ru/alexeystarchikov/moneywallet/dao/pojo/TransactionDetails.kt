@@ -1,16 +1,16 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
 import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Embedded
 import androidx.room3.Relation
-import androidx.room3.TypeConverters
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.uuid.Uuid
 
-@TypeConverters(AccountTypeTypeConverter::class)
+@ColumnTypeConverters(AccountTypeTypeConverter::class)
 data class TransactionDetails(
     @Embedded
     val transaction: Transaction = Transaction(),

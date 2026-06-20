@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.paging.PagingSource
+import androidx.room3.ColumnTypeConverters
 import androidx.room3.Dao
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Insert
 import androidx.room3.Query
 import androidx.room3.Transaction
-import androidx.room3.TypeConverters
 import androidx.room3.Update
 import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import kotlinx.coroutines.flow.Flow
@@ -44,7 +44,7 @@ WHERE
 ORDER BY ProcessingDate DESC, PayedCount DESC
     """
     )
-    @TypeConverters(UUIDTypeConverter::class)
+    @ColumnTypeConverters(UUIDTypeConverter::class)
     @Transaction
     fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
 
@@ -53,6 +53,6 @@ ORDER BY ProcessingDate DESC, PayedCount DESC
     fun getLastHistory(scheduledTransactionId: Uuid): Flow<HistoryScheduledTransaction?>
 
     @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")
-    @TypeConverters(UUIDTypeConverter::class)
+    @ColumnTypeConverters(UUIDTypeConverter::class)
     fun getTransactionId(id: Uuid): Flow<Uuid?>
 }
