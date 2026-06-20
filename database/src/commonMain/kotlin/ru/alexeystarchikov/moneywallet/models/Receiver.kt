@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.models
 
+import androidx.compose.runtime.Stable
 import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Ignore
@@ -17,6 +18,7 @@ import kotlin.uuid.Uuid
         Index(name = "ReceiverIdIndex", value = ["ReceiverID"])
     ]
 )
+@Stable
 data class Receiver(
     @Serializable(with = UuidSerializer::class)
     @PrimaryKey

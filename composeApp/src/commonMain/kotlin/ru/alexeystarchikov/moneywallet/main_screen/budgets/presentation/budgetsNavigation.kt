@@ -238,7 +238,9 @@ fun NavGraphBuilder.budgetsNavigation(
             koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val receivers by budgetEditViewModel.sourceReceivers.collectAsState(initial = persistentListOf())
         val nullReceiver = remember { budgetEditViewModel.getNullReceiver() }
-        val selectedReceivers by budgetEditViewModel.selectedReceivers.collectAsState(emptyList())
+        val selectedReceivers by budgetEditViewModel.selectedReceivers.collectAsState(
+            persistentListOf()
+        )
 
         ReceiversSelectDialog(
             title = stringResource(Res.string.budget_projects),
