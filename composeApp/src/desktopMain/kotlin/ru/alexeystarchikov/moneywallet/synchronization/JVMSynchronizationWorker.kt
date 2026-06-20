@@ -300,8 +300,7 @@ class JVMSynchronizationWorker(
                         topSpan.end(false)
                         return
                     }
-                    authSpan.end(false)
-                    topSpan.end(false)
+                    authSpan.end(true)
                 }
                 userId = authWrapper.userId
                 authHeader = authWrapper.authHeader
@@ -1219,7 +1218,7 @@ class JVMSynchronizationWorker(
                     id = Uuid.new(),
                     parentId = work.id,
                     name = "${source}.exception.type",
-                    value = exception.javaClass.name
+                    value = exception::class.qualifiedName
                 )
             )
         }
