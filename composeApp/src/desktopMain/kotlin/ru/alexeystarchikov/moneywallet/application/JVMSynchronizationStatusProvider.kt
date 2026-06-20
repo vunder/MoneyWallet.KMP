@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
@@ -35,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationOptions
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class JVMSynchronizationStatusProvider(
@@ -51,13 +53,14 @@ class JVMSynchronizationStatusProvider(
     private val appServices: AppServices,
     private val connectivity: Connectivity,
     private val crashLogger: CrashLogger,
-    private val appAnalytics: AppAnalytics
+    private val appAnalytics: AppAnalytics,
+    private val platform: Platform,
 ) : SynchronizationStatusProvider {
     private fun infiniteLoop() = flow {
         while (true) {
             Log.d("", "iteration")
             emit(Unit)
-            delay(1000)
+            delay(1000.milliseconds)
         }
     }
 
@@ -106,7 +109,8 @@ class JVMSynchronizationStatusProvider(
             fileManager = fileManager,
             appServices = appServices,
             crashLogger = crashLogger,
-            appAnalytics = appAnalytics
+            appAnalytics = appAnalytics,
+            platform = platform
         )
         currentThread.update { thread }
         thread.start()
@@ -135,7 +139,8 @@ class JVMSynchronizationStatusProvider(
                     fileManager = fileManager,
                     appServices = appServices,
                     crashLogger = crashLogger,
-                    appAnalytics = appAnalytics
+                    appAnalytics = appAnalytics,
+                    platform = platform
                 )
                 currentThread.update { thread }
                 thread.start()
@@ -175,7 +180,8 @@ class JVMSynchronizationStatusProvider(
                     fileManager = fileManager,
                     appServices = appServices,
                     crashLogger = crashLogger,
-                    appAnalytics = appAnalytics
+                    appAnalytics = appAnalytics,
+                    platform = platform
                 )
                 currentThread.update { thread }
                 thread.start()
