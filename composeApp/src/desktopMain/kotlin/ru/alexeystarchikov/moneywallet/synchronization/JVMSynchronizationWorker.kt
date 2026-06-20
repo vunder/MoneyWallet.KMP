@@ -1163,7 +1163,8 @@ class JVMSynchronizationWorker(
 //                )
 //            )
 //        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
+        if (!error.contains("Socket timeout has expired", true))
+            GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
     }
 
     private fun networkErrorNotification(exception: Throwable) {

@@ -1184,7 +1184,7 @@ class IOSSynchronizationWorker(
 //                )
 //            )
 //        notificationManager.notify(notificationId, builder.build())
-        if (!error.contains("Timeout"))
+        if (!error.contains("Socket timeout has expired", true))
             GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
     }
 
