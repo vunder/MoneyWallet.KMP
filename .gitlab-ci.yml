@@ -10,7 +10,7 @@ variables:
   # It should match compileSdkVersion.
   ANDROID_COMPILE_SDK: "36"
 
-  # Use software rendering so Skiko/Compose Desktop tests run without libGL on headless CI
+  # Use software rendering so Skiko/Compose Desktop tests don't need a GPU/display on CI
   SKIKO_RENDER_API: SOFTWARE
 
   # ANDROID_BUILD_TOOLS is the version of the Android build tools you are using.
@@ -28,7 +28,7 @@ variables:
 # Packages installation before running script
 before_script:
   - apt-get --quiet update --yes
-  - apt-get --quiet install --yes wget tar unzip lib32stdc++6 lib32z1 git
+  - apt-get --quiet install --yes wget tar unzip lib32stdc++6 lib32z1 git libgl1
 
   # Setup path as android_home for moving/exporting the downloaded sdk into it
   - export ANDROID_HOME="${PWD}/android-home"
