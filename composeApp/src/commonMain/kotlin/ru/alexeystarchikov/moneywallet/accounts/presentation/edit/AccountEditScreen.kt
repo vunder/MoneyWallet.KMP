@@ -13,7 +13,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.vinceglb.filekit.dialogs.FileKitType
@@ -92,7 +91,7 @@ fun AccountEditScreen(
             ByteArrayWrapper(image)
         }
 
-        val scope = rememberCoroutineScope()
+//        val scope = rememberCoroutineScope()
 //        val resizeOptions = ResizeOptions(
 //            width = 400, // Custom width
 //            height = 400, // Custom height
