@@ -23,7 +23,7 @@ import kotlin.test.Test
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalTestApi::class)
-class CurrencyListScreenTest {
+class CurrencyListScreenUITest {
 
     private fun buildViewModel(currencies: List<Currency>): CurrencyListViewModel {
         val currencyDaoMock = mock<CurrencyDao> {
