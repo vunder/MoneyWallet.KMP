@@ -10,6 +10,9 @@ variables:
   # It should match compileSdkVersion.
   ANDROID_COMPILE_SDK: "36"
 
+  # Use software rendering so Skiko/Compose Desktop tests run without libGL on headless CI
+  SKIKO_RENDER_API: SOFTWARE
+
   # ANDROID_BUILD_TOOLS is the version of the Android build tools you are using.
   # It should match buildToolsVersion.
   ANDROID_BUILD_TOOLS: "36.0.0"
