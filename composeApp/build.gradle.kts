@@ -242,7 +242,18 @@ kotlin {
                 implementation(libs.test.turbine)
                 implementation(libs.kotlinx.resources)
                 implementation(libs.room.testing)
+                implementation(libs.test.compose.uiTest)
             }
+        }
+    }
+}
+
+// Compose UI tests need a rendering backend (Skiko on desktop, device/Robolectric on Android).
+// Exclude them from the Android host JVM task to avoid NPE from missing InstrumentationRegistry.
+tasks.withType<Test>().configureEach {
+    if (name.contains("AndroidHostTest")) {
+        filter {
+            excludeTestsMatching("*UITest")
         }
     }
 }

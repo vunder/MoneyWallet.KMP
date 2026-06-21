@@ -38,7 +38,6 @@ import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
@@ -49,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.services.notifications.ModelFactory
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
@@ -66,7 +66,8 @@ class AccountEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val dateFormatUseCase: DateFormatUseCase,
     private val widgetHelper: WidgetHelper,
-    private val platform: Platform
+    private val platform: Platform,
+    private val timeService: TimeService
 ) : ViewModel() {
     private val _accountIdFlow = MutableStateFlow(emptyGuid())
     private val _balance =
@@ -286,10 +287,18 @@ class AccountEditViewModel(
     val startDate = _additionalInfo
         .map {
             val date =
-                getAdditionalValue(it, Account.SAVING_ACCOUNT_START_DATE, currentLocalDateTime())
+                getAdditionalValue(
+                    it,
+                    Account.SAVING_ACCOUNT_START_DATE,
+                    timeService.getLocalDateTime()
+                )
             dateFormatUseCase(date)
         }
-        .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(currentLocalDateTime(), ""))
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            FormattedDate(timeService.getLocalDateTime(), "")
+        )
 
     fun setStartDate(value: LocalDate) {
         val date = value.atStartOfDayIn(TimeZone.currentSystemDefault())
@@ -299,10 +308,18 @@ class AccountEditViewModel(
     val endDate = _additionalInfo
         .map {
             val date =
-                getAdditionalValue(it, Account.SAVING_ACCOUNT_END_DATE, currentLocalDateTime())
+                getAdditionalValue(
+                    it,
+                    Account.SAVING_ACCOUNT_END_DATE,
+                    timeService.getLocalDateTime()
+                )
             dateFormatUseCase(date)
         }
-        .stateIn(viewModelScope, SharingStarted.Lazily, FormattedDate(currentLocalDateTime(), ""))
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            FormattedDate(timeService.getLocalDateTime(), "")
+        )
 
     fun setEndDate(value: LocalDate) {
         val date = value.atStartOfDayIn(TimeZone.currentSystemDefault())

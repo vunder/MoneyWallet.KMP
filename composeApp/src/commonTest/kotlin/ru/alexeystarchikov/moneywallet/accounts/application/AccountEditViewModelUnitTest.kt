@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.accounts.application
 import androidx.lifecycle.SavedStateHandle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -16,8 +17,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
+import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
+import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
@@ -28,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Transaction
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -71,16 +76,24 @@ class AccountEditViewModelUnitTest {
         applicationPrefsAccessorMock = mock(MockMode.autofill)
         transactionPrefsAccessorMock = mock(MockMode.autofill)
         accountUiModelFactoryMock = mock(MockMode.autofill)
+        val dateFormatUseCaseMock = mock<DateFormatUseCase>() {
+            every { invoke(any()) } calls { (date: LocalDateTime) -> FormattedDate(date, "") }
+        }
         platformMock = mock()
+        val now = LocalDateTime(2026, 6, 21, 18, 23)
+        val timeServiceMock = mock<TimeService> {
+            every { getLocalDateTime() } returns now
+        }
 
         sut = AccountEditViewModel(
             databaseMock,
             transactionPrefsAccessorMock,
             mock(MockMode.autofill),
             savedStateHandlerMock,
+            dateFormatUseCaseMock,
             mock(MockMode.autofill),
-            mock(MockMode.autofill),
-            platformMock
+            platformMock,
+            timeServiceMock
         )
     }
 
