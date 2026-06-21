@@ -1,2 +1,4 @@
+Fixed search for non-Latin text.
+Search speed improvements.
 Tap "<" on any report chart to extend the time range to the left.
 Small fixes

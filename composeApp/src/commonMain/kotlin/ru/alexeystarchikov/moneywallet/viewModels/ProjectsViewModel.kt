@@ -18,6 +18,7 @@ import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
+import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -46,9 +47,19 @@ class ProjectsViewModel(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val projectsTree = query.map { it.trim() }
-        .flatMapLatest { query ->
-            database.projectDao.getStructured()
-                .map { filterProjects(it, query) }
+        .flatMapLatest { q ->
+            val fts = buildFtsQuery(q)
+            if (fts == null) {
+                database.projectDao.getStructured()
+            } else {
+                combine(
+                    database.projectDao.getStructured(),
+                    database.projectDao.query(fts)
+                ) { structured, matches ->
+                    val matchingIds = matches.map { it.id }.toSet()
+                    filterProjectsByIds(structured, matchingIds)
+                }
+            }
         }
         .map { list ->
             list.map {
@@ -125,16 +136,12 @@ class ProjectsViewModel(
         }
     }
 
-    private fun filterProjects(
+    private fun filterProjectsByIds(
         projects: List<ProjectWithLevel>,
-        query: String
+        ids: Set<Uuid>
     ): List<ProjectWithLevel> {
-        if (query.isBlank())
-            return projects
-
-        val directMatches = projects.filter { it.name.contains(query, true) }
         val result = mutableListOf<ProjectWithLevel>()
-        for (match in directMatches) {
+        for (match in projects.filter { it.id in ids }) {
             result.add(match)
             var parentId = match.parentId
             while (parentId != null) {

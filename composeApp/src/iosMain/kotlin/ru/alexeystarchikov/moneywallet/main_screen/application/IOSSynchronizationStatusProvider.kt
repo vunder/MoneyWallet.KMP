@@ -33,8 +33,8 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
-import ru.alexeystarchikov.moneywallet.synchroniation.IOSSynchronizationWorker
-import ru.alexeystarchikov.moneywallet.synchroniation.SynchronizationOptions
+import ru.alexeystarchikov.moneywallet.synchronization.IOSSynchronizationWorker
+import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationOptions
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService

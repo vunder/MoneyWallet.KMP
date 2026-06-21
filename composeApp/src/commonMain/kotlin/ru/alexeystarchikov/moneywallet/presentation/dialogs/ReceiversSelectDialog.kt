@@ -41,14 +41,15 @@ import moneywallet.composeapp.generated.resources.report_settings_receivers_incl
 import moneywallet.composeapp.generated.resources.report_settings_uncheck_all
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import kotlin.uuid.Uuid
 
 @Composable
 fun ReceiversSelectDialog(
     title: String,
-    receivers: List<Receiver>,
-    selected: List<Uuid>?,
+    receivers: ImmutableList<Receiver>,
+    selected: ImmutableList<Uuid>?,
     canHasEmptyReceiver: Boolean,
     includeEmptyReceiver: Boolean,
     onDismiss: () -> Unit,

@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.paging.PagingSource
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
@@ -160,32 +160,8 @@ private fun getReviewBasicQuery(
         for (filter in filters) {
             when (filter) {
                 is TransactionFilter.TextFilter -> {
-                    val filterValue = filter.value
-                    orConditions.add("(`Transaction`.Memo IS NOT NULL AND (`Transaction`.Memo LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(Category.FullName IS NOT NULL AND (Category.FullName LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(Project.FullName IS NOT NULL AND (Project.FullName LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(Account.Name IS NOT NULL AND (Account.Name LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(`Transaction`.Number IS NOT NULL AND (`Transaction`.Number LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(`Transaction`.Contact IS NOT NULL AND (`Transaction`.Contact LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(Split.Memo IS NOT NULL AND (Split.Memo LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE ?))")
-                    parameters.add("%$filterValue%")
-                    orConditions.add("(SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE ?))")
-                    parameters.add("%$filterValue%")
-
-                    orConditions.add("((SELECT COUNT(1) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
-                    parameters.add("%$filterValue%")
+                    orConditions.add("(`Transaction`.TransactionID IN (SELECT id FROM TransactionFts WHERE TransactionFts MATCH ?))")
+                    parameters.add(filter.value)
                 }
 
                 is TransactionFilter.DateFilter -> {
@@ -340,32 +316,8 @@ private fun getAccountBasicQuery(
     for (filter in filters) {
         when (filter) {
             is TransactionFilter.TextFilter -> {
-                val filterValue = filter.value.lowercase()
-                orConditions.add("(`Transaction`.Memo IS NOT NULL AND (`Transaction`.Memo LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(Receiver.Name IS NOT NULL AND (Receiver.Name LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(Category.FullName IS NOT NULL AND (Category.FullName LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add(" (Project.FullName IS NOT NULL AND (Project.FullName LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(Account.Name IS NOT NULL AND (Account.Name LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(`Transaction`.Number IS NOT NULL AND (`Transaction`.Number LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(`Transaction`.Contact IS NOT NULL AND (`Transaction`.Contact LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(OtherAccount.Name IS NOT NULL AND (OtherAccount.Name LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(Split.Memo IS NOT NULL AND (Split.Memo LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(SplitCategory.FullName IS NOT NULL AND (SplitCategory.FullName LIKE ?))")
-                parameters.add("%$filterValue%")
-                orConditions.add("(SplitProject.FullName IS NOT NULL AND (SplitProject.FullName LIKE ?))")
-                parameters.add("%$filterValue%")
-
-                orConditions.add("((SELECT COUNT(1) FROM Tags INNER JOIN TagTransaction ON TagTransaction.TagId=Tags.Id AND TagTransaction.TransactionId=`Transaction`.TransactionID AND Tags.Name LIKE ?) > 0)")
-                parameters.add("%$filterValue%")
+                orConditions.add("(`Transaction`.TransactionID IN (SELECT id FROM TransactionFts WHERE TransactionFts MATCH ?))")
+                parameters.add(filter.value)
             }
 
             is TransactionFilter.DateFilter -> {

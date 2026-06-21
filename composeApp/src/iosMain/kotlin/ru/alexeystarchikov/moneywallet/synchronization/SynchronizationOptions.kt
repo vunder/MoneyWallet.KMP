@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.synchroniation
+package ru.alexeystarchikov.moneywallet.synchronization
 
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
 

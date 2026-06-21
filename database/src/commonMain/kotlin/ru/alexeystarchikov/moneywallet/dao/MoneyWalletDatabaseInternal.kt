@@ -1,14 +1,16 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.ConstructedBy
-import androidx.room.Database
-import androidx.room.RoomDatabase
-import androidx.room.RoomDatabaseConstructor
-import androidx.room.TypeConverters
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.ConstructedBy
+import androidx.room3.DaoReturnTypeConverters
+import androidx.room3.Database
+import androidx.room3.RoomDatabase
+import androidx.room3.RoomDatabaseConstructor
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration10
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration11
@@ -32,6 +34,8 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration27
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration28
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration29
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration3
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration30
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration31
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration6
@@ -76,7 +80,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Version
 
-const val DB_VERSION = 29
+const val DB_VERSION = 31
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -106,6 +110,8 @@ val ALL_MIGRATIONS = arrayOf(
     Migration27.MIGRATION,
     Migration28.MIGRATION,
     Migration29.MIGRATION,
+    Migration30.MIGRATION,
+    Migration31.MIGRATION,
 )
 
 @Database(
@@ -124,7 +130,8 @@ val ALL_MIGRATIONS = arrayOf(
     ],
     version = DB_VERSION
 )
-@TypeConverters(UUIDTypeConverter::class)
+@ColumnTypeConverters(UUIDTypeConverter::class)
+@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 @ConstructedBy(MoneyWalletInternalDatabaseConstructor::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
     abstract val currencyDao: CurrencyDao
@@ -156,10 +163,10 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
         fun createInstance(builder: Builder<MoneyWalletDatabaseInternal>): MoneyWalletDatabaseInternal =
             builder
                 .addMigrations(*ALL_MIGRATIONS)
-                .setDriver(getSQLiteDriver())
+                .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .addCallback(object : Callback() {
-                    override fun onCreate(connection: SQLiteConnection) {
+                    override suspend fun onCreate(connection: SQLiteConnection) {
                         super.onCreate(connection)
 
                         val dbVersion =
@@ -173,9 +180,7 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                         if (dbVersion == 0 || dbVersion < ALL_MIGRATIONS.last().endVersion)
                             ALL_MIGRATIONS.last().doUpdateVersion(connection)
                         // TODO: Populate database
-                        runBlocking {
-                            DatabasePopulator().populate(connection)
-                        }
+                        DatabasePopulator().populate(connection)
                         Triggers.createTriggers(connection)
                         Indices.createIndices(connection)
                     }

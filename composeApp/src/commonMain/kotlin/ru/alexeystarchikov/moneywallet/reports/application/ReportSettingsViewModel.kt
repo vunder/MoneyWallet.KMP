@@ -173,7 +173,7 @@ class ReportSettingsViewModel(
     val allAccounts = database.accountRepo.all
     val allCategories = database.categoryDao.getStructured()
     val allProjects = database.projectDao.getStructured()
-    val allReceivers = database.receiverDao.all
+    val allReceivers = database.receiverDao.all.map { it.toImmutableList() }
     val allCurrencies = database.currencyRepo.observeAll
     val mainCurrency = database.currencyRepo.mainCurrency
     val allTags = database.tagDao.allFlow()
@@ -265,7 +265,7 @@ class ReportSettingsViewModel(
         }
 
 
-    val receivers = _configurationGetter.map { it.receivers }
+    val receivers = _configurationGetter.map { it.receivers?.toImmutableList() }
     val considerEmptyReceiver = _configurationGetter.map { it.considerEmptyReceiver() }
 
     fun setReceivers(value: List<Uuid>?) =

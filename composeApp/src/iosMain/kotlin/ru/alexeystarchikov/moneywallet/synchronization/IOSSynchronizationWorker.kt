@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.synchroniation
+package ru.alexeystarchikov.moneywallet.synchronization
 
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
@@ -90,8 +90,6 @@ class IOSSynchronizationWorker(
     private val crashLogger: CrashLogger,
     private val appAnalytics: AppAnalytics
 ) {
-    //    private lateinit var notificationManager: NotificationManagerCompat
-    private val notificationId = Random.nextInt()
     private var showSyncResults = false
     private var showWithResultsOnly = false
 
@@ -734,11 +732,13 @@ class IOSSynchronizationWorker(
                     if (hasError || value.context.syncStage != SyncStage.ChangesApplying)
                         return
 
-                    progressNotification(
-                        notificationsScope,
-                        (value.progressPercentage * 100).toInt(),
-                        value.context.syncStage.toMessage()
-                    )
+                    if (!dontShowNotifications) {
+                        progressNotification(
+                            notificationsScope,
+                            (value.progressPercentage * 100).toInt(),
+                            value.context.syncStage.toMessage()
+                        )
+                    }
                 }
             }
 
@@ -991,7 +991,7 @@ class IOSSynchronizationWorker(
 //            notificationManager.cancel(notificationId)
 //            return
 //        }
-
+//
 //        // Create an Intent for the activity you want to start
 //        val resultIntent = Intent(applicationContext, SignInHandlerActivity::class.java).apply {
 //            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
@@ -1184,7 +1184,8 @@ class IOSSynchronizationWorker(
 //                )
 //            )
 //        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
+        if (!error.contains("Socket timeout has expired", true))
+            GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
     }
 
     private fun networkErrorNotification(exception: Throwable) {

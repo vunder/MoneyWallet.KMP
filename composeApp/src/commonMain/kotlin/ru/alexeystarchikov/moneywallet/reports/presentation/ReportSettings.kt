@@ -41,6 +41,7 @@ import moneywallet.composeapp.generated.resources.report_settings_unknown
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectsSelectDialog
@@ -262,7 +263,7 @@ fun ReportSettingsScreen(
     }
 
     if (openReceiversDialog) {
-        val receivers by viewModel.allReceivers.collectAsState(initial = emptyList())
+        val receivers by viewModel.allReceivers.collectAsState(initial = persistentListOf())
         val canHasEmptyReceiver =
             currentSettings == ReportSettings.Receivers
         val selectedReceivers by viewModel.receivers.collectAsState(initial = null)

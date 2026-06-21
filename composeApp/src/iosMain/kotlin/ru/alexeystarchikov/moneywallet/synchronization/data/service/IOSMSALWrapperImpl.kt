@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.synchroniation.data.service
+package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import MSAL.MSALAccount
 import MSAL.MSALErrorDomain
@@ -40,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProv
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.services.TimeService
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.AuthLayerBase
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider

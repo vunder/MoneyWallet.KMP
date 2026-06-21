@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
 import androidx.collection.mutableObjectListOf
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime

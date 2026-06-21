@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
-import androidx.room.ColumnInfo
-import androidx.room.Embedded
-import androidx.room.Relation
+import androidx.room3.ColumnInfo
+import androidx.room3.Embedded
+import androidx.room3.Relation
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -18,26 +18,26 @@ data class ScheduleHistoryDetails(
     val schedule: HistoryScheduledTransaction,
 
     @Relation(
-        parentColumn = "AccountAccountID",
-        entityColumn = "AccountID"
+        parentColumns = ["AccountAccountID"],
+        entityColumns = ["AccountID"]
     )
     val account: Account,
 
     @Relation(
-        parentColumn = "ReceiverReceiverID",
-        entityColumn = "ReceiverID"
+        parentColumns = ["ReceiverReceiverID"],
+        entityColumns = ["ReceiverID"]
     )
     val receiver: Receiver?,
 
     @Relation(
-        parentColumn = "CategoryCategoryID",
-        entityColumn = "CategoryID"
+        parentColumns = ["CategoryCategoryID"],
+        entityColumns = ["CategoryID"]
     )
     val category: Category?,
 
     @Relation(
-        parentColumn = "ProjectProjectID",
-        entityColumn = "ProjectID"
+        parentColumns = ["ProjectProjectID"],
+        entityColumns = ["ProjectID"]
     )
     val project: Project?,
 
@@ -45,8 +45,8 @@ data class ScheduleHistoryDetails(
     val currencyId: Uuid,
 
     @Relation(
-        parentColumn = "AccountCurrencyID",
-        entityColumn = "CurrencyID"
+        parentColumns = ["AccountCurrencyID"],
+        entityColumns = ["CurrencyID"]
     )
     val currency: Currency,
 
@@ -54,27 +54,27 @@ data class ScheduleHistoryDetails(
     val hasSplits: Boolean,
 
     @Relation(
-        parentColumn = "HistoryScheduleID",
-        entityColumn = "ParentTransactionHistoryScheduleID"
+        parentColumns = ["HistoryScheduleID"],
+        entityColumns = ["ParentTransactionHistoryScheduleID"]
     )
     val splits: List<HistoryScheduledSplit>,
 
     @Relation(
-        parentColumn = "OtherTransactionHistoryScheduleID",
-        entityColumn = "HistoryScheduleID"
+        parentColumns = ["OtherTransactionHistoryScheduleID"],
+        entityColumns = ["HistoryScheduleID"]
     )
     val otherTransaction: HistoryScheduledTransaction?,
 
     @Relation(
-        parentColumn = "AccountAccountID",
-        entityColumn = "AccountID"
+        parentColumns = ["AccountAccountID"],
+        entityColumns = ["AccountID"]
     )
     val otherAccount: Account?,
 
     @Relation(
         entity = HistoryScheduledTag::class,
-        parentColumn = "HistoryScheduleID",
-        entityColumn = "TransactionId",
+        parentColumns = ["HistoryScheduleID"],
+        entityColumns = ["TransactionId"],
         projection = ["Tag"]
     )
     val tags: List<String>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<lint>
+    <!--
+        Room 3 alpha generates code that calls @RestrictTo(LIBRARY_GROUP_PREFIX) internal APIs.
+        This is expected for the alpha and will be resolved when Room 3 reaches stable.
+    -->
+    <issue id="RestrictedApi" severity="ignore" />
+</lint>

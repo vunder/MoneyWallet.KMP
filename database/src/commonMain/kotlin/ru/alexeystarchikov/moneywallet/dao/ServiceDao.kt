@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.Dao
-import androidx.room.Query
-import androidx.room.RawQuery
-import androidx.room.RewriteQueriesToDropUnusedColumns
-import androidx.room.RoomRawQuery
-import androidx.room.RoomWarnings
+import androidx.room3.Dao
+import androidx.room3.Query
+import androidx.room3.RawQuery
+import androidx.room3.RewriteQueriesToDropUnusedColumns
+import androidx.room3.RoomRawQuery
+import androidx.room3.RoomWarnings
 import ru.alexeystarchikov.moneywallet.models.BudgetCategory
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.models.SplitSumData

@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -16,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
@@ -30,8 +32,19 @@ class CategoriesViewModel(
     private val query = MutableStateFlow("")
 
     val categories = query.map { it.trim() }
-        .flatMapLatest { query ->
-            database.categoryDao.getStructured().map { filterCategories(it, query) }
+        .flatMapLatest { q ->
+            val fts = buildFtsQuery(q)
+            if (fts == null) {
+                database.categoryDao.getStructured()
+            } else {
+                combine(
+                    database.categoryDao.getStructured(),
+                    database.categoryDao.getAll(fts)
+                ) { structured, matches ->
+                    val matchingIds = matches.map { it.id }.toSet()
+                    filterCategoriesByIds(structured, matchingIds)
+                }
+            }
         }
         .map { list ->
             list.map {
@@ -105,16 +118,12 @@ class CategoriesViewModel(
         }
     }
 
-    private fun filterCategories(
+    private fun filterCategoriesByIds(
         categories: List<CategoryWithLevel>,
-        query: String
+        ids: Set<Uuid>
     ): List<CategoryWithLevel> {
-        if (query.isBlank())
-            return categories
-
-        val directMatches = categories.filter { it.name.contains(query, true) }
         val result = mutableListOf<CategoryWithLevel>()
-        for (match in directMatches) {
+        for (match in categories.filter { it.id in ids }) {
             result.add(match)
             var parentId = match.parentId
             while (parentId != null) {

@@ -1,14 +1,14 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter
+import androidx.room3.ColumnTypeConverter
 
 object AccountTypeTypeConverter {
-    @TypeConverter
+    @ColumnTypeConverter
     fun toInt(value: AccountType): Int {
         return value.int
     }
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toAccountType(value: Int): AccountType {
         return AccountType.fromInt(value)
     }

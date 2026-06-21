@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter
+import androidx.room3.ColumnTypeConverter
 import kotlin.uuid.Uuid
 
 object UUIDTypeConverter {
-    @TypeConverter
+    @ColumnTypeConverter
     fun fromUUID(value: Uuid?): String? = value?.toString()?.uppercase()
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toUUID(value: String?): Uuid? = if (value.isNullOrBlank()) null else {
         try {
             Uuid.parse(value)

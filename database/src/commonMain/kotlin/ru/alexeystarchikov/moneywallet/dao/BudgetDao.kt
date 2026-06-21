@@ -1,12 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.Transaction
-import androidx.room.TypeConverters
-import androidx.room.Update
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.Transaction
+import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.HistBudget
@@ -36,7 +36,7 @@ import kotlin.uuid.Uuid
 @Dao
 interface BudgetDao {
     @Query("DELETE FROM BudgetTag WHERE ParentBudgetId=:budgetId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
-    @TypeConverters(UUIDTypeConverter::class)
+    @ColumnTypeConverters(UUIDTypeConverter::class)
     suspend fun removeTag(budgetId: Uuid, tag: String)
 
     @Query("INSERT INTO BudgetTag (Id, ParentBudgetId, TagId) VALUES(:id, :budgetId, (SELECT Id FROM Tags WHERE Name=:tag))")
@@ -139,7 +139,7 @@ interface BudgetDao {
     @Query("select * from HistoryBudget")
     suspend fun history(): List<HistBudget>
 
-    @TypeConverters(
+    @ColumnTypeConverters(
         UUIDTypeConverter::class,
         DateTypeConverter::class,
         BudgetTypeTypeConverter::class,

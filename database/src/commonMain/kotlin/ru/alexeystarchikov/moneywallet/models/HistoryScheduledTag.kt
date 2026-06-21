@@ -1,15 +1,15 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.PrimaryKey
-import androidx.room.TypeConverters
+import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.Entity
+import androidx.room3.PrimaryKey
 import kotlin.uuid.Uuid
 
 @Entity(
     tableName = "HistoryScheduledTag"
 )
-@TypeConverters(BigDecimalTypeConverter::class)
+@ColumnTypeConverters(BigDecimalTypeConverter::class)
 data class HistoryScheduledTag(
     @PrimaryKey
     @ColumnInfo(name = "Id")

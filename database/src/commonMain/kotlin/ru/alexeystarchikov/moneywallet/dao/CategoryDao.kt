@@ -1,13 +1,13 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.RawQuery
-import androidx.room.RoomRawQuery
-import androidx.room.TypeConverters
-import androidx.room.Update
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.RawQuery
+import androidx.room3.RoomRawQuery
+import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
@@ -30,8 +30,17 @@ interface CategoryDao {
     @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
     val all: Flow<List<Category>>
 
-    @Query("SELECT * FROM Category WHERE FullName LIKE '%' || :query || '%' ORDER BY IsIncome DESC, FullName")
-    fun getAll(query: String): Flow<List<Category>>
+    @RawQuery(observedEntities = [Category::class])
+    fun getAllFts(query: RoomRawQuery): Flow<List<Category>>
+
+    fun getAll(query: String): Flow<List<Category>> {
+        if (query.isBlank()) return all
+        return getAllFts(
+            RoomRawQuery(
+                "SELECT Category.* FROM Category INNER JOIN CategoryFts ON Category.CategoryID = CategoryFts.id WHERE CategoryFts MATCH ? ORDER BY Category.IsIncome DESC, Category.FullName"
+            ) { it.bindText(1, query) }
+        )
+    }
 
     @Query(
         "WITH RECURSIVE\n" +
@@ -75,13 +84,13 @@ interface CategoryDao {
         )
         INNER JOIN Category ON Category.CategoryID=category
         LIMIT :topLimit
-    
+
 """
     )
-    @TypeConverters(DateTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class)
     suspend fun getTopFrequentCategories(date: LocalDateTime, topLimit: Int): List<Category>
 
     @Query("WITH RECURSIVE category_levels(n, Level) AS (SELECT CategoryID, 0 AS Level FROM Category WHERE ParentCategoryCategoryID IS NULL UNION ALL SELECT CategoryID, category_levels.Level+1 FROM Category JOIN category_levels ON Category.ParentCategoryCategoryID=category_levels.n) select Level from category_levels where category_levels.n=:categoryId")
-    @TypeConverters(UUIDTypeConverter::class)
+    @ColumnTypeConverters(UUIDTypeConverter::class)
     suspend fun getLevel(categoryId: Uuid): Int
 }

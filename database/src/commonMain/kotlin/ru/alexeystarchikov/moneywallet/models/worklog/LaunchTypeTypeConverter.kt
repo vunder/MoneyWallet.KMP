@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.models.worklog
 
-import androidx.room.TypeConverter
+import androidx.room3.ColumnTypeConverter
 
 object LaunchTypeTypeConverter {
-    @TypeConverter
+    @ColumnTypeConverter
     fun toInt(value: LaunchType): Int = value.ordinal
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toAccountType(value: Int): LaunchType = LaunchType.entries[value]
 }

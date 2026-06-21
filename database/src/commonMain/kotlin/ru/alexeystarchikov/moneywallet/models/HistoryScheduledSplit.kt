@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.Index
-import androidx.room.PrimaryKey
-import androidx.room.TypeConverters
+import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.Entity
+import androidx.room3.Index
+import androidx.room3.PrimaryKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -16,7 +16,7 @@ import kotlin.uuid.Uuid
         Index(name = "HistoryScheduledSplitIdIndex", value = ["HistorySplitID"])
     ]
 )
-@TypeConverters(BigDecimalTypeConverter::class)
+@ColumnTypeConverters(BigDecimalTypeConverter::class)
 data class HistoryScheduledSplit(
     @PrimaryKey
     @ColumnInfo(name = "HistorySplitID")

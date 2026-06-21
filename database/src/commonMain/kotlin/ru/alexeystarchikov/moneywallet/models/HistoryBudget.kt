@@ -1,10 +1,10 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.ColumnInfo
-import androidx.room.Entity
-import androidx.room.Index
-import androidx.room.PrimaryKey
-import androidx.room.TypeConverters
+import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.Entity
+import androidx.room3.Index
+import androidx.room3.PrimaryKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.extensions.zero
@@ -19,7 +19,7 @@ import kotlin.uuid.Uuid
         Index(name = "HistoryBudgetBudgetIdIndex", value = ["BudgetId"])
     ]
 )
-@TypeConverters(
+@ColumnTypeConverters(
     UUIDTypeConverter::class,
     DateTypeConverter::class,
     BudgetTypeTypeConverter::class,

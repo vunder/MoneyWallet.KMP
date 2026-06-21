@@ -18,6 +18,7 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Receiver
@@ -50,9 +51,12 @@ class ReceiversViewModel(
     private val _query = MutableStateFlow("")
     private val _useLocation = MutableStateFlow(false)
 
-    private val _receivers = database.receiverDao.all.combine(_query) { list, query ->
-        list.filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
-    }
+    private val _receivers = _query
+        .flatMapLatest { q ->
+            val fts = buildFtsQuery(q)
+            if (fts == null) database.receiverDao.all
+            else database.receiverDao.getAll(fts)
+        }
         .map { list ->
             list.map {
                 ReceiverUiModel.SimpleReceiverUiModel(it.id, it.name)

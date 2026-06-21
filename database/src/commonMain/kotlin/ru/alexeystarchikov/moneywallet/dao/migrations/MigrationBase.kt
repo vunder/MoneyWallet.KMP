@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.room.migration.Migration
+import androidx.room3.migration.Migration
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import ru.alexeystarchikov.moneywallet.models.SqlTableInfo
@@ -9,7 +9,7 @@ abstract class AppMigrationBase(
     startVersion: Int,
     endVersion: Int
 ) : Migration(startVersion, endVersion) {
-    final override fun migrate(connection: SQLiteConnection) {
+    final override suspend fun migrate(connection: SQLiteConnection) {
         doMigrate(connection)
         doUpdateVersion(connection)
     }

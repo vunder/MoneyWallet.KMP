@@ -1,14 +1,16 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.paging.PagingSource
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.RawQuery
-import androidx.room.RoomRawQuery
-import androidx.room.TypeConverters
-import androidx.room.Update
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.Dao
+import androidx.room3.DaoReturnTypeConverters
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.RawQuery
+import androidx.room3.RoomRawQuery
+import androidx.room3.Update
+import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
@@ -24,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import kotlin.uuid.Uuid
 
 @Dao
+@DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 interface TransactionDao {
     @Insert
     suspend fun add(transaction: Transaction)
@@ -110,11 +113,11 @@ interface TransactionDao {
     @Query("SELECT count(1) <= 0 FROM `Transaction`")
     suspend fun noTransactions(): Boolean
 
-    @TypeConverters(DateTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class)
     @Query("SELECT min(Date) FROM `Transaction` LIMIT 1")
     suspend fun minDate(): LocalDateTime?
 
-    @TypeConverters(DateTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class)
     @Query("SELECT max(Date) FROM `Transaction` LIMIT 1")
     suspend fun maxDate(): LocalDateTime?
 
@@ -125,22 +128,22 @@ interface TransactionDao {
     suspend fun getTransactions(query: RoomRawQuery): List<Transaction>
 
     @RawQuery
-    @TypeConverters(BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(BigDecimalTypeConverter::class)
     suspend fun sumTransactions(query: RoomRawQuery): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE date(`Transaction`.Date) < date(:date)")
-    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
     suspend fun sumTransactionsBeforeDate(date: LocalDateTime): BigDecimal
 
     @Query("SELECT TOTAL(Amount) FROM `Transaction` WHERE date(Date) >= date(:startDate) AND date(Date) < date(:endDate)")
-    @TypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class, BigDecimalTypeConverter::class)
     suspend fun sumTransactionsBetweenDates(
         startDate: LocalDateTime,
         endDate: LocalDateTime
     ): BigDecimal
 
     @RawQuery(observedEntities = [Transaction::class])
-    @TypeConverters(BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(BigDecimalTypeConverter::class)
     fun sumTransactionsLive(query: RoomRawQuery): Flow<BigDecimal>
 
     @RawQuery(observedEntities = [Transaction::class])

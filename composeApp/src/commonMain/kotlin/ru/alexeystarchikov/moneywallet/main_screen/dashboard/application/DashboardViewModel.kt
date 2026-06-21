@@ -4,7 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,6 +12,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -36,13 +37,13 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.time.Instant
 
 @Immutable
@@ -53,7 +54,8 @@ class DashboardViewModel(
     private val appPreferenceAccessor: ApplicationPreferenceAccessor,
     private val dashboardStorage: DashboardTotalsStorage,
     private val platform: Platform,
-    private val transactionPreferences: TransactionPreferenceAccessor
+    private val transactionPreferences: TransactionPreferenceAccessor,
+    private val timeService: TimeService
 ) : ViewModel() {
     private val dailyFormat = LocalDate.Format {
         day()
@@ -81,13 +83,13 @@ class DashboardViewModel(
     private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
     private val _currentDate = savedStateHandle.getStateFlow(
         "Date",
-        dateFormat.format(currentLocalDateTime().date)
+        dateFormat.format(timeService.getLocalDate())
     ).onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
 
     private val _initialDashboardState = appPreferenceAccessor.yearlyDashboardValuesFlow
         .map { _valuesState.value.copy(showAnnualValue = it) }
         .map { state ->
-            val today = currentLocalDateTime().date
+            val today = timeService.getLocalDate()
             val dailyText = dailyFormat.format(today)
             val monthlyText = monthlyFormat.format(today)
             val yearlyText = yearlyFormat.format(today)
@@ -100,8 +102,13 @@ class DashboardViewModel(
             )
         }
 
+    private val _forceTransactionsUpdate = MutableStateFlow(0)
+
     val totalValues = _initialDashboardState
+        .combine(_forceTransactionsUpdate) { source, _ -> source }
+        .filter { mainCurrency != Currency.UNKNOWN }
         .flatMapLatest { state ->
+            var isFirstEmission = true
             dashboardStorage.data
                 .onEach {
                     if (it == null) {
@@ -113,40 +120,42 @@ class DashboardViewModel(
                 .runningFold(
                     initial = state,
                     operation = { accumulator, new ->
+                        val skipAnimation =
+                            (new.isNew || isFirstEmission).also { isFirstEmission = false }
                         accumulator.copy(
                             dailyIncome = accumulator.dailyIncome.mutateWith(
                                 new.dailyIncome,
-                                new.isNew
+                                skipAnimation
                             ),
                             dailyExpense = accumulator.dailyExpense.mutateWith(
                                 new.dailyExpense,
-                                new.isNew
+                                skipAnimation
                             ),
                             weeklyIncome = accumulator.weeklyIncome.mutateWith(
                                 new.weeklyIncome,
-                                new.isNew
+                                skipAnimation
                             ),
                             weeklyExpense = accumulator.weeklyExpense.mutateWith(
                                 new.weeklyExpense,
-                                new.isNew
+                                skipAnimation
                             ),
                             monthlyIncome = accumulator.monthlyIncome.mutateWith(
                                 new.monthlyIncome,
-                                new.isNew
+                                skipAnimation
                             ),
                             monthlyExpense = accumulator.monthlyExpense.mutateWith(
                                 new.monthlyExpense,
-                                new.isNew
+                                skipAnimation
                             ),
                             yearlyIncome = accumulator.yearlyIncome.mutateWith(
                                 new.yearlyIncome,
-                                new.isNew
+                                skipAnimation
                             ),
                             yearlyExpense = accumulator.yearlyExpense.mutateWith(
                                 new.yearlyExpense,
-                                new.isNew
+                                skipAnimation
                             ),
-                            total = accumulator.total.mutateWith(new.total, new.isNew)
+                            total = accumulator.total.mutateWith(new.total, skipAnimation)
                         )
                     }
                 )
@@ -160,7 +169,7 @@ class DashboardViewModel(
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
 
-    fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(currentLocalDateTime().date))
+    fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(timeService.getLocalDate()))
 
     private suspend fun updateValues(forceUpdate: Boolean) {
         Log.d("DashboardViewModel", "updateValues $forceUpdate")
@@ -308,7 +317,10 @@ class DashboardViewModel(
                 }
         }
         viewModelScope.launch {
-            database.currencyRepo.mainCurrency.collect { mainCurrency = it }
+            database.currencyRepo.mainCurrency.collect {
+                mainCurrency = it
+                _forceTransactionsUpdate.update { x -> x + 1 }
+            }
         }
         viewModelScope.launch {
             transactionPreferences.preserveDecimalsFlow.collect { preserveDecimals = it }

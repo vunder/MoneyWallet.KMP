@@ -40,6 +40,7 @@ import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
@@ -87,6 +88,7 @@ class JVMSynchronizationWorker(
     private val widgetHelper: WidgetHelper,
     private val fileManager: FileManager,
     private val appServices: AppServices,
+    private val platform: Platform,
     private val crashLogger: CrashLogger,
     private val appAnalytics: AppAnalytics
 ) : Thread() {
@@ -300,8 +302,7 @@ class JVMSynchronizationWorker(
                         topSpan.end(false)
                         return
                     }
-                    authSpan.end(false)
-                    topSpan.end(false)
+                    authSpan.end(true)
                 }
                 userId = authWrapper.userId
                 authHeader = authWrapper.authHeader
@@ -363,8 +364,6 @@ class JVMSynchronizationWorker(
                 licenseSpan.setAttribute("error", licenseData.error ?: "")
                 licenseSpan.end(false)
                 topSpan.end(false)
-
-//                return Result.failure(resultData)
                 return
             }
             licenseSpan.end(true)
@@ -722,11 +721,7 @@ class JVMSynchronizationWorker(
                     Log.d(
                         "sync-progress",
                         "LOCAL[${value.eventId}]. ${value.context.syncStage}: ${value.message} ${
-                            String.format(
-                                Locale.getDefault(),
-                                "%.2f",
-                                value.progressPercentage * 100
-                            )
+                            platform.formatNumber(value.progressPercentage)
                         }% (${value.hint})(${value.context.sessionId})"
                     )
 
@@ -930,6 +925,7 @@ class JVMSynchronizationWorker(
 //                    .build()
 //            )
 //        }
+//        GlobalBus.post(ShowSnackbarMessageEvent(subMessage))
     }
 
     private fun finishNotification(syncResult: SyncResult, duration: String) {
@@ -1167,7 +1163,8 @@ class JVMSynchronizationWorker(
 //                )
 //            )
 //        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
+        if (!error.contains("Socket timeout has expired", true))
+            GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
     }
 
     private fun networkErrorNotification(exception: Throwable) {
@@ -1219,7 +1216,7 @@ class JVMSynchronizationWorker(
                     id = Uuid.new(),
                     parentId = work.id,
                     name = "${source}.exception.type",
-                    value = exception.javaClass.name
+                    value = exception::class.qualifiedName
                 )
             )
         }

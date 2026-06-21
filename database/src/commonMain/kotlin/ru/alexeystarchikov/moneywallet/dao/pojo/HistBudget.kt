@@ -1,8 +1,8 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
-import androidx.room.Embedded
-import androidx.room.Junction
-import androidx.room.Relation
+import androidx.room3.Embedded
+import androidx.room3.Junction
+import androidx.room3.Relation
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.HistoryBudget
@@ -20,56 +20,56 @@ class HistBudget {
     lateinit var budget: HistoryBudget
 
     @Relation(
-        parentColumn = "Id",
-        entityColumn = "AccountID",
+        parentColumns = ["Id"],
+        entityColumns = ["AccountID"],
         associateBy = Junction(
             HistoryBudgetAccount::class,
-            parentColumn = "HistoryBudgetId",
-            entityColumn = "AccountId"
+            parentColumns = ["HistoryBudgetId"],
+            entityColumns = ["AccountId"]
         )
     )
     lateinit var accounts: List<Account>
 
     @Relation(
-        parentColumn = "Id",
-        entityColumn = "CategoryID",
+        parentColumns = ["Id"],
+        entityColumns = ["CategoryID"],
         associateBy = Junction(
             HistoryBudgetCategory::class,
-            parentColumn = "HistoryBudgetId",
-            entityColumn = "CategoryId"
+            parentColumns = ["HistoryBudgetId"],
+            entityColumns = ["CategoryId"]
         )
     )
     lateinit var categories: List<Category>
 
     @Relation(
-        parentColumn = "Id",
-        entityColumn = "ProjectID",
+        parentColumns = ["Id"],
+        entityColumns = ["ProjectID"],
         associateBy = Junction(
             HistoryBudgetProject::class,
-            parentColumn = "HistoryBudgetId",
-            entityColumn = "ProjectId"
+            parentColumns = ["HistoryBudgetId"],
+            entityColumns = ["ProjectId"]
         )
     )
     lateinit var projects: List<Project?>
 
     @Relation(
-        parentColumn = "Id",
-        entityColumn = "ReceiverID",
+        parentColumns = ["Id"],
+        entityColumns = ["ReceiverID"],
         associateBy = Junction(
             HistoryBudgetReceiver::class,
-            parentColumn = "HistoryBudgetId",
-            entityColumn = "ReceiverId"
+            parentColumns = ["HistoryBudgetId"],
+            entityColumns = ["ReceiverId"]
         )
     )
     lateinit var receivers: List<Receiver?>
 
     @Relation(
-        parentColumn = "Id",
-        entityColumn = "Id",
+        parentColumns = ["Id"],
+        entityColumns = ["Id"],
         associateBy = Junction(
             HistoryBudgetTag::class,
-            parentColumn = "HistoryBudgetId",
-            entityColumn = "TagId"
+            parentColumns = ["HistoryBudgetId"],
+            entityColumns = ["TagId"]
         )
     )
     lateinit var tags: List<Tag>

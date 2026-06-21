@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.RoomRawQuery
+import androidx.room3.RoomRawQuery
 import ru.alexeystarchikov.moneywallet.models.ReceiverWithLocation
 import kotlin.math.PI
 import kotlin.math.cos

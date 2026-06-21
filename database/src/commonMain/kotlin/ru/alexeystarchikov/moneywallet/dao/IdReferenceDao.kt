@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.Dao
-import androidx.room.Query
+import androidx.room3.Dao
+import androidx.room3.Query
 import ru.alexeystarchikov.moneywallet.models.IdReference
 
 @Dao

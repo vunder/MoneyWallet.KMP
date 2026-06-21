@@ -98,6 +98,8 @@ object Triggers {
                         "END;"
             )
         }
+        createFtsTriggers(connection)
+        createTransactionFtsTriggers(connection)
     }
 
     private fun safe(action: () -> Unit) = try {
@@ -116,4 +118,76 @@ object Triggers {
             connection.execSQL("DROP INDEX `$it`")
         }
     }
+
+    fun createFtsTriggers(connection: SQLiteConnection) {
+        // Account
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS account_fts_insert AFTER INSERT ON Account BEGIN INSERT INTO AccountFts(id, Name) VALUES(new.AccountID, new.Name); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS account_fts_update AFTER UPDATE ON Account BEGIN DELETE FROM AccountFts WHERE id = old.AccountID; INSERT INTO AccountFts(id, Name) VALUES(new.AccountID, new.Name); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS account_fts_delete AFTER DELETE ON Account BEGIN DELETE FROM AccountFts WHERE id = old.AccountID; END")
+        // Receiver
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_insert AFTER INSERT ON Receiver BEGIN INSERT INTO ReceiverFts(id, Name) VALUES(new.ReceiverID, new.Name); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_update AFTER UPDATE ON Receiver BEGIN DELETE FROM ReceiverFts WHERE id = old.ReceiverID; INSERT INTO ReceiverFts(id, Name) VALUES(new.ReceiverID, new.Name); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_fts_delete AFTER DELETE ON Receiver BEGIN DELETE FROM ReceiverFts WHERE id = old.ReceiverID; END")
+        // Tag
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS tag_fts_insert AFTER INSERT ON Tags BEGIN INSERT INTO TagFts(id, Name) VALUES(new.Id, new.Name); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS tag_fts_update AFTER UPDATE ON Tags BEGIN DELETE FROM TagFts WHERE id = old.Id; INSERT INTO TagFts(id, Name) VALUES(new.Id, new.Name); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS tag_fts_delete AFTER DELETE ON Tags BEGIN DELETE FROM TagFts WHERE id = old.Id; END")
+        // Category
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS category_fts_insert AFTER INSERT ON Category BEGIN INSERT INTO CategoryFts(id, FullName) VALUES(new.CategoryID, COALESCE(new.FullName, new.Name)); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS category_fts_update AFTER UPDATE ON Category BEGIN DELETE FROM CategoryFts WHERE id = old.CategoryID; INSERT INTO CategoryFts(id, FullName) VALUES(new.CategoryID, COALESCE(new.FullName, new.Name)); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS category_fts_delete AFTER DELETE ON Category BEGIN DELETE FROM CategoryFts WHERE id = old.CategoryID; END")
+        // Project
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS project_fts_insert AFTER INSERT ON Project BEGIN INSERT INTO ProjectFts(id, FullName) VALUES(new.ProjectID, COALESCE(new.FullName, new.Name)); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS project_fts_update AFTER UPDATE ON Project BEGIN DELETE FROM ProjectFts WHERE id = old.ProjectID; INSERT INTO ProjectFts(id, FullName) VALUES(new.ProjectID, COALESCE(new.FullName, new.Name)); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS project_fts_delete AFTER DELETE ON Project BEGIN DELETE FROM ProjectFts WHERE id = old.ProjectID; END")
+    }
+
+    fun createTransactionFtsTriggers(connection: SQLiteConnection) {
+        val fromNew = txFtsTextFromNew()
+        val fromT = txFtsTextFromT()
+
+        // Transaction own row changes
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS transaction_fts_insert AFTER INSERT ON `Transaction` BEGIN DELETE FROM TransactionFts WHERE id=new.TransactionID; INSERT INTO TransactionFts(id,text) VALUES(new.TransactionID,$fromNew); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS transaction_fts_update AFTER UPDATE ON `Transaction` BEGIN DELETE FROM TransactionFts WHERE id=old.TransactionID; INSERT INTO TransactionFts(id,text) VALUES(new.TransactionID,$fromNew); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS transaction_fts_delete AFTER DELETE ON `Transaction` BEGIN DELETE FROM TransactionFts WHERE id=old.TransactionID; END")
+
+        // Receiver name change → update all affected transactions
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS receiver_name_tx_fts_update AFTER UPDATE ON Receiver BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE ReceiverReceiverID=new.ReceiverID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.ReceiverReceiverID=new.ReceiverID; END")
+
+        // Account name change → update transactions using it as main or other account
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS account_name_tx_fts_update AFTER UPDATE ON Account BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE AccountAccountID=new.AccountID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.AccountAccountID=new.AccountID; END")
+
+        // Category FullName change → update all affected transactions
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS category_name_tx_fts_update AFTER UPDATE ON Category BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE CategoryCategoryID=new.CategoryID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.CategoryCategoryID=new.CategoryID; END")
+
+        // Project FullName change → update all affected transactions
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS project_name_tx_fts_update AFTER UPDATE ON Project BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE ProjectProjectID=new.ProjectID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.ProjectProjectID=new.ProjectID; END")
+
+        // Tag name change → update all transactions that have the tag
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS tag_name_tx_fts_update AFTER UPDATE ON Tags BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionId FROM TagTransaction WHERE TagId=new.Id); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t JOIN TagTransaction tt ON tt.TransactionId=t.TransactionID WHERE tt.TagId=new.Id; END")
+
+        // Tag added to transaction
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS tag_transaction_tx_fts_insert AFTER INSERT ON TagTransaction BEGIN DELETE FROM TransactionFts WHERE id=new.TransactionId; INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.TransactionID=new.TransactionId; END")
+
+        // Tag removed from transaction
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS tag_transaction_tx_fts_delete AFTER DELETE ON TagTransaction BEGIN DELETE FROM TransactionFts WHERE id=old.TransactionId; INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.TransactionID=old.TransactionId; END")
+    }
+
+    private fun txFtsTextFromNew(): String =
+        "COALESCE(new.Memo,'') || ' ' || COALESCE(new.Contact,'') || ' ' || COALESCE(new.Number,'') || " +
+        "' ' || COALESCE((SELECT r.Name FROM Receiver r WHERE r.ReceiverID=new.ReceiverReceiverID),'') || " +
+        "' ' || COALESCE((SELECT c.FullName FROM Category c WHERE c.CategoryID=new.CategoryCategoryID),'') || " +
+        "' ' || COALESCE((SELECT p.FullName FROM Project p WHERE p.ProjectID=new.ProjectProjectID),'') || " +
+        "' ' || COALESCE((SELECT a.Name FROM Account a WHERE a.AccountID=new.AccountAccountID),'') || " +
+        "' ' || COALESCE((SELECT oa.Name FROM Account oa JOIN `Transaction` ot ON oa.AccountID=ot.AccountAccountID WHERE ot.TransactionID=new.OtherTransactionTransactionID),'') || " +
+        "' ' || COALESCE((SELECT group_concat(tg.Name,' ') FROM Tags tg JOIN TagTransaction tt ON tt.TagId=tg.Id WHERE tt.TransactionId=new.TransactionID),'')"
+
+    private fun txFtsTextFromT(): String =
+        "COALESCE(t.Memo,'') || ' ' || COALESCE(t.Contact,'') || ' ' || COALESCE(t.Number,'') || " +
+        "' ' || COALESCE((SELECT r.Name FROM Receiver r WHERE r.ReceiverID=t.ReceiverReceiverID),'') || " +
+        "' ' || COALESCE((SELECT c.FullName FROM Category c WHERE c.CategoryID=t.CategoryCategoryID),'') || " +
+        "' ' || COALESCE((SELECT p.FullName FROM Project p WHERE p.ProjectID=t.ProjectProjectID),'') || " +
+        "' ' || COALESCE((SELECT a.Name FROM Account a WHERE a.AccountID=t.AccountAccountID),'') || " +
+        "' ' || COALESCE((SELECT oa.Name FROM Account oa JOIN `Transaction` ot2 ON oa.AccountID=ot2.AccountAccountID WHERE ot2.TransactionID=t.OtherTransactionTransactionID),'') || " +
+        "' ' || COALESCE((SELECT group_concat(tg.Name,' ') FROM Tags tg JOIN TagTransaction tt2 ON tt2.TagId=tg.Id WHERE tt2.TransactionId=t.TransactionID),'')"
 }

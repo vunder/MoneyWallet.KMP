@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
-import androidx.room.ColumnInfo
+import androidx.room3.ColumnInfo
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.SyncModel
 import kotlin.uuid.Uuid

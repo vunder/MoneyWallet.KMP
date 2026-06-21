@@ -1,14 +1,14 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter
+import androidx.room3.ColumnTypeConverter
 
 object BudgetEditHistoryConverter {
-    @TypeConverter
+    @ColumnTypeConverter
     fun toInt(value: BudgetEditHistory): String {
         return value.name
     }
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toEnum(value: String): BudgetEditHistory {
         return BudgetEditHistory.valueOf(value)
     }

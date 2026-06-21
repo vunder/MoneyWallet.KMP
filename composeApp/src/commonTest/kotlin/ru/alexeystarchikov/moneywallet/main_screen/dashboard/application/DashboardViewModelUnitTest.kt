@@ -1,5 +1,315 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 
+import androidx.lifecycle.SavedStateHandle
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.answering.returns
+import dev.mokkery.every
+import dev.mokkery.everySuspend
+import dev.mokkery.matcher.any
+import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
+import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardValues
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.services.TimeService
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalCoroutinesApi::class)
 class DashboardViewModelUnitTest {
+    private val testDispatcher = StandardTestDispatcher()
+
     private lateinit var sut: DashboardViewModel
+    private lateinit var savedStateHandle: SavedStateHandle
+
+    private lateinit var databaseMock: IMoneyWalletDatabase
+    private lateinit var currencyRepoMock: CurrencyRepository
+    private lateinit var accountDaoMock: AccountDao
+    private lateinit var appPreferencesMock: ApplicationPreferenceAccessor
+    private lateinit var dashboardStorageMock: DashboardTotalsStorage
+    private lateinit var platformMock: Platform
+    private lateinit var transactionPrefsMock: TransactionPreferenceAccessor
+    private lateinit var timeServiceMock: TimeService
+
+    private lateinit var mainCurrencyFlow: MutableStateFlow<Currency>
+    private lateinit var accountsFlow: MutableStateFlow<List<Account>>
+    private lateinit var yearlyDashboardFlow: MutableStateFlow<Boolean>
+    private lateinit var yearlyDashboardMonthFlow: MutableStateFlow<Int>
+    private lateinit var dashboardDataFlow: MutableStateFlow<DashboardValues?>
+    private lateinit var preserveDecimalsFlow: MutableStateFlow<Boolean>
+
+    private val testCurrency = Currency(
+        name = "USD",
+        suffix = "$",
+        digits = 2,
+        isoCode = "USD",
+        prefix = true,
+        main = true
+    )
+    private val testDate = LocalDate(2024, 6, 15)
+    private val testShortMonthNames = listOf(
+        "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+        "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
+    )
+
+    private fun dashboardValues(value: BigDecimal = BigDecimal.ONE, isNew: Boolean = false) =
+        DashboardValues(
+            dailyIncome = value,
+            dailyExpense = value,
+            weeklyIncome = value,
+            weeklyExpense = value,
+            monthlyIncome = value,
+            monthlyExpense = value,
+            yearlyIncome = value,
+            yearlyExpense = value,
+            total = value,
+            isNew = isNew
+        )
+
+    @BeforeTest
+    fun setup() {
+        Dispatchers.setMain(testDispatcher)
+
+        mainCurrencyFlow = MutableStateFlow(Currency.UNKNOWN)
+        accountsFlow = MutableStateFlow(emptyList())
+        yearlyDashboardFlow = MutableStateFlow(false)
+        yearlyDashboardMonthFlow = MutableStateFlow(0)
+        dashboardDataFlow = MutableStateFlow(null)
+        preserveDecimalsFlow = MutableStateFlow(true)
+
+        databaseMock = mock()
+        currencyRepoMock = mock()
+        accountDaoMock = mock()
+        appPreferencesMock = mock()
+        dashboardStorageMock = mock()
+        platformMock = mock()
+        transactionPrefsMock = mock()
+        timeServiceMock = mock()
+
+        every { databaseMock.currencyRepo } returns currencyRepoMock
+        every { databaseMock.accountRepo } returns AccountRepository(accountDaoMock)
+        every { currencyRepoMock.mainCurrency } returns mainCurrencyFlow
+        every { accountDaoMock.all } returns accountsFlow
+        every { appPreferencesMock.yearlyDashboardValuesFlow } returns yearlyDashboardFlow
+        every { appPreferencesMock.yearlyDashboardValuesMonthFlow } returns yearlyDashboardMonthFlow
+        every { dashboardStorageMock.data } returns dashboardDataFlow
+        everySuspend { dashboardStorageMock.update(any()) } returns Unit
+        every { transactionPrefsMock.preserveDecimalsFlow } returns preserveDecimalsFlow
+        every { timeServiceMock.getLocalDate() } returns testDate
+        every { platformMock.getShortMonthNames() } returns testShortMonthNames
+
+        savedStateHandle = SavedStateHandle()
+        sut = DashboardViewModel(
+            database = databaseMock,
+            savedStateHandle = savedStateHandle,
+            appPreferenceAccessor = appPreferencesMock,
+            dashboardStorage = dashboardStorageMock,
+            platform = platformMock,
+            transactionPreferences = transactionPrefsMock,
+            timeService = timeServiceMock
+        )
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
+    // Subscribe to totalValues, unlock the currency filter, then emit dashboard data.
+    private fun TestScope.activateFlow(data: DashboardValues = dashboardValues()) {
+        backgroundScope.launch { sut.totalValues.collect {} }
+        advanceUntilIdle()
+        mainCurrencyFlow.value = testCurrency
+        advanceUntilIdle()
+        dashboardDataFlow.value = data
+        advanceUntilIdle()
+    }
+
+    // --- noAccountsFlow ---
+
+    @Test
+    fun `noAccountsFlow emits true when account list is empty`() = runTest {
+        assertEquals(true, sut.noAccountsFlow.first())
+    }
+
+    @Test
+    fun `noAccountsFlow emits false when accounts exist`() = runTest {
+        accountsFlow.value = listOf(Account())
+        assertEquals(false, sut.noAccountsFlow.first())
+    }
+
+    // --- totalValues default state ---
+
+    @Test
+    fun `totalValues initial value has showAnnualValue false before any emission`() {
+        assertFalse(sut.totalValues.value.showAnnualValue)
+    }
+
+    // --- triggerDate ---
+
+    @Test
+    fun `triggerDate stores today formatted date in saved state`() {
+        sut.triggerDate()
+        assertEquals("15.06.2024", savedStateHandle["Date"])
+    }
+
+    @Test
+    fun `triggerDate forces recalculation of total values`() = runTest {
+        val nextDay = LocalDate(2024, 6, 16)
+        every { timeServiceMock.getLocalDate() } returns nextDay
+
+        sut.triggerDate()
+        advanceUntilIdle()
+
+        verifySuspend(VerifyMode.atLeast(1)) { dashboardStorageMock.update(any()) }
+    }
+
+    // --- title formatting ---
+
+    @Test
+    fun `totalValues dailyTitle is formatted as day and short month name`() = runTest {
+        activateFlow()
+        assertEquals("15 Jun", sut.totalValues.value.dailyTitle)
+    }
+
+    @Test
+    fun `totalValues monthTitle is formatted as short month name and year`() = runTest {
+        activateFlow()
+        assertEquals("Jun 2024", sut.totalValues.value.monthTitle)
+    }
+
+    @Test
+    fun `totalValues yearlyTitle is formatted as year only`() = runTest {
+        activateFlow()
+        assertEquals("2024", sut.totalValues.value.yearlyTitle)
+    }
+
+    @Test
+    fun `totalValues weekNumber is positive`() = runTest {
+        activateFlow()
+        assertTrue(sut.totalValues.value.weekNumber > 0)
+    }
+
+    // --- showAnnualValue ---
+
+    @Test
+    fun `totalValues showAnnualValue is true when preference is true`() = runTest {
+        yearlyDashboardFlow.value = true
+        activateFlow()
+        assertTrue(sut.totalValues.value.showAnnualValue)
+    }
+
+    @Test
+    fun `totalValues showAnnualValue is false when preference is false`() = runTest {
+        activateFlow()
+        assertFalse(sut.totalValues.value.showAnnualValue)
+    }
+
+    // --- animation init flag ---
+
+    @Test
+    fun `totalValues first data emission has init=true on all history fields`() = runTest {
+        activateFlow()
+        val state = sut.totalValues.value
+        assertTrue(state.dailyIncome.init)
+        assertTrue(state.dailyExpense.init)
+        assertTrue(state.weeklyIncome.init)
+        assertTrue(state.weeklyExpense.init)
+        assertTrue(state.monthlyIncome.init)
+        assertTrue(state.monthlyExpense.init)
+        assertTrue(state.yearlyIncome.init)
+        assertTrue(state.yearlyExpense.init)
+        assertTrue(state.total.init)
+    }
+
+    @Test
+    fun `totalValues second data emission has init=false when isNew is false`() = runTest {
+        activateFlow()
+        dashboardDataFlow.value = dashboardValues(BigDecimal.TEN)
+        advanceUntilIdle()
+
+        assertFalse(sut.totalValues.value.dailyIncome.init)
+        assertFalse(sut.totalValues.value.total.init)
+    }
+
+    @Test
+    fun `totalValues emission with isNew=true produces init=true`() = runTest {
+        activateFlow()
+        dashboardDataFlow.value = dashboardValues(BigDecimal.TEN, isNew = true)
+        advanceUntilIdle()
+
+        assertTrue(sut.totalValues.value.dailyIncome.init)
+        assertTrue(sut.totalValues.value.total.init)
+    }
+
+    // --- history value propagation ---
+
+    @Test
+    fun `totalValues current value reflects the latest DashboardValues`() = runTest {
+        val value = BigDecimal.fromDouble(42.0)
+        activateFlow(dashboardValues(value))
+
+        assertEquals(value, sut.totalValues.value.dailyIncome.current)
+        assertEquals(value, sut.totalValues.value.total.current)
+    }
+
+    @Test
+    fun `totalValues previous value is zero on first data emission`() = runTest {
+        activateFlow()
+        assertEquals(BigDecimal.ZERO, sut.totalValues.value.dailyIncome.previous)
+    }
+
+    @Test
+    fun `totalValues previous value becomes the prior current on second emission`() = runTest {
+        activateFlow(dashboardValues(BigDecimal.ONE))
+        dashboardDataFlow.value = dashboardValues(BigDecimal.TEN)
+        advanceUntilIdle()
+
+        assertEquals(BigDecimal.ONE, sut.totalValues.value.dailyIncome.previous)
+        assertEquals(BigDecimal.TEN, sut.totalValues.value.dailyIncome.current)
+    }
+
+    @Test
+    fun `totalValues restarts animation after currency change`() = runTest {
+        activateFlow()
+        // Consume isFirstEmission with a second emission
+        dashboardDataFlow.value = dashboardValues(BigDecimal.TEN)
+        advanceUntilIdle()
+        assertFalse(sut.totalValues.value.dailyIncome.init)
+
+        // Reset to null so the restarted inner flow starts fresh (no immediate replay)
+        dashboardDataFlow.value = null
+        // A new currency triggers flatMapLatest restart, resetting isFirstEmission
+        mainCurrencyFlow.value = testCurrency.copy(digits = 0)
+        advanceUntilIdle()
+        dashboardDataFlow.value = dashboardValues(BigDecimal.fromDouble(99.0))
+        advanceUntilIdle()
+
+        assertTrue(sut.totalValues.value.dailyIncome.init)
+    }
 }

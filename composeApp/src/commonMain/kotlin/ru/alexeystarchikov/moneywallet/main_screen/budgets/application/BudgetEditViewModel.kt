@@ -43,6 +43,7 @@ import ru.alexeystarchikov.moneywallet.models.BudgetProject
 import ru.alexeystarchikov.moneywallet.models.BudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Tag
+import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.math.max
@@ -53,7 +54,7 @@ import kotlin.uuid.Uuid
 class BudgetEditViewModel(
     private val savedStateHandle: SavedStateHandle,
     private val database: IMoneyWalletDatabase,
-    private val preferenceAccessor: TransactionPreferenceAccessor,
+    preferenceAccessor: TransactionPreferenceAccessor,
     private val platform: Platform
 ) : ViewModel() {
     private val _budgetIdFlow = savedStateHandle.getStateFlow("budgetId", emptyGuid().asString())
@@ -268,7 +269,7 @@ class BudgetEditViewModel(
         savedStateHandle.getStateFlow<String?>("receivers", null)
             .map { it?.split(',') }
             .map { it?.map { x -> x.toUUID() } }
-            .map { list -> list ?: emptyList() }
+            .map { list -> list?.toImmutableList() ?: persistentListOf() }
 
     fun setSelectedReceivers(canHasNull: Boolean, list: List<Uuid>?) {
         savedStateHandle["null_receiver"] = canHasNull

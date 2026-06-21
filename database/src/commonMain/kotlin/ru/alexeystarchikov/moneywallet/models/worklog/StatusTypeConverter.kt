@@ -1,11 +1,11 @@
 package ru.alexeystarchikov.moneywallet.models.worklog
 
-import androidx.room.TypeConverter
+import androidx.room3.ColumnTypeConverter
 
 object StatusTypeConverter {
-    @TypeConverter
+    @ColumnTypeConverter
     fun toInt(value: Status): Int = value.ordinal
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toAccountType(value: Int): Status = Status.entries[value]
 }

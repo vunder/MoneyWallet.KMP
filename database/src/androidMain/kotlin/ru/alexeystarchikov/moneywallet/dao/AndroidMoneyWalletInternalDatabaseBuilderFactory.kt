@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import android.content.Context
-import androidx.room.RoomDatabase
+import androidx.room3.RoomDatabase
 
 class AndroidMoneyWalletInternalDatabaseBuilderFactory(private val context: Context) :
     MoneyWalletInternalDatabaseBuilderFactory {

@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.Update
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.RawQuery
+import androidx.room3.RoomRawQuery
+import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.models.Tag
 import kotlin.uuid.Uuid
@@ -35,8 +37,17 @@ interface TagDao {
     @Query("SELECT Name FROM Tags ORDER BY Name")
     fun allNamesFlow(): Flow<List<String>>
 
-    @Query("SELECT * FROM Tags WHERE Name LIKE '%' || :query || '%' ORDER BY Name")
-    fun queryAll(query: String): Flow<List<Tag>>
+    @RawQuery(observedEntities = [Tag::class])
+    fun queryAllFts(query: RoomRawQuery): Flow<List<Tag>>
+
+    fun queryAll(query: String): Flow<List<Tag>> {
+        if (query.isBlank()) return allFlow()
+        return queryAllFts(
+            RoomRawQuery(
+                "SELECT Tags.* FROM Tags INNER JOIN TagFts ON Tags.Id = TagFts.id WHERE TagFts MATCH ? ORDER BY Tags.Name"
+            ) { it.bindText(1, query) }
+        )
+    }
 
     @get:Query("SELECT Name FROM Tags ORDER BY Name")
     val allTagsFlow: Flow<List<String>>

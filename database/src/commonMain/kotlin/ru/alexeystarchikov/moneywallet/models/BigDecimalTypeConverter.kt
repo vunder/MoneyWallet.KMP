@@ -1,25 +1,23 @@
 package ru.alexeystarchikov.moneywallet.models
 
-import androidx.room.TypeConverter
+import androidx.room3.ColumnTypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import com.ionspin.kotlin.bignum.decimal.DecimalMode
-import com.ionspin.kotlin.bignum.decimal.RoundingMode
 
 object BigDecimalTypeConverter {
-    //    @TypeConverter
+    //    @ColumnTypeConverter
     //    public static double toReal(BigDecimal value) {
     //        return value.doubleValue();
     //    }
-    //    @TypeConverter
+    //    @ColumnTypeConverter
     //    public static BigDecimal toBigDecimal(double value) {
     //        return BigDecimal.valueOf(value);
     //    }
-    @TypeConverter
+    @ColumnTypeConverter
     fun toNullableReal(value: BigDecimal?): Double? {
         return value?.doubleValue(false)
     }
 
-    @TypeConverter
+    @ColumnTypeConverter
     fun toNullableBigDecimal(value: Double?): BigDecimal? {
         return if (value == null) null else BigDecimal.fromDouble(value, DECIMAL_MODE)
     }

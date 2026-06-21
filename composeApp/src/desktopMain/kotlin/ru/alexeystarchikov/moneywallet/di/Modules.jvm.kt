@@ -189,7 +189,8 @@ actual val synchronizationModule = module {
             appServices = get(),
             connectivity = get(),
             crashLogger = get(),
-            appAnalytics = get()
+            appAnalytics = get(),
+            platform = get()
         )
     }
     single<SynchronizationAuthenticationProvider>(named("sync-msal")) {

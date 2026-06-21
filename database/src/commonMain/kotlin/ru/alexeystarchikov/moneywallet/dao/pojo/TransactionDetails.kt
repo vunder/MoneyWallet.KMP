@@ -1,16 +1,16 @@
 package ru.alexeystarchikov.moneywallet.dao.pojo
 
-import androidx.room.ColumnInfo
-import androidx.room.Embedded
-import androidx.room.Relation
-import androidx.room.TypeConverters
+import androidx.room3.ColumnInfo
+import androidx.room3.ColumnTypeConverters
+import androidx.room3.Embedded
+import androidx.room3.Relation
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.uuid.Uuid
 
-@TypeConverters(AccountTypeTypeConverter::class)
+@ColumnTypeConverters(AccountTypeTypeConverter::class)
 data class TransactionDetails(
     @Embedded
     val transaction: Transaction = Transaction(),
@@ -49,10 +49,10 @@ data class TransactionDetails(
     val currencyId: Uuid,
 
     @Relation(
-        parentColumn = "AccountCurrencyID",
-        entityColumn = "CurrencyID"
+        parentColumns = ["AccountCurrencyID"],
+        entityColumns = ["CurrencyID"]
     )
-    val currency: Currency,
+    var currency: Currency = Currency(),
 
     @ColumnInfo(name = "Tags")
     val tags: String? = null

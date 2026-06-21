@@ -1,10 +1,12 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room.Dao
-import androidx.room.Delete
-import androidx.room.Insert
-import androidx.room.Query
-import androidx.room.Update
+import androidx.room3.Dao
+import androidx.room3.Delete
+import androidx.room3.Insert
+import androidx.room3.Query
+import androidx.room3.RawQuery
+import androidx.room3.RoomRawQuery
+import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -29,6 +31,18 @@ interface ProjectDao {
 
     @Query("SELECT * FROM Project ORDER BY FullName")
     suspend fun all(): List<Project>
+
+    @RawQuery(observedEntities = [Project::class])
+    fun queryFts(query: RoomRawQuery): Flow<List<Project>>
+
+    fun query(query: String): Flow<List<Project>> {
+        if (query.isBlank()) return all
+        return queryFts(
+            RoomRawQuery(
+                "SELECT Project.* FROM Project INNER JOIN ProjectFts ON Project.ProjectID = ProjectFts.id WHERE ProjectFts MATCH ? ORDER BY Project.FullName"
+            ) { it.bindText(1, query) }
+        )
+    }
 
     @Query(
         "WITH RECURSIVE\n" +
