@@ -1,6 +1,9 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onChild
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
@@ -14,85 +17,80 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customLightColors
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 @OptIn(ExperimentalTestApi::class)
 class ScheduleItemUITest {
 
-    @Test
-    fun rendersWithoutCrashWhenScheduleIsExpired() = runComposeUiTest {
-        val today = currentLocalDateTime().date
-        val expiredDate = today.plus(-3, DateTimeUnit.DAY).atTime(LocalTime(0, 0))
+    private fun makeSchedule(
+        date: kotlinx.datetime.LocalDateTime,
+        overdueType: ScheduleOverdue
+    ) = ScheduleUiModel(
+        id = emptyGuid(),
+        amount = Amount.ExpenseAmount("$-80.99", BigDecimal.ZERO),
+        date = TransactionDate(year = null, dateText = "20.11", timeText = "", value = date),
+        accountName = "Test account",
+        overdueType = overdueType,
+        type = ScheduleType.EveryMonth
+    )
 
+    private fun runScheduleItemTest(
+        overdueType: ScheduleOverdue,
+        date: kotlinx.datetime.LocalDateTime,
+        expectedColor: Color
+    ) = runComposeUiTest {
         setContent {
             ScheduleItem(
-                item = ScheduleUiModel(
-                    id = emptyGuid(),
-                    amount = Amount.ExpenseAmount("$-80.99", BigDecimal.ZERO),
-                    date = TransactionDate(
-                        year = null,
-                        dateText = "20.11",
-                        timeText = "",
-                        value = expiredDate
-                    ),
-                    accountName = "Test account",
-                    overdueType = ScheduleOverdue.Overdue,
-                    type = ScheduleType.EveryMonth
-                ),
+                item = makeSchedule(date = date, overdueType = overdueType),
                 onClick = {},
                 onLongClick = {}
             )
         }
+
+        // Column is the child of the test root; its merged config includes scheduleTitleBarColor
+        val color = onRoot().onChild().fetchSemanticsNode().config[ScheduleTitleBarColorKey]
+        assertEquals(expectedColor, color)
     }
 
     @Test
-    fun rendersWithoutCrashWhenScheduleIsToday() = runComposeUiTest {
-        val today = currentLocalDateTime().date.atTime(LocalTime(0, 0))
-
-        setContent {
-            ScheduleItem(
-                item = ScheduleUiModel(
-                    id = emptyGuid(),
-                    amount = Amount.IncomeAmount("$900.00", BigDecimal.ZERO),
-                    date = TransactionDate(
-                        year = null,
-                        dateText = "20.11",
-                        timeText = "",
-                        value = today
-                    ),
-                    accountName = "Bank Account",
-                    overdueType = ScheduleOverdue.Today,
-                    type = ScheduleType.Once
-                ),
-                onClick = {},
-                onLongClick = {}
-            )
-        }
+    fun titleBarIsRedWhenScheduleIsExpired() {
+        val today = currentLocalDateTime().date
+        runScheduleItemTest(
+            overdueType = ScheduleOverdue.Overdue,
+            date = today.plus(-3, DateTimeUnit.DAY).atTime(LocalTime(0, 0)),
+            expectedColor = customLightColors.amountNegativeColor
+        )
     }
 
     @Test
-    fun rendersWithoutCrashWhenScheduleIsTomorrow() = runComposeUiTest {
+    fun titleBarIsOrangeWhenScheduleIsToday() {
         val today = currentLocalDateTime().date
-        val tomorrow = today.plus(1, DateTimeUnit.DAY).atTime(LocalTime(0, 0))
+        runScheduleItemTest(
+            overdueType = ScheduleOverdue.Today,
+            date = today.atTime(LocalTime(0, 0)),
+            expectedColor = customLightColors.todayColor
+        )
+    }
 
-        setContent {
-            ScheduleItem(
-                item = ScheduleUiModel(
-                    id = emptyGuid(),
-                    amount = Amount.IncomeAmount("$500.00", BigDecimal.ZERO),
-                    date = TransactionDate(
-                        year = null,
-                        dateText = "21.11",
-                        timeText = "",
-                        value = tomorrow
-                    ),
-                    accountName = "Bank Account",
-                    overdueType = ScheduleOverdue.Tomorrow,
-                    type = ScheduleType.EveryWeek
-                ),
-                onClick = {},
-                onLongClick = {}
-            )
-        }
+    @Test
+    fun titleBarIsGreenWhenScheduleIsTomorrow() {
+        val today = currentLocalDateTime().date
+        runScheduleItemTest(
+            overdueType = ScheduleOverdue.Tomorrow,
+            date = today.plus(1, DateTimeUnit.DAY).atTime(LocalTime(0, 0)),
+            expectedColor = customLightColors.amountPositiveColor
+        )
+    }
+
+    @Test
+    fun titleBarIsRedWhenScheduleIsYesterday() {
+        val today = currentLocalDateTime().date
+        runScheduleItemTest(
+            overdueType = ScheduleOverdue.Yesterday,
+            date = today.plus(-1, DateTimeUnit.DAY).atTime(LocalTime(0, 0)),
+            expectedColor = customLightColors.amountNegativeColor
+        )
     }
 }

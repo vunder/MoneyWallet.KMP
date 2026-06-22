@@ -21,6 +21,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.SemanticsPropertyKey
+import androidx.compose.ui.semantics.SemanticsPropertyReceiver
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -60,6 +63,10 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.math.abs
+import kotlin.time.Duration.Companion.seconds
+
+val ScheduleTitleBarColorKey = SemanticsPropertyKey<Color>("ScheduleTitleBarColor")
+var SemanticsPropertyReceiver.scheduleTitleBarColor: Color by ScheduleTitleBarColorKey
 
 @Composable
 fun ScheduleItem(
@@ -81,7 +88,7 @@ fun ScheduleItem(
         val minutesUntil = tomorrowMidnight.minute - now.minute
         val secondsUntil = tomorrowMidnight.second - now.second
         val totalSeconds = hoursUntil * 3600L + minutesUntil * 60L + secondsUntil
-        delay(totalSeconds * 1000)
+        delay(totalSeconds.seconds)
         currentDate.value = currentLocalDateTime().date
     }
 
@@ -130,6 +137,7 @@ fun ScheduleItem(
         modifier = Modifier
             .fillMaxWidth()
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .semantics { scheduleTitleBarColor = highlightColor }
             .then(modifier)
     ) {
         Text(
