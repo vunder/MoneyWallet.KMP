@@ -15,6 +15,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,9 +28,12 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
+import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_repeat_24
@@ -66,15 +71,23 @@ fun ScheduleItem(
     val calendar = remember(item.date.value) {
         item.date.value.date
     }
-    val highLightCalendar = remember {
-        currentLocalDateTime().date
+
+    val currentDate = remember { mutableStateOf(currentLocalDateTime().date) }
+
+    LaunchedEffect(currentDate.value) {
+        val now = currentLocalDateTime()
+        val tomorrowMidnight = now.date.plus(1, DateTimeUnit.DAY).atTime(LocalTime(0, 0))
+        val hoursUntil = (tomorrowMidnight.hour - now.hour) % 24
+        val minutesUntil = tomorrowMidnight.minute - now.minute
+        val secondsUntil = tomorrowMidnight.second - now.second
+        val totalSeconds = hoursUntil * 3600L + minutesUntil * 60L + secondsUntil
+        delay(totalSeconds * 1000)
+        currentDate.value = currentLocalDateTime().date
     }
-    val highLightCalendar2 = remember(highLightCalendar) {
-        currentLocalDateTime().date.plus(2, DateTimeUnit.DAY)
-    }
-    val todayCalendar = remember {
-        currentLocalDateTime().date
-    }
+
+    val highLightCalendar = currentDate.value
+    val highLightCalendar2 = currentDate.value.plus(2, DateTimeUnit.DAY)
+    val todayCalendar = currentDate.value
 
     val highlightColor = remember(calendar, highLightCalendar) {
         if (calendar < highLightCalendar)
