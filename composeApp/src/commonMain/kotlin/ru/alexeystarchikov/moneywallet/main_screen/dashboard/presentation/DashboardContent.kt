@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -241,6 +242,7 @@ fun DashboardContent(
                 item(key = 2) {
                     Text(
                         modifier = Modifier
+                            .testTag("schedules-title")
                             .fillMaxWidth()
                             .padding(top = 16.dp, bottom = 8.dp)
                             .animateItem(),
@@ -269,6 +271,7 @@ fun DashboardContent(
                 item(key = 3) {
                     Text(
                         modifier = Modifier
+                            .testTag("budgets-title")
                             .fillMaxWidth()
                             .padding(
                                 top = if (schedules.isNotEmpty()) 8.dp else 16.dp,
