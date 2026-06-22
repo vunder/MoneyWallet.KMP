@@ -8,13 +8,14 @@ import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
@@ -38,9 +39,13 @@ class TransactionsListScreenUITest {
         val currencyDaoMock = mock<CurrencyDao> {
             every { observeAll() } returns flowOf(listOf(currency))
         }
+        val transactionDaoMock = mock<TransactionDao> {
+            every { getTransactionsDetails(any()) } returns EmptyPagingSource()
+        }
         val dbMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { currencyDao } returns currencyDaoMock
             every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
+            every { transactionDao } returns transactionDaoMock
         }
         val appPrefsMock = mock<ApplicationPreferenceAccessor>(MockMode.autofill) {
             every { yearlyDashboardValuesMonthFlow } returns flowOf(1)
