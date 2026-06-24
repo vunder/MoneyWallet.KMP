@@ -356,7 +356,7 @@ compose.desktop {
         mainClass = "ru.alexeystarchikov.moneywallet.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Pkg)
             includeAllModules = true
             packageName = "Money Wallet"
             packageVersion = appVersionSemantic
@@ -407,6 +407,8 @@ compose.desktop {
                         <string>$appVersionCode</string>
                         <key>NSHumanReadableCopyright</key>
                         <string>$copyrightString</string>
+                        <key>ITSAppUsesNonExemptEncryption</key>
+                        <false/>
                         """.trimIndent()
                 }
             }
