@@ -351,10 +351,10 @@ dependencies {
     commonMainImplementation(project(":currencies"))
 }
 
-compose.desktop {
-    val isAppStoreRelease: Boolean =
-        (project.findProperty("macOsAppStoreRelease") as String?)?.toBoolean() ?: false
+val isAppStoreRelease: Boolean =
+    (project.findProperty("macOsAppStoreRelease") as String?)?.toBoolean() ?: false
 
+compose.desktop {
     application {
         mainClass = "ru.alexeystarchikov.moneywallet.MainKt"
 
@@ -381,7 +381,6 @@ compose.desktop {
                 minimumSystemVersion = "12.0"
                 appStore = isAppStoreRelease
                 infoPlist {
-//                    packageBuildVersion = appVersionCode.toString()
                     extraKeysRawXml = """
                         <key>CFBundleDisplayName</key>
                         <string>Money Wallet</string>
@@ -459,5 +458,6 @@ val unquarantineApp = tasks.register<Exec>("unquarantineMacApp") {
 }
 
 tasks.matching { it.name == "packageReleasePkg" }.configureEach {
-    dependsOn(unquarantineApp)
+    if (isAppStoreRelease)
+        dependsOn(unquarantineApp)
 }
