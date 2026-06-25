@@ -36,5 +36,4 @@ huawei-appgallery-builds-upload-key.json
 .opencode
 graphify-out
 /.claude/settings.json
-/composeApp/src/desktopMain/resources/runtime.provisionprofile
-/composeApp/src/desktopMain/resources/embedded.provisionprofile
+*.provisionprofile

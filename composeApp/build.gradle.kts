@@ -352,6 +352,9 @@ dependencies {
 }
 
 compose.desktop {
+    val isAppStoreRelease: Boolean =
+        (project.findProperty("macOsAppStoreRelease") as String?)?.toBoolean() ?: false
+
     application {
         mainClass = "ru.alexeystarchikov.moneywallet.MainKt"
 
@@ -370,11 +373,15 @@ compose.desktop {
             }
             macOS {
                 bundleID = "ru.alexeystarchikov.moneywallet"
+                appCategory = "public.app-category.finance"
                 packageBuildVersion = appVersionCode.toString()
                 iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.icns"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
                 dockName = "Money Wallet"
+                minimumSystemVersion = "12.0"
+                appStore = isAppStoreRelease
                 infoPlist {
+//                    packageBuildVersion = appVersionCode.toString()
                     extraKeysRawXml = """
                         <key>CFBundleDisplayName</key>
                         <string>Money Wallet</string>
@@ -399,8 +406,6 @@ compose.desktop {
                         <string>So the user can restrict access to the app</string>
                         <key>NSUserTrackingUsageDescription</key>
                         <string>Application tracks your activity to analyze how you navigate our app and understand budgeting patterns, show you relevant financial product ads, and improve app stability and performance. We collect: navigation data to understand which features you use and when, device resource metrics to identify performance problems, and error reports including the actions that triggered them. Example: if you frequently use expense tracking, we may show you relevant financial service ads, and if we detect stability issues in a specific feature, we'll optimize it.</string>
-                        <key>CFBundleIdentifier</key>
-                        <string>ru.alexeystarchikov.moneywallet</string>
                         <key>CFBundleShortVersionString</key>
                         <string>$appVersionSemantic</string>
                         <key>CFBundleVersion</key>
@@ -410,6 +415,14 @@ compose.desktop {
                         <key>ITSAppUsesNonExemptEncryption</key>
                         <false/>
                         """.trimIndent()
+                }
+                entitlementsFile.set(project.file("src/desktopMain/resources/entitlements.plist"))
+                runtimeEntitlementsFile.set(project.file("src/desktopMain/resources/runtime-entitlements.plist"))
+                provisioningProfile.set(project.file("src/desktopMain/resources/embedded.provisionprofile"))
+                runtimeProvisioningProfile.set(project.file("src/desktopMain/resources/runtime.provisionprofile"))
+                signing {
+                    sign.set(true)
+                    identity.set("Aleksei Starchikov")
                 }
             }
             windows {
@@ -421,4 +434,30 @@ compose.desktop {
             }
         }
     }
+}
+
+/**
+ * Removes the `com.apple.quarantine` extended attribute from the built `.app`.
+ *
+ * Why:
+ * Gatekeeper may mark files from the Internet with `com.apple.quarantine`.
+ * If any such file ends up inside the `.app`, App Store validation can fail.
+ */
+val unquarantineApp = tasks.register<Exec>("unquarantineMacApp") {
+    group = "macOS"
+    description = "Remove com.apple.quarantine from the built .app before signing"
+    onlyIf { org.gradle.internal.os.OperatingSystem.current().isMacOsX }
+
+    dependsOn("createReleaseDistributable")
+
+    val appName = "Money Wallet.app" // set to your final .app name
+    val appPath = layout.buildDirectory
+        .dir("compose/binaries/main-release/app/$appName")
+        .map { it.asFile.absolutePath }
+
+    commandLine("xattr", "-dr", "com.apple.quarantine", appPath.get())
+}
+
+tasks.matching { it.name == "packageReleasePkg" }.configureEach {
+    dependsOn(unquarantineApp)
 }

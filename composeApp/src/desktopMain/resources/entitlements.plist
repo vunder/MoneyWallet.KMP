@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN"
+    "https://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+    <dict>
+        <!-- Important to comply with TestFlight -->
+        <key>com.apple.application-identifier</key>
+        <string>2PACHQ3LD9.ru.alexeystarchikov.moneywallet</string>
+
+        <!-- Main part of app entitlement -->
+        <key>com.apple.security.app-sandbox</key>
+        <true />
+        <!-- JVM needs these -->
+        <key>com.apple.security.cs.allow-jit</key>
+        <true />
+        <key>com.apple.security.cs.allow-unsigned-executable-memory</key>
+        <true />
+        <key>com.apple.security.cs.disable-library-validation</key>
+        <true />
+        <key>com.apple.security.network.client</key>
+        <true />
+        <key>com.apple.security.files.user-selected.read-write</key>
+        <true />
+    </dict>
+</plist>
