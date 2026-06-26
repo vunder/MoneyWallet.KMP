@@ -42,9 +42,11 @@ import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
+import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionBudgetContribution
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -135,15 +137,18 @@ class AccountProjectionViewModel(
     val accountName = _accountIdFlow
         .flatMapLatest { database.accountDao.getLive(it) }
         .map { it?.name ?: "" }
-        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+            .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val projection =
         combine(
             _accountIdFlow,
             _schedules,
+            _accountIdFlow
+                .filter { it.isNotEmpty() }
+                .flatMapLatest { database.budgetDao.getProjectionBudgetsForAccount(it) },
             _currency,
             transactionPreferenceAccessor.preserveDecimalsFlow
-        ) { accountId, list, currency, preserveDecimals ->
+        ) { accountId, list, budgets, currency, preserveDecimals ->
             val data = list.map {
                 ProjectionModel.ProjectionData(
                     it.transaction.date,
@@ -196,6 +201,24 @@ class AccountProjectionViewModel(
             var accountBalance = database.accountDao.getBalanceBeforeDate(accountId, prevDate)
 
             val projection = groups.map {
+                val groupDate = it.key.atTime(0, 0)
+                val monthBudgetBreakdown = ProjectionBudgetCalculator.getMonthlyBudgetBreakdown(
+                    budgets = budgets,
+                    monthDate = groupDate,
+                    currentDate = timeService.getLocalDate()
+                )
+                val monthBudgetAmount = monthBudgetBreakdown.sumBigDecimal { x -> x.amount }
+                val budgetContributions = monthBudgetBreakdown.map { budget ->
+                    ProjectionBudgetContribution(
+                        name = budget.name,
+                        type = budget.type,
+                        amount = budget.amount.formatWith(platform, currency, preserveDecimals),
+                        limitAmount = if (budget.type == BudgetType.Monthly)
+                            null
+                        else
+                            budget.limitAmount.formatWith(platform, currency, preserveDecimals)
+                    )
+                }
 
                 val groupItems = it.value
                     .map { item ->
@@ -264,7 +287,11 @@ class AccountProjectionViewModel(
                 val groupAmount = it.value.sumBigDecimal { x -> x.amount }
                 val groupHeader = ProjectionModel.ProjectionHeader(
                     dateFormatter.format(it.key),
-                    groupAmount.formatWith(platform, currency, preserveDecimals),
+                    groupAmount
+                        .add(monthBudgetAmount)
+                        .formatWith(platform, currency, preserveDecimals),
+                    monthBudgetAmount.formatWith(platform, currency, preserveDecimals),
+                    budgetContributions,
                     accountBalance.formatWith(platform, currency, preserveDecimals)
                 )
 

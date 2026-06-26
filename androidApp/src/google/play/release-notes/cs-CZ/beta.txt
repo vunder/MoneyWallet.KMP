@@ -1,4 +1,5 @@
 Opraveno vyhledávání pro nelatinskové texty.
 Zlepšení rychlosti vyhledávání.
 Klepnutím na "<" v libovolném grafu přehledu rozšíříte časový rozsah doleva.
+V projekci účtu se nyní zobrazují rozpočty (u měsíčního rozpočtu se typ nezobrazuje).
 Small fixes

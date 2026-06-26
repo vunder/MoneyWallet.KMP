@@ -122,6 +122,14 @@ fun ProjectionScreen(
                                 )
                             }
                             group.budgetContributions.forEach { budget ->
+                                val budgetTypeText = if (budget.type != BudgetType.Monthly)
+                                    " [${budgetTypeLabel(budget.type)}]"
+                                else
+                                    ""
+                                val budgetLimitText = if (budget.limitAmount != null)
+                                    " ${budget.limitAmount}"
+                                else
+                                    ""
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -129,8 +137,7 @@ fun ProjectionScreen(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        text = "${budget.name} [${budgetTypeLabel(budget.type)}]" +
-                                                if (budget.limitAmount != null) " ${budget.limitAmount}" else "",
+                                        text = budget.name + budgetTypeText + budgetLimitText,
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                     Text(
