@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.DateTimeUnit
@@ -37,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
@@ -48,7 +47,9 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.toImmutableList
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class, FormatStringsInDatetimeFormats::class)
@@ -56,7 +57,8 @@ class AccountProjectionViewModel(
     private val database: IMoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
-    private val platform: Platform
+    private val platform: Platform,
+    private val timeService: TimeService
 ) : ViewModel() {
     private val _monthsCountFlow = MutableStateFlow(2)
     val period = _monthsCountFlow
@@ -79,11 +81,11 @@ class AccountProjectionViewModel(
         _accountIdFlow
             .filter { it.isNotEmpty() }
             .flatMapLatest { database.scheduledTransactionDao.getProjectionFlow(it) },
-        _monthsCountFlow.debounce(500)
+        _monthsCountFlow.debounce(500.milliseconds)
 //            .map { if (it < 12) it + 1 else (it - 10) * 12 }
             .distinctUntilChanged()
     ) { schedules, months ->
-        val today = currentLocalDateTime().date
+        val today = timeService.getLocalDate()
         val maxDate = LocalDate(today.year, today.month, 1)
             .plus(months, DateTimeUnit.MONTH)
             .atTime(0, 0, 0)
@@ -128,7 +130,7 @@ class AccountProjectionViewModel(
     }
 
     private val _currency =
-        _accountIdFlow.map { database.currencyDao.getForAccount(it) }.filterNotNull()
+        _accountIdFlow.mapNotNull { database.currencyDao.getForAccount(it) }
 
     val accountName = _accountIdFlow
         .flatMapLatest { database.accountDao.getLive(it) }
@@ -170,7 +172,7 @@ class AccountProjectionViewModel(
                 if (transactionPreferenceAccessor.showTimeFlow.first()) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
-            val currentYear = currentLocalDateTime().year
+            val currentYear = timeService.getLocalDate().year
             val yearProvider: ((LocalDateTime) -> Int?) = {
                 val yearValue = it.year
                 if (yearValue != currentYear)

@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import ru.alexeystarchikov.moneywallet.Platform
@@ -35,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.projection.application.AccountProjectionViewModel
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -48,7 +50,8 @@ class AccountProjectionViewModelUnitTest {
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var historyDaoMock: HistoryScheduledTransactionDao
     private lateinit var transactionPreferenceAccessor: TransactionPreferenceAccessor
-    private lateinit var memoProcessor: MemoProcessor
+    private lateinit var memoProcessorMock: MemoProcessor
+    private lateinit var timeServiceMock: TimeService
 
     private lateinit var sut: AccountProjectionViewModel
 
@@ -63,7 +66,7 @@ class AccountProjectionViewModelUnitTest {
             every { showTimeFlow } returns flowOf(false)
             every { transactionTemplateFieldsFlow } returns flowOf(TransactionTemplateFields(0))
         }
-        memoProcessor = mock {
+        memoProcessorMock = mock {
             everySuspend {
                 processTemplates(any<String>(), any())
             } calls { (text: String, _: LocalDateTime) -> text }
@@ -94,12 +97,16 @@ class AccountProjectionViewModelUnitTest {
             every { getMonthNames() } returns MonthNames.ENGLISH_ABBREVIATED.names
             every { formatNumber(any(), any()) } returns ""
         }
+        timeServiceMock = mock {
+            every { getLocalDate() } returns LocalDate(2026, 6, 26)
+        }
 
         sut = AccountProjectionViewModel(
             databaseMock,
             transactionPreferenceAccessor,
-            memoProcessor,
-            platformMock
+            memoProcessorMock,
+            platformMock,
+            timeServiceMock
         )
     }
 
