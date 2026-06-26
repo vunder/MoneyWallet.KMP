@@ -21,6 +21,8 @@ sealed class ProjectionModel {
     data class ProjectionHeader(
         val date: String,
         val amount: String,
+        val budgetAmount: String,
+        val budgetContributions: List<ProjectionBudgetContribution>,
         val balance: String
     ) : ProjectionModel()
 }

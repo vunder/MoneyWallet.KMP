@@ -93,6 +93,24 @@ interface BudgetDao {
     @get:Query("SELECT * FROM Budget")
     val allObservable: Flow<List<Budget>>
 
+    @Query(
+        """
+        SELECT * FROM Budget
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM BudgetAccount
+            WHERE BudgetAccount.ParentBudgetBudgetID = Budget.BudgetID
+        )
+        OR EXISTS (
+            SELECT 1
+            FROM BudgetAccount
+            WHERE BudgetAccount.ParentBudgetBudgetID = Budget.BudgetID
+              AND BudgetAccount.AccountAccountID = :accountId
+        )
+    """
+    )
+    fun getProjectionBudgetsForAccount(accountId: Uuid): Flow<List<Budget>>
+
     @Query("SELECT Category.* FROM BudgetCategory INNER JOIN Category ON Category.CategoryID=BudgetCategory.CategoryCategoryID WHERE BudgetCategory.ParentBudgetBudgetID=:budgetId")
     suspend fun getCategories(budgetId: Uuid): List<Category>
 

@@ -16,10 +16,12 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
+import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.HistoryScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -31,10 +33,13 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.projection.application.AccountProjectionViewModel
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -45,10 +50,12 @@ import kotlin.uuid.Uuid
 class AccountProjectionViewModelUnitTest {
     private lateinit var scheduleDaoMock: ScheduledTransactionDao
     private lateinit var accountDaoMock: AccountDao
+    private lateinit var budgetDaoMock: BudgetDao
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var historyDaoMock: HistoryScheduledTransactionDao
     private lateinit var transactionPreferenceAccessor: TransactionPreferenceAccessor
-    private lateinit var memoProcessor: MemoProcessor
+    private lateinit var memoProcessorMock: MemoProcessor
+    private lateinit var timeServiceMock: TimeService
 
     private lateinit var sut: AccountProjectionViewModel
 
@@ -63,7 +70,7 @@ class AccountProjectionViewModelUnitTest {
             every { showTimeFlow } returns flowOf(false)
             every { transactionTemplateFieldsFlow } returns flowOf(TransactionTemplateFields(0))
         }
-        memoProcessor = mock {
+        memoProcessorMock = mock {
             everySuspend {
                 processTemplates(any<String>(), any())
             } calls { (text: String, _: LocalDateTime) -> text }
@@ -77,6 +84,9 @@ class AccountProjectionViewModelUnitTest {
                 getBalanceBeforeDate(any(), any())
             } returns BigDecimal.ONE
         }
+        budgetDaoMock = mock {
+            every { getProjectionBudgetsForAccount(any()) } returns flowOf(emptyList())
+        }
         currencyDaoMock = mock {
             everySuspend { getForAccount(any()) } returns Currency.UNKNOWN
         }
@@ -86,6 +96,7 @@ class AccountProjectionViewModelUnitTest {
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { scheduledTransactionDao } returns scheduleDaoMock
             every { accountDao } returns accountDaoMock
+            every { budgetDao } returns budgetDaoMock
             every { currencyDao } returns currencyDaoMock
             every { historyScheduledTransactionDao } returns historyDaoMock
         }
@@ -94,12 +105,16 @@ class AccountProjectionViewModelUnitTest {
             every { getMonthNames() } returns MonthNames.ENGLISH_ABBREVIATED.names
             every { formatNumber(any(), any()) } returns ""
         }
+        timeServiceMock = mock {
+            every { getLocalDate() } returns LocalDate(2026, 6, 26)
+        }
 
         sut = AccountProjectionViewModel(
             databaseMock,
             transactionPreferenceAccessor,
-            memoProcessor,
-            platformMock
+            memoProcessorMock,
+            platformMock,
+            timeServiceMock
         )
     }
 
@@ -143,5 +158,108 @@ class AccountProjectionViewModelUnitTest {
 
             assertEquals(count, result.size)
         }
+    }
+
+    @Test
+    fun `projection should include budgets in headers`() = runTest {
+        everySuspend {
+            accountDaoMock.getBalanceBetweenDates(any(), any(), any())
+        } returns BigDecimal.zero()
+
+        val accountId = Uuid.new()
+        every { scheduleDaoMock.getProjectionFlow(accountId) } returns flowOf(
+            listOf(
+                ScheduleDetails(
+                    transaction = ScheduledTransaction(
+                        accountId = accountId,
+                        type = ScheduleType.Once,
+                        nextPayDate = currentLocalDateTime(),
+                        date = currentLocalDateTime()
+                    ),
+                    currencyID = Uuid.new(),
+                    currency = Currency.UNKNOWN,
+                    tags = emptyList()
+                )
+            )
+        )
+        every { budgetDaoMock.getProjectionBudgetsForAccount(accountId) } returns flowOf(
+            listOf(
+                Budget(name = "No account budget", type = BudgetType.Monthly),
+                Budget(name = "Assigned account budget", type = BudgetType.Yearly)
+            )
+        )
+
+        sut.setAccountId(accountId)
+
+        val result = sut.projection.first()
+        val firstHeader = result.first().first
+
+        assertEquals(2, firstHeader.budgetContributions.size)
+        assertEquals(
+            setOf("No account budget", "Assigned account budget"),
+            firstHeader.budgetContributions.map { it.name }.toSet()
+        )
+    }
+
+    @Test
+    fun `projection should exclude budgets assigned to other account`() = runTest {
+        everySuspend {
+            accountDaoMock.getBalanceBetweenDates(any(), any(), any())
+        } returns BigDecimal.zero()
+
+        val accountA = Uuid.new()
+        val accountB = Uuid.new()
+
+        every { scheduleDaoMock.getProjectionFlow(accountA) } returns flowOf(
+            listOf(
+                ScheduleDetails(
+                    transaction = ScheduledTransaction(
+                        accountId = accountA,
+                        type = ScheduleType.Once,
+                        nextPayDate = currentLocalDateTime(),
+                        date = currentLocalDateTime()
+                    ),
+                    currencyID = Uuid.new(),
+                    currency = Currency.UNKNOWN,
+                    tags = emptyList()
+                )
+            )
+        )
+        every { scheduleDaoMock.getProjectionFlow(accountB) } returns flowOf(
+            listOf(
+                ScheduleDetails(
+                    transaction = ScheduledTransaction(
+                        accountId = accountB,
+                        type = ScheduleType.Once,
+                        nextPayDate = currentLocalDateTime(),
+                        date = currentLocalDateTime()
+                    ),
+                    currencyID = Uuid.new(),
+                    currency = Currency.UNKNOWN,
+                    tags = emptyList()
+                )
+            )
+        )
+
+        every { budgetDaoMock.getProjectionBudgetsForAccount(accountA) } returns flowOf(
+            listOf(
+                Budget(name = "Common", type = BudgetType.Monthly),
+                Budget(name = "Only A", type = BudgetType.Monthly)
+            )
+        )
+        every { budgetDaoMock.getProjectionBudgetsForAccount(accountB) } returns flowOf(
+            listOf(
+                Budget(name = "Common", type = BudgetType.Monthly),
+                Budget(name = "Only B", type = BudgetType.Monthly)
+            )
+        )
+
+        sut.setAccountId(accountA)
+        val accountABudgets = sut.projection.first().first().first.budgetContributions.map { it.name }
+        assertEquals(setOf("Common", "Only A"), accountABudgets.toSet())
+
+        sut.setAccountId(accountB)
+        val accountBBudgets = sut.projection.first().first().first.budgetContributions.map { it.name }
+        assertEquals(setOf("Common", "Only B"), accountBBudgets.toSet())
     }
 }

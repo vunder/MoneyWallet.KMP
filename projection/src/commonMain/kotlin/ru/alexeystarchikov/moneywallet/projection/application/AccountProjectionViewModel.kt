@@ -10,10 +10,10 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.DateTimeUnit
@@ -37,18 +37,21 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
+import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionBudgetContribution
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionModel
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.toImmutableList
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class, FormatStringsInDatetimeFormats::class)
@@ -56,7 +59,8 @@ class AccountProjectionViewModel(
     private val database: IMoneyWalletDatabase,
     private val transactionPreferenceAccessor: TransactionPreferenceAccessor,
     private val memoProcessor: MemoProcessor,
-    private val platform: Platform
+    private val platform: Platform,
+    private val timeService: TimeService
 ) : ViewModel() {
     private val _monthsCountFlow = MutableStateFlow(2)
     val period = _monthsCountFlow
@@ -79,11 +83,11 @@ class AccountProjectionViewModel(
         _accountIdFlow
             .filter { it.isNotEmpty() }
             .flatMapLatest { database.scheduledTransactionDao.getProjectionFlow(it) },
-        _monthsCountFlow.debounce(500)
+        _monthsCountFlow.debounce(500.milliseconds)
 //            .map { if (it < 12) it + 1 else (it - 10) * 12 }
             .distinctUntilChanged()
     ) { schedules, months ->
-        val today = currentLocalDateTime().date
+        val today = timeService.getLocalDate()
         val maxDate = LocalDate(today.year, today.month, 1)
             .plus(months, DateTimeUnit.MONTH)
             .atTime(0, 0, 0)
@@ -128,20 +132,23 @@ class AccountProjectionViewModel(
     }
 
     private val _currency =
-        _accountIdFlow.map { database.currencyDao.getForAccount(it) }.filterNotNull()
+        _accountIdFlow.mapNotNull { database.currencyDao.getForAccount(it) }
 
     val accountName = _accountIdFlow
         .flatMapLatest { database.accountDao.getLive(it) }
         .map { it?.name ?: "" }
-        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+            .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val projection =
         combine(
             _accountIdFlow,
             _schedules,
+            _accountIdFlow
+                .filter { it.isNotEmpty() }
+                .flatMapLatest { database.budgetDao.getProjectionBudgetsForAccount(it) },
             _currency,
             transactionPreferenceAccessor.preserveDecimalsFlow
-        ) { accountId, list, currency, preserveDecimals ->
+        ) { accountId, list, budgets, currency, preserveDecimals ->
             val data = list.map {
                 ProjectionModel.ProjectionData(
                     it.transaction.date,
@@ -170,7 +177,7 @@ class AccountProjectionViewModel(
                 if (transactionPreferenceAccessor.showTimeFlow.first()) { date ->
                     timeFormat.format(date)
                 } else { _ -> "" }
-            val currentYear = currentLocalDateTime().year
+            val currentYear = timeService.getLocalDate().year
             val yearProvider: ((LocalDateTime) -> Int?) = {
                 val yearValue = it.year
                 if (yearValue != currentYear)
@@ -194,6 +201,24 @@ class AccountProjectionViewModel(
             var accountBalance = database.accountDao.getBalanceBeforeDate(accountId, prevDate)
 
             val projection = groups.map {
+                val groupDate = it.key.atTime(0, 0)
+                val monthBudgetBreakdown = ProjectionBudgetCalculator.getMonthlyBudgetBreakdown(
+                    budgets = budgets,
+                    monthDate = groupDate,
+                    currentDate = timeService.getLocalDate()
+                )
+                val monthBudgetAmount = monthBudgetBreakdown.sumBigDecimal { x -> x.amount }
+                val budgetContributions = monthBudgetBreakdown.map { budget ->
+                    ProjectionBudgetContribution(
+                        name = budget.name,
+                        type = budget.type,
+                        amount = budget.amount.formatWith(platform, currency, preserveDecimals),
+                        limitAmount = if (budget.type == BudgetType.Monthly)
+                            null
+                        else
+                            budget.limitAmount.formatWith(platform, currency, preserveDecimals)
+                    )
+                }
 
                 val groupItems = it.value
                     .map { item ->
@@ -262,7 +287,11 @@ class AccountProjectionViewModel(
                 val groupAmount = it.value.sumBigDecimal { x -> x.amount }
                 val groupHeader = ProjectionModel.ProjectionHeader(
                     dateFormatter.format(it.key),
-                    groupAmount.formatWith(platform, currency, preserveDecimals),
+                    groupAmount
+                        .add(monthBudgetAmount)
+                        .formatWith(platform, currency, preserveDecimals),
+                    monthBudgetAmount.formatWith(platform, currency, preserveDecimals),
+                    budgetContributions,
                     accountBalance.formatWith(platform, currency, preserveDecimals)
                 )
 
