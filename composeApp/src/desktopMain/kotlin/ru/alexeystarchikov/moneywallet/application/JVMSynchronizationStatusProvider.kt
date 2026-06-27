@@ -148,7 +148,8 @@ class JVMSynchronizationStatusProvider(
         }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) {
-        GlobalBus.post(ShowSnackbarMessageEvent("Periodical synchronization is not available yet on desktop"))
+//        GlobalBus.post(ShowSnackbarMessageEvent("Periodical synchronization is not available yet on desktop"))
+        Log.w("", "Periodical synchronization is not available yet on desktop")
     }
 
     override fun cancelPeriodical() {
