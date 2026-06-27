@@ -62,6 +62,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import java.awt.Desktop
 import java.awt.event.WindowEvent
 import java.awt.event.WindowFocusListener
+import kotlin.time.Duration.Companion.milliseconds
 
 @OptIn(FlowPreview::class)
 fun main() {
@@ -254,7 +255,7 @@ fun main() {
 
         LaunchedEffect(windowState) {
             snapshotFlow { windowState.placement }
-                .debounce(300)
+                .debounce(300.milliseconds)
                 .collect { placement ->
                     Log.d("MainWindow", "placement=${placement}")
                     windowStateDataStore.edit {
@@ -264,7 +265,7 @@ fun main() {
         }
         LaunchedEffect(windowState) {
             snapshotFlow { windowState.isMinimized }
-                .debounce(300)
+                .debounce(300.milliseconds)
                 .collect { isMinimized ->
                     Log.d("MainWindow", "isMinimized=${isMinimized}")
                     windowStateDataStore.edit {
@@ -274,7 +275,7 @@ fun main() {
         }
         LaunchedEffect(windowState) {
             snapshotFlow { windowState.position }
-                .debounce(300)
+                .debounce(300.milliseconds)
                 .filter { !windowState.isMinimized && windowState.placement == WindowPlacement.Floating }
                 .collect { position ->
                     Log.d("MainWindow", "position=${position}")
@@ -286,7 +287,7 @@ fun main() {
         }
         LaunchedEffect(windowState) {
             snapshotFlow { windowState.size }
-                .debounce(300)
+                .debounce(300.milliseconds)
                 .filter { !windowState.isMinimized && windowState.placement == WindowPlacement.Floating }
                 .collect { size ->
                     Log.d("MainWindow", "size=${size}")
