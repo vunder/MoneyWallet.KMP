@@ -25,6 +25,7 @@ func registerBackgroundTasks() {
     registerDatabaseMaintenance()
     registerPeriodicDatabaseBackup()
     registerBackupTokenRefresh()
+    registerPeriodicSynchronization()
 }
 
 private func scheduleOnetimeSyncTask() {

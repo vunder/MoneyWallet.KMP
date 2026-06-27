@@ -69,8 +69,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import kotlin.math.pow
-import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 class IOSSynchronizationWorker(
@@ -287,7 +287,7 @@ class IOSSynchronizationWorker(
                             }
                     }
                     val s1 = CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
-                        delay(10_000)
+                        delay(10.seconds)
                         s.cancelAndJoin()
                     }
                     val state = msalChannel.receiveCatching()

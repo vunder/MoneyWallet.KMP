@@ -37,6 +37,20 @@ data class SynchronizationOptions internal constructor(
             wifiOnly = wifiOnly
         )
 
+        fun periodic(
+            userId: String,
+            authHeader: String,
+            wifiOnly: Boolean
+        ) = SynchronizationOptions(
+            userId = userId,
+            authHeader = authHeader,
+            syncType = SYNC_UNKNOWN,
+            jobType = PERIODIC_SYNC,
+            forceHideNotifications = false,
+            hideEmptyNotifications = true,
+            wifiOnly = wifiOnly
+        )
+
         fun continueReplace(resolution: NotificationSyncConflictResolution) =
             SynchronizationOptions(
                 userId = resolution.userId,
@@ -64,6 +78,6 @@ data class SynchronizationOptions internal constructor(
 
         val AUTO_SYNC = "auto"
         val MANUAL_SYNC = "manual"
-        val SCHEDUAL_SYNC = "periodic"
+        val PERIODIC_SYNC = "periodic"
     }
 }
