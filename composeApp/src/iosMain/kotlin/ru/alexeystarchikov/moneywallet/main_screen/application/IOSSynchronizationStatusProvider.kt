@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
 import platform.Foundation.NSThread
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
@@ -28,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
-import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
@@ -38,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationOptions
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class IOSSynchronizationStatusProvider(
@@ -61,7 +60,7 @@ class IOSSynchronizationStatusProvider(
         while (true) {
             Log.d("", "iteration")
             emit(Unit)
-            delay(1000)
+            delay(1.seconds)
         }
     }
 
@@ -150,7 +149,8 @@ class IOSSynchronizationStatusProvider(
         }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) {
-        GlobalBus.post(ShowSnackbarMessageEvent("Periodical synchronization is not available yet on iOS"))
+//        GlobalBus.post(ShowSnackbarMessageEvent("Periodical synchronization is not available yet on iOS"))
+        Log.w("", "Periodical synchronization is not available yet on iOS")
     }
 
     override fun cancelPeriodical() {
