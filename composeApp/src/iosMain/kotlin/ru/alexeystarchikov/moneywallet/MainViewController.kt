@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import kotlin.experimental.ExperimentalNativeApi
 
@@ -153,6 +154,17 @@ fun MainViewController() = ComposeUIViewController(
         val autoBackup = databasePreferences.autoBackupFlow.first()
         if (autoBackup) {
             backupBackgroundJob.launchPeriodically(databasePreferences.autoBackupPeriodFlow.first().days)
+        }
+    }
+
+    val syncStatusProvider = koinInject<SynchronizationStatusProvider>()
+    LaunchedEffect(Unit) {
+        val autoSync = syncPreferenceAccessor.autoSyncEnabledFlow.first()
+        if (autoSync) {
+            syncStatusProvider.runPeriodically(
+                syncPreferenceAccessor.autoSyncPeriodFlow.first().toHours(),
+                syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
+            )
         }
     }
 
