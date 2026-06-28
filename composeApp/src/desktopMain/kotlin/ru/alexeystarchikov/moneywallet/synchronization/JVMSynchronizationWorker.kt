@@ -70,9 +70,8 @@ import java.net.SocketException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.EnumSet
-import java.util.Locale
-import kotlin.math.pow
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 class JVMSynchronizationWorker(
@@ -204,8 +203,8 @@ class JVMSynchronizationWorker(
             return true
 
         if (lastWork != null) {
-            val period = syncPreferenceAccessor.autoSyncPeriodFlow.first().value
-            val minutesPeriod = period.to.0.pow(period) * 60
+            val period = syncPreferenceAccessor.autoSyncPeriodFlow.first()
+            val minutesPeriod = period.toHours() * 60
             val minutesSinceLastRun =
                 lastWork.finishDate?.toInstant(TimeZone.currentSystemDefault())
                     ?.until(Clock.System.now(), DateTimeUnit.MINUTE)
@@ -288,7 +287,7 @@ class JVMSynchronizationWorker(
                             }
                     }
                     val s1 = CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
-                        delay(10_000)
+                        delay(10.seconds)
                         s.cancelAndJoin()
                     }
                     val state = msalChannel.receiveCatching()
