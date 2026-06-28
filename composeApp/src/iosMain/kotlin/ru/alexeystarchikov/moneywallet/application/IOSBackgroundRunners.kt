@@ -77,6 +77,7 @@ fun runScheduledTransactions() {
         print("IOSBackgroundRunners.runScheduledTransactions()")
         runBlocking {
             var synchronizationStatusProvider: IOSSynchronizationStatusProvider? = null
+            val useWifiOnlyForSync = syncPreferences.autoSyncWifiOnlyFlow.first()
             if (syncPreferences.syncEnabledFlow.first()) {
                 print("IOSBackgroundRunners.runScheduledTransactions() - run sync before schedule notifications")
                 val json = Json {
@@ -166,7 +167,7 @@ fun runScheduledTransactions() {
                     crashLogger = crashLogger,
                     appAnalytics = appAnalytics
                 )
-                synchronizationStatusProvider.singleAutoLaunch(false).join()
+                synchronizationStatusProvider.singleAutoLaunch(useWifiOnlyForSync).join()
                 print("IOSBackgroundRunners.runScheduledTransactions() - run sync end before schedule notifications")
             }
             var shouldRerunSync = false
@@ -183,7 +184,7 @@ fun runScheduledTransactions() {
             if (shouldRerunSync) {
                 synchronizationStatusProvider?.let {
                     print("IOSBackgroundRunners.runScheduledTransactions() - run sync after schedule notifications")
-                    it.singleAutoLaunch(false).join()
+                    it.singleAutoLaunch(useWifiOnlyForSync).join()
                     print("IOSBackgroundRunners.runScheduledTransactions() - run sync end after schedule notifications")
                 }
             }
