@@ -4,7 +4,6 @@ import ComposeApp
 private let synchronizationAppRefresh = "ru.alexeystarchikov.moneywallet.database_synchronization"
 
 private func schedulePeriodicSynchronization(hours: Double) {
-    print("schedulePeriodicSynchronization \(hours)")
     BGTaskScheduler.shared.getPendingTaskRequests { requests in
         let item = requests.first {
             $0.identifier == synchronizationAppRefresh

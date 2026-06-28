@@ -1,5 +1,4 @@
 import BackgroundTasks
-import SwiftUI
 import ComposeApp
 
 private let databaseBackupTokenRefresh = "ru.alexeystarchikov.moneywallet.database_backup.token_refresh"

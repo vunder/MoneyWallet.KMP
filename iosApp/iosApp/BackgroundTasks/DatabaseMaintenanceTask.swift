@@ -1,5 +1,4 @@
 import BackgroundTasks
-import SwiftUI
 import ComposeApp
 
 private let databaseMaintenanceAppRefresh = "ru.alexeystarchikov.moneywallet.database_maintenance"
