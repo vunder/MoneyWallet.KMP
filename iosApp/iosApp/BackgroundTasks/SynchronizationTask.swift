@@ -9,7 +9,8 @@ private func schedulePeriodicSynchronization(hours: Double) {
             $0.identifier == synchronizationAppRefresh
         }
         guard (item != nil) else {
-            let request = BGAppRefreshTaskRequest(identifier: synchronizationAppRefresh)
+            let request = BGProcessingTaskRequest(identifier: synchronizationAppRefresh)
+            request.requiresNetworkConnectivity = true
             if hours > 0 {
                 request.earliestBeginDate = Date(timeIntervalSinceNow: 3600 * hours)  // hours after
             } else {
