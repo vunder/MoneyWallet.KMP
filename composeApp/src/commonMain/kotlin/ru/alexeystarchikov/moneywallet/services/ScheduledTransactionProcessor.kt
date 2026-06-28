@@ -65,27 +65,37 @@ class ScheduledTransactionProcessor(
 ) {
     private val minDateTime = LocalDateTime(1900, 1, 1, 0, 0)
 
-    suspend fun process(lastRun: LocalDateTime?, madeChanges: () -> Unit = {}): Boolean {
+    suspend fun process(
+        lastRun: LocalDateTime?,
+        requestDatabaseSync: suspend () -> Unit = {}
+    ): Boolean {
         notifier.init()
-        val executed = processAutoExecution()
-        val addedInterest = processAccountInterestExecution()
-        if (executed || addedInterest) {
-            madeChanges()
+        var requestedPreprocessing = false
+        val executed = processAutoExecution {
+            requestedPreprocessing = true
+            requestDatabaseSync()
+        }
+        val addedInterest = processAccountInterestExecution {
+            if (!requestedPreprocessing)
+                requestDatabaseSync()
         }
         return processScheduleNotifications(lastRun ?: minDateTime)
     }
 
-    private suspend fun processAutoExecution(): Boolean {
+    private suspend fun processAutoExecution(requestDatabaseSync: suspend () -> Unit = {}): Boolean {
         // Shifting to one day ahead to get rid of time o day comparison
         val tomorrow = currentLocalDateTime().date
             .plus(1, DateTimeUnit.DAY)
             .atTime(0, 0)
-        val schedules = database.scheduledTransactionDao.getSchedule()
+        var schedules = database.scheduledTransactionDao.getSchedule()
+            .filter { it.nextPayDate <= tomorrow && it.isExecuteAutomatically }
+        if (schedules.any()) {
+            requestDatabaseSync()
+        }
+        schedules = database.scheduledTransactionDao.getSchedule()
+            .filter { it.nextPayDate <= tomorrow && it.isExecuteAutomatically }
         var hadChanges = false
         for (scheduledTransaction in schedules) {
-            if (scheduledTransaction.nextPayDate > tomorrow || !scheduledTransaction.isExecuteAutomatically)
-                continue
-
             val id = scheduledTransaction.execute(database, memoProcessor, automatically = true)
             hadChanges = true
             val transactionNotification =
@@ -111,8 +121,12 @@ class ScheduledTransactionProcessor(
         )
     }
 
-    private suspend fun processAccountInterestExecution(): Boolean {
-        val schedules = database.scheduledTransactionDao.getAccountInterestSchedule()
+    private suspend fun processAccountInterestExecution(requestDatabaseSync: suspend () -> Unit = {}): Boolean {
+        var schedules = database.scheduledTransactionDao.getAccountInterestSchedule()
+        if (schedules.any()) {
+            requestDatabaseSync()
+        }
+        schedules = database.scheduledTransactionDao.getAccountInterestSchedule()
         var hadChanges = false
         for (scheduledTransaction in schedules) {
             val account =
