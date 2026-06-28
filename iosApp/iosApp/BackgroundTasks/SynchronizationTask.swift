@@ -1,14 +1,15 @@
 import BackgroundTasks
 import ComposeApp
 
-private let synchronizationAppRefresh = "ru.alexeystarchikov.moneywallet.synchronization"
+private let synchronizationAppRefresh = "ru.alexeystarchikov.moneywallet.database_synchronization"
 
 private func schedulePeriodicSynchronization(hours: Double) {
+    print("schedulePeriodicSynchronization \(hours)")
     BGTaskScheduler.shared.getPendingTaskRequests { requests in
         let item = requests.first {
             $0.identifier == synchronizationAppRefresh
         }
-        guard item != nil else {
+        guard (item != nil) else {
             let request = BGAppRefreshTaskRequest(identifier: synchronizationAppRefresh)
             if hours > 0 {
                 request.earliestBeginDate = Date(timeIntervalSinceNow: 3600 * hours)  // hours after

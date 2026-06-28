@@ -5,7 +5,6 @@
     <key>BGTaskSchedulerPermittedIdentifiers</key>
     <array>
         <string>ru.alexeystarchikov.moneywallet.database_synchronization</string>
-        <string>ru.alexeystarchikov.moneywallet.database_synchronization_once</string>
         <string>ru.alexeystarchikov.moneywallet.scheduled_transactions</string>
         <string>ru.alexeystarchikov.moneywallet.database_maintenance</string>
         <string>ru.alexeystarchikov.moneywallet.database_backup</string>

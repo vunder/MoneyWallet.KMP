@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import kotlin.experimental.ExperimentalNativeApi
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(DelicateCoroutinesApi::class, ExperimentalNativeApi::class, ExperimentalForeignApi::class)
 fun MainViewController() = ComposeUIViewController(
@@ -143,7 +144,7 @@ fun MainViewController() = ComposeUIViewController(
             } else {
                 // Did not get any response, maybe system was busy with some other dialog.
                 // Will retry to ask for tracking permissing
-                delay(1000)
+                delay(1.seconds)
             }
         }
     }
@@ -161,10 +162,9 @@ fun MainViewController() = ComposeUIViewController(
     LaunchedEffect(Unit) {
         val autoSync = syncPreferenceAccessor.autoSyncEnabledFlow.first()
         if (autoSync) {
-            syncStatusProvider.runPeriodically(
-                syncPreferenceAccessor.autoSyncPeriodFlow.first().toHours(),
-                syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
-            )
+            val hoursPeriod = syncPreferenceAccessor.autoSyncPeriodFlow.first().toHours()
+            val wifiOnly = syncPreferenceAccessor.autoSyncWifiOnlyFlow.first()
+            syncStatusProvider.runPeriodically(hoursPeriod, wifiOnly)
         }
     }
 
