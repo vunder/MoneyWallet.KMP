@@ -64,7 +64,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceI
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
-import kotlin.math.pow
 import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -222,13 +221,13 @@ class IOSSynchronizationStatusProvider(
 }
 
 fun runPeriodicSynchronizationIteration(): Double {
-    var period = 0
+    var periodHours = 0.0
     runBlocking {
         val connectivity = Connectivity {}
         val fileManager = IOSFileManager()
         val dataStoreFactory = DataStoreFactoryImpl(fileManager)
         val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
-        period = syncPreferences.autoSyncPeriodFlow.first().value
+        periodHours = syncPreferences.autoSyncPeriodFlow.first().toHours()
         val status = connectivity.status()
         if (syncPreferences.autoSyncEnabledFlow.first() && status.isConnected && (!syncPreferences.autoSyncWifiOnlyFlow.first() || !status.isMetered)) {
             val json = Json {
@@ -326,7 +325,7 @@ fun runPeriodicSynchronizationIteration(): Double {
             worker.run()
         }
     }
-    val hoursPeriod = 2.0.pow(period) * 60
+    val hoursPeriod = periodHours * 60
     return hoursPeriod
 }
 

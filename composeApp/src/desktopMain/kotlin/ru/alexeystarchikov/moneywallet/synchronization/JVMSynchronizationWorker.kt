@@ -205,7 +205,7 @@ class JVMSynchronizationWorker(
 
         if (lastWork != null) {
             val period = syncPreferenceAccessor.autoSyncPeriodFlow.first().value
-            val minutesPeriod = 2.0.pow(period) * 60
+            val minutesPeriod = period.to.0.pow(period) * 60
             val minutesSinceLastRun =
                 lastWork.finishDate?.toInstant(TimeZone.currentSystemDefault())
                     ?.until(Clock.System.now(), DateTimeUnit.MINUTE)

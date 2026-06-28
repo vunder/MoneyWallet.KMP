@@ -265,7 +265,7 @@ class SynchronizationPreferencesViewModel(
                 syncPreferenceAccessor.autoSyncWifiOnlyFlow
             ) { enabled, autoSync, period, wifiOnly ->
                 if (enabled && autoSync) {
-                    syncStatusProvider.runPeriodically(2.0.pow(period.value), wifiOnly)
+                    syncStatusProvider.runPeriodically(period.toHours(), wifiOnly)
                 } else {
                     syncStatusProvider.cancelPeriodical()
                 }

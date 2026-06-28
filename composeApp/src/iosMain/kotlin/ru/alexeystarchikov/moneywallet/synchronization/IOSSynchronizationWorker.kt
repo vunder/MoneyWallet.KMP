@@ -203,8 +203,8 @@ class IOSSynchronizationWorker(
             return true
 
         if (lastWork != null) {
-            val period = syncPreferenceAccessor.autoSyncPeriodFlow.first().value
-            val minutesPeriod = 2.0.pow(period) * 60
+            val period = syncPreferenceAccessor.autoSyncPeriodFlow.first()
+            val minutesPeriod = period.toHours() * 60
             val minutesSinceLastRun =
                 lastWork.finishDate?.toInstant(TimeZone.currentSystemDefault())
                     ?.until(Clock.System.now(), DateTimeUnit.MINUTE)
