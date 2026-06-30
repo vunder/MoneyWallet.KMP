@@ -8,7 +8,12 @@ func scheduleScheduledTransactionsNotifications() {
         let item = requests.first {
             $0.identifier == scheduledTransactionsAppRefresh
         }
-        guard (item != nil) else {
+        var recreate = false
+        if (item?.earliestBeginDate != nil && item!.earliestBeginDate! < Date.now) {
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: scheduledTransactionsAppRefresh)
+            recreate = true
+        }
+        if (item == nil || recreate) {
             let request = BGAppRefreshTaskRequest(identifier: scheduledTransactionsAppRefresh)
             // Every hour
             let date = Date.now
