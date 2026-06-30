@@ -36,12 +36,10 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
-import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_repeat_24
 import moneywallet.composeapp.generated.resources.baseline_today_24
-import moneywallet.transactions_kit.generated.resources.has_splits_text
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_day_after_tomorrow
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_day_before_yesterday
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_days_ago
@@ -51,6 +49,7 @@ import moneywallet.composeapp.generated.resources.notifications_schedule_reminde
 import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_yesterday
 import moneywallet.composeapp.generated.resources.schedule_transfer_dest
 import moneywallet.composeapp.generated.resources.schedule_transfer_source
+import moneywallet.transactions_kit.generated.resources.has_splits_text
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.Amount

@@ -6,7 +6,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
-import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -68,7 +69,7 @@ class ScheduledTransactionsViewModel(
     private val timeService: TimeService,
     private val platform: Platform
 ) : ViewModel() {
-    private val _notificationsFlow = MutableSharedFlow<Int>(0)
+    private val _notificationsFlow = MutableStateFlow(0)
     private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
     private var _needAskScheduleExecution = true
 
@@ -330,9 +331,9 @@ class ScheduledTransactionsViewModel(
     init {
         EventsReceiver()
 //            .bindLifecycle(this)
-            .subscribe<SqlTableNotification> {
-                if (it.tableName == "ScheduledTransaction")
-                    _notificationsFlow.emit(1)
+            .subscribe<SqlTableNotification> { event ->
+                if (event.tableName == "ScheduledTransaction")
+                    _notificationsFlow.update { it + 1 }
             }
         viewModelScope.launch {
             confirmationsPreferenceAccessor.scheduledTransactionExecutionFlow.collect {
