@@ -31,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.extensions.zero
-import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
@@ -48,6 +47,8 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountProjectionViewModelUnitTest {
+    private val fixedNow = LocalDateTime(2026, 6, 26, 0, 0)
+
     private lateinit var scheduleDaoMock: ScheduledTransactionDao
     private lateinit var accountDaoMock: AccountDao
     private lateinit var budgetDaoMock: BudgetDao
@@ -143,7 +144,7 @@ class AccountProjectionViewModelUnitTest {
                     ScheduleDetails(
                         transaction = ScheduledTransaction(
                             type = ScheduleType.EveryDay,
-                            nextPayDate = currentLocalDateTime()
+                            nextPayDate = fixedNow
                         ),
                         currencyID = Uuid.new(),
                         currency = Currency.UNKNOWN,
@@ -173,8 +174,8 @@ class AccountProjectionViewModelUnitTest {
                     transaction = ScheduledTransaction(
                         accountId = accountId,
                         type = ScheduleType.Once,
-                        nextPayDate = currentLocalDateTime(),
-                        date = currentLocalDateTime()
+                        nextPayDate = fixedNow,
+                        date = fixedNow
                     ),
                     currencyID = Uuid.new(),
                     currency = Currency.UNKNOWN,
@@ -216,8 +217,8 @@ class AccountProjectionViewModelUnitTest {
                     transaction = ScheduledTransaction(
                         accountId = accountA,
                         type = ScheduleType.Once,
-                        nextPayDate = currentLocalDateTime(),
-                        date = currentLocalDateTime()
+                        nextPayDate = fixedNow,
+                        date = fixedNow
                     ),
                     currencyID = Uuid.new(),
                     currency = Currency.UNKNOWN,
@@ -231,8 +232,8 @@ class AccountProjectionViewModelUnitTest {
                     transaction = ScheduledTransaction(
                         accountId = accountB,
                         type = ScheduleType.Once,
-                        nextPayDate = currentLocalDateTime(),
-                        date = currentLocalDateTime()
+                        nextPayDate = fixedNow,
+                        date = fixedNow
                     ),
                     currencyID = Uuid.new(),
                     currency = Currency.UNKNOWN,
