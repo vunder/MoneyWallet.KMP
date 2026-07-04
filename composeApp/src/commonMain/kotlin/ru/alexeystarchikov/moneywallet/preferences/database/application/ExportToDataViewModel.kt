@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -30,6 +29,7 @@ import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemPathSeparator
+import kotlinx.io.readByteArray
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -40,7 +40,6 @@ import ru.alexeystarchikov.moneywallet.dataExport.buildExcelDataExporter
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -381,9 +380,16 @@ class ExportToDataViewModel(
                 }
 
                 if (job.isActive) {
+                    val exportedFile = Path(exportFolder, filename)
+                    if (!isValidXlsxArchive(exportedFile)) {
+                        if (SystemFileSystem.exists(exportedFile)) {
+                            SystemFileSystem.delete(exportedFile)
+                        }
+                        throw IllegalStateException("Generated xlsx failed integrity check")
+                    }
                     _dataExportStateFlow.update {
                         DataExportState.ExportCompleted(
-                            Path(exportFolder, filename),
+                            exportedFile,
                             ExportType.ExcelExport
                         )
                     }
@@ -424,6 +430,24 @@ class ExportToDataViewModel(
 
     fun getPath(path: Path): String =
         (path.parent?.let { getPath(it) + SystemPathSeparator } ?: "") + path.name
+
+    private fun isValidXlsxArchive(path: Path): Boolean {
+        if (!SystemFileSystem.exists(path)) {
+            return false
+        }
+        return try {
+            val signature = SystemFileSystem.source(path).buffered().use { source ->
+                source.readByteArray(4)
+            }
+            signature.size == 4 &&
+                    signature[0] == 'P'.code.toByte() &&
+                    signature[1] == 'K'.code.toByte() &&
+                    signature[2] == 0x03.toByte() &&
+                    signature[3] == 0x04.toByte()
+        } catch (_: Throwable) {
+            false
+        }
+    }
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
