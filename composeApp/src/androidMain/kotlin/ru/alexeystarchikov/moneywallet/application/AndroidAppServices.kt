@@ -117,10 +117,7 @@ class AndroidAppServices(private val context: Context) : AppServices {
         val shareIntent = Intent().apply {
             action = Intent.ACTION_SEND
             type = mediaType.ifBlank { "application/octet-stream" }
-            putExtra(
-                Intent.EXTRA_STREAM,
-                uri
-            )
+            putExtra(Intent.EXTRA_STREAM, uri)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         val chooser = Intent.createChooser(

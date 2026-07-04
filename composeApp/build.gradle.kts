@@ -162,8 +162,6 @@ kotlin {
             implementation(libs.connectivity.android)
             implementation(libs.cryptography.jdk)
             implementation(libs.poi.ooxml)
-
-            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
         }
         commonMain.dependencies {
             // Compose
@@ -231,8 +229,6 @@ kotlin {
             implementation(libs.cryptography.jdk)
             implementation(libs.jSystemThemeDetector)
             implementation(libs.poi.ooxml)
-
-            implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
         }
         appleMain.dependencies {
             implementation(libs.cryptography.apple)
