@@ -163,6 +163,21 @@ Status note (completed 2026-07-04):
 - Run cross-platform validation and edge-case checks.
 - Exit criteria: no blocker bugs for release.
 
+Status note (in progress 2026-07-04):
+
+- Completed automated verification:
+  - `./gradlew :composeApp:compileKotlinIosSimulatorArm64`
+  - `./gradlew :composeApp:compileAndroidMain`
+  - `./gradlew :composeApp:compileKotlinDesktop`
+  - `./gradlew :composeApp:testAndroidHostTest --tests "*ExportDataResolverUnitTest" --tests "*DataExportPreferenceAccessorImplUnitTest"`
+- Verified there are no remaining `.xls` filename assumptions or legacy Excel MIME usages in `composeApp/src`.
+- Remaining manual QA (required before closing Stage 5):
+  - export on iOS (all accounts and single account), open in Numbers/Excel
+  - export on Android, share/open exported `.xlsx`
+  - export on Desktop, open exported `.xlsx` in Excel/LibreOffice
+  - cancellation and large dataset smoke checks
+- Manual checklist created: `Docs/specs/Cross-Platform-Excel-Export-QA-Checklist.md`.
+
 ### 11) Acceptance Criteria
 
 - iOS exports work for all-accounts and single-account modes.
@@ -229,4 +244,5 @@ Latest update (2026-07-04):
 - Stage 2 completed: iOS exporter implemented and iOS compilation verified.
 - Stage 3 completed: Android/Desktop exporters migrated to `.xlsx` with POI OOXML.
 - Stage 4 completed: common export flow switched to `.xlsx` extension and MIME type.
+- Stage 5 in progress: automated compile/tests passed; manual cross-platform export/open checks pending.
 - Touched files: `composeApp/build.gradle.kts`, `gradle/libs.versions.toml`, `composeApp/src/androidMain/kotlin/ru/alexeystarchikov/moneywallet/dataExport/ExcelDataExporter.kt`, `composeApp/src/desktopMain/kotlin/ru/alexeystarchikov/moneywallet/dataExport/ExcelDataExporter.kt`, `composeApp/src/iosMain/kotlin/ru/alexeystarchikov/moneywallet/dataExport/ExcelDataExporter.kt`, `composeApp/src/commonMain/kotlin/ru/alexeystarchikov/moneywallet/preferences/database/application/ExportToDataViewModel.kt`, `composeApp/src/commonMain/kotlin/ru/alexeystarchikov/moneywallet/preferences/database/presentation/DatabaseImportExportPreferencesContent.kt`, `Docs/specs/Cross-Platform-Excel-Export-PRD.md`.
