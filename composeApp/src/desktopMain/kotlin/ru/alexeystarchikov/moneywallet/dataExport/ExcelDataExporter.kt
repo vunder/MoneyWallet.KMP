@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dataExport
 
-import androidx.collection.mutableObjectListOf
 import androidx.room3.RoomRawQuery
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
@@ -14,6 +13,7 @@ import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
+import org.apache.poi.ss.util.WorkbookUtil
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -48,53 +48,38 @@ class ExcelDataExporter(
         job: Job
     ) {
         try {
-            val workbook = XSSFWorkbook()
-            val names = mutableObjectListOf("All accounts")
-            val sheet: Sheet = workbook.createSheet(names.first())
-            exportTransactions(
-                workbook,
-                sheet,
-                "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
-                DateTypeConverter.toString(startDate),
-                DateTypeConverter.toString(endDate),
-                null,
-                job
-            )
-            if (job.isActive) {
-                for ((id, name, type) in database.accountDao.all()) {
-                    val screenedName = name
-                        .replace("/", "<slash>")
-                        .replace("\\", "<backslash>")
-                        .replace("*", "<multiply>")
-                        .replace("?", "<question-mark>")
-                        .replace("[", "<left-square-bracket>")
-                        .replace("]", "<right-square-bracket>")
-                    var sheetName = "$screenedName (${type})"
-                    if (names.contains(sheetName)) {
-                        var index = 1
-                        var newName: String
-                        do {
-                            newName = "$sheetName (${index++})"
-                        } while (names.contains(newName))
-                        sheetName = newName
+            XSSFWorkbook().use { workbook ->
+                val names = mutableSetOf("All accounts")
+                val sheet: Sheet = workbook.createSheet("All accounts")
+                exportTransactions(
+                    workbook,
+                    sheet,
+                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) ORDER BY Date",
+                    DateTypeConverter.toString(startDate),
+                    DateTypeConverter.toString(endDate),
+                    null,
+                    job
+                )
+                if (job.isActive) {
+                    for ((id, name, type) in database.accountDao.all()) {
+                        val sheetName = safeSheetName("$name (${type})", names)
+                        val accountSheet: Sheet = workbook.createSheet(sheetName)
+                        exportTransactions(
+                            workbook,
+                            accountSheet,
+                            "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                            DateTypeConverter.toString(startDate),
+                            DateTypeConverter.toString(endDate),
+                            id.asString(),
+                            job
+                        )
                     }
-                    names.add(sheetName)
-                    val accountSheet: Sheet = workbook.createSheet(sheetName)
-                    exportTransactions(
-                        workbook,
-                        accountSheet,
-                        "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
-                        DateTypeConverter.toString(startDate),
-                        DateTypeConverter.toString(endDate),
-                        id.asString(),
-                        job
-                    )
+                    workbook.write(sink.asOutputStream())
                 }
-                workbook.write(sink.asOutputStream())
             }
         } catch (e: Exception) {
             crashLogger.logError(e, "ExcelDataExporter.exportAllAccounts")
-            e.printStackTrace()
+            throw e
         }
     }
 
@@ -106,23 +91,53 @@ class ExcelDataExporter(
         job: Job
     ) {
         try {
-            val workbook = XSSFWorkbook()
-            val sheet: Sheet = workbook.createSheet(database.accountDao.get(accountId)!!.name)
-            exportTransactions(
-                workbook,
-                sheet,
-                "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
-                DateTypeConverter.toString(startDate),
-                DateTypeConverter.toString(endDate),
-                accountId.asString(),
-                job
-            )
-            if (job.isActive)
-                workbook.write(sink.asOutputStream())
+            XSSFWorkbook().use { workbook ->
+                val accountName = database.accountDao.get(accountId)?.name ?: "Account"
+                val names = mutableSetOf<String>()
+                val sheet: Sheet = workbook.createSheet(safeSheetName(accountName, names))
+                exportTransactions(
+                    workbook,
+                    sheet,
+                    "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
+                    DateTypeConverter.toString(startDate),
+                    DateTypeConverter.toString(endDate),
+                    accountId.asString(),
+                    job
+                )
+                if (job.isActive)
+                    workbook.write(sink.asOutputStream())
+            }
         } catch (e: Exception) {
             crashLogger.logError(e, "ExcelDataExporter.exportSingleAccount")
-            e.printStackTrace()
+            throw e
         }
+    }
+
+    private fun safeSheetName(value: String, existing: MutableCollection<String>): String {
+        val existingLower = existing.mapTo(mutableSetOf()) { it.lowercase() }
+        val base = sanitizeSheetName(value)
+        if (!existingLower.contains(base.lowercase())) {
+            existing.add(base)
+            return base
+        }
+        var index = 1
+        while (true) {
+            val suffix = " ($index)"
+            val maxBaseLength = (31 - suffix.length).coerceAtLeast(1)
+            val candidate = base.take(maxBaseLength) + suffix
+            if (!existingLower.contains(candidate.lowercase())) {
+                existing.add(candidate)
+                return candidate
+            }
+            index++
+        }
+    }
+
+    private fun sanitizeSheetName(value: String): String {
+        val safeName = WorkbookUtil.createSafeSheetName(value)
+            .trim(' ', '\'')
+            .ifBlank { "Sheet" }
+        return if (safeName.length <= 31) safeName else safeName.take(31)
     }
 
     private suspend fun exportTransactions(

@@ -172,6 +172,7 @@ class ExcelDataExporter(
             }
         } catch (e: Exception) {
             crashLogger.logError(e, "ExcelDataExporter.iOS")
+            throw e
         } finally {
             if (workbook != null) {
                 workbook_close(workbook)
@@ -385,7 +386,8 @@ class ExcelDataExporter(
 
     private fun safeSheetName(value: String, existing: MutableSet<String>): String {
         val base = sanitizeSheetName(value)
-        if (base !in existing) {
+        val existingLower = existing.mapTo(mutableSetOf()) { it.lowercase() }
+        if (!existingLower.contains(base.lowercase())) {
             existing += base
             return base
         }
@@ -394,7 +396,7 @@ class ExcelDataExporter(
             val suffix = " ($index)"
             val maxBaseLength = (31 - suffix.length).coerceAtLeast(1)
             val candidate = base.take(maxBaseLength) + suffix
-            if (candidate !in existing) {
+            if (!existingLower.contains(candidate.lowercase())) {
                 existing += candidate
                 return candidate
             }
@@ -407,6 +409,7 @@ class ExcelDataExporter(
         val cleaned = value.map { c -> if (forbidden.contains(c)) ' ' else c }
             .joinToString(separator = "")
             .trim()
+            .trim(' ', '\'')
             .ifBlank { "Sheet" }
         return cleaned.take(31)
     }

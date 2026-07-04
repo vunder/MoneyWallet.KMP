@@ -360,21 +360,24 @@ class ExportToDataViewModel(
                 SystemFileSystem.sink(Path(exportFolder, filename)).use { sink ->
                     val sDate = startDateValue
                     val eDate = endDateValue
-                    if (allAccounts)
-                        exporter.exportAllAccounts(
-                            sDate.atTime(0, 0),
-                            eDate.atEndOfDay(),
-                            sink.buffered(),
-                            job
-                        )
-                    else
-                        exporter.exportSingleAccount(
-                            sDate.atTime(0, 0),
-                            eDate.atEndOfDay(),
-                            account.id,
-                            sink.buffered(),
-                            job
-                        )
+                    sink.buffered().use { bSink ->
+                        if (allAccounts)
+                            exporter.exportAllAccounts(
+                                sDate.atTime(0, 0),
+                                eDate.atEndOfDay(),
+                                bSink,
+                                job
+                            )
+                        else
+                            exporter.exportSingleAccount(
+                                sDate.atTime(0, 0),
+                                eDate.atEndOfDay(),
+                                account.id,
+                                bSink,
+                                job
+                            )
+                        bSink.flush()
+                    }
                 }
 
                 if (job.isActive) {
