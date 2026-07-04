@@ -6,8 +6,11 @@ func registerBackgroundTasks() {
 
     registerAppRefreshCoordinator()
     registerPeriodicDatabaseBackup()
-    registerScheduledTransactionsNotifications()
     registerDatabaseMaintenance()
     registerBackupTokenRefresh()
     registerPeriodicSynchronization()
+
+    BGTaskScheduler.shared.getPendingTaskRequests { requests in
+        print("There is \(requests.count) requests")
+    }
 }

@@ -1,19 +1,10 @@
-import BackgroundTasks
 import ComposeApp
-
-private func scheduleBackupTokenRefresh() {
-    markBackupTokenRefreshDue()
-}
-
-private func cancelBackupTokenRefresh() {
-    clearBackupTokenRefreshDue()
-}
 
 func registerBackupTokenRefresh() {
     IOSTokenRefreshWorkerKt.scheduleBackupTokenRefreshFunction = {
-        scheduleBackupTokenRefresh()
+        markBackupTokenRefreshDue()
     }
     IOSTokenRefreshWorkerKt.cancelBackupTokenRefreshFunction = {
-        cancelBackupTokenRefresh()
+        clearBackupTokenRefreshDue()
     }
 }
