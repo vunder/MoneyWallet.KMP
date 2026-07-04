@@ -1,4 +1,3 @@
-import BackgroundTasks
 import ComposeApp
 
 func registerBackgroundTasks() {
@@ -9,8 +8,4 @@ func registerBackgroundTasks() {
     registerDatabaseMaintenance()
     registerBackupTokenRefresh()
     registerPeriodicSynchronization()
-
-    BGTaskScheduler.shared.getPendingTaskRequests { requests in
-        print("There is \(requests.count) requests")
-    }
 }
