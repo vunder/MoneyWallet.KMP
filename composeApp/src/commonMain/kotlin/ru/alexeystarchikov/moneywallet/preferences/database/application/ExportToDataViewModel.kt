@@ -347,7 +347,7 @@ class ExportToDataViewModel(
                         "MoneyWallet ${localDateTimeFormat.format(currentLocalDateTime())}"
                     else
                         account.name
-                    ) + ".xls"
+                    ) + ".xlsx"
 
             try {
                 val map = LinkedHashMap<ExportField, Boolean>()

@@ -149,7 +149,7 @@ fun DatabaseImportExportPreferencesContent(
             val state = exportState as DataExportState.ExportCompleted
             val type = when (state.exportType) {
                 ExportType.CsvExport -> "text/csv"
-                ExportType.ExcelExport -> "application/vnd.ms-excel"
+                ExportType.ExcelExport -> "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             }
             appServices.shareFile(
                 fullPath = state.file.toString(),
