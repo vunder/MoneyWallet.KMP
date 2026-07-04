@@ -50,12 +50,12 @@ import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceI
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import kotlin.time.Duration.Companion.seconds
 
-fun runScheduledTransactions() {
+fun runScheduledTransactions(): Int {
     val crashLogger = IOSCrashLogger()
     try {
         val hour = currentLocalDateTime().hour
         if (hour !in 8..22)
-            return
+            return scheduledTransactionsSuccessMask
 
         val database = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(getDatabaseBuilder("moneywallet.sqlite"))
@@ -75,10 +75,11 @@ fun runScheduledTransactions() {
         val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
 
         print("IOSBackgroundRunners.runScheduledTransactions()")
-        runBlocking {
+        return runBlocking {
             var synchronizationStatusProvider: IOSSynchronizationStatusProvider? = null
-            if (syncPreferences.syncEnabledFlow.first()) {
-                print("IOSBackgroundRunners.runScheduledTransactions() - run sync before schedule notifications")
+            var syncWasExecuted = false
+            val useWifiOnlyForSync = syncPreferences.autoSyncWifiOnlyFlow.first()
+            if (syncPreferences.syncEnabledFlow.first() && !syncPreferences.autoSyncEnabledFlow.first()) {
                 val json = Json {
                     ignoreUnknownKeys = true
                     isLenient = true
@@ -166,8 +167,6 @@ fun runScheduledTransactions() {
                     crashLogger = crashLogger,
                     appAnalytics = appAnalytics
                 )
-                synchronizationStatusProvider.singleAutoLaunch(false).join()
-                print("IOSBackgroundRunners.runScheduledTransactions() - run sync end before schedule notifications")
             }
             var shouldRerunSync = false
             ScheduledTransactionProcessor(
@@ -179,21 +178,44 @@ fun runScheduledTransactions() {
                 permissionsController,
                 platform,
                 transactionPreferences
-            ).process(null, { shouldRerunSync = true })
+            ).process(null, {
+                synchronizationStatusProvider?.let {
+                    print("IOSBackgroundRunners.runScheduledTransactions() - run sync before schedule notifications")
+                    it.singleAutoLaunch(
+                        wifiOnly = useWifiOnlyForSync,
+                        tags = "ScheduledTransactionProcessor Presync"
+                    ).join()
+                    print("IOSBackgroundRunners.runScheduledTransactions() - run sync end before schedule notifications")
+                    syncWasExecuted = true
+                }
+                shouldRerunSync = true
+            })
             if (shouldRerunSync) {
                 synchronizationStatusProvider?.let {
                     print("IOSBackgroundRunners.runScheduledTransactions() - run sync after schedule notifications")
-                    it.singleAutoLaunch(false).join()
+                    it.singleAutoLaunch(
+                        wifiOnly = useWifiOnlyForSync,
+                        tags = "ScheduledTransactionProcessor Rerun"
+                    ).join()
                     print("IOSBackgroundRunners.runScheduledTransactions() - run sync end after schedule notifications")
+                    syncWasExecuted = true
                 }
+            }
+
+            if (syncWasExecuted) {
+                scheduledTransactionsSuccessMask or scheduledTransactionsSyncPerformedMask
+            } else {
+                scheduledTransactionsSuccessMask
             }
         }
     } catch (ex: Throwable) {
         crashLogger.logError(ex, "IOSBackgroundRunners.runScheduledTransactions")
     }
+
+    return 0
 }
 
-fun runDatabaseMaintenance() {
+fun runDatabaseMaintenance(): Boolean {
     val crashLogger = IOSCrashLogger()
     try {
         val database = MoneyWalletDatabase(
@@ -221,8 +243,10 @@ fun runDatabaseMaintenance() {
                 crashLogger
             ).process(false)
         }
+        return true
     } catch (ex: Throwable) {
         crashLogger.logError(ex, "IOSBackgroundRunners.runDatabaseMaintenance")
+        return false
     }
 }
 
@@ -325,7 +349,7 @@ fun runDatabaseBackup(periodic: Boolean): Int {
 }
 
 @OptIn(ExperimentalSerializationApi::class)
-fun runBackupTokenRefresh() {
+fun runBackupTokenRefresh(): Boolean {
     val crashLogger = IOSCrashLogger()
     try {
         val fileManager = IOSFileManager()
@@ -419,8 +443,12 @@ fun runBackupTokenRefresh() {
             }
             Log.d("TokenRefreshWorker", "finishing worker")
         }
-
+        return true
     } catch (ex: Throwable) {
         crashLogger.logError(ex, "IOSBackgroundRunners.runBackupTokenRefresh")
+        return false
     }
 }
+
+const val scheduledTransactionsSuccessMask = 1
+const val scheduledTransactionsSyncPerformedMask = 1 shl 1

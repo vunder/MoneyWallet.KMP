@@ -2,6 +2,10 @@ package ru.alexeystarchikov.moneywallet.main_screen.application
 
 import dev.jordond.connectivity.Connectivity
 import io.ktor.client.HttpClient
+import io.ktor.client.engine.darwin.Darwin
+import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.client.plugins.cookies.HttpCookies
+import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -9,6 +13,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -16,28 +21,50 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import platform.Foundation.NSThread
+import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.IOSCrashLogger
+import ru.alexeystarchikov.moneywallet.IOSPlatform
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.DataStoreFactoryImpl
+import ru.alexeystarchikov.moneywallet.application.IOSAppAnalytics
+import ru.alexeystarchikov.moneywallet.application.IOSAppServices
+import ru.alexeystarchikov.moneywallet.application.IOSFileManager
+import ru.alexeystarchikov.moneywallet.application.IOSWidgetHelper
+import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.dao.getDatabaseBuilder
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
+import ru.alexeystarchikov.moneywallet.dao.worklog.WorkDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.data.TimeServiceImpl
 import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
-import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsAccessorFactoryImpl
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
 import ru.alexeystarchikov.moneywallet.synchronization.IOSSynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationOptions
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSAppleWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSMSALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSYALWrapperImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.ServerLicenseServiceImpl
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
+import kotlin.time.Duration.Companion.seconds
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class IOSSynchronizationStatusProvider(
@@ -61,7 +88,7 @@ class IOSSynchronizationStatusProvider(
         while (true) {
             Log.d("", "iteration")
             emit(Unit)
-            delay(1000)
+            delay(1.seconds)
         }
     }
 
@@ -118,7 +145,7 @@ class IOSSynchronizationStatusProvider(
         thread.start()
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) =
+    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String, tags: String) =
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!wifiOnly || !status.isMetered)) {
@@ -126,7 +153,8 @@ class IOSSynchronizationStatusProvider(
                     options = SynchronizationOptions.auto(
                         userId = authUserId,
                         authHeader = authHeader,
-                        wifiOnly = wifiOnly
+                        wifiOnly = wifiOnly,
+                        tags = tags
                     ),
                     syncService = syncService,
                     authWrapper = authenticator,
@@ -150,10 +178,11 @@ class IOSSynchronizationStatusProvider(
         }
 
     override fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean) {
-        GlobalBus.post(ShowSnackbarMessageEvent("Periodical synchronization is not available yet on iOS"))
+        schedulePeriodicSynchronizationFunction(hoursPeriod)
     }
 
     override fun cancelPeriodical() {
+        cancelPeriodicSynchronizationFunction()
     }
 
     override fun syncWithOptions(options: NotificationSyncConflictResolution) =
@@ -191,3 +220,131 @@ class IOSSynchronizationStatusProvider(
             }
         }
 }
+
+fun runPeriodicSynchronizationIteration(): Double {
+    var periodHours = 0.0
+    runBlocking {
+        val connectivity = Connectivity {}
+        val fileManager = IOSFileManager()
+        val dataStoreFactory = DataStoreFactoryImpl(fileManager)
+        val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
+        periodHours = syncPreferences.autoSyncPeriodFlow.first().toHours()
+        val status = connectivity.status()
+        if (syncPreferences.autoSyncEnabledFlow.first() && status.isConnected && (!syncPreferences.autoSyncWifiOnlyFlow.first() || !status.isMetered)) {
+            val json = Json {
+                ignoreUnknownKeys = true
+                isLenient = true
+                allowStructuredMapKeys = true
+                coerceInputValues = true
+                useArrayPolymorphism = true
+                prettyPrint = true
+                encodeDefaults = true
+                allowTrailingComma = true
+            }
+            val httpClient = HttpClient(Darwin.create()) {
+                install(ContentNegotiation) {
+                    json(json)
+                }
+                install(HttpCookies)
+//        install(HttpRequestRetry) {
+//            maxRetries = 5
+//            retryOnExceptionIf { request, cause ->
+//                cause is SocketTimeoutException
+//                        || cause is HttpRequestTimeoutException
+//            }
+//            exponentialDelay()
+//        }
+            }
+            val crashLogger = IOSCrashLogger()
+            val syncService = SyncServiceImpl(httpClient, crashLogger)
+            val widgetHelper = IOSWidgetHelper()
+            val timeService = TimeServiceImpl()
+            val authenticator = GenericALWrapperImpl(
+                syncPreferenceAccessor = syncPreferences,
+                authLayerWrappers = listOf(
+                    IOSMSALWrapperImpl(
+                        name = "SyncMSALWrapper",
+                        scopes = arrayOf(
+                            "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                            "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+                        ),
+                        timeService = timeService,
+                        crashLogger = crashLogger
+                    ),
+                    IOSYALWrapperImpl(
+                        clientId = BuildKonfig.YANDEX_CLIENT_ID,
+                        clientSecret = BuildKonfig.YANDEX_CLIENT_SECRET,
+                        scopes = arrayOf(
+                            "api://${BuildKonfig.MSAL_CLIENT_ID}/Sync",
+                            "api://${BuildKonfig.MSAL_CLIENT_ID}/Purchases"
+                        ),
+                        jwtResult = true,
+                        dataStoreFactory = dataStoreFactory,
+                        client = httpClient,
+                        json = json,
+                        timeService = timeService,
+                        crashLogger = crashLogger
+                    ),
+                    IOSAppleWrapperImpl(
+                        timeService = timeService,
+                        dataStoreFactory = dataStoreFactory,
+                        crashLogger = crashLogger
+                    )
+                )
+            )
+            val purchaseService = ServerLicenseServiceImpl(httpClient, crashLogger)
+            val platform = IOSPlatform()
+            val appPreferences =
+                ApplicationPreferenceAccessorImpl(dataStoreFactory, platform, crashLogger)
+            val dashboardStorage = DashboardTotalsStorageImpl(
+                dataStoreFactory,
+                DashboardTotalsAccessorFactoryImpl()
+            )
+            val appAnalytics = IOSAppAnalytics()
+            val appServices = IOSAppServices()
+            val worker = IOSSynchronizationWorker(
+                options = SynchronizationOptions.periodic(
+                    "",
+                    "",
+                    syncPreferences.autoSyncWifiOnlyFlow.first()
+                ),
+                syncService = syncService,
+                authWrapper = authenticator,
+                purchaseService = purchaseService,
+                httpClient = httpClient,
+                wdb = WorkDatabase.createInstance(getDatabaseBuilder("work.sqlite")),
+                syncPreferenceAccessor = syncPreferences,
+                appPreferenceAccessor = appPreferences,
+                dashboardStorage = dashboardStorage,
+                widgetHelper = widgetHelper,
+                fileManager = fileManager,
+                appServices = appServices,
+                platform = platform,
+                crashLogger = crashLogger,
+                appAnalytics = appAnalytics
+            )
+            worker.run()
+        }
+    }
+    return periodHours
+}
+
+fun isPeriodicSynchronizationEnabled(): Boolean = runBlocking {
+    val connectivity = Connectivity {}
+    val fileManager = IOSFileManager()
+    val dataStoreFactory = DataStoreFactoryImpl(fileManager)
+    val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
+    val status = connectivity.status()
+    syncPreferences.autoSyncEnabledFlow.first() && status.isConnected && (!syncPreferences.autoSyncWifiOnlyFlow.first() || !status.isMetered)
+}
+
+fun getPeriodicSynchronizationPeriodHours(): Double = runBlocking {
+    val fileManager = IOSFileManager()
+    val dataStoreFactory = DataStoreFactoryImpl(fileManager)
+    val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
+    syncPreferences.autoSyncPeriodFlow.first().toHours()
+}
+
+
+lateinit var schedulePeriodicSynchronizationFunction: (Double) -> Unit
+lateinit var cancelPeriodicSynchronizationFunction: () -> Unit

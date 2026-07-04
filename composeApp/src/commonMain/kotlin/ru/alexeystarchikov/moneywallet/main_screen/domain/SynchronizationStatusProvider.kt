@@ -23,7 +23,12 @@ interface SynchronizationStatusProvider {
      * Run sync when autosync is on and there were changes
      * Do not keep sync notification
      */
-    fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String = "", authHeader: String = ""): Job
+    fun singleAutoLaunch(
+        wifiOnly: Boolean,
+        authUserId: String = "",
+        authHeader: String = "",
+        tags: String = ""
+    ): Job
     fun runPeriodically(hoursPeriod: Double, wifiOnly: Boolean)
     fun cancelPeriodical()
 

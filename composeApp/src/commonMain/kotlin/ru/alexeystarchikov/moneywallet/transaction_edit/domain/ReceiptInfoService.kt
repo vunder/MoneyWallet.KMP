@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 import kotlinx.coroutines.delay
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.receipt.Receipt
 import ru.alexeystarchikov.moneywallet.Log
+import kotlin.time.Duration.Companion.milliseconds
 
 interface ReceiptInfoService {
     suspend fun login(login: String, password: String): NetworkResult<String>
@@ -26,7 +27,7 @@ suspend fun <T> (suspend () -> NetworkResult<T>).retry(
             "ReceiptInfoService",
             "Retry network operation ($stackTrace): delay=$delay retryCount=$retryCount maxRetries=$maxRetries retryDelayMillis=$retryDelayMillis. Result=$result"
         )
-        delay(delay.toLong())
+        delay(delay.milliseconds)
         result = this.invoke()
     }
     return result

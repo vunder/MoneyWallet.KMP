@@ -28,6 +28,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -44,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Comp
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import kotlin.time.Instant
 
 @Immutable
@@ -81,10 +83,10 @@ class DashboardViewModel(
     private var preserveDecimals = true
 
     private val _valuesState = MutableStateFlow(DashboardValuesState.Empty)
-    private val _currentDate = savedStateHandle.getStateFlow(
-        "Date",
-        dateFormat.format(timeService.getLocalDate())
-    ).onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
+    private val _currentDate =
+        savedStateHandle.getStateFlow("Date", dateFormat.format(timeService.getLocalDate()))
+            .onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
+            .onEach { GlobalBus.post(SqlTableNotification("ScheduledTransaction")) } // Forcing ScheduledTransaction sql notification to force scheduled transactions update within ScheduledTransactionsViewModel
 
     private val _initialDashboardState = appPreferenceAccessor.yearlyDashboardValuesFlow
         .map { _valuesState.value.copy(showAnnualValue = it) }
