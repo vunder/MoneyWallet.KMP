@@ -83,6 +83,13 @@ kotlin {
                     },
                     version = "2.12.1"
                 )
+                remotePackageVersion(
+                    url = URI("https://github.com/jmcnamara/libxlsxwriter"),
+                    products = {
+                        add("libxlsxwriter", exportToKotlin = true)
+                    },
+                    version = "1.2.4"
+                )
             }
         }
 //        iosTarget.compilations {
