@@ -87,6 +87,7 @@ connectivity = "2.4.1"
 cryptography-kotlin = "0.6.0"
 csv = "1.3"
 coil = "3.5.0"
+poi = "5.4.1"
 
 dotmimsync = "1.1.1-beta19"
 
@@ -226,6 +227,7 @@ csv = { module = "de.halfbit:csv", version.ref = "csv" }
 jxmapviewer2 = { module = "org.jxmapviewer:jxmapviewer2", version.ref = "jxmapviewer2" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 jSystemThemeDetector = { module = "com.github.Dansoftowner:jSystemThemeDetector", version.ref = "jSystemThemeDetector" }
+poi-ooxml = { module = "org.apache.poi:poi-ooxml", version.ref = "poi" }
 
 sh-measure-android = { module = "sh.measure:measure-android", version.ref = "measure-android-sdk" }
 

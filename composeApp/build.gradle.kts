@@ -161,6 +161,7 @@ kotlin {
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.android)
             implementation(libs.cryptography.jdk)
+            implementation(libs.poi.ooxml)
 
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
         }
@@ -229,6 +230,7 @@ kotlin {
             implementation(libs.nimbus.jose.jwt)
             implementation(libs.cryptography.jdk)
             implementation(libs.jSystemThemeDetector)
+            implementation(libs.poi.ooxml)
 
             implementation(fileTree(mapOf("include" to "*.jar", "dir" to "libs")))
         }

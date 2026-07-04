@@ -9,12 +9,12 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import kotlinx.io.Sink
 import kotlinx.io.asOutputStream
-import org.apache.poi.hssf.usermodel.HSSFWorkbook
 import org.apache.poi.ss.usermodel.CellStyle
 import org.apache.poi.ss.usermodel.IndexedColors
 import org.apache.poi.ss.usermodel.Row
 import org.apache.poi.ss.usermodel.Sheet
 import org.apache.poi.ss.usermodel.Workbook
+import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionExportModel
@@ -48,7 +48,7 @@ class ExcelDataExporter(
         job: Job
     ) {
         try {
-            val workbook = HSSFWorkbook()
+            val workbook = XSSFWorkbook()
             val names = mutableObjectListOf("All accounts")
             val sheet: Sheet = workbook.createSheet(names.first())
             exportTransactions(
@@ -106,7 +106,7 @@ class ExcelDataExporter(
         job: Job
     ) {
         try {
-            val workbook = HSSFWorkbook()
+            val workbook = XSSFWorkbook()
             val sheet: Sheet = workbook.createSheet(database.accountDao.get(accountId)!!.name)
             exportTransactions(
                 workbook,
@@ -135,7 +135,7 @@ class ExcelDataExporter(
         job: Job
     ) {
         val headerFont = workbook.createFont()
-        headerFont.boldweight = 800
+        headerFont.setBold(true)
 //        headerFont.fontHeightInPoints = 12.toShort()
         headerFont.color = IndexedColors.RED.index
         val headerCellStyle = workbook.createCellStyle()
