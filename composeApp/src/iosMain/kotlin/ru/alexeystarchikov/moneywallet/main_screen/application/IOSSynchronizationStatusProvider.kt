@@ -145,7 +145,7 @@ class IOSSynchronizationStatusProvider(
         thread.start()
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) =
+    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String, tags: String) =
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!wifiOnly || !status.isMetered)) {
@@ -153,7 +153,8 @@ class IOSSynchronizationStatusProvider(
                     options = SynchronizationOptions.auto(
                         userId = authUserId,
                         authHeader = authHeader,
-                        wifiOnly = wifiOnly
+                        wifiOnly = wifiOnly,
+                        tags = tags
                     ),
                     syncService = syncService,
                     authWrapper = authenticator,
@@ -325,8 +326,23 @@ fun runPeriodicSynchronizationIteration(): Double {
             worker.run()
         }
     }
-    val hoursPeriod = periodHours * 60
-    return hoursPeriod
+    return periodHours
+}
+
+fun isPeriodicSynchronizationEnabled(): Boolean = runBlocking {
+    val connectivity = Connectivity {}
+    val fileManager = IOSFileManager()
+    val dataStoreFactory = DataStoreFactoryImpl(fileManager)
+    val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
+    val status = connectivity.status()
+    syncPreferences.autoSyncEnabledFlow.first() && status.isConnected && (!syncPreferences.autoSyncWifiOnlyFlow.first() || !status.isMetered)
+}
+
+fun getPeriodicSynchronizationPeriodHours(): Double = runBlocking {
+    val fileManager = IOSFileManager()
+    val dataStoreFactory = DataStoreFactoryImpl(fileManager)
+    val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
+    syncPreferences.autoSyncPeriodFlow.first().toHours()
 }
 
 

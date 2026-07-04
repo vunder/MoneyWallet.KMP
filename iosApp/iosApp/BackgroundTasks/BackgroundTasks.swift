@@ -4,9 +4,10 @@ import ComposeApp
 func registerBackgroundTasks() {
     print("Registering background task handlers")
 
+    registerAppRefreshCoordinator()
+    registerPeriodicDatabaseBackup()
     registerScheduledTransactionsNotifications()
     registerDatabaseMaintenance()
-    registerPeriodicDatabaseBackup()
     registerBackupTokenRefresh()
     registerPeriodicSynchronization()
 }
