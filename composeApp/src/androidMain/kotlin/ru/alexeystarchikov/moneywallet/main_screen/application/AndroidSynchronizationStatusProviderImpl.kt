@@ -67,7 +67,12 @@ class AndroidSynchronizationStatusProvider(
         }
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) =
+    override fun singleAutoLaunch(
+        wifiOnly: Boolean,
+        authUserId: String,
+        authHeader: String,
+        tags: String
+    ) =
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 SynchronizationWorker.launchOnce(
@@ -76,7 +81,8 @@ class AndroidSynchronizationStatusProvider(
                     authHeader = authHeader,
                     forceHideNotification = true,
                     autoLaunch = true,
-                    wifiOnly = wifiOnly
+                    wifiOnly = wifiOnly,
+                    tags = tags
                 )
             } catch (ignored: ExecutionException) {
             }

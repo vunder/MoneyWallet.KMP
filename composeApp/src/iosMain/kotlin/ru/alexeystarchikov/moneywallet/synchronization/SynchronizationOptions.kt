@@ -10,7 +10,8 @@ data class SynchronizationOptions internal constructor(
     val jobType: String,
     val hideEmptyNotifications: Boolean = false,
     val forceHideNotifications: Boolean = false,
-    val wifiOnly: Boolean
+    val wifiOnly: Boolean,
+    val tags: String = ""
 ) {
     companion object {
         fun manual(
@@ -27,14 +28,16 @@ data class SynchronizationOptions internal constructor(
         fun auto(
             userId: String,
             authHeader: String,
-            wifiOnly: Boolean
+            wifiOnly: Boolean,
+            tags: String = ""
         ) = SynchronizationOptions(
             userId = userId,
             authHeader = authHeader,
             syncType = SYNC_UNKNOWN,
             jobType = AUTO_SYNC,
             forceHideNotifications = true,
-            wifiOnly = wifiOnly
+            wifiOnly = wifiOnly,
+            tags = tags
         )
 
         fun periodic(

@@ -236,6 +236,7 @@ class JVMSynchronizationWorker(
     suspend fun processWork(wdb: IWorkDatabase, work: Work) {
         val topSpan = appAnalytics.startSpan("sync.processWork")
         topSpan.setAttribute("job-type", options.jobType)
+        topSpan.setAttribute("tags", options.tags)
         val timestamp = utcNow()
 
 //        setProgress(resultData)

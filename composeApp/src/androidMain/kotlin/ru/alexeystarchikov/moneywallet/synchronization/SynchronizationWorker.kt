@@ -62,21 +62,21 @@ import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.ActionReceiver
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.SignInHandlerActivity
 import ru.alexeystarchikov.moneywallet.cloud.UnauthorizedException
 import ru.alexeystarchikov.moneywallet.dao.migrations.tableColumns
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.AnalyticsPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
-import ru.alexeystarchikov.moneywallet.CrashLogger
-import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
-import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.isPermissionGranted
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -95,9 +95,9 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.EnumSet
 import java.util.concurrent.TimeUnit
-import kotlin.math.pow
 import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 class SynchronizationWorker(
@@ -196,6 +196,7 @@ class SynchronizationWorker(
     override suspend fun processWork(wdb: IWorkDatabase, work: Work): Result {
         val topSpan = appAnalytics.startSpan("sync.processWork")
         topSpan.setAttribute("job-type", inputData.getString(JOB_TYPE) ?: "unknown job type")
+        topSpan.setAttribute("tags", inputData.getString(TAGS) ?: "")
         val timestamp = utcNow()
 
         setProgress(resultData)
@@ -247,7 +248,7 @@ class SynchronizationWorker(
                             }
                     }
                     val s1 = CoroutineScope(Dispatchers.IO + Job()).launch {
-                        delay(10_000)
+                        delay(10.seconds)
                         s.cancelAndJoin()
                     }
                     val state = msalChannel.receiveCatching()
@@ -1259,6 +1260,7 @@ class SynchronizationWorker(
         const val PROGRESS_MESSAGE = "progress_message"
         const val PROGRESS_VALUE = "progress_value"
         const val JOB_TYPE = "job_type"
+        const val TAGS = "tags"
         const val CHANNEL_ID = "database_sync_channel"
         const val IMPORTANT_CHANNEL_ID = "database_sync_channel_important"
         private const val GROUP_ID = "Sync"
@@ -1276,7 +1278,8 @@ class SynchronizationWorker(
             scheduleSyncState: String = "",
             autoLaunch: Boolean = false,
             forceJobType: String = "",
-            wifiOnly: Boolean
+            wifiOnly: Boolean,
+            tags: String = ""
         ) {
             val constraints = Constraints.Builder()
                 .setRequiredNetworkType(if (wifiOnly) NetworkType.UNMETERED else NetworkType.CONNECTED)
@@ -1292,6 +1295,7 @@ class SynchronizationWorker(
                         .putBoolean(HIDE_EMPTY_NOTIFICATION, hideEmptyNotification)
                         .putBoolean(FORCE_HIDE_NOTIFICATION, forceHideNotification)
                         .putString(JOB_TYPE, if (autoLaunch) "auto" else "manual")
+                        .putString(TAGS, tags)
                         .apply {
                             if (scheduleSyncState.isNotEmpty())
                                 putString(

@@ -15,7 +15,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
@@ -26,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.NotificationSyncConflictResolution
-import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
@@ -116,7 +114,12 @@ class JVMSynchronizationStatusProvider(
         thread.start()
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String) =
+    override fun singleAutoLaunch(
+        wifiOnly: Boolean,
+        authUserId: String,
+        authHeader: String,
+        tags: String
+    ) =
         // Checking connectivity type and if autosync is enabled for none-wifi connection
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
@@ -125,7 +128,8 @@ class JVMSynchronizationStatusProvider(
                     options = SynchronizationOptions.auto(
                         userId = authUserId,
                         authHeader = authHeader,
-                        wifiOnly = wifiOnly
+                        wifiOnly = wifiOnly,
+                        tags = tags
                     ),
                     syncService = syncService,
                     authWrapper = authenticator,

@@ -68,7 +68,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerW
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
-import kotlin.math.pow
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
@@ -236,6 +235,7 @@ class IOSSynchronizationWorker(
     suspend fun processWork(wdb: IWorkDatabase, work: Work) {
         val topSpan = appAnalytics.startSpan("sync.processWork")
         topSpan.setAttribute("job-type", options.jobType)
+        topSpan.setAttribute("tags", options.tags)
         val timestamp = utcNow()
 
 //        setProgress(resultData)

@@ -181,7 +181,10 @@ fun runScheduledTransactions(): Int {
             ).process(null, {
                 synchronizationStatusProvider?.let {
                     print("IOSBackgroundRunners.runScheduledTransactions() - run sync before schedule notifications")
-                    it.singleAutoLaunch(useWifiOnlyForSync).join()
+                    it.singleAutoLaunch(
+                        wifiOnly = useWifiOnlyForSync,
+                        tags = "ScheduledTransactionProcessor Presync"
+                    ).join()
                     print("IOSBackgroundRunners.runScheduledTransactions() - run sync end before schedule notifications")
                     syncWasExecuted = true
                 }
@@ -190,7 +193,10 @@ fun runScheduledTransactions(): Int {
             if (shouldRerunSync) {
                 synchronizationStatusProvider?.let {
                     print("IOSBackgroundRunners.runScheduledTransactions() - run sync after schedule notifications")
-                    it.singleAutoLaunch(useWifiOnlyForSync).join()
+                    it.singleAutoLaunch(
+                        wifiOnly = useWifiOnlyForSync,
+                        tags = "ScheduledTransactionProcessor Rerun"
+                    ).join()
                     print("IOSBackgroundRunners.runScheduledTransactions() - run sync end after schedule notifications")
                     syncWasExecuted = true
                 }
