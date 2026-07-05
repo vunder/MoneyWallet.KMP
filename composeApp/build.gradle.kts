@@ -420,13 +420,15 @@ compose.desktop {
                         <false/>
                         """.trimIndent()
                 }
-                entitlementsFile.set(project.file("src/desktopMain/resources/entitlements.plist"))
-                runtimeEntitlementsFile.set(project.file("src/desktopMain/resources/runtime-entitlements.plist"))
-                provisioningProfile.set(project.file("src/desktopMain/resources/embedded.provisionprofile"))
-                runtimeProvisioningProfile.set(project.file("src/desktopMain/resources/runtime.provisionprofile"))
-                signing {
-                    sign.set(true)
-                    identity.set("Aleksei Starchikov")
+                if (isAppStoreRelease) {
+                    entitlementsFile.set(project.file("src/desktopMain/resources/entitlements.plist"))
+                    runtimeEntitlementsFile.set(project.file("src/desktopMain/resources/runtime-entitlements.plist"))
+                    provisioningProfile.set(project.file("src/desktopMain/resources/embedded.provisionprofile"))
+                    runtimeProvisioningProfile.set(project.file("src/desktopMain/resources/runtime.provisionprofile"))
+                    signing {
+                        sign.set(true)
+                        identity.set("Aleksei Starchikov")
+                    }
                 }
             }
             windows {
