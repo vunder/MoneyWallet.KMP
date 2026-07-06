@@ -143,16 +143,18 @@ fun ShortcutListItem(
                 }
                 // Data
                 Column(modifier = Modifier.weight(1f)) {
-                    if (!model.categoryName.isNullOrEmpty())
+                    val categoryName = model.categoryName
+                    if (!categoryName.isNullOrEmpty())
                         Text(
                             modifier = Modifier.padding(horizontal = 8.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis,
-                            text = model.categoryName
+                            text = categoryName
                         )
-                    if (!model.receiverName.isNullOrEmpty())
+                    val receiverName = model.receiverName
+                    if (!receiverName.isNullOrEmpty())
                         Text(
                             modifier = Modifier.padding(horizontal = 8.dp),
                             style = MaterialTheme.typography.bodySmall,
@@ -161,23 +163,25 @@ fun ShortcutListItem(
                             overflow = TextOverflow.Ellipsis,
                             fontSize = 10.sp,
                             fontWeight = FontWeight.Bold,
-                            text = model.receiverName
+                            text = receiverName
                         )
-                    if (!model.projectName.isNullOrEmpty())
+                    val projectName = model.projectName
+                    if (!projectName.isNullOrEmpty())
                         Text(
                             modifier = Modifier.padding(horizontal = 8.dp),
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             softWrap = false,
                             overflow = TextOverflow.Ellipsis,
-                            text = model.projectName
+                            text = projectName
                         )
-                    if (!model.memo.isNullOrEmpty())
+                    val memo = model.memo
+                    if (!memo.isNullOrEmpty())
                         Text(
                             modifier = Modifier.padding(horizontal = 8.dp),
                             style = MaterialTheme.typography.bodySmall,
                             fontSize = 10.sp,
-                            text = model.memo
+                            text = memo
                         )
                 }
                 // Amount

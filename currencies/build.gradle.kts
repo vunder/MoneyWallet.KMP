@@ -5,6 +5,9 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.jetbrainsKotlinSerialization)
+
+    alias(libs.plugins.test.kover)
+    alias(libs.plugins.test.mokkery)
 }
 
 kotlin {
@@ -24,6 +27,10 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
 
         androidResources.enable = true
+
+        withHostTest {
+            isReturnDefaultValues = true
+        }
     }
 
     // For iOS targets, this is also where you should
@@ -52,6 +59,8 @@ kotlin {
     // common to share sources between related targets.
     // See: https://kotlinlang.org/docs/multiplatform-hierarchy.html
     sourceSets {
+        val desktopMain by getting
+
         commonMain {
             dependencies {
                 implementation(libs.kotlin.stdlib)
@@ -79,6 +88,9 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(libs.test.kotlin)
+                implementation(libs.test.coroutines)
+                implementation(libs.test.turbine)
+                implementation(libs.test.compose.uiTest)
             }
         }
 
@@ -88,6 +100,10 @@ kotlin {
                 // commonMain by default and will correctly pull the Android artifacts of any KMP
                 // dependencies declared in commonMain.
             }
+        }
+
+        desktopMain.dependencies {
+            implementation(compose.desktop.currentOs)
         }
 
         iosMain {

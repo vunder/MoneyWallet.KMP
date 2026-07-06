@@ -39,7 +39,6 @@
     <string name="budget_type">Druh rozpočtu</string>
     <string name="budget_limit">Limit</string>
     <string name="budget_categories">Kategorie</string>
-    <string name="budget_more">more</string>
     <string name="budget_date_range">Rozsah doby</string>
     <string name="budget_projects">Projects</string>
     <string name="budget_projects_any">Any project</string>
@@ -69,7 +68,6 @@
     <string name="budget_details_spend_overdraft">Přečerpáno</string>
     <string name="budget_details_over_earned">Přebytek</string>
 
-    <string name="schedule_transaction_create_title">Vytvořit rozpis</string>
     <string name="schedule_group_expired">Prošlé</string>
     <string name="schedule_group_week">Tento týden</string>
     <string name="schedule_group_month">Tento měsíc</string>
@@ -86,7 +84,6 @@
     <string name="TimeText">Čas</string>
     <string name="AmountText">Částka</string>
     <string name="CategoryText">Kategorie</string>
-    <string name="clear_category">Clear category</string>
     <string name="ReceiverText">Receiver</string>
     <string name="clear_receiver">Clear receiver</string>
     <string name="receiver_distance_meters">%1$dm</string>
@@ -113,8 +110,6 @@
     <string name="transaction_editor_has_changed">Transaction has changes</string>
     <string name="transaction_editor_cancel_changes">By closing editor all made changes would be lost</string>
     <string name="transaction_editor_confirm_cancel">Close editor</string>
-    <string name="transaction_editor_no_accounts_title">Žádné účty</string>
-    <string name="transaction_editor_no_accounts_message">Application has no accounts. You need to create at least one to create transactions</string>
     <string name="transaction_editor_images">Images</string>
     <string name="transaction_editor_images_need_to_resize_title">Current image is too big</string>
     <string name="transaction_editor_images_need_to_resize_message">Current image is %1$sMb. It is more that recommended limit %2$sKb (maximum limit is %3$sMb)</string>
@@ -125,7 +120,6 @@
     <string name="transaction_editor_images_delete_title">Delete images</string>
     <string name="transaction_editor_images_delete_message">Delete selected %1$d image(s)</string>
     <string name="transaction_editor_reorder_fields">Přerovnat pole</string>
-    <string name="transaction_editor_reordering_fields">Reordering fields</string>
     <string name="transaction_editor_unknown_account">Could not save transaction with unknown account</string>
 
     <string name="dialog_ok">OK</string>
@@ -133,9 +127,6 @@
     <string name="dialog_yes">Ano</string>
     <string name="dialog_no">Ne</string>
     <string name="dialog_save">Ulož</string>
-    <string name="dialog_contact_support">Contact support</string>
-    <string name="dialog_ignore">Ignore</string>
-    <string name="dialog_purchase">Purchase</string>
     <string name="dialog_permissions_location_request_title">Location permissions required</string>
     <string name="dialog_permissions_location_request_message">To save payment location app needs grant LOCATION PERMISSION.\n
 Location data within payment information help app to detect closest receiver and show where use made the payment</string>
@@ -143,9 +134,7 @@ Location data within payment information help app to detect closest receiver and
     <string name="dialog_permissions_contacts_request_message">To select contact from existing items in address book app needs grant CONTACTS PERMISSION</string>
     <string name="dialog_permissions_request_open_settings">Permission was permanently declined. Open app settings to enable it</string>
     <string name="dialog_permissions_request">Request</string>
-    <string name="dialog_permissions_open_settings">Open settings</string>
     <string name="dialog_permissions_deny">Deny</string>
-    <string name="dialog_permissions_never_ask">Never ask</string>
 
     <string name="prefs_activity_title">Nastavení</string>
     <string name="prefs_security">Security</string>
@@ -173,7 +162,6 @@ Location data within payment information help app to detect closest receiver and
     <string name="prefs_confirmations_description">Povolit nebo zamítnout potvrzení</string>
     <string name="prefs_confirmations_app_exit">Opustit aplikaci</string>
     <string name="prefs_confirmations_app_exit_description">Press "back" twice to exit from app</string>
-    <string name="prefs_confirmations_app_exit_toast">Press "back" again to exit</string>
     <string name="prefs_confirmations_schedule_execution">Provedení naplánované transakce</string>
     <string name="prefs_confirmations_transaction_changes_cancellation">Potvrzení zrušení změn v transakci</string>
     <string name="prefs_shortcuts">Shortcuts</string>
@@ -208,7 +196,6 @@ Location data within payment information help app to detect closest receiver and
         <item>Three days</item>
         <item>Week</item>
     </string-array>
-    <string name="prefs_database_restore_choose_file">Vybrat soubory k obnovení</string>
     <string name="prefs_database_saved_backups">Saved backups</string>
     <string name="prefs_database_saved_backups_description">Existuje %1$s uložených kopií databáze</string>
     <string name="prefs_database_saved_backups_file">Velikost souboru je %1$sKb</string>
@@ -238,8 +225,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
 <!--    <string name="prefs_sync_free_title">Free synchronization available</string>-->
 <!--    <string name="prefs_sync_free_agree">Get Free 30 days</string>-->
     <string name="prefs_sync_support_request">Support request</string>
-    <string name="prefs_sync_signing_in">Signing into cloud account…</string>
-    <string name="prefs_sync_signing_out">Signing out from cloud account…</string>
     <string name="prefs_sync_license_no_data">No subscription information</string>
     <string name="prefs_sync_license_purchased_from">Purchased from: %1$s</string>
     <string name="prefs_sync_license_free_license">Free subscription, expires at: %1$s</string>
@@ -249,10 +234,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_sync_license_invalid">Server license is invalid: unknown reason</string>
     <string name="prefs_sync_license_expired">Subscription expired</string>
     <string name="prefs_sync_license_error">Error while getting license</string>
-    <string name="prefs_sync_license_getting_data">Getting license information…</string>
-    <string name="prefs_sync_license_finishing_google_purchase">Finishing Google purchase…</string>
-    <string name="prefs_sync_license_finishing_huawei_purchase">Finishing Huawei purchase…</string>
-    <string name="prefs_sync_license_finishing_rustore_purchase">Finishing RuStore purchase…</string>
     <string name="prefs_sync_enabled">Sync enabled</string>
     <string name="prefs_sync_auto">Automatic synchronization</string>
     <string name="prefs_sync_auto_period">Sync period</string>
@@ -272,18 +253,12 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_sync_notifications_show_results_summary">Show synchronization results within the notification</string>
     <string name="prefs_sync_notifications_show_only_with_results">Show only with results</string>
     <string name="prefs_sync_notifications_show_only_with_results_summary">Keep notification only if there were data to synchronize</string>
-    <string name="prefs_purchase">Purchase</string>
-    <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
-    <string name="prefs_purchase_google_sign_in">Sign-in</string>
     <string name="prefs_app_theme">Motiv aplikace</string>
     <string name="prefs_app_use_dynamic_color">Použít barvy zařízení (Dynamic Color)</string>
     <string name="prefs_app_theme_description">Choose applications color theme (%1$s)</string>
     <string name="prefs_app_language">Language</string>
     <string name="prefs_app_language_description">Application's language (%1$s)</string>
-    <string name="prefs_app_check_for_update">Check for app updates</string>
-    <string name="prefs_app_check_for_update_description">Check for application update during the startup</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
-    <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Extended preferences</string>
     <string name="prefs_app_show_yearly_values_on_dashboard">Yearly values on dashboard</string>
     <string name="prefs_app_show_yearly_values_on_dashboard_description">Show yearly income and expense values on the dashboard</string>
@@ -333,7 +308,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_database_section_backup">Zálohovat data</string>
     <string name="prefs_backup">Zálohovat data</string>
     <string name="prefs_backup_description">Vytvoření aktuální zálohy databáze</string>
-    <string name="prefs_backup_backup_success">Záloha dokončena</string>
     <string name="prefs_database_section_restoring">Obnova</string>
     <string name="prefs_restore">Obnova</string>
     <string name="prefs_restore_description">Obnovit databázi z existující zálohy</string>
@@ -342,7 +316,6 @@ App remains current database</string>
     <string name="prefs_restore_restore_error_input_is_empty">Input file is empty. Nothing to restore</string>
     <string name="prefs_restore_restore_error_incompatible">Database you're trying to restore is possible incompatible with current app. Database version is greater than the app's version\n
 Are you sure to restore this backup?</string>
-    <string name="prefs_restore_incompatible">Restore anyway</string>
     <string name="prefs_restore_restore_error_not_sqlite">Selected file cannot be used to restore database</string>
     <string name="prefs_restore_restore_error_run_migration">Database migration error</string>
     <string name="prefs_restore_restore_error_database_create">Database create error</string>
@@ -364,7 +337,6 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_from_csv_parameters_data_separator_empty_error">Column separator could not be empty</string>
     <string name="prefs_database_import_from_csv_account_settings_message">Configure account's settings that present in importing file</string>
     <string name="prefs_database_import_from_csv_account_settings_use_existing_account">Use existing account</string>
-    <string name="prefs_database_import_from_csv_progress_importing_none">Starting import</string>
     <string name="prefs_database_import_from_csv_progress_importing_accounts">Importing accounts</string>
     <string name="prefs_database_import_from_csv_progress_importing_transactions">Importing transactions and splits</string>
     <string name="prefs_database_import_from_csv_progress_importing_transfers">Importing transfers</string>
@@ -375,7 +347,6 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_not_available_without_accounts">Import/Export not available since there are no accounts</string>
     <string name="prefs_database_export_excel_title">Export to Excel</string>
     <string name="prefs_database_export_excel_summary">Export transactions data to Excel file</string>
-    <string name="prefs_database_export_excel_select_target_title">Send excel file to…</string>
     <string name="prefs_database_export_excel_error">Error while exporting data to Excel. Please contact support\n%1$s</string>
     <string name="prefs_database_export_excel_progress_all">Exporting to Excel all accounts</string>
     <string name="prefs_database_export_excel_progress_single_account">Exporting to Excel account "%1$s"</string>
@@ -391,16 +362,12 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_export_csv_data_format_result">Result</string>
     <string name="prefs_database_export_csv_data_format_date">Date format</string>
     <string name="prefs_database_export_csv_data_format_number">Number format</string>
-    <string name="prefs_database_export_csv_data_format_number_decimal_separator">Decimal separator</string>
-    <string name="prefs_database_export_csv_data_format_number_groups_separator">Group separator</string>
-    <string name="prefs_database_export_csv_data_format_number_wrong_separator">Wrong separator</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Empty separator</string>
     <string name="prefs_database_export_csv_progress_all">Exporting to CSV all accounts</string>
     <string name="prefs_database_export_csv_progress_single_account">Exporting to CSV account "%1$s"</string>
     <string name="prefs_database_section_other">Other</string>
     <string name="prefs_database_shrink">Shrink database</string>
     <string name="prefs_database_shrink_description">Clear database cache and cleanup unused data blocks to reduce database file size\nCurrent database size is %1$sKb</string>
-    <string name="prefs_database_shrink_in_progress">Database shrink operation is already in progress</string>
     <string name="prefs_database_shrink_complete">File size reduced by %1$sKb</string>
     <!-- Scanning receipts settings -->
     <string name="prefs_trn_scan_receipt_category">Scanning receipts</string>
@@ -456,7 +423,6 @@ Are you sure to restore this backup?</string>
     <string name="transactions_clear_tags_title">Clearing tags</string>
     <string name="transactions_clear_tags_message">Clear all tags for %1$d transaction(s)</string>
     <string name="transactions_change_tags">Change tags</string>
-    <string name="transactions_change_tags_title">Changing tags</string>
     <string name="transactions_change_tags_message">Change tags "%1$s" for %2$d transaction(s)</string>
     <string name="transactions_remove_location_title">Removing location</string>
     <string name="transactions_remove_location_message">Remove location from %1$d selected transaction(s)</string>
@@ -467,7 +433,6 @@ Are you sure to restore this backup?</string>
     <string name="account_list_show_only_open">Zobrazit pouze otevřené účty</string>
     <string name="account_list_reorder">Řazení účtů</string>
 
-    <string name="account_edit_create_account">Create account</string>
     <string name="account_edit_type">Typ účtu</string>
     <string name="account_edit_name">Account name</string>
     <string name="account_edit_currency">Měna</string>
@@ -480,7 +445,6 @@ Are you sure to restore this backup?</string>
     <string name="account_edit_initial_balance_transaction_memo">Initial balance</string>
     <string name="account_create_title">Nový účet</string>
     <string name="account_edit_title">Editace účtu</string>
-    <string name="account_edit_pick_image">Vyberte zdroj obrazu</string>
     <string name="account_edit_clear_image">Jasný obraz</string>
     <string name="account_delete_title">Smazání účtu</string>
     <string name="account_delete_message">Upozornění! Smazání "%1$s" účtu povede ke smazání všech transakcí na tomto účtu.</string>
@@ -513,31 +477,16 @@ Are you sure to restore this backup?</string>
 Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="account_details_no_transactions">no transactions</string>
     <string name="account_details_show_details">Details</string>
-    <string name="account_details_possible_interest">Possible interest</string>
-    <string name="account_details_statement_date">Statement date</string>
-    <string name="account_details_statement_date_balance">Statement balance</string>
-    <string name="account_details_days_to_payback">Days to payment</string>
-    <string name="account_details_grace_period">Вoba odkladu (ve dnech)</string>
-    <string name="account_details_grace_period_expiration_date">Grace period date</string>
-    <string name="account_details_statement_debt">Statement debt</string>
-    <string name="account_details_confirmed_balance">Potvrzený zůstatek</string>
     <string name="account_details_credit_limit">Kreditní limit</string>
     <string name="account_details_interest_setup">Setup interest</string>
-    <string name="account_details_interest_after">Interest after</string>
     <string name="account_details_interest_rate">Zajímavé sazby</string>
     <string name="account_details_interest_rate_tax">Srážková daň</string>
     <string name="account_details_interest_pay_day">Pay day</string>
     <string name="account_details_deposit_end_date">Datum splatnosti vkladu</string>
     <string name="account_details_description">Popis</string>
-    <string name="account_details_exchange_rate">Směnný kurz</string>
-    <string name="account_details_exchange_rate_balance">Balance in primary currency</string>
     <string name="account_details_debit_card_overdraft">Přečerpání</string>
-    <string name="account_details_debit_card_available_balance">Disponibilní zůstatek</string>
-    <string name="account_details_bank_account_interest">Possible interest</string>
-    <string name="account_details_bank_account_interest_tax">Interest tax</string>
 
     <string name="recurring_text">návrat</string>
-    <string name="recurring_create_new">Schedule</string>
     <string name="recurring_template">Šablona</string>
     <string name="recurring_template_once">Jednou</string>
     <string name="recurring_template_every_day">Daily</string>
@@ -618,16 +567,12 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="review_title_year_incomes">This year incomes</string>
     <string name="review_title_year_expenses">This year expenses</string>
     <string name="review_title_all_transactions">Všechny platby</string>
-    <string name="review_main_currency_null_title">Primary currency is not available</string>
-    <string name="review_main_currency_null_message">Possible database is corrupted. Application is going to process database reset. All current data will be lost</string>
 
     <!-- Category editor -->
     <string name="category_new_category">New category</string>
     <string name="category_edit_category">Editace kategorie</string>
     <string name="category_name">Jméno</string>
     <string name="category_description">Popis</string>
-    <string name="category_name_empty_error">Category name cannot be empty</string>
-    <string name="category_same_subcategory_error">Cannot set parent category the same as current</string>
     <string name="category_type_income">Příjem</string>
     <string name="category_type_expense">Expense</string>
     <string name="category_type_subcategory">Subkategorie pro</string>
@@ -637,7 +582,6 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="receiver_edit_receiver">Editace příjemce</string>
     <string name="receiver_name">Jméno</string>
     <string name="receiver_description">Popis</string>
-    <string name="receiver_name_empty_error">Receiver name cannot be empty</string>
 
     <!-- Project editor -->
     <string name="project_new_project">New project</string>
@@ -645,15 +589,10 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="project_name">Jméno</string>
     <string name="project_description">Popis</string>
     <string name="project_subproject">Subproject of</string>
-    <string name="project_name_empty_error">Project name cannot be empty</string>
-    <string name="project_same_subproject_error">Cannot set parent project the same as current</string>
 
     <string name="tag_new">New tag</string>
     <string name="tag_edit">Edit tag</string>
     <string name="tag_name">Name</string>
-    <string name="tag_name_empty_error">Tag name cannot be empty</string>
-    <string name="tag_menu_edit">Edit</string>
-    <string name="tag_menu_delete">Smazat</string>
     <string name="tag_delete_title">Deleting tag</string>
     <string name="tag_delete_message">Deleting tag "%1$s" would remove this tag from all transactions that contains it</string>
     <string name="tag_delete_button_yes">Delete</string>
@@ -662,107 +601,8 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="title_activity_reports">Reports</string>
     <string name="reports_group_standard">Standard</string>
     <string name="reports_group_custom">Custom</string>
-    <string name="report_net_worth">Síťová hodnota</string>
-    <string name="report_net_worth_description">Net worth monthly based on account balances</string>
-    <string name="report_account_balance">Zůstatek účtu</string>
-    <string name="report_account_balance_description">Měsíční zůstatek účtu</string>
-    <string name="report_profit_and_loss">Přehled zisků a ztrát</string>
-    <string name="report_profit_and_loss_description">Příjmy, výdaje a rozdíly dle období</string>
-    <string name="report_profit_and_loss_difference">Difference</string>
-    <string name="report_projects">Hlášení o projektech</string>
-    <string name="report_projects_description">Souhrn příjmů a výdajů dle projektů</string>
-    <string name="report_income_categories">Příjmové kategorie</string>
-    <string name="report_income_categories_description">Income summary based on categories</string>
-    <string name="report_expense_categories">Výdajové kategorie</string>
-    <string name="report_expense_categories_description">Souhrn výdajů po kategoriích</string>
-    <string name="report_dynamics_in_categories">Dynamics in Categories</string>
-    <string name="report_dynamics_in_categories_description">Compare categories spending’s within selected date range</string>
-    <string name="report_daily_expenses">Denní výdaje</string>
-    <string name="report_daily_expenses_description">Hlášení o výdajích pro vybrané období</string>
-    <string name="report_receivers">Přijatá hlášení</string>
-    <string name="report_receivers_description">Total incomes and expenses by each receiver</string>
-    <string name="report_tags">Tags Report</string>
-    <string name="report_tags_description">Net amount by tags</string>
-    <string name="report_delete_title">Delete report</string>
-    <string name="report_delete_message">Delete custom report "%1$s"</string>
     <!-- Report settings -->
-    <string name="report_settings_unknown">&lt;unknown&gt;</string>
-    <string name="report_settings_save_new_report">Ulož nové hlášení</string>
-    <string name="report_settings_replace_existing_report">Nahraď stávající hlášení</string>
-    <string name="report_settings_dates">Rozsah dní</string>
-    <string name="report_settings_dates_month1">Tento měsíc</string>
-    <string name="report_settings_dates_prev_month">Minulý měsíc</string>
-    <string name="report_settings_dates_months3">Poslední 3 měsíce</string>
-    <string name="report_settings_dates_half_year">Půl roku</string>
-    <string name="report_settings_dates_year">Rok</string>
-    <string name="report_settings_dates_custom_year_month_name">Začněte rokem měsícem</string>
-    <string name="report_settings_dates_custom">Klientský</string>
-    <string name="report_settings_dates_all_the_time">Veškerý čas</string>
-    <string name="report_settings_accounts">Účty</string>
-    <string name="report_settings_accounts_all_accounts">Všechny účty</string>
-    <string name="report_settings_accounts_no_accounts">&lt;No accounts&gt;</string>
-    <string name="report_settings_categories">Kategorie</string>
-    <string name="report_settings_categories_any_category">Některá kategorie</string>
-    <string name="report_settings_categories_all_not_empty_category">Některá kategorie, ale ne prázdná</string>
-    <string name="report_settings_categories_empty_category">Prázdná kategorie</string>
-    <string name="report_settings_categories_all_income_categories">Všechny přímové kategorie</string>
-    <string name="report_settings_categories_all_expense_categories">Všechny výdajové kategorie</string>
-    <string name="report_settings_categories_include_empty_category">Včetně prázdné kategorie</string>
-    <string name="report_settings_projects">Projects</string>
-    <string name="report_settings_projects_any_project">Některý projekt</string>
-    <string name="report_settings_projects_all_not_empty_project">Některý projekt, ale ne prázdný</string>
-    <string name="report_settings_projects_empty_project">Žádná aktuální transakce</string>
-    <string name="report_settings_projects_include_empty_project">Včetně prázdného projektu</string>
-    <string name="report_settings_receivers">Příjemci</string>
-    <string name="report_settings_receivers_any_receiver">Některý příjemce</string>
-    <string name="report_settings_receivers_all_not_empty_receiver">Některý příjemce, ale ne prázdný</string>
-    <string name="report_settings_receivers_empty_receiver">Prázdný příjemce</string>
-    <string name="report_settings_receivers_include_empty_receiver">Včetně prázdného příjemce</string>
-    <string name="report_settings_at_least_one_project">Projects</string>
-    <string name="report_settings_income_categories">Income categories</string>
-    <string name="report_settings_expense_categories">Výdajové kategorie</string>
-    <string name="report_settings_transaction_confirmation_status">Status transakce</string>
-    <string name="report_settings_transaction_confirmation_status_any_transaction">Některá transakce</string>
-    <string name="report_settings_transaction_confirmation_status_confirmed_transactions">Potvrzená transakce</string>
-    <string name="report_settings_transaction_confirmation_status_not_confirmed_transactions">Not confirmed transactions</string>
-    <string name="report_settings_report_currency">Měna</string>
-    <string name="report_settings_report_frequency">Doba ohlášení</string>
-    <string name="report_settings_report_frequency_day">Den</string>
-    <string name="report_settings_report_frequency_week">Týden</string>
-    <string name="report_settings_report_frequency_month">Měsíc</string>
-    <string name="report_settings_report_frequency_year">Rok</string>
-    <string name="report_settings_report_frequency_custom_year">Vlastní rok</string>
-    <string name="report_settings_at_least_one_receiver">Příjemci</string>
-    <string name="report_settings_split_categories">Rozšířit subkategorie</string>
-    <string name="report_settings_split_categories_false">Ukaž pouze hlavní kategorie</string>
-    <string name="report_settings_split_categories_true">Show tree of subcategories</string>
-    <string name="report_settings_split_projects">Expand subprojects</string>
-    <string name="report_settings_split_projects_false">Show only root projects</string>
-    <string name="report_settings_split_projects_true">Show tree of subprojects</string>
-    <string name="report_settings_several_categories">Kategorie</string>
-    <string name="report_settings_include_subcategories">Include subcategories</string>
-    <string name="report_settings_include_subcategories_false">Show only root categories</string>
-    <string name="report_settings_include_subcategories_true">Show tree of subcategories</string>
-    <string name="report_settings_tags">Tags</string>
-    <string name="report_settings_tags_with_or_without">With or without tags</string>
-    <string name="report_settings_tags_with_any_tag_only">With any tag only</string>
-    <string name="report_settings_tags_without_tags">Without tags</string>
-    <string name="report_settings_tags_without_tags_state">&lt;Without tags&gt;</string>
-    <string name="report_settings_tags_all_tags">All tag</string>
-    <string name="report_settings_check_all">Ověř vše</string>
-    <string name="report_settings_uncheck_all">Zruš še</string>
-    <string name="report_settings_new_report_name">Jméno</string>
-    <string name="report_settings_new_report_description">Rozdíly</string>
     <!-- report view -->
-    <string name="report_view_line">čárový diagram</string>
-    <string name="report_view_bar">sloupečkový diagram</string>
-    <string name="report_view_pie">kruhový diagram</string>
-    <string name="report_view_list">přehled jako seznam</string>
-    <string name="report_view_total_value_title">Total</string>
-    <string name="report_view_show_percent">Show percent</string>
-    <string name="report_view_pie_other">Other…</string>
-    <string name="report_transactions">Platby: %1$s</string>
-    <string name="report_view_list_exclude">Vyloučit</string>
 
     <!-- Filtering transactions -->
     <string name="filter_none">None</string>
@@ -777,18 +617,13 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="catalogs_categories">Kategorie</string>
     <string name="catalogs_projects">Projects</string>
     <string name="catalogs_tags">Tags</string>
-    <string name="receiver_edit">Editovat</string>
     <string name="receiver_delete">Delete</string>
     <string name="receiver_delete_title">Deleting receiver</string>
     <string name="receiver_delete_message">Deleting receiver "%1$s" would reset this receiver at all transactions that contains it.</string>
     <string name="receiver_delete_button_yes">Delete</string>
-    <string name="category_edit">Editovat</string>
     <string name="category_delete">Delete</string>
     <string name="category_delete_title">Deleting category</string>
     <string name="category_delete_message">Deleting category "%1$s" would reset this category at all transactions and splits that contains it.</string>
-    <string name="category_delete_button_yes">Delete</string>
-    <string name="project_edit">Editovat</string>
-    <string name="project_delete">Delete</string>
     <string name="project_delete_title">Deleting project</string>
     <string name="project_delete_message">Deleting project "%1$s" would reset this project at all transactions and splits that contains it</string>
     <string name="project_delete_button_yes">Delete</string>
@@ -827,11 +662,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="notifications_backup_error_sign_in_request_error">Error while sending sing-in request</string>
     <string name="notifications_backup_error_database_prepare">Error while preparing database backup file</string>
     <string name="notifications_backup_error_session_request_error">Error while sending initial upload request</string>
-    <string name="notifications_backup_error_session_response_error">Error while initializing upload</string>
     <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>
-    <string name="notifications_backup_error_send_part_response_error">Error while sending file</string>
-    <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
-    <string name="notifications_backup_error_session_info_error">Error while getting session information</string>
     <string name="notifications_backup_done">Backup successfully complete</string>
     <string name="notifications_backup_done_status">Uploaded %1$sMb to "%2$s" file</string>
     <string name="notifications_backup_signin">Sign in</string>
@@ -840,8 +671,6 @@ Required %1$sMb, available %2$sMb</string>
     <string name="notifications_backup_quota_control">Sign in</string>
 
     <!-- Schedule execution notifications -->
-    <string name="notifications_schedule_execution_channel_name">Schedule execution</string>
-    <string name="notifications_schedule_execution_channel_description">Scheduled transactions automatic execution</string>
     <string name="notifications_schedule_execution_title">Executed scheduled transaction</string>
     <string name="notifications_schedule_execution_message">Executed transaction with amount %1$s</string>
     <string name="notifications_schedule_interest_memo">Interest on the balance\n%1$s%</string>
@@ -881,36 +710,9 @@ Required %1$sMb, available %2$sMb</string>
     <string name="notifications_database_check_transaction_location_duplication_title">Error in transaction locations</string>
     <string name="notifications_database_check_transaction_location_duplication_message">Transaction locations contained %1$d duplicates. They were removed to prevent errors in the application</string>
 	<string name="notifications_database_check_no_error">No error found</string>
-    <string name="notifications_database_check_running_reindex">Found error in database indices. Running recovery operation</string>
 
     <!-- Sync notifications -->
-    <string name="notifications_sync_channel_name">Database synchronization</string>
-    <string name="notifications_sync_channel_description">Database synchronization notifications</string>
-    <string name="notifications_sync_important_channel_name">Synchronization notifications</string>
-    <string name="notifications_sync_important_channel_description">Important synchronization notifications</string>
     <string name="notifications_sync_title">Synchronizing database</string>
-    <string name="notifications_sync_done">Synchronization successfully complete</string>
-    <string name="notifications_sync_failed">Synchronization failed</string>
-    <string name="notifications_sync_failed_auth">Synchronization requires to sign-in to Microsoft account</string>
-    <string name="notifications_sync_failed_auth_click">Click to sign-in</string>
-    <string name="notifications_sync_failed_auth_error">Sign-in API call error</string>
-    <string name="notifications_sync_failed_license_check">Current license is invalid</string>
-    <string name="notifications_sync_failed_license_check_license_invalid">Server license is invalid</string>
-    <string name="notifications_sync_failed_license_check_no_license">No license found for current user</string>
-    <string name="notifications_sync_failed_license_check_error">Error while checking license</string>
-    <string name="notifications_sync_failed_api_call_error">License API call error</string>
-    <string name="notifications_sync_failed_sync">Error while database synchronization</string>
-    <string name="notifications_sync_failed_network_issue">Cannot connect to sync server</string>
-    <string name="notifications_sync_getting_user_data">Getting user data…</string>
-    <string name="notifications_sync_progress">Processing data…</string>
-    <string name="notifications_sync_progress_preparing_changes">Preparing database changes</string>
-    <string name="notifications_sync_failed_scope_info">Error while getting local sync status</string>
-    <string name="notifications_sync_failed_get_user_data">Error while getting user data</string>
-    <string name="notifications_sync_changes">Total changes applied: %1$d\n
-Total changes downloaded: %2$d\n
-Total changes uploaded: %3$d\n
-Total resolved conflicts: %4$d</string>
-    <string name="notifications_sync_duration">Duration: %s</string>
     <string name="notifications_sync_data">There are data on server and client\n
 You can process sync, but that would take a lot of time\n
 Or you can restore all data from server</string>
@@ -920,10 +722,6 @@ Or you can restore all data from server</string>
 
     <!-- Database error notifications -->
     <string name="notifications_db_error_channel_name">Database errors</string>
-    <string name="notifications_db_error_channel_description">Errors while loading database or checking database integrity</string>
-    <string name="notifications_db_error_load_title">Database load error</string>
-    <string name="notifications_db_error_load_message">There was an error while checking database integrity.\nApplication will create new clean database. You current database will be save into internal storage. You may get it from settings, "Database" section, "Saved backups" item</string>
-    <string name="notifications_db_error_load_again_message">There was an error while crying to re-create database. Application was interrupted</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Kalendář</string>
@@ -932,12 +730,6 @@ Or you can restore all data from server</string>
     <string name="transactions_on_map">Transactions on Map</string>
     <string name="transactions_on_map_markers">Markery</string>
     <string name="transactions_on_map_heatmap">Teplotní mapa</string>
-
-    <string name="onedrive_insufficient_space_title">Not enough free space</string>
-    <string name="onedrive_insufficient_space_message">WARNING!\n
-Insufficient free space on your OneDrive account (%1$.1fMb available)\n
-Delete unused files or increase storage capacity</string>
-    <string name="onedrive_insufficient_space_button">Open OneDrive</string>
 
     <!-- App update dialog -->
     <string name="app_update_title">Je k dispozici aktualizace aplikace</string>

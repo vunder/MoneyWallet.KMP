@@ -37,6 +37,7 @@
             <option value="$PROJECT_DIR$/map-huawei" />
             <option value="$PROJECT_DIR$/preferences" />
             <option value="$PROJECT_DIR$/projection" />
+            <option value="$PROJECT_DIR$/reports" />
             <option value="$PROJECT_DIR$/transactions-kit" />
             <option value="$PROJECT_DIR$/uikit" />
           </set>

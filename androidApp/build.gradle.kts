@@ -187,6 +187,7 @@ dependencies {
     implementation(projects.preferences)
     implementation(projects.uikit)
     implementation(projects.database)
+    implementation(projects.reports)
     implementation(projects.composeApp)
 
     implementation(platform(libs.androidx.compose.bom))
@@ -240,6 +241,7 @@ dependencies {
     // Check for app Updates (https://developer.huawei.com/consumer/en/doc/development/AppGallery-connect-Guides/appgallerykit-change-history-0000001055681410)
     huaweiImplementation(libs.hms.appservice)
     huaweiImplementation(libs.hms.scanplus)
+    huaweiImplementation(project(":locationkit-huawei"))
     huaweiImplementation(project(":locationkit-huawei"))
     huaweiImplementation(project(":map-huawei"))
 }

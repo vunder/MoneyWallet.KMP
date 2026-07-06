@@ -201,7 +201,6 @@ kotlin {
             // Third-party
             implementation(libs.compose.calendar)
             implementation(libs.reorderable) // Compose reorder
-            implementation(libs.koalaplot.core)
             implementation(libs.humanReadable)
             implementation(libs.kotlin.ksoup)
             implementation(libs.dotmimsync)
@@ -344,6 +343,17 @@ kover {
 }
 
 dependencies {
+    // Merge coverage from feature/library modules into composeApp Kover reports.
+    kover(project(":currencies"))
+    kover(project(":database"))
+    kover(project(":loanCalculator"))
+    kover(project(":locationkit"))
+    kover(project(":map"))
+    kover(project(":projection"))
+    kover(project(":reports"))
+    kover(project(":transactions-kit"))
+    kover(project(":uikit"))
+
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
     commonMainImplementation(project(":uikit"))
@@ -352,6 +362,7 @@ dependencies {
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":loanCalculator"))
     commonMainImplementation(project(":projection"))
+    commonMainImplementation(project(":reports"))
     commonMainImplementation(project(":map"))
     commonMainImplementation(project(":currencies"))
 }

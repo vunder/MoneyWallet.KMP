@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.SavedStateHandle
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.io.files.Path
 import org.koin.compose.KoinApplication
+import org.koin.dsl.koinConfiguration
 import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -35,19 +37,13 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.domain.LocationObserver
-import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
-import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.ScanQrCodeLauncher
 import ru.alexeystarchikov.moneywallet.helpers.new
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionEditViewModel
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
-import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
@@ -126,15 +122,15 @@ class TransactionEditScreenUITest {
             database = dbMock,
             transactionPreferenceAccessor = transactionPrefsMock,
             appPreferenceAccessor = appPrefsMock,
-            locationObserver = mock<LocationObserver>(),
+            locationObserver = mock(),
             categoryUiModelFactory = categoryUiModelFactoryMock,
-            splitDataModelFactory = mock<SplitDataModelFactory>(),
-            contactsReader = mock<SystemContactsProvider>(),
+            splitDataModelFactory = mock(),
+            contactsReader = mock(),
             platform = platformMock,
-            receiptInfoServiceFactory = mock<ReceiptInfoServiceFactory>(),
-            memoProcessor = mock<MemoProcessor>(),
+            receiptInfoServiceFactory = mock(),
+            memoProcessor = mock(),
             fileManager = fileManagerMock,
-            crashLogger = mock<CrashLogger>()
+            crashLogger = mock()
         )
     }
 
@@ -153,7 +149,7 @@ class TransactionEditScreenUITest {
 
         setContent {
             // TransactionEditParametersScreen and TransactionImagesScreen use koinInject
-            KoinApplication(application = {
+            KoinApplication(configuration = koinConfiguration {
                 modules(module {
                     single<PermissionsController> { mock(MockMode.autofill) }
                     single<FileManager> { mock(MockMode.autofill) }
