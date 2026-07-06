@@ -1,7 +1,6 @@
-package ru.alexeystarchikov.moneywallet.loan_calculator
+package ru.alexeystarchikov.moneywallet.loanCalculator
 
 import androidx.compose.ui.text.AnnotatedString
-import ru.alexeystarchikov.moneywallet.loanCalculator.GroupedIntegerTransformation
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

@@ -1,6 +1,5 @@
-package ru.alexeystarchikov.moneywallet.loan_calculator
+package ru.alexeystarchikov.moneywallet.loanCalculator
 
-import ru.alexeystarchikov.moneywallet.loanCalculator.GroupedIntegerOffsetMapping
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
