@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.loan_calculator
+package ru.alexeystarchikov.moneywallet.loanCalculator
 
 import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.answering.calls
