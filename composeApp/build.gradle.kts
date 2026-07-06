@@ -343,6 +343,17 @@ kover {
 }
 
 dependencies {
+    // Merge coverage from feature/library modules into composeApp Kover reports.
+    kover(project(":currencies"))
+    kover(project(":database"))
+    kover(project(":loanCalculator"))
+    kover(project(":locationkit"))
+    kover(project(":map"))
+    kover(project(":projection"))
+    kover(project(":reports"))
+    kover(project(":transactions-kit"))
+    kover(project(":uikit"))
+
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
     commonMainImplementation(project(":uikit"))
