@@ -201,7 +201,6 @@ kotlin {
             // Third-party
             implementation(libs.compose.calendar)
             implementation(libs.reorderable) // Compose reorder
-            implementation(libs.koalaplot.core)
             implementation(libs.humanReadable)
             implementation(libs.kotlin.ksoup)
             implementation(libs.dotmimsync)
@@ -352,6 +351,7 @@ dependencies {
     commonMainImplementation(project(":preferences"))
     commonMainImplementation(project(":loanCalculator"))
     commonMainImplementation(project(":projection"))
+    commonMainImplementation(project(":reports"))
     commonMainImplementation(project(":map"))
     commonMainImplementation(project(":currencies"))
 }

@@ -2,6 +2,9 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.android.kotlin.multiplatform.library)
     alias(libs.plugins.android.lint)
+
+    alias(libs.plugins.test.kover)
+    alias(libs.plugins.test.mokkery)
 }
 
 kotlin {
@@ -15,6 +18,10 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
 
         androidResources.enable = true
+
+        withHostTest {
+            isReturnDefaultValues = true
+        }
     }
 
     // For iOS targets, this is also where you should

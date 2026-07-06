@@ -9,7 +9,6 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
-import io.github.koalaplot.core.util.toString
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
@@ -21,6 +20,7 @@ import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.zero
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -59,7 +59,7 @@ class BankAccountDetailsUseCaseUnitTest {
                     any(),
                     any()
                 )
-            } calls { (value: Double, _: Int?) -> value.toString(0) }
+            } calls { (value: Double, _: Int?) -> value.format(0) }
         }
         transactionPreferencesMock = mock {
             every { preserveDecimalsFlow } returns flowOf(false)

@@ -32,14 +32,11 @@
     <string name="prefs_sync_license_getting_data">Получение информации о лицензии…</string>
     <string name="prefs_sync_license_finishing_google_purchase">Завершение покупки Google…</string>
     <string name="prefs_sync_license_finishing_huawei_purchase">Завершение покупки Huawei…</string>
-    <string name="prefs_sync_license_finishing_rustore_purchase">Завершение покупки RuStore…</string>
 
     <string name="prefs_transactions">Платежи</string>
 
     <string name="prefs_confirmations_app_exit_toast">Нажмите "назад" еще раз, чтобы выйти</string>
 
-    <string name="prefs_shortcuts">Ярлыки</string>
-    <string name="prefs_shortcuts_description">Ярлыки быстрых платежей</string>
 
     <string name="prefs_notifications">Уведомления</string>
     <string name="prefs_notifications_description">Проверить параметры уведомлений приложения</string>
@@ -58,14 +55,8 @@
     <!-- QR Scanner -->
     <string name="qrcode_scan">Сканировать</string>
 
-    <string name="reports_group_standard">Стандартные</string>
-    <string name="reports_group_custom">Пользовательские</string>
-
     <!-- Accounts widget -->
     <string name="widget_accounts_label">Список счетов</string>
-    <string name="widget_accounts_title">Параметры виджета списка счетов</string>
-    <string name="widget_accounts_not_more_than_tree">Вы не можете выбрать более трех счетов</string>
-    <string name="widget_accounts_not_less_than_one">Необходимо выбрать хотя бы один счет</string>
 
     <!-- Schedule execution notifications -->
     <string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
@@ -114,8 +105,6 @@
 
     <!-- Report widget -->
     <string name="widget_report_label">Отчеты</string>
-    <string name="widget_report_title">Параметры виджета отчета</string>
-
     <!-- Account widget -->
     <string name="widget_account_label">Счет</string>
     <string name="widget_account_title">Параметры виджета счета</string>

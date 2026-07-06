@@ -296,7 +296,10 @@ fun MainNavigation(
 
             mapViewNavigation(navController)
 
-            reportsNavigation(navController)
+            reportsNavigation(
+                navController = navController,
+                onOpenTransaction = { navController.navigate(TransactionEditRoutes.Editor.edit(it)) }
+            )
 
             projectionNavigation(navController)
 

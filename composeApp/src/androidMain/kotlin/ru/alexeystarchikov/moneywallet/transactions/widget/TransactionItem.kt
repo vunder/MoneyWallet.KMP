@@ -126,9 +126,10 @@ fun TransactionItem(
                 )
             }
             //Number
-            if (!item.number.isNullOrBlank()) {
+            val number = item.number
+            if (!number.isNullOrBlank()) {
                 Text(
-                    text = item.number.trim(),
+                    text = number.trim(),
                     style = TextStyle(
                         fontSize = 8.sp,
                         color = GlanceTheme.colors.onSurface
@@ -172,11 +173,12 @@ fun TransactionItem(
                     )
                 }
                 //Receiver
-                if (!item.receiverName.isNullOrBlank()) {
+                val receiverName = item.receiverName
+                if (!receiverName.isNullOrBlank()) {
                     ++linesCount
                     Text(
                         modifier = GlanceModifier.wrapContentWidth(),
-                        text = item.receiverName,
+                        text = receiverName,
                         maxLines = 1,
                         style = TextStyle(
                             fontSize = 10.sp,
@@ -186,10 +188,11 @@ fun TransactionItem(
                     )
                 }
                 //Project
-                if (!item.projectName.isNullOrBlank()) {
+                val projectName = item.projectName
+                if (!projectName.isNullOrBlank()) {
                     Text(
                         modifier = GlanceModifier.wrapContentWidth(),
-                        text = item.projectName,
+                        text = projectName,
                         maxLines = 1,
                         style = TextStyle(
                             fontSize = 14.sp,
@@ -270,44 +273,47 @@ fun TransactionItem(
 
 @Composable
 private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
-    if (item.amount is Amount.TransferAmount) {
+    val amount = item.amount
+    if (amount is Amount.TransferAmount) {
         if (item.accountType == AccountType.Loan)
             return LocalContext.current.getString(
-                if (item.amount.isIncome)
+                if (amount.isIncome)
                     R.string.transfer_from_debt_to_account_positive
                 else
                     R.string.transfer_from_debt_to_account_negative
             )
         else if (item.otherAccountType == AccountType.Loan)
             return LocalContext.current.getString(
-                if (item.amount.isIncome)
+                if (amount.isIncome)
                     R.string.transfer_from_account_to_debt_positive
                 else
                     R.string.transfer_from_account_to_debt_negative
             )
         else
             return LocalContext.current.getString(
-                if (!item.amount.isIncome) R.string.transfer_dest else R.string.transfer_source,
+                if (!amount.isIncome) R.string.transfer_dest else R.string.transfer_source,
                 item.otherAccountName ?: "<unknown>"
             )
     } else if (item.hasSplits)
         return LocalContext.current.getString(R.string.has_splits_text)
-    else if (!item.categoryName.isNullOrBlank())
-        return item.categoryName
-    else
-        return ""
+    else {
+        val categoryName = item.categoryName
+        if (!categoryName.isNullOrBlank()) return categoryName
+    }
+    return ""
 }
 
 @Composable
 private fun getDestString(item: TransactionUiModel.DataUiModel): String {
-    if (item.amount is Amount.TransferAmount) {
+    val amount = item.amount
+    if (amount is Amount.TransferAmount) {
         return if (item.accountType == AccountType.Loan)
             "[${item.accountName ?: "<unknown>"}]"
         else if (item.otherAccountType == AccountType.Loan)
             "[${item.otherAccountName ?: "<unknown>"}]"
         else
             LocalContext.current.getString(
-                if (!item.amount.isIncome) R.string.transfer_source else R.string.transfer_dest,
+                if (!amount.isIncome) R.string.transfer_source else R.string.transfer_dest,
                 item.accountName ?: "<unknown>"
             )
     }

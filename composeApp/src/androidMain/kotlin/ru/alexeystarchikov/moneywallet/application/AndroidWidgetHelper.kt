@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.reports.widget.ReportWidget
 import ru.alexeystarchikov.moneywallet.reports.widget.ReportWidgetConfigureActivity
+import ru.alexeystarchikov.moneywallet.reports.widget.ReportWidgetReceiver
 import ru.alexeystarchikov.moneywallet.transactions.widget.TransactionsWidgetUpdateWorker
 import java.util.Date
 import kotlin.uuid.Uuid
@@ -31,8 +32,10 @@ class AndroidWidgetHelper(private val context: Context) : WidgetHelper {
         AccountsListUpdateWorker.launchOnce(context)
 
         // Report widgets
-        val ids = AppWidgetManager.getInstance(context)
-            .getAppWidgetIds(ComponentName(context, ReportWidget::class.java))
+        val manager = GlanceAppWidgetManager(context)
+        val widget = ReportWidget()
+        val glanceIds = manager.getGlanceIds(widget.javaClass)
+        val ids = glanceIds.map { manager.getAppWidgetId(it) }
         for (id in ids) {
             ReportWidgetConfigureActivity.launchReportUpdater(context, id)
         }

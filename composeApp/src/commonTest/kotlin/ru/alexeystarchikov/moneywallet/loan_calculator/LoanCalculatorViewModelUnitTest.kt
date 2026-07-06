@@ -6,7 +6,6 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
-import io.github.koalaplot.core.util.toString
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -16,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.loanCalculator.application.LoanCalculatorViewModel
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -59,7 +59,7 @@ class LoanCalculatorViewModelUnitTest {
                     any(),
                     any()
                 )
-            } calls { (value: Double, digits: Int?) -> value.toString(digits ?: 0) }
+            } calls { (value: Double, digits: Int?) -> value.format(digits ?: 0) }
             every { getMonthNames() } returns (1..12).map { it.toString() }
         }
 

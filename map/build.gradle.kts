@@ -7,6 +7,9 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.spmForKmp)
+
+    alias(libs.plugins.test.kover)
+    alias(libs.plugins.test.mokkery)
 }
 
 kotlin {
@@ -25,6 +28,10 @@ kotlin {
         compileSdk = libs.versions.android.compileSdk.get().toInt()
 
         androidResources.enable = true
+
+        withHostTest {
+            isReturnDefaultValues = true
+        }
     }
 
     // For iOS targets, this is also where you should

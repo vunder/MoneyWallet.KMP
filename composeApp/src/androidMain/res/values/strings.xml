@@ -30,9 +30,6 @@
 
     <string name="prefs_confirmations_app_exit_toast">Press \"back\" again to exit</string>
 
-    <string name="prefs_shortcuts">Shortcuts</string>
-    <string name="prefs_shortcuts_description">Quick payment shortcuts</string>
-
     <string name="prefs_notifications">Notifications</string>
     <string name="prefs_notifications_description">Check application notifications preferences</string>
     <string name="prefs_notifications_help">This section allows you to check what notifications can be shows by the app
@@ -47,16 +44,12 @@ You cannot control any notification preferences from here</string>
     <string name="prefs_sync_license_getting_data">Getting license information…</string>
     <string name="prefs_sync_license_finishing_google_purchase">Finishing Google purchase…</string>
     <string name="prefs_sync_license_finishing_huawei_purchase">Finishing Huawei purchase…</string>
-    <string name="prefs_sync_license_finishing_rustore_purchase">Finishing RuStore purchase…</string>
 
     <string name="prefs_purchase_google_error">Cannot use Google Play. Try to sign-in to your Google account</string>
 
     <string name="transaction_create_title">Create transaction</string>
 
     <string name="account_details_no_transactions">no transactions</string>
-
-    <string name="reports_group_standard">Standard</string>
-    <string name="reports_group_custom">Custom</string>
 
     <string name="qrcode_scan">Scan</string>
 
@@ -107,14 +100,8 @@ Delete unused files or increase storage capacity</string>
 
     <!-- Accounts widget -->
     <string name="widget_accounts_label">List of accounts</string>
-    <string name="widget_accounts_title">Accounts widget config</string>
-    <string name="widget_accounts_not_more_than_tree">You cannot select more than three accounts</string>
-    <string name="widget_accounts_not_less_than_one">You cannot select less than one account</string>
-
     <!-- Report widget -->
     <string name="widget_report_label">Reports</string>
-    <string name="widget_report_title">Report widget config</string>
-
     <!-- Account widget -->
     <string name="widget_account_label">Account</string>
     <string name="widget_account_title">Account widget config</string>

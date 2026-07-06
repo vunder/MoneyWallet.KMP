@@ -435,7 +435,8 @@ class TransactionsWatcherService(
                             }
                     }
                 } else if (notification.dataTable == "Transaction") {
-                    widgetHelper.updateTransactionsWidget()
+//                    widgetHelper.updateTransactionsWidget()
+                    widgetHelper.updateAllWidgets()
                 }
             }
         _eventsReceiver

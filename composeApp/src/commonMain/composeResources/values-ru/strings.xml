@@ -40,7 +40,6 @@
     <string name="budget_type">Тип бюджета</string>
     <string name="budget_limit">Лимит</string>
     <string name="budget_categories">Категории</string>
-    <string name="budget_more">дополнительные сведения</string>
     <string name="budget_date_range">Диапазон дат</string>
     <string name="budget_projects">Проекты</string>
     <string name="budget_projects_any">Любой проект</string>
@@ -78,7 +77,6 @@
     <string name="prefs_confirmations_description">Включение или отключение подтверждений</string>
     <string name="prefs_confirmations_app_exit">Выход из приложения</string>
     <string name="prefs_confirmations_app_exit_description">Дважды нажать "назад", чтобы выйти из приложения</string>
-    <string name="prefs_confirmations_app_exit_toast">Нажмите "назад" еще раз, чтобы выйти</string>
     <string name="prefs_confirmations_schedule_execution">Выполнение запланированного платежа</string>
     <string name="prefs_confirmations_transaction_changes_cancellation">Подтверждать отмену изменений параметров платежа</string>
     <string name="prefs_shortcuts">Ярлыки</string>
@@ -121,7 +119,6 @@
         <item>Три дня</item>
         <item>Неделя</item>
     </string-array>
-    <string name="prefs_database_restore_choose_file">Выберите файл для восстановления базы данных</string>
     <string name="prefs_database_saved_backups">Копии базы данных</string>
     <string name="prefs_database_saved_backups_description">Найдено %1$s сохраненных копий базы данных</string>
     <string name="prefs_database_saved_backups_file">Размер файла %1$sКб</string>
@@ -133,7 +130,6 @@
     <string name="prefs_database_saved_backups_file_delete_yes">Удалить файл</string>
     <string name="prefs_database_shrink">Сжать данные</string>
     <string name="prefs_database_shrink_description">Выполнить очистку кэша базы данных и удалить неиспользуемые блоки данных, чтобы уменьшить размер файла базы данных Текущий размер базы данных %1$sКб</string>
-    <string name="prefs_database_shrink_in_progress">Очистка и сжатие базы данных уже запущено</string>
     <string name="prefs_database_shrink_complete">Размер файла уменьшен на %1$sKb</string>
     <string name="prefs_database_reset">Сбросить данные</string>
     <string name="prefs_database_reset_description">Удалить данные и создать новую базу</string>
@@ -164,8 +160,6 @@
 <!--    <string name="prefs_sync_free_message">У Вас приобретена Pro-версия приложения. Вы можете активировать финкцию синхронизации на 30 дней совершенно бесплатно</string>-->
 <!--    <string name="prefs_sync_free_title">Доступна бесплатная синхронизация</string>-->
 <!--    <string name="prefs_sync_free_agree">Получить 30 дней бесплатно</string>-->
-    <string name="prefs_sync_signing_in">Вход в облачную учетную запись…</string>
-    <string name="prefs_sync_signing_out">Выход из облачной учетной записи…</string>
     <string name="prefs_sync_license_no_data">Нет данных о подписке</string>
     <string name="prefs_sync_license_purchased_from">Приобретено в: %1$s</string>
     <string name="prefs_sync_license_free_license">Бесплатна подписка, истекает: %1$s</string>
@@ -175,10 +169,6 @@
     <string name="prefs_sync_license_invalid">Серверная лицензия недействительна: неизвестная причина</string>
     <string name="prefs_sync_license_expired">Срок действия подписки истек</string>
     <string name="prefs_sync_license_error">Ошибка при получении данных о подписке</string>
-    <string name="prefs_sync_license_getting_data">Получение информации о лицензии…</string>
-    <string name="prefs_sync_license_finishing_google_purchase">Завершение покупки Google…</string>
-    <string name="prefs_sync_license_finishing_huawei_purchase">Завершение покупки Huawei…</string>
-    <string name="prefs_sync_license_finishing_rustore_purchase">Завершение покупки RuStore…</string>
     <string name="prefs_sync_enabled">Включить синхронизацию</string>
     <string name="prefs_sync_auto">Автоматическая синхронизация</string>
     <string name="prefs_sync_auto_period">Период синхронизации</string>
@@ -199,7 +189,6 @@
     <string name="prefs_sync_notifications_show_only_with_results">Отображать только с результатами</string>
     <string name="prefs_sync_notifications_show_only_with_results_summary">Отображать уведомление только если какие-либо данные были синхронизированы</string>
     <string name="title_schedule">План</string>
-    <string name="schedule_transaction_create_title">Новый план</string>
     <string name="schedule_group_expired">Просрочены</string>
     <string name="schedule_group_week">Эта неделя</string>
     <string name="schedule_group_month">Этот месяц</string>
@@ -216,7 +205,6 @@
     <string name="TimeText">Время</string>
     <string name="AmountText">Сумма</string>
     <string name="CategoryText">Категория</string>
-    <string name="clear_category">Очистить категорию</string>
     <string name="ReceiverText">Получатель</string>
     <string name="clear_receiver">Очистить получателя</string>
     <string name="receiver_distance_meters">%1$dм</string>
@@ -243,8 +231,6 @@
     <string name="transaction_editor_has_changed">В платеже есть изменения</string>
     <string name="transaction_editor_cancel_changes">Закрыв редактор, все сделанные изменения будут потеряны</string>
     <string name="transaction_editor_confirm_cancel">Закрыть редактор</string>
-    <string name="transaction_editor_no_accounts_title">Нет счетов</string>
-    <string name="transaction_editor_no_accounts_message">В приложении нет счетов. Необходимо создать хотя бы один, чтобы добавлять платежи</string>
     <string name="transaction_editor_images">Картинки</string>
     <string name="transaction_editor_images_need_to_resize_title">Изображение слишком большое</string>
     <string name="transaction_editor_images_need_to_resize_message">Размер текущего изображения %1$sМб. Это превышает рекомендуемый размер в %2$sКб (максимально допустимый размер - %3$sМб)</string>
@@ -255,7 +241,6 @@
     <string name="transaction_editor_images_delete_title">Удалить изображения</string>
     <string name="transaction_editor_images_delete_message">Удалить %1$d выбранных изображений?</string>
     <string name="transaction_editor_reorder_fields">Изменить порядок полей</string>
-    <string name="transaction_editor_reordering_fields">Изменение порядка полей</string>
     <string name="transaction_editor_unknown_account">Невозможно сохранить платеж с неизвестным счетом</string>
 
     <string name="dialog_ok">OK</string>
@@ -263,9 +248,6 @@
     <string name="dialog_yes">Да</string>
     <string name="dialog_no">Нет</string>
     <string name="dialog_save">Сохранить</string>
-    <string name="dialog_purchase">Купить</string>
-    <string name="dialog_contact_support">Обратиться в поддержку</string>
-    <string name="dialog_ignore">Пропустить</string>
     <string name="dialog_permissions_location_request_title">Запрос разрешения на местоположение</string>
     <string name="dialog_permissions_location_request_message">Для сохранения местоположения платежа приложению требуется доступ к данным о местоположении устройства.\n
 Данные о местоположении позволят приложению определять ближайшего получателя и отображать, где именно были выполнены платежи</string>
@@ -273,22 +255,14 @@
     <string name="dialog_permissions_contacts_request_message">Чтобы выбирать значение поля контакт из списка в адресной книге, приложению требует доступ на чтение списка контактов</string>
     <string name="dialog_permissions_request_open_settings">Доступ к функции закрыт. Открыть настройки приложения, чтобы активировать его</string>
     <string name="dialog_permissions_request">Запросить</string>
-    <string name="dialog_permissions_open_settings">Открыть настройки</string>
     <string name="dialog_permissions_deny">Отклонить</string>
-    <string name="dialog_permissions_never_ask">Больше не спрашивать</string>
 
-    <string name="prefs_purchase">Купить</string>
-    <string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
-    <string name="prefs_purchase_google_sign_in">Войти</string>
     <string name="prefs_app_theme">Тема</string>
     <string name="prefs_app_use_dynamic_color">Использовать динамические цвета</string>
     <string name="prefs_app_theme_description">Цветовая тема приложения (%1$s)</string>
     <string name="prefs_app_language">Язык</string>
     <string name="prefs_app_language_description">Язык интерфейса (%1$s)</string>
-    <string name="prefs_app_check_for_update">Проверять обновления приложения</string>
-    <string name="prefs_app_check_for_update_description">Проверять наличие обновления при запуске приложения</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.ru</string>
-    <string name="prefs_app_web_site_vk">http://vk.com/MoneyWallet</string>
     <string name="prefs_app_extended_preferences">Расширенные настройки</string>
     <string name="prefs_app_show_yearly_values_on_dashboard">Годовые показатели</string>
     <string name="prefs_app_show_yearly_values_on_dashboard_description">Отображать годовые показатели доходом и расходов на главном экране</string>
@@ -338,7 +312,6 @@
     <string name="prefs_database_section_backup">Архивация</string>
     <string name="prefs_backup">Архивация</string>
     <string name="prefs_backup_description">Создать архивную копию базы данных</string>
-    <string name="prefs_backup_backup_success">Архивация завершена успешно</string>
     <string name="prefs_database_section_restoring">Восстановление</string>
     <string name="prefs_restore">Восстановить</string>
     <string name="prefs_restore_description">Восстановить базу данных из файла архива</string>
@@ -347,7 +320,6 @@
     <string name="prefs_restore_restore_error_input_is_empty">Восстанавливаемый файл пустой</string>
     <string name="prefs_restore_restore_error_incompatible">Восстанавливаемый архив базы данных несовместим с текущей версией приложения. Версия базы данных больше, чем версия приложения\n
 Вы уверены, что хотите восстановить этот архив базы данных?</string>
-    <string name="prefs_restore_incompatible">Восстановить</string>
     <string name="prefs_restore_restore_error_not_sqlite">Выбранный файл непригоден для восстановления данных</string>
     <string name="prefs_restore_restore_error_run_migration">Ошибка выполнения миграции</string>
     <string name="prefs_restore_restore_error_database_create">Ошибка создания базы</string>
@@ -369,7 +341,6 @@
     <string name="prefs_database_import_from_csv_parameters_data_separator_empty_error">Разделитель данных не может быть пустым</string>
     <string name="prefs_database_import_from_csv_account_settings_message">Настройка параметров импортируемых счетов</string>
     <string name="prefs_database_import_from_csv_account_settings_use_existing_account">Использовать существующий счет</string>
-    <string name="prefs_database_import_from_csv_progress_importing_none">Импорт данных</string>
     <string name="prefs_database_import_from_csv_progress_importing_accounts">Импорт счетов</string>
     <string name="prefs_database_import_from_csv_progress_importing_transactions">Импорт платежей и сплитов</string>
     <string name="prefs_database_import_from_csv_progress_importing_transfers">Импорт переводов</string>
@@ -380,7 +351,6 @@
     <string name="prefs_database_export_not_available_without_accounts">Импорт/Экспорт недоступен, т.к. нет ни одного счета</string>
     <string name="prefs_database_export_excel_title">Экспорт в Excel</string>
     <string name="prefs_database_export_excel_summary">Экспортировать данные платежей в Excel файл</string>
-    <string name="prefs_database_export_excel_select_target_title">Отправить excel файл в…</string>
     <string name="prefs_database_export_excel_error">Ошибка экспорта в Excel. Обратитесь в поддержку для уточнения проблемы\n%1$s</string>
     <string name="prefs_database_export_excel_progress_all">Экспорт в Excel всех счетов</string>
     <string name="prefs_database_export_excel_progress_single_account">Экспорт данных в Excel из счета "%1$s"</string>
@@ -396,9 +366,6 @@
     <string name="prefs_database_export_csv_data_format_result">Результат</string>
     <string name="prefs_database_export_csv_data_format_date">Формат даты</string>
     <string name="prefs_database_export_csv_data_format_number">Формат числа</string>
-    <string name="prefs_database_export_csv_data_format_number_decimal_separator">Дробный разделитель</string>
-    <string name="prefs_database_export_csv_data_format_number_groups_separator">Разделитель группы</string>
-    <string name="prefs_database_export_csv_data_format_number_wrong_separator">Некорректный разделитель</string>
     <string name="prefs_database_export_csv_data_format_number_empty_separator">Пустой разделитель</string>
     <string name="prefs_database_export_csv_progress_all">Экспорт в CSV всех счетов</string>
     <string name="prefs_database_export_csv_progress_single_account">Экспорт данных в CSV из счета "%1$s"</string>
@@ -457,7 +424,6 @@
     <string name="transactions_clear_tags_title">Сброс тэгов</string>
     <string name="transactions_clear_tags_message">Сбросить все тэги у %1$d платежей</string>
     <string name="transactions_change_tags">Изменить тэги</string>
-    <string name="transactions_change_tags_title">Изменение тэгов</string>
     <string name="transactions_change_tags_message">Изменить тэги на "%1$s" у %2$d платежей</string>
     <string name="transactions_remove_location_title">Удаление координат</string>
     <string name="transactions_remove_location_message">Удалить координаты у %1$d выбранных платежей</string>
@@ -468,7 +434,6 @@
     <string name="account_list_show_only_open">Отображать только открытые счета</string>
     <string name="account_list_reorder">Изменить порядок</string>
 
-    <string name="account_edit_create_account">Новый счет</string>
     <string name="account_edit_type">Тип счета</string>
     <string name="account_edit_name">Наименование счета</string>
     <string name="account_edit_currency">Валюта</string>
@@ -481,7 +446,6 @@
     <string name="account_edit_initial_balance_transaction_memo">Начальный баланс</string>
     <string name="account_create_title">Новый счет</string>
     <string name="account_edit_title">Изменить счет</string>
-    <string name="account_edit_pick_image">Источник изображения</string>
     <string name="account_edit_clear_image">Сбросить картинку</string>
     <string name="account_delete_title">Удаление счета</string>
     <string name="account_delete_message">Вместе со счетом "%1$s" будут удалены все платежи, принадлежащие данному счету.</string>
@@ -514,31 +478,16 @@
 Введенное значение %1$s равно текущему балансу счета "%2$s" %3$s.</string>
     <string name="account_details_no_transactions">нет платежей</string>
     <string name="account_details_show_details">Детали</string>
-    <string name="account_details_possible_interest">Потенциальный доход</string>
-    <string name="account_details_statement_date">Дата выписки</string>
-    <string name="account_details_statement_date_balance">Баланс выписки</string>
-    <string name="account_details_days_to_payback">Дней до выплаты</string>
-    <string name="account_details_grace_period">Льготный период (в днях)</string>
-    <string name="account_details_grace_period_expiration_date">Дата окончания льготного периода</string>
-    <string name="account_details_statement_debt">Долг по выписке</string>
-    <string name="account_details_confirmed_balance">Согласованный баланс</string>
     <string name="account_details_credit_limit">Кредитный лимит</string>
     <string name="account_details_interest_setup">Начисление процентов</string>
-    <string name="account_details_interest_after">Доход через</string>
     <string name="account_details_interest_rate">Процентная ставка</string>
     <string name="account_details_interest_rate_tax">Подоходный налог</string>
     <string name="account_details_interest_pay_day">День выплаты</string>
     <string name="account_details_deposit_end_date">Дата завершения вклада</string>
     <string name="account_details_description">Описание</string>
-    <string name="account_details_exchange_rate">Курс обмена</string>
-    <string name="account_details_exchange_rate_balance">Баланс в основной валюте</string>
     <string name="account_details_debit_card_overdraft">Овердрафт</string>
-    <string name="account_details_debit_card_available_balance">Доступный баланс</string>
-    <string name="account_details_bank_account_interest">Возможный процент на остаток</string>
-    <string name="account_details_bank_account_interest_tax">Налог</string>
 
     <string name="recurring_text">повторение</string>
-    <string name="recurring_create_new">Запланировать</string>
     <string name="recurring_template">Повторять</string>
     <string name="recurring_template_once">Однажды</string>
     <string name="recurring_template_every_day">Ежедневно</string>
@@ -619,16 +568,12 @@
     <string name="review_title_year_incomes">Доходы за год</string>
     <string name="review_title_year_expenses">Расходы за год</string>
     <string name="review_title_all_transactions">Все платежи</string>
-    <string name="review_main_currency_null_title">Основная валюта недоступна</string>
-    <string name="review_main_currency_null_message">Возможно, база данных повреждена. Приложение выполнить сборос базы данных. Все текущие данные будут потеряны</string>
 
     <!-- Category editor -->
     <string name="category_new_category">Новая категория</string>
     <string name="category_edit_category">Изменить категорию</string>
     <string name="category_name">Наименование</string>
     <string name="category_description">Описание</string>
-    <string name="category_name_empty_error">Наименование категории не может быть пустым</string>
-    <string name="category_same_subcategory_error">Нельзя установить такую же родительскую категорию</string>
     <string name="category_type_income">Доходы</string>
     <string name="category_type_expense">Расходы</string>
     <string name="category_type_subcategory">Подкатегория</string>
@@ -638,7 +583,6 @@
     <string name="receiver_edit_receiver">Изменить получателя</string>
     <string name="receiver_name">Наименование</string>
     <string name="receiver_description">Описание</string>
-    <string name="receiver_name_empty_error">Наименование получателя не может быть пустым</string>
 
     <!-- Project editor -->
     <string name="project_new_project">Новый проект</string>
@@ -646,15 +590,10 @@
     <string name="project_name">Наименование</string>
     <string name="project_description">Описание</string>
     <string name="project_subproject">Подпроект</string>
-    <string name="project_name_empty_error">Наименование проекта не может быть пустым</string>
-    <string name="project_same_subproject_error">Нельзя установить такой же родительский проект</string>
 
     <string name="tag_new">Новый тэг</string>
     <string name="tag_edit">Изменить тэг</string>
     <string name="tag_name">Наименование</string>
-    <string name="tag_name_empty_error">Наименование тэга не можеть быть пустым</string>
-    <string name="tag_menu_edit">Изменить</string>
-    <string name="tag_menu_delete">Удалить</string>
     <string name="tag_delete_title">Удаление категории</string>
     <string name="tag_delete_message">Удаление тэга "%1$s" удалит его у всех платежей, которые ссылаются на данный тэг</string>
     <string name="tag_delete_button_yes">Удалить</string>
@@ -663,107 +602,8 @@
     <string name="title_activity_reports">Отчеты</string>
     <string name="reports_group_standard">Стандартные</string>
     <string name="reports_group_custom">Пользовательские</string>
-    <string name="report_net_worth">Капитал</string>
-    <string name="report_net_worth_description">Капитал по месяцам, основанный на балансе счетов</string>
-    <string name="report_account_balance">Баланс Счета</string>
-    <string name="report_account_balance_description">Суммарный баланс по выбранному счету</string>
-    <string name="report_profit_and_loss">Прибыль и Убытки</string>
-    <string name="report_profit_and_loss_description">Доходы, расходы и разница по периодам</string>
-    <string name="report_profit_and_loss_difference">Разница</string>
-    <string name="report_projects">Отчет по Проектам</string>
-    <string name="report_projects_description">Суммарные доходы и расходы по проектам</string>
-    <string name="report_income_categories">Доходные Категории</string>
-    <string name="report_income_categories_description">Суммарный Доход по категориям</string>
-    <string name="report_expense_categories">Расходные Категории</string>
-    <string name="report_expense_categories_description">Суммарный Расход по категориям</string>
-    <string name="report_dynamics_in_categories">Динамика Категорий</string>
-    <string name="report_dynamics_in_categories_description">Сравнить динамику изменений категорий за выбранный период времени</string>
-    <string name="report_daily_expenses">Текущие Расходы</string>
-    <string name="report_daily_expenses_description">График расходов за выбранный период</string>
-    <string name="report_receivers">Отчет по Получателям</string>
-    <string name="report_receivers_description">Суммарные доходы и расходы по получателям</string>
-    <string name="report_tags">Отчет по Тэгам</string>
-    <string name="report_tags_description">Общие суммы по тэгам</string>
-    <string name="report_delete_title">Удалить отчет</string>
-    <string name="report_delete_message">Удалить пользовательский отчет "%1$s"</string>
     <!-- Report settings -->
-    <string name="report_settings_unknown">&lt;неизвестный&gt;</string>
-    <string name="report_settings_save_new_report">Сохранить новый отчет</string>
-    <string name="report_settings_replace_existing_report">Заменить существующий отчет</string>
-    <string name="report_settings_dates">Диапазон дат</string>
-    <string name="report_settings_dates_month1">Этот месяц</string>
-    <string name="report_settings_dates_prev_month">Прошлый месяц</string>
-    <string name="report_settings_dates_months3">За 3 месяца</string>
-    <string name="report_settings_dates_half_year">За полгода</string>
-    <string name="report_settings_dates_year">Год</string>
-    <string name="report_settings_dates_custom_year_month_name">Начинать год с месяца</string>
-    <string name="report_settings_dates_custom">Настраиваемый</string>
-    <string name="report_settings_dates_all_the_time">За все время</string>
-    <string name="report_settings_accounts">Счета</string>
-    <string name="report_settings_accounts_all_accounts">Все счета</string>
-    <string name="report_settings_accounts_no_accounts">&lt;Нет счетов&gt;</string>
-    <string name="report_settings_categories">Категории</string>
-    <string name="report_settings_categories_any_category">Любая категория</string>
-    <string name="report_settings_categories_all_not_empty_category">Любая категория, но не пустая</string>
-    <string name="report_settings_categories_empty_category">Пустая категория</string>
-    <string name="report_settings_categories_all_income_categories">Все доходные категории</string>
-    <string name="report_settings_categories_all_expense_categories">Все расходные категории</string>
-    <string name="report_settings_categories_include_empty_category">Учитывать платежи без категории</string>
-    <string name="report_settings_projects">Проекты</string>
-    <string name="report_settings_projects_any_project">Любой проект</string>
-    <string name="report_settings_projects_all_not_empty_project">Любой проект, но не пустой</string>
-    <string name="report_settings_projects_empty_project">Пустой проект</string>
-    <string name="report_settings_projects_include_empty_project">Учитывать платежи без проекта</string>
-    <string name="report_settings_receivers">Получатели</string>
-    <string name="report_settings_receivers_any_receiver">Любой получатель</string>
-    <string name="report_settings_receivers_all_not_empty_receiver">Любой получатель, но не пустой</string>
-    <string name="report_settings_receivers_empty_receiver">Пустой получатель</string>
-    <string name="report_settings_receivers_include_empty_receiver">Учитывать платежи без получателя</string>
-    <string name="report_settings_at_least_one_project">Проекты</string>
-    <string name="report_settings_income_categories">Доходные категории</string>
-    <string name="report_settings_expense_categories">Расходные категории</string>
-    <string name="report_settings_transaction_confirmation_status">Статус платежа</string>
-    <string name="report_settings_transaction_confirmation_status_any_transaction">Любой платеж</string>
-    <string name="report_settings_transaction_confirmation_status_confirmed_transactions">Согласованные платежи</string>
-    <string name="report_settings_transaction_confirmation_status_not_confirmed_transactions">Несогласованные платежи</string>
-    <string name="report_settings_report_currency">Валюта</string>
-    <string name="report_settings_report_frequency">Период отчетности</string>
-    <string name="report_settings_report_frequency_day">День</string>
-    <string name="report_settings_report_frequency_week">Неделя</string>
-    <string name="report_settings_report_frequency_month">Месяц</string>
-    <string name="report_settings_report_frequency_year">Год</string>
-    <string name="report_settings_report_frequency_custom_year">Настраиваемый год</string>
-    <string name="report_settings_at_least_one_receiver">Получатели</string>
-    <string name="report_settings_split_categories">Раскрывать подкатегории</string>
-    <string name="report_settings_split_categories_false">Отображать только родительские элементы</string>
-    <string name="report_settings_split_categories_true">Отображать дерево категорий</string>
-    <string name="report_settings_split_projects">Раскрывать подпроекты</string>
-    <string name="report_settings_split_projects_false">Отображать только родительские элементы</string>
-    <string name="report_settings_split_projects_true">Отображать дерево проектов</string>
-    <string name="report_settings_several_categories">Категории</string>
-    <string name="report_settings_include_subcategories">Учитывать подкатегории</string>
-    <string name="report_settings_include_subcategories_false">Отображать только родительские элементы</string>
-    <string name="report_settings_include_subcategories_true">Отображать дерево категорий</string>
-    <string name="report_settings_tags_with_or_without">С тегами или без них</string>
-    <string name="report_settings_tags_with_any_tag_only">Только с тегами</string>
-    <string name="report_settings_tags_without_tags">Без тегов</string>
-    <string name="report_settings_tags_without_tags_state">&lt;Без тегов&gt;</string>
-    <string name="report_settings_tags_all_tags">Все тэги</string>
-    <string name="report_settings_tags">Тэги</string>
-    <string name="report_settings_check_all">Выбрать все</string>
-    <string name="report_settings_uncheck_all">Снять все</string>
-    <string name="report_settings_new_report_name">Наименование</string>
-    <string name="report_settings_new_report_description">Описание</string>
     <!-- report view -->
-    <string name="report_view_line">линейный график</string>
-    <string name="report_view_bar">гистограмма</string>
-    <string name="report_view_pie">круговая</string>
-    <string name="report_view_list">список</string>
-    <string name="report_view_total_value_title">Итого</string>
-    <string name="report_view_show_percent">Отображать проценты</string>
-    <string name="report_view_pie_other">Другие…</string>
-    <string name="report_transactions">Платежи: %1$s</string>
-    <string name="report_view_list_exclude">Исключить</string>
 
     <!-- Filtering transactions -->
     <string name="filter_none">Без фильтра</string>
@@ -778,18 +618,13 @@
     <string name="catalogs_categories">Категории</string>
     <string name="catalogs_projects">Проекты</string>
     <string name="catalogs_tags">Тэги</string>
-    <string name="receiver_edit">Изменить</string>
     <string name="receiver_delete">Удалить</string>
     <string name="receiver_delete_title">Удаление получателя</string>
     <string name="receiver_delete_message">Удаление пролучателя "%1$s" сбросит значение получателя у всех платежей, которые ссылаются на данного получателя.</string>
     <string name="receiver_delete_button_yes">Удалить</string>
-    <string name="category_edit">Изменить</string>
     <string name="category_delete">Удалить</string>
     <string name="category_delete_title">Удаление категории</string>
     <string name="category_delete_message">Удаление категории "%1$s" сбросит значение категории у всех платежей и сплитов, которые ссылаются на данную категорию</string>
-    <string name="category_delete_button_yes">Удалить</string>
-    <string name="project_edit">Изменить</string>
-    <string name="project_delete">Удалить</string>
     <string name="project_delete_title">Удаление проекта</string>
     <string name="project_delete_message">Удаление проекта "%1$s" сбросит значение проекта у всех платежей и сплитов, которые ссылаются на данный проект.</string>
     <string name="project_delete_button_yes">Удалить</string>
@@ -828,11 +663,7 @@
     <string name="notifications_backup_error_sign_in_request_error">Ошибка при отправке запроса на вход в облачное хранилище</string>
     <string name="notifications_backup_error_database_prepare">Ошибка при подготовке файла архива базы данных</string>
     <string name="notifications_backup_error_session_request_error">Ошибка при отправке запроса на инициализацию выгрузки файла</string>
-    <string name="notifications_backup_error_session_response_error">Ошибка инициализации выгрузки файла</string>
     <string name="notifications_backup_error_send_part_request_error">Ошибка при отправке запроса на выгрузку файла</string>
-    <string name="notifications_backup_error_send_part_response_error">Ошибка выгрузки файла</string>
-    <string name="notifications_backup_error_no_free_space">There is no free space available on your OneDrive account to upload database backup</string>
-    <string name="notifications_backup_error_session_info_error">Ошибка получения информации о сессии выгрузки файла</string>
     <string name="notifications_backup_done">Архивация успешно завершена</string>
     <string name="notifications_backup_done_status">Выгружено %1$sМб в файл "%2$s"</string>
     <string name="notifications_backup_signin">Выполнить вход</string>
@@ -841,8 +672,6 @@
     <string name="notifications_backup_quota_control">Управление хранилищем</string>
 
     <!-- Schedule execution notifications -->
-    <string name="notifications_schedule_execution_channel_name">Выполнение плана</string>
-    <string name="notifications_schedule_execution_channel_description">Автоматическое выполнение запланированных платежей</string>
     <string name="notifications_schedule_execution_title">Плановый платеж исполнен</string>
     <string name="notifications_schedule_execution_message">Выполнен платеж с суммой %1$s</string>
     <string name="notifications_schedule_interest_memo">Проценты на остаток\n%1$s%</string>
@@ -882,36 +711,9 @@
     <string name="notifications_database_check_transaction_location_duplication_title">Ошибка в данным по координатам платежей</string>
     <string name="notifications_database_check_transaction_location_duplication_message">Данные координат платежей содержали %1$d дубликата(ов). Они были удалены для предотвращения некорректной работы приложения</string>
     <string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
-    <string name="notifications_database_check_running_reindex">Обнаружена ошибка индексов базы данных. Выполняется операция восстановления целостности</string>
 
     <!-- Sync notifications -->
-    <string name="notifications_sync_channel_name">Синхронизация базы данных</string>
-    <string name="notifications_sync_channel_description">Уведомления о синхронизации базы данных</string>
-    <string name="notifications_sync_important_channel_name">Уведомления синхронизации</string>
-    <string name="notifications_sync_important_channel_description">Важные уведомления синхронизации</string>
     <string name="notifications_sync_title">Синхронизация базы банных</string>
-    <string name="notifications_sync_done">Синхронизация успешно завершена</string>
-    <string name="notifications_sync_failed">Ошибка синхронизации</string>
-    <string name="notifications_sync_failed_auth">Для выполнения синхронизации необходимо выполнить вход в учетную запись Microsoft</string>
-    <string name="notifications_sync_failed_auth_click">Нажмите для входа</string>
-    <string name="notifications_sync_failed_auth_error">Ошибка вызова API входа в аккаунт</string>
-    <string name="notifications_sync_failed_license_check">Текущая лицензия недействительна</string>
-    <string name="notifications_sync_failed_license_check_license_invalid">Серверная лицензия недействительна</string>
-    <string name="notifications_sync_failed_license_check_no_license">У текущего пользователя нет лицензии</string>
-    <string name="notifications_sync_failed_license_check_error">Ошибка проверки лицензии</string>
-    <string name="notifications_sync_failed_api_call_error">Ошибка вызова API проверки лицензии</string>
-    <string name="notifications_sync_failed_network_issue">Невозможно подключиться к серверу синхронизации</string>
-    <string name="notifications_sync_failed_sync">Ошибка во время синхронизации базы данных</string>
-    <string name="notifications_sync_getting_user_data">Получение данных пользователя…</string>
-    <string name="notifications_sync_progress">Обработка данных…</string>
-    <string name="notifications_sync_progress_preparing_changes">Формирование списка изменений…</string>
-    <string name="notifications_sync_failed_scope_info">Ошибка при получении информации о синхронизации</string>
-    <string name="notifications_sync_failed_get_user_data">Ошибка при получении данных пользователя</string>
-    <string name="notifications_sync_changes">Всего изменений применено: %1$d\n
-Всего записей загружено: %2$d\n
-Всего записей выгружено: %3$d\n
-Всего исправлено конфликтов: %4$d</string>
-    <string name="notifications_sync_duration">Длительность: %s</string>
     <string name="notifications_sync_data">Есть данные на сервере и клиента\n
 Вы можете продолжить синхронизацию, но это займет какое-то время\n
 Либо вы можете заменить текущие данные на данные с сервера</string>
@@ -921,10 +723,6 @@
 
     <!-- Database error notifications -->
     <string name="notifications_db_error_channel_name">Ошибки базы данных</string>
-    <string name="notifications_db_error_channel_description">Сообщения при загрузке базы данных или проверке ее целостности</string>
-    <string name="notifications_db_error_load_title">Ошибка загрузки базы данных</string>
-    <string name="notifications_db_error_load_message">При проверке базы данных произошла ошибка.\nПриложение создаст новую базу данных. Текущие данные будут сохранены во внутреннем хранилище. Вы можете найти копию данных в настройках приложения, раздел "База данных", подпункт "Копии базы данных"</string>
-    <string name="notifications_db_error_load_again_message">Произошла ошибка при пересоздании базы данных. Работа приложение была прервана</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Календарь</string>
@@ -933,12 +731,6 @@
     <string name="transactions_on_map">Платежи на карте</string>
     <string name="transactions_on_map_markers">Маркеры</string>
     <string name="transactions_on_map_heatmap">Тепловая карта</string>
-
-    <string name="onedrive_insufficient_space_title">Недостаточно свободного места</string>
-    <string name="onedrive_insufficient_space_message">ВНИМАНИЕ!\n
-На Вашем OneDrive-аккаунте недостаточно свободного места (доступно %1$.1fМб)\n
-Удалите неиспользуемые файлы или увеличьте объем хранилища</string>
-    <string name="onedrive_insufficient_space_button">Открыть OneDrive</string>
 
     <!-- App update dialog -->
     <string name="app_update_title">Доступно обновление приложения</string>

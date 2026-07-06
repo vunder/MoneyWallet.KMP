@@ -7,7 +7,6 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
-import io.github.koalaplot.core.util.toString
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
@@ -16,6 +15,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -68,7 +68,7 @@ class DefaultAccountDetailsUseCaseUnitTest {
                     any(),
                     any()
                 )
-            } calls { (value: Double, _: Int?) -> value.toString(0) }
+            } calls { (value: Double, _: Int?) -> value.format(0) }
         }
         transactionPreferencesMock = mock {
             every { preserveDecimalsFlow } returns flowOf(false)
