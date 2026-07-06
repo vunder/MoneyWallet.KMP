@@ -109,29 +109,11 @@ releaseTests:
     #      - app/build/test-results/
     reports:
       #      junit: composeApp/build/test-results/testAndroidHostTest/**/TEST-*.xml
-      junit:
-        composeApp/build/test-results/desktopTest/**/TEST-*.xml
-        currencies/build/test-results/desktopTest/**/TEST-*.xml
-        loanCalculator/build/test-results/desktopTest/**/TEST-*.xml
-        projection/build/test-results/desktopTest/**/TEST-*.xml
-        uikit/build/test-results/desktopTest/**/TEST-*.xml
-        preferences/build/test-results/desktopTest/**/TEST-*.xml
-        locationkit/build/test-results/desktopTest/**/TEST-*.xml
-        database/build/test-results/desktopTest/**/TEST-*.xml
-        reports/build/test-results/desktopTest/**/TEST-*.xml
+      junit: ./*/build/test-results/desktopTest/**/TEST-*.xml
       coverage_report:
         coverage_format: jacoco
         #        path: composeApp/build/reports/kover/reportAndroid.xml
-        paths:
-          composeApp/build/reports/kover/reportDesktop.xml
-          currencies/build/reports/kover/reportDesktop.xml
-          loanCalculator/build/reports/kover/reportDesktop.xml
-          projection/build/reports/kover/reportDesktop.xml
-          uikit/build/reports/kover/reportDesktop.xml
-          preferences/build/reports/kover/reportDesktop.xml
-          locationkit/build/reports/kover/reportDesktop.xml
-          database/build/reports/kover/reportDesktop.xml
-          reports/build/reports/kover/reportDesktop.xml
+        path: ./*/build/reports/kover/reportDesktop.xml
 
 #instrumentation_tests:
 #  interruptible: true
