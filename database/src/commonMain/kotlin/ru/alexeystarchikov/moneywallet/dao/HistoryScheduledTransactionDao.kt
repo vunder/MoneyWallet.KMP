@@ -28,11 +28,38 @@ interface HistoryScheduledTransactionDao {
     @Update
     suspend fun update(transaction: HistoryScheduledTransaction)
 
-    @Query(
-        """
+	@Query(
+	    """
 SELECT
     hst.*,
     EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
+    CASE
+        WHEN hst.EditMode IN (1, 5, 6, 8) THEN (
+            SELECT ph.HistoryScheduleID
+            FROM HistoryScheduledTransaction ph
+            WHERE ph.ParentScheduledTransactionID = hst.ParentScheduledTransactionID
+              AND ph.Type > 0
+              AND (
+                  ph.ProcessingDate < hst.ProcessingDate
+                  OR (ph.ProcessingDate = hst.ProcessingDate AND ph.PayedCount < hst.PayedCount)
+              )
+              AND ph.EditMode IN (0, 1)
+            ORDER BY ph.ProcessingDate DESC, ph.PayedCount DESC
+            LIMIT 1
+        )
+        ELSE (
+            SELECT ph.HistoryScheduleID
+            FROM HistoryScheduledTransaction ph
+            WHERE ph.ParentScheduledTransactionID = hst.ParentScheduledTransactionID
+              AND ph.Type > 0
+              AND (
+                  ph.ProcessingDate < hst.ProcessingDate
+                  OR (ph.ProcessingDate = hst.ProcessingDate AND ph.PayedCount < hst.PayedCount)
+              )
+            ORDER BY ph.ProcessingDate DESC, ph.PayedCount DESC
+            LIMIT 1
+        )
+    END as PreviousHistoryScheduleID,
     Account.CurrencyCurrencyID AS AccountCurrencyID
 FROM HistoryScheduledTransaction hst
 JOIN Account ON Account.AccountID=hst.AccountAccountID
@@ -43,10 +70,29 @@ WHERE
   AND hst.Type>0
 ORDER BY ProcessingDate DESC, PayedCount DESC
     """
-    )
-    @ColumnTypeConverters(UUIDTypeConverter::class)
-    @Transaction
-    fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
+	)
+	@ColumnTypeConverters(UUIDTypeConverter::class)
+	@Transaction
+	fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
+
+	@Query(
+	    """
+SELECT
+    hst.*,
+    EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
+    NULL as PreviousHistoryScheduleID,
+    Account.CurrencyCurrencyID AS AccountCurrencyID
+FROM HistoryScheduledTransaction hst
+JOIN Account ON Account.AccountID=hst.AccountAccountID
+LEFT JOIN HistoryScheduledTransaction ohst ON ohst.HistoryScheduleID=hst.OtherTransactionHistoryScheduleID
+LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
+WHERE hst.HistoryScheduleID=:historyScheduleId
+LIMIT 1
+    """
+	)
+	@ColumnTypeConverters(UUIDTypeConverter::class)
+	@Transaction
+	suspend fun getHistoryItem(historyScheduleId: Uuid): ScheduleHistoryDetails?
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC, PayedCount DESC LIMIT 1")

@@ -25,7 +25,7 @@ fun ScheduledTransactionsHistoryContent(
             val row = data[it]!!
             val item = row.current
             val clickHandler = remember(item.id) { { onEditTransactionClick(item.id) } }
-            val prevItem = row.previous ?: if (it < (data.itemCount - 1)) data[it + 1]?.current else null
+            val prevItem = row.previous
             // disabled since lookup raises issues in UI: unexpected scroll to old items
 //            if (prevItem != null && item.editMode.requireHistory()) {
 //                var index = it + 1

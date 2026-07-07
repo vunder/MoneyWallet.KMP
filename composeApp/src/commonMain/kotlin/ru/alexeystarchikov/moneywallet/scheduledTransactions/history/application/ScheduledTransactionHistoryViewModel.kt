@@ -84,22 +84,32 @@ class ScheduledTransactionHistoryViewModel(
                 year()
             }
             val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
+            val amountFormatter = { amount: BigDecimal, currency: Currency ->
+                amount.formatWith(
+                    platform,
+                    currency,
+                    preserveDecimals
+                )
+            }
 
             it.map { x ->
                 HistoryRowModel(
                     current = x.toUiModel(
-                        { amount: BigDecimal, currency: Currency ->
-                            amount.formatWith(
-                                platform,
-                                currency,
-                                preserveDecimals
-                            )
-                        },
+                        amountFormatter,
                         dateFormatter,
                         dateTimeFormatter,
                         memoProcessor
                     ),
-                    previous = null
+                    previous = x.previousHistoryId
+                        ?.let { previousId ->
+                            database.historyScheduledTransactionDao.getHistoryItem(previousId)
+                        }
+                        ?.toUiModel(
+                            amountFormatter,
+                            dateFormatter,
+                            dateTimeFormatter,
+                            memoProcessor
+                        )
                 )
             }
         }
