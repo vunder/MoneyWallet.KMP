@@ -4,7 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
-import dev.mokkery.verify
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.Platform
@@ -37,7 +37,9 @@ class ScheduledTransactionHistoryViewModelUnitTest {
         }
         memoProcessorMock = mock()
         platformMock = mock()
-        transactionPreferencesMock = mock()
+        transactionPreferencesMock = mock {
+            every { preserveDecimalsFlow } returns flowOf(true)
+        }
 
         sut = ScheduledTransactionHistoryViewModel(
             savedStateHandleMock,
@@ -60,7 +62,7 @@ class ScheduledTransactionHistoryViewModelUnitTest {
         sut.getTransactionId(id) { result = it }.join()
 
         assertEquals(transactionId, result)
-        verify { historyScheduledTransactionDaoMock.getTransactionId(id) }
+        verifySuspend { historyScheduledTransactionDaoMock.getTransactionId(id) }
     }
 
     @Test
@@ -72,6 +74,6 @@ class ScheduledTransactionHistoryViewModelUnitTest {
         sut.getTransactionId(id) { triggered = true }.join()
 
         assertFalse(triggered)
-        verify { historyScheduledTransactionDaoMock.getTransactionId(id) }
+        verifySuspend { historyScheduledTransactionDaoMock.getTransactionId(id) }
     }
 }

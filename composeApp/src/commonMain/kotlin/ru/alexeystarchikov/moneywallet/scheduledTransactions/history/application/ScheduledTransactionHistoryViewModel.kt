@@ -11,10 +11,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import androidx.paging.cachedIn
 import kotlinx.datetime.LocalDate
@@ -42,12 +42,12 @@ class ScheduledTransactionHistoryViewModel(
     private val database: IMoneyWalletDatabase,
     private val memoProcessor: MemoProcessor,
     private val platform: Platform,
-    private val transactionPreferences: TransactionPreferenceAccessor
+    transactionPreferences: TransactionPreferenceAccessor
 ) : ViewModel() {
     private val _scheduleIdFlow =
         savedStateHandle.getStateFlow("scheduleId", emptyGuid().asString())
 
-    val uiData = _scheduleIdFlow
+    private val historyFlow = _scheduleIdFlow
         .map { it.toUUID() }
         .filter { it.isNotEmpty() }
         .flatMapLatest {
@@ -63,7 +63,14 @@ class ScheduledTransactionHistoryViewModel(
                 pagingSourceFactory = { database.historyScheduledTransactionDao.getHistory(it) }
             ).flow
         }
-        .map {
+
+    val uiData = combine(
+        historyFlow,
+        transactionPreferences.preserveDecimalsFlow
+    ) { history, preserveDecimals ->
+        history to preserveDecimals
+    }
+        .map { (history, preserveDecimals) ->
             val dateTimeFormatter = LocalDateTime.Format {
                 day()
                 char(' ')
@@ -84,7 +91,6 @@ class ScheduledTransactionHistoryViewModel(
                 char(' ')
                 year()
             }
-            val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
             val amountFormatter = { amount: BigDecimal, currency: Currency ->
                 amount.formatWith(
                     platform,
@@ -94,7 +100,7 @@ class ScheduledTransactionHistoryViewModel(
             }
             val previousCache = mutableMapOf<Uuid, HistoryItemModel?>()
 
-            it.map { x ->
+            history.map { x ->
                 HistoryRowModel(
                     current = x.toUiModel(
                         amountFormatter,
