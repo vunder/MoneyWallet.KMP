@@ -5,42 +5,25 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
-import kotlin.uuid.Uuid
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryRowModel
 
 @Composable
 fun ScheduledTransactionsHistoryContent(
     modifier: Modifier,
-    data: LazyPagingItems<HistoryItemModel>,
+    data: LazyPagingItems<HistoryRowModel>,
     onEditTransactionClick: (String) -> Unit
 ) {
     LazyColumn(modifier = modifier) {
         items(
             count = data.itemCount,
-            key = { data[it]?.id ?: Uuid.new() },
-            contentType = { data[it]?.editMode }
+            key = { data[it]?.current?.id ?: "history-row-$it" },
+            contentType = { data[it]?.current?.editMode }
         ) {
-            val item = data[it]!!
+            val row = data[it] ?: return@items
+            val item = row.current
             val clickHandler = remember(item.id) { { onEditTransactionClick(item.id) } }
-            var prevItem = if (it < (data.itemCount - 1)) data[it + 1] else null
-            // disabled since lookup raises issues in UI: unexpected scroll to old items
-//            if (prevItem != null && item.editMode.requireHistory()) {
-//                var index = it + 1
-//                while (index < data.itemCount
-//                    && data[index]?.editMode != ScheduleEditHistory.Create
-//                    && data[index]?.editMode != ScheduleEditHistory.Edit
-//                )
-//                    ++index
-//                val dataEditItem = if (index < data.itemCount) data[index] else null
-//                dataEditItem?.let { pi ->
-//                    prevItem = prevItem?.copy(
-//                        amount = pi.amount,
-//                        memo = if (item.editMode == ScheduleEditHistory.Edit) pi.memo else prevItem?.memo
-//                    )
-//                }
-//            }
+            val prevItem = row.previous
 
             val position = when (it) {
                 0 -> TimelineNodePosition.FIRST

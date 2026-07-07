@@ -77,5 +77,8 @@ data class ScheduleHistoryDetails(
         entityColumns = ["TransactionId"],
         projection = ["Tag"]
     )
-    val tags: List<String>
+    val tags: List<String>,
+
+    @ColumnInfo(name = "PreviousHistoryScheduleID")
+    val previousHistoryId: Uuid? = null
 )
