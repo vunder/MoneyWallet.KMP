@@ -3,8 +3,8 @@ package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.applicatio
 import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.everySuspend
 import dev.mokkery.mock
-import dev.mokkery.verify
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
@@ -57,45 +57,24 @@ class ScheduledTransactionHistoryViewModelUnitTest {
         val id = Uuid.new()
         val transactionId = Uuid.new()
         var result: Uuid = Uuid.NIL
-        every { historyScheduledTransactionDaoMock.getTransactionId(id) } returns flowOf(
-            transactionId
-        )
+        everySuspend { historyScheduledTransactionDaoMock.getTransactionId(id) } returns transactionId
 
         sut.getTransactionId(id) { result = it }.join()
 
         assertEquals(transactionId, result)
-        verify { historyScheduledTransactionDaoMock.getTransactionId(id) }
+        verifySuspend { historyScheduledTransactionDaoMock.getTransactionId(id) }
     }
 
     @Test
     fun `getTransactionId should not action when no value in database`() = runTest {
         val id = Uuid.new()
         var triggered = false
-        every { historyScheduledTransactionDaoMock.getTransactionId(id) } returns flowOf()
+        everySuspend { historyScheduledTransactionDaoMock.getTransactionId(id) } returns null
 
         sut.getTransactionId(id) { triggered = true }.join()
 
         assertFalse(triggered)
-        verify { historyScheduledTransactionDaoMock.getTransactionId(id) }
-    }
-
-    @Test
-    fun `getTransactionId should use first value from flow`() = runTest {
-        val id = Uuid.new()
-        val first = Uuid.new()
-        val second = Uuid.new()
-        var result: Uuid = Uuid.NIL
-        var invocationCount = 0
-        every { historyScheduledTransactionDaoMock.getTransactionId(id) } returns flowOf(first, second)
-
-        sut.getTransactionId(id) {
-            result = it
-            invocationCount++
-        }.join()
-
-        assertEquals(first, result)
-        assertEquals(1, invocationCount)
-        verify { historyScheduledTransactionDaoMock.getTransactionId(id) }
+        verifySuspend { historyScheduledTransactionDaoMock.getTransactionId(id) }
     }
 
     @Test

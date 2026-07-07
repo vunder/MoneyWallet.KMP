@@ -152,9 +152,8 @@ class ScheduledTransactionHistoryViewModel(
 
     fun getTransactionId(id: Uuid, action: (Uuid) -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
-            database.historyScheduledTransactionDao.getTransactionId(id).firstOrNull()
-                ?.let {
-                    action(it)
-                }
+            database.historyScheduledTransactionDao.getTransactionId(id)?.let {
+                action(it)
+            }
         }
 }

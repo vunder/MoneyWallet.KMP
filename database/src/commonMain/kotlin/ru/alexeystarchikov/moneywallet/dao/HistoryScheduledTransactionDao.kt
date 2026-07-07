@@ -100,5 +100,5 @@ LIMIT 1
 
     @Query("SELECT ExecutedTransactionId FROM HistoryScheduledTransaction WHERE HistoryScheduleID=:id LIMIT 1")
     @ColumnTypeConverters(UUIDTypeConverter::class)
-    fun getTransactionId(id: Uuid): Flow<Uuid?>
+    suspend fun getTransactionId(id: Uuid): Uuid?
 }
