@@ -5,10 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
-import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryRowModel
-import kotlin.uuid.Uuid
 
 @Composable
 fun ScheduledTransactionsHistoryContent(
@@ -19,10 +17,10 @@ fun ScheduledTransactionsHistoryContent(
     LazyColumn(modifier = modifier) {
         items(
             count = data.itemCount,
-            key = { data[it]?.current?.id ?: Uuid.new() },
+            key = { data[it]?.current?.id ?: "history-row-$it" },
             contentType = { data[it]?.current?.editMode }
         ) {
-            val row = data[it]!!
+            val row = data[it] ?: return@items
             val item = row.current
             val clickHandler = remember(item.id) { { onEditTransactionClick(item.id) } }
             val prevItem = row.previous
