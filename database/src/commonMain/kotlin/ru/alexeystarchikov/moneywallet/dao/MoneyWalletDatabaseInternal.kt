@@ -181,10 +181,14 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                                 }
                         if (dbVersion == 0 || dbVersion < ALL_MIGRATIONS.last().endVersion)
                             ALL_MIGRATIONS.last().doUpdateVersion(connection)
-                        // TODO: Populate database
+                        // Populate database
                         DatabasePopulator().populate(connection)
+                        // Creating triggers and indices
                         Triggers.createTriggers(connection)
                         Indices.createIndices(connection)
+                        // Creating FTS5 virtual tables
+                        Migration31.createTransactionFtsTable(connection)
+                        Migration31.populateTransactionFtsTable(connection)
                     }
                 })
                 .build()

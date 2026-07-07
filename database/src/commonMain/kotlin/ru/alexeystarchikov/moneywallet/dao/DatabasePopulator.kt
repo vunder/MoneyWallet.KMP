@@ -1006,7 +1006,7 @@ internal class DatabasePopulator {
         type: AccountType,
         currencyId: Uuid
     ) {
-        connection.prepare("INSERT INTO Account (AccountID, Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID) VALUES (?,?,?,1,1,?)")
+        connection.prepare("INSERT INTO Account (AccountID, Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID, Balance) VALUES (?,?,?,1,1,?,0)")
             .use {
                 it.bindText(1, newUUID())
                 it.bindText(2, name)
