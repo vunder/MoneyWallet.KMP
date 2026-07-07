@@ -28,8 +28,8 @@ interface HistoryScheduledTransactionDao {
     @Update
     suspend fun update(transaction: HistoryScheduledTransaction)
 
-	@Query(
-	    """
+    @Query(
+        """
 SELECT
     hst.*,
     EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
@@ -70,13 +70,13 @@ WHERE
   AND hst.Type>0
 ORDER BY ProcessingDate DESC, PayedCount DESC
     """
-	)
-	@ColumnTypeConverters(UUIDTypeConverter::class)
-	@Transaction
-	fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
+    )
+    @ColumnTypeConverters(UUIDTypeConverter::class)
+    @Transaction
+    fun getHistory(scheduledTransactionId: Uuid): PagingSource<Int, ScheduleHistoryDetails>
 
-	@Query(
-	    """
+    @Query(
+        """
 SELECT
     hst.*,
     EXISTS(SELECT 1 FROM HistoryScheduledSplit WHERE ParentTransactionHistoryScheduleID=hst.HistoryScheduleID) as HasSplits,
@@ -89,10 +89,10 @@ LEFT JOIN Account OtherAccount ON OtherAccount.AccountID=ohst.AccountAccountID
 WHERE hst.HistoryScheduleID=:historyScheduleId
 LIMIT 1
     """
-	)
-	@ColumnTypeConverters(UUIDTypeConverter::class)
-	@Transaction
-	suspend fun getHistoryItem(historyScheduleId: Uuid): ScheduleHistoryDetails?
+    )
+    @ColumnTypeConverters(UUIDTypeConverter::class)
+    @Transaction
+    suspend fun getHistoryItem(historyScheduleId: Uuid): ScheduleHistoryDetails?
 
     //4 - ScheduleEditHistory.Postpone
     @Query("SELECT * FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=:scheduledTransactionId AND EditMode<>4 ORDER BY ProcessingDate DESC, PayedCount DESC LIMIT 1")

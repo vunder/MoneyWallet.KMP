@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryRowModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils.toUiModel
 import kotlin.uuid.Uuid
@@ -91,6 +92,7 @@ class ScheduledTransactionHistoryViewModel(
                     preserveDecimals
                 )
             }
+            val previousCache = mutableMapOf<Uuid, HistoryItemModel?>()
 
             it.map { x ->
                 HistoryRowModel(
@@ -102,14 +104,16 @@ class ScheduledTransactionHistoryViewModel(
                     ),
                     previous = x.previousHistoryId
                         ?.let { previousId ->
-                            database.historyScheduledTransactionDao.getHistoryItem(previousId)
+                            previousCache.getOrPut(previousId) {
+                                database.historyScheduledTransactionDao.getHistoryItem(previousId)
+                                    ?.toUiModel(
+                                        amountFormatter,
+                                        dateFormatter,
+                                        dateTimeFormatter,
+                                        memoProcessor
+                                    )
+                            }
                         }
-                        ?.toUiModel(
-                            amountFormatter,
-                            dateFormatter,
-                            dateTimeFormatter,
-                            memoProcessor
-                        )
                 )
             }
         }
