@@ -4,4 +4,5 @@ Klepnutím na "<" v libovolném grafu přehledu rozšíříte časový rozsah do
 V projekci účtu se nyní zobrazují rozpočty (u měsíčního rozpočtu se typ nezobrazuje).
 Periodická synchronizace na iOS.
 Export do Excelu v systému iOS.
+Vylepšeny detaily historie plánovaných transakcí pro přesnější zobrazení změn.
 Small fixes

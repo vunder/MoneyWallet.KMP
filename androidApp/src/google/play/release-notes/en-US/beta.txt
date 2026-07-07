@@ -4,4 +4,5 @@ Tap "<" on any report chart to extend the time range to the left.
 Budgets are now shown in account projection results (monthly type label is hidden).
 Periodical synchronization on iOS.
 Export to Excel on iOS.
+Improved scheduled transaction history details for more accurate change tracking.
 Small fixes
