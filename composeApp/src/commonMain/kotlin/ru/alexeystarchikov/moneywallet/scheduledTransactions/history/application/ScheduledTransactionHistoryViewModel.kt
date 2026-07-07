@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import androidx.paging.cachedIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
@@ -96,6 +97,7 @@ class ScheduledTransactionHistoryViewModel(
                 )
             }
         }
+        .cachedIn(viewModelScope)
 
     fun setId(value: Uuid) = savedStateHandle.set("scheduleId", value.asString())
 
