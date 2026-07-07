@@ -6,23 +6,25 @@ import androidx.lifecycle.viewModelScope
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.map
+import androidx.paging.cachedIn
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import androidx.paging.cachedIn
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleHistoryDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
@@ -35,6 +37,41 @@ import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.Hist
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryRowModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils.toUiModel
 import kotlin.uuid.Uuid
+
+internal class HistoryRowMapper(
+    private val database: IMoneyWalletDatabase,
+    private val memoProcessor: MemoProcessor
+) {
+    private val previousCache = mutableMapOf<Uuid, HistoryItemModel?>()
+
+    suspend fun map(
+        item: ScheduleHistoryDetails,
+        amountFormatter: (BigDecimal, Currency) -> String,
+        dateFormatter: DateTimeFormat<LocalDate>,
+        dateTimeFormatter: DateTimeFormat<LocalDateTime>
+    ): HistoryRowModel {
+        val current = item.toUiModel(
+            amountFormatter,
+            dateFormatter,
+            dateTimeFormatter,
+            memoProcessor
+        )
+        val previous = item.previousHistoryId
+            ?.let { previousId ->
+                previousCache.getOrPut(previousId) {
+                    database.historyScheduledTransactionDao.getHistoryItem(previousId)
+                        ?.toUiModel(
+                            amountFormatter,
+                            dateFormatter,
+                            dateTimeFormatter,
+                            memoProcessor
+                        )
+                }
+            }
+
+        return HistoryRowModel(current = current, previous = previous)
+    }
+}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScheduledTransactionHistoryViewModel(
@@ -98,28 +135,14 @@ class ScheduledTransactionHistoryViewModel(
                     preserveDecimals
                 )
             }
-            val previousCache = mutableMapOf<Uuid, HistoryItemModel?>()
+            val mapper = HistoryRowMapper(database, memoProcessor)
 
             history.map { x ->
-                HistoryRowModel(
-                    current = x.toUiModel(
-                        amountFormatter,
-                        dateFormatter,
-                        dateTimeFormatter,
-                        memoProcessor
-                    ),
-                    previous = x.previousHistoryId
-                        ?.let { previousId ->
-                            previousCache.getOrPut(previousId) {
-                                database.historyScheduledTransactionDao.getHistoryItem(previousId)
-                                    ?.toUiModel(
-                                        amountFormatter,
-                                        dateFormatter,
-                                        dateTimeFormatter,
-                                        memoProcessor
-                                    )
-                            }
-                        }
+                mapper.map(
+                    item = x,
+                    amountFormatter = amountFormatter,
+                    dateFormatter = dateFormatter,
+                    dateTimeFormatter = dateTimeFormatter
                 )
             }
         }
