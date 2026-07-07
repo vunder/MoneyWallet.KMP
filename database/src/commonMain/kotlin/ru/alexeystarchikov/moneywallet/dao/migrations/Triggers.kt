@@ -158,10 +158,10 @@ object Triggers {
         connection.execSQL("CREATE TRIGGER IF NOT EXISTS account_name_tx_fts_update AFTER UPDATE ON Account BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE AccountAccountID=new.AccountID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.AccountAccountID=new.AccountID; END")
 
         // Category FullName change → update all affected transactions
-        connection.execSQL("CREATE TRIGGER IF NOT EXISTS category_name_tx_fts_update AFTER UPDATE ON Category BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE CategoryCategoryID=new.CategoryID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.CategoryCategoryID=new.CategoryID; END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS category_name_tx_fts_update AFTER UPDATE ON Category BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE CategoryCategoryID=new.CategoryID UNION SELECT ParentTransactionTransactionID FROM Split WHERE CategoryCategoryID=new.CategoryID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.CategoryCategoryID=new.CategoryID OR t.TransactionID IN (SELECT ParentTransactionTransactionID FROM Split WHERE CategoryCategoryID=new.CategoryID); END")
 
         // Project FullName change → update all affected transactions
-        connection.execSQL("CREATE TRIGGER IF NOT EXISTS project_name_tx_fts_update AFTER UPDATE ON Project BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE ProjectProjectID=new.ProjectID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.ProjectProjectID=new.ProjectID; END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS project_name_tx_fts_update AFTER UPDATE ON Project BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionID FROM `Transaction` WHERE ProjectProjectID=new.ProjectID UNION SELECT ParentTransactionTransactionID FROM Split WHERE ProjectProjectID=new.ProjectID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.ProjectProjectID=new.ProjectID OR t.TransactionID IN (SELECT ParentTransactionTransactionID FROM Split WHERE ProjectProjectID=new.ProjectID); END")
 
         // Tag name change → update all transactions that have the tag
         connection.execSQL("CREATE TRIGGER IF NOT EXISTS tag_name_tx_fts_update AFTER UPDATE ON Tags BEGIN DELETE FROM TransactionFts WHERE id IN (SELECT TransactionId FROM TagTransaction WHERE TagId=new.Id); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t JOIN TagTransaction tt ON tt.TransactionId=t.TransactionID WHERE tt.TagId=new.Id; END")
@@ -171,6 +171,11 @@ object Triggers {
 
         // Tag removed from transaction
         connection.execSQL("CREATE TRIGGER IF NOT EXISTS tag_transaction_tx_fts_delete AFTER DELETE ON TagTransaction BEGIN DELETE FROM TransactionFts WHERE id=old.TransactionId; INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.TransactionID=old.TransactionId; END")
+
+        // Split changes on transaction
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS split_tx_fts_insert AFTER INSERT ON Split BEGIN DELETE FROM TransactionFts WHERE id=new.ParentTransactionTransactionID; INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.TransactionID=new.ParentTransactionTransactionID; END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS split_tx_fts_update AFTER UPDATE ON Split BEGIN DELETE FROM TransactionFts WHERE id IN (old.ParentTransactionTransactionID, new.ParentTransactionTransactionID); INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.TransactionID IN (old.ParentTransactionTransactionID, new.ParentTransactionTransactionID); END")
+        connection.execSQL("CREATE TRIGGER IF NOT EXISTS split_tx_fts_delete AFTER DELETE ON Split BEGIN DELETE FROM TransactionFts WHERE id=old.ParentTransactionTransactionID; INSERT INTO TransactionFts(id,text) SELECT t.TransactionID,$fromT FROM `Transaction` t WHERE t.TransactionID=old.ParentTransactionTransactionID; END")
     }
 
     private fun txFtsTextFromNew(): String =
@@ -180,7 +185,8 @@ object Triggers {
         "' ' || COALESCE((SELECT p.FullName FROM Project p WHERE p.ProjectID=new.ProjectProjectID),'') || " +
         "' ' || COALESCE((SELECT a.Name FROM Account a WHERE a.AccountID=new.AccountAccountID),'') || " +
         "' ' || COALESCE((SELECT oa.Name FROM Account oa JOIN `Transaction` ot ON oa.AccountID=ot.AccountAccountID WHERE ot.TransactionID=new.OtherTransactionTransactionID),'') || " +
-        "' ' || COALESCE((SELECT group_concat(tg.Name,' ') FROM Tags tg JOIN TagTransaction tt ON tt.TagId=tg.Id WHERE tt.TransactionId=new.TransactionID),'')"
+        "' ' || COALESCE((SELECT group_concat(tg.Name,' ') FROM Tags tg JOIN TagTransaction tt ON tt.TagId=tg.Id WHERE tt.TransactionId=new.TransactionID),'') || " +
+        "' ' || COALESCE((SELECT group_concat(COALESCE(s.Memo,'') || ' ' || COALESCE(sc.FullName,'') || ' ' || COALESCE(sp.FullName,''),' ') FROM Split s LEFT JOIN Category sc ON sc.CategoryID=s.CategoryCategoryID LEFT JOIN Project sp ON sp.ProjectID=s.ProjectProjectID WHERE s.ParentTransactionTransactionID=new.TransactionID),'')"
 
     private fun txFtsTextFromT(): String =
         "COALESCE(t.Memo,'') || ' ' || COALESCE(t.Contact,'') || ' ' || COALESCE(t.Number,'') || " +
@@ -189,5 +195,6 @@ object Triggers {
         "' ' || COALESCE((SELECT p.FullName FROM Project p WHERE p.ProjectID=t.ProjectProjectID),'') || " +
         "' ' || COALESCE((SELECT a.Name FROM Account a WHERE a.AccountID=t.AccountAccountID),'') || " +
         "' ' || COALESCE((SELECT oa.Name FROM Account oa JOIN `Transaction` ot2 ON oa.AccountID=ot2.AccountAccountID WHERE ot2.TransactionID=t.OtherTransactionTransactionID),'') || " +
-        "' ' || COALESCE((SELECT group_concat(tg.Name,' ') FROM Tags tg JOIN TagTransaction tt2 ON tt2.TagId=tg.Id WHERE tt2.TransactionId=t.TransactionID),'')"
+        "' ' || COALESCE((SELECT group_concat(tg.Name,' ') FROM Tags tg JOIN TagTransaction tt2 ON tt2.TagId=tg.Id WHERE tt2.TransactionId=t.TransactionID),'') || " +
+        "' ' || COALESCE((SELECT group_concat(COALESCE(s.Memo,'') || ' ' || COALESCE(sc.FullName,'') || ' ' || COALESCE(sp.FullName,''),' ') FROM Split s LEFT JOIN Category sc ON sc.CategoryID=s.CategoryCategoryID LEFT JOIN Project sp ON sp.ProjectID=s.ProjectProjectID WHERE s.ParentTransactionTransactionID=t.TransactionID),'')"
 }
