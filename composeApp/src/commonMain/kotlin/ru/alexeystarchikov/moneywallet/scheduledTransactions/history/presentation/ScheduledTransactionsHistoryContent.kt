@@ -7,24 +7,25 @@ import androidx.compose.ui.Modifier
 import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
-import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryItemModel
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryRowModel
 import kotlin.uuid.Uuid
 
 @Composable
 fun ScheduledTransactionsHistoryContent(
     modifier: Modifier,
-    data: LazyPagingItems<HistoryItemModel>,
+    data: LazyPagingItems<HistoryRowModel>,
     onEditTransactionClick: (String) -> Unit
 ) {
     LazyColumn(modifier = modifier) {
         items(
             count = data.itemCount,
-            key = { data[it]?.id ?: Uuid.new() },
-            contentType = { data[it]?.editMode }
+            key = { data[it]?.current?.id ?: Uuid.new() },
+            contentType = { data[it]?.current?.editMode }
         ) {
-            val item = data[it]!!
+            val row = data[it]!!
+            val item = row.current
             val clickHandler = remember(item.id) { { onEditTransactionClick(item.id) } }
-            var prevItem = if (it < (data.itemCount - 1)) data[it + 1] else null
+            val prevItem = row.previous ?: if (it < (data.itemCount - 1)) data[it + 1]?.current else null
             // disabled since lookup raises issues in UI: unexpected scroll to old items
 //            if (prevItem != null && item.editMode.requireHistory()) {
 //                var index = it + 1

@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryRowModel
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.utils.toUiModel
 import kotlin.uuid.Uuid
 
@@ -85,15 +86,20 @@ class ScheduledTransactionHistoryViewModel(
             val preserveDecimals = transactionPreferences.preserveDecimalsFlow.first()
 
             it.map { x ->
-                x.toUiModel(
-                    { amount: BigDecimal, currency: Currency ->
-                        amount.formatWith(
-                            platform,
-                            currency,
-                            preserveDecimals
-                        )
-                    },
-                    dateFormatter, dateTimeFormatter, memoProcessor
+                HistoryRowModel(
+                    current = x.toUiModel(
+                        { amount: BigDecimal, currency: Currency ->
+                            amount.formatWith(
+                                platform,
+                                currency,
+                                preserveDecimals
+                            )
+                        },
+                        dateFormatter,
+                        dateTimeFormatter,
+                        memoProcessor
+                    ),
+                    previous = null
                 )
             }
         }
