@@ -7,6 +7,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -36,6 +37,12 @@ fun ScheduledTransactionsHistoryScreen(
         }
     ) { innerPaddings ->
         val data = viewModel.uiData.collectAsLazyPagingItems()
+        val method = remember {
+            { historyId: String ->
+                viewModel.getTransactionId(historyId.toUUID(), onEditTransaction)
+                Unit
+            }
+        }
 
         ScheduledTransactionsHistoryContent(
             modifier = Modifier
@@ -43,9 +50,7 @@ fun ScheduledTransactionsHistoryScreen(
                 .padding(innerPaddings)
                 .padding(16.dp),
             data = data,
-            onEditTransactionClick = { historyId: String ->
-                viewModel.getTransactionId(historyId.toUUID(), onEditTransaction)
-            }
+            onEditTransactionClick = method
         )
     }
 }
