@@ -37,3 +37,4 @@ huawei-appgallery-builds-upload-key.json
 graphify-out
 /.claude/settings.json
 *.provisionprofile
+.codegraph
