@@ -11,6 +11,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import ru.alexeystarchikov.moneywallet.dao.migrations.Fts
 import ru.alexeystarchikov.moneywallet.dao.migrations.Indices
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration10
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration11
@@ -183,11 +184,8 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                             ALL_MIGRATIONS.last().doUpdateVersion(connection)
                         // Populate database
                         DatabasePopulator().populate(connection)
-                        // Creating FTS5 virtual tables
-                        Migration30.createFtsTables(connection)
-                        Migration30.populateFtsTables(connection)
-                        Migration31.createTransactionFtsTable(connection)
-                        Migration31.populateTransactionFtsTable(connection)
+                        // Create and populate FTS5 virtual tables
+                        Fts.initialize(connection)
                         // Creating triggers and indices
                         Triggers.createTriggers(connection)
                         Indices.createIndices(connection)

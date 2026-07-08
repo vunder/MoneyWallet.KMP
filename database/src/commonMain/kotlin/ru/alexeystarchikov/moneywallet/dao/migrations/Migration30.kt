@@ -20,7 +20,7 @@ object Migration30 {
         }
     }
 
-    fun createFtsTables(connection: SQLiteConnection) {
+    private fun createFtsTables(connection: SQLiteConnection) {
         val tokenizer = "tokenize='unicode61 remove_diacritics 2'"
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS AccountFts USING fts5(id, Name, $tokenizer)")
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ReceiverFts USING fts5(id, Name, $tokenizer)")
@@ -29,7 +29,7 @@ object Migration30 {
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ProjectFts USING fts5(id, FullName, $tokenizer)")
     }
 
-    fun populateFtsTables(connection: SQLiteConnection) {
+    private fun populateFtsTables(connection: SQLiteConnection) {
         connection.execSQL("INSERT INTO AccountFts(id, Name) SELECT AccountID, Name FROM Account")
         connection.execSQL("INSERT INTO ReceiverFts(id, Name) SELECT ReceiverID, Name FROM Receiver")
         connection.execSQL("INSERT INTO TagFts(id, Name) SELECT Id, Name FROM Tags")

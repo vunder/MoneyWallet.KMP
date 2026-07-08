@@ -11,8 +11,8 @@ object Migration32 {
         override fun doMigrate(connection: SQLiteConnection) {
             dropTransactionFtsTriggers(connection)
             connection.execSQL("DROP TABLE IF EXISTS TransactionFts")
-            Migration31.createTransactionFtsTable(connection)
-            Migration31.populateTransactionFtsTable(connection)
+            Fts.createTransactionFtsTable(connection)
+            Fts.populateTransactionFtsTable(connection)
             Triggers.createTransactionFtsTriggers(connection)
         }
 
