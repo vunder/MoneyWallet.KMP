@@ -183,12 +183,14 @@ abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
                             ALL_MIGRATIONS.last().doUpdateVersion(connection)
                         // Populate database
                         DatabasePopulator().populate(connection)
+                        // Creating FTS5 virtual tables
+                        Migration30.createFtsTables(connection)
+                        Migration30.populateFtsTables(connection)
+                        Migration31.createTransactionFtsTable(connection)
+                        Migration31.populateTransactionFtsTable(connection)
                         // Creating triggers and indices
                         Triggers.createTriggers(connection)
                         Indices.createIndices(connection)
-                        // Creating FTS5 virtual tables
-                        Migration31.createTransactionFtsTable(connection)
-                        Migration31.populateTransactionFtsTable(connection)
                     }
                 })
                 .build()
