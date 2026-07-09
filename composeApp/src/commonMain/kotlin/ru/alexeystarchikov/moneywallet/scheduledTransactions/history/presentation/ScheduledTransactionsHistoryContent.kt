@@ -1,9 +1,11 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
 import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.domain.HistoryRowModel
@@ -14,7 +16,10 @@ fun ScheduledTransactionsHistoryContent(
     data: LazyPagingItems<HistoryRowModel>,
     onEditTransactionClick: (String) -> Unit
 ) {
-    LazyColumn(modifier = modifier) {
+    LazyColumn(
+        modifier = modifier,
+        contentPadding = PaddingValues(16.dp)
+    ) {
         items(
             count = data.itemCount,
             key = { data[it]?.current?.id ?: "history-row-$it" },

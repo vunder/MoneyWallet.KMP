@@ -47,8 +47,7 @@ fun ScheduledTransactionsHistoryScreen(
         ScheduledTransactionsHistoryContent(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPaddings)
-                .padding(16.dp),
+                .padding(innerPaddings),
             data = data,
             onEditTransactionClick = method
         )
