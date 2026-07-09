@@ -149,11 +149,11 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
                 }
             }
         )
-        Spacer(Modifier.size(16.dp))
-        GetAppLogsComponent(
-            visibility = extendedPreferences,
-            onClick = viewModel::sendEmailWithLogs
-        )
+//        Spacer(Modifier.size(16.dp))
+//        GetAppLogsComponent(
+//            visibility = extendedPreferences,
+//            onClick = viewModel::sendEmailWithLogs
+//        )
     }
 }
 
