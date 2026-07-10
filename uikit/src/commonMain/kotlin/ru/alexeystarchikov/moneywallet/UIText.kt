@@ -7,8 +7,13 @@ import org.jetbrains.compose.resources.stringResource
 
 sealed class UIText {
     data class Text(val value: String) : UIText()
-    data class Resource(val value: StringResource, val formatArgs: List<Any> = emptyList()) :
-        UIText()
+    data class Resource(val value: StringResource, val formatArgs: List<Any>) :
+        UIText() {
+        constructor(value: StringResource, vararg formatArgs: Any) : this(
+            value,
+            formatArgs.toList()
+        )
+    }
 
     data object None : UIText()
 

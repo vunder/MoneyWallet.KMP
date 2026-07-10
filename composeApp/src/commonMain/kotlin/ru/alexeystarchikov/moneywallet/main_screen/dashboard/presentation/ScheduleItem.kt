@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
-import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_repeat_24
@@ -57,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import kotlin.math.abs
 
 val ScheduleTitleBarColorKey = SemanticsPropertyKey<Color>("ScheduleTitleBarColor")
 var SemanticsPropertyReceiver.scheduleTitleBarColor: Color by ScheduleTitleBarColorKey
@@ -69,55 +67,36 @@ fun ScheduleItem(
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
-    val calendar = remember(item.date.value) {
-        item.date.value.date
+    val highlightColor = remember(item.overdueType) {
+        when (item.overdueType) {
+            is ScheduleOverdue.Today -> customColors.todayColor
+            is ScheduleOverdue.Tomorrow, is ScheduleOverdue.TheDayAfterTomorrow -> customColors.amountPositiveColor
+            is ScheduleOverdue.Yesterday, is ScheduleOverdue.TheDayBeforeYesterday, is ScheduleOverdue.Overdue -> customColors.amountNegativeColor
+            else -> Color.Transparent
+        }
     }
-
-    val highLightCalendar = remember {
-        currentLocalDateTime().date
-    }
-    val highLightCalendar2 = remember(highLightCalendar) {
-        currentLocalDateTime().date.plus(2, DateTimeUnit.DAY)
-    }
-    val todayCalendar = remember {
-        currentLocalDateTime().date
-    }
-
-    val highlightColor = remember(calendar, highLightCalendar) {
-        if (calendar < highLightCalendar)
-            customColors.amountNegativeColor
-        else if (calendar == highLightCalendar)
-            customColors.todayColor
-        else if (calendar <= highLightCalendar2)
-            customColors.amountPositiveColor
-        else
-            Color.Transparent
-    }
-    val days = remember(calendar, todayCalendar) {
-        calendar.daysUntil(todayCalendar)
-    }
-    val title = when (item.overdueType) {
-        ScheduleOverdue.Overdue ->
+    val title = when (val overdue = item.overdueType) {
+        is ScheduleOverdue.Overdue ->
             // %d days expired
-            stringResource(Res.string.notifications_schedule_reminder_days_ago, abs(days))
+            stringResource(Res.string.notifications_schedule_reminder_days_ago, overdue.days)
 
-        ScheduleOverdue.TheDayBeforeYesterday ->
+        is ScheduleOverdue.TheDayBeforeYesterday ->
             stringResource(Res.string.notifications_schedule_reminder_day_before_yesterday)
 
-        ScheduleOverdue.Yesterday ->
+        is ScheduleOverdue.Yesterday ->
             stringResource(Res.string.notifications_schedule_reminder_yesterday)
 
-        ScheduleOverdue.Today ->
+        is ScheduleOverdue.Today ->
             stringResource(Res.string.notifications_schedule_reminder_today)
 
-        ScheduleOverdue.Tomorrow ->
+        is ScheduleOverdue.Tomorrow ->
             stringResource(Res.string.notifications_schedule_reminder_tomorrow)
 
-        ScheduleOverdue.TheDayAfterTomorrow ->
+        is ScheduleOverdue.TheDayAfterTomorrow ->
             stringResource(Res.string.notifications_schedule_reminder_day_after_tomorrow)
 
-        else ->
-            stringResource(Res.string.notifications_schedule_reminder_days_later, days)
+        is ScheduleOverdue.Later ->
+            stringResource(Res.string.notifications_schedule_reminder_days_later, overdue.days)
     }
 
     Column(
@@ -299,8 +278,8 @@ private fun getScheduleReceiverString(item: ScheduleUiModel): String {
     return item.receiverName ?: ""
 }
 
-@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(heightDp = 100)//, uiMode = Configuration.UI_MODE_NIGHT_NO)
+//@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun PreviewScheduleItemIncome() {
     AppTheme {
@@ -328,8 +307,8 @@ fun PreviewScheduleItemIncome() {
     }
 }
 
-@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(heightDp = 100)//, uiMode = Configuration.UI_MODE_NIGHT_NO)
+//@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun PreviewScheduleItemExpense() {
     AppTheme {
@@ -347,6 +326,7 @@ fun PreviewScheduleItemExpense() {
                 receiverName = "C&A",
                 categoryName = "Clothes",
                 projectName = "Wife",
+                overdueType = ScheduleOverdue.Tomorrow
             ),
             onClick = {},
             onLongClick = {}
@@ -354,8 +334,8 @@ fun PreviewScheduleItemExpense() {
     }
 }
 
-@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_NO)
-@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Preview(heightDp = 100)//, uiMode = Configuration.UI_MODE_NIGHT_NO)
+//@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun PreviewScheduleItemTransfer() {
     AppTheme {
@@ -375,7 +355,8 @@ fun PreviewScheduleItemTransfer() {
                 projectName = "Wife",
                 otherAccountName = "Bank Account",
                 otherAccountType = AccountType.BankAccount,
-                type = ScheduleType.Once
+                type = ScheduleType.Once,
+                overdueType = ScheduleOverdue.Overdue(10)
             ),
             onClick = {},
             onLongClick = {}

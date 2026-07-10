@@ -58,7 +58,7 @@ class ScheduleItemUITest {
     fun titleBarIsRedWhenScheduleIsExpired() {
         val today = currentLocalDateTime().date
         runScheduleItemTest(
-            overdueType = ScheduleOverdue.Overdue,
+            overdueType = ScheduleOverdue.Overdue(3),
             date = today.plus(-3, DateTimeUnit.DAY).atTime(LocalTime(0, 0)),
             expectedColor = customLightColors.amountNegativeColor
         )
