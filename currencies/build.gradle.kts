@@ -30,6 +30,7 @@ kotlin {
 
         withHostTest {
             isReturnDefaultValues = true
+            isIncludeAndroidResources = true
         }
     }
 
@@ -128,4 +129,12 @@ dependencies {
 
 compose.resources {
     publicResClass = true
+}
+
+tasks.withType<Test>().configureEach {
+    if (name.contains("AndroidHostTest")) {
+        filter {
+            excludeTestsMatching("*UITest")
+        }
+    }
 }
