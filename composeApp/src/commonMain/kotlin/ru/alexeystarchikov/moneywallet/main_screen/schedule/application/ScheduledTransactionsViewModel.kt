@@ -11,9 +11,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -70,14 +68,13 @@ class ScheduledTransactionsViewModel(
     private val platform: Platform
 ) : ViewModel() {
     private val _notificationsFlow = MutableStateFlow(0)
-    private val _triggerFlow = merge(flowOf(1), _notificationsFlow)
     private var _needAskScheduleExecution = true
 
     /**
      * Plain list of scheduled transactions
      */
     val schedulesSource = combine(
-        _triggerFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
+        _notificationsFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
         database.currencyRateDao.latestRates().map { it.associateBy { i -> i.parentCurrencyId } },
         transactionPrefsAccessor.transactionTemplateFieldsFlow,
         transactionPrefsAccessor.dateFormatFlow
