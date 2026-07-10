@@ -109,7 +109,6 @@ class ReportDetailsViewModel(
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
     val reportDescription = _presenter
-        .filterNotNull()
         .flatMapLatest { (reportType, configName) ->
             reportEnumerator.getDescription(
                 reportType,

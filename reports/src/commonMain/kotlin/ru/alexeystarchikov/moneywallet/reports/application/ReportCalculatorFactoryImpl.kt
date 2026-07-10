@@ -113,7 +113,7 @@ class ReportCalculatorFactoryImpl(
                 barView = false,
                 pieView = false,
                 listView = true,
-                transactionsView = false
+                transactionsView = true
             )
 
             ReportClassType.AccountBalance -> AvailableViews(

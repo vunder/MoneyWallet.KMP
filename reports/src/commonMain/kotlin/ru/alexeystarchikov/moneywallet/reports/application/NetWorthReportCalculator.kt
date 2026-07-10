@@ -10,6 +10,8 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.SqlParameters
+import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
@@ -24,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.AmountChange
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculationResult
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.NetWorthChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -183,5 +186,39 @@ class NetWorthReportCalculator(
         if (items.isNotEmpty() && items[0].Date < reportFirstDate)
             items.removeAt(0)
         return ReportCalculationResult(items)
+    }
+
+    override suspend fun createTransactionsQuery(chartItem: ChartItem): RoomRawQuery {
+        val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyCategoriesFilter("Transaction")
+            .applyProjectsFilter("Transaction")
+            .applyConfirmationFilter()
+            .applyTagsFilter()
+            .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .applyAccountsFilter()
+            .applyReceiversFilter()
+            .applyCategoriesFilter("Split")
+            .applyProjectsFilter("Split")
+            .applyConfirmationFilter()
+            .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
+        val startDate = chartItem.Date
+        val endDate = increaseDate(chartItem.Date.date, getFrequency()).atTime(0, 0)
+        val transactionsQuery =
+            "SELECT `Transaction`.TransactionID FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) ${transactionsQueryBuilder.build()}"
+        val splitsQuery =
+            "SELECT `Transaction`.TransactionID FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) ${splitsQueryBuilder.build()}"
+
+        return database.transactionDao.createTransactionsDetailsQuery(
+            "$transactionsQuery UNION $splitsQuery",
+            SqlParameters().apply {
+                add(DateTypeConverter.toString(startDate))
+                add(DateTypeConverter.toString(endDate))
+                add(DateTypeConverter.toString(startDate))
+                add(DateTypeConverter.toString(endDate))
+            }
+        )
     }
 }

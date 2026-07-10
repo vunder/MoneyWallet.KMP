@@ -1,1 +1,1 @@
-Small fixes
+Net Worth report now lets you open transactions for each period.
