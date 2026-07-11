@@ -26,7 +26,6 @@ import org.jxmapviewer.viewer.GeoPosition
 import org.jxmapviewer.viewer.TileFactoryInfo
 import org.jxmapviewer.viewer.WaypointPainter
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
@@ -102,7 +101,7 @@ actual fun TransactionsOnMapContent(
         factory = {
             mapKit.apply {
                 if (cameraMoved) {
-                    Log.d("", "restore center=$centerPositionState zoom=$zoomState")
+//                    Log.d("", "restore center=$centerPositionState zoom=$zoomState")
                     mapKit.addressLocation = centerPositionState
                     mapKit.setZoom(zoomState)
                 }
@@ -114,17 +113,11 @@ actual fun TransactionsOnMapContent(
                 mainMap.add(tooltip)
 
                 mainMap.addPropertyChangeListener("center") {
-                    onViewportChange(
-                        mainMap,
-                        onGeoBounds
-                    )
+                    onViewportChange(mainMap, onGeoBounds)
                     centerPositionState = mainMap.centerPosition
                 }
                 mainMap.addPropertyChangeListener("zoom") {
-                    onViewportChange(
-                        mainMap,
-                        onGeoBounds
-                    )
+                    onViewportChange(mainMap, onGeoBounds)
                     zoomState = mainMap.zoom
                 }
 
@@ -134,7 +127,7 @@ actual fun TransactionsOnMapContent(
                     MouseClickAdapter(
                         onClick = {
                             tooltip.isVisible = false
-                            Log.d("", "saved center=$centerPositionState zoom=$zoomState")
+//                            Log.d("", "saved center=$centerPositionState zoom=$zoomState")
                             onMarkerClick(it)
                         }
                     )
@@ -144,7 +137,7 @@ actual fun TransactionsOnMapContent(
             }
         },
         update = { map ->
-            Log.d("TransactionsOnMapContent.desktop", "Update $mode with ${points.size}")
+//            Log.d("TransactionsOnMapContent.desktop", "Update $mode with ${points.size}")
             if (mode == MapMode.Markers) {
                 heatPainter.clear()
                 val waypoints = map.mainMap.getMapItemsFromPoints(points)
@@ -202,7 +195,7 @@ private fun onViewportChange(
     map: JXMapViewer,
     callback: (GeoBounds) -> Unit
 ) {
-    Log.d("Map Viewport", "center=${map.centerPosition} zoom=${map.zoom}")
+//    Log.d("Map Viewport", "center=${map.centerPosition} zoom=${map.zoom}")
     val vp = map.viewportBounds
     val sw = map.tileFactory.pixelToGeo(
         Point2D.Float(vp.x.toFloat(), vp.y.toFloat() + vp.height),
@@ -246,7 +239,7 @@ private const val HeatMapSize = 20
 
 private fun JXMapViewer.getMapItemsFromPoints(points: List<TransactionInfo>): Set<MapItem> {
     // calculating clusters
-    Log.d("JXMapViewer", "clustering points=${points.size} zoom=${zoom}")
+//    Log.d("JXMapViewer", "clustering points=${points.size} zoom=${zoom}")
     val tmpPoints = points.toMutableList()
     val waypoints = mutableSetOf<MapItem>()
     while (tmpPoints.isNotEmpty()) {
@@ -298,9 +291,9 @@ private fun JXMapViewer.getMapItemsFromPoints(points: List<TransactionInfo>): Se
             waypoints.add(waypoint)
         }
     }
-    val pCount = waypoints.count { it is MapItem.LocationSelect }
-    val cCount = waypoints.count { it is MapItem.Cluster }
-    Log.d("JXMapViewer", "points after clustering: $pCount, clusters: $cCount")
+//    val pCount = waypoints.count { it is MapItem.LocationSelect }
+//    val cCount = waypoints.count { it is MapItem.Cluster }
+//    Log.d("JXMapViewer", "points after clustering: $pCount, clusters: $cCount")
 
     return waypoints
 }
