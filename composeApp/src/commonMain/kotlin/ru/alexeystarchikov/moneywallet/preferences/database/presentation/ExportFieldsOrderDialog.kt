@@ -54,7 +54,7 @@ fun ExportFieldsOrderDialog(
     onConfirm: (List<Pair<ExportField, Boolean>>) -> Unit,
     onDismiss: () -> Unit
 ) {
-    var data by remember { mutableStateOf(fields) }
+    var data by remember(fields) { mutableStateOf(fields) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

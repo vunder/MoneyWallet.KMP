@@ -161,16 +161,19 @@ class ExportToDataViewModel(
     val fieldsOrder = exportPreferenceAccessor.exportFieldsOrderFlow
         .map { order ->
             if (!order.isNullOrBlank()) {
-                val result = ExportField.entries.associateWith { true }.toMutableMap()
-                order.split('&').forEach { pairString ->
-                    val values = pairString.split('=')
-                    if (values.size == 2) {
+                ExportField.entries.associateWith { true }.toMutableMap()
+                val result = order.split('&')
+                    .map { it.split('=') }
+                    .filter { it.size == 2 }
+                    .map { values ->
                         val key = ExportField.valueOf(values[0])
                         val flag = values[1].toBoolean()
-                        result[key] = flag
+                        key to flag
                     }
-                }
-                result.toList()
+                    .toMutableList()
+                ExportField.entries.filterNot { result.any { x -> x.first == it } }
+                    .forEach { result.add(it to true) }
+                result
             } else {
                 ExportField.entries.map { it to true }
             }
