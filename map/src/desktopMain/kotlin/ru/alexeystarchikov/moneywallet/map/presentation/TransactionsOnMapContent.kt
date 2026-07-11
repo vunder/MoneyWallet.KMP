@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
 import java.awt.Polygon
 import java.awt.geom.Point2D
 import java.io.File
-import javax.swing.JToolTip
 import kotlin.uuid.Uuid
 
 @Composable
@@ -106,12 +105,6 @@ actual fun TransactionsOnMapContent(
                     mapKit.setZoom(zoomState)
                 }
 
-                val tooltip = JToolTip().apply {
-                    component = mainMap
-                    isVisible = false
-                }
-                mainMap.add(tooltip)
-
                 mainMap.addPropertyChangeListener("center") {
                     onViewportChange(mainMap, onGeoBounds)
                     centerPositionState = mainMap.centerPosition
@@ -121,12 +114,12 @@ actual fun TransactionsOnMapContent(
                     zoomState = mainMap.zoom
                 }
 
-                val mouseMoveAdapter = MouseMoveAdapter(tooltip)
+                val mouseMoveAdapter = MouseMoveAdapter(mainMap)
                 mainMap.addMouseMotionListener(mouseMoveAdapter)
                 mainMap.addMouseListener(
                     MouseClickAdapter(
                         onClick = {
-                            tooltip.isVisible = false
+                            mouseMoveAdapter.hideTooltip()
 //                            Log.d("", "saved center=$centerPositionState zoom=$zoomState")
                             onMarkerClick(it)
                         }
