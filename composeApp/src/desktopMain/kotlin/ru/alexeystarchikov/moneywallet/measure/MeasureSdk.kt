@@ -246,8 +246,7 @@ internal object MeasureSdk {
             appExit = ApplicationExitData(
                 reason = "REASON_USER_REQUESTED",
                 importance = "IMPORTANCE_FOREGROUND",
-                processName = ProcessHandle.current().info().arguments()
-                    .get().lastOrNull() ?: "unknown",
+                processName = Thread.currentThread().name, //ProcessHandle.current().info().arguments().get().lastOrNull() ?: "unknown",
                 pid = ProcessHandle.current().pid().toString(),
                 timestamp = Clock.System.now().toEpochMilliseconds().toString()
             ),
