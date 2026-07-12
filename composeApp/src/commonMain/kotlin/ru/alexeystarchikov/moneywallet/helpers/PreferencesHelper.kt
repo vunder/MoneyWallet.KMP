@@ -81,7 +81,7 @@ object PreferencesHelper {
             }
         }
         // Removing review data
-        dashboardStorage.reset()
+        dashboardStorage.reset(skipUpdate = true)
     }
 
     private suspend fun restoreCustomReports(

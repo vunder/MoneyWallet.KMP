@@ -3,9 +3,11 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.application
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
+import androidx.room3.concurrent.AtomicBoolean
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessor
@@ -21,8 +23,11 @@ class DashboardTotalsStorageImpl(
     private val dashboardTotalsAccessorFactory: DashboardTotalsAccessorFactory
 ) : DashboardTotalsStorage {
     private val _storage = dataStoreFactory.create("dashboard_totals")
+    private val _skipUpdate = AtomicBoolean(false)
 
-    override suspend fun reset() {
+    override suspend fun reset(skipUpdate: Boolean) {
+        if (skipUpdate)
+            _skipUpdate.compareAndSet(false, true)
         _storage.edit {
             it.clear()
         }
@@ -53,23 +58,32 @@ class DashboardTotalsStorageImpl(
     }
 
     override val data: Flow<DashboardValues?>
-        get() = _storage.data.map {
-            if (!it.contains(DashboardTotalsAccessor.TOTAL_KEY))
-                null
-            else
-                DashboardValues(
-                    it.valueOrZero(DashboardTotalsAccessor.DAILY_INCOME_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.DAILY_EXPENSE_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.WEEKLY_INCOME_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.WEEKLY_EXPENSE_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.MONTHLY_INCOME_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.MONTHLY_EXPENSE_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.YEARLY_INCOME_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.YEARLY_EXPENSE_KEY),
-                    it.valueOrZero(DashboardTotalsAccessor.TOTAL_KEY),
-                    isNew = !it.contains(DashboardTotalsAccessor.CHANGES_KEY)
-                )
-        }
+        get() = _storage.data
+            .filter {
+                if (_skipUpdate.get()) {
+                    _skipUpdate.compareAndSet(false, true)
+                    false
+                } else {
+                    true
+                }
+            }
+            .map {
+                if (!it.contains(DashboardTotalsAccessor.TOTAL_KEY))
+                    null
+                else
+                    DashboardValues(
+                        it.valueOrZero(DashboardTotalsAccessor.DAILY_INCOME_KEY),
+                        it.valueOrZero(DashboardTotalsAccessor.DAILY_EXPENSE_KEY),
+                        it.valueOrZero(DashboardTotalsAccessor.WEEKLY_INCOME_KEY),
+                        it.valueOrZero(DashboardTotalsAccessor.WEEKLY_EXPENSE_KEY),
+                        it.valueOrZero(DashboardTotalsAccessor.MONTHLY_INCOME_KEY),
+                        it.valueOrZero(DashboardTotalsAccessor.MONTHLY_EXPENSE_KEY),
+                        it.valueOrZero(DashboardTotalsAccessor.YEARLY_INCOME_KEY),
+                        it.valueOrZero(DashboardTotalsAccessor.YEARLY_EXPENSE_KEY),
+                        it.valueOrZero(DashboardTotalsAccessor.TOTAL_KEY),
+                        isNew = !it.contains(DashboardTotalsAccessor.CHANGES_KEY)
+                    )
+            }
 
     private fun Preferences.valueOrZero(key: Preferences.Key<String>): BigDecimal {
         val value = this[key]
