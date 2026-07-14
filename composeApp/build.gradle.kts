@@ -93,7 +93,7 @@ kotlin {
             }
         }
 //        iosTarget.compilations {
-//            val main by getting {
+//            val main = getByName("main") {
 ////                cinterops.create("cinterop")
 //            }
 //        }
@@ -112,7 +112,7 @@ kotlin {
     // mingwX64() - windows
 
     sourceSets {
-        val desktopMain by getting
+        val desktopMain = getByName("desktopMain")
 
         androidMain.dependencies {
             implementation(libs.android.material)
@@ -270,10 +270,10 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", appFullVersion)
         buildConfigField(FieldSpec.Type.INT, "VERSION_CODE", appVersionCode.toString())
 
-        val fnsClientSecret = project.properties["FnsClientSecret"] as? String
-        val yandexClientId = project.properties["YANDEX_CLIENT_ID"] as? String
-        val yandexClientSecret = project.properties["YANDEX_CLIENT_SECRET"] as? String
-        val msalClientId = project.properties["MSAL_CLIENT_ID"] as? String
+        val fnsClientSecret = project.property("FnsClientSecret") as? String
+        val yandexClientId = project.property("YANDEX_CLIENT_ID") as? String
+        val yandexClientSecret = project.property("YANDEX_CLIENT_SECRET") as? String
+        val msalClientId = project.property("MSAL_CLIENT_ID") as? String
 
         buildConfigField(FieldSpec.Type.STRING, "ShortVersion", appVersion)
         buildConfigField(FieldSpec.Type.STRING, "FullVersion", appFullVersion)
@@ -293,11 +293,11 @@ buildkonfig {
     targetConfigs {
 //        this name should be the same as target names you specified
         create("android") {
-            val appleServicesId = project.properties["APPLE_SERVICES_ID"] as? String ?: ""
-            val appleTeamId = project.properties["APPLE_TEAM_ID"] as? String ?: ""
-            val appleKeyId = project.properties["APPLE_KEY_ID"] as? String ?: ""
-            val applePrivateKey = project.properties["APPLE_PRIVATE_KEY"] as? String ?: ""
-            val appleRelayUrl = project.properties["APPLE_RELAY_URL"] as? String ?: ""
+            val appleServicesId = project.property("APPLE_SERVICES_ID") as? String ?: ""
+            val appleTeamId = project.property("APPLE_TEAM_ID") as? String ?: ""
+            val appleKeyId = project.property("APPLE_KEY_ID") as? String ?: ""
+            val applePrivateKey = project.property("APPLE_PRIVATE_KEY") as? String ?: ""
+            val appleRelayUrl = project.property("APPLE_RELAY_URL") as? String ?: ""
 
             buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)
@@ -306,17 +306,17 @@ buildkonfig {
             buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
         }
         create("desktop") {
-            val url = project.properties.getOrDefault("MEASURE_API_URL", "") as String
-            val key = project.properties.getOrDefault("MEASURE_DESKTOP_KEY", "") as String
+            val url = project.property("MEASURE_API_URL") as? String ?: ""
+            val key = project.property("MEASURE_DESKTOP_KEY") as? String ?: ""
             buildConfigField(FieldSpec.Type.STRING, "MEASURE_URL", url)
             buildConfigField(FieldSpec.Type.STRING, "MEASURE_KEY", key)
 
-            val appleServicesId = project.properties["APPLE_SERVICES_ID"] as? String ?: ""
-            val appleTeamId = project.properties["APPLE_TEAM_ID"] as? String ?: ""
-            val appleKeyId = project.properties["APPLE_KEY_ID"] as? String ?: ""
-            val applePrivateKey = project.properties["APPLE_PRIVATE_KEY"] as? String ?: ""
-            val appleCallbackPort = project.properties["APPLE_CALLBACK_PORT"] as? String ?: "38472"
-            val appleRelayUrl = project.properties["APPLE_RELAY_URL"] as? String ?: ""
+            val appleServicesId = project.property("APPLE_SERVICES_ID") as? String ?: ""
+            val appleTeamId = project.property("APPLE_TEAM_ID") as? String ?: ""
+            val appleKeyId = project.property("APPLE_KEY_ID") as? String ?: ""
+            val applePrivateKey = project.property("APPLE_PRIVATE_KEY") as? String ?: ""
+            val appleCallbackPort = project.property("APPLE_CALLBACK_PORT") as? String ?: "38472"
+            val appleRelayUrl = project.property("APPLE_RELAY_URL") as? String ?: ""
 
             buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)

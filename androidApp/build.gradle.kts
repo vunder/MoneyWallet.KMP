@@ -203,7 +203,7 @@ dependencies {
     implementation(libs.android.material)
     implementation(libs.androidx.appcompat)
     implementation(libs.core.ktx)
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.3")
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
     implementation(libs.navigation.compose)
 
