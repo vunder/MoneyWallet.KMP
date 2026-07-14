@@ -489,14 +489,28 @@ Are you sure to restore this backup?</string>
 Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="account_details_no_transactions">no transactions</string>
     <string name="account_details_show_details">Details</string>
+    <string name="account_details_possible_interest">Possible interest</string>
+    <string name="account_details_statement_date">Statement date</string>
+    <string name="account_details_statement_date_balance">Statement balance</string>
+    <string name="account_details_days_to_payback">Days to payment</string>
+    <string name="account_details_grace_period">Grace period (in days)</string>
+    <string name="account_details_grace_period_expiration_date">Grace period date</string>
+    <string name="account_details_statement_debt">Statement debt</string>
+    <string name="account_details_confirmed_balance">Confirmed balance</string>
     <string name="account_details_credit_limit">Credit limit</string>
     <string name="account_details_interest_setup">Setup interest</string>
+    <string name="account_details_interest_after">Interest after</string>
     <string name="account_details_interest_rate">Interest rate</string>
     <string name="account_details_interest_rate_tax">Income tax</string>
     <string name="account_details_interest_pay_day">Pay day</string>
     <string name="account_details_deposit_end_date">Due date of the deposit</string>
     <string name="account_details_description">Description</string>
+    <string name="account_details_exchange_rate">Exchange rate</string>
+    <string name="account_details_exchange_rate_balance">Balance in primary currency</string>
     <string name="account_details_debit_card_overdraft">Overdraft</string>
+    <string name="account_details_debit_card_available_balance">Available balance</string>
+    <string name="account_details_bank_account_interest">Possible interest</string>
+    <string name="account_details_bank_account_interest_tax">Interest tax</string>
 
     <string name="recurring_text">recurring</string>
     <string name="recurring_template">Template</string>

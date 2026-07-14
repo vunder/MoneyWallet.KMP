@@ -478,14 +478,28 @@
 Введенное значение %1$s равно текущему балансу счета "%2$s" %3$s.</string>
     <string name="account_details_no_transactions">нет платежей</string>
     <string name="account_details_show_details">Детали</string>
+    <string name="account_details_possible_interest">Потенциальный доход</string>
+    <string name="account_details_statement_date">Дата выписки</string>
+    <string name="account_details_statement_date_balance">Баланс выписки</string>
+    <string name="account_details_days_to_payback">Дней до выплаты</string>
+    <string name="account_details_grace_period">Льготный период (в днях)</string>
+    <string name="account_details_grace_period_expiration_date">Дата окончания льготного периода</string>
+    <string name="account_details_statement_debt">Долг по выписке</string>
+    <string name="account_details_confirmed_balance">Согласованный баланс</string>
     <string name="account_details_credit_limit">Кредитный лимит</string>
     <string name="account_details_interest_setup">Начисление процентов</string>
+    <string name="account_details_interest_after">Доход через</string>
     <string name="account_details_interest_rate">Процентная ставка</string>
     <string name="account_details_interest_rate_tax">Подоходный налог</string>
     <string name="account_details_interest_pay_day">День выплаты</string>
     <string name="account_details_deposit_end_date">Дата завершения вклада</string>
     <string name="account_details_description">Описание</string>
+    <string name="account_details_exchange_rate">Курс обмена</string>
+    <string name="account_details_exchange_rate_balance">Баланс в основной валюте</string>
     <string name="account_details_debit_card_overdraft">Овердрафт</string>
+    <string name="account_details_debit_card_available_balance">Доступный баланс</string>
+    <string name="account_details_bank_account_interest">Возможный процент на остаток</string>
+    <string name="account_details_bank_account_interest_tax">Налог</string>
 
     <string name="recurring_text">повторение</string>
     <string name="recurring_template">Повторять</string>
