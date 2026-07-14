@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -63,14 +64,14 @@ fun AccountDetailsBottomSheet(
             )
         }
         BottomSheetDivider()
-
         LazyColumn {
             items(items = itemValue.details) {
                 Column(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp)) {
                     val res = Res.allStringResources["account_details_${it.first}"]
 
                     Text(
-                        text = res?.let { stringResource(it) } ?: it.first,
+                        modifier = Modifier.testTag(it.first),
+                        text = res?.let { r -> stringResource(r) } ?: it.first,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
