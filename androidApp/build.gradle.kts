@@ -80,10 +80,10 @@ android {
     }
     signingConfigs {
         create("release") {
-            storeFile = file(project.properties["RELEASE_STORE_FILE"] as String)
-            storePassword = project.properties["RELEASE_STORE_PASSWORD"] as String
-            keyAlias = project.properties["RELEASE_KEY_ALIAS"] as String
-            keyPassword = project.properties["RELEASE_KEY_PASSWORD"] as String
+            storeFile = file(project.property("RELEASE_STORE_FILE") as String)
+            storePassword = project.property("RELEASE_STORE_PASSWORD") as String
+            keyAlias = project.property("RELEASE_KEY_ALIAS") as String
+            keyPassword = project.property("RELEASE_KEY_PASSWORD") as String
 
             enableV2Signing = true
         }
@@ -94,23 +94,23 @@ android {
         create("google") {
             isDefault = true
             dimension = "store"
-            val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
-            val measureApiKey = (project.properties["MEASURE_GOOGLE_API_KEY"] as String).trim()
+            val googleMapsApiKey = project.property("GOOGLE_MAPS_API_KEY") as String
+            val measureApiKey = (project.property("MEASURE_GOOGLE_API_KEY") as String).trim()
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
             resValue("string", "measure_api_key", measureApiKey)
         }
         create("huawei") {
             dimension = "store"
-            val measureApiKey = (project.properties["MEASURE_HUAWEI_API_KEY"] as String).trim()
+            val measureApiKey = (project.property("MEASURE_HUAWEI_API_KEY") as String).trim()
             resValue("string", "measure_api_key", measureApiKey)
         }
         create("rustore") {
             dimension = "store"
-            val googleMapsApiKey = project.properties["GOOGLE_MAPS_API_KEY"] as String
+            val googleMapsApiKey = project.property("GOOGLE_MAPS_API_KEY") as String
             val consoleApplicationId =
-                project.properties["RU_STORE_CONSOLE_APPLICATION_ID"] as String
-            val measureApiKey = (project.properties["MEASURE_RUSTORE_API_KEY"] as String).trim()
+                project.property("RU_STORE_CONSOLE_APPLICATION_ID") as String
+            val measureApiKey = (project.property("MEASURE_RUSTORE_API_KEY") as String).trim()
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
             resValue("string", "CONSOLE_APPLICATION_ID", consoleApplicationId)
@@ -134,7 +134,7 @@ android {
     }
     buildTypes {
         all {
-            val measureApiUrl = project.properties["MEASURE_API_URL"] as String
+            val measureApiUrl = project.property("MEASURE_API_URL") as String
 
             buildConfigField("String", "ShortVersion", "\"$appVersion\"")
             resValue("string", "full_version", appFullVersion)
@@ -178,9 +178,9 @@ android {
     }
 }
 
-val googleImplementation by configurations
-val huaweiImplementation by configurations
-val rustoreImplementation by configurations
+val googleImplementation = configurations.getByName("googleImplementation")
+val huaweiImplementation = configurations.getByName("huaweiImplementation")
+val rustoreImplementation = configurations.getByName("rustoreImplementation")
 
 dependencies {
     implementation(projects.core)
@@ -197,7 +197,6 @@ dependencies {
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
-    implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
 
     implementation(libs.android.material)
