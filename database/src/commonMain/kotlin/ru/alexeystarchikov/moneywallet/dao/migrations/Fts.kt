@@ -25,6 +25,12 @@ object Fts {
     }
 
     fun populateFtsTables(connection: SQLiteConnection) {
+        connection.execSQL("DELETE FROM AccountFts")
+        connection.execSQL("DELETE FROM ReceiverFts")
+        connection.execSQL("DELETE FROM TagFts")
+        connection.execSQL("DELETE FROM CategoryFts")
+        connection.execSQL("DELETE FROM ProjectFts")
+
         connection.execSQL("INSERT INTO AccountFts(id, Name) SELECT AccountID, Name FROM Account")
         connection.execSQL("INSERT INTO ReceiverFts(id, Name) SELECT ReceiverID, Name FROM Receiver")
         connection.execSQL("INSERT INTO TagFts(id, Name) SELECT Id, Name FROM Tags")
@@ -37,6 +43,7 @@ object Fts {
     }
 
     fun populateTransactionFtsTable(connection: SQLiteConnection) {
+        connection.execSQL("DELETE FROM TransactionFts")
         connection.execSQL(
             """
             INSERT INTO TransactionFts(id, text)
