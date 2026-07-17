@@ -19,9 +19,13 @@ import moneywallet.composeapp.generated.resources.baseline_add_24
 import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
+import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.uuid.Uuid
 
 @Composable
 fun AccountsListScreen(
@@ -70,7 +74,63 @@ fun AccountsListScreen(
 private fun PreviewAccountsListScreen() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountsListScreen(
-            accounts = persistentListOf(),
+            accounts = persistentListOf(
+                AccountUiModel.EMPTY,
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Foo",
+                    AccountType.DebitCard,
+                    balance = AccountBalance.ZERO
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Bar",
+                    AccountType.CreditCard,
+                    balance = AccountBalance.ZERO
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Goo",
+                    AccountType.Cash,
+                    balance = AccountBalance.ZERO
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Goo",
+                    AccountType.Cash,
+                    balance = AccountBalance.ZERO
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Goo",
+                    AccountType.Cash,
+                    balance = AccountBalance.ZERO
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Goo",
+                    AccountType.Other,
+                    balance = AccountBalance.ZERO
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Goo",
+                    AccountType.Loan,
+                    balance = AccountBalance.ZERO
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Goo",
+                    AccountType.Credit,
+                    balance = AccountBalance.ZERO
+                ),
+                AccountUiModel.GenericAccountUiModel(
+                    Uuid.new(),
+                    "Goo",
+                    AccountType.Other,
+                    balance = AccountBalance.ZERO
+                ),
+            ),
             onAdd = {},
             onClick = { },
             onLongClick = { }
