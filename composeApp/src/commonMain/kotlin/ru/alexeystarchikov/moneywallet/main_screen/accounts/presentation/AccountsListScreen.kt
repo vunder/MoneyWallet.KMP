@@ -58,7 +58,7 @@ fun AccountsListScreen(
                 val longClickHandler = remember(it.id) { { onLongClick(it) } }
                 AccountItemComponent(
                     modifier = Modifier
-                        .padding(16.dp)
+                        .padding(12.dp)
                         .animateItem(),
                     item = it,
                     onClick = clickHandler,

@@ -38,8 +38,11 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.accounts.presentation.list.AccountItemComponent
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountGroupUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
@@ -122,7 +125,7 @@ fun AccountGroupsContentScreen(
                     AccountItemComponent(
                         modifier = Modifier
                             .animateItem()
-                            .padding(16.dp),
+                            .padding(12.dp),
                         item = it,
                         onClick = clickHandler,
                         onLongClick = longClickHandler
@@ -138,7 +141,42 @@ fun AccountGroupsContentScreen(
 private fun PreviewAccountGroupsContentScreen() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         AccountGroupsContentScreen(
-            groups = persistentListOf(),
+            groups = persistentListOf(
+                AccountGroupUiModel(
+                    Uuid.new(), "Foo", AccountBalance.ZERO, persistentListOf(
+                        AccountUiModel.GenericAccountUiModel(
+                            Uuid.new(),
+                            "Foo",
+                            AccountType.DebitCard,
+                            balance = AccountBalance.ZERO
+                        ),
+                        AccountUiModel.EMPTY,
+                        AccountUiModel.GenericAccountUiModel(
+                            Uuid.new(),
+                            "Bar",
+                            AccountType.CreditCard,
+                            balance = AccountBalance.ZERO
+                        )
+                    )
+                ),
+                AccountGroupUiModel(
+                    Uuid.new(), "Bar", AccountBalance.ZERO, persistentListOf(
+                        AccountUiModel.GenericAccountUiModel(
+                            Uuid.new(),
+                            "Foo",
+                            AccountType.DebitCard,
+                            balance = AccountBalance.ZERO
+                        ),
+                        AccountUiModel.EMPTY,
+                        AccountUiModel.GenericAccountUiModel(
+                            Uuid.new(),
+                            "Bar",
+                            AccountType.CreditCard,
+                            balance = AccountBalance.ZERO
+                        )
+                    )
+                )
+            ),
             onEditClick = {},
             onDeleteClick = {},
             onAccountClick = {},
