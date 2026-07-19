@@ -17,9 +17,12 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,6 +48,7 @@ import moneywallet.composeapp.generated.resources.social_vk
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -64,6 +68,7 @@ fun AppAboutContent(
 ) {
     Scaffold(
         modifier = modifier,
+        snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
         floatingActionButton = {
             FloatingActionButton(onClick = onSendEmail) {
                 Icon(painterResource(Res.drawable.baseline_email_24), "")
@@ -205,23 +210,27 @@ fun AppAboutContent(
 @Preview
 @Composable
 private fun PreviewAppAboutEng() {
-    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
-        AppAboutContent(
-            storeName = "simulator",
-            isRussian = false,
-            onGoBack = {}
-        )
+    CompositionLocalProvider(LocalSnackbarHostState provides remember { SnackbarHostState() }) {
+        AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+            AppAboutContent(
+                storeName = "simulator",
+                isRussian = false,
+                onGoBack = {}
+            )
+        }
     }
 }
 
 @Preview
 @Composable
 private fun PreviewAppAboutRus() {
-    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
-        AppAboutContent(
-            storeName = "simulator",
-            isRussian = true,
-            onGoBack = {}
-        )
+    CompositionLocalProvider(LocalSnackbarHostState provides remember { SnackbarHostState() }) {
+        AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+            AppAboutContent(
+                storeName = "simulator",
+                isRussian = true,
+                onGoBack = {}
+            )
+        }
     }
 }
