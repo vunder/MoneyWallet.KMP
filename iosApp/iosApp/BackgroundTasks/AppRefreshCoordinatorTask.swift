@@ -118,17 +118,21 @@ private func ensureCoordinatorStateInitialized() {
     }
 }
 
-func scheduleAppRefreshCoordinator() {
+func scheduleAppRefreshCoordinator(forceMinimumDelay: Bool = false) {
     migrateLegacyAppRefreshRequestsIfNeeded()
     ensureCoordinatorStateInitialized()
 
-    let dueDates = allDueDates()
-    guard let earliestDueDate = dueDates.min() else {
-        return
-    }
-
     let now = Date()
-    let scheduleAt = max(earliestDueDate, now.addingTimeInterval(minScheduleDelaySeconds))
+    let scheduleAt: Date
+    if forceMinimumDelay {
+        scheduleAt = now.addingTimeInterval(minScheduleDelaySeconds)
+    } else {
+        let dueDates = allDueDates()
+        guard let earliestDueDate = dueDates.min() else {
+            return
+        }
+        scheduleAt = max(earliestDueDate, now.addingTimeInterval(minScheduleDelaySeconds))
+    }
 
     BGTaskScheduler.shared.getPendingTaskRequests { requests in
         let current = requests.first { $0.identifier == appRefreshCoordinatorIdentifier }
@@ -160,28 +164,22 @@ private func handleAppRefreshCoordinator(_ task: BGAppRefreshTask) {
 
     let now = Date()
     var anyFailure = false
-    var scheduledTransactionsPerformedSync = false
+    var executedAnyAction = false
 
     if isDue(scheduledTransactionsDueAtKey, now: now) && !expired {
+        executedAnyAction = true
         let result = IOSBackgroundRunnersKt.runScheduledTransactions()
         let isSuccess = (Int(result) & scheduledTransactionsSuccessMask) != 0
-        scheduledTransactionsPerformedSync = (Int(result) & scheduledTransactionsSyncPerformedMask) != 0
         if isSuccess {
             setDueAt(nextTopOfHour(from: Date()), for: scheduledTransactionsDueAtKey)
         } else {
             anyFailure = true
             setDueAt(Date().addingTimeInterval(failureRetryDelaySeconds), for: scheduledTransactionsDueAtKey)
         }
-    }
-
-    if isDue(periodicSyncDueAtKey, now: now) && !expired {
+    } else if isDue(periodicSyncDueAtKey, now: now) && !expired {
+        executedAnyAction = true
         if IOSSynchronizationStatusProviderKt.isPeriodicSynchronizationEnabled() {
-            let hours: Double
-            if scheduledTransactionsPerformedSync {
-                hours = IOSSynchronizationStatusProviderKt.getPeriodicSynchronizationPeriodHours()
-            } else {
-                hours = IOSSynchronizationStatusProviderKt.runPeriodicSynchronizationIteration()
-            }
+            let hours = IOSSynchronizationStatusProviderKt.runPeriodicSynchronizationIteration()
             if hours > 0 {
                 setDueAt(nextPeriodicSyncDate(from: Date(), hours: hours), for: periodicSyncDueAtKey)
             } else {
@@ -191,18 +189,16 @@ private func handleAppRefreshCoordinator(_ task: BGAppRefreshTask) {
         } else {
             setDueAt(nil, for: periodicSyncDueAtKey)
         }
-    }
-
-    if isDue(backupTokenRefreshDueAtKey, now: now) && !expired {
+    } else if isDue(backupTokenRefreshDueAtKey, now: now) && !expired {
+        executedAnyAction = true
         if IOSBackgroundRunnersKt.runBackupTokenRefresh() {
             setDueAt(Date().addingTimeInterval(3600), for: backupTokenRefreshDueAtKey)
         } else {
             anyFailure = true
             setDueAt(Date().addingTimeInterval(failureRetryDelaySeconds), for: backupTokenRefreshDueAtKey)
         }
-    }
-
-    if isDue(databaseMaintenanceDueAtKey, now: now) && !expired {
+    } else if isDue(databaseMaintenanceDueAtKey, now: now) && !expired {
+        // executedAnyAction = true
         if IOSBackgroundRunnersKt.runDatabaseMaintenance() {
             setDueAt(nextDatabaseMaintenanceDate(from: Date()), for: databaseMaintenanceDueAtKey)
         } else {
@@ -216,7 +212,7 @@ private func handleAppRefreshCoordinator(_ task: BGAppRefreshTask) {
     }
 
     task.setTaskCompleted(success: !anyFailure)
-    scheduleAppRefreshCoordinator()
+    scheduleAppRefreshCoordinator(forceMinimumDelay: executedAnyAction)
 }
 
 func registerAppRefreshCoordinator() {
