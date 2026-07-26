@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,12 +70,10 @@ fun ReportPieChartView(
 //            LIBERTY_COLORS +
 //            PASTEL_COLORS +
 //            Color(51, 181, 229)
-    Column(
+    Box(
         modifier = modifier,
-        verticalArrangement = Arrangement.SpaceBetween
     ) {
         PieChart(
-            modifier = Modifier.weight(1f),
             labelPositionProvider = CircularLabelPositionProvider(
                 labelSpacing = 1.0f,
                 labelPlacement = PieLabelPlacement.External
@@ -121,6 +119,7 @@ fun ReportPieChartView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
+                .align(Alignment.BottomStart)
                 .selectable(
                     selected = showPercent,
                     onClick = { showPercent = !showPercent },
