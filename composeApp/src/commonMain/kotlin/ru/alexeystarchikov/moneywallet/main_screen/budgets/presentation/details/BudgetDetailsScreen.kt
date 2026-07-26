@@ -70,9 +70,9 @@ fun BudgetDetailsScreen(
         BudgetDetailsContent(
             modifier = Modifier.padding(innerPaddings),
             info = info,
-            onPrevPeriod = remember { { viewModel.prevPeriod() } },
+            onPrevPeriod = viewModel::prevPeriod,
             canGoForward = canGoForward,
-            onNextPeriod = remember { { viewModel.nextPeriod() } },
+            onNextPeriod = viewModel::nextPeriod,
             statistics = statistics,
             periodsInfo = periodsInfo,
             transactions = transactions,

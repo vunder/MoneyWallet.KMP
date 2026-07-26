@@ -11,8 +11,8 @@ data class MapMarker(
     val titleText: String,
     val location: LatLng,
 ) : ClusterItem {
-    override fun getPosition(): LatLng = location
-    override fun getTitle(): String = titleText
-    override fun getSnippet(): String? = null
-    override fun getZIndex(): Float? = null
+    override val position: LatLng = location
+    override val title: String = titleText
+    override val snippet: String? = null
+    override val zIndex: Float? = null
 }
