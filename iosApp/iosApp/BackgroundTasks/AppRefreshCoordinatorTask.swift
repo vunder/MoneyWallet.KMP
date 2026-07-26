@@ -77,7 +77,9 @@ private func allDueDates() -> [Date] {
         dueAt(for: backupTokenRefreshDueAtKey),
         dueAt(for: databaseMaintenanceDueAtKey)
     ]
-        .compactMap { $0 }
+        .compactMap {
+            $0
+        }
 }
 
 private func migrateLegacyAppRefreshRequestsIfNeeded() {
