@@ -25,7 +25,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.gestures.GestureConfig
-import io.github.koalaplot.core.line.LinePlot2
+import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
@@ -200,7 +200,7 @@ fun ReportLineChartView(
             independentZoomEnabled = true
         )
     ) {
-        LinePlot2(
+        LinePlot(
             data = list.map {
                 Point(
                     it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),

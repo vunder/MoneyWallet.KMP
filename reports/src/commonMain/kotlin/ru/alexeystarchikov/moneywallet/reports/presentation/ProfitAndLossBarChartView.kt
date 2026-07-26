@@ -26,10 +26,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.bar.DefaultBar
-import io.github.koalaplot.core.bar.VerticalBarPlot2
+import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.line.AreaBaseline
-import io.github.koalaplot.core.line.AreaPlot2
+import io.github.koalaplot.core.line.AreaPlot
 import io.github.koalaplot.core.style.AreaStyle
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -170,7 +170,7 @@ fun ProfitAndLossBarChartView(
                 independentZoomEnabled = true
             )
         ) {
-            VerticalBarPlot2 {
+            VerticalBarPlot {
                 dates.forEachIndexed { dateIndex, date ->
                     item(date, 0f, data[dateIndex].profit.floatValue(false)) { _, _, plotItem ->
                         TooltipBox(
@@ -195,7 +195,7 @@ fun ProfitAndLossBarChartView(
                     }
                 }
             }
-            VerticalBarPlot2 {
+            VerticalBarPlot {
                 dates.forEachIndexed { dateIndex, date ->
                     item(date, 0f, data[dateIndex].loss.floatValue(false)) { _, _, plotItem ->
                         TooltipBox(
@@ -222,7 +222,7 @@ fun ProfitAndLossBarChartView(
             }
 
             val areaData = dates.mapIndexed { index, s -> Point(s, data[index].Value.toFloat()) }
-            AreaPlot2(
+            AreaPlot(
                 data = areaData,
                 lineStyle = LineStyle(
                     brush = SolidColor(DIFF_COLOR),

@@ -23,7 +23,7 @@ import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.StackedVerticalBarPlot
 import io.github.koalaplot.core.bar.verticalSolidBar
-import io.github.koalaplot.core.legend.FlowLegend2
+import io.github.koalaplot.core.legend.FlowLegend
 import io.github.koalaplot.core.legend.LegendLocation
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.AxisContent
@@ -126,7 +126,7 @@ fun ChartContent(
 @OptIn(ExperimentalKoalaPlotApi::class)
 @Composable
 private fun ChartLegend() {
-    FlowLegend2(
+    FlowLegend(
         itemCount = 2,
         symbol = { Symbol(shape = RectangleShape, fillBrush = SolidColor(Colors[it])) },
         label = { Text(stringResource(if (it == 0) Res.string.loan_calculator_interest else Res.string.loan_calculator_principal)) }

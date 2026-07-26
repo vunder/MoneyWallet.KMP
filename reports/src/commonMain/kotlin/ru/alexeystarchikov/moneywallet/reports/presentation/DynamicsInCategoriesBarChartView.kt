@@ -26,7 +26,7 @@ import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.GroupedVerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
-import io.github.koalaplot.core.legend.FlowLegend2
+import io.github.koalaplot.core.legend.FlowLegend
 import io.github.koalaplot.core.legend.LegendLocation
 import io.github.koalaplot.core.style.KoalaPlotTheme
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -77,7 +77,7 @@ fun DynamicsInCategoriesBarChartView(
     ChartLayout(
         modifier = modifier,
         legend = {
-            FlowLegend2(
+            FlowLegend(
                 itemCount = data[0].months.size,
                 symbol = {
                     Symbol(

@@ -28,9 +28,9 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.ChartLayout
 import io.github.koalaplot.core.Symbol
 import io.github.koalaplot.core.gestures.GestureConfig
-import io.github.koalaplot.core.legend.FlowLegend2
+import io.github.koalaplot.core.legend.FlowLegend
 import io.github.koalaplot.core.legend.LegendLocation
-import io.github.koalaplot.core.line.LinePlot2
+import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
@@ -126,59 +126,59 @@ fun AccountBalanceLineChartView(
     val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
     val minimumEndXValue = dates.first() + 10
     Box(modifier = modifier) {
-    ChartLayout(
-        modifier = Modifier.fillMaxSize(),
-        legend = {
-            FlowLegend2(
-                itemCount = data.size,
-                symbol = { Symbol(shape = RectangleShape, fillBrush = SolidColor(colors[it])) },
-                label = { Text(data[it].Title) }
-            )
-        },
-        legendLocation = LegendLocation.BOTTOM
-    ) {
-        XYGraph(
+        ChartLayout(
             modifier = Modifier.fillMaxSize(),
-            xAxisModel = rememberLongLinearAxisModel(
-                dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
-            ),//remember(list) { CategoryAxisModel(dates) },
-            yAxisModel = rememberFloatLinearAxisModel(
-                if (min == max)
-                    min..(min + 1)
-                else
-                    min..max,
-                minorTickCount = 0
-            ),
-            xAxisContent = AxisContent(
-                labels = {
-                    val text = dateFormat.format(
-                        Instant.fromEpochMilliseconds(it)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
-                    )
-                    Text(
-                        text,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 2.dp),
-                        textAlign = TextAlign.Center
-                    )
-                },
-                title = {},
-                style = rememberAxisStyle()
-            ),
-            yAxisContent = AxisContent(
-                labels = {
-                    val text = HumanReadable.abbreviation(it)
-                    Text(
-                        text,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 2.dp)
-                    )
-                },
-                title = {},
-                style = rememberAxisStyle()
-            ),
+            legend = {
+                FlowLegend(
+                    itemCount = data.size,
+                    symbol = { Symbol(shape = RectangleShape, fillBrush = SolidColor(colors[it])) },
+                    label = { Text(data[it].Title) }
+                )
+            },
+            legendLocation = LegendLocation.BOTTOM
+        ) {
+            XYGraph(
+                modifier = Modifier.fillMaxSize(),
+                xAxisModel = rememberLongLinearAxisModel(
+                    dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
+                ),//remember(list) { CategoryAxisModel(dates) },
+                yAxisModel = rememberFloatLinearAxisModel(
+                    if (min == max)
+                        min..(min + 1)
+                    else
+                        min..max,
+                    minorTickCount = 0
+                ),
+                xAxisContent = AxisContent(
+                    labels = {
+                        val text = dateFormat.format(
+                            Instant.fromEpochMilliseconds(it)
+                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                        )
+                        Text(
+                            text,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp),
+                            textAlign = TextAlign.Center
+                        )
+                    },
+                    title = {},
+                    style = rememberAxisStyle()
+                ),
+                yAxisContent = AxisContent(
+                    labels = {
+                        val text = HumanReadable.abbreviation(it)
+                        Text(
+                            text,
+                            color = MaterialTheme.colorScheme.onBackground,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(top = 2.dp)
+                        )
+                    },
+                    title = {},
+                    style = rememberAxisStyle()
+                ),
 //            xAxisLabels = {
 //                dateFormat.format(
 //                    Instant.fromEpochMilliseconds(it)
@@ -187,85 +187,85 @@ fun AccountBalanceLineChartView(
 //            },
 //            xAxisTitle = null,
 //            yAxisLabels = { HumanReadable.abbreviation(it) },
-            gestureConfig = GestureConfig(
-                panXEnabled = true,
-                panYEnabled = true,
-                zoomXEnabled = true,
-                zoomYEnabled = true,
-                independentZoomEnabled = true
-            )
-        ) {
-            data.forEachIndexed { index, account ->
-                LinePlot2(
-                    data = account.data.map { item ->
-                        Point(
-                            item.Date.toInstant(TimeZone.currentSystemDefault())
-                                .toEpochMilliseconds(),
-                            item.Value.toFloat()
-                        )
-                    },
-                    lineStyle = LineStyle(
-                        brush = SolidColor(colors[index % colors.size]),
-                        strokeWidth = 3.dp,
-                        pathEffect = PathEffect.cornerPathEffect(30f)
-                    ),
-                    symbol = {
-                        Box(Modifier.drawBehind {
-                            drawCircle(
-                                color = colors[index % colors.size],
-                                radius = 10f,
-                                alpha = 0.4f
+                gestureConfig = GestureConfig(
+                    panXEnabled = true,
+                    panYEnabled = true,
+                    zoomXEnabled = true,
+                    zoomYEnabled = true,
+                    independentZoomEnabled = true
+                )
+            ) {
+                data.forEachIndexed { index, account ->
+                    LinePlot(
+                        data = account.data.map { item ->
+                            Point(
+                                item.Date.toInstant(TimeZone.currentSystemDefault())
+                                    .toEpochMilliseconds(),
+                                item.Value.toFloat()
                             )
-                        }) {
-                            TooltipBox(
-                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                                    TooltipAnchorPosition.Above
-                                ),
-                                tooltip = {
-                                    PlainTooltip {
-                                        data[index].data.find { x ->
-                                            x.Date.toInstant(TimeZone.currentSystemDefault())
-                                                .toEpochMilliseconds() == it.x
-                                                    && x.amountChangeText.isNotEmpty()
-                                        }?.let { item ->
-                                            Text(
-                                                modifier = Modifier.background(Color.Transparent),
-                                                text = "${item.amountChangeText} (${item.percentageChangeText})",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color =
-                                                    if (item.isPositive)
-                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
-                                                    else
-                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
-                                            )
-                                        }
-                                    }
-                                },
-                                state = rememberTooltipState()
-                            ) {
-                                Text(
-                                    modifier = Modifier
-                                        .padding(bottom = 30.dp),
-                                    text = amount2Text(BigDecimal.fromFloat(it.y)),
-                                    style = MaterialTheme.typography.bodySmall
+                        },
+                        lineStyle = LineStyle(
+                            brush = SolidColor(colors[index % colors.size]),
+                            strokeWidth = 3.dp,
+                            pathEffect = PathEffect.cornerPathEffect(30f)
+                        ),
+                        symbol = {
+                            Box(Modifier.drawBehind {
+                                drawCircle(
+                                    color = colors[index % colors.size],
+                                    radius = 10f,
+                                    alpha = 0.4f
                                 )
+                            }) {
+                                TooltipBox(
+                                    positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                        TooltipAnchorPosition.Above
+                                    ),
+                                    tooltip = {
+                                        PlainTooltip {
+                                            data[index].data.find { x ->
+                                                x.Date.toInstant(TimeZone.currentSystemDefault())
+                                                    .toEpochMilliseconds() == it.x
+                                                        && x.amountChangeText.isNotEmpty()
+                                            }?.let { item ->
+                                                Text(
+                                                    modifier = Modifier.background(Color.Transparent),
+                                                    text = "${item.amountChangeText} (${item.percentageChangeText})",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color =
+                                                        if (item.isPositive)
+                                                            ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                        else
+                                                            ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+                                                )
+                                            }
+                                        }
+                                    },
+                                    state = rememberTooltipState()
+                                ) {
+                                    Text(
+                                        modifier = Modifier
+                                            .padding(bottom = 30.dp),
+                                        text = amount2Text(BigDecimal.fromFloat(it.y)),
+                                        style = MaterialTheme.typography.bodySmall
+                                    )
+                                }
                             }
                         }
-                    }
-                )
+                    )
+                }
             }
         }
-    }
-    if (onExpandLeft != null) {
-        Text(
-            text = "<",
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .clickable(onClick = onExpandLeft)
-                .padding(8.dp),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
+        if (onExpandLeft != null) {
+            Text(
+                text = "<",
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .clickable(onClick = onExpandLeft)
+                    .padding(8.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
