@@ -1,1 +1,1 @@
-V reportu Čisté jmění se nyní zobrazuje trendová čára a můžete otevřít transakce za každé období.
+V reportu Čisté jmění se nyní zobrazuje trendová čára, dlaždice rychlých přehledů a můžete otevřít transakce za každé období.

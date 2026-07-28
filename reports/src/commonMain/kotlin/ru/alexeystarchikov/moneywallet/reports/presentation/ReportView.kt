@@ -2,15 +2,20 @@ package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,6 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.baseline_bar_chart_24
@@ -37,6 +45,7 @@ import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
+import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import kotlin.uuid.Uuid
 
 @Composable
@@ -132,6 +141,42 @@ fun ReportViewScreen(
                 val chartItems by viewModel.items.collectAsState()
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
                 val canExpandLeft by viewModel.canExpandLeft.collectAsState()
+
+                if (reportType == ReportClassType.NetWorth && chartItems.isNotEmpty()) {
+                    val latest = chartItems.last()
+                    val best = chartItems.maxByOrNull { it.Value }
+                    val worst = chartItems.minByOrNull { it.Value }
+                    val change = (latest as? IPercentageChange)
+                        ?.takeIf { it.amountChangeText.isNotEmpty() }
+                    val openTransactions: ((ru.alexeystarchikov.moneywallet.reports.models.ChartItem) -> Unit)? =
+                        if (availableViews.transactionsView) {
+                            { item ->
+                                viewModel.setSelected(item)
+                                onReportTransactionsClick(item.Id)
+                            }
+                        } else {
+                            null
+                        }
+
+                    ReportInsightsRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        currentValue = latest.ValueText,
+                        bestValue = best?.ValueText ?: "--",
+                        worstValue = worst?.ValueText ?: "--",
+                        changeValue =
+                            if (change != null)
+                                "${change.amountChangeText} (${change.percentageChangeText})"
+                            else
+                                "--",
+                        isPositiveChange = change?.isPositive,
+                        onCurrentClick = { openTransactions?.invoke(latest) },
+                        onChangeClick = { openTransactions?.invoke(latest) },
+                        onBestClick = best?.let { { openTransactions?.invoke(it) } },
+                        onWorstClick = worst?.let { { openTransactions?.invoke(it) } }
+                    )
+                }
 
                 val viewModifier = Modifier
                     .fillMaxWidth()
@@ -277,6 +322,89 @@ fun ReportViewScreen(
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ReportInsightsRow(
+    modifier: Modifier,
+    currentValue: String,
+    bestValue: String,
+    worstValue: String,
+    changeValue: String,
+    isPositiveChange: Boolean?,
+    onCurrentClick: (() -> Unit)? = null,
+    onChangeClick: (() -> Unit)? = null,
+    onBestClick: (() -> Unit)? = null,
+    onWorstClick: (() -> Unit)? = null
+) {
+    Row(modifier = modifier) {
+        InsightTile(
+            modifier = Modifier.weight(1f),
+            title = "Now",
+            value = currentValue,
+            onClick = onCurrentClick
+        )
+        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
+        InsightTile(
+            modifier = Modifier.weight(1f),
+            title = "Change",
+            value = changeValue,
+            valueColor =
+                when (isPositiveChange) {
+                    true -> ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                    false -> ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+                    null -> MaterialTheme.colorScheme.onSurface
+                },
+            onClick = onChangeClick
+        )
+        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
+        InsightTile(
+            modifier = Modifier.weight(1f),
+            title = "Best",
+            value = bestValue,
+            onClick = onBestClick
+        )
+        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
+        InsightTile(
+            modifier = Modifier.weight(1f),
+            title = "Worst",
+            value = worstValue,
+            onClick = onWorstClick
+        )
+    }
+}
+
+@Composable
+private fun InsightTile(
+    modifier: Modifier,
+    title: String,
+    value: String,
+    valueColor: Color = MaterialTheme.colorScheme.onSurface,
+    onClick: (() -> Unit)? = null
+) {
+    Surface(
+        modifier =
+            if (onClick != null)
+                modifier.clickable(onClick = onClick)
+            else
+                modifier,
+        tonalElevation = 2.dp,
+        shape = MaterialTheme.shapes.medium
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = value,
+                style = MaterialTheme.typography.bodySmall,
+                color = valueColor,
+                fontWeight = FontWeight.Medium
+            )
         }
     }
 }
