@@ -207,9 +207,7 @@ fun ReportViewScreen(
 
                 if (reportViewPresenter == ReportViewPresenter.PieChartView) {
                     ReportPieChartView(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
+                        modifier = viewModifier,
 //                        title = reportTitle,
                         list = chartItems,
 //                        currency = reportCurrency
