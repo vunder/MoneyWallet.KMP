@@ -66,6 +66,7 @@ fun ReportLineChartView(
 //    title: String,
     list: ImmutableList<ChartItem>,
     amount2Text: (BigDecimal) -> String,
+    showTrendLine: Boolean = false,
     onExpandLeft: (() -> Unit)? = null
 ) {
     if (list.isEmpty())
@@ -141,6 +142,20 @@ fun ReportLineChartView(
 
 //    val color = Color(107, 212, 224)
     val color = remember { generateHueColorPalette(1)[0] }// JOYFUL_COLORS
+    val dataPoints = remember(list) {
+        list.map {
+            Point(
+                it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+                it.Value.toFloat()
+            )
+        }
+    }
+    val trendPoints = remember(showTrendLine, dataPoints) {
+        if (showTrendLine)
+            buildTrendLinePoints(dataPoints)
+        else
+            emptyList()
+    }
     val minimumEndXValue = dates.first() + 10
     Box(modifier = modifier) {
     XYGraph(
@@ -200,13 +215,19 @@ fun ReportLineChartView(
             independentZoomEnabled = true
         )
     ) {
-        LinePlot(
-            data = list.map {
-                Point(
-                    it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
-                    it.Value.toFloat()
+        if (trendPoints.isNotEmpty()) {
+            LinePlot(
+                data = trendPoints,
+                lineStyle = LineStyle(
+                    brush = SolidColor(MaterialTheme.colorScheme.outline),
+                    strokeWidth = 2.dp,
+                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f), 0f)
                 )
-            },
+            )
+        }
+
+        LinePlot(
+            data = dataPoints,
             lineStyle = LineStyle(
                 brush = SolidColor(color),
                 strokeWidth = 3.dp,
@@ -267,6 +288,34 @@ fun ReportLineChartView(
             color = MaterialTheme.colorScheme.primary
         )
     }
+    }
+}
+
+private fun buildTrendLinePoints(points: List<Point<Long, Float>>): List<Point<Long, Float>> {
+    if (points.size < 2)
+        return emptyList()
+
+    val meanX = points.map { it.x.toDouble() }.average()
+    val meanY = points.map { it.y.toDouble() }.average()
+
+    var numerator = 0.0
+    var denominator = 0.0
+    for (point in points) {
+        val dx = point.x - meanX
+        numerator += dx * (point.y - meanY)
+        denominator += dx * dx
+    }
+    if (denominator == 0.0)
+        return emptyList()
+
+    val slope = numerator / denominator
+    val intercept = meanY - slope * meanX
+
+    return points.map {
+        Point(
+            x = it.x,
+            y = (slope * it.x + intercept).toFloat()
+        )
     }
 }
 

@@ -1,1 +1,1 @@
-Net Worth report now lets you open transactions for each period.
+Net Worth report now shows a trend line and lets you open transactions for each period.
