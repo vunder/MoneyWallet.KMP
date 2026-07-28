@@ -6,10 +6,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -18,6 +20,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewMode
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
 import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
 
 @Composable
@@ -58,6 +62,16 @@ fun ReportViewScreen(
 ) {
     val availableViews by viewModel.availableViews.collectAsState()
     val reportType by viewModel.reportType.collectAsState(ReportClassType.None)
+    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+    val showInsightBadges = remember(windowSizeClass) {
+        when (DeviceConfiguration.fromWindowSizeClass(windowSizeClass)) {
+            DeviceConfiguration.DESKTOP,
+            DeviceConfiguration.TABLET_PORTRAIT,
+            DeviceConfiguration.TABLET_LANDSCAPE -> true
+
+            else -> false
+        }
+    }
     var reportViewPresenter by rememberSaveable(availableViews) {
         val viewPresenter = when {
             availableViews.lineView -> ReportViewPresenter.LineChartView
@@ -144,7 +158,7 @@ fun ReportViewScreen(
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
                 val canExpandLeft by viewModel.canExpandLeft.collectAsState()
 
-                if (reportType == ReportClassType.NetWorth && chartItems.isNotEmpty()) {
+                if (showInsightBadges && reportType == ReportClassType.NetWorth && chartItems.isNotEmpty()) {
                     val latest = chartItems.last()
                     val best = chartItems.maxByOrNull { it.Value }
                     val worst = chartItems.minByOrNull { it.Value }
@@ -167,6 +181,12 @@ fun ReportViewScreen(
                         currentValue = latest.ValueText,
                         bestValue = best?.ValueText ?: "--",
                         worstValue = worst?.ValueText ?: "--",
+                        rangeValue =
+                            if (best != null && worst != null)
+                                best.Value.subtract(worst.Value).abs()
+                                    .formatWith(currentPlatform, reportCurrency, true)
+                            else
+                                "--",
                         changeValue =
                             if (change != null)
                                 "${change.amountChangeText} (${change.percentageChangeText})"
@@ -334,6 +354,7 @@ private fun ReportInsightsRow(
     currentValue: String,
     bestValue: String,
     worstValue: String,
+    rangeValue: String,
     changeValue: String,
     isPositiveChange: Boolean?,
     onCurrentClick: (() -> Unit)? = null,
@@ -341,16 +362,18 @@ private fun ReportInsightsRow(
     onBestClick: (() -> Unit)? = null,
     onWorstClick: (() -> Unit)? = null
 ) {
-    Row(modifier = modifier) {
+    Row(
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
         InsightTile(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.width(136.dp),
             title = "Now",
             value = currentValue,
             onClick = onCurrentClick
         )
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
         InsightTile(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.width(170.dp),
             title = "Change",
             value = changeValue,
             valueColor =
@@ -361,19 +384,22 @@ private fun ReportInsightsRow(
                 },
             onClick = onChangeClick
         )
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
         InsightTile(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.width(136.dp),
             title = "Best",
             value = bestValue,
             onClick = onBestClick
         )
-        androidx.compose.foundation.layout.Spacer(modifier = Modifier.width(8.dp))
         InsightTile(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.width(136.dp),
             title = "Worst",
             value = worstValue,
             onClick = onWorstClick
+        )
+        InsightTile(
+            modifier = Modifier.width(136.dp),
+            title = "Range",
+            value = rangeValue
         )
     }
 }
