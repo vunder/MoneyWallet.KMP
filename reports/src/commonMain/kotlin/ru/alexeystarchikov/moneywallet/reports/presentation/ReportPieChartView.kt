@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,11 +19,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import io.github.koalaplot.core.pie.BezierLabelConnector
-import io.github.koalaplot.core.pie.CircularLabelPositionProvider
 import io.github.koalaplot.core.pie.DefaultSlice
 import io.github.koalaplot.core.pie.PieChart
-import io.github.koalaplot.core.pie.PieLabelPlacement
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
 import moneywallet.reports.generated.resources.Res
@@ -70,56 +67,47 @@ fun ReportPieChartView(
 //            LIBERTY_COLORS +
 //            PASTEL_COLORS +
 //            Color(51, 181, 229)
-    Box(
+
+    Column(
         modifier = modifier,
+        verticalArrangement = Arrangement.SpaceBetween
     ) {
         PieChart(
-            labelPositionProvider = CircularLabelPositionProvider(
-                labelSpacing = 1.0f,
-                labelPlacement = PieLabelPlacement.External
-            ),
-            holeSize = 0.58f,
-            holeContent = {},
-        ) {
-            data.map { it.Value.abs().toFloat() }.forEachIndexed { index, f ->
-                item(
-                    value = f,
-                    label = {
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text =
-                                    if (showPercent)
-                                        currentPlatform.formatNumber(
-                                            data[index].Value.divide(total).abs().toFloat() * 100
-                                        ) + "%"
-                                    else
-                                        data[index].ValueText,
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                            Text(
-                                text = data[index].Title,
-                                style = MaterialTheme.typography.titleMedium
-                            )
-                        }
+            modifier = Modifier.weight(1f),
+            values = data.map { it.Value.abs().toFloat() },
+            label = { i ->
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        text =
+                            if (showPercent)
+                                currentPlatform.formatNumber(
+                                    data[i].Value.divide(total).abs().toFloat() * 100
+                                ) + "%"
+                            else
+                                data[i].ValueText,
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
+                }
+            },
+            slice = { index ->
+                DefaultSlice(
+                    color = colors[index % colors.size],
+                    hoverExpandFactor = 1.1f,
+                    hoverElement = {
+                        Text(data[index].ValueText)
                     },
-                    connector = { BezierLabelConnector(connectorColor = colors[index]) },
-                    slice = {
-                        DefaultSlice(
-                            color = colors[index % colors.size],
-                            hoverExpandFactor = 1.1f,
-                            antiAlias = true,
-                            clickable = false,
-                            onClick = { onItemClick(data[index]) }
-                        )
-                    },
+                    clickable = false,
+                    onClick = { onItemClick(data[index]) }
                 )
-            }
-        }
+            },
+            holeSize = 0.58f,
+//            holeContent = {},
+        )
 
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .align(Alignment.BottomStart)
                 .selectable(
                     selected = showPercent,
                     onClick = { showPercent = !showPercent },
