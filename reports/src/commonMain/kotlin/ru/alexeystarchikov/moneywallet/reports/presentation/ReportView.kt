@@ -47,10 +47,16 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
+import ru.alexeystarchikov.moneywallet.extensions.zero
+import ru.alexeystarchikov.moneywallet.helpers.format
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
+import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
+import ru.alexeystarchikov.moneywallet.reports.models.ProfitAndLossChartItem
 import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
 
@@ -157,6 +163,15 @@ fun ReportViewScreen(
                 val chartItems by viewModel.items.collectAsState()
                 val reportCurrency by viewModel.reportCurrency.collectAsState()
                 val canExpandLeft by viewModel.canExpandLeft.collectAsState()
+                val openTransactions: ((ChartItem) -> Unit)? =
+                    if (availableViews.transactionsView) {
+                        { item ->
+                            viewModel.setSelected(item)
+                            onReportTransactionsClick(item.Id)
+                        }
+                    } else {
+                        null
+                    }
 
                 if (showInsightBadges && reportType == ReportClassType.NetWorth && chartItems.isNotEmpty()) {
                     val latest = chartItems.last()
@@ -164,15 +179,6 @@ fun ReportViewScreen(
                     val worst = chartItems.minByOrNull { it.Value }
                     val change = (latest as? IPercentageChange)
                         ?.takeIf { it.amountChangeText.isNotEmpty() }
-                    val openTransactions: ((ru.alexeystarchikov.moneywallet.reports.models.ChartItem) -> Unit)? =
-                        if (availableViews.transactionsView) {
-                            { item ->
-                                viewModel.setSelected(item)
-                                onReportTransactionsClick(item.Id)
-                            }
-                        } else {
-                            null
-                        }
 
                     ReportInsightsRow(
                         modifier = Modifier
@@ -195,6 +201,87 @@ fun ReportViewScreen(
                         isPositiveChange = change?.isPositive,
                         onCurrentClick = { openTransactions?.invoke(latest) },
                         onChangeClick = { openTransactions?.invoke(latest) },
+                        onBestClick = best?.let { { openTransactions?.invoke(it) } },
+                        onWorstClick = worst?.let { { openTransactions?.invoke(it) } }
+                    )
+                }
+
+                if (showInsightBadges && reportType == ReportClassType.ProfitAndLoss && chartItems.isNotEmpty()) {
+                    val items = chartItems.map { it as ProfitAndLossChartItem }
+                    val latest = items.last()
+                    val previous = items.getOrNull(items.lastIndex - 1)
+                    val best = items.maxByOrNull { it.Value }
+                    val worst = items.minByOrNull { it.Value }
+
+                    var totalIncome = BigDecimal.zero()
+                    var totalNet = BigDecimal.zero()
+                    for (item in items) {
+                        totalIncome += item.profit
+                        totalNet += item.Value
+                    }
+
+                    val compareValue: String
+                    val comparePositive: Boolean?
+                    if (previous != null) {
+                        val delta = latest.Value.subtract(previous.Value)
+                        val sign =
+                            when {
+                                delta > BigDecimal.ZERO -> "+"
+                                delta < BigDecimal.ZERO -> "-"
+                                else -> ""
+                            }
+                        val deltaText = sign + delta.abs().formatWith(currentPlatform, reportCurrency, true)
+                        val percentText =
+                            if (previous.Value.isZero()) {
+                                "--"
+                            } else {
+                                sign + delta.abs()
+                                    .divide(previous.Value.abs(), BigDecimalTypeConverter.DECIMAL_MODE)
+                                    .multiply(BigDecimal.fromInt(100))
+                                    .toDouble()
+                                    .format(1) + "%"
+                            }
+                        compareValue =
+                            if (percentText == "--")
+                                deltaText
+                            else
+                                "$deltaText ($percentText)"
+                        comparePositive =
+                            when {
+                                delta > BigDecimal.ZERO -> true
+                                delta < BigDecimal.ZERO -> false
+                                else -> null
+                            }
+                    } else {
+                        compareValue = "--"
+                        comparePositive = null
+                    }
+
+                    ProfitAndLossInsightsRow(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 8.dp),
+                        netValue = latest.ValueText,
+                        incomeValue = latest.profitText,
+                        expenseValue = latest.lossText,
+                        compareValue = compareValue,
+                        savingsRateValue =
+                            if (totalIncome.isZero()) {
+                                "--"
+                            } else {
+                                val rate = totalNet.divide(totalIncome, BigDecimalTypeConverter.DECIMAL_MODE)
+                                    .multiply(BigDecimal.fromInt(100))
+                                val sign = if (rate >= BigDecimal.ZERO) "+" else "-"
+                                sign + rate.abs().toDouble().format(1) + "%"
+                            },
+                        bestValue = best?.ValueText ?: "--",
+                        worstValue = worst?.ValueText ?: "--",
+                        netPositive = latest.Value >= BigDecimal.ZERO,
+                        comparePositive = comparePositive,
+                        onNetClick = { openTransactions?.invoke(latest) },
+                        onIncomeClick = { openTransactions?.invoke(latest) },
+                        onExpenseClick = { openTransactions?.invoke(latest) },
+                        onCompareClick = { openTransactions?.invoke(latest) },
                         onBestClick = best?.let { { openTransactions?.invoke(it) } },
                         onWorstClick = worst?.let { { openTransactions?.invoke(it) } }
                     )
@@ -345,6 +432,86 @@ fun ReportViewScreen(
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun ProfitAndLossInsightsRow(
+    modifier: Modifier,
+    netValue: String,
+    incomeValue: String,
+    expenseValue: String,
+    compareValue: String,
+    savingsRateValue: String,
+    bestValue: String,
+    worstValue: String,
+    netPositive: Boolean,
+    comparePositive: Boolean?,
+    onNetClick: (() -> Unit)? = null,
+    onIncomeClick: (() -> Unit)? = null,
+    onExpenseClick: (() -> Unit)? = null,
+    onCompareClick: (() -> Unit)? = null,
+    onBestClick: (() -> Unit)? = null,
+    onWorstClick: (() -> Unit)? = null
+) {
+    Row(
+        modifier = modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        InsightTile(
+            modifier = Modifier.width(136.dp),
+            title = "Net",
+            value = netValue,
+            valueColor =
+                if (netPositive)
+                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                else
+                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+            onClick = onNetClick
+        )
+        InsightTile(
+            modifier = Modifier.width(136.dp),
+            title = "Income",
+            value = incomeValue,
+            valueColor = ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor,
+            onClick = onIncomeClick
+        )
+        InsightTile(
+            modifier = Modifier.width(136.dp),
+            title = "Expense",
+            value = expenseValue,
+            valueColor = ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
+            onClick = onExpenseClick
+        )
+        InsightTile(
+            modifier = Modifier.width(170.dp),
+            title = "vs Prev",
+            value = compareValue,
+            valueColor =
+                when (comparePositive) {
+                    true -> ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                    false -> ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+                    null -> MaterialTheme.colorScheme.onSurface
+                },
+            onClick = onCompareClick
+        )
+        InsightTile(
+            modifier = Modifier.width(136.dp),
+            title = "Savings",
+            value = savingsRateValue
+        )
+        InsightTile(
+            modifier = Modifier.width(136.dp),
+            title = "Best",
+            value = bestValue,
+            onClick = onBestClick
+        )
+        InsightTile(
+            modifier = Modifier.width(136.dp),
+            title = "Worst",
+            value = worstValue,
+            onClick = onWorstClick
+        )
     }
 }
 

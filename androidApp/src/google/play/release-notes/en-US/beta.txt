@@ -1,1 +1,2 @@
-Net Worth report now shows a trend line, quick insight tiles, and lets you open transactions for each period.
+Net Worth report now shows a trend line and insight badges.
+Profit & Loss report now includes insight badges with "vs previous period" comparison and quick transaction drill-down.
