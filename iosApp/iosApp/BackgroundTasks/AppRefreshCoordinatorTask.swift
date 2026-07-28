@@ -27,6 +27,10 @@ private func dueAt(for key: String) -> Date? {
     return Date(timeIntervalSince1970: timestamp)
 }
 
+private func noDue(for key: String) -> Bool {
+    return dueAt(for: key) == nil
+}
+
 private func setDueAt(_ date: Date?, for key: String) {
     if let date {
         UserDefaults.standard.set(date.timeIntervalSince1970, forKey: key)
@@ -113,6 +117,8 @@ private func ensureCoordinatorStateInitialized() {
     if IOSSynchronizationStatusProviderKt.isPeriodicSynchronizationEnabled() {
         if dueAt(for: periodicSyncDueAtKey) == nil {
             let hours = IOSSynchronizationStatusProviderKt.getPeriodicSynchronizationPeriodHours()
+            UserDefaults.standard.set(true, forKey: "sync_enabled")
+            UserDefaults.standard.set(hours, forKey: "sync_hours")
             setDueAt(nextPeriodicSyncDate(from: now, hours: hours), for: periodicSyncDueAtKey)
         }
     } else {
@@ -227,8 +233,6 @@ func registerAppRefreshCoordinator() {
         }
         handleAppRefreshCoordinator(task)
     }
-
-    scheduleAppRefreshCoordinator()
 }
 
 func markScheduledTransactionsDue() {
@@ -247,8 +251,10 @@ func clearPeriodicSyncDue() {
 }
 
 func markBackupTokenRefreshDue() {
-    setDueAt(Date().addingTimeInterval(3600), for: backupTokenRefreshDueAtKey)
-    scheduleAppRefreshCoordinator()
+    if (noDue(for: backupTokenRefreshDueAtKey)) {
+        setDueAt(Date().addingTimeInterval(3600), for: backupTokenRefreshDueAtKey)
+        scheduleAppRefreshCoordinator()
+    }
 }
 
 func clearBackupTokenRefreshDue() {
@@ -257,8 +263,10 @@ func clearBackupTokenRefreshDue() {
 }
 
 func markDatabaseMaintenanceDue() {
-    setDueAt(nextDatabaseMaintenanceDate(from: Date()), for: databaseMaintenanceDueAtKey)
-    scheduleAppRefreshCoordinator()
+    if (noDue(for: databaseMaintenanceDueAtKey)) {
+        setDueAt(nextDatabaseMaintenanceDate(from: Date()), for: databaseMaintenanceDueAtKey)
+        scheduleAppRefreshCoordinator()
+    }
 }
 
 func clearDatabaseMaintenanceDue() {
