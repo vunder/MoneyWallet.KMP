@@ -162,6 +162,7 @@ fun ReportViewScreen(
 //                            title = reportTitle,
                             list = chartItems,
                             amount2Text = amountFormatFunction,
+                            showTrendLine = reportType == ReportClassType.NetWorth,
                             onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
                         )
                     }
