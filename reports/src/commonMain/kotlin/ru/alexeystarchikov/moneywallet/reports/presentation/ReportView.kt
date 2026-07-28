@@ -2,23 +2,15 @@ package ru.alexeystarchikov.moneywallet.reports.presentation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
@@ -29,10 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.Alignment
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.baseline_bar_chart_24
@@ -430,189 +419,6 @@ fun ReportViewScreen(
                         }
                     }
                 }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ProfitAndLossInsightsRow(
-    modifier: Modifier,
-    netValue: String,
-    incomeValue: String,
-    expenseValue: String,
-    compareValue: String,
-    savingsRateValue: String,
-    bestValue: String,
-    worstValue: String,
-    netPositive: Boolean,
-    comparePositive: Boolean?,
-    onNetClick: (() -> Unit)? = null,
-    onIncomeClick: (() -> Unit)? = null,
-    onExpenseClick: (() -> Unit)? = null,
-    onCompareClick: (() -> Unit)? = null,
-    onBestClick: (() -> Unit)? = null,
-    onWorstClick: (() -> Unit)? = null
-) {
-    Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Net",
-            value = netValue,
-            valueColor =
-                if (netPositive)
-                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
-                else
-                    ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
-            onClick = onNetClick
-        )
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Income",
-            value = incomeValue,
-            valueColor = ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor,
-            onClick = onIncomeClick
-        )
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Expense",
-            value = expenseValue,
-            valueColor = ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor,
-            onClick = onExpenseClick
-        )
-        InsightTile(
-            modifier = Modifier.width(170.dp),
-            title = "vs Prev",
-            value = compareValue,
-            valueColor =
-                when (comparePositive) {
-                    true -> ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
-                    false -> ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
-                    null -> MaterialTheme.colorScheme.onSurface
-                },
-            onClick = onCompareClick
-        )
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Savings",
-            value = savingsRateValue
-        )
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Best",
-            value = bestValue,
-            onClick = onBestClick
-        )
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Worst",
-            value = worstValue,
-            onClick = onWorstClick
-        )
-    }
-}
-
-@Composable
-private fun ReportInsightsRow(
-    modifier: Modifier,
-    currentValue: String,
-    bestValue: String,
-    worstValue: String,
-    rangeValue: String,
-    changeValue: String,
-    isPositiveChange: Boolean?,
-    onCurrentClick: (() -> Unit)? = null,
-    onChangeClick: (() -> Unit)? = null,
-    onBestClick: (() -> Unit)? = null,
-    onWorstClick: (() -> Unit)? = null
-) {
-    Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Now",
-            value = currentValue,
-            onClick = onCurrentClick
-        )
-        InsightTile(
-            modifier = Modifier.width(170.dp),
-            title = "Change",
-            value = changeValue,
-            valueColor =
-                when (isPositiveChange) {
-                    true -> ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
-                    false -> ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
-                    null -> MaterialTheme.colorScheme.onSurface
-                },
-            onClick = onChangeClick
-        )
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Best",
-            value = bestValue,
-            onClick = onBestClick
-        )
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Worst",
-            value = worstValue,
-            onClick = onWorstClick
-        )
-        InsightTile(
-            modifier = Modifier.width(136.dp),
-            title = "Range",
-            value = rangeValue
-        )
-    }
-}
-
-@Composable
-private fun InsightTile(
-    modifier: Modifier,
-    title: String,
-    value: String,
-    valueColor: Color = MaterialTheme.colorScheme.onSurface,
-    onClick: (() -> Unit)? = null
-) {
-    Surface(
-        modifier =
-            if (onClick != null)
-                modifier.clickable(onClick = onClick)
-            else
-                modifier,
-        tonalElevation = 2.dp,
-        shape = MaterialTheme.shapes.medium
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = value,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = valueColor,
-                    fontWeight = FontWeight.Medium
-                )
-            }
-            if (onClick != null) {
-                Text(
-                    text = "›",
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 6.dp)
-                )
             }
         }
     }
