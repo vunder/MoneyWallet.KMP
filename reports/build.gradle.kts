@@ -94,6 +94,8 @@ kotlin {
                 implementation(libs.androidx.glance.appwidget)
                 implementation(libs.androidx.appcompat)
                 implementation(libs.androidx.activity.compose)
+                // Required by Android Studio Compose Preview runtime (ComposeViewAdapter)
+                implementation(libs.androidx.compose.ui.tooling)
             }
         }
     }

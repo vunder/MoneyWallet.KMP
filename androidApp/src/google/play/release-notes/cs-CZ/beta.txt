@@ -1,1 +1,2 @@
-V reportu Čisté jmění se nyní zobrazuje trendová čára a můžete otevřít transakce za každé období.
+Report Síťová hodnota nyní zobrazuje trendovou čáru a dlaždice přehledů.
+Report Přehled zisků a ztrát nově obsahuje dlaždice přehledů se srovnáním s předchozím obdobím a rychlým přechodem na transakce.
