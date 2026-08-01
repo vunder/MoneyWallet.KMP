@@ -9,7 +9,8 @@ package ru.alexeystarchikov.moneywallet.helpers
  */
 fun buildFtsQuery(input: String): String? {
     val tokens = input
-        .replace(Regex("""["*^()+\-:{}]"""), "")
+        .replace(Regex("""['"]"""), "")
+        .replace(Regex("""[*^()+\-:{}]"""), " ")
         .trim()
         .split(Regex("""\s+"""))
         .filter { it.isNotEmpty() }

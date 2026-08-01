@@ -11,8 +11,8 @@ producing `foo* bar*`, not `foobar*` (which matches nothing).
 
 **Status:** ready-for-agent
 
-- [ ] `buildFtsQuery` replaces FTS-special characters with spaces instead of stripping them
-- [ ] Single quotes are stripped without space replacement (exception to the rule above)
-- [ ] Double quotes are stripped (they will become meaningful in ticket 02)
-- [ ] Unit tests added covering: basic unquoted tokens, special character replacement, single quote
+- [x] `buildFtsQuery` replaces FTS-special characters with spaces instead of stripping them
+- [x] Single quotes are stripped without space replacement (exception to the rule above)
+- [x] Double quotes are stripped (they will become meaningful in ticket 02)
+- [x] Unit tests added covering: basic unquoted tokens, special character replacement, single quote
   stripping, blank/empty input returning null, Cyrillic unquoted tokens
