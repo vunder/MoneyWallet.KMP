@@ -12,13 +12,13 @@ phrases are stripped without space. FTS-special characters inside phrases are re
 
 **Status:** ready-for-agent
 
-- [ ] `buildFtsQuery` parses double-quoted segments as FTS5 phrase literals (no `*` suffix)
-- [ ] Mixed queries work: `"My Project" foo` → `"My Project" foo*`
-- [ ] Multiple quoted phrases work: `"Project A" "Category B"` → `"Project A" "Category B"`
-- [ ] Unmatched quotes are stripped, words become prefix tokens: `"unclosed quote` →
+- [x] `buildFtsQuery` parses double-quoted segments as FTS5 phrase literals (no `*` suffix)
+- [x] Mixed queries work: `"My Project" foo` → `"My Project" foo*`
+- [x] Multiple quoted phrases work: `"Project A" "Category B"` → `"Project A" "Category B"`
+- [x] Unmatched quotes are stripped, words become prefix tokens: `"unclosed quote` →
   `unclosed* quote*`
-- [ ] Single quotes inside phrases are stripped: `"O'Brien"` → `"OBrien"`
-- [ ] FTS-special characters inside phrases are replaced with spaces: `"foo:bar"` → `"foo bar"`
-- [ ] Empty quoted phrases are ignored: `"" foo` → `foo*`
-- [ ] Cyrillic phrases work: `"Мой проект" расход` → `"Мой проект" расход*`
-- [ ] Unit tests cover all cases above
+- [x] Single quotes inside phrases are stripped: `"O'Brien"` → `"OBrien"`
+- [x] FTS-special characters inside phrases are replaced with spaces: `"foo:bar"` → `"foo bar"`
+- [x] Empty quoted phrases are ignored: `"" foo` → `foo*`
+- [x] Cyrillic phrases work: `"Мой проект" расход` → `"Мой проект" расход*`
+- [x] Unit tests cover all cases above

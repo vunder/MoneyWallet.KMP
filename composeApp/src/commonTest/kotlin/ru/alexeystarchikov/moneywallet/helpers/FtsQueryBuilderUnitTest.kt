@@ -37,8 +37,46 @@ class FtsQueryBuilderUnitTest {
     }
 
     @Test
-    fun `double quotes are stripped`() {
-        assertEquals("foo* bar*", buildFtsQuery("\"foo bar\""))
+    fun `quoted phrase becomes an exact FTS5 phrase literal`() {
+        assertEquals("\"my project\"", buildFtsQuery("\"my project\""))
+    }
+
+    @Test
+    fun `quoted phrase mixed with an unquoted word`() {
+        assertEquals("\"my project\" foo*", buildFtsQuery("\"my project\" foo"))
+    }
+
+    @Test
+    fun `multiple quoted phrases combine with AND`() {
+        assertEquals(
+            "\"Project A\" \"Category B\"",
+            buildFtsQuery("\"Project A\" \"Category B\"")
+        )
+    }
+
+    @Test
+    fun `unmatched quote is stripped and words fall back to prefix tokens`() {
+        assertEquals("unclosed* quote*", buildFtsQuery("\"unclosed quote"))
+    }
+
+    @Test
+    fun `single quote inside a phrase is stripped without a space`() {
+        assertEquals("\"OBrien\"", buildFtsQuery("\"O'Brien\""))
+    }
+
+    @Test
+    fun `special characters inside a phrase are replaced with spaces`() {
+        assertEquals("\"foo bar\"", buildFtsQuery("\"foo:bar\""))
+    }
+
+    @Test
+    fun `empty quoted phrase is ignored`() {
+        assertEquals("foo*", buildFtsQuery("\"\" foo"))
+    }
+
+    @Test
+    fun `cyrillic quoted phrase mixed with an unquoted word`() {
+        assertEquals("\"Мой проект\" расход*", buildFtsQuery("\"Мой проект\" расход"))
     }
 
     @Test
