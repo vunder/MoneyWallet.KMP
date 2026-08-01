@@ -39,6 +39,7 @@ import kotlinx.datetime.format.byUnicodePattern
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountInterestParameters
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
@@ -59,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.zero
+import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -93,8 +95,13 @@ class AccountDetailsViewModel(
     private val getAccountInterestInfoUseCase: GetAccountInterestInfoUseCase,
     private val widgetHelper: WidgetHelper,
     private val backgroundWorkerHelper: BackgroundWorkerHelper,
-    private val platform: Platform
+    private val platform: Platform,
+    crashLogger: CrashLogger
 ) : ViewModel() {
+    private val sumForAccountErrorHandler =
+        SearchErrorHandler(crashLogger, "AccountDetailsViewModel.getSumForAccount")
+    private val countForAccountErrorHandler =
+        SearchErrorHandler(crashLogger, "AccountDetailsViewModel.getCountForAccount")
     private val _accountIdFlow = savedStateHandle.getStateFlow("accountId", emptyGuid().asString())
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern = _searchPattern
@@ -318,14 +325,18 @@ class AccountDetailsViewModel(
             else {
                 combine(
                     database.currencyRepo.mainCurrency,
-                    database.transactionDao.getSumForAccount(
-                        accountId,
-                        filters
-                    ),
-                    database.transactionDao.getCountForAccount(
-                        accountId,
-                        filters
-                    )
+                    with(sumForAccountErrorHandler) {
+                        database.transactionDao.getSumForAccount(
+                            accountId,
+                            filters
+                        ).catchSearchErrors(BigDecimal.zero())
+                    },
+                    with(countForAccountErrorHandler) {
+                        database.transactionDao.getCountForAccount(
+                            accountId,
+                            filters
+                        ).catchSearchErrors(0)
+                    }
                 ) { mainCurrency, amount, count ->
                     amount.formatWith(platform, mainCurrency, preserveDecimals) to count
                 }

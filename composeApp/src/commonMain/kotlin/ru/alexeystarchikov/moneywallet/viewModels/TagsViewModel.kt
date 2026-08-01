@@ -11,7 +11,9 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Tag
@@ -22,9 +24,11 @@ import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TagsViewModel(
-    private val database: IMoneyWalletDatabase
+    private val database: IMoneyWalletDatabase,
+    crashLogger: CrashLogger
 ) : ViewModel() {
     private val query = MutableStateFlow("")
+    private val searchErrorHandler = SearchErrorHandler(crashLogger, "TagsViewModel.tags")
 
     val tags = query
         .flatMapMerge {
@@ -32,7 +36,9 @@ class TagsViewModel(
             if (fts == null)
                 database.tagDao.allFlow()
             else
-                database.tagDao.queryAll(fts)
+                with(searchErrorHandler) {
+                    database.tagDao.queryAll(fts).catchSearchErrors(emptyList())
+                }
         }
         .map {
             it.groupBy { x ->

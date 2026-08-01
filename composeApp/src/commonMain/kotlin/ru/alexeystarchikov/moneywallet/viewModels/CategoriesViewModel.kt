@@ -13,10 +13,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
+import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Category
@@ -27,9 +29,11 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalCoroutinesApi::class)
 class CategoriesViewModel(
     private val database: IMoneyWalletDatabase,
-    private val modelFactory: CategoryUiModelFactory
+    private val modelFactory: CategoryUiModelFactory,
+    crashLogger: CrashLogger
 ) : ViewModel() {
     private val query = MutableStateFlow("")
+    private val searchErrorHandler = SearchErrorHandler(crashLogger, "CategoriesViewModel.categories")
 
     val categories = query.map { it.trim() }
         .flatMapLatest { q ->
@@ -39,7 +43,9 @@ class CategoriesViewModel(
             } else {
                 combine(
                     database.categoryDao.getStructured(),
-                    database.categoryDao.getAll(fts)
+                    with(searchErrorHandler) {
+                        database.categoryDao.getAll(fts).catchSearchErrors(emptyList())
+                    }
                 ) { structured, matches ->
                     val matchingIds = matches.map { it.id }.toSet()
                     filterCategoriesByIds(structured, matchingIds)

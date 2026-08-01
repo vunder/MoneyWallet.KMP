@@ -7,6 +7,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
@@ -37,7 +38,8 @@ class ProjectsCatalogScreenUITest {
         val vm = ProjectsViewModel(
             database = dbMock,
             preferenceAccessor = appPrefsMock,
-            transactionPreferenceAccessor = txPrefsMock
+            transactionPreferenceAccessor = txPrefsMock,
+            crashLogger = mock<CrashLogger>(MockMode.autofill)
         )
 
         setContent {

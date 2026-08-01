@@ -7,6 +7,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
@@ -29,7 +30,8 @@ class CategoriesCatalogScreenUITest {
 
         val vm = CategoriesViewModel(
             database = dbMock,
-            modelFactory = modelFactoryMock
+            modelFactory = modelFactoryMock,
+            crashLogger = mock<CrashLogger>(MockMode.autofill)
         )
 
         setContent {

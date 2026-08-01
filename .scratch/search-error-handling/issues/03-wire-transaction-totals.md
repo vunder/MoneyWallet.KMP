@@ -6,8 +6,8 @@
 
 **Status:** ready-for-agent
 
-- [ ] `getReviewSum` applies the shared mechanism, with a source label identifying it, falling back to zero on failure
-- [ ] `getReviewCount` applies the shared mechanism, with a source label identifying it, falling back to zero on failure
-- [ ] `getSumForAccount` applies the shared mechanism, with a source label identifying it, falling back to zero on failure
-- [ ] `getCountForAccount` applies the shared mechanism, with a source label identifying it, falling back to zero on failure
-- [ ] A search/filter that causes any of the four queries above to throw results in the fallback value and a snackbar, not a crash
+- [x] `getReviewSum` applies the shared mechanism, with a source label identifying it, falling back to zero on failure
+- [x] `getReviewCount` applies the shared mechanism, with a source label identifying it, falling back to zero on failure
+- [x] `getSumForAccount` applies the shared mechanism, with a source label identifying it, falling back to zero on failure
+- [x] `getCountForAccount` applies the shared mechanism, with a source label identifying it, falling back to zero on failure
+- [x] A search/filter that causes any of the four queries above to throw results in the fallback value and a snackbar, not a crash

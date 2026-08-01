@@ -9,6 +9,7 @@ import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import kotlin.test.BeforeTest
@@ -28,7 +29,7 @@ class TagsViewModelUnitTest {
         val databaseMock = mock<IMoneyWalletDatabase> {
             every { tagDao } returns daoMock
         }
-        sut = TagsViewModel(databaseMock)
+        sut = TagsViewModel(databaseMock, mock<CrashLogger>())
     }
 
     @Test

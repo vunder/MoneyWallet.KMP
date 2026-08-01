@@ -15,9 +15,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
+import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -31,7 +33,8 @@ import kotlin.uuid.Uuid
 class ProjectsViewModel(
     private val database: IMoneyWalletDatabase,
     private val preferenceAccessor: ApplicationPreferenceAccessor,
-    transactionPreferenceAccessor: TransactionPreferenceAccessor
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    crashLogger: CrashLogger
 ) : ViewModel() {
     data class UiState(
         val projects: ImmutableList<Project>,
@@ -44,6 +47,7 @@ class ProjectsViewModel(
     }
 
     private val query = MutableStateFlow("")
+    private val searchErrorHandler = SearchErrorHandler(crashLogger, "ProjectsViewModel.projectsTree")
 
     @OptIn(ExperimentalCoroutinesApi::class)
     val projectsTree = query.map { it.trim() }
@@ -54,7 +58,9 @@ class ProjectsViewModel(
             } else {
                 combine(
                     database.projectDao.getStructured(),
-                    database.projectDao.query(fts)
+                    with(searchErrorHandler) {
+                        database.projectDao.query(fts).catchSearchErrors(emptyList())
+                    }
                 ) { structured, matches ->
                     val matchingIds = matches.map { it.id }.toSet()
                     filterProjectsByIds(structured, matchingIds)

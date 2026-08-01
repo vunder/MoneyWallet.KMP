@@ -7,6 +7,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -34,7 +35,8 @@ class ReceiversCatalogScreenUITest {
         val vm = ReceiversViewModel(
             database = dbMock,
             preferenceAccessor = txPrefsMock,
-            locationObserver = locationObserverMock
+            locationObserver = locationObserverMock,
+            crashLogger = mock<CrashLogger>(MockMode.autofill)
         )
 
         setContent {

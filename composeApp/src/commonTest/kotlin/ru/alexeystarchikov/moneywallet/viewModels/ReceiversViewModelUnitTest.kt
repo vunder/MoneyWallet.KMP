@@ -18,6 +18,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.domain.Location
@@ -67,7 +68,8 @@ class ReceiversViewModelUnitTest {
         sut = ReceiversViewModel(
             databaseMock,
             preferenceAccessorMock,
-            locationObserver
+            locationObserver,
+            mock<CrashLogger>()
         )
     }
 

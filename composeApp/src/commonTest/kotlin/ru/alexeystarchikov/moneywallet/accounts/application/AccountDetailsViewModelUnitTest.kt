@@ -22,6 +22,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -111,7 +112,8 @@ class AccountDetailsViewModelUnitTest {
             getAccountInterestInfoUseCaseMock,
             widgetHelperMock,
             backgroundWorkerHelperMock,
-            platformMock
+            platformMock,
+            mock<CrashLogger>(MockMode.autofill)
         )
     }
 

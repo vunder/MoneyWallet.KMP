@@ -7,6 +7,7 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
@@ -25,7 +26,7 @@ class TagsCatalogScreenUITest {
             every { tagDao } returns tagDaoMock
         }
 
-        val vm = TagsViewModel(database = dbMock)
+        val vm = TagsViewModel(database = dbMock, crashLogger = mock<CrashLogger>(MockMode.autofill))
 
         setContent {
             TagsCatalogScreen(viewModel = vm)
