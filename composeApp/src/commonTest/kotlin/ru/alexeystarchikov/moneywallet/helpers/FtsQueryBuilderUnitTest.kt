@@ -80,6 +80,46 @@ class FtsQueryBuilderUnitTest {
     }
 
     @Test
+    fun `decimal number with a dot is phrase-wrapped instead of crashing`() {
+        assertEquals("\"12 50\"*", buildFtsQuery("12.50"))
+    }
+
+    @Test
+    fun `decimal number with a comma is phrase-wrapped`() {
+        assertEquals("\"12 50\"*", buildFtsQuery("12,50"))
+    }
+
+    @Test
+    fun `non-numeric word with a dot is phrase-wrapped too`() {
+        assertEquals("\"example com\"*", buildFtsQuery("example.com"))
+    }
+
+    @Test
+    fun `phrase-wrapped decimal mixes with a plain unquoted word`() {
+        assertEquals("\"12 50\"* groceries*", buildFtsQuery("12.50 groceries"))
+    }
+
+    @Test
+    fun `multiple separators phrase-wrap all sub-tokens in order`() {
+        assertEquals("\"1 234 56\"*", buildFtsQuery("1.234,56"))
+    }
+
+    @Test
+    fun `a single resulting sub-token is a plain prefix term, not phrase-wrapped`() {
+        assertEquals("foo*", buildFtsQuery("foo."))
+    }
+
+    @Test
+    fun `cyrillic word with a dot is phrase-wrapped`() {
+        assertEquals("\"сайт ру\"*", buildFtsQuery("сайт.ру"))
+    }
+
+    @Test
+    fun `cyrillic decimal mixes with a plain cyrillic word`() {
+        assertEquals("\"1500 50\"* продукты*", buildFtsQuery("1500.50 продукты"))
+    }
+
+    @Test
     fun `blank input returns null`() {
         assertNull(buildFtsQuery("   "))
     }

@@ -4,6 +4,7 @@ private val QUOTED_OR_WORD = Regex("\"([^\"]*)\"|(\\S+)")
 private val QUOTE_CHARS = Regex("""['"]""")
 private val SINGLE_QUOTE = Regex("'")
 private val FTS_SPECIAL_CHARS = Regex("""[*^()+\-:{}]""")
+private val DOT_OR_COMMA = Regex("""[.,]""")
 private val WHITESPACE = Regex("""\s+""")
 
 /**
@@ -35,11 +36,36 @@ private fun toPhraseTerm(quotedContent: String): List<String> {
     return if (phrase.isEmpty()) emptyList() else listOf("\"$phrase\"")
 }
 
-/** Sanitizes an unquoted word into one prefix-query term per whitespace-separated piece. */
-private fun toPrefixTerms(word: String): List<String> =
-    word
+/**
+ * Sanitizes an unquoted word into prefix-query terms.
+ *
+ * A word containing a dot or comma is phrase-wrapped instead of turned into independent
+ * prefix terms: the `unicode61` tokenizer splits on these characters, so a bareword like
+ * "12.50" resolves to more than one token at match time, and FTS5's `*` prefix operator
+ * only accepts a bareword resolving to exactly one token — combining them is a query syntax
+ * error. Wrapping the sub-tokens as a phrase (with the prefix operator on the phrase itself)
+ * is always valid syntax and preserves their order (e.g. "12.50" -> "12 50"*).
+ */
+private fun toPrefixTerms(word: String): List<String> {
+    val sanitized = word
         .replace(QUOTE_CHARS, "")
         .replace(FTS_SPECIAL_CHARS, " ")
+
+    if (!sanitized.contains(DOT_OR_COMMA)) {
+        return sanitized
+            .split(WHITESPACE)
+            .filter { it.isNotEmpty() }
+            .map { "$it*" }
+    }
+
+    val subTokens = sanitized
+        .replace(DOT_OR_COMMA, " ")
         .split(WHITESPACE)
         .filter { it.isNotEmpty() }
-        .map { "$it*" }
+
+    return when (subTokens.size) {
+        0 -> emptyList()
+        1 -> listOf("${subTokens[0]}*")
+        else -> listOf("\"${subTokens.joinToString(" ")}\"*")
+    }
+}
