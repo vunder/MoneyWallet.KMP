@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
@@ -49,7 +50,8 @@ class ProjectsViewModelUnitTest {
         sut = ProjectsViewModel(
             databaseMock,
             mock(MockMode.autofill),
-            mock(MockMode.autofill)
+            mock(MockMode.autofill),
+            mock<CrashLogger>(MockMode.autofill)
         )
     }
 

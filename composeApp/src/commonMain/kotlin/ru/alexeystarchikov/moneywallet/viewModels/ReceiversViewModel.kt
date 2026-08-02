@@ -14,10 +14,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.getClosestReceivers
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
+import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -36,7 +38,8 @@ import kotlin.uuid.Uuid
 class ReceiversViewModel(
     private val database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,
-    private val locationObserver: ru.alexeystarchikov.moneywallet.domain.LocationObserver
+    private val locationObserver: ru.alexeystarchikov.moneywallet.domain.LocationObserver,
+    crashLogger: CrashLogger
 ) : ViewModel() {
     data class UiState(
         val receivers: ImmutableList<ReceiverUiModel>,
@@ -50,12 +53,15 @@ class ReceiversViewModel(
 
     private val _query = MutableStateFlow("")
     private val _useLocation = MutableStateFlow(false)
+    private val searchErrorHandler = SearchErrorHandler(crashLogger, "ReceiversViewModel.receivers")
 
     private val _receivers = _query
         .flatMapLatest { q ->
             val fts = buildFtsQuery(q)
             if (fts == null) database.receiverDao.all
-            else database.receiverDao.getAll(fts)
+            else with(searchErrorHandler) {
+                database.receiverDao.getAll(fts).catchSearchErrors(emptyList())
+            }
         }
         .map { list ->
             list.map {

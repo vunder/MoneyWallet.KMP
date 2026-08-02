@@ -11,6 +11,7 @@ import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -74,7 +75,8 @@ class TransactionsListScreenUITest {
             transactionPrefsAccessor = txPrefsMock,
             useCasesFactory = useCasesFactoryMock,
             widgetHelper = widgetHelperMock,
-            platform = platformMock
+            platform = platformMock,
+            crashLogger = mock<CrashLogger>(MockMode.autofill)
         )
 
         setContent {

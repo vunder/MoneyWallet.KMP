@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
@@ -46,7 +47,7 @@ class CategoriesViewModelUnitTest {
 
         modelFactoryMock = mock()
 
-        sut = CategoriesViewModel(databaseMock, modelFactoryMock)
+        sut = CategoriesViewModel(databaseMock, modelFactoryMock, mock<CrashLogger>(MockMode.autofill))
     }
 
     @Test

@@ -11,6 +11,7 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -80,7 +81,8 @@ class TransactionsListViewModelUnitTest {
             transactionPrefsAccessorMock,
             useCasesFactoryMock,
             widgetHelperMock,
-            platformMock
+            platformMock,
+            mock<CrashLogger>()
         )
     }
 

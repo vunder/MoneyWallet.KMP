@@ -42,7 +42,7 @@ nimbus-jose-jwt = "10.9.1"
 rustore-appupdate = "10.1.0"
 rustore-review = "10.1.0"
 koin = "4.2.2"
-ktor = "3.5.1"
+ktor = "3.5.2"
 measure-android-gradle = "0.13.0"
 jxmapviewer2 = "2.8.1"
 jSystemThemeDetector = "3.6"
@@ -60,7 +60,7 @@ kotlinx-coroutines = "1.11.0"
 material3-adaptive = "1.2.0"
 navigation-compose = "2.9.2"
 androidx-paging = "3.5.0"
-room = "3.0.0"
+room = "3.0.1"
 sqlite = "2.7.0"
 compose-calendar = "2.10.1"
 build-konfig = "0.22.0"
@@ -100,8 +100,8 @@ ui-test = "1.11.1"
 
 # Plugins
 spmForKmp = "1.9.4"
-stability-analyzer = "0.11.1"
-gradle-versions = "0.54.0"
+stability-analyzer = "0.12.0"
+gradle-versions = "0.58.0"
 
 
 [libraries]

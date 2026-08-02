@@ -37,6 +37,7 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionFilter
@@ -51,7 +52,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
+import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
+import ru.alexeystarchikov.moneywallet.helpers.SearchErrorHandler
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -72,8 +75,13 @@ class TransactionsListViewModel(
     private val transactionPrefsAccessor: TransactionPreferenceAccessor,
     private val useCasesFactory: TransactionsUseCasesFactory,
     private val widgetHelper: WidgetHelper,
-    private val platform: Platform
+    private val platform: Platform,
+    crashLogger: CrashLogger
 ) : ViewModel() {
+    private val reviewSumErrorHandler =
+        SearchErrorHandler(crashLogger, "TransactionsListViewModel.getReviewSum")
+    private val reviewCountErrorHandler =
+        SearchErrorHandler(crashLogger, "TransactionsListViewModel.getReviewCount")
     data class Params(
         val reviewType: ReviewType,
         val searchPattern: String,
@@ -273,8 +281,12 @@ class TransactionsListViewModel(
                 combine(
                     database.currencyRepo.mainCurrency,
                     transactionPrefsAccessor.preserveDecimalsFlow,
-                    database.transactionDao.getReviewSum(filters),
-                    database.transactionDao.getReviewCount(filters)
+                    with(reviewSumErrorHandler) {
+                        database.transactionDao.getReviewSum(filters).catchSearchErrors(BigDecimal.zero())
+                    },
+                    with(reviewCountErrorHandler) {
+                        database.transactionDao.getReviewCount(filters).catchSearchErrors(0)
+                    }
                 ) { currency, preserveDecimals, amount, count ->
                     amount.formatWith(platform, currency, preserveDecimals) to count
                 }
