@@ -69,11 +69,11 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusP
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.ShortcutsPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.domain.ShortcutsProvider
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSAppleWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSPaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSYALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
@@ -117,6 +117,7 @@ actual val platformModule = module {
 
     // Preferences
     singleOf(::ShortcutsPreferenceSection).bind<PlatformSpecificPreferenceSection>()
+    singleOf(::BGTasksPreferencesSection).bind<PlatformSpecificPreferenceSection>()
 
     singleOf(::IOSScheduledTransactionsNotifier).bind<ScheduledTransactionsNotifier>()
     singleOf(::IOSDatabaseMaintenanceNotifier).bind<DatabaseMaintenanceNotifier>()

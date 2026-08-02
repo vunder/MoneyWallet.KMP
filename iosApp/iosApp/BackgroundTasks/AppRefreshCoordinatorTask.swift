@@ -39,6 +39,10 @@ private func setDueAt(_ date: Date?, for key: String) {
     }
 }
 
+private func setLastRun(for key: String) {
+    UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: key)
+}
+
 private func nextTopOfHour(from date: Date) -> Date {
     let calendar = Calendar.current
     let thisHour = calendar.dateInterval(of: .hour, for: date)?.start ?? date
@@ -163,6 +167,7 @@ func scheduleAppRefreshCoordinator(forceMinimumDelay: Bool = false) {
 
 private func handleAppRefreshCoordinator(_ task: BGAppRefreshTask) {
     print("[BGTASK] Perform app refresh coordinator \(task.identifier)")
+    UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "appCoordinatorLastRun")
     registerAppTracking()
 
     var expired = false
@@ -184,6 +189,7 @@ private func handleAppRefreshCoordinator(_ task: BGAppRefreshTask) {
             anyFailure = true
             setDueAt(Date().addingTimeInterval(failureRetryDelaySeconds), for: scheduledTransactionsDueAtKey)
         }
+        setLastRun(for: scheduledTransactionsDueAtKey + ".last-run")
     } else if isDue(periodicSyncDueAtKey, now: now) && !expired {
         executedAnyAction = true
         if IOSSynchronizationStatusProviderKt.isPeriodicSynchronizationEnabled() {
@@ -194,6 +200,7 @@ private func handleAppRefreshCoordinator(_ task: BGAppRefreshTask) {
                 anyFailure = true
                 setDueAt(Date().addingTimeInterval(failureRetryDelaySeconds), for: periodicSyncDueAtKey)
             }
+            setLastRun(for: periodicSyncDueAtKey + ".last-run")
         } else {
             setDueAt(nil, for: periodicSyncDueAtKey)
         }
@@ -205,6 +212,7 @@ private func handleAppRefreshCoordinator(_ task: BGAppRefreshTask) {
             anyFailure = true
             setDueAt(Date().addingTimeInterval(failureRetryDelaySeconds), for: backupTokenRefreshDueAtKey)
         }
+        setLastRun(for: backupTokenRefreshDueAtKey + ".last-run")
     } else if isDue(databaseMaintenanceDueAtKey, now: now) && !expired {
         // executedAnyAction = true
         if IOSBackgroundRunnersKt.runDatabaseMaintenance() {
@@ -213,6 +221,7 @@ private func handleAppRefreshCoordinator(_ task: BGAppRefreshTask) {
             anyFailure = true
             setDueAt(Date().addingTimeInterval(failureRetryDelaySeconds), for: databaseMaintenanceDueAtKey)
         }
+        setLastRun(for: databaseMaintenanceDueAtKey + ".last-run")
     }
 
     if expired {

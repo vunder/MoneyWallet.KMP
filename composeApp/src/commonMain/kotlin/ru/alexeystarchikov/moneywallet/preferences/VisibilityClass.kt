@@ -1,5 +1,9 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
 enum class VisibilityClass {
-    Regular, Extended
+    Regular,
+    Extended,
+
+    // Defines custom visibility policy using method isVisible
+    Custom
 }

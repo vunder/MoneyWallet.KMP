@@ -20,6 +20,8 @@ interface PlatformSpecificPreferenceSection {
     @Composable
     fun icon()
 
+    fun isVisible(): Boolean = false
+
     val placement: PreferenceScreen
     val placementStrategy: PreferencePlacementStrategy
     val visibilityClass: VisibilityClass

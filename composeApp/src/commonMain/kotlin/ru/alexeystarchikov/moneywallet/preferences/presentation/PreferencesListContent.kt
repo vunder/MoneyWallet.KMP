@@ -205,7 +205,12 @@ private fun InsertCustomSection(
     extendedPreferences: Boolean,
     onClick: () -> Unit
 ) {
-    if (section.visibilityClass == VisibilityClass.Regular || extendedPreferences) {
+    val isVisible = when (section.visibilityClass) {
+        VisibilityClass.Extended -> extendedPreferences
+        VisibilityClass.Custom -> section.isVisible()
+        else -> true
+    }
+    if (isVisible) {
         SettingsClickable(
             name = section.title(),
             description = section.description(),
