@@ -48,6 +48,7 @@ private fun BGTaskInfo(task: String) {
         Text(getValue(key))
         Text(text = "Last run", style = MaterialTheme.typography.titleMedium)
         Text(getValue("$key.last-run"))
+        Text(text = "Last failure - ${getFlag("$key.last-run-failure")}")
     }
 }
 
@@ -56,3 +57,6 @@ private fun getValue(key: String): String {
         NSUserDefaults.standardUserDefaults.objectForKey(key) as? Double ?: return "<no value>"
     return NSDate.dateWithTimeIntervalSince1970(value).toString()
 }
+
+private fun getFlag(key: String): Boolean =
+    NSUserDefaults.standardUserDefaults.boolForKey(key)

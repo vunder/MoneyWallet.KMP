@@ -145,7 +145,12 @@ class IOSSynchronizationStatusProvider(
         thread.start()
     }
 
-    override fun singleAutoLaunch(wifiOnly: Boolean, authUserId: String, authHeader: String, tags: String) =
+    override fun singleAutoLaunch(
+        wifiOnly: Boolean,
+        authUserId: String,
+        authHeader: String,
+        tags: String
+    ) =
         CoroutineScope(Dispatchers.IO).launch {
             val status = connectivity.status()
             if (status.isConnected && (!wifiOnly || !status.isMetered)) {
@@ -228,9 +233,13 @@ fun runPeriodicSynchronizationIteration(): Double {
         val fileManager = IOSFileManager()
         val dataStoreFactory = DataStoreFactoryImpl(fileManager)
         val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
-        periodHours = syncPreferences.autoSyncPeriodFlow.first().toHours()
         val status = connectivity.status()
-        if (syncPreferences.autoSyncEnabledFlow.first() && status.isConnected && (!syncPreferences.autoSyncWifiOnlyFlow.first() || !status.isMetered)) {
+        if (syncPreferences.syncEnabledFlow.first()
+            && syncPreferences.autoSyncEnabledFlow.first()
+            && status.isConnected
+            && (!syncPreferences.autoSyncWifiOnlyFlow.first() || !status.isMetered)
+        ) {
+            periodHours = syncPreferences.autoSyncPeriodFlow.first().toHours()
             val json = Json {
                 ignoreUnknownKeys = true
                 isLenient = true
@@ -328,23 +337,6 @@ fun runPeriodicSynchronizationIteration(): Double {
     }
     return periodHours
 }
-
-fun isPeriodicSynchronizationEnabled(): Boolean = runBlocking {
-    val connectivity = Connectivity {}
-    val fileManager = IOSFileManager()
-    val dataStoreFactory = DataStoreFactoryImpl(fileManager)
-    val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
-    val status = connectivity.status()
-    syncPreferences.autoSyncEnabledFlow.first() && status.isConnected && (!syncPreferences.autoSyncWifiOnlyFlow.first() || !status.isMetered)
-}
-
-fun getPeriodicSynchronizationPeriodHours(): Double = runBlocking {
-    val fileManager = IOSFileManager()
-    val dataStoreFactory = DataStoreFactoryImpl(fileManager)
-    val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
-    syncPreferences.autoSyncPeriodFlow.first().toHours()
-}
-
 
 lateinit var schedulePeriodicSynchronizationFunction: (Double) -> Unit
 lateinit var cancelPeriodicSynchronizationFunction: () -> Unit

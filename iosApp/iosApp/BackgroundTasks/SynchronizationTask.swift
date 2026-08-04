@@ -3,17 +3,17 @@ import ComposeApp
 func registerPeriodicSynchronization() {
     IOSSynchronizationStatusProviderKt.schedulePeriodicSynchronizationFunction = { (hours: KotlinDouble) in
         let hoursValue = hours.doubleValue
-        let sync_enabled = UserDefaults.standard.bool(forKey: "sync_enabled")
-        let sync_hours = UserDefaults.standard.double(forKey: "sync_hours")
+        let sync_enabled = UserDefaults.standard.bool(forKey: periodicSyncEnabledKey)
+        let sync_hours = UserDefaults.standard.double(forKey: periodicSyncHoursKey)
         if (!sync_enabled || sync_hours != hoursValue) {
-            UserDefaults.standard.set(true, forKey: "sync_enabled")
-            UserDefaults.standard.set(hoursValue, forKey: "sync_hours")
+            UserDefaults.standard.set(true, forKey: periodicSyncEnabledKey)
+            UserDefaults.standard.set(hoursValue, forKey: periodicSyncHoursKey)
             markPeriodicSyncDue(hours: hoursValue)
         }
     }
     IOSSynchronizationStatusProviderKt.cancelPeriodicSynchronizationFunction = {
-        UserDefaults.standard.removeObject(forKey: "sync_enabled")
-        UserDefaults.standard.removeObject(forKey: "sync_hours")
+        UserDefaults.standard.removeObject(forKey: periodicSyncEnabledKey)
+        UserDefaults.standard.removeObject(forKey: periodicSyncHoursKey)
         clearPeriodicSyncDue()
     }
 }
