@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.preferences.presentation.components.Setti
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsGroup
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun DatabaseOtherPreferencesContent() {
@@ -102,7 +103,7 @@ fun DatabaseOtherPreferencesContent() {
                         oldLength = viewModel.databaseFileSize()
                         viewModel.shrinkDatabase()
                         newLength = viewModel.databaseFileSize()
-                        delay(500)
+                        delay(500.milliseconds)
                         showShrinkProgress = false
                         showShrinkResultDialog = true
                     }
