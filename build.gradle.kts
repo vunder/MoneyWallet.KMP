@@ -81,7 +81,7 @@ tasks.withType<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
         }
     }
     outputFormatter {
-        val reporter = PlainTextReporter(project, revision, gradleReleaseChannel)
+        val reporter = PlainTextReporter(project.path, revision, gradleReleaseChannel)
         exceeded.dependencies.removeAll { dependency ->
             if (dependency.group?.contains("huawei") == true) {
                 current.dependencies += dependency
