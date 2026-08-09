@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import io.github.koalaplot.core.pie.BezierLabelConnector
 import io.github.koalaplot.core.pie.DefaultSlice
 import io.github.koalaplot.core.pie.PieChart
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -34,7 +36,7 @@ import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
-@OptIn(ExperimentalKoalaPlotApi::class)
+@OptIn(ExperimentalKoalaPlotApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ReportPieChartView(
     modifier: Modifier = Modifier,
@@ -90,14 +92,16 @@ fun ReportPieChartView(
                     Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
                 }
             },
+            labelConnector = { BezierLabelConnector() },
             slice = { index ->
                 DefaultSlice(
                     color = colors[index % colors.size],
-                    hoverExpandFactor = 1.1f,
-                    hoverElement = {
-                        Text(data[index].ValueText)
-                    },
+                    hoverExpandFactor = 1.05f,
+//                    hoverElement = {
+//                        Text(data[index].ValueText)
+//                    },
                     clickable = false,
+                    antiAlias = true,
                     onClick = { onItemClick(data[index]) }
                 )
             },
