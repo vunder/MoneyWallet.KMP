@@ -82,7 +82,7 @@ kotlinx-io = "0.9.1"
 koalaplot = "0.12.1"
 human-readable = "1.13.1"
 urlencoder = "1.6.0"
-filekit = "0.14.2"
+filekit = "0.15.0"
 connectivity = "2.5.0"
 cryptography-kotlin = "0.6.0"
 csv = "1.3"
@@ -99,9 +99,9 @@ kotlinx-resources = "0.15.0"
 ui-test = "1.11.1"
 
 # Plugins
-spmForKmp = "1.9.4"
+spmForKmp = "1.9.5"
 stability-analyzer = "0.12.0"
-gradle-versions = "0.58.0"
+gradle-versions = "0.61.0"
 
 
 [libraries]
