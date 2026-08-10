@@ -1,4 +1,0 @@
-Vyhledávání nyní podporuje přesnou shodu fráze — text uzavřete do uvozovek (např. "Kavárna"), aby se hledala přesná shoda.
-Opravena chyba při vyhledávání s desetinnými čísly, čárkami nebo jinými speciálními znaky a vyhledávání je nyní odolnější vůči neočekávaným chybám.
-Report Síťová hodnota nyní zobrazuje trendovou čáru a dlaždice přehledů.
-Report Přehled zisků a ztrát nově obsahuje dlaždice přehledů se srovnáním s předchozím obdobím a rychlým přechodem na transakce.

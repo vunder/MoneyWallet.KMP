@@ -1,4 +1,0 @@
-Search now supports exact phrase matching — wrap text in quotes (e.g. "Coffee Shop") to match it exactly.
-Fixed a crash when searching with decimals, commas, or other special characters, and made search more resilient to unexpected errors.
-Net Worth report now shows a trend line and insight badges.
-Profit & Loss report now includes insight badges with "vs previous period" comparison and quick transaction drill-down.
