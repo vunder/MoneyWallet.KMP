@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -72,42 +73,48 @@ fun ReportPieChartView(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.SpaceBetween
+//        verticalArrangement = Arrangement.SpaceAround,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PieChart(
+        Row(
             modifier = Modifier.weight(1f),
-            values = data.map { it.Value.abs().toFloat() },
-            label = { i ->
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text =
-                            if (showPercent)
-                                currentPlatform.formatNumber(
-                                    data[i].Value.divide(total).abs().toFloat() * 100
-                                ) + "%"
-                            else
-                                data[i].ValueText,
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
-                }
-            },
-            labelConnector = { BezierLabelConnector() },
-            slice = { index ->
-                DefaultSlice(
-                    color = colors[index % colors.size],
-                    hoverExpandFactor = 1.05f,
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PieChart(
+                modifier = Modifier.wrapContentSize(),
+                values = data.map { it.Value.abs().toFloat() },
+                label = { i ->
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text =
+                                if (showPercent)
+                                    currentPlatform.formatNumber(
+                                        data[i].Value.divide(total).abs().toFloat() * 100
+                                    ) + "%"
+                                else
+                                    data[i].ValueText,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
+                    }
+                },
+                labelConnector = { BezierLabelConnector() },
+                slice = { index ->
+                    DefaultSlice(
+                        color = colors[index % colors.size],
+                        hoverExpandFactor = 1.05f,
 //                    hoverElement = {
 //                        Text(data[index].ValueText)
 //                    },
-                    clickable = false,
-                    antiAlias = true,
-                    onClick = { onItemClick(data[index]) }
-                )
-            },
-            holeSize = 0.58f,
-//            holeContent = {},
-        )
+                        clickable = false,
+                        antiAlias = true,
+                        onClick = { onItemClick(data[index]) }
+                    )
+                },
+                holeSize = 0.58f,
+            )
+        }
 
         Row(
             modifier = Modifier
