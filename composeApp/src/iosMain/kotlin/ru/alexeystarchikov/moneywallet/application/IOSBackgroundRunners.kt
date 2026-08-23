@@ -343,7 +343,11 @@ fun runDatabaseBackup(periodic: Boolean): Int {
         }
         return runBlocking { databasePreferenceAccessor.autoBackupPeriodFlow.first().days }
     } catch (ex: Throwable) {
-        crashLogger.logError(ex, "IOSBackgroundRunners.runDatabaseBackup")
+        crashLogger.logError(
+            ex,
+            "IOSBackgroundRunners.runDatabaseBackup",
+            mutableMapOf("periodic" to periodic.toString())
+        )
         return -1
     }
 }
