@@ -49,6 +49,8 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
@@ -150,6 +152,20 @@ fun ReportLineChartView(
             )
         }
     }
+    val outlineColor = MaterialTheme.colorScheme.outline
+    val pointColors = remember(dataPoints) {
+        dataPoints.mapIndexed { index, point ->
+            when {
+                index == 0 -> color
+                point.y > dataPoints[index - 1].y -> AmountPositiveColor
+                point.y < dataPoints[index - 1].y -> AmountNegativeColor
+                else -> outlineColor
+            }
+        }
+    }
+    val pointColorsByX = remember(dataPoints, pointColors) {
+        dataPoints.mapIndexed { index, point -> point.x to pointColors[index] }.toMap()
+    }
     val trendPoints = remember(showTrendLine, dataPoints) {
         if (showTrendLine)
             buildTrendLinePoints(dataPoints)
@@ -234,8 +250,9 @@ fun ReportLineChartView(
                 pathEffect = PathEffect.cornerPathEffect(30f)
             ),
             symbol = {
+                val pointColor = pointColorsByX[it.x] ?: color
                 Box(Modifier.drawBehind {
-                    drawCircle(color = color, radius = 10f, alpha = 0.5f)
+                    drawCircle(color = pointColor, radius = 10f, alpha = 0.5f)
                 }) {
                     TooltipBox(
                         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
@@ -257,9 +274,9 @@ fun ReportLineChartView(
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color =
                                                     if (item.isPositive)
-                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                        AmountPositiveColor
                                                     else
-                                                        ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+                                                        AmountNegativeColor
                                             )
                                         }
                                 }
