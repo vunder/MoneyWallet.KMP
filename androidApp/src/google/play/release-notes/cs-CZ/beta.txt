@@ -1,0 +1,1 @@
+Spojnicové grafy v přehledech nyní zvýrazňují změny mezi obdobími pomocí kladných a záporných značek.
