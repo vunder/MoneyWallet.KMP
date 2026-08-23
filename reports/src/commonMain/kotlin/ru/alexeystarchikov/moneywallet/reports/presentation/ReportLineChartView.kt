@@ -174,48 +174,48 @@ fun ReportLineChartView(
     }
     val minimumEndXValue = dates.first() + 10
     Box(modifier = modifier) {
-    XYGraph(
-        xAxisModel = rememberLongLinearAxisModel(
-            dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
-        ),// CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
-        yAxisModel = rememberFloatLinearAxisModel(
-            if (min == max)
-                min..(min + 1)
-            else
-                min..max,
-            minorTickCount = 0
-        ),
-        modifier = Modifier.fillMaxSize(),
-        xAxisContent = AxisContent(
-            labels = {
-                val text = dateFormat.format(
-                    Instant.fromEpochMilliseconds(it)
-                        .toLocalDateTime(TimeZone.currentSystemDefault())
-                )
-                Text(
-                    text,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 2.dp),
-                    textAlign = TextAlign.Center
-                )
-            },
-            title = {},
-            style = rememberAxisStyle()
-        ),
-        yAxisContent = AxisContent(
-            labels = {
-                val text = HumanReadable.abbreviation(it, decimalsInFormat)
-                Text(
-                    text,
-                    color = MaterialTheme.colorScheme.onBackground,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = 2.dp)
-                )
-            },
-            title = {},
-            style = rememberAxisStyle()
-        ),
+        XYGraph(
+            xAxisModel = rememberLongLinearAxisModel(
+                dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
+            ),// CategoryAxisModel(list.map { dateFormat.format(it.Date) }) },
+            yAxisModel = rememberFloatLinearAxisModel(
+                if (min == max)
+                    min..(min + 1)
+                else
+                    min..max,
+                minorTickCount = 0
+            ),
+            modifier = Modifier.fillMaxSize(),
+            xAxisContent = AxisContent(
+                labels = {
+                    val text = dateFormat.format(
+                        Instant.fromEpochMilliseconds(it)
+                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                    )
+                    Text(
+                        text,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp),
+                        textAlign = TextAlign.Center
+                    )
+                },
+                title = {},
+                style = rememberAxisStyle()
+            ),
+            yAxisContent = AxisContent(
+                labels = {
+                    val text = HumanReadable.abbreviation(it, decimalsInFormat)
+                    Text(
+                        text,
+                        color = MaterialTheme.colorScheme.onBackground,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(top = 2.dp)
+                    )
+                },
+                title = {},
+                style = rememberAxisStyle()
+            ),
 //        xAxisLabels = {
 //            dateFormat.format(
 //                Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault())
@@ -223,88 +223,88 @@ fun ReportLineChartView(
 //        },
 //        xAxisTitle = null,
 //        yAxisLabels = { HumanReadable.abbreviation(it) },
-        gestureConfig = GestureConfig(
-            panXEnabled = true,
-            panYEnabled = true,
-            zoomXEnabled = true,
-            zoomYEnabled = true,
-            independentZoomEnabled = true
-        )
-    ) {
-        if (trendPoints.isNotEmpty()) {
-            LinePlot(
-                data = trendPoints,
-                lineStyle = LineStyle(
-                    brush = SolidColor(MaterialTheme.colorScheme.outline),
-                    strokeWidth = 2.dp,
-                    pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f), 0f)
-                )
+            gestureConfig = GestureConfig(
+                panXEnabled = true,
+                panYEnabled = true,
+                zoomXEnabled = true,
+                zoomYEnabled = true,
+                independentZoomEnabled = true
             )
-        }
+        ) {
+            if (trendPoints.isNotEmpty()) {
+                LinePlot(
+                    data = trendPoints,
+                    lineStyle = LineStyle(
+                        brush = SolidColor(MaterialTheme.colorScheme.outline),
+                        strokeWidth = 2.dp,
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f), 0f)
+                    )
+                )
+            }
 
-        LinePlot(
-            data = dataPoints,
-            lineStyle = LineStyle(
-                brush = SolidColor(color),
-                strokeWidth = 3.dp,
-                pathEffect = PathEffect.cornerPathEffect(30f)
-            ),
-            symbol = {
-                val pointColor = pointColorsByX[it.x] ?: color
-                Box(Modifier.drawBehind {
-                    drawCircle(color = pointColor, radius = 10f, alpha = 0.5f)
-                }) {
-                    TooltipBox(
-                        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
-                            TooltipAnchorPosition.Above
-                        ),
-                        tooltip = {
-                            PlainTooltip {
-                                if (list.isNotEmpty() && list.first() is IPercentageChange) {
-                                    list
-                                        .find { x ->
-                                            x.Date.toInstant(TimeZone.currentSystemDefault())
-                                                .toEpochMilliseconds() == it.x
-                                                    && x is IPercentageChange
-                                                    && x.amountChangeText.isNotEmpty()
-                                        }
-                                        ?.let { item ->
-                                            Text(
-                                                text = "${(item as IPercentageChange).amountChangeText} (${item.percentageChangeText})",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color =
-                                                    if (item.isPositive)
-                                                        AmountPositiveColor
-                                                    else
-                                                        AmountNegativeColor
-                                            )
-                                        }
+            LinePlot(
+                data = dataPoints,
+                lineStyle = LineStyle(
+                    brush = SolidColor(color),
+                    strokeWidth = 3.dp,
+                    pathEffect = PathEffect.cornerPathEffect(30f)
+                ),
+                symbol = {
+                    val pointColor = pointColorsByX[it.x] ?: color
+                    Box(Modifier.drawBehind {
+                        drawCircle(color = pointColor, radius = 10f, alpha = 0.5f)
+                    }) {
+                        TooltipBox(
+                            positionProvider = TooltipDefaults.rememberTooltipPositionProvider(
+                                TooltipAnchorPosition.Above
+                            ),
+                            tooltip = {
+                                PlainTooltip {
+                                    if (list.isNotEmpty() && list.first() is IPercentageChange) {
+                                        list
+                                            .find { x ->
+                                                x.Date.toInstant(TimeZone.currentSystemDefault())
+                                                    .toEpochMilliseconds() == it.x
+                                                        && x is IPercentageChange
+                                                        && x.amountChangeText.isNotEmpty()
+                                            }
+                                            ?.let { item ->
+                                                Text(
+                                                    text = "${(item as IPercentageChange).amountChangeText} (${item.percentageChangeText})",
+                                                    style = MaterialTheme.typography.bodySmall,
+                                                    color =
+                                                        if (item.isPositive)
+                                                            AmountPositiveColor
+                                                        else
+                                                            AmountNegativeColor
+                                                )
+                                            }
+                                    }
                                 }
-                            }
-                        },
-                        state = rememberTooltipState()
-                    ) {
-                        Text(
-                            modifier = Modifier.padding(bottom = 30.dp),
-                            text = amount2Text(BigDecimal.fromFloat(it.y)),
-                            style = MaterialTheme.typography.bodySmall
-                        )
+                            },
+                            state = rememberTooltipState()
+                        ) {
+                            Text(
+                                modifier = Modifier.padding(bottom = 30.dp),
+                                text = amount2Text(BigDecimal.fromFloat(it.y)),
+                                style = MaterialTheme.typography.bodySmall
+                            )
+                        }
                     }
                 }
-            }
-        )
-    }
-    if (onExpandLeft != null) {
-        Text(
-            text = "<",
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .clickable(onClick = onExpandLeft)
-                .padding(8.dp),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
+            )
+        }
+        if (onExpandLeft != null) {
+            Text(
+                text = "<",
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .clickable(onClick = onExpandLeft)
+                    .padding(8.dp),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
     }
 }
 
