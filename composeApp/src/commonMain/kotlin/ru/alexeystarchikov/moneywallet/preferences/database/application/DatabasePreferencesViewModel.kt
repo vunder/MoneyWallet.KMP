@@ -77,7 +77,13 @@ class DatabasePreferencesViewModel(
     private val widgetHelper: WidgetHelper,
     private val crashLogger: CrashLogger
 ) : ViewModel() {
-    val dbRestoreError = MutableStateFlow(DatabaseHelper.Error.NoError)
+    data class RestoreError(val error: DatabaseHelper.Error, val message: String = "") {
+        companion object {
+            val NoError: RestoreError = RestoreError(DatabaseHelper.Error.NoError, "")
+        }
+    }
+
+    val dbRestoreError = MutableStateFlow(RestoreError.NoError)
 
     val hasAccountsFlow = database.accountRepo.all.map { it.isNotEmpty() }
 
@@ -165,7 +171,7 @@ class DatabasePreferencesViewModel(
     fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
         val errorHandler = CoroutineExceptionHandler { _, err ->
             crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
-            dbRestoreError.update { DatabaseHelper.Error.Exception }
+            dbRestoreError.update { RestoreError(DatabaseHelper.Error.Exception, err.message ?: "") }
             onResult(false)
         }
         return viewModelScope.launch(Dispatchers.IO + errorHandler) {
@@ -178,7 +184,7 @@ class DatabasePreferencesViewModel(
             if (error == DatabaseHelper.Error.NoError) {
                 doDatabaseRestore(path)
             }
-            dbRestoreError.update { error }
+            dbRestoreError.update { RestoreError(error) }
             onResult(error == DatabaseHelper.Error.NoError)
         }
     }

@@ -26,7 +26,7 @@ class AppUpdateCheck(
             return
 
         val extension =
-            if (System.getProperty("os.name").contains("windows", false)) "msi" else "dmg"
+            if (System.getProperty("os.name").contains("windows", true)) "msi" else "dmg"
         val findResults = "\">Money Wallet-(.+)\\.${extension}</a>".toRegex().findAll(body)
         val values = findResults
             .mapNotNull { if (it.groups.isNotEmpty()) it.groups[1] else null }

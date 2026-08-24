@@ -152,9 +152,9 @@ fun EmptyFileDialogComponent(onDismiss: () -> Unit) {
 }
 
 @Composable
-fun RestoreErrorDialogComponent(error: DatabaseHelper.Error, onDismiss: () -> Unit) {
+fun RestoreErrorDialogComponent(error: DatabasePreferencesViewModel.RestoreError, onDismiss: () -> Unit) {
     val errorDetails = stringResource(
-        when (error) {
+        when (error.error) {
             DatabaseHelper.Error.IncompatibleVersion -> Res.string.prefs_restore_restore_error_incompatible
             DatabaseHelper.Error.NotSqlite -> Res.string.prefs_restore_restore_error_not_sqlite
             DatabaseHelper.Error.RunMigration -> Res.string.prefs_restore_restore_error_run_migration
@@ -163,7 +163,7 @@ fun RestoreErrorDialogComponent(error: DatabaseHelper.Error, onDismiss: () -> Un
             DatabaseHelper.Error.DatabaseQuery -> Res.string.prefs_restore_restore_error_database_query
             else -> Res.string.prefs_restore_restore_error_unknown
         },
-        error.name
+        error.message
     )
     AlertDialog(
         onDismissRequest = onDismiss,

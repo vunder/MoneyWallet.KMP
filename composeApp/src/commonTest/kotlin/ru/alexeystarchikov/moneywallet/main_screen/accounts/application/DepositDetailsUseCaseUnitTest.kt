@@ -82,7 +82,7 @@ class DepositDetailsUseCaseUnitTest {
         val details = sut(account, currency)
 
         assertEquals(
-            "$41.67",
+            "$" + 41.67.format(currency.digits),
             details.firstOrNull { it.first == "possible_interest" }?.second
         )
     }

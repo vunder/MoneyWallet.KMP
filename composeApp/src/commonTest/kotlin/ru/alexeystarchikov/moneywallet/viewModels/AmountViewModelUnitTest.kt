@@ -8,6 +8,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.extensions.toInt
+import ru.alexeystarchikov.moneywallet.helpers.format
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -570,7 +571,7 @@ class AmountViewModelUnitTest {
         sut.inputNumber("2")
         sut.inputNumber("3")
 
-        assertEquals("0.123", sut.currentNumber.first())
+        assertEquals(0.123.format(3), sut.currentNumber.first())
     }
 
     @Test
@@ -583,7 +584,7 @@ class AmountViewModelUnitTest {
         sut.inputNumber("2")
         sut.inputNumber("1")
 
-        assertEquals("0.321", sut.currentNumber.first())
+        assertEquals(0.321.format(3), sut.currentNumber.first())
     }
 
     @Test
@@ -695,7 +696,7 @@ class AmountViewModelUnitTest {
         runTest {
             sut.setup(BigDecimal.parseString("-29.9"), 2, true)
 
-            assertEquals("-29.9", sut.currentNumber.first())
+            assertEquals((-29.9).format(1), sut.currentNumber.first())
         }
 
     @Test
@@ -706,7 +707,7 @@ class AmountViewModelUnitTest {
             val amount = Json.decodeFromString(BigDecimalArraySerializer, json)
             sut.setup(amount, 2, true)
 
-            assertEquals("-29.9", sut.currentNumber.first())
+            assertEquals((-29.9).format(1), sut.currentNumber.first())
         }
 
     @Test
@@ -720,6 +721,6 @@ class AmountViewModelUnitTest {
         sut.inputNumber("2")
         sut.inputNumber("5")
         sut.equals()
-        assertEquals("26.25", sut.currentNumber.first())
+        assertEquals(26.25.format(2), sut.currentNumber.first())
     }
 }
