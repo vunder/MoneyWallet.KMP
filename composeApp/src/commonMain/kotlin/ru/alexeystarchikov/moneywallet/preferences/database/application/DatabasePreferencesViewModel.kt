@@ -165,7 +165,7 @@ class DatabasePreferencesViewModel(
     fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
         val errorHandler = CoroutineExceptionHandler { _, err ->
             crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
-            dbRestoreError.update { DatabaseHelper.Error.NotSqlite }
+            dbRestoreError.update { DatabaseHelper.Error.Exception }
             onResult(false)
         }
         return viewModelScope.launch(Dispatchers.IO + errorHandler) {
