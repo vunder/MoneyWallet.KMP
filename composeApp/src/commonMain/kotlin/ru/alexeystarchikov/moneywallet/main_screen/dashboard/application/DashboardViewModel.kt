@@ -12,6 +12,7 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -309,7 +310,10 @@ class DashboardViewModel(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            combine(_currentDate, appPreferenceAccessor.yearlyDashboardValuesMonthFlow) { _, _ -> }
+            combine(
+                _currentDate,
+                appPreferenceAccessor.yearlyDashboardValuesMonthFlow.distinctUntilChanged()
+            ) { _, _ -> }
                 .collect {
                     Log.d(
                         "DashboardViewModel",
