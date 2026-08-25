@@ -15,6 +15,7 @@ import java.awt.Desktop
 import java.io.File
 import java.lang.management.ManagementFactory
 import java.net.URI
+import kotlin.jvm.optionals.getOrNull
 import kotlin.system.exitProcess
 
 class JVMAppServices : AppServices {
@@ -46,11 +47,15 @@ class JVMAppServices : AppServices {
 
     override fun restartApp() {
         val cmd = buildList<String> {
-            add(System.getProperty("java.home") + File.separator + "bin" + File.separator + "java")
-            addAll(ManagementFactory.getRuntimeMXBean().inputArguments)
-            add("-cp")
-            add(ManagementFactory.getRuntimeMXBean().classPath)
-            add("ru.alexeystarchikov.moneywallet.MainKt")
+            if (System.getProperty("os.name").contains("windows", true)) {
+                add(ProcessHandle.current().info().command().getOrNull() ?: "")
+            } else {
+                add(System.getProperty("java.home") + File.separator + "bin" + File.separator + "java")
+                addAll(ManagementFactory.getRuntimeMXBean().inputArguments)
+                add("-cp")
+                add(ManagementFactory.getRuntimeMXBean().classPath)
+                add("ru.alexeystarchikov.moneywallet.MainKt")
+            }
         }
         Runtime.getRuntime().exec(cmd.toTypedArray())
         exitProcess(0)

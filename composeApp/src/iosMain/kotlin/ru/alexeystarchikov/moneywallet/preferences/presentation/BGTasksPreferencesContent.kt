@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import platform.BackgroundTasks.BGProcessingTaskRequest
 import platform.BackgroundTasks.BGTaskRequest
 import platform.BackgroundTasks.BGTaskScheduler
 import platform.Foundation.NSDate
@@ -21,6 +22,7 @@ import platform.Foundation.dateWithTimeIntervalSince1970
 @Composable
 internal fun BGTasksPreferencesContent(modifier: Modifier = Modifier) {
     var nextRunText by remember { mutableStateOf("<no value>") }
+    var nextBackupRunText by remember { mutableStateOf("<no value>") }
     LazyColumn(
         modifier = modifier.padding(16.dp),
     ) {
@@ -31,12 +33,17 @@ internal fun BGTasksPreferencesContent(modifier: Modifier = Modifier) {
         item { BGTaskInfo("backupTokenRefresh") }
         item { BGTaskInfo("databaseMaintenance") }
         item { BGTaskInfo("periodicSync") }
+        item { Text("Next backup run - $nextBackupRunText") }
     }
     BGTaskScheduler.sharedScheduler.getPendingTaskRequestsWithCompletionHandler { requests ->
         requests
             ?.filterIsInstance<BGTaskRequest>()
             ?.firstOrNull { it.identifier == "ru.alexeystarchikov.moneywallet.app_refresh_coordinator" }
             ?.let { nextRunText = it.earliestBeginDate?.toString() ?: "[no date]" }
+        requests
+            ?.filterIsInstance<BGProcessingTaskRequest>()
+            ?.firstOrNull { it.identifier == "ru.alexeystarchikov.moneywallet.database_backup" }
+            ?.let { nextBackupRunText = it.earliestBeginDate?.toString() ?: "[no date]" }
     }
 }
 

@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trendline Options Demo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f7f5ef;
+      --paper: #fffdf8;
+      --text: #1f2933;
+      --muted: #5f6c78;
+      --line: #e6dccd;
+      --accent: #1768ac;
+      --accent-soft: #d9ebfb;
+      --good: #0f8b68;
+      --good-soft: #daf3ea;
+      --warn: #c05a00;
+      --warn-soft: #ffe7cf;
+      --bad: #bc2c1a;
+      --bad-soft: #ffdcd7;
+      --shadow: 0 12px 32px rgba(31, 41, 51, 0.09);
+      --radius: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Manrope", "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1200px 600px at -20% -20%, #f4e9d8 0%, transparent 60%),
+        radial-gradient(900px 500px at 120% 0%, #dceaf5 0%, transparent 60%),
+        var(--bg);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 28px 18px 46px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #fef9ee 0%, #ffffff 55%, #eef6ff 100%);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .hero h1,
+    .card h2 {
+      margin: 0;
+      font-family: "Space Grotesk", "Avenir Next", sans-serif;
+      letter-spacing: 0.01em;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.35rem, 2.7vw, 2.2rem);
+    }
+
+    .hero p,
+    .sub,
+    .muted {
+      color: var(--muted);
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      max-width: 78ch;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .kpi {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .kpi .label {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .kpi .value {
+      font-weight: 800;
+      margin-top: 2px;
+      font-size: 1.1rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .card {
+      grid-column: span 6;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .card.wide {
+      grid-column: span 12;
+    }
+
+    .card.full {
+      grid-column: span 12;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+    }
+
+    .sub {
+      margin: 4px 0 12px;
+      font-size: 0.9rem;
+    }
+
+    .chart-box {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      background: linear-gradient(180deg, #ffffff 0%, #f9f7f0 100%);
+    }
+
+    .line-chart {
+      display: block;
+      width: 100%;
+      height: 250px;
+    }
+
+    .legend {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .chip {
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      color: #455361;
+    }
+
+    .chip strong {
+      color: var(--text);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .pill {
+      border-radius: 999px;
+      display: inline-block;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      font-weight: 700;
+    }
+
+    .pill.good { background: var(--good-soft); color: #0e6d52; }
+    .pill.warn { background: var(--warn-soft); color: #9e4f06; }
+    .pill.bad { background: var(--bad-soft); color: #9e1f11; }
+    .pill.neutral { background: #edf1f5; color: #536170; }
+
+    @media (max-width: 960px) {
+      .card,
+      .card.wide,
+      .card.full {
+        grid-column: span 12;
+      }
+
+      .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .wrap {
+        padding: 18px 12px 34px;
+      }
+
+      .hero,
+      .card {
+        padding: 14px;
+      }
+
+      .kpis {
+        grid-template-columns: 1fr;
+      }
+
+      .line-chart {
+        height: 220px;
+      }
+
+      table {
+        font-size: 0.82rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <h1>Per-Period Trend Change Options</h1>
+      <p>
+        The current app trendline is a single regression line for the whole series, which is useful for overall direction.
+        This page shows three alternatives when you want to know what changed at each period instead.
+      </p>
+      <div class="kpis" id="kpis"></div>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <h2>1) Period-over-Period Change</h2>
+        <p class="sub">Each segment answers: is this period higher, lower, or flat versus the previous one?</p>
+        <div class="chart-box">
+          <svg id="chart-delta" class="line-chart" viewBox="0 0 720 250" preserveAspectRatio="none" aria-label="Period-over-period change chart"></svg>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--good)"></i>Up vs previous period</span>
+          <span><i class="dot" style="background:var(--bad)"></i>Down vs previous period</span>
+          <span><i class="dot" style="background:#8b98a6"></i>Flat</span>
+        </div>
+        <div class="chips" id="delta-summary"></div>
+      </article>
+
+      <article class="card">
+        <h2>2) Direction Change Points</h2>
+        <p class="sub">Highlights turning points where the movement flips from up to down or down to up.</p>
+        <div class="chart-box">
+          <svg id="chart-reversal" class="line-chart" viewBox="0 0 720 250" preserveAspectRatio="none" aria-label="Direction change chart"></svg>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--accent)"></i>Base series</span>
+          <span><i class="dot" style="background:var(--warn)"></i>Turning point</span>
+        </div>
+        <div class="chips" id="reversal-summary"></div>
+      </article>
+
+      <article class="card full">
+        <h2>3) Rolling Local Trend</h2>
+        <p class="sub">A 3-point rolling slope gives each period its own local trend classification instead of one trend for the entire chart.</p>
+        <div class="chart-box">
+          <svg id="chart-rolling" class="line-chart" viewBox="0 0 720 250" preserveAspectRatio="none" aria-label="Rolling local trend chart"></svg>
+        </div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--good)"></i>Local trend rising</span>
+          <span><i class="dot" style="background:var(--warn)"></i>Local trend flat</span>
+          <span><i class="dot" style="background:var(--bad)"></i>Local trend falling</span>
+          <span><i class="dot" style="background:var(--accent)"></i>Original series</span>
+        </div>
+        <div class="chips" id="rolling-summary"></div>
+      </article>
+
+      <article class="card wide">
+        <h2>Comparison Table</h2>
+        <p class="sub">One shared dataset so the three interpretations stay easy to compare.</p>
+        <table>
+          <thead>
+            <tr>
+              <th>Period</th>
+              <th>Value</th>
+              <th>Delta</th>
+              <th>Delta %</th>
+              <th>Direction Flip</th>
+              <th>Rolling Slope</th>
+              <th>Rolling Trend</th>
+            </tr>
+          </thead>
+          <tbody id="summary-table"></tbody>
+        </table>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    const labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const values = [120, 126, 133, 129, 124, 128, 136, 141, 138, 132, 135, 144];
+
+    function formatSigned(value) {
+      if (value > 0) return `+${value}`;
+      if (value < 0) return `${value}`;
+      return "0";
+    }
+
+    function formatPercent(value) {
+      if (value == null || Number.isNaN(value)) return "-";
+      const rounded = Math.round(value * 10) / 10;
+      if (rounded > 0) return `+${rounded}%`;
+      if (rounded < 0) return `${rounded}%`;
+      return "0%";
+    }
+
+    function sign(value) {
+      if (value > 0) return 1;
+      if (value < 0) return -1;
+      return 0;
+    }
+
+    function linePath(points) {
+      return points.map((point, index) => `${index === 0 ? "M" : "L"}${point.x},${point.y}`).join(" ");
+    }
+
+    function circle(point, radius, fill, stroke = "#fff", strokeWidth = 2) {
+      return `<circle cx="${point.x}" cy="${point.y}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" />`;
+    }
+
+    function text(x, y, value, fill, anchor = "middle", size = 11, weight = 600) {
+      return `<text x="${x}" y="${y}" fill="${fill}" text-anchor="${anchor}" font-size="${size}" font-weight="${weight}" font-family="Manrope, sans-serif">${value}</text>`;
+    }
+
+    function buildChartPoints(series, width, height, padding) {
+      const min = Math.min(...series);
+      const max = Math.max(...series);
+      const range = Math.max(max - min, 1);
+      const innerWidth = width - padding.left - padding.right;
+      const innerHeight = height - padding.top - padding.bottom;
+      return series.map((value, index) => ({
+        x: padding.left + (index * innerWidth) / (series.length - 1),
+        y: padding.top + innerHeight - ((value - min) / range) * innerHeight,
+        value,
+        index
+      }));
+    }
+
+    function buildGrid(width, height, padding, points) {
+      const rows = 4;
+      const lines = [];
+      const labelsSvg = [];
+      const chartBottom = height - padding.bottom;
+      const chartTop = padding.top;
+      const left = padding.left;
+      const right = width - padding.right;
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+
+      for (let i = 0; i <= rows; i += 1) {
+        const y = chartTop + ((chartBottom - chartTop) * i) / rows;
+        const value = Math.round(max - ((max - min) * i) / rows);
+        lines.push(`<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="#ebe3d8" stroke-width="1" />`);
+        labelsSvg.push(text(left - 10, y + 4, `${value}`, "#7a8893", "end", 11, 500));
+      }
+
+      points.forEach((point, index) => {
+        lines.push(`<line x1="${point.x}" y1="${chartTop}" x2="${point.x}" y2="${chartBottom}" stroke="#f3ede3" stroke-width="1" />`);
+        labelsSvg.push(text(point.x, height - 16, labels[index], "#7a8893", "middle", 11, 500));
+      });
+
+      return lines.join("") + labelsSvg.join("");
+    }
+
+    function computeRollingSlope(series, index) {
+      const start = Math.max(0, index - 1);
+      const end = Math.min(series.length - 1, index + 1);
+      const points = [];
+      for (let i = start; i <= end; i += 1) {
+        points.push({ x: i - start, y: series[i] });
+      }
+      const meanX = points.reduce((sum, item) => sum + item.x, 0) / points.length;
+      const meanY = points.reduce((sum, item) => sum + item.y, 0) / points.length;
+
+      let numerator = 0;
+      let denominator = 0;
+      points.forEach((point) => {
+        const dx = point.x - meanX;
+        numerator += dx * (point.y - meanY);
+        denominator += dx * dx;
+      });
+
+      if (denominator === 0) return 0;
+      return numerator / denominator;
+    }
+
+    function classifySlope(slope) {
+      if (slope > 1.5) return { name: "Rising", color: "var(--good)", pill: "good" };
+      if (slope < -1.5) return { name: "Falling", color: "var(--bad)", pill: "bad" };
+      return { name: "Flat", color: "var(--warn)", pill: "warn" };
+    }
+
+    const deltas = values.map((value, index) => index === 0 ? null : value - values[index - 1]);
+    const percentages = values.map((value, index) => index === 0 ? null : ((value - values[index - 1]) / values[index - 1]) * 100);
+    const reversals = values.map((_, index) => {
+      if (index < 2) return null;
+      const previous = sign(deltas[index - 1]);
+      const current = sign(deltas[index]);
+      if (previous === 0 || current === 0 || previous === current) return null;
+      return previous < current ? "down->up" : "up->down";
+    });
+    const rollingSlopes = values.map((_, index) => computeRollingSlope(values, index));
+    const rollingClasses = rollingSlopes.map(classifySlope);
+
+    function renderKpis() {
+      const root = document.getElementById("kpis");
+      const reversalCount = reversals.filter(Boolean).length;
+      const risingCount = rollingClasses.filter((item) => item.name === "Rising").length;
+      const fallingCount = rollingClasses.filter((item) => item.name === "Falling").length;
+      const totalChange = values[values.length - 1] - values[0];
+      root.innerHTML = [
+        { label: "Periods", value: `${values.length}` },
+        { label: "Net Change", value: formatSigned(totalChange) },
+        { label: "Direction Flips", value: `${reversalCount}` },
+        { label: "Local Trend Mix", value: `${risingCount} up / ${fallingCount} down` }
+      ].map((item) => `
+        <div class="kpi">
+          <div class="label">${item.label}</div>
+          <div class="value">${item.value}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderDeltaChart() {
+      const svg = document.getElementById("chart-delta");
+      const width = 720;
+      const height = 250;
+      const padding = { top: 20, right: 20, bottom: 34, left: 46 };
+      const points = buildChartPoints(values, width, height, padding);
+      const segments = [];
+      const markers = [];
+      const annotations = [];
+
+      for (let i = 1; i < points.length; i += 1) {
+        const delta = deltas[i];
+        const color = delta > 0 ? "var(--good)" : delta < 0 ? "var(--bad)" : "#8b98a6";
+        segments.push(`<line x1="${points[i - 1].x}" y1="${points[i - 1].y}" x2="${points[i].x}" y2="${points[i].y}" stroke="${color}" stroke-width="4" stroke-linecap="round" />`);
+        annotations.push(text(points[i].x, points[i].y - 12, formatSigned(delta), color, "middle", 11, 700));
+      }
+
+      points.forEach((point, index) => {
+        const fill = index === 0 ? "var(--accent)" : (deltas[index] > 0 ? "var(--good)" : deltas[index] < 0 ? "var(--bad)" : "#8b98a6");
+        markers.push(circle(point, 5, fill));
+      });
+
+      svg.innerHTML = buildGrid(width, height, padding, points) + segments.join("") + markers.join("") + annotations.join("");
+
+      document.getElementById("delta-summary").innerHTML = [
+        `<span class="chip"><strong>Simple:</strong> closest to existing tooltip change data</span>`,
+        `<span class="chip"><strong>Best for:</strong> month vs previous month</span>`
+      ].join("");
+    }
+
+    function renderReversalChart() {
+      const svg = document.getElementById("chart-reversal");
+      const width = 720;
+      const height = 250;
+      const padding = { top: 20, right: 20, bottom: 34, left: 46 };
+      const points = buildChartPoints(values, width, height, padding);
+      const base = `<path d="${linePath(points)}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />`;
+      const markers = points.map((point) => circle(point, 4, "#ffffff", "var(--accent)", 3));
+      const reversalMarkers = [];
+      const reversalLabels = [];
+
+      reversals.forEach((flip, index) => {
+        if (!flip) return;
+        reversalMarkers.push(circle(points[index], 7, "var(--warn)", "#fff", 3));
+        reversalLabels.push(text(points[index].x, points[index].y - 16, flip, "var(--warn)", "middle", 10, 700));
+      });
+
+      svg.innerHTML = buildGrid(width, height, padding, points) + base + markers.join("") + reversalMarkers.join("") + reversalLabels.join("");
+
+      const flipMonths = reversals
+        .map((flip, index) => flip ? `${labels[index]} (${flip})` : null)
+        .filter(Boolean);
+      document.getElementById("reversal-summary").innerHTML = [
+        `<span class="chip"><strong>Turning points:</strong> ${flipMonths.join(", ")}</span>`,
+        `<span class="chip"><strong>Best for:</strong> reversal detection</span>`
+      ].join("");
+    }
+
+    function renderRollingChart() {
+      const svg = document.getElementById("chart-rolling");
+      const width = 720;
+      const height = 250;
+      const padding = { top: 20, right: 20, bottom: 34, left: 46 };
+      const points = buildChartPoints(values, width, height, padding);
+      const chartBottom = height - padding.bottom;
+      const chartTop = padding.top;
+      const base = `<path d="${linePath(points)}" fill="none" stroke="var(--accent)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />`;
+      const bands = [];
+      const markers = [];
+      const labelsSvg = [];
+
+      for (let i = 0; i < points.length - 1; i += 1) {
+        const current = points[i];
+        const next = points[i + 1];
+        const clazz = rollingClasses[i + 1];
+        bands.push(`<rect x="${current.x}" y="${chartTop}" width="${next.x - current.x}" height="${chartBottom - chartTop}" fill="${clazz.color}" opacity="0.11" />`);
+      }
+
+      points.forEach((point, index) => {
+        markers.push(circle(point, 5, rollingClasses[index].color));
+        labelsSvg.push(text(point.x, point.y - 12, rollingClasses[index].name, rollingClasses[index].color, "middle", 10, 700));
+      });
+
+      svg.innerHTML = bands.join("") + buildGrid(width, height, padding, points) + base + markers.join("") + labelsSvg.join("");
+
+      document.getElementById("rolling-summary").innerHTML = [
+        `<span class="chip"><strong>Window:</strong> 3 periods</span>`,
+        `<span class="chip"><strong>Best for:</strong> local trend at each period</span>`,
+        `<span class="chip"><strong>Smoother option:</strong> use 5 periods in production</span>`
+      ].join("");
+    }
+
+    function renderTable() {
+      const body = document.getElementById("summary-table");
+      body.innerHTML = values.map((value, index) => {
+        const delta = deltas[index];
+        const flip = reversals[index];
+        const trend = rollingClasses[index];
+        const pillClass = flip ? "warn" : "neutral";
+        return `
+          <tr>
+            <td>${labels[index]}</td>
+            <td>${value}</td>
+            <td>${delta == null ? "-" : formatSigned(delta)}</td>
+            <td>${formatPercent(percentages[index])}</td>
+            <td><span class="pill ${pillClass}">${flip || "No"}</span></td>
+            <td>${rollingSlopes[index].toFixed(2)}</td>
+            <td><span class="pill ${trend.pill}">${trend.name}</span></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    renderKpis();
+    renderDeltaChart();
+    renderReversalChart();
+    renderRollingChart();
+    renderTable();
+  </script>
+</body>
+</html>

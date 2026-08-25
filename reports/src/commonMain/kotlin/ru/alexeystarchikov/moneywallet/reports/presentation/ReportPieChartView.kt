@@ -5,8 +5,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -19,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import io.github.koalaplot.core.pie.BezierLabelConnector
 import io.github.koalaplot.core.pie.DefaultSlice
 import io.github.koalaplot.core.pie.PieChart
 import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
@@ -34,7 +37,7 @@ import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
-@OptIn(ExperimentalKoalaPlotApi::class)
+@OptIn(ExperimentalKoalaPlotApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ReportPieChartView(
     modifier: Modifier = Modifier,
@@ -70,40 +73,48 @@ fun ReportPieChartView(
 
     Column(
         modifier = modifier,
-        verticalArrangement = Arrangement.SpaceBetween
+//        verticalArrangement = Arrangement.SpaceAround,
+        horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        PieChart(
+        Row(
             modifier = Modifier.weight(1f),
-            values = data.map { it.Value.abs().toFloat() },
-            label = { i ->
-                Column(horizontalAlignment = Alignment.End) {
-                    Text(
-                        text =
-                            if (showPercent)
-                                currentPlatform.formatNumber(
-                                    data[i].Value.divide(total).abs().toFloat() * 100
-                                ) + "%"
-                            else
-                                data[i].ValueText,
-                        style = MaterialTheme.typography.bodySmall
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            PieChart(
+                modifier = Modifier.wrapContentSize(),
+                values = data.map { it.Value.abs().toFloat() },
+                label = { i ->
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            text =
+                                if (showPercent)
+                                    currentPlatform.formatNumber(
+                                        data[i].Value.divide(total).abs().toFloat() * 100
+                                    ) + "%"
+                                else
+                                    data[i].ValueText,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
+                    }
+                },
+                labelConnector = { BezierLabelConnector() },
+                slice = { index ->
+                    DefaultSlice(
+                        color = colors[index % colors.size],
+                        hoverExpandFactor = 1.05f,
+//                    hoverElement = {
+//                        Text(data[index].ValueText)
+//                    },
+                        clickable = false,
+                        antiAlias = true,
+                        onClick = { onItemClick(data[index]) }
                     )
-                    Text(text = data[i].Title, style = MaterialTheme.typography.titleMedium)
-                }
-            },
-            slice = { index ->
-                DefaultSlice(
-                    color = colors[index % colors.size],
-                    hoverExpandFactor = 1.1f,
-                    hoverElement = {
-                        Text(data[index].ValueText)
-                    },
-                    clickable = false,
-                    onClick = { onItemClick(data[index]) }
-                )
-            },
-            holeSize = 0.58f,
-//            holeContent = {},
-        )
+                },
+                holeSize = 0.58f,
+            )
+        }
 
         Row(
             modifier = Modifier

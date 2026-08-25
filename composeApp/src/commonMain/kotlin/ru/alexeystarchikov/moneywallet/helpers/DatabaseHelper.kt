@@ -28,7 +28,8 @@ object DatabaseHelper {
         RunMigration,
         DatabaseCreate,
         DatabaseHelper,
-        DatabaseQuery;
+        DatabaseQuery,
+        Exception;
 
         fun hasNoError() = this == NoError
     }
