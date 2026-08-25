@@ -1,5 +1,3 @@
-@file:OptIn(ExperimentalSpmForKmpFeature::class)
-
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import io.github.frankois944.spmForKmp.swiftPackageConfig
 import io.github.frankois944.spmForKmp.utils.ExperimentalSpmForKmpFeature
