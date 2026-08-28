@@ -1,6 +1,5 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import io.github.frankois944.spmForKmp.swiftPackageConfig
-import io.github.frankois944.spmForKmp.utils.ExperimentalSpmForKmpFeature
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import java.net.URI
 
@@ -79,7 +78,7 @@ kotlin {
                     products = {
                         add("MSAL", exportToKotlin = true)
                     },
-                    version = "2.12.1"
+                    version = "2.15.0"
                 )
                 remotePackageVersion(
                     url = URI("https://github.com/jmcnamara/libxlsxwriter"),
