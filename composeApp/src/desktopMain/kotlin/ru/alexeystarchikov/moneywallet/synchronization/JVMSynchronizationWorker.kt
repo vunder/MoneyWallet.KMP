@@ -320,6 +320,7 @@ class JVMSynchronizationWorker(
 ////                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
 //                                    .bigText(getString(R.string.notifications_sync_failed_auth_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
 //                            )
+                    errorNotification("Sign-in API call error", exception)
 //                        notificationManager.notify(Random.nextInt(), builder.build())
 //                    }
                 }
@@ -391,6 +392,7 @@ class JVMSynchronizationWorker(
 //                                        .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
 //                                )
 //                            notificationManager.notify(notificationId, builder.build())
+                        errorNotification("License API call error", exception)
 //                        } else {
 //                            notificationManager.cancel(notificationId)
 //                        }
@@ -442,6 +444,7 @@ class JVMSynchronizationWorker(
 //                                .bigText(getString(R.string.notifications_sync_failed_scope_info) + "\n\n${exception.getCauseException().message ?: exception.message}")
 //                        )
 //                    notificationManager.notify(notificationId, builder.build())
+                errorNotification("Error while getting local sync status", exception)
 //                } else {
 //                    notificationManager.cancel(notificationId)
 //                }
@@ -478,6 +481,7 @@ class JVMSynchronizationWorker(
 //                                            .bigText(getString(R.string.notifications_sync_failed_get_user_data) + "\n\n${exception.getCauseException().message ?: exception.message}")
 //                                    )
 //                                notificationManager.notify(notificationId, builder.build())
+                            errorNotification("Error while getting user data", exception)
 //                            } else {
 //                                notificationManager.cancel(notificationId)
 //                            }
@@ -569,6 +573,7 @@ class JVMSynchronizationWorker(
 //                            .setSubText(getString(R.string.notifications_sync_failed))
 //                            .setContentText("${exception.getCauseException().message ?: exception.message}")
 //                        notificationManager.notify(notificationId, builder.build())
+                    errorNotification("Synchronization failed", exception)
 //                    } else {
 //                        notificationManager.cancel(notificationId)
 //                    }
@@ -825,6 +830,7 @@ class JVMSynchronizationWorker(
 //                                            .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.getCauseException().message ?: exception.message}")
 //                                    )
 //                                notificationManager.notify(notificationId, builder.build())
+                            errorNotification("Error while database synchronization", exception)
 //                            } else {
 //                                notificationManager.cancel(notificationId)
 //                            }
@@ -1165,6 +1171,21 @@ class JVMSynchronizationWorker(
 //        notificationManager.notify(notificationId, builder.build())
         if (!error.contains("Socket timeout has expired", true))
             GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
+    }
+
+    private fun errorNotification(title: String, exception: Throwable) {
+//                                    .setContentTitle(getString(R.string.notifications_sync_title))
+//                                    .setStyle(
+//                                        Notification.BigTextStyle()
+//                                            .setBigContentTitle(getString(R.string.notifications_sync_failed))
+//                                            .bigText(getString(R.string.notifications_sync_failed_sync) + "\n\n${exception.getCauseException().message ?: exception.message}")
+//                                    )
+
+        GlobalBus.post(
+            ShowSnackbarMessageEvent(
+                "${title}\n\n" + (exception.getCauseException().message ?: exception.message)
+            )
+        )
     }
 
     private fun networkErrorNotification(exception: Throwable) {
