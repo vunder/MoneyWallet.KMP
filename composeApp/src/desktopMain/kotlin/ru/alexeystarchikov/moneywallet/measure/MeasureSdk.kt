@@ -293,12 +293,21 @@ internal object MeasureSdk {
                     ),
                     userTriggered = false,
                     attributes = createAttributes(),
-                    userAttributes = fillUserAttributes(emptyMap())
+                    userAttributes = fillUserAttributes(emptyMap()).sanitize()
                 )
             )
         }
         return result
     }
+
+    private fun Map<String, String>.sanitize(): Map<String, String> =
+        map { kv ->
+            if (kv.value.length > 255) kv.key to kv.value.substring(
+                0,
+                255
+            ) else kv.key to kv.value
+        }
+            .associate { it }
 
     private fun createSpans(): List<Span> {
         val result = ArrayList<Span>()
