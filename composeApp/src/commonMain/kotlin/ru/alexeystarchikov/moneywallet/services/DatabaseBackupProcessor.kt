@@ -145,6 +145,7 @@ class DatabaseBackupProcessor(
             // Checking available space
             val fileLength = fileManager.getFileSize(filePath).toInt()
             val quotaInfo = wrapper.getQuota()
+            Log.d(this::class.simpleName!!, "Quota is $quotaInfo")
             if (quotaInfo.remaining < fileLength) {
                 SystemFileSystem.delete(Path(filePath))
                 quotaReachedErrorNotification(fileLength, quotaInfo.remaining)
