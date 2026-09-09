@@ -78,9 +78,10 @@ class TokenRefreshWorker(
 
     companion object {
         fun launchPeriodically(context: Context) {
+            Log.d("TokenRefreshWorker", "launchPeriodically")
             val syncRequest = PeriodicWorkRequest.Builder(
                 TokenRefreshWorker::class.java,
-                60L, // each hour
+                30L, // each half an hour
                 TimeUnit.MINUTES
             )
                 .build()
