@@ -29,7 +29,7 @@ dependencyResolutionManagement {
         maven { url = uri("https://jitpack.io") }
         maven { url = uri("https://developer.huawei.com/repo/") }
         maven { url = uri("https://pkgs.dev.azure.com/MicrosoftDeviceSDK/DuoSDK-Public/_packaging/Duo-SDK-Feed/maven/v1") }
-        maven { url = uri("https://artifactory-external.vkpartner.ru/artifactory/maven") }
+        maven { url = uri("https://nexus-external.rustore.ru/repository/maven-rustore-exposed") }
         maven {
             url = uri("https://maven.pkg.github.com/crossoid/Kotlin-Native-BigDecimal/")
             credentials {
