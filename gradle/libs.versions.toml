@@ -48,7 +48,7 @@ jxmapviewer2 = "2.8.1"
 jSystemThemeDetector = "3.6"
 
 # KMP
-kotlin = "2.4.20"
+kotlin = "2.4.10"
 kotlin-ksp = "2.3.10"
 serialization = "1.11.0"
 
