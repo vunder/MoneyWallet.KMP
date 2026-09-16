@@ -36,7 +36,7 @@ hms-maps = "6.11.2.301"
 hms-scanplus = "2.15.0.301"
 huawei-publish = "1.6.0"
 
-msal = "8.4.2"
+msal = "8.5.0"
 msal4j = "1.26.0"
 nimbus-jose-jwt = "10.9.1"
 rustore-appupdate = "10.1.0"
@@ -49,7 +49,7 @@ jSystemThemeDetector = "3.6"
 
 # KMP
 kotlin = "2.4.10"
-kotlin-ksp = "2.3.10"
+kotlin-ksp = "2.3.12"
 serialization = "1.11.0"
 
 # CMP
@@ -100,8 +100,8 @@ ui-test = "1.12.0"
 
 # Plugins
 spmForKmp = "1.9.5"
-stability-analyzer = "0.13.0"
-gradle-versions = "0.61.0"
+stability-analyzer = "0.14.0"
+gradle-versions = "0.63.1"
 
 
 [libraries]

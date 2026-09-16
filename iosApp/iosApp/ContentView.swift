@@ -34,7 +34,7 @@ struct ContentView: View {
 
     var body: some View {
         ComposeView()
-        .onChange(of: colorScheme) { _ in
+        .onChange(of: colorScheme) { _, _ in
             IOSThemeDetector.shared.setIsDark(value: UITraitCollection.current.userInterfaceStyle == .dark)
         }
         .onAppear {
