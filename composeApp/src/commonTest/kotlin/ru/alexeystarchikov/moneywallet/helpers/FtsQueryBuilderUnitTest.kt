@@ -133,4 +133,24 @@ class FtsQueryBuilderUnitTest {
     fun `cyrillic words each become a prefix token`() {
         assertEquals("Мой* проект*", buildFtsQuery("Мой проект"))
     }
+
+    @Test
+    fun `ampersand in unquoted word is replaced with space`() {
+        assertEquals("foo* bar*", buildFtsQuery("foo&bar"))
+    }
+
+    @Test
+    fun `ampersand in quoted phrase is replaced with space`() {
+        assertEquals("\"foo bar\"", buildFtsQuery("\"foo&bar\""))
+    }
+
+    @Test
+    fun `ampersand mixed with other special characters`() {
+        assertEquals("foo* bar* baz*", buildFtsQuery("foo&bar:baz"))
+    }
+
+    @Test
+    fun `multiple ampersands are all replaced`() {
+        assertEquals("a* b* c* d*", buildFtsQuery("a&b&c&d"))
+    }
 }

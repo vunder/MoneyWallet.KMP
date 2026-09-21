@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 private val QUOTED_OR_WORD = Regex("\"([^\"]*)\"|(\\S+)")
 private val QUOTE_CHARS = Regex("""['"]""")
 private val SINGLE_QUOTE = Regex("'")
-private val FTS_SPECIAL_CHARS = Regex("""[*^()+\-:{}]""")
+private val FTS_SPECIAL_CHARS = Regex("""[*^()+\-:{}&]""")
 private val DOT_OR_COMMA = Regex("""[.,]""")
 private val WHITESPACE = Regex("""\s+""")
 
