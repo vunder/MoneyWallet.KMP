@@ -1,5 +1,5 @@
 [versions]
-agp = "9.4.0"
+agp = "9.4.1"
 # Android
 android-compileSdk = "37"
 android-minSdk = "26"
@@ -38,7 +38,7 @@ huawei-publish = "1.6.0"
 
 msal = "8.5.0"
 msal4j = "1.26.0"
-nimbus-jose-jwt = "10.9.1"
+nimbus-jose-jwt = "10.10"
 rustore-appupdate = "10.1.0"
 rustore-review = "10.1.0"
 koin = "4.2.2"
@@ -53,7 +53,7 @@ kotlin-ksp = "2.3.12"
 serialization = "1.11.0"
 
 # CMP
-compose-multiplatform = "1.12.0"
+compose-multiplatform = "1.12.1"
 jetbrains-lifecycle = "2.11.0"
 adaptive = "1.3.0-rc01"
 kotlinx-coroutines = "1.11.0"
@@ -63,12 +63,12 @@ androidx-paging = "3.5.1"
 room = "3.0.3"
 sqlite = "2.7.1"
 compose-calendar = "2.10.1"
-build-konfig = "0.22.0"
+build-konfig = "0.23.0"
 core-ktx = "1.19.0"
 datastore-preferences = "1.2.1"
 exifinterface = "1.4.2"
 cmp-material3 = "1.10.0-alpha05"
-cmp-navigation3 = "1.1.1"
+cmp-navigation3 = "1.1.2"
 cmp-navigiation-event = "1.1.0"
 compose-multiplatform-lifecycle = "2.11.0"
 compose-multiplatform-adaptive = "1.3.0-rc01"
@@ -86,7 +86,7 @@ filekit = "0.16.0"
 connectivity = "2.5.2"
 cryptography-kotlin = "0.6.0"
 csv = "1.3"
-coil = "3.6.2"
+coil = "3.6.3"
 poi = "5.5.1"
 
 dotmimsync = "1.1.1-beta23"
@@ -96,12 +96,12 @@ kover = "0.9.9"
 mokkery = "3.5.0"
 turbine = "1.2.1"
 kotlinx-resources = "0.16.2"
-ui-test = "1.12.0"
+ui-test = "1.12.1"
 
 # Plugins
 spmForKmp = "1.9.5"
 stability-analyzer = "0.14.0"
-gradle-versions = "0.63.1"
+gradle-versions = "0.64.0"
 
 
 [libraries]
