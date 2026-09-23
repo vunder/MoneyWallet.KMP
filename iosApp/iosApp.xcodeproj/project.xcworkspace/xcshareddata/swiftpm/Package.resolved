@@ -15,8 +15,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/measure-sh/measure.git",
       "state" : {
-        "branch" : "ios-v0.14.0",
-        "revision" : "67b2815bdda10e1d49c9608bdade9f96b9f36142"
+        "branch" : "ios-v0.14.1",
+        "revision" : "87eb598688dcc917e2be07290f1a16b8edde7506"
       }
     },
     {
