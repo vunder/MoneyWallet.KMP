@@ -24,7 +24,6 @@ object UUIDv7 {
      * @return A UUID object representing a ru.alexeystarchikov.moneywallet.helpers.UUIDv7 value.
      */
     fun randomUUID(): Uuid {
-        Uuid.random()
         val value = randomBytes()
 
         val src = value
