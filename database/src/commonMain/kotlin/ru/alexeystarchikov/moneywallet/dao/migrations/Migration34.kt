@@ -19,7 +19,7 @@ object Migration34 {
             val triggersAndIndices = connection.getSqlInfo()
             // Removing triggers and indices to avoid issues with
             Triggers.deleteAllTriggers(connection)
-            Indices.deleteAllIndices(connection)
+//            Indices.deleteAllIndices(connection)
 
             val ftsTables = connection.getTablesInfo().filter { it.name.endsWith("Fts") }
             ftsTables.forEach {
