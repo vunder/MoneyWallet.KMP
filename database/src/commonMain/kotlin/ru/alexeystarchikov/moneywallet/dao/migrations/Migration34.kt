@@ -225,6 +225,8 @@ object Migration34 {
                 "ParentTransactionTransactionID"
             )
 
+            updateTrackingTables(connection)
+
             // Create and populate FTS5 virtual tables
             Fts.initialize(connection)
             // Creating triggers and indices
@@ -251,12 +253,22 @@ object Migration34 {
             table: SqlTableInfo,
             vararg uuidColumns: String
         ) {
-            var createTableSql =
-                table.sql.replace("`${table.tableName}`", "`${table.tableName}New`")
+            var createTableSql = table.sql
+                .replace("`${table.tableName}`", "`${table.tableName}New`")
+                .replace("[${table.tableName}]", "[${table.tableName}New]")
+                .replace("CREATE TABLE ${table.tableName}(", "CREATE TABLE ${table.tableName}New(")
             uuidColumns.forEach {
                 createTableSql =
                     createTableSql.replace("`$it` TEXT NOT NULL", "`$it` BLOB NOT NULL")
                 createTableSql = createTableSql.replace("`$it` TEXT", "`$it` BLOB")
+                createTableSql = createTableSql.replace(
+                    "\"$it\" [text] COLLATE NOCASE",
+                    "\"$it\" [blob] COLLATE NOCASE"
+                )
+                createTableSql = createTableSql.replace(
+                    "[$it] [text] NULL COLLATE NOCASE",
+                    "[$it] [blob] NULL COLLATE NOCASE"
+                )
             }
             connection.execSQL(createTableSql)
 
@@ -322,6 +334,16 @@ object Migration34 {
 
                 connection.execSQL("DROP TABLE `${table.tableName}`")
                 connection.execSQL("ALTER TABLE `${table.tableName}New` RENAME TO `${table.tableName}`")
+            }
+        }
+
+        private fun updateTrackingTables(connection: SQLiteConnection) {
+            val tables = connection.getTablesInfo()
+            updateTable(connection, tables.first { it.name == "scope_info" }, "sync_scope_id")
+            var trackingTables = tables.filter { it.name.endsWith("_tracking") }
+            trackingTables.forEach { table ->
+                val columns = connection.tableColumns(table.tableName)
+                updateTable(connection, table, columns.first { it.isPK }.name, "update_scope_id")
             }
         }
     }
