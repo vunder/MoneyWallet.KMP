@@ -12,7 +12,6 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 @Dao
@@ -44,7 +43,6 @@ interface CurrencyRateDao {
     suspend fun get(currencyId: Uuid): CurrencyRate?
 
     @Query("SELECT * FROM (SELECT *, min(abs(strftime('%s', 'now')-strftime('%s', Date)+(:seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId)")
-    @ColumnTypeConverters(UUIDTypeConverter::class)
     @Suppress(RoomWarnings.QUERY_MISMATCH)
     suspend fun getActualRate(
         currencyId: Uuid,
@@ -52,7 +50,7 @@ interface CurrencyRateDao {
     ): CurrencyRate
 
     @Query("SELECT * FROM (SELECT *, min(abs(strftime('%s', :date)-strftime('%s', Date)+(:seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=:currencyId)")
-    @ColumnTypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class)
     @Suppress(RoomWarnings.QUERY_MISMATCH)
     suspend fun getActualRate(
         currencyId: Uuid,

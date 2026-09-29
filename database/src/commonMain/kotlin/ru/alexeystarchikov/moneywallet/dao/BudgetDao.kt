@@ -30,13 +30,11 @@ import ru.alexeystarchikov.moneywallet.models.HistoryBudgetReceiver
 import ru.alexeystarchikov.moneywallet.models.HistoryBudgetTag
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.models.Receiver
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 @Dao
 interface BudgetDao {
     @Query("DELETE FROM BudgetTag WHERE ParentBudgetId=:budgetId AND TagId IN (SELECT Id FROM Tags WHERE Name=:tag)")
-    @ColumnTypeConverters(UUIDTypeConverter::class)
     suspend fun removeTag(budgetId: Uuid, tag: String)
 
     @Query("INSERT INTO BudgetTag (Id, ParentBudgetId, TagId) VALUES(:id, :budgetId, (SELECT Id FROM Tags WHERE Name=:tag))")
@@ -158,7 +156,6 @@ interface BudgetDao {
     suspend fun history(): List<HistBudget>
 
     @ColumnTypeConverters(
-        UUIDTypeConverter::class,
         DateTypeConverter::class,
         BudgetTypeTypeConverter::class,
         BudgetEditHistoryConverter::class,

@@ -12,7 +12,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import ru.alexeystarchikov.moneywallet.dao.worklog.migrations.Migration2
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.StatusTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.Work

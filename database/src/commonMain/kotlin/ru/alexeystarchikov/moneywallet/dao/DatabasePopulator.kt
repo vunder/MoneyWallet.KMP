@@ -35,7 +35,6 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 internal class DatabasePopulator {
@@ -45,7 +44,7 @@ internal class DatabasePopulator {
         populateAccounts(connection)
     }
 
-    private fun newUUID() = UUIDTypeConverter.fromUUID(Uuid.new())!!
+    private fun newUUID() = Uuid.new().toByteArray()
 
     private fun populateCurrencies(connection: SQLiteConnection) {
         val noCurrency = connection.prepare("SELECT COUNT(*) FROM Currency").use { cursor ->
@@ -921,7 +920,7 @@ internal class DatabasePopulator {
     ) {
         connection.prepare("INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?,?)")
             .use {
-                it.bindText(1, newUUID())
+                it.bindBlob(1, newUUID())
                 it.bindText(2, name)
                 it.bindText(3, "$parentFullName:$name")
                 it.bindBoolean(4, income)
@@ -940,7 +939,7 @@ internal class DatabasePopulator {
     ): Uuid {
         connection.prepare("INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain) VALUES (?,?,?,?,?,2,?)")
             .use {
-                it.bindText(1, newUUID())
+                it.bindBlob(1, newUUID())
                 it.bindText(2, name)
                 it.bindText(3, isoCode)
                 it.bindText(4, suffix)
@@ -972,7 +971,7 @@ internal class DatabasePopulator {
     ) {
         connection.prepare("INSERT INTO CurrencyRate (RateID, ParentCurrencyCurrencyID, Date, Rate) VALUES (?,?,?,?)")
             .use {
-                it.bindText(1, newUUID())
+                it.bindBlob(1, newUUID())
                 it.bindText(2, currencyId.asString())
                 it.bindText(3, DateTypeConverter.toString(date))
                 it.bindDouble(4, rate)
@@ -1008,7 +1007,7 @@ internal class DatabasePopulator {
     ) {
         connection.prepare("INSERT INTO Account (AccountID, Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID, Balance) VALUES (?,?,?,1,1,?,0)")
             .use {
-                it.bindText(1, newUUID())
+                it.bindBlob(1, newUUID())
                 it.bindText(2, name)
                 it.bindInt(3, AccountTypeTypeConverter.toInt(type))
                 it.bindText(4, currencyId.asString())

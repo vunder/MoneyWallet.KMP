@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.dao
 
-import androidx.room3.ColumnTypeConverters
 import androidx.room3.ConstructedBy
 import androidx.room3.DaoReturnTypeConverters
 import androidx.room3.Database
@@ -39,6 +38,7 @@ import ru.alexeystarchikov.moneywallet.dao.migrations.Migration30
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration31
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration32
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration33
+import ru.alexeystarchikov.moneywallet.dao.migrations.Migration34
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration4
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration5
 import ru.alexeystarchikov.moneywallet.dao.migrations.Migration6
@@ -80,10 +80,9 @@ import ru.alexeystarchikov.moneywallet.models.TagTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionImage
 import ru.alexeystarchikov.moneywallet.models.TransactionLocation
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Version
 
-const val DB_VERSION = 33
+const val DB_VERSION = 34
 val ALL_MIGRATIONS = arrayOf(
     Migration2.MIGRATION,
     Migration3.MIGRATION,
@@ -117,6 +116,7 @@ val ALL_MIGRATIONS = arrayOf(
     Migration31.MIGRATION,
     Migration32.MIGRATION,
     Migration33.MIGRATION,
+    Migration34.MIGRATION,
 )
 
 @Database(
@@ -135,7 +135,6 @@ val ALL_MIGRATIONS = arrayOf(
     ],
     version = DB_VERSION
 )
-@ColumnTypeConverters(UUIDTypeConverter::class)
 @DaoReturnTypeConverters(PagingSourceDaoReturnTypeConverter::class)
 @ConstructedBy(MoneyWalletInternalDatabaseConstructor::class)
 abstract class MoneyWalletDatabaseInternal : RoomDatabase() {
