@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import androidx.sqlite.SQLiteStatement
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 fun emptyGuid(): Uuid = Uuid.NIL
@@ -18,9 +17,9 @@ inline fun Uuid?.ifNullOrEmpty(defaultValue: () -> Uuid?) =
 
 fun Uuid.Companion.new() = UUIDv7.randomUUID()
 
-fun Uuid.asString() = UUIDTypeConverter.fromUUID(this)!!
+fun Uuid.asString() = this.toString().uppercase()
 
-fun String.toUUID() = UUIDTypeConverter.toUUID(this)!!
+fun String.toUUID() = Uuid.parse(this)
 
 fun SQLiteStatement.getUuid(columnIndex: Int): Uuid? {
     if (this.isNull(columnIndex))
@@ -33,5 +32,5 @@ fun SQLiteStatement.getUuid(columnIndex: Int): Uuid? {
     return if (value.isBlank())
         null
     else
-        UUIDTypeConverter.toUUID(value)
+        value.toUUID()
 }
