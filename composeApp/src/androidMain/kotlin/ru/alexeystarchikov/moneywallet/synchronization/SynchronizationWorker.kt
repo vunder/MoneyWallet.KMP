@@ -384,7 +384,7 @@ class SynchronizationWorker(
                         sqliteConnection.prepare("SELECT sync_scope_id FROM scope_info")
                             .use { cursor ->
                                 if (cursor.step())
-                                    Uuid.parse(cursor.getText(0))
+                                    Uuid.fromByteArray(cursor.getBlob(0))
                                 else
                                     null
                             }

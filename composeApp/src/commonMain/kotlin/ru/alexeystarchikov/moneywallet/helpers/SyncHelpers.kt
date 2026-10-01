@@ -15,7 +15,7 @@ fun SQLiteConnection.fillSyncSetup(setup: SyncSetup = SyncSetup()): SyncSetup {
     this.getTablesInfo()
         .filter { !it.sql.contains("fts5(") }
         .map { it.tableName to this.tableColumns(it.tableName) }
-        .filter { pair -> pair.second.any { it.isPK && it.type == "TEXT" } && pair.second.any { it.name == "UserId" } }
+        .filter { pair -> pair.second.any { it.isPK && it.type == "BLOB" } && pair.second.any { it.name == "UserId" } }
         .forEach { pair ->
             setup.tables.add(
                 SetupTable(
