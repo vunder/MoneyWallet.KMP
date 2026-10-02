@@ -339,11 +339,19 @@ object Migration34 {
 
         private fun updateTrackingTables(connection: SQLiteConnection) {
             val tables = connection.getTablesInfo()
-            updateTable(connection, tables.first { it.name == "scope_info" }, "sync_scope_id")
-            var trackingTables = tables.filter { it.name.endsWith("_tracking") }
-            trackingTables.forEach { table ->
-                val columns = connection.tableColumns(table.tableName)
-                updateTable(connection, table, columns.first { it.isPK }.name, "update_scope_id")
+            val scopeInfoTable = tables.firstOrNull { it.name == "scope_info" }
+            if (scopeInfoTable != null) {
+                updateTable(connection, scopeInfoTable, "sync_scope_id")
+                var trackingTables = tables.filter { it.name.endsWith("_tracking") }
+                trackingTables.forEach { table ->
+                    val columns = connection.tableColumns(table.tableName)
+                    updateTable(
+                        connection,
+                        table,
+                        columns.first { it.isPK }.name,
+                        "update_scope_id"
+                    )
+                }
             }
         }
     }
