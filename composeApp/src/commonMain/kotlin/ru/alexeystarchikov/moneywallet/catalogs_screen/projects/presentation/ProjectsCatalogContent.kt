@@ -35,7 +35,7 @@ fun ProjectsCatalogContent(
             }
         }
     ) { contentPadding ->
-        LazyColumn(modifier = Modifier.padding(contentPadding)) {
+        LazyColumn(modifier = Modifier) {
             items(items = projects, key = { it.id }) {
                 Row(
                     modifier = modifier

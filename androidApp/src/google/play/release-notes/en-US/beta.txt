@@ -1,1 +1,3 @@
-Report line charts now highlight period-over-period changes with positive and negative markers.
+Reduced database size
+Improved performance for some database operations
+Fixed screen layout in Catalogs page
