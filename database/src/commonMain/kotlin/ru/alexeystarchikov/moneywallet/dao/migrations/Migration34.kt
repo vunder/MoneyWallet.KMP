@@ -1,12 +1,8 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
-import androidx.sqlite.SQLITE_DATA_FLOAT
-import androidx.sqlite.SQLITE_DATA_INTEGER
-import androidx.sqlite.SQLITE_DATA_TEXT
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import ru.alexeystarchikov.moneywallet.models.SqlTableInfo
-import kotlin.uuid.Uuid
 
 /**
  * Recreate FTS tables to clean up them
@@ -275,66 +271,17 @@ object Migration34 {
             val columns = connection.tableColumns(table.tableName).filter { it.name != "UserId" }
             val columnNames = columns.map { it.name }
             val columnsString = columnNames.joinToString(", ") { "`${it}`" }
-            val insertSql = "INSERT INTO `${table.tableName}New` ($columnsString) VALUES (${
-                columnNames.joinToString(",") { "?" }
-            })"
-            connection.prepare(insertSql).use { insertStatement ->
-                connection.prepare("SELECT $columnsString FROM `${table.tableName}`")
-                    .use { selectStatement ->
-                        val columnIndices =
-                            columnNames.mapIndexed { index, name -> name to index }.toMap()
-                        val columnsWithoutUuids = columnNames.filter { !uuidColumns.contains(it) }
-                        var needRequestColumnTypes = true
-                        lateinit var columnTypesWithoutUuids: Map<String, Int>
-                        while (selectStatement.step()) {
-                            if (needRequestColumnTypes) {
-                                columnTypesWithoutUuids =
-                                    columnsWithoutUuids.associateWith { name ->
-                                        selectStatement.getColumnType(columnIndices[name]!!)
-                                    }
-                                needRequestColumnTypes = false
-                            }
-                            insertStatement.reset()
-                            uuidColumns.forEach { string ->
-                                val index = columnIndices[string]!!
-                                if (selectStatement.isNull(index)) {
-                                    insertStatement.bindNull(index + 1)
-                                } else {
-                                    val uuidString = selectStatement.getText(index)
-                                    val uuidValue = Uuid.parse(uuidString)
-                                    insertStatement.bindBlob(index + 1, uuidValue.toByteArray())
-                                }
-                            }
-                            columnsWithoutUuids.forEach { columnName ->
-                                val index = columnIndices[columnName]!!
-                                if (selectStatement.isNull(index)) {
-                                    insertStatement.bindNull(index + 1)
-                                } else {
-                                    when (columnTypesWithoutUuids[columnName]) {
-                                        SQLITE_DATA_INTEGER -> insertStatement.bindInt(
-                                            index + 1,
-                                            selectStatement.getInt(index)
-                                        )
-
-                                        SQLITE_DATA_FLOAT -> insertStatement.bindFloat(
-                                            index + 1,
-                                            selectStatement.getFloat(index)
-                                        )
-
-                                        SQLITE_DATA_TEXT -> insertStatement.bindText(
-                                            index + 1,
-                                            selectStatement.getText(index)
-                                        )
-                                    }
-                                }
-                            }
-                            insertStatement.step()
-                        }
-                    }
-
-                connection.execSQL("DROP TABLE `${table.tableName}`")
-                connection.execSQL("ALTER TABLE `${table.tableName}New` RENAME TO `${table.tableName}`")
+            val valuesString = columnNames.joinToString(", ") {
+                if (uuidColumns.contains(it))
+                    "unhex(replace(`$it`, '-', ''))"
+                else
+                    "`${it}`"
             }
+            val insertSql =
+                "INSERT INTO `${table.tableName}New` ($columnsString) SELECT $valuesString FROM `${table.tableName}`"
+            connection.execSQL(insertSql)
+            connection.execSQL("DROP TABLE `${table.tableName}`")
+            connection.execSQL("ALTER TABLE `${table.tableName}New` RENAME TO `${table.tableName}`")
         }
 
         private fun updateTrackingTables(connection: SQLiteConnection) {
