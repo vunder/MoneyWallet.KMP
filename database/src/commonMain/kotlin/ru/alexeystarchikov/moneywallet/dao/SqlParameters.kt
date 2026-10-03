@@ -11,6 +11,7 @@ class SqlParameters {
         data class StringParameter(val value: String) : Parameter()
         data class BooleanParameter(val value: Boolean) : Parameter()
         data class DoubleParameter(val value: Double) : Parameter()
+        data class BlobParameter(val value: ByteArray) : Parameter()
     }
 
     private val list = mutableListOf<Parameter>()
@@ -30,6 +31,10 @@ class SqlParameters {
         list.add(Parameter.DoubleParameter(value))
     }
 
+    fun add(value: ByteArray) {
+        list.add(Parameter.BlobParameter(value))
+    }
+
     fun bind(statement: SQLiteStatement) {
         list.forEachIndexed { index, parameter ->
             when (parameter) {
@@ -37,6 +42,7 @@ class SqlParameters {
                 is Parameter.StringParameter -> statement.bindText(index + 1, parameter.value)
                 is Parameter.BooleanParameter -> statement.bindBoolean(index + 1, parameter.value)
                 is Parameter.DoubleParameter -> statement.bindDouble(index + 1, parameter.value)
+                is Parameter.BlobParameter -> statement.bindBlob(index + 1, parameter.value)
             }
         }
     }
