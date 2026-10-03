@@ -25,12 +25,9 @@ fun SQLiteStatement.getUuid(columnIndex: Int): Uuid? {
     if (this.isNull(columnIndex))
         return null
 
-    if (this.isNull(columnIndex))
-        return null
-
-    val value = this.getText(columnIndex)
-    return if (value.isBlank())
+    val value = this.getBlob(columnIndex)
+    return if (value.isEmpty())
         null
     else
-        value.toUUID()
+        Uuid.fromByteArray(value)
 }
