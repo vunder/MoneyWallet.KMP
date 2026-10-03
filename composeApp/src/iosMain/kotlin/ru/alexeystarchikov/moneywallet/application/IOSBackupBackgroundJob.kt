@@ -12,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
-import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -29,7 +28,6 @@ class IOSBackupBackgroundJob(
     private val reportEnumerator: ReportEnumerator,
     private val storageProvider: CustomReportStorageProvider,
     private val cloudStorageFactory: CloudStorageFactory,
-    private val preferences: DatabasePreferenceAccessor,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
     private val fileManager: FileManager,
@@ -55,7 +53,6 @@ class IOSBackupBackgroundJob(
                 reportEnumerator = reportEnumerator,
                 storageProvider = storageProvider,
                 cloudStorageFactory = cloudStorageFactory,
-                preferences = preferences,
                 syncPreferences = syncPreferences,
                 timeService = timeService,
                 fileManager = fileManager,
@@ -76,7 +73,6 @@ class IOSBackupBackgroundJob(
                 reportEnumerator = reportEnumerator,
                 storageProvider = storageProvider,
                 cloudStorageFactory = cloudStorageFactory,
-                preferences = preferences,
                 syncPreferences = syncPreferences,
                 timeService = timeService,
                 fileManager = fileManager,
