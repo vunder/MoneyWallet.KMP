@@ -69,7 +69,7 @@ class TagsReportCalculator(
             //Transactions
             val value = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsQuery) {
-                    it.bindText(1, tag.id.asString())
+                    it.bindBlob(1, tag.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
@@ -82,7 +82,7 @@ class TagsReportCalculator(
             )
             item.count = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsCountQuery) {
-                    it.bindText(1, tag.id.asString())
+                    it.bindBlob(1, tag.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
