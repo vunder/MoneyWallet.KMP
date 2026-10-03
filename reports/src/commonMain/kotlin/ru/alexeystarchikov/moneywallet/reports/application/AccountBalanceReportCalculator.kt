@@ -105,7 +105,7 @@ class AccountBalanceReportCalculator(
                 RoomRawQuery(
                     "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) $transactionsConditions",
                 ) {
-                    it.bindText(1, accountId.asString())
+                    it.bindBlob(1, accountId.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                 }
             )

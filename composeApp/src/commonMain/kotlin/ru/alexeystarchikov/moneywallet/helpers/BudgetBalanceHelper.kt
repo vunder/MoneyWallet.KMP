@@ -40,19 +40,19 @@ object BudgetBalanceHelper {
         if (budgetAccounts.isNotEmpty()) {
             queryBuilder
                 .append(" AND (`Transaction`.AccountAccountID IN (")
-                .append(budgetAccounts.joinToString(",") { "'${it.id.asString()}'" })
+                .append(budgetAccounts.joinToString(",") { "unhex('${it.id.toHexString()}')" })
                 .append("))")
         }
         queryBuilder
             .append(" AND (`Transaction`.CategoryCategoryID IN (")
-            .append(budgetCategories.joinToString(",") { "'${it.id.asString()}'" })
+            .append(budgetCategories.joinToString(",") { "unhex('${it.id.toHexString()}')" })
             .append("))")
         if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
             if (budgetProjects.isNotEmpty()) {
                 queryBuilder
                     .append("(`Transaction`.ProjectProjectID IN (")
-                    .append(budgetProjects.joinToString(",") { "'${it.id.asString()}'" })
+                    .append(budgetProjects.joinToString(",") { "unhex('${it.id.toHexString()}')" })
                     .append("))")
             }
             if (hasNullProject) {
@@ -67,7 +67,7 @@ object BudgetBalanceHelper {
             if (budgetReceivers.isNotEmpty()) {
                 queryBuilder
                     .append("(`Transaction`.ReceiverReceiverID IN (")
-                    .append(budgetReceivers.joinToString(",") { "'${it.id.asString()}'" })
+                    .append(budgetReceivers.joinToString(",") { "unhex('${it.id.toHexString()}')" })
                     .append("))")
             }
             if (hasNullReceiver) {
@@ -82,7 +82,7 @@ object BudgetBalanceHelper {
                 .append(" AND (")
                 .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
                 .append(" AND (TagTransaction.TagId IN (")
-                .append(budgetTags.joinToString(",") { "'${it.asString()}'" })
+                .append(budgetTags.joinToString(",") { "unhex('${it.toHexString()}')" })
                 .append("))")
                 .append(") > 0")
                 .append(")")
@@ -102,19 +102,19 @@ object BudgetBalanceHelper {
         if (budgetAccounts.isNotEmpty()) {
             queryBuilder
                 .append(" AND (`Transaction`.AccountAccountID IN (")
-                .append(budgetAccounts.joinToString(",") { "'${it.id.asString()}'" })
+                .append(budgetAccounts.joinToString(",") { "unhex('${it.id.toHexString()}')" })
                 .append("))")
         }
         queryBuilder
             .append(" AND (Split.CategoryCategoryID IN (")
-            .append(budgetCategories.joinToString(",") { "'${it.id.asString()}'" })
+            .append(budgetCategories.joinToString(",") { "unhex('${it.id.toHexString()}')" })
             .append("))")
         if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
             if (budgetProjects.isNotEmpty()) {
                 queryBuilder
                     .append("(Split.ProjectProjectID IN (")
-                    .append(budgetProjects.joinToString(",") { "'${it.id.asString()}'" })
+                    .append(budgetProjects.joinToString(",") { "unhex('${it.id.toHexString()}')" })
                     .append("))")
             }
             if (hasNullProject) {

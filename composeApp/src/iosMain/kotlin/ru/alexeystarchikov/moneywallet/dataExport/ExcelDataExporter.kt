@@ -10,6 +10,7 @@ import kotlinx.io.Sink
 import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import libxlsxwriter.format_set_bold
 import libxlsxwriter.lxw_format
 import libxlsxwriter.lxw_workbook
 import libxlsxwriter.lxw_worksheet
@@ -17,19 +18,17 @@ import libxlsxwriter.workbook_add_format
 import libxlsxwriter.workbook_add_worksheet
 import libxlsxwriter.workbook_close
 import libxlsxwriter.workbook_new
-import libxlsxwriter.format_set_bold
 import libxlsxwriter.worksheet_write_number
 import libxlsxwriter.worksheet_write_string
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSTemporaryDirectory
+import platform.Foundation.NSUUID
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionExportModel
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
-import platform.Foundation.NSFileManager
-import platform.Foundation.NSTemporaryDirectory
-import platform.Foundation.NSUUID
 import kotlin.uuid.Uuid
 
 actual fun buildExcelDataExporter(
@@ -129,7 +128,7 @@ class ExcelDataExporter(
                         sqlQuery = "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                         dateStart = DateTypeConverter.toString(startDate),
                         dateEnd = DateTypeConverter.toString(endDate),
-                        accountId = id.asString(),
+                        accountId = id,
                         job = job
                     )
                     if (!job.isActive) {
@@ -147,7 +146,7 @@ class ExcelDataExporter(
                     sqlQuery = "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                     dateStart = DateTypeConverter.toString(startDate),
                     dateEnd = DateTypeConverter.toString(endDate),
-                    accountId = accountId.asString(),
+                    accountId = accountId,
                     job = job
                 )
             }
@@ -188,7 +187,7 @@ class ExcelDataExporter(
         sqlQuery: String,
         dateStart: String,
         dateEnd: String,
-        accountId: String?,
+        accountId: Uuid?,
         job: Job
     ) {
         val headerFormat = workbook_add_format(workbook)
@@ -202,7 +201,7 @@ class ExcelDataExporter(
             bindText(1, dateStart)
             bindText(2, dateEnd)
             if (accountId != null) {
-                bindText(3, accountId)
+                bindBlob(3, accountId.toByteArray())
             }
             transactionsCount = if (step()) getInt(0) else 0
         }
@@ -218,7 +217,7 @@ class ExcelDataExporter(
                     stmt.bindText(1, dateStart)
                     stmt.bindText(2, dateEnd)
                     if (accountId != null) {
-                        stmt.bindText(3, accountId)
+                        stmt.bindBlob(3, accountId.toByteArray())
                     }
                 }
             )

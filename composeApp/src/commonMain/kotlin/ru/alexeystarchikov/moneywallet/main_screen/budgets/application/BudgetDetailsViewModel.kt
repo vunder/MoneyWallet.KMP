@@ -229,17 +229,12 @@ class BudgetDetailsViewModel(
 
     private suspend fun getBudgetTransactionsQuery(budgetId: Uuid): String {
         val builder = StringBuilder()
-        var categoryIds = ""
-        for (category in database.budgetDao.getCategories(budgetId)) {
-            categoryIds += "'${category.id.asString()}',"
-        }
-        if (categoryIds.isNotEmpty()) {
-            categoryIds = categoryIds.substring(0, categoryIds.length - 1)
-        }
+        val categoryIds = database.budgetDao.getCategories(budgetId)
+            .joinToString(",") { "unhex('${it.id.toHexString()}')" }
         val receiversBuilder = StringBuilder()
         var receiverIds = ""
         for (receiver in database.budgetDao.getReceivers(budgetId)) {
-            receiverIds += "'${receiver.id.asString()}'" + ","
+            receiverIds += "'${receiver.id.toHexString()}'" + ","
         }
         if (receiverIds.isNotBlank()) {
             if (database.budgetDao.hasNullReceiver(budgetId)) {
@@ -263,7 +258,7 @@ class BudgetDetailsViewModel(
         val projectsBuilder = StringBuilder()
         var projectIds = ""
         for (project in database.budgetDao.getProjects(budgetId)) {
-            projectIds += "'${project.id.asString()}'" + ","
+            projectIds += "unhex('${project.id.toHexString()}')" + ","
         }
         if (projectIds.isNotBlank()) {
             if (database.budgetDao.hasNullProject(budgetId)) {
@@ -292,7 +287,7 @@ class BudgetDetailsViewModel(
         if (accountIds.isNotEmpty()) {
             accountsBuilder
                 .append(" (AccountAccountID IN (")
-                .append(accountIds.joinToString(",") { "'${it.id.asString()}'" })
+                .append(accountIds.joinToString(",") { "unhex('${it.id.toHexString()}')" })
                 .append("))")
         }
         val budgetTags = database.budgetDao.getTagIds(budgetId)
@@ -318,7 +313,7 @@ class BudgetDetailsViewModel(
                 .append(" AND (")
                 .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`Transaction`.TransactionID)")
                 .append(" AND (TagTransaction.TagId IN (")
-                .append(budgetTags.joinToString(",") { "'${it.asString()}'" })
+                .append(budgetTags.joinToString(",") { "unhex('${it.toHexString()}')" })
                 .append("))")
                 .append(") > 0")
                 .append(")")

@@ -12,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.createTransactionsDetailsSqlQuery
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.getUuid
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
@@ -65,7 +64,7 @@ class CsvDataExporter(
             ),
             DateTypeConverter.toString(startDate),
             DateTypeConverter.toString(endDate),
-            accountId.asString(),
+            accountId,
             job
         )
     }
@@ -75,7 +74,7 @@ class CsvDataExporter(
         sqlQuery: String,
         dateStart: String,
         dateEnd: String,
-        accountId: String?,
+        accountId: Uuid?,
         job: Job
     ) {
         var fieldsCount = 0
@@ -121,7 +120,7 @@ class CsvDataExporter(
             stmt.bindText(1, dateStart)
             stmt.bindText(2, dateEnd)
             if (accountId != null)
-                stmt.bindText(3, accountId)
+                stmt.bindBlob(3, accountId.toByteArray())
 
             val stmtColumns = stmt.getColumnNames().mapIndexed { index, s -> s to index }.toMap()
             while (job.isActive && stmt.step()) {

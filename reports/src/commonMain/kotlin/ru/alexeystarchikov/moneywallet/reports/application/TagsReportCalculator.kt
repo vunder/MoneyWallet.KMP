@@ -127,7 +127,7 @@ class TagsReportCalculator(
         return database.transactionDao.createTransactionsDetailsQuery(
             "SELECT t.TransactionID FROM `Transaction` t JOIN TagTransaction ON TagTransaction.TransactionId=t.TransactionID WHERE ${transactionsQueryBuilder.build()}",
             SqlParameters().apply {
-                add(chartItem.Id.asString())
+                add(chartItem.Id.toByteArray())
                 add(DateTypeConverter.toString(dates[0]))
                 add(DateTypeConverter.toString(dates[1]))
             }

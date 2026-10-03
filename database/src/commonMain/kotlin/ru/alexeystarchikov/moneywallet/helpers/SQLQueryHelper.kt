@@ -17,7 +17,11 @@ object SQLQueryHelper {
             currencyId: String = "?"): String {
         return try {
             Uuid.parse(currencyId)
-            getCurrencyRateStatementForCurrencyInternal("'$currencyId'", "'now'", "Rate")
+            getCurrencyRateStatementForCurrencyInternal(
+                "unhex('${currencyId.replace("-", "")}')",
+                "'now'",
+                "Rate"
+            )
         } catch (ex: Exception) {
             getCurrencyRateStatementForCurrencyInternal(currencyId, "'now'", "Rate")
         }

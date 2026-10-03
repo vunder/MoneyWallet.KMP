@@ -9,7 +9,6 @@ import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.extensions.zero
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
 
@@ -26,7 +25,7 @@ class CalculateInterestUseCaseImpl(
 
         val startBalance = database.transactionDao.sumTransactions(
             RoomRawQuery("SELECT TOTAL(Amount) FROM `Transaction` WHERE AccountAccountID=? AND Date<?") {
-                it.bindText(1, accountId.asString())
+                it.bindBlob(1, accountId.toByteArray())
                 it.bindText(2, startDateString)
             }
         )
@@ -40,7 +39,7 @@ class CalculateInterestUseCaseImpl(
         while (nextDay <= toDate) {
             val dayChanges = database.transactionDao.sumTransactions(
                 RoomRawQuery(sql) {
-                    it.bindText(1, accountId.asString())
+                    it.bindBlob(1, accountId.toByteArray())
                     it.bindText(2, startDateString)
                     it.bindText(3, DateTypeConverter.toString(nextDay.atTime(0, 0, 0)))
                 }
