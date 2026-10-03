@@ -91,7 +91,6 @@ actual val platformModule = module {
             reportEnumerator = get(),
             storageProvider = get(),
             cloudStorageFactory = get(),
-            preferences = get(),
             syncPreferences = get(),
             timeService = get(),
             fileManager = get(),
