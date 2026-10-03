@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilder
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
@@ -16,7 +15,7 @@ class ReportQueryConditionBuilderImpl(
         if (!accounts.isNullOrEmpty()) {
             query
                 .append(" AND (`$table`.AccountAccountID IN (")
-                .append(accounts.joinToString(",") { "'${it.asString()}'" })
+                .append(accounts.joinToString(",") { "unhex('${it.toHexString()}')" })
                 .append("))")
         }
         return this
@@ -79,7 +78,7 @@ class ReportQueryConditionBuilderImpl(
             query
                 .append("(SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`$table`.TransactionID)")
                 .append(" AND (TagTransaction.TagId IN (")
-                .append(ids.joinToString(",") { "'${it.asString()}'" })
+                .append(ids.joinToString(",") { "unhex('${it.toHexString()}')" })
                 .append("))")
                 .append(") > 0")
 
@@ -125,7 +124,7 @@ class ReportQueryConditionBuilderImpl(
             query
                 .append(field)
                 .append(" IN (")
-                .append(ids.joinToString(",") { "'${it.asString()}'" })
+                .append(ids.joinToString(",") { "unhex('${it.toHexString()}')" })
                 .append(")")
             if (includeEmpty) {
                 query.append(" OR ").append(field).append(" IS NULL")
