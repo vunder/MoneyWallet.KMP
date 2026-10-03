@@ -90,14 +90,14 @@ abstract class CategoriesReportCalculatorBase(
             //Transactions
             val transactionsSum = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsQuery) {
-                    it.bindText(1, category.id.asString())
+                    it.bindBlob(1, category.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
             )
             val transactionsCount = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsCountQuery) {
-                    it.bindText(1, category.id.asString())
+                    it.bindBlob(1, category.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
@@ -105,14 +105,14 @@ abstract class CategoriesReportCalculatorBase(
             //Splits
             val splitsSum = database.transactionDao.sumTransactions(
                 RoomRawQuery(splitsQuery) {
-                    it.bindText(1, category.id.asString())
+                    it.bindBlob(1, category.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
             )
             val splitsCount = database.transactionDao.sumTransactions(
                 RoomRawQuery(splitsCountQuery) {
-                    it.bindText(1, category.id.asString())
+                    it.bindBlob(1, category.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
@@ -206,7 +206,7 @@ abstract class CategoriesReportCalculatorBase(
             fillCategories(chartItem.Id, ids)
             ids
         }
-        val formatted = categories.joinToString(",") { "'${it.asString()}'" }
+        val formatted = categories.joinToString(",") { "?" }
         val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
             .append("(`Transaction`.CategoryCategoryID IN ($formatted))")
             .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -235,8 +235,10 @@ abstract class CategoriesReportCalculatorBase(
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
             SqlParameters().apply {
+                categories.forEach { add(it.toByteArray()) }
                 add(DateTypeConverter.toString(dates[0]))
                 add(DateTypeConverter.toString(dates[1]))
+                categories.forEach { add(it.toByteArray()) }
                 add(DateTypeConverter.toString(dates[0]))
                 add(DateTypeConverter.toString(dates[1]))
             }
