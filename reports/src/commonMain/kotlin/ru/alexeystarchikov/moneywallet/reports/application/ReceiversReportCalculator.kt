@@ -65,7 +65,7 @@ class ReceiversReportCalculator(
             val receiver = receivers[i]
             val value = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsQuery) {
-                    it.bindText(1, receiver.id.asString())
+                    it.bindBlob(1, receiver.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
@@ -78,7 +78,7 @@ class ReceiversReportCalculator(
             )
             item.count = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsCountQuery) {
-                    it.bindText(1, receiver.id.asString())
+                    it.bindBlob(1, receiver.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
@@ -126,7 +126,7 @@ class ReceiversReportCalculator(
         return database.transactionDao.createTransactionsDetailsQuery(
             "SELECT TransactionID FROM `Transaction` t WHERE ${transactionsQueryBuilder.build()}",
             SqlParameters().apply {
-                add(chartItem.Id.asString())
+                add(chartItem.Id.toByteArray())
                 add(DateTypeConverter.toString(dates[0]))
                 add(DateTypeConverter.toString(dates[1]))
             }
