@@ -1,3 +1,4 @@
 Reduced database size
 Improved performance for some database operations
 Fixed screen layout in Catalogs page
+Fixed cloud provider change for database backup

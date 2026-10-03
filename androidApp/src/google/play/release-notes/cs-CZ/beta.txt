@@ -1,3 +1,4 @@
 Zmenšená velikost databáze
 Vyšší výkon u některých databázových operací
 Opravené rozvržení obrazovky na stránce Katalogů
+Opravena změna poskytovatele pro archivaci databáze
