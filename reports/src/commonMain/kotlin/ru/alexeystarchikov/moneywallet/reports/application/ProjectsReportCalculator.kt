@@ -85,14 +85,14 @@ class ProjectsReportCalculator(
             //Transactions
             var sum = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsQuery) {
-                    it.bindText(1, project.id.asString())
+                    it.bindBlob(1, project.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
             )
             val tCount = database.transactionDao.sumTransactions(
                 RoomRawQuery(transactionsCountQuery) {
-                    it.bindText(1, project.id.asString())
+                    it.bindBlob(1, project.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
@@ -100,14 +100,14 @@ class ProjectsReportCalculator(
             //Splits
             sum += database.transactionDao.sumTransactions(
                 RoomRawQuery(splitsQuery) {
-                    it.bindText(1, project.id.asString())
+                    it.bindBlob(1, project.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
             )
             val sCount = database.transactionDao.sumTransactions(
                 RoomRawQuery(splitsCountQuery) {
-                    it.bindText(1, project.id.asString())
+                    it.bindBlob(1, project.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
@@ -198,7 +198,7 @@ class ProjectsReportCalculator(
             ids
         }
 
-        val formatted = projects.joinToString(",") { "'${it.asString()}'" }
+        val formatted = projects.joinToString(",") { "?" }
         val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
             .append("(`Transaction`.ProjectProjectID IN ($formatted))")
             .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
@@ -226,8 +226,10 @@ class ProjectsReportCalculator(
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
             SqlParameters().apply {
+                projects.forEach { add(it.toByteArray()) }
                 add(DateTypeConverter.toString(dates[0]))
                 add(DateTypeConverter.toString(dates[1]))
+                projects.forEach { add(it.toByteArray()) }
                 add(DateTypeConverter.toString(dates[0]))
                 add(DateTypeConverter.toString(dates[1]))
             }
