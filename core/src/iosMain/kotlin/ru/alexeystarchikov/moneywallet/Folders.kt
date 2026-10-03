@@ -32,7 +32,6 @@ fun cacheDirectory(): String {
     return requireNotNull(documentDirectory?.path)
 }
 
-@OptIn(ExperimentalForeignApi::class)
 fun applicationDirectory(): String {
 //    return requireNotNull(NSBundle.mainBundle.resourceURL?.path)
     val dirPaths =

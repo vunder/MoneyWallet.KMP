@@ -43,11 +43,10 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.min
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalForeignApi::class, ExperimentalEncodingApi::class)
+@OptIn(ExperimentalForeignApi::class)
 class IOSBackupWorker(
     private var authHeader: String? = null,
     private var sourceFilename: String? = null,
@@ -58,7 +57,6 @@ class IOSBackupWorker(
     private val reportEnumerator: ReportEnumerator,
     private val storageProvider: CustomReportStorageProvider,
     private val cloudStorageFactory: CloudStorageFactory,
-    private val preferences: DatabasePreferenceAccessor,
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
     private val fileManager: FileManager,

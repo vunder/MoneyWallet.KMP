@@ -9,7 +9,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import platform.LocalAuthentication.LAContext
 import platform.LocalAuthentication.LAPolicyDeviceOwnerAuthenticationWithBiometrics
-import ru.alexeystarchikov.moneywallet.Log
 import kotlin.coroutines.resume
 import kotlin.coroutines.suspendCoroutine
 
