@@ -30,11 +30,9 @@ import ru.alexeystarchikov.moneywallet.map.TransactionsOnMapUseCase
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class HuaweiTransactionsOnMapUseCase(context: Context) : TransactionsOnMapUseCase {
-    @OptIn(ExperimentalUuidApi::class)
     @Composable
     override fun invoke(
         modifier: Modifier,
