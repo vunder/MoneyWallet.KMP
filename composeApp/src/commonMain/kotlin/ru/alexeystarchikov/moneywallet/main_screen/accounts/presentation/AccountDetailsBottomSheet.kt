@@ -24,12 +24,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.allStringResources
-import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalResourceApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountDetailsBottomSheet(
     item: State<AccountUiModel?>,

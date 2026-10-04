@@ -27,7 +27,6 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import io.github.koalaplot.core.gestures.GestureConfig
 import io.github.koalaplot.core.line.LinePlot
 import io.github.koalaplot.core.style.LineStyle
-import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.util.generateHueColorPalette
 import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.Point
@@ -57,10 +56,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.IPercentageChange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.time.Instant
 
-@OptIn(
-    ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class,
-    ExperimentalMaterial3Api::class
-)
+@OptIn(FormatStringsInDatetimeFormats::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ReportLineChartView(
     modifier: Modifier = Modifier,
@@ -152,15 +148,12 @@ fun ReportLineChartView(
             )
         }
     }
-    val outlineColor = MaterialTheme.colorScheme.outline
-    val pointColors = remember(dataPoints) {
-        dataPoints.mapIndexed { index, point ->
-            when {
-                index == 0 -> color
-                point.y > dataPoints[index - 1].y -> AmountPositiveColor
-                point.y < dataPoints[index - 1].y -> AmountNegativeColor
-                else -> outlineColor
-            }
+    val pointColors = remember(list) {
+        list.filterIsInstance<IPercentageChange>().map {
+            if (it.isPositive)
+                AmountPositiveColor
+            else
+                AmountNegativeColor
         }
     }
     val pointColorsByX = remember(dataPoints, pointColors) {

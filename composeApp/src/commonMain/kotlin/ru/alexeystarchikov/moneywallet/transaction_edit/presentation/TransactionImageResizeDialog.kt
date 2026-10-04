@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +19,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import moneywallet.composeapp.generated.resources.Res
@@ -29,11 +29,10 @@ import moneywallet.composeapp.generated.resources.transaction_editor_images_need
 import moneywallet.composeapp.generated.resources.transaction_editor_images_need_to_resize_resize_rec
 import moneywallet.composeapp.generated.resources.transaction_editor_images_need_to_resize_title
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionImageResizeDialog(
     visibleState: State<Boolean>,
