@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.SolidColor
 import io.github.koalaplot.core.bar.DefaultBar
 import io.github.koalaplot.core.bar.VerticalBarPlot
 import io.github.koalaplot.core.gestures.GestureConfig
+import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.XYGraph
@@ -16,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 
+@OptIn(ExperimentalKoalaPlotApi::class)
 @Composable
 fun ReportBarChartView(
     modifier: Modifier = Modifier,

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.projection.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccountProjectionItem(
     modifier: Modifier = Modifier,
