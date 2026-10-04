@@ -6,4 +6,7 @@
     <string name="prefs_purchase_google_error">Невозможно обратиться к Google Play. Попробуйте войти в ваш Google аккаун</string>
     <string name="dialog_contact_support">Обратиться в поддержку</string>
     <string name="ru_store_payments_not_supported">К сожалению, платежи для RuStore не поддерживаются</string>
+
+    <string name="notifications_db_update_title">Обновление базы данных</string>
+    <string name="notifications_db_update_message">Идет обновление базы данных до версии %1$s. Пожалуйста, подождите…</string>
 </resources>

@@ -737,6 +737,8 @@
 
     <!-- Database error notifications -->
     <string name="notifications_db_error_channel_name">Ошибки базы данных</string>
+    <string name="notifications_db_update_title">Обновление базы данных</string>
+    <string name="notifications_db_update_message">Идет обновление базы данных до версии %1$s. Пожалуйста, подождите…</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Календарь</string>

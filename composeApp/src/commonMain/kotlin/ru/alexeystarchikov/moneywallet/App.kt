@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet
 
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -12,8 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.lifecycleScope
+import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.notifications_db_update_message
+import moneywallet.composeapp.generated.resources.notifications_db_update_title
+import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.application.ApplicationAppearanceViewModel
@@ -75,6 +80,7 @@ fun App() {
         val syncConflictOptions =
             remember { mutableStateOf<NotificationSyncConflictResolution?>(null) }
         val toastManager = remember { ToastManager() }
+        val databaseUpdateVersion = remember { mutableStateOf("") }
 
         LaunchedEffect(Unit) {
             eventReceiver.unsubscribe()
@@ -99,6 +105,30 @@ fun App() {
                     toastManager.showToast(message.message, message.toastDurationType)
                 }
             }
+            eventReceiver.subscribe<DatabaseMigrationStart> {
+                databaseUpdateVersion.value = it.version
+            }
+            eventReceiver.subscribe<DatabaseMigrationFinish> { databaseUpdateVersion.value = "" }
+        }
+
+        if (databaseUpdateVersion.value.isNotBlank()) {
+            AlertDialog(
+                properties = DialogProperties(
+                    dismissOnBackPress = false,
+                    dismissOnClickOutside = false
+                ),
+                title = { Text(stringResource(Res.string.notifications_db_update_title)) },
+                text = {
+                    Text(
+                        stringResource(
+                            Res.string.notifications_db_update_message,
+                            databaseUpdateVersion.value
+                        )
+                    )
+                },
+                confirmButton = {},
+                onDismissRequest = { databaseUpdateVersion.value = "" }
+            )
         }
 
         val sp = koinInject<SynchronizationStatusProvider>()
