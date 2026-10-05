@@ -606,6 +606,28 @@ class DatabaseMigrationTest {
             assertFalse(Uuid.NIL.toByteArray().contentEquals(accountId), "not empty guid")
         }
 
+    /** A backup with no AndroidVersion row must be migrated from its PRAGMA user_version, not treated as latest. */
+    @Test
+    fun checkDatabaseUsesUserVersionWhenNoAndroidVersion() = runTest {
+        val file = File(tempDir, "migration-test.sqlite")
+        helper.createDatabase(20).apply {
+            // Non-Room backup: no room_master_table, empty Version table
+            execSQL("DROP TABLE room_master_table")
+            close()
+        }
+
+        val logger = RecordingCrashLogger()
+        val error = DatabaseHelper.checkDatabase(
+            Path(file.path),
+            { Room.databaseBuilder<MoneyWalletDatabaseInternal>(file.path) },
+            logger
+        )
+
+        assertTrue(error.hasNoError(), "$error ${logger.errors}")
+        // Schema must match the latest exported one, i.e. migrations 20 -> DB_VERSION actually ran
+        helper.runMigrationsAndValidate(DB_VERSION, emptyList()).close()
+    }
+
     companion object {
         private val tempDir = Files.createTempDirectory("migration-test").toFile()
 
