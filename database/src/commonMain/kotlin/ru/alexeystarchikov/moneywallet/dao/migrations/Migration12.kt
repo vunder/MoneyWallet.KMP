@@ -6,6 +6,7 @@ import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Option
 import kotlin.uuid.Uuid
 
@@ -43,11 +44,13 @@ object Migration12 {
     private fun updateForeignKeys(connection: SQLiteConnection) {
         foreignKeyMigration(
             connection,
+            false,
             "Account",
             ForeignKeyData("CurrencyCurrencyID", "Currency", "CurrencyID")
         )
         foreignKeyMigration(
             connection,
+            false,
             "AccountGroupPair",
             ForeignKeyData(
                 "ParentGroupAccountsGroupID",
@@ -62,6 +65,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "BudgetAccount",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -76,6 +80,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "BudgetCategory",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -90,6 +95,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "BudgetProject",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -104,6 +110,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "BudgetReceiver",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -118,6 +125,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "Category",
             ForeignKeyData(
                 "ParentCategoryCategoryID",
@@ -127,6 +135,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "CurrencyRate",
             ForeignKeyData(
                 "ParentCurrencyCurrencyID",
@@ -135,14 +144,15 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        connection.execSQL(
-            "DELETE FROM HistoryScheduledSplit WHERE HistorySplitID IN (\n" +
-                    "SELECT HistorySplitID FROM HistoryScheduledSplit \n" +
-                    "LEFT JOIN `HistoryScheduledTransaction` ON `HistoryScheduledTransaction`.HistoryScheduleID=HistoryScheduledSplit.ParentTransactionHistoryScheduleID\n" +
-                    "WHERE HistoryScheduledTransaction.HistoryScheduleID IS NULL)"
-        )
+//        connection.execSQL(
+//            "DELETE FROM HistoryScheduledSplit WHERE HistorySplitID IN (\n" +
+//                    "SELECT HistorySplitID FROM HistoryScheduledSplit \n" +
+//                    "LEFT JOIN `HistoryScheduledTransaction` ON `HistoryScheduledTransaction`.HistoryScheduleID=HistoryScheduledSplit.ParentTransactionHistoryScheduleID\n" +
+//                    "WHERE HistoryScheduledTransaction.HistoryScheduleID IS NULL)"
+//        )
         foreignKeyMigration(
             connection,
+            true,
             "HistoryScheduledSplit",
             ForeignKeyData(
                 "ParentTransactionHistoryScheduleID",
@@ -162,6 +172,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "HistoryScheduledTransaction",
             ForeignKeyData(
                 "ParentScheduledTransactionID",
@@ -198,6 +209,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "Project",
             ForeignKeyData(
                 "ParentProjectProjectID",
@@ -206,14 +218,15 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        connection.execSQL(
-            "DELETE FROM ScheduledSplit WHERE SplitID IN (\n" +
-                    "SELECT SplitID FROM ScheduledSplit \n" +
-                    "LEFT JOIN ScheduledTransaction ON ScheduledTransaction.ScheduleID=ScheduledSplit.ParentTransactionScheduleID\n" +
-                    "WHERE ScheduledTransaction.ScheduleID IS NULL)"
-        )
+//        connection.execSQL(
+//            "DELETE FROM ScheduledSplit WHERE SplitID IN (\n" +
+//                    "SELECT SplitID FROM ScheduledSplit \n" +
+//                    "LEFT JOIN ScheduledTransaction ON ScheduledTransaction.ScheduleID=ScheduledSplit.ParentTransactionScheduleID\n" +
+//                    "WHERE ScheduledTransaction.ScheduleID IS NULL)"
+//        )
         foreignKeyMigration(
             connection,
+            true,
             "ScheduledSplit",
             ForeignKeyData(
                 "ParentTransactionScheduleID",
@@ -233,6 +246,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "ScheduledTransaction",
             ForeignKeyData(
                 "ReceiverReceiverID",
@@ -261,14 +275,15 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        connection.execSQL(
-            "DELETE FROM Split WHERE SplitID IN (\n" +
-                    "SELECT SplitID FROM Split \n" +
-                    "LEFT JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID\n" +
-                    "WHERE `Transaction`.TransactionID IS NULL)"
-        )
+//        connection.execSQL(
+//            "DELETE FROM Split WHERE SplitID IN (\n" +
+//                    "SELECT SplitID FROM Split \n" +
+//                    "LEFT JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID\n" +
+//                    "WHERE `Transaction`.TransactionID IS NULL)"
+//        )
         foreignKeyMigration(
             connection,
+            true,
             "Split",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -288,6 +303,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "TagTransaction",
             ForeignKeyData(
                 "TagId",
@@ -302,6 +318,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "Transaction",
             ForeignKeyData(
                 "ReceiverReceiverID",
@@ -331,6 +348,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "TransactionImage",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -340,6 +358,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "TransactionLocation",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -591,6 +610,7 @@ object Migration12 {
 
     private fun foreignKeyMigration(
         connection: SQLiteConnection,
+        fillNulls: Boolean,
         secondaryTableName: String,
         vararg keys: ForeignKeyData
     ) {
@@ -676,6 +696,22 @@ object Migration12 {
             "WHERE " + notNullColumns.joinToString(" AND ") { "($it IS NOT NULL)" }
         else
             ""
+        // Filling with new uuid values "unknown" keys
+        if (fillNulls) {
+            notNullColumns.forEach { column ->
+                connection.prepare("SELECT ROWID FROM `${secondaryTableName}_tmp` WHERE $column IS NULL")
+                    .use { stmt ->
+                        while (stmt.step()) {
+                            connection.execSQL(
+                                "UPDATE `${secondaryTableName}_tmp` SET $column='${
+                                    Uuid.new().toString().uppercase()
+                                }' WHERE ROWID = ${stmt.getInt(0)}"
+                            )
+                        }
+                    }
+            }
+        }
+        // Copy data from temporary table to the result
         connection.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp` $condition")
         connection.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
 //        Log.d("Migration12", "foreignKeyMigration $secondaryTableName in ${Date().time - time}ms")
