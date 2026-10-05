@@ -50,7 +50,7 @@ object DatabaseHelper {
         BundledSQLiteDriver().open(databaseFileFullPath.toString()).use { sqliteConnection ->
             // Is there Android migration info
             val isAndroidDb =
-                sqliteConnection.prepare("select * from sqlite_master where name='room_master_table '")
+                sqliteConnection.prepare("select * from sqlite_master where name='room_master_table'")
                     .use { it.step() }
             // Is there such column
             var hasAndroidVersionColumn = false
