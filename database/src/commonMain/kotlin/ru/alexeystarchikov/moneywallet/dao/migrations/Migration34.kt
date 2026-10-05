@@ -226,20 +226,20 @@ object Migration34 {
 
             updateTrackingTables(connection)
 
+            // Recreating all triggers (including FTS ones, now that FTS tables exist again) and indices
+            triggersAndIndices.forEach {
+                try {
+                    connection.execSQL(it.sql)
+                } catch (_: Throwable) {
+                }
+            }
+
             createFtsTables(connection)
             populateFtsTables(connection)
             createTransactionFtsTable(connection)
             populateTransactionFtsTable(connection)
             createFtsTriggers(connection)
             createTransactionFtsTriggers(connection)
-
-            // Recreating all triggers (including FTS ones, now that FTS tables exist again) and indices
-            triggersAndIndices.forEach {
-                val sql = it.sql
-                    .replace("CREATE TRIGGER", "CREATE TRIGGER IF NOT EXISTS")
-                    .replace("CREATE INDEX", "CREATE INDEX IF NOT EXISTS")
-                connection.execSQL(sql)
-            }
         }
 
         override fun doUpdateVersion(connection: SQLiteConnection) {
@@ -337,35 +337,44 @@ object Migration34 {
             connection.execSQL("DELETE FROM TransactionFts")
             connection.execSQL(
                 """
-            INSERT INTO TransactionFts(id, text)
-            SELECT t.TransactionID,
-              COALESCE(t.Memo,'') || ' ' || COALESCE(t.Contact,'') || ' ' || COALESCE(t.Number,'') ||
-              ' ' || COALESCE(r.Name,'') ||
-              ' ' || COALESCE(c.FullName,'') ||
-              ' ' || COALESCE(p.FullName,'') ||
-              ' ' || COALESCE(a.Name,'') ||
-              ' ' || COALESCE(oa.Name,'') ||
-              ' ' || COALESCE((SELECT group_concat(tg.Name,' ') FROM Tags tg JOIN TagTransaction tt ON tt.TagId=tg.Id WHERE tt.TransactionId=t.TransactionID),'') ||
-              ' ' || COALESCE((
-                SELECT group_concat(
-                    COALESCE(s.Memo,'') || ' ' || COALESCE(sc.FullName,'') || ' ' || COALESCE(sp.FullName,''),
-                    ' '
-                )
+                CREATE TEMP TABLE _split_txt AS
+                SELECT s.ParentTransactionTransactionID AS tid,
+                       group_concat(COALESCE(s.Memo,'') || ' ' || COALESCE(sc.FullName,'') || ' ' || COALESCE(sp.FullName,''), ' ') AS txt
                 FROM Split s
-                LEFT JOIN Category sc ON sc.CategoryID=s.CategoryCategoryID
-                LEFT JOIN Project sp ON sp.ProjectID=s.ProjectProjectID
-                WHERE s.ParentTransactionTransactionID=t.TransactionID
-              ),'')
-            FROM `Transaction` t
-            LEFT JOIN Receiver r ON r.ReceiverID=t.ReceiverReceiverID
-            LEFT JOIN Category c ON c.CategoryID=t.CategoryCategoryID
-            LEFT JOIN Project p ON p.ProjectID=t.ProjectProjectID
-            LEFT JOIN Account a ON a.AccountID=t.AccountAccountID
-            LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID
-            LEFT JOIN Account oa ON oa.AccountID=ot.AccountAccountID
-            """.trimIndent()
+                LEFT JOIN Category sc ON sc.CategoryID = s.CategoryCategoryID
+                LEFT JOIN Project  sp ON sp.ProjectID  = s.ProjectProjectID
+                GROUP BY s.ParentTransactionTransactionID;
+
+                CREATE TEMP TABLE _tag_txt AS
+                SELECT tt.TransactionId AS tid, group_concat(tg.Name, ' ') AS txt
+                FROM TagTransaction tt JOIN Tags tg ON tg.Id = tt.TagId
+                GROUP BY tt.TransactionId;
+
+                CREATE UNIQUE INDEX _split_txt_i ON _split_txt(tid);
+                CREATE UNIQUE INDEX _tag_txt_i   ON _tag_txt(tid);
+
+                INSERT INTO TransactionFts(id, text)
+                SELECT t.TransactionID,
+                  COALESCE(t.Memo,'') || ' ' || COALESCE(t.Contact,'') || ' ' || COALESCE(t.Number,'') ||
+                  ' ' || COALESCE(r.Name,'') || ' ' || COALESCE(c.FullName,'') || ' ' || COALESCE(p.FullName,'') ||
+                  ' ' || COALESCE(a.Name,'') || ' ' || COALESCE(oa.Name,'') ||
+                  ' ' || COALESCE(tg.txt,'') || ' ' || COALESCE(st.txt,'')
+                FROM `Transaction` t
+                LEFT JOIN Receiver r     ON r.ReceiverID     = t.ReceiverReceiverID
+                LEFT JOIN Category c     ON c.CategoryID     = t.CategoryCategoryID
+                LEFT JOIN Project p      ON p.ProjectID      = t.ProjectProjectID
+                LEFT JOIN Account a      ON a.AccountID      = t.AccountAccountID
+                LEFT JOIN `Transaction` ot ON ot.TransactionID = t.OtherTransactionTransactionID
+                LEFT JOIN Account oa     ON oa.AccountID     = ot.AccountAccountID
+                LEFT JOIN _tag_txt tg    ON tg.tid = t.TransactionID
+                LEFT JOIN _split_txt st  ON st.tid = t.TransactionID;
+
+                DROP TABLE _split_txt;
+                DROP TABLE _tag_txt;
+                """.trimIndent()
             )
         }
+
         private fun createFtsTriggers(connection: SQLiteConnection) {
             // Account
             connection.execSQL("CREATE TRIGGER IF NOT EXISTS account_fts_insert AFTER INSERT ON Account BEGIN INSERT INTO AccountFts(id, Name) VALUES(new.AccountID, new.Name); END")
