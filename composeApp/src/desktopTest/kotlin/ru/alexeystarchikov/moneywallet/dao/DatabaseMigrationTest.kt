@@ -12,13 +12,18 @@ import kotlinx.io.files.Path
 import org.junit.AfterClass
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Paths
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.uuid.Uuid
@@ -157,94 +162,107 @@ class DatabaseMigrationTest {
     }
 
     //
-//    @ParameterizedTest
-//    @ValueSource(strings = ["accountsorder", "accountsontile"])
-//    @DisplayName("Should keep items order when migrating list of ids")
-//    fun uuidOrderInMigration12(optionName: String) {
-//        helper.createDatabase(TEST_DB, 11).apply {
-//            // Creating currency and accounts
-//            execSQL(
-//                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-//                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.new().asString())
-//            )
-//            (1..6).forEach {
-//                val guid = "$it" + emptyGuid().asString().substring(1)
-//                execSQL("INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES ($it, 'Main$it', 0, 1, 1, 1, '$guid')")
-//            }
-//            // Creating options
-//            execSQL(
-//                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${
-//                    Uuid.new().asString()
-//                }')"
-//            )
-//            close()
-//        }
-//
-//        var ids: List<String>
-//        val accounts = hashMapOf<String, String>()
-//        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
-//            query("SELECT AccountID, Name FROM Account").use {
-//                while (it.moveToNext())
-//                    accounts[it.getString(1)] = it.getString(0)
-//            }
-//            val order = query("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
-//                it.moveToNext()
-//                it.getString(0)
-//            }
-//            ids = order.split(",".toRegex())
-//            close()
-//        }
-//
-//        Assertions.assertEquals(6, ids.size, "Should migrate all accounts")
-//        Assertions.assertEquals(accounts["Main1"], ids[3], "Account 1 should be in position 4")
-//        Assertions.assertEquals(accounts["Main2"], ids[1], "Account 2 should be in position 2")
-//        Assertions.assertEquals(accounts["Main3"], ids[0], "Account 3 should be in position 1")
-//        Assertions.assertEquals(accounts["Main4"], ids[4], "Account 4 should be in position 5")
-//        Assertions.assertEquals(accounts["Main5"], ids[5], "Account 5 should be in position 6")
-//        Assertions.assertEquals(accounts["Main6"], ids[2], "Account 6 should be in position 3")
-//    }
-//
-//    @ParameterizedTest
-//    @ValueSource(strings = ["accountsorder", "accountsontile"])
-//    @DisplayName("Should skip null uuid when migrating list of ids")
-//    fun shouldSkipNullIdsInMigration12(optionName: String) {
-//        helper.createDatabase(TEST_DB, 11).apply {
-//            // Creating currency and accounts
-//            execSQL(
-//                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-//                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.new().asString())
-//            )
-//            (1..3).forEach {
-//                val guid = "$it" + emptyGuid().asString().substring(1)
-//                execSQL("INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES ($it, 'Main$it', 0, 1, 1, 1, '$guid')")
-//            }
-//            // Creating options
-//            execSQL(
-//                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${
-//                    Uuid.new().asString()
-//                }')"
-//            )
-//            close()
-//        }
-//
-//        var ids: List<String>
-//        val accounts = hashMapOf<String, String>()
-//        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
-//            query("SELECT AccountID, Name FROM Account").use {
-//                while (it.moveToNext())
-//                    accounts[it.getString(1)] = it.getString(0)
-//            }
-//            val order = query("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
-//                it.moveToNext()
-//                it.getString(0)
-//            }
-//            ids = order.split(",".toRegex())
-//            close()
-//        }
-//
-//        Assertions.assertEquals(3, ids.size, "Skip uuids for not existing accounts")
-//    }
-//
+    @Test
+    fun `uuidOrderInMigration12 - Should keep items order when migrating list of ids`() = runTest {
+        listOf("accountsorder", "accountsontile").forEach { optionName ->
+            testTearDown()
+            helper.createDatabase(11).apply {
+                // Creating currency and accounts
+                execSQL(
+                    """
+                    INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId)
+                    VALUES(1, 'US Dollar', 'USD', '$', 1, 2, 1, '${
+                        Uuid.random().toString().uppercase()
+                    }')
+                    """
+                )
+                (1..6).forEach {
+                    val guid = "$it" + Uuid.NIL.toString().uppercase().substring(1)
+                    execSQL("INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES ($it, 'Main$it', 0, 1, 1, 1, '$guid')")
+                }
+                // Creating options
+                execSQL(
+                    "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${
+                        Uuid.random().toString().uppercase()
+                    }')"
+                )
+                close()
+            }
+
+            var ids: List<ByteArray>
+            val accounts = hashMapOf<String, ByteArray>()
+            helper.runMigrationsAndValidate(DB_VERSION, migrations).apply {
+                prepare("SELECT AccountID, Name FROM Account").use {
+                    while (it.step())
+                        accounts[it.getText(1)] = it.getBlob(0)
+                }
+                val order =
+                    prepare("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
+                        it.step()
+                        it.getText(0)
+                    }
+                ids = order.split(",".toRegex()).map { Uuid.parse(it).toByteArray() }
+                close()
+            }
+
+            assertEquals(6, ids.size, "Should migrate all accounts")
+            assertContentEquals(accounts["Main1"], ids[3], "Account 1 should be in position 4")
+            assertContentEquals(accounts["Main2"], ids[1], "Account 2 should be in position 2")
+            assertContentEquals(accounts["Main3"], ids[0], "Account 3 should be in position 1")
+            assertContentEquals(accounts["Main4"], ids[4], "Account 4 should be in position 5")
+            assertContentEquals(accounts["Main5"], ids[5], "Account 5 should be in position 6")
+            assertContentEquals(accounts["Main6"], ids[2], "Account 6 should be in position 3")
+        }
+    }
+
+    @Test
+    fun `shouldSkipNullIdsInMigration12 - Should skip null uuid when migrating list of ids`() =
+        runTest {
+            listOf("accountsorder", "accountsontile").forEach { optionName ->
+                testTearDown()
+                helper.createDatabase(11).apply {
+                    // Creating currency and accounts
+                    execSQL(
+                        """
+                        INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId)
+                        VALUES(1, 'US Dollar', 'USD', '$', 1, 2, 1, '${
+                            Uuid.random().toString().uppercase()
+                        }')
+                        """
+                    )
+                    (1..3).forEach {
+                        val guid = "$it" + Uuid.NIL.toString().uppercase().substring(1)
+                        execSQL("INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES ($it, 'Main$it', 0, 1, 1, 1, '$guid')")
+                    }
+                    // Creating options
+                    execSQL(
+                        "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '0=3&1=2&2=6&3=1&4=4&5=5', '${
+                            Uuid.random().toString().uppercase()
+                        }')"
+                    )
+                    close()
+                }
+
+                var ids: List<String>
+                val accounts = hashMapOf<String, String>()
+                helper.runMigrationsAndValidate(DB_VERSION, migrations).apply {
+                    prepare("SELECT AccountID, Name FROM Account").use {
+                        while (it.step())
+                            accounts[it.getText(1)] = it.getText(0)
+                    }
+                    val order =
+                        prepare("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
+                            it.step()
+                            it.getText(0)
+                        }
+                    ids = order.split(",".toRegex())
+                    close()
+                }
+
+                assertEquals(3, ids.size, "Skip uuids for not existing accounts")
+            }
+        }
+
     @Test
     fun `uuidsForGroupViewInMigration12 - Should migrate uuid for groupsviewastiles`() = runTest {
         helper.createDatabase(11).apply {
@@ -286,289 +304,308 @@ class DatabaseMigrationTest {
             )
         }
     }
-//
-//    @ParameterizedTest
-//    @DisplayName("Should migrate id in options")
-//    @ValueSource(
-//        strings = [
-//            "lastusedaccountid",
-//            "lastusedcategoryid",
-//            "lastusedtransferaccountid",
-//            "lastusedprojectid",
-//            "quickinputaccountid"
-//        ]
-//    )
-//    fun shouldMigrateIdInMigration12(optionName: String) {
-//        val guid = Uuid.new().asString()
-//        helper.createDatabase(TEST_DB, 11).apply {
-//            // Creating currency and accounts
-//            execSQL(
-//                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-//                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, guid)
-//            )
-//            execSQL(
-//                "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
-//                arrayOf(1, "Main", 0, 1, 1, 0, guid)
-//            )
-//            execSQL(
-//                "INSERT INTO Category (CategoryID, Name, IsIncome, SyncId) VALUES (?,?,?,?)",
-//                arrayOf(1, "Category", 1, guid)
-//            )
-//            execSQL(
-//                "INSERT INTO Project (ProjectID, Name, SyncId) VALUES (?,?,?)",
-//                arrayOf(1, "Project", guid)
-//            )
-//            // Creating options
-//            execSQL(
-//                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '1', '${
-//                    Uuid.new().asString()
-//                }')"
-//            )
-//            close()
-//        }
-//
-//        var optionValue: String
-//        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
-//            optionValue =
-//                query("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
-//                    it.moveToNext()
-//                    it.getString(0)
-//                }
-//            close()
-//        }
-//
-//        Assertions.assertEquals(guid, optionValue)
-//    }
-//
-//    @ParameterizedTest
-//    @DisplayName("Should remove option when id not mapped")
-//    @ValueSource(
-//        strings = [
-//            "lastusedaccountid",
-//            "lastusedcategoryid",
-//            "lastusedtransferaccountid",
-//            "lastusedprojectid",
-//            "quickinputaccountid"
-//        ]
-//    )
-//    fun shouldRemoveNotMappedIdInMigration12(optionName: String) {
-//        val guid = Uuid.new().asString()
-//        helper.createDatabase(TEST_DB, 11).apply {
-//            // Creating currency and accounts
-//            execSQL(
-//                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-//                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, guid)
-//            )
-//            execSQL(
-//                "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
-//                arrayOf(1, "Main", 0, 1, 1, 0, guid)
-//            )
-//            execSQL(
-//                "INSERT INTO Category (CategoryID, Name, IsIncome, SyncId) VALUES (?,?,?,?)",
-//                arrayOf(1, "Category", 1, guid)
-//            )
-//            execSQL(
-//                "INSERT INTO Project (ProjectID, Name, SyncId) VALUES (?,?,?)",
-//                arrayOf(1, "Project", guid)
-//            )
-//            // Creating options
-//            execSQL(
-//                "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '100', '${
-//                    Uuid.new().asString()
-//                }')"
-//            )
-//            close()
-//        }
-//
-//        var optionExists: Boolean
-//        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
-//            optionExists =
-//                query("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
-//                    it.moveToNext()
-//                }
-//            close()
-//        }
-//
-//        Assertions.assertFalse(optionExists)
-//    }
-//
-//    @Test
-//    @DisplayName("Should fill random transaction links in schedule history (ParentScheduledTransactionID) for removed parents")
-//    fun shouldFillParentScheduledTransactionIDForMissingScheduleHistoryParentInMigration12() {
-//        helper.createDatabase(TEST_DB, 11).apply {
-//            // Creating currency and accounts
-//            execSQL(
-//                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-//                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.new().asString())
-//            )
-//            execSQL(
-//                "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
-//                arrayOf(1, "Main", 0, 1, 1, 0, Uuid.new().asString())
-//            )
-//            // Creating History
-//            execSQL(
-//                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-//                arrayOf(
-//                    1,
-//                    1,
-//                    666,
-//                    "2014-01-30 17:25:05",
-//                    1,
-//                    1000.0,
-//                    1,
-//                    1,
-//                    "2014-01-30 17:25:05",
-//                    1,
-//                    false,
-//                    false,
-//                    Uuid.new().asString()
-//                )
-//            )
-//            close()
-//        }
-//
-//        var parentId: String? = null
-//        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
-//            query("SELECT ParentScheduledTransactionID FROM HistoryScheduledTransaction").use {
-//                if (it.moveToNext())
-//                    parentId = it.getString(0)
-//            }
-//            close()
-//        }
-//
-//        Assertions.assertNotNull(parentId, "not null")
-//        Assertions.assertNotEquals("", parentId, "not empty string")
-//        Assertions.assertNotEquals(emptyGuid().asString(), parentId, "not empty guid")
-//    }
-//
-//    @Test
-//    @DisplayName("Should keep transaction links in schedule history (ParentScheduledTransactionID) for removed parents")
-//    fun shouldKeepTheSameIdForSameMissingParentScheduledTransactionIDInMigration12() {
-//        helper.createDatabase(TEST_DB, 11).apply {
-//            // Creating currency and accounts
-//            execSQL(
-//                "INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId) VALUES(?,?,?,?,?,?,?,?)",
-//                arrayOf(1, "US Dollar", "USD", "$", 1, 2, 1, Uuid.new().asString())
-//            )
-//            execSQL(
-//                "INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId) VALUES (?,?,?,?,?,?,?)",
-//                arrayOf(1, "Main", 0, 1, 1, 0, Uuid.new().asString())
-//            )
-//            // Creating History
-//            execSQL(
-//                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-//                arrayOf(
-//                    1,
-//                    1,
-//                    666,
-//                    DateTypeConverter.toString(currentLocalDateTime()),
-//                    1,
-//                    1000.0,
-//                    1,
-//                    1,
-//                    DateTypeConverter.toString(currentLocalDateTime()),
-//                    1,
-//                    false,
-//                    false,
-//                    Uuid.new().asString()
-//                )
-//            )
-//            execSQL(
-//                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-//                arrayOf(
-//                    2,
-//                    1,
-//                    666,
-//                    DateTypeConverter.toString(currentLocalDateTime()),
-//                    1,
-//                    1000.0,
-//                    1,
-//                    1,
-//                    DateTypeConverter.toString(currentLocalDateTime()),
-//                    1,
-//                    false,
-//                    false,
-//                    Uuid.new().asString()
-//                )
-//            )
-//            execSQL(
-//                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-//                arrayOf(
-//                    3,
-//                    1,
-//                    667,
-//                    DateTypeConverter.toString(currentLocalDateTime()),
-//                    1,
-//                    1000.0,
-//                    1,
-//                    1,
-//                    DateTypeConverter.toString(currentLocalDateTime()),
-//                    1,
-//                    false,
-//                    false,
-//                    Uuid.new().asString()
-//                )
-//            )
-//            close()
-//        }
-//
-//        val ids = ArrayList<String>()
-//        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
-//            query("SELECT ParentScheduledTransactionID FROM HistoryScheduledTransaction").use {
-//                while (it.moveToNext())
-//                    ids.add(it.getString(0))
-//            }
-//            close()
-//        }
-//
-//        Assertions.assertEquals(3, ids.size)
-//        Assertions.assertEquals(ids[0], ids[1], "Items with same parents must have the same UUIDs")
-//        Assertions.assertNotEquals(
-//            ids[1],
-//            ids[2],
-//            "Items with different parents must have the different UUIDs"
-//        )
-//    }
-//
-//    @Test
-//    @DisplayName("Should keep records for missing accounts (AccountAccountID)")
-//    fun shouldKeepRecordsWithNotMappedAccountInMigration12() {
-//        helper.createDatabase(TEST_DB, 11).apply {
-//            // Creating History
-//            execSQL(
-//                "INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
-//                arrayOf(
-//                    1,
-//                    1,
-//                    666,
-//                    "2014-01-30 17:25:05",
-//                    1,
-//                    1000.0,
-//                    1,
-//                    1,
-//                    "2014-01-30 17:25:05",
-//                    1,
-//                    false,
-//                    false,
-//                    Uuid.new().asString()
-//                )
-//            )
-//            close()
-//        }
-//
-//        var accountId: String? = null
-//        helper.runMigrationsAndValidate(TEST_DB, DB_VERSION, true, *ALL_MIGRATIONS).apply {
-//            query("SELECT AccountAccountID FROM HistoryScheduledTransaction").use {
-//                if (it.moveToNext())
-//                    accountId = it.getString(0)
-//            }
-//            close()
-//        }
-//
-//        Assertions.assertNotNull(accountId, "not null")
-//        Assertions.assertNotEquals("", accountId, "not empty string")
-//        Assertions.assertNotEquals(emptyGuid().asString(), accountId, "not empty guid")
-//    }
+
+    @Test
+    fun `shouldMigrateIdInMigration12 - Should migrate id in options`() = runTest {
+        listOf(
+            "lastusedaccountid",
+            "lastusedcategoryid",
+            "lastusedtransferaccountid",
+            "lastusedprojectid",
+            "quickinputaccountid"
+        ).forEach { optionName ->
+            testTearDown()
+            val guid = Uuid.random().toString().uppercase()
+            helper.createDatabase(11).apply {
+                // Creating currency and accounts
+                execSQL(
+                    """
+                    INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId)
+                    VALUES(1, 'US Dollar', 'USD', '$', 1, 2, 1, '${
+                        Uuid.random().toString().uppercase()
+                    }')
+                    """
+                )
+                execSQL(
+                    """
+                    INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId)
+                    VALUES (1, 'Main', 0, 1, 1, 0, '$guid')
+                    """
+                )
+                execSQL("INSERT INTO Category (CategoryID, Name, IsIncome, SyncId) VALUES (1, 'Category', 1, '$guid')")
+                execSQL("INSERT INTO Project (ProjectID, Name, SyncId) VALUES (1, 'Project', '$guid')")
+                // Creating options
+                execSQL(
+                    "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '1', '${
+                        Uuid.random().toString().uppercase()
+                    }')"
+                )
+                close()
+            }
+
+            var optionValue: String
+            helper.runMigrationsAndValidate(DB_VERSION, migrations).apply {
+                optionValue =
+                    prepare("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
+                        it.step()
+                        it.getText(0)
+                    }
+                close()
+            }
+
+            assertEquals(guid, optionValue)
+        }
+    }
+
+    @Test
+    fun `shouldRemoveNotMappedIdInMigration12 - Should remove option when id not mapped`() =
+        runTest {
+            listOf(
+                "lastusedaccountid",
+                "lastusedcategoryid",
+                "lastusedtransferaccountid",
+                "lastusedprojectid",
+                "quickinputaccountid"
+            ).forEach { optionName ->
+                testTearDown()
+                val guid = Uuid.random().toString().uppercase()
+                helper.createDatabase(11).apply {
+                    // Creating currency and accounts
+                    execSQL(
+                        """
+                    INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId)
+                    VALUES(1, 'US Dollar', 'USD', '$', 1, 2, 1, '${
+                            Uuid.random().toString().uppercase()
+                        }')
+                    """
+                    )
+                    execSQL(
+                        """
+                    INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId)
+                    VALUES (1, 'Main', 0, 1, 1, 0, '$guid')
+                    """
+                    )
+                    execSQL("INSERT INTO Category (CategoryID, Name, IsIncome, SyncId) VALUES (1, 'Category', 1, '$guid')")
+                    execSQL("INSERT INTO Project (ProjectID, Name, SyncId) VALUES (1, 'Project', '$guid')")
+                    // Creating options
+                    execSQL(
+                        "INSERT INTO Option (OptionID, Name, Value, SyncId) VALUES (1, 'application.$optionName', '100', '${
+                            Uuid.random().toString().uppercase()
+                        }')"
+                    )
+                    close()
+                }
+
+                var optionExists: Boolean
+                helper.runMigrationsAndValidate(DB_VERSION, migrations).apply {
+                    optionExists =
+                        prepare("SELECT Value FROM Option WHERE Name='application.$optionName'").use {
+                            it.step()
+                        }
+                    close()
+                }
+
+                assertFalse(optionExists)
+            }
+        }
+
+    @Test
+    fun `shouldFillParentScheduledTransactionIDForMissingScheduleHistoryParentInMigration12 - Should fill random transaction links in schedule history (ParentScheduledTransactionID) for removed parents`() =
+        runTest {
+            helper.createDatabase(11).apply {
+                // Creating currency and accounts
+                execSQL(
+                    """
+                    INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId)
+                    VALUES(1, 'US Dollar', 'USD', '$', 1, 2, 1, '${
+                        Uuid.random().toString().uppercase()
+                    }')
+                    """
+                )
+                execSQL(
+                    """
+                    INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId)
+                    VALUES (1, 'Main', 0, 1, 1, 0, '${Uuid.random().toString().uppercase()}')
+                    """
+                )
+                // Creating History
+                execSQL(
+                    """INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId)
+                    VALUES (
+                    1,
+                    1,
+                    666,
+                    '2014-01-30 17:25:05',
+                    1,
+                    1000.0,
+                    1,
+                    1,
+                    '2014-01-30 17:25:05',
+                    1,
+                    false,
+                    false,
+                    '${Uuid.random().toString().uppercase()}'
+                )
+                """
+                )
+                close()
+            }
+
+            var parentId: ByteArray? = null
+            helper.runMigrationsAndValidate(DB_VERSION, migrations).apply {
+                prepare("SELECT ParentScheduledTransactionID FROM HistoryScheduledTransaction").use {
+                    if (it.step())
+                        parentId = it.getBlob(0)
+                }
+                close()
+            }
+
+            assertNotNull(parentId, "not null")
+            assertFalse(parentId.isEmpty(), "not empty string")
+            assertFalse(Uuid.NIL.toByteArray().contentEquals(parentId), "not empty guid")
+        }
+
+    @Test
+    fun `shouldKeepTheSameIdForSameMissingParentScheduledTransactionIDInMigration12 - Should keep transaction links in schedule history (ParentScheduledTransactionID) for removed parents`() =
+        runTest {
+            helper.createDatabase(11).apply {
+                // Creating currency and accounts
+                execSQL(
+                    """
+                    INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain, SyncId)
+                    VALUES(1, 'US Dollar', 'USD', '$', 1, 2, 1, '${
+                        Uuid.random().toString().uppercase()
+                    }')
+                    """
+                )
+                execSQL(
+                    """
+                    INSERT INTO Account (AccountID, Name, Type, CurrencyCurrencyID, IsOpen, ConsiderBalance, SyncId)
+                    VALUES (1, 'Main', 0, 1, 1, 0, '${Uuid.random().toString().uppercase()}')
+                    """
+                )
+                // Creating History
+                execSQL(
+                    """INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId)
+                        VALUES (
+                        1,
+                        1,
+                        666,
+                        '${DateTypeConverter.toString(currentLocalDateTime())}',
+                        1,
+                        1000.0,
+                        1,
+                        1,
+                        '${DateTypeConverter.toString(currentLocalDateTime())}',
+                        1,
+                        false,
+                        false,
+                        '${Uuid.random().toString().uppercase()}'
+                    )
+                    """
+                )
+                execSQL(
+                    """INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId)
+                        VALUES (
+                        2,
+                        1,
+                        666,
+                        '${DateTypeConverter.toString(currentLocalDateTime())}',
+                        1,
+                        1000.0,
+                        1,
+                        1,
+                        '${DateTypeConverter.toString(currentLocalDateTime())}',
+                        1,
+                        false,
+                        false,
+                        '${Uuid.random().toString().uppercase()}'
+                    )
+                    """
+                )
+                execSQL(
+                    """INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId)
+                        VALUES (
+                        3,
+                        1,
+                        667,
+                        '${DateTypeConverter.toString(currentLocalDateTime())}',
+                        1,
+                        1000.0,
+                        1,
+                        1,
+                        '${DateTypeConverter.toString(currentLocalDateTime())}',
+                        1,
+                        false,
+                        false,
+                        '${Uuid.random().toString().uppercase()}'
+                    )
+                    """
+                )
+                close()
+            }
+
+            val ids = ArrayList<ByteArray>()
+            helper.runMigrationsAndValidate(DB_VERSION, migrations).apply {
+                prepare("SELECT ParentScheduledTransactionID FROM HistoryScheduledTransaction").use {
+                    while (it.step())
+                        ids.add(it.getBlob(0))
+                }
+                close()
+            }
+
+            assertEquals(3, ids.size)
+            assertContentEquals(
+                ids[0],
+                ids[1],
+                "Items with same parents must have the same UUIDs"
+            )
+            assertFalse(
+                ids[1].contentEquals(ids[2]),
+                "Items with different parents must have the different UUIDs"
+            )
+        }
+
+    @Test
+    fun `shouldKeepRecordsWithNotMappedAccountInMigration12 - Should keep records for missing accounts (AccountAccountID)`() =
+        runTest {
+            helper.createDatabase(11).apply {
+                // Creating History
+                execSQL(
+                    """INSERT INTO HistoryScheduledTransaction (HistoryScheduleID, EditMode, ParentScheduledTransactionID, Date, AccountAccountID, Amount, IsConfirmed, Type, NextPayDate, PayedCount, WorkingDaysOnly, ExecuteAutomatically, SyncId)
+                        VALUES (
+                        1,
+                        1,
+                        666,
+                        '2014-01-30 17:25:05',
+                        1,
+                        1000.0,
+                        1,
+                        1,
+                        '2014-01-30 17:25:05',
+                        1,
+                        false,
+                        false,
+                        '${Uuid.random().toString().uppercase()}'
+                    )
+                    """
+                )
+                close()
+            }
+
+            var accountId: ByteArray? = null
+            helper.runMigrationsAndValidate(DB_VERSION, migrations).apply {
+                prepare("SELECT AccountAccountID FROM HistoryScheduledTransaction").use {
+                    if (it.step())
+                        accountId = it.getBlob(0)
+                }
+                close()
+            }
+
+            assertNotNull(accountId, "not null")
+            assertFalse(accountId.isEmpty(), "not empty string")
+            assertFalse(Uuid.NIL.toByteArray().contentEquals(accountId), "not empty guid")
+        }
 
     companion object {
         private val tempDir = Files.createTempDirectory("migration-test").toFile()
