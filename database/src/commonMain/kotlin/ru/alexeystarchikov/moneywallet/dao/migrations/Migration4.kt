@@ -15,6 +15,20 @@ object Migration4 {
             }
             if (!hasAndroidVersion)
                 connection.execSQL("ALTER TABLE Version ADD COLUMN `AndroidVersion` INTEGER NOT NULL DEFAULT(0)")
+            connection.execSQL("DROP TRIGGER IF EXISTS `delete_transaction`")
+            connection.recreateTable(
+                "TransactionLocation",
+                "CREATE TABLE IF NOT EXISTS `TransactionLocation` (`TransactionLocationID` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `ParentTransactionTransactionID` INTEGER NOT NULL, `Latitude` REAL NOT NULL, `Longitude` REAL NOT NULL, `Altitude` REAL, `Accuracy` REAL NOT NULL, `AltitudeAccuracy` REAL, `Source` INTEGER DEFAULT 0)"
+            )
+            connection.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_transaction BEFORE DELETE ON `Transaction` FOR EACH ROW " +
+                        "BEGIN " +
+                        "  DELETE FROM Split WHERE ParentTransactionTransactionID=Old.TransactionID;" +
+                        "  DELETE FROM TransactionImage WHERE ParentTransactionTransactionID=Old.TransactionID;" +
+                        "  DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=Old.TransactionID;" +
+                        "  DELETE FROM TagTransaction WHERE TransactionId=Old.TransactionID;" +
+                        "END;"
+            )
         }
 
         override fun doUpdateVersion(connection: SQLiteConnection) {

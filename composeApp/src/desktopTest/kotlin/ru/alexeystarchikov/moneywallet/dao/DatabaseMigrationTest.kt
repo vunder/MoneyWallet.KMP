@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.room3.Room
-import androidx.room3.migration.Migration
 import androidx.room3.testing.MigrationTestHelper
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -41,7 +40,7 @@ class DatabaseMigrationTest {
             )
             runCatching {
                 helper.createDatabase(version).close()
-                helper.runMigrationsAndValidate(DB_VERSION, ALL_MIGRATIONS.toList()).close()
+                helper.runMigrationsAndValidate(DB_VERSION, migrations).close()
             }.exceptionOrNull()?.let { "$version -> $DB_VERSION: ${it.message}" }
         }
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
@@ -115,7 +114,7 @@ class DatabaseMigrationTest {
     }
 
     private lateinit var helper: MigrationTestHelper
-    private val migrations = ALL_MIGRATIONS.map { it as Migration }
+    private val migrations = ALL_MIGRATIONS.toList()
 
     @BeforeTest
     fun setup() {
