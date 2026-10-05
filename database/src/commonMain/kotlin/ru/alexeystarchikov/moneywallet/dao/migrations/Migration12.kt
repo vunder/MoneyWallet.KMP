@@ -6,8 +6,8 @@ import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUuid
 import ru.alexeystarchikov.moneywallet.models.Option
+import kotlin.uuid.Uuid
 
 /**
  * Change integer ids to uuid
@@ -33,8 +33,6 @@ object Migration12 {
             }
 
             restoreTriggersAndIndices(connection)
-            Indices.createIndices(connection)
-            Triggers.createTriggers(connection)
         }
 
         override fun doUpdateVersion(connection: SQLiteConnection) {
@@ -455,7 +453,7 @@ object Migration12 {
                 while (it.step())
                     items.add(
                         Option(
-                            it.getUuid(0)!!,
+                            Uuid.parse(it.getText(0)),
                             it.getText(1),
                             it.getText(2)
                         )
@@ -565,7 +563,7 @@ object Migration12 {
                 it.bindText(1, table)
                 it.bindText(2, id)
                 if (it.step())
-                    it.getUuid(0)?.asString()
+                    it.getText(0)
                 else
                     null
             }

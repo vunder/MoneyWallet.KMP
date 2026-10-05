@@ -13,9 +13,12 @@ object Migration34 {
         override fun doMigrate(connection: SQLiteConnection) {
             // Saving current triggers and indices
             val triggersAndIndices = connection.getSqlInfo()
-            // Removing triggers and indices to avoid issues with
-            Triggers.deleteAllTriggers(connection)
-//            Indices.deleteAllIndices(connection)
+            // Removing triggers to avoid issues with
+            triggersAndIndices
+                .filter { it.type == "trigger" }
+                .forEach {
+                    connection.execSQL("DROP TRIGGER IF EXISTS `${it.name}`")
+                }
 
             val ftsTables = connection.getTablesInfo().filter { it.name.endsWith("Fts") }
             ftsTables.forEach {
@@ -223,12 +226,6 @@ object Migration34 {
 
             updateTrackingTables(connection)
 
-            // Create and populate FTS5 virtual tables
-            Fts.initialize(connection)
-            // Creating triggers and indices
-            Triggers.createTriggers(connection)
-            Indices.createIndices(connection)
-
             // Recreating all triggers and indices
             val triggersAndIndicesToRecreate =
                 triggersAndIndices.filter { !it.name.contains("_fts_") }
@@ -253,6 +250,7 @@ object Migration34 {
                 .replace("`${table.tableName}`", "`${table.tableName}New`")
                 .replace("[${table.tableName}]", "[${table.tableName}New]")
                 .replace("CREATE TABLE ${table.tableName}(", "CREATE TABLE ${table.tableName}New(")
+                .replace("\"${table.tableName}\"", "\"${table.tableName}New\"")
             uuidColumns.forEach {
                 createTableSql =
                     createTableSql.replace("`$it` TEXT NOT NULL", "`$it` BLOB NOT NULL")
