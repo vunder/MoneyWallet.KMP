@@ -15,22 +15,29 @@ object Migration31 {
             )
             connection.execSQL(
                 """
+                CREATE TEMP TABLE _tag_txt AS
+                SELECT tt.TransactionId AS tid, group_concat(tg.Name, ' ') AS txt
+                FROM TagTransaction tt JOIN Tags tg ON tg.Id = tt.TagId
+                GROUP BY tt.TransactionId;
+
+                CREATE UNIQUE INDEX _tag_txt_i   ON _tag_txt(tid);
+
                 INSERT INTO TransactionFts(id, text)
                 SELECT t.TransactionID,
                   COALESCE(t.Memo,'') || ' ' || COALESCE(t.Contact,'') || ' ' || COALESCE(t.Number,'') ||
-                  ' ' || COALESCE(r.Name,'') ||
-                  ' ' || COALESCE(c.FullName,'') ||
-                  ' ' || COALESCE(p.FullName,'') ||
-                  ' ' || COALESCE(a.Name,'') ||
-                  ' ' || COALESCE(oa.Name,'') ||
-                  ' ' || COALESCE((SELECT group_concat(tg.Name,' ') FROM Tags tg JOIN TagTransaction tt ON tt.TagId=tg.Id WHERE tt.TransactionId=t.TransactionID),'')
+                  ' ' || COALESCE(r.Name,'') || ' ' || COALESCE(c.FullName,'') || ' ' || COALESCE(p.FullName,'') ||
+                  ' ' || COALESCE(a.Name,'') || ' ' || COALESCE(oa.Name,'') ||
+                  ' ' || COALESCE(tg.txt,'')
                 FROM `Transaction` t
-                LEFT JOIN Receiver r ON r.ReceiverID=t.ReceiverReceiverID
-                LEFT JOIN Category c ON c.CategoryID=t.CategoryCategoryID
-                LEFT JOIN Project p ON p.ProjectID=t.ProjectProjectID
-                LEFT JOIN Account a ON a.AccountID=t.AccountAccountID
-                LEFT JOIN `Transaction` ot ON ot.TransactionID=t.OtherTransactionTransactionID
-                LEFT JOIN Account oa ON oa.AccountID=ot.AccountAccountID
+                LEFT JOIN Receiver r     ON r.ReceiverID     = t.ReceiverReceiverID
+                LEFT JOIN Category c     ON c.CategoryID     = t.CategoryCategoryID
+                LEFT JOIN Project p      ON p.ProjectID      = t.ProjectProjectID
+                LEFT JOIN Account a      ON a.AccountID      = t.AccountAccountID
+                LEFT JOIN `Transaction` ot ON ot.TransactionID = t.OtherTransactionTransactionID
+                LEFT JOIN Account oa     ON oa.AccountID     = ot.AccountAccountID
+                LEFT JOIN _tag_txt tg    ON tg.tid = t.TransactionID;
+
+                DROP TABLE _tag_txt;
                 """.trimIndent()
             )
 

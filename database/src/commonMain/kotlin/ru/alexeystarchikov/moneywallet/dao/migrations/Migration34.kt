@@ -337,6 +337,9 @@ object Migration34 {
             connection.execSQL("DELETE FROM TransactionFts")
             connection.execSQL(
                 """
+                DROP TABLE IF EXISTS _split_txt;
+                DROP TABLE IF EXISTS _tag_txt;
+
                 CREATE TEMP TABLE _split_txt AS
                 SELECT s.ParentTransactionTransactionID AS tid,
                        group_concat(COALESCE(s.Memo,'') || ' ' || COALESCE(sc.FullName,'') || ' ' || COALESCE(sp.FullName,''), ' ') AS txt

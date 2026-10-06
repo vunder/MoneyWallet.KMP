@@ -16,7 +16,7 @@ object Fts {
 
     private const val tokenizer = "tokenize='unicode61 remove_diacritics 2'"
 
-    fun createFtsTables(connection: SQLiteConnection) {
+    private fun createFtsTables(connection: SQLiteConnection) {
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS AccountFts USING fts5(id, Name, $tokenizer)")
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ReceiverFts USING fts5(id, Name, $tokenizer)")
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS TagFts USING fts5(id, Name, $tokenizer)")
@@ -24,7 +24,7 @@ object Fts {
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS ProjectFts USING fts5(id, FullName, $tokenizer)")
     }
 
-    fun populateFtsTables(connection: SQLiteConnection) {
+    private fun populateFtsTables(connection: SQLiteConnection) {
         connection.execSQL("DELETE FROM AccountFts")
         connection.execSQL("DELETE FROM ReceiverFts")
         connection.execSQL("DELETE FROM TagFts")
@@ -38,11 +38,11 @@ object Fts {
         connection.execSQL("INSERT INTO ProjectFts(id, FullName) SELECT ProjectID, COALESCE(FullName, Name) FROM Project")
     }
 
-    fun createTransactionFtsTable(connection: SQLiteConnection) {
+    private fun createTransactionFtsTable(connection: SQLiteConnection) {
         connection.execSQL("CREATE VIRTUAL TABLE IF NOT EXISTS TransactionFts USING fts5(id, text, $tokenizer)")
     }
 
-    fun populateTransactionFtsTable(connection: SQLiteConnection) {
+    private fun populateTransactionFtsTable(connection: SQLiteConnection) {
         connection.execSQL("DELETE FROM TransactionFts")
         connection.execSQL(
             """
