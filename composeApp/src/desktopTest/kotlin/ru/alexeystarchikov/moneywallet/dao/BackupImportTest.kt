@@ -109,7 +109,10 @@ class BackupImportTest : MigrationTestBase() {
                 { Room.databaseBuilder<MoneyWalletDatabaseInternal>(db.path) },
                 logger
             )
-            if (!error.hasNoError()) return@flatMap listOf("${fixture.name}: $error ${logger.errors}")
+            if (!error.hasNoError()) {
+                Log.d("importKeepsRecordValues", "[${fixture.name}]: ${Date().time - startTime}ms")
+                return@flatMap listOf("${fixture.name}: $error ${logger.errors}")
+            }
 
             before.flatMap { (table, rowsBefore) ->
                 val rowsAfter = db.rows(AFTER_QUERIES.getValue(table))
