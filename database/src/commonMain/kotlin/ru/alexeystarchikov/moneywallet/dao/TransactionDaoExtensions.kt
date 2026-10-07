@@ -9,7 +9,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.getCurrencyRateStatementForCurrency
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import kotlin.uuid.Uuid
@@ -194,7 +193,7 @@ private fun getReviewBasicQuery(
 }
 
 suspend fun TransactionDao.sumTransactions(ids: Iterable<Uuid>): BigDecimal {
-    val idString = ids.joinToString(",") { "'${it.asString()}'" }
+    val idString = ids.joinToString(",") { "unhex('${it.toHexString()}')" }
     val query = """
         SELECT
             total(`Transaction`.Amount * ($currencyRateStatement))
@@ -242,7 +241,7 @@ fun TransactionDao.getSumForAccount(
 }
 
 suspend fun TransactionDao.sumAccountTransactions(ids: Iterable<Uuid>): BigDecimal {
-    val idString = ids.joinToString(",") { "'${it.asString()}'" }
+    val idString = ids.joinToString(",") { "unhex('${it.toHexString()}')" }
     val query = """
         SELECT
             TOTAL(`Transaction`.Amount)
@@ -270,7 +269,7 @@ private fun getAccountBasicQuery(
 ): String {
     val queryBuilder = StringBuilder()
     val conditionsBuilder = StringBuilder("WHERE (`Transaction`.AccountAccountID=?)")
-    parameters.add(accountId.asString())
+    parameters.add(accountId.toByteArray())
 
     val filterMode = filters.find { it is TransactionFilter.TransactionTypeFilter }?.let {
         (it as TransactionFilter.TransactionTypeFilter).value

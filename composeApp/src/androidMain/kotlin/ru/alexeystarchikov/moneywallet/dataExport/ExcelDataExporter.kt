@@ -19,7 +19,6 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionExportModel
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
 import java.util.Date
@@ -70,7 +69,7 @@ class ExcelDataExporter(
                             "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                             DateTypeConverter.toString(startDate),
                             DateTypeConverter.toString(endDate),
-                            id.asString(),
+                            id,
                             job
                         )
                     }
@@ -101,7 +100,7 @@ class ExcelDataExporter(
                     "SELECT `Transaction`.*, (SELECT count(*) FROM Split WHERE ParentTransactionTransactionID=`Transaction`.TransactionID) AS HasSplits, (SELECT COUNT(*) FROM TagTransaction WHERE TagTransaction.TransactionId = `Transaction`.TransactionID) AS TagsCount, TransactionLocation.Latitude, TransactionLocation.Longitude, TransactionLocation.Accuracy FROM `Transaction` LEFT JOIN TransactionLocation ON TransactionLocation.ParentTransactionTransactionID=`Transaction`.TransactionID WHERE (Date>=?) AND (Date<?) AND (AccountAccountID=?) ORDER BY Date",
                     DateTypeConverter.toString(startDate),
                     DateTypeConverter.toString(endDate),
-                    accountId.asString(),
+                    accountId,
                     job
                 )
                 if (job.isActive)
@@ -146,7 +145,7 @@ class ExcelDataExporter(
         sqlQuery: String,
         dateStart: String,
         dateEnd: String,
-        accountId: String?,
+        accountId: Uuid?,
         job: Job
     ) {
         val headerFont = workbook.createFont()
@@ -172,7 +171,7 @@ class ExcelDataExporter(
             bindText(1, dateStart)
             bindText(2, dateEnd)
             if (accountId != null)
-                bindText(3, accountId)
+                bindBlob(3, accountId.toByteArray())
             transactionsCount = if (step())
                 getInt(0)
             else
@@ -191,7 +190,7 @@ class ExcelDataExporter(
                             stmt.bindText(1, dateStart)
                             stmt.bindText(2, dateEnd)
                             if (accountId != null)
-                                stmt.bindText(3, accountId)
+                                stmt.bindBlob(3, accountId.toByteArray())
                         }
                     )
                 )

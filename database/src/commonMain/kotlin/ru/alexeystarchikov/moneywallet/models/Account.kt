@@ -8,7 +8,6 @@ import androidx.room3.PrimaryKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.Serializable
-import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import kotlin.uuid.Uuid
 
@@ -22,7 +21,6 @@ import kotlin.uuid.Uuid
 )
 @ColumnTypeConverters(AccountTypeTypeConverter::class, BigDecimalTypeConverter::class)
 data class Account(
-    @Serializable(with = UuidSerializer::class)
     @PrimaryKey
     @ColumnInfo(name = "AccountID")
     var id: Uuid = emptyGuid(),
@@ -33,7 +31,6 @@ data class Account(
     @ColumnInfo(name = "Type")
     var type: AccountType = AccountType.Cash,
 
-    @Serializable(with = UuidSerializer::class)
     @ColumnInfo(name = "CurrencyCurrencyID")
     var currencyId: Uuid = emptyGuid(),
 

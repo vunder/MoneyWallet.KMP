@@ -93,6 +93,6 @@ object Indices {
                 indexNames.add(cursor.getText(columnIndex))
             }
         }
-        indexNames.forEach { connection.execSQL("DROP INDEX `$it`") }
+        indexNames.forEach { connection.execSQL("DROP INDEX IF EXISTS `$it`") }
     }
 }

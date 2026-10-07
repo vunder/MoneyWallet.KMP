@@ -6,15 +6,18 @@ import android.os.Bundle
 import android.util.Log
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.appcompat.app.AlertDialog
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
@@ -192,12 +195,6 @@ class MainActivity : ComposableActivityBase() {
     @Composable
     override fun ScreenContent() {
         val toastManager = remember { ToastManager() }
-        eventReceiver.unsubscribe(ToastMessageEvent::class)
-        eventReceiver.subscribe<ToastMessageEvent> { message ->
-            CoroutineScope(Dispatchers.Main).launch {
-                toastManager.showToast(message.message, message.toastDurationType)
-            }
-        }
 
         val permissionsController = koinInject<PermissionsController>()
         LaunchedEffect(Unit) {
@@ -206,9 +203,15 @@ class MainActivity : ComposableActivityBase() {
 
         val navController = rememberNavController()
         val snackbarHostState = remember { SnackbarHostState() }
+        val databaseUpdateVersion = remember { mutableStateOf("") }
 
         LaunchedEffect(Unit) {
             eventReceiver.unsubscribe()
+            eventReceiver.subscribe<ToastMessageEvent> { message ->
+                CoroutineScope(Dispatchers.Main).launch {
+                    toastManager.showToast(message.message, message.toastDurationType)
+                }
+            }
             eventReceiver.subscribe<ShowSnackbarMessageEvent> {
                 val result = snackbarHostState.showSnackbar(
                     message = it.message,
@@ -218,6 +221,10 @@ class MainActivity : ComposableActivityBase() {
                 if (result == SnackbarResult.ActionPerformed)
                     it.onAction.invoke()
             }
+            eventReceiver.subscribe<DatabaseMigrationStart> {
+                databaseUpdateVersion.value = it.version
+            }
+            eventReceiver.subscribe<DatabaseMigrationFinish> { databaseUpdateVersion.value = "" }
         }
 
         LaunchedEffect(Unit) {
@@ -274,6 +281,26 @@ class MainActivity : ComposableActivityBase() {
                 if (it && !showAppRateDialog.value)
                     showAppRateDialog.value = true
             }
+        }
+
+        if (databaseUpdateVersion.value.isNotBlank()) {
+            AlertDialog(
+                properties = DialogProperties(
+                    dismissOnBackPress = false,
+                    dismissOnClickOutside = false
+                ),
+                title = { Text(this.getString(R.string.notifications_db_update_title)) },
+                text = {
+                    Text(
+                        this.getString(
+                            R.string.notifications_db_update_message,
+                            databaseUpdateVersion.value
+                        )
+                    )
+                },
+                confirmButton = {},
+                onDismissRequest = { databaseUpdateVersion.value = "" }
+            )
         }
 
         CompositionLocalProvider(

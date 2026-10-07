@@ -13,7 +13,6 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryWithLevel
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 @Dao
@@ -91,6 +90,5 @@ interface CategoryDao {
     suspend fun getTopFrequentCategories(date: LocalDateTime, topLimit: Int): List<Category>
 
     @Query("WITH RECURSIVE category_levels(n, Level) AS (SELECT CategoryID, 0 AS Level FROM Category WHERE ParentCategoryCategoryID IS NULL UNION ALL SELECT CategoryID, category_levels.Level+1 FROM Category JOIN category_levels ON Category.ParentCategoryCategoryID=category_levels.n) select Level from category_levels where category_levels.n=:categoryId")
-    @ColumnTypeConverters(UUIDTypeConverter::class)
     suspend fun getLevel(categoryId: Uuid): Int
 }

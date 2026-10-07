@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.reports.application
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import kotlin.test.BeforeTest
@@ -211,7 +210,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyAccountsFilter("t").build()
 
         assertEquals(
-            " AND (`t`.AccountAccountID IN ('${id1.asString()}','${id2.asString()}'))",
+            " AND (`t`.AccountAccountID IN (unhex('${id1.toHexString()}'),unhex('${id2.toHexString()}')))",
             result
         )
     }
@@ -279,7 +278,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyReceiversFilter("t").build()
 
         assertEquals(
-            " AND (`t`.ReceiverReceiverID IN ('${id1.asString()}','${id2.asString()}'))",
+            " AND (`t`.ReceiverReceiverID IN (unhex('${id1.toHexString()}'),unhex('${id2.toHexString()}')))",
             result
         )
     }
@@ -294,7 +293,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyReceiversFilter("t").build()
 
         assertEquals(
-            " AND (`t`.ReceiverReceiverID IN ('${id1.asString()}','${id2.asString()}') OR `t`.ReceiverReceiverID IS NULL)",
+            " AND (`t`.ReceiverReceiverID IN (unhex('${id1.toHexString()}'),unhex('${id2.toHexString()}')) OR `t`.ReceiverReceiverID IS NULL)",
             result
         )
     }
@@ -309,7 +308,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyProjectsFilter("123").build()
 
         assertEquals(
-            " AND (`123`.ProjectProjectID IN ('${id1.asString()}','${id2.asString()}') OR `123`.ProjectProjectID IS NULL)",
+            " AND (`123`.ProjectProjectID IN (unhex('${id1.toHexString()}'),unhex('${id2.toHexString()}')) OR `123`.ProjectProjectID IS NULL)",
             result
         )
     }
@@ -324,7 +323,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyProjectsFilter("123").build()
 
         assertEquals(
-            " AND (`123`.ProjectProjectID IN ('${id1.asString()}','${id2.asString()}'))",
+            " AND (`123`.ProjectProjectID IN (unhex('${id1.toHexString()}'),unhex('${id2.toHexString()}')))",
             result
         )
     }
@@ -365,7 +364,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyTagsFilter("123").build()
 
         assertEquals(
-            " AND ((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID) AND (TagTransaction.TagId IN ('${id1.asString()}','${id2.asString()}'))) > 0 OR (SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID)) = 0)",
+            " AND ((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID) AND (TagTransaction.TagId IN (unhex('${id1.toHexString()}'),unhex('${id2.toHexString()}')))) > 0 OR (SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID)) = 0)",
             result
         )
     }
@@ -380,7 +379,7 @@ class ReportQueryConditionBuilderImplUnitTest {
         val result = sut.applyTagsFilter("123").build()
 
         assertEquals(
-            " AND ((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID) AND (TagTransaction.TagId IN ('${id1.asString()}','${id2.asString()}'))) > 0)",
+            " AND ((SELECT COUNT(Id) FROM TagTransaction WHERE (TagTransaction.TransactionId=`123`.TransactionID) AND (TagTransaction.TagId IN (unhex('${id1.toHexString()}'),unhex('${id2.toHexString()}')))) > 0)",
             result
         )
     }

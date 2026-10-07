@@ -41,7 +41,7 @@ fun TagsCatalogContent(
             }
         }
     ) { contentPadding ->
-        LazyColumn(modifier = Modifier.padding(contentPadding)) {
+        LazyColumn(modifier = Modifier) {
             tags.forEach { group ->
                 stickyHeader(key = group.key) {
                     Row(

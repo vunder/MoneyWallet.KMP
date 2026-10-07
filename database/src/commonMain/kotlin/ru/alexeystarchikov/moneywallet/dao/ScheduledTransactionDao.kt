@@ -15,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.ScheduledSplit
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 @Dao
@@ -29,7 +28,7 @@ interface ScheduledTransactionDao {
     @Update
     suspend fun update(scheduledTransaction: ScheduledTransaction)
 
-    @ColumnTypeConverters(UUIDTypeConverter::class, DateTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class)
     @Query("UPDATE ScheduledTransaction SET PayedCount=:payedCount, NextPayDate=:nextPayDate WHERE ScheduleID=:id")
     suspend fun updateSchedule(id: Uuid, payedCount: Int, nextPayDate: LocalDateTime)
 

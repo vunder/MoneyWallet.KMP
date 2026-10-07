@@ -10,19 +10,22 @@ import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import ru.alexeystarchikov.moneywallet.dao.worklog.migrations.Migration2
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.StatusTypeConverter
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 
+const val DB_VERSION = 2
+val ALL_MIGRATIONS = arrayOf(
+    Migration2.MIGRATION
+)
 @Database(
     entities = [Work::class, Worklog::class],
-    version = 1
+    version = DB_VERSION
 )
 @ColumnTypeConverters(
-    UUIDTypeConverter::class,
     DateTypeConverter::class,
     LaunchTypeTypeConverter::class,
     StatusTypeConverter::class
@@ -41,6 +44,7 @@ abstract class WorkDatabase : IWorkDatabase, RoomDatabase() {
     companion object {
         fun createInstance(builder: Builder<WorkDatabase>) =
             builder
+                .addMigrations(*ALL_MIGRATIONS)
                 .setDriver(BundledSQLiteDriver())
                 .setQueryCoroutineContext(Dispatchers.IO)
                 .build()

@@ -749,6 +749,8 @@ Or you can restore all data from server</string>
 
     <!-- Database error notifications -->
     <string name="notifications_db_error_channel_name">Database errors</string>
+    <string name="notifications_db_update_title">Database update</string>
+    <string name="notifications_db_update_message">Updating database to version %1$s. Please wait…</string>
 
     <!-- Calendar view -->
     <string name="calendar_view_title">Calendar</string>

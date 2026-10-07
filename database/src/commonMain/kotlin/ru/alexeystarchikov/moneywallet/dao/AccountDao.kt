@@ -18,7 +18,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountGroupPair
 import ru.alexeystarchikov.moneywallet.models.AccountsGroup
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 @Dao
@@ -54,7 +53,7 @@ interface AccountDao {
     suspend fun remove(pair: AccountGroupPair)
 
     @Query("UPDATE Account SET Balance=:balance WHERE AccountID=:accountId")
-    @ColumnTypeConverters(UUIDTypeConverter::class, BigDecimalTypeConverter::class)
+    @ColumnTypeConverters(BigDecimalTypeConverter::class)
     suspend fun updateBalance(accountId: Uuid, balance: BigDecimal)
 
     @get:Query("SELECT * FROM Account ORDER BY Name")
@@ -158,7 +157,7 @@ interface AccountDao {
         ORDER BY COUNT(1) DESC
     """
     )
-    @ColumnTypeConverters(DateTypeConverter::class, UUIDTypeConverter::class)
+    @ColumnTypeConverters(DateTypeConverter::class)
     suspend fun getAccountIdsByUsageRating(
         startDate: LocalDateTime,
         endDate: LocalDateTime

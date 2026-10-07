@@ -25,7 +25,6 @@ import moneywallet.database.generated.resources.db_category4_sub3_electricity
 import moneywallet.database.generated.resources.db_category4_sub4_rent
 import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.currentPlatform
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getUuid
@@ -35,7 +34,6 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 internal class DatabasePopulator {
@@ -45,7 +43,7 @@ internal class DatabasePopulator {
         populateAccounts(connection)
     }
 
-    private fun newUUID() = UUIDTypeConverter.fromUUID(Uuid.new())!!
+    private fun newUUID() = Uuid.new().toByteArray()
 
     private fun populateCurrencies(connection: SQLiteConnection) {
         val noCurrency = connection.prepare("SELECT COUNT(*) FROM Currency").use { cursor ->
@@ -903,7 +901,7 @@ internal class DatabasePopulator {
         val id = Uuid.new()
         connection.prepare("INSERT INTO Category (CategoryID, Name, FullName, IsIncome) VALUES (?,?,?,?)")
             .use {
-                it.bindText(1, id.asString())
+                it.bindBlob(1, id.toByteArray())
                 it.bindText(2, name)
                 it.bindText(3, name)
                 it.bindBoolean(4, income)
@@ -921,11 +919,11 @@ internal class DatabasePopulator {
     ) {
         connection.prepare("INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?,?)")
             .use {
-                it.bindText(1, newUUID())
+                it.bindBlob(1, newUUID())
                 it.bindText(2, name)
                 it.bindText(3, "$parentFullName:$name")
                 it.bindBoolean(4, income)
-                it.bindText(5, parentId.asString())
+                it.bindBlob(5, parentId.toByteArray())
                 it.step()
             }
     }
@@ -940,7 +938,7 @@ internal class DatabasePopulator {
     ): Uuid {
         connection.prepare("INSERT INTO Currency (CurrencyID, Name, ISOCode, Suffix, IsPrefix, Digits, IsMain) VALUES (?,?,?,?,?,2,?)")
             .use {
-                it.bindText(1, newUUID())
+                it.bindBlob(1, newUUID())
                 it.bindText(2, name)
                 it.bindText(3, isoCode)
                 it.bindText(4, suffix)
@@ -950,13 +948,13 @@ internal class DatabasePopulator {
             }
         val rowId = connection.prepare("SELECT last_insert_rowid()").use { cursor ->
             if (cursor.step())
-                cursor.getText(0)
+                cursor.getBlob(0)
             else
-                ""
+                ByteArray(0)
         }
 
         connection.prepare("SELECT CurrencyID FROM Currency WHERE ROWID=? LIMIT 1").use { cursor ->
-            cursor.bindText(1, rowId)
+            cursor.bindBlob(1, rowId)
             return if (cursor.step())
                 cursor.getUuid(0)!!
             else
@@ -972,8 +970,8 @@ internal class DatabasePopulator {
     ) {
         connection.prepare("INSERT INTO CurrencyRate (RateID, ParentCurrencyCurrencyID, Date, Rate) VALUES (?,?,?,?)")
             .use {
-                it.bindText(1, newUUID())
-                it.bindText(2, currencyId.asString())
+                it.bindBlob(1, newUUID())
+                it.bindBlob(2, currencyId.toByteArray())
                 it.bindText(3, DateTypeConverter.toString(date))
                 it.bindDouble(4, rate)
                 it.step()
@@ -991,7 +989,7 @@ internal class DatabasePopulator {
             if (id.isNotEmpty()) {
                 connection.prepare("SELECT COUNT(*) FROM CurrencyRate ParentCurrencyCurrencyID=?")
                     .use { cursor ->
-                        cursor.bindText(1, id.asString())
+                        cursor.bindBlob(1, id.toByteArray())
                         if (cursor.step() && cursor.getInt(0) <= 0)
                             insertCurrencyRate(connection, currentLocalDateTime(), 1.0, id)
                     }
@@ -1008,10 +1006,10 @@ internal class DatabasePopulator {
     ) {
         connection.prepare("INSERT INTO Account (AccountID, Name, Type, IsOpen, ConsiderBalance, CurrencyCurrencyID, Balance) VALUES (?,?,?,1,1,?,0)")
             .use {
-                it.bindText(1, newUUID())
+                it.bindBlob(1, newUUID())
                 it.bindText(2, name)
                 it.bindInt(3, AccountTypeTypeConverter.toInt(type))
-                it.bindText(4, currencyId.asString())
+                it.bindBlob(4, currencyId.toByteArray())
                 it.step()
             }
     }

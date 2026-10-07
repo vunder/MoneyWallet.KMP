@@ -5,19 +5,24 @@ import kotlin.uuid.Uuid
 
 object SQLQueryHelper {
     val currencyRateStatement: String
-        get() = getCurrencyRateStatementForCurrencyInternal("Account.CurrencyCurrencyID", "'now'", "Rate")
+        get() = getCurrencyRateStatementForCurrencyInternal(
+            "Account.CurrencyCurrencyID",
+            "'now'",
+            "Rate"
+        )
 
-    fun getCurrencyRateStatementForCurrency(
-            currencyId: String = "?",
-            date: String = "'now'"): String {
+    fun getCurrencyRateStatementForCurrency(currencyId: String, date: String): String {
         return getCurrencyRateStatementForCurrencyInternal(currencyId, date, "Rate")
     }
 
-    fun getCurrencyRateStatementForCurrency(
-            currencyId: String = "?"): String {
+    fun getCurrencyRateStatementForCurrency(currencyId: String): String {
         return try {
             Uuid.parse(currencyId)
-            getCurrencyRateStatementForCurrencyInternal("'$currencyId'", "'now'", "Rate")
+            getCurrencyRateStatementForCurrencyInternal(
+                "unhex('${currencyId.replace("-", "")}')",
+                "'now'",
+                "Rate"
+            )
         } catch (ex: Exception) {
             getCurrencyRateStatementForCurrencyInternal(currencyId, "'now'", "Rate")
         }
@@ -30,9 +35,10 @@ object SQLQueryHelper {
     //        return getCurrencyRateStatementForCurrencyInternal(currencyId, date, "Date");
     //    }
     private fun getCurrencyRateStatementForCurrencyInternal(
-            currencyId: String = "?",
-            date: String = "'now'",
-            field: String = "Rate"): String {
+        currencyId: String = "?",
+        date: String = "'now'",
+        field: String = "Rate"
+    ): String {
         val seconds = currentPlatform.timeZoneSeconds
         return "SELECT $field FROM (SELECT *, min(abs(strftime('%s', $date)-strftime('%s', Date)+($seconds))) as diff FROM CurrencyRate WHERE ParentCurrencyCurrencyID=$currencyId)"
         //return String.Format("SELECT Rate FROM CurrencyRate CR_a WHERE CR_a.ParentCurrencyCurrencyID={0} ORDER BY Date DESC LIMIT 1", currencyId);

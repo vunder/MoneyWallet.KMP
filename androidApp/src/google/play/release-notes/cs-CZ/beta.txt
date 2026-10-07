@@ -1,1 +1,4 @@
-Spojnicové grafy v přehledech nyní zvýrazňují změny mezi obdobími pomocí kladných a záporných značek.
+Zmenšená velikost databáze
+Vyšší výkon u některých databázových operací
+Opravené rozvržení obrazovky na stránce Katalogů
+Opravena změna poskytovatele pro archivaci databáze

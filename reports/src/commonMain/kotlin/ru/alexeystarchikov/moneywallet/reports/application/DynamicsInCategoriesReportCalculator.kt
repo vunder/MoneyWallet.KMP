@@ -73,7 +73,7 @@ class DynamicsInCategoriesReportCalculator(
             else
                 "($currencyRateStatement) / (${getCurrencyRateStatementForCurrency(currency.id.asString())})"
         val transactionsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
-            .append("(`Transaction`.CategoryCategoryID IN ('%s'))")
+            .append("(`Transaction`.CategoryCategoryID = ?)")
             .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
             .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
             .applyAccountsFilter()
@@ -85,7 +85,7 @@ class DynamicsInCategoriesReportCalculator(
         val transactionsConditions = transactionsQueryBuilder.build()
 
         val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
-            .append("(Split.CategoryCategoryID IN ('%s'))")
+            .append("(Split.CategoryCategoryID = ?)")
             .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
             .append(" AND (`Transaction`.OtherTransactionTransactionID IS NULL)")
             .applyAccountsFilter()
@@ -111,13 +111,9 @@ class DynamicsInCategoriesReportCalculator(
         for (i in categories.indices) {
             val (categoryId, categoryName) = categories[i]
             val transactionsQuery =
-                "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${
-                    transactionsConditions.replace("%s", categoryId.asString())
-                }"
+                "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $transactionsConditions"
             val splitsQuery =
-                "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${
-                    splitConditions.replace("%s", categoryId.asString())
-                }"
+                "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE $splitConditions"
             val totalDate = dates[0].date.daysUntil(dates[1].date).toFloat()
             var calendar = dates[0]
             val chartItem = DynamicsInCategoryChartItem(id = categoryId, title = categoryName)
@@ -127,14 +123,16 @@ class DynamicsInCategoriesReportCalculator(
                 val itemEndDate = calendar
                 var sum = database.transactionDao.sumTransactions(
                     RoomRawQuery(transactionsQuery) {
-                        it.bindText(1, DateTypeConverter.toString(itemStartDate))
-                        it.bindText(2, DateTypeConverter.toString(itemEndDate))
+                        it.bindBlob(1, categoryId.toByteArray())
+                        it.bindText(2, DateTypeConverter.toString(itemStartDate))
+                        it.bindText(3, DateTypeConverter.toString(itemEndDate))
                     }
                 )
                 sum += database.transactionDao.sumTransactions(
                     RoomRawQuery(splitsQuery) {
-                        it.bindText(1, DateTypeConverter.toString(itemStartDate))
-                        it.bindText(2, DateTypeConverter.toString(itemEndDate))
+                        it.bindBlob(1, categoryId.toByteArray())
+                        it.bindText(2, DateTypeConverter.toString(itemStartDate))
+                        it.bindText(3, DateTypeConverter.toString(itemEndDate))
                     }
                 )
                 val change = if (chartItem.months.isNotEmpty())
@@ -218,10 +216,10 @@ class DynamicsInCategoriesReportCalculator(
         return database.transactionDao.createTransactionsDetailsQuery(
             "$transactionsQuery UNION $splitsQuery",
             SqlParameters().apply {
-                add(chartItem.Id.asString())
+                add(chartItem.Id.toByteArray())
                 add(DateTypeConverter.toString(startDate))
                 add(DateTypeConverter.toString(endDate))
-                add(chartItem.Id.asString())
+                add(chartItem.Id.toByteArray())
                 add(DateTypeConverter.toString(startDate))
                 add(DateTypeConverter.toString(endDate))
             }

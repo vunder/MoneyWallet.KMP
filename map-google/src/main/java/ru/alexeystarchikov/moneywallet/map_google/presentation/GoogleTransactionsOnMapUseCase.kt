@@ -31,11 +31,10 @@ import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
 import ru.alexeystarchikov.moneywallet.map_google.MapsHelper
 import ru.alexeystarchikov.moneywallet.map_google.domain.MapMarker
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class GoogleTransactionsOnMapUseCase(context: Context) : TransactionsOnMapUseCase {
-    @OptIn(MapsComposeExperimentalApi::class, ExperimentalUuidApi::class)
+    @OptIn(MapsComposeExperimentalApi::class)
     @Composable
     override fun invoke(
         modifier: Modifier,

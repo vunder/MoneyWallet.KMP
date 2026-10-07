@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.uuid.Uuid
 
 @Immutable
@@ -23,7 +22,6 @@ sealed interface TransactionImageData {
     data class Remove(override val id: Uuid) : TransactionImageData
 }
 
-@OptIn(ExperimentalEncodingApi::class)
 fun TransactionImageData.convertToString(): String =
     when (this) {
         is TransactionImageData.Image -> "Image|${id.asString()}|$url|$note"
@@ -31,7 +29,6 @@ fun TransactionImageData.convertToString(): String =
         is TransactionImageData.Remove -> "Remove|${id.asString()}"
     }
 
-@OptIn(ExperimentalEncodingApi::class)
 fun String.toImageData(): TransactionImageData {
     val items = this.split('|')
     return when (items[0]) {

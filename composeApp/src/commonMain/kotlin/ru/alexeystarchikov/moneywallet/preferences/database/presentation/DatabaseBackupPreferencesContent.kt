@@ -42,6 +42,7 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_cloud_upload_24
+import moneywallet.composeapp.generated.resources.baseline_login_24
 import moneywallet.composeapp.generated.resources.baseline_logout_24
 import moneywallet.composeapp.generated.resources.prefs_backup
 import moneywallet.composeapp.generated.resources.prefs_backup_description
@@ -52,6 +53,7 @@ import moneywallet.composeapp.generated.resources.prefs_database_backup_select_t
 import moneywallet.composeapp.generated.resources.prefs_database_backup_target
 import moneywallet.composeapp.generated.resources.prefs_database_section_backup
 import moneywallet.composeapp.generated.resources.prefs_sync_provider
+import moneywallet.composeapp.generated.resources.prefs_sync_sign_in
 import moneywallet.composeapp.generated.resources.prefs_sync_sign_out
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
@@ -60,6 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -68,7 +71,6 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -153,12 +155,17 @@ fun DatabaseBackupPreferencesContent() {
         BackupProviderComponent(
             value = authProvider,
             onChange = {
-                viewModel.setAuthProvider(it)
                 coroutineScope.launch {
+                    viewModel.setAuthProvider(it).join()
                     viewModel.initCloudStorage(true)
                 }
             },
             signInState = signedIn,
+            onSignIn = {
+                CoroutineScope(Dispatchers.IO).launch {
+                    viewModel.initCloudStorage()
+                }
+            },
             onSignOut = {
                 CoroutineScope(Dispatchers.IO).launch {
                     viewModel.cloudSignOut()
@@ -281,6 +288,7 @@ fun BackupProviderComponent(
     value: State<CloudStorageAuthProvider>,
     onChange: (CloudStorageAuthProvider) -> Unit,
     signInState: State<AuthState?>,
+    onSignIn: () -> Unit,
     onSignOut: () -> Unit
 ) {
     val providerValues = CloudStorageAuthProvider.entries.associateWith { it.name }.toImmutableMap()
@@ -304,6 +312,17 @@ fun BackupProviderComponent(
                 Icon(painterResource(Res.drawable.baseline_logout_24), null)
                 Spacer(Modifier.size(4.dp))
                 Text(text = stringResource(Res.string.prefs_sync_sign_out))
+            }
+        } else if (signInState.value == AuthState.NeedToSignIn || signInState.value == AuthState.SignedOut) {
+            TextButton(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(16.dp),
+                onClick = onSignIn
+            ) {
+                Icon(painterResource(Res.drawable.baseline_login_24), null)
+                Spacer(Modifier.size(4.dp))
+                Text(text = stringResource(Res.string.prefs_sync_sign_in))
             }
         }
     }
@@ -439,12 +458,41 @@ private fun PreviewAutoBackupComponent() {
 
 @Preview
 @Composable
+private fun PreviewBackupProviderComponent_SignIn1() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        BackupProviderComponent(
+            value = remember { mutableStateOf(CloudStorageAuthProvider.Microsoft) },
+            onChange = {},
+            signInState = remember { mutableStateOf(AuthState.SignedOut) },
+            onSignIn = {},
+            onSignOut = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewBackupProviderComponent_SignIn2() {
+    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+        BackupProviderComponent(
+            value = remember { mutableStateOf(CloudStorageAuthProvider.Microsoft) },
+            onChange = {},
+            signInState = remember { mutableStateOf(AuthState.NeedToSignIn) },
+            onSignIn = {},
+            onSignOut = {}
+        )
+    }
+}
+
+@Preview
+@Composable
 private fun PreviewBackupProviderComponent_Microsoft() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         BackupProviderComponent(
             value = remember { mutableStateOf(CloudStorageAuthProvider.Microsoft) },
             onChange = {},
             signInState = remember { mutableStateOf(AuthState.SignedIn) },
+            onSignIn = {},
             onSignOut = {}
         )
     }
@@ -458,6 +506,7 @@ private fun PreviewBackupProviderComponent_Yandex() {
             value = remember { mutableStateOf(CloudStorageAuthProvider.Yandex) },
             onChange = {},
             signInState = remember { mutableStateOf(AuthState.SignedIn) },
+            onSignIn = {},
             onSignOut = {}
         )
     }

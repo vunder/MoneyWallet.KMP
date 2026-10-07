@@ -5,7 +5,6 @@ import android.os.Bundle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.models.Transaction
-import ru.alexeystarchikov.moneywallet.models.UUIDTypeConverter
 import kotlin.uuid.Uuid
 
 object ShortcutsHelper {
@@ -67,5 +66,5 @@ private fun Bundle.getUuid(key: String): Uuid {
     return if (value.isNullOrBlank())
         emptyGuid()
     else
-        UUIDTypeConverter.toUUID(value)!!
+        value.toUUID()
 }

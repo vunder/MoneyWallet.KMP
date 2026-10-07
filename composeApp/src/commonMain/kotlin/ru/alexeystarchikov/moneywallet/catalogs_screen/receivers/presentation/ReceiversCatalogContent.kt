@@ -48,7 +48,7 @@ fun ReceiversCatalogContent(
                 if (it.name.first().isLetter()) it.name.first().toString() else "#"
             }
         }
-        LazyColumn(modifier = Modifier.padding(contentPadding)) {
+        LazyColumn(modifier = Modifier) {
             groups.forEach { group ->
                 stickyHeader(key = group.key) {
                     Row(

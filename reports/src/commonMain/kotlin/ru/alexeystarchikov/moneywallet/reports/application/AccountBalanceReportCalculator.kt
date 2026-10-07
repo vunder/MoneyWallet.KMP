@@ -105,7 +105,7 @@ class AccountBalanceReportCalculator(
                 RoomRawQuery(
                     "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date<?) $transactionsConditions",
                 ) {
-                    it.bindText(1, accountId.asString())
+                    it.bindBlob(1, accountId.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                 }
             )
@@ -115,7 +115,7 @@ class AccountBalanceReportCalculator(
                         RoomRawQuery(
                             "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date<?) $splitsConditions",
                         ) {
-                            it.bindText(1, accountId.asString())
+                            it.bindBlob(1, accountId.toByteArray())
                             it.bindText(2, DateTypeConverter.toString(dates[0]))
                         }
                     )
@@ -129,7 +129,7 @@ class AccountBalanceReportCalculator(
                         RoomRawQuery(
                             "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (AccountAccountID=?) AND (Date>=?) AND (Date<?) $transactionsConditions",
                         ) {
-                            it.bindText(1, accountId.asString())
+                            it.bindBlob(1, accountId.toByteArray())
                             it.bindText(2, DateTypeConverter.toString(dates[0]))
                             it.bindText(3, DateTypeConverter.toString(calendar))
                         }
@@ -142,7 +142,7 @@ class AccountBalanceReportCalculator(
                             RoomRawQuery(
                                 "SELECT TOTAL(Split.Amount * ($currencyStatement)) FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE (`Transaction`.AccountAccountID=?) AND (Date>=?) AND (Date<?) $splitsConditions",
                             ) {
-                                it.bindText(1, accountId.asString())
+                                it.bindBlob(1, accountId.toByteArray())
                                 it.bindText(2, DateTypeConverter.toString(dates[0]))
                                 it.bindText(3, DateTypeConverter.toString(calendar))
                             }
