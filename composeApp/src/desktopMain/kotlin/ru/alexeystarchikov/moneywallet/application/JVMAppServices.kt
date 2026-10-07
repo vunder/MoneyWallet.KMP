@@ -46,11 +46,13 @@ class JVMAppServices : AppServices {
     override val hasDynamicColors: Boolean = false
 
     override fun restartApp() {
+        val java = File(System.getProperty("java.home"), "bin" + File.separator + "java")
         val cmd = buildList<String> {
-            if (System.getProperty("os.name").contains("windows", true)) {
+            // Packaged (jpackage) runtime has no bin/java; re-run the native launcher instead
+            if (System.getProperty("os.name").contains("windows", true) || !java.exists()) {
                 add(ProcessHandle.current().info().command().getOrNull() ?: "")
             } else {
-                add(System.getProperty("java.home") + File.separator + "bin" + File.separator + "java")
+                add(java.path)
                 addAll(ManagementFactory.getRuntimeMXBean().inputArguments)
                 add("-cp")
                 add(ManagementFactory.getRuntimeMXBean().classPath)

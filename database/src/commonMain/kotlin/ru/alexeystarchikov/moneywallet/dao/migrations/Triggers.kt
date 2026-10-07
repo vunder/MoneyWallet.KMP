@@ -108,11 +108,13 @@ object Triggers {
     }
 
     fun deleteAllTriggers(connection: SQLiteConnection) {
-        val triggerNames = mutableListOf<String>()
-        connection.prepare("SELECT name FROM sqlite_master WHERE type == 'trigger'").use { cursor ->
-            while (cursor.step()) {
-                triggerNames.add(cursor.getText(0))
-            }
+        val triggerNames = buildList {
+            connection.prepare("SELECT name FROM sqlite_master WHERE type == 'trigger'")
+                .use { cursor ->
+                    while (cursor.step()) {
+                        add(cursor.getText(0))
+                    }
+                }
         }
         triggerNames.forEach {
             connection.execSQL("DROP TRIGGER IF EXISTS `$it`")

@@ -1,8 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dao.migrations
 
 import androidx.sqlite.SQLiteConnection
-import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.helpers.getUuid
 import kotlin.uuid.Uuid
 
 /**
@@ -26,7 +24,7 @@ object Migration18 {
             val ids = ArrayList<Uuid>()
             connection.prepare(sql).use { cursor ->
                 while (cursor.step())
-                    cursor.getUuid(0)?.let { ids.add(it) }
+                    ids.add(Uuid.parse(cursor.getText(0)))
             }
 //            Log.d("", "ids=${ids.size}: ${ids.joinToString(", ") { it.asString() }}")
 
@@ -34,16 +32,16 @@ object Migration18 {
             ids.forEach { id ->
                 connection.prepare("SELECT HistoryScheduleID, EditMode FROM HistoryScheduledTransaction WHERE ParentScheduledTransactionID=? ORDER BY ProcessingDate")
                     .use { cursor ->
-                        cursor.bindText(1, id.asString())
+                        cursor.bindText(1, id.toString().uppercase())
                         if (cursor.step() && cursor.getInt(1) > 6)
-                            cursor.getUuid(0)?.let { items2Remove.add(it) }
+                            items2Remove.add(Uuid.parse(cursor.getText(0)))
                     }
             }
 //            Log.d("", "items2Remove=${items2Remove.size}: ${items2Remove.joinToString(", ")}")
             items2Remove.forEach { id ->
                 connection.prepare("DELETE FROM HistoryScheduledTransaction WHERE HistoryScheduleID=?")
                     .use {
-                        it.bindText(1, id.asString())
+                        it.bindText(1, id.toString().uppercase())
                         it.step()
                     }
             }

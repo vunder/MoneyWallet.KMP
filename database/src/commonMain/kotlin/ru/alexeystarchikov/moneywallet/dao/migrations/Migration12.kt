@@ -6,8 +6,9 @@ import kotlinx.coroutines.runBlocking
 import ru.alexeystarchikov.moneywallet.helpers.PreferenceMigration9
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
-import ru.alexeystarchikov.moneywallet.helpers.getUuid
+import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Option
+import kotlin.uuid.Uuid
 
 /**
  * Change integer ids to uuid
@@ -16,10 +17,9 @@ import ru.alexeystarchikov.moneywallet.models.Option
 object Migration12 {
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(11, 12) {
         override fun doMigrate(connection: SQLiteConnection) {
-            connection.execSQL("CREATE TABLE IF NOT EXISTS `IdReference` (`pk` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TableName` TEXT NOT NULL, `Id` INTEGER NOT NULL, `SyncId` TEXT NOT NULL)")
-            connection.execSQL("CREATE INDEX IF NOT EXISTS `IdReference_TableNameAndIdIndex` ON `IdReference` (TableName, Id)")
-
             removeTriggersAndIndices(connection)
+
+            connection.execSQL("CREATE TABLE IF NOT EXISTS `IdReference` (`pk` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `TableName` TEXT NOT NULL, `Id` INTEGER NOT NULL, `SyncId` TEXT NOT NULL)")
 
             //Step 1. Updating foreign keys
             updateForeignKeys(connection)
@@ -32,24 +32,188 @@ object Migration12 {
                 updateOptions(connection)
             }
 
-            restoreTriggersAndIndices(connection)
-            Indices.createIndices(connection)
-            Triggers.createTriggers(connection)
+            createIndices(connection)
+            createTriggers(connection)
+            connection.execSQL("CREATE INDEX IF NOT EXISTS `IdReference_TableNameAndIdIndex` ON `IdReference` (TableName, Id)")
         }
 
         override fun doUpdateVersion(connection: SQLiteConnection) {
             connection.updateDb(3, 0, 12)
+        }
+
+        private fun createIndices(db: SQLiteConnection) {
+            //CurrencyRate
+            db.execSQL("CREATE INDEX IF NOT EXISTS `CurrencyRateIndex` ON `CurrencyRate` (ParentCurrencyCurrencyID)")
+            //Account
+            db.execSQL("CREATE INDEX IF NOT EXISTS `AccountCurrencyIndex` ON `Account` (CurrencyCurrencyID)")
+            //AccountGroupPair
+            db.execSQL("CREATE INDEX IF NOT EXISTS `AccountGroupPairGroupIndex` ON `AccountGroupPair` (ParentGroupAccountsGroupID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `AccountGroupPairAccountIndex` ON `AccountGroupPair` (AccountAccountID)")
+            //Category
+            db.execSQL("CREATE INDEX IF NOT EXISTS `CategoryIndex` ON `Category` (ParentCategoryCategoryID)")
+            //Project
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ProjectIndex` ON `Project` (ParentProjectProjectID)")
+            //ScheduledTransaction
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledTransactionReceiverIndex` ON `ScheduledTransaction` (ReceiverReceiverID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledTransactionAccountIndex` ON `ScheduledTransaction` (AccountAccountID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledTransactionCategoryIndex` ON `ScheduledTransaction` (CategoryCategoryID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledTransactionProjectIndex` ON `ScheduledTransaction` (ProjectProjectID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledTransactionOtherTransactionIndex` ON `ScheduledTransaction` (OtherTransactionScheduleID)")
+            //ScheduledSplit
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledSplitTransactionIndex` ON `ScheduledSplit` (ParentTransactionScheduleID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledSplitCategoryIndex` ON `ScheduledSplit` (CategoryCategoryID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledSplitProjectIndex` ON `ScheduledSplit` (ProjectProjectID)")
+            //Transaction
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionReceiverIndex` ON `Transaction` (ReceiverReceiverID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionAccountIndex` ON `Transaction` (AccountAccountID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionCategoryIndex` ON `Transaction` (CategoryCategoryID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionProjectIndex` ON `Transaction` (ProjectProjectID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionOtherTransactionIndex` ON `Transaction` (OtherTransactionTransactionID)")
+            //Split
+            db.execSQL("CREATE INDEX IF NOT EXISTS `SplitTransactionIndex` ON `Split` (ParentTransactionTransactionID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `SplitCategoryIndex` ON `Split` (CategoryCategoryID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `SplitProjectIndex` ON `Split` (ProjectProjectID)")
+            //TransactionImage
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionImageTransactionIndex` ON `TransactionImage` (ParentTransactionTransactionID)")
+            //BudgetCategory
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetCategoryBudgetIndex` ON `BudgetCategory` (ParentBudgetBudgetID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetCategoryCategoryIndex` ON `BudgetCategory` (CategoryCategoryID)")
+            //BudgetAccount
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetAccountBudgetIndex` ON `BudgetAccount` (ParentBudgetBudgetID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetAccountAccountIndex` ON `BudgetAccount` (AccountAccountID)")
+            //BudgetProject
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetProjectBudgetIndex` ON `BudgetProject` (ParentBudgetBudgetID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetProjectProjectIndex` ON `BudgetProject` (ProjectProjectID)")
+            //TagTransaction
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TagTransactionTagIndex` ON `TagTransaction` (TagId)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TagTransactionTransactionIndex` ON `TagTransaction` (TransactionId)")
+            //Indices for "local ids"
+            db.execSQL("CREATE INDEX IF NOT EXISTS `AccountIdIndex` ON `Account` (AccountID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `AccountGroupPairIdIndex` ON `AccountGroupPair` (AccountGroupPairID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `AccountsGroupIdIndex` ON `AccountsGroup` (AccountsGroupID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetIdIndex` ON `Budget` (BudgetID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetAccountIdIndex` ON `BudgetAccount` (BudgetAccountID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetCategoryIdIndex` ON `BudgetCategory` (BudgetCategoryID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetProjectIdIndex` ON `BudgetProject` (BudgetProjectID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `BudgetReceiverIdIndex` ON `BudgetReceiver` (BudgetReceiverID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `CategoryIdIndex` ON `Category` (CategoryID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `CurrencyIdIndex` ON `Currency` (CurrencyID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `CurrencyRateIdIndex` ON `CurrencyRate` (RateID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `HistoryScheduledSplitIdIndex` ON `HistoryScheduledSplit` (HistorySplitID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `HistoryScheduledTransactionIdIndex` ON `HistoryScheduledTransaction` (HistoryScheduleID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `OptionIdIndex` ON `Option` (OptionID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ProjectIdIndex` ON `Project` (ProjectID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ReceiverIdIndex` ON `Receiver` (ReceiverID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledSplitIdIndex` ON `ScheduledSplit` (SplitID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `ScheduledTransactionIdIndex` ON `ScheduledTransaction` (ScheduleID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `SplitIdIndex` ON `Split` (SplitID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TagsIdIndex` ON `Tags` (Id)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TagTransactionIdIndex` ON `TagTransaction` (Id)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionIdIndex` ON `Transaction` (TransactionID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionImageIdIndex` ON `TransactionImage` (TransactionImageID)")
+            db.execSQL("CREATE INDEX IF NOT EXISTS `TransactionLocationIdIndex` ON `TransactionLocation` (TransactionLocationID)")
+        }
+
+        private fun createTriggers(db: SQLiteConnection) {
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_transaction BEFORE DELETE ON `Transaction` FOR EACH ROW " +
+                        "BEGIN " +
+                        "  DELETE FROM Split WHERE ParentTransactionTransactionID=Old.TransactionID;" +
+                        "  DELETE FROM TransactionImage WHERE ParentTransactionTransactionID=Old.TransactionID;" +
+                        "  DELETE FROM TransactionLocation WHERE ParentTransactionTransactionID=Old.TransactionID;" +
+                        "  DELETE FROM TagTransaction WHERE TransactionId=Old.TransactionID;" +
+                        "END;"
+            )
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_scheduledtransaction BEFORE DELETE ON ScheduledTransaction FOR EACH ROW " +
+                        "BEGIN " +
+                        "  DELETE FROM ScheduledSplit WHERE ParentTransactionScheduleID=Old.ScheduleID;" +
+                        "END;"
+            )
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_budget BEFORE DELETE ON Budget FOR EACH ROW " +
+                        "BEGIN " +
+                        "  DELETE FROM BudgetCategory WHERE ParentBudgetBudgetID=Old.BudgetID;" +
+                        "  DELETE FROM BudgetAccount WHERE ParentBudgetBudgetID=Old.BudgetID;" +
+                        "  DELETE FROM BudgetProject WHERE ParentBudgetBudgetID=Old.BudgetID;" +
+                        "  DELETE FROM BudgetReceiver WHERE ParentBudgetBudgetID=Old.BudgetID;" +
+                        "END;"
+            )
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_account BEFORE DELETE ON Account FOR EACH ROW " +
+                        "BEGIN " +
+                        "  DELETE FROM AccountGroupPair WHERE AccountAccountID=Old.AccountID;" +  //TODO: Reset accounts group balance update it
+                        "  DELETE FROM BudgetAccount WHERE AccountAccountID=Old.AccountID;" +  //TODO: Reset budget balance to update it
+                        //Delete transactions
+                        "  DELETE FROM `Transaction` WHERE OtherTransactionTransactionID IN (SELECT TransactionID FROM `Transaction` as source WHERE source.AccountAccountID=Old.AccountID);" +
+                        "  DELETE FROM `Transaction` WHERE AccountAccountID=Old.AccountID;" +  //Delete scheduled transactions
+                        "  DELETE FROM ScheduledTransaction WHERE OtherTransactionScheduleID IN (SELECT ScheduleID FROM ScheduledTransaction as source WHERE source.AccountAccountID=Old.AccountID);" +
+                        "  DELETE FROM ScheduledTransaction WHERE AccountAccountID=Old.AccountID;" +  //Delete history scheduled transactions
+                        "  DELETE FROM HistoryScheduledTransaction WHERE OtherTransactionHistoryScheduleID IN (SELECT HistoryScheduleID FROM ScheduledTransaction as source WHERE source.AccountAccountID=Old.AccountID);" +
+                        "  DELETE FROM HistoryScheduledTransaction WHERE AccountAccountID=Old.AccountID;" +
+                        "END;"
+            )
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_accountsgroup BEFORE DELETE ON AccountsGroup FOR EACH ROW " +
+                        "BEGIN " +
+                        "  DELETE FROM AccountGroupPair WHERE ParentGroupAccountsGroupID=Old.AccountsGroupID;" +
+                        "END;"
+            )
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_category BEFORE DELETE ON Category FOR EACH ROW " +
+                        "BEGIN " +
+                        "  UPDATE Category SET ParentCategoryCategoryID=Old.ParentCategoryCategoryID WHERE ParentCategoryCategoryID=Old.CategoryID;" +
+                        "  DELETE FROM BudgetCategory WHERE CategoryCategoryID=Old.CategoryID;" +  //TODO: Reset budget balance to update it
+                        "  UPDATE `Transaction` SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
+                        "  UPDATE Split SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
+                        "  UPDATE ScheduledTransaction SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
+                        "  UPDATE ScheduledSplit SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
+                        "  UPDATE HistoryScheduledTransaction SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
+                        "  UPDATE HistoryScheduledSplit SET CategoryCategoryID=Old.ParentCategoryCategoryID WHERE CategoryCategoryID=Old.CategoryID;" +
+                        "END;"
+            )
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_project BEFORE DELETE ON Project FOR EACH ROW " +
+                        "BEGIN " +
+                        "  UPDATE Project SET ParentProjectProjectID=Old.ParentProjectProjectID WHERE ParentProjectProjectID=Old.ProjectID;" +
+                        "  DELETE FROM BudgetProject WHERE ProjectProjectID=Old.ProjectID;" +  //TODO: Reset budget balance to update it
+                        "  UPDATE `Transaction` SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
+                        "  UPDATE Split SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
+                        "  UPDATE ScheduledTransaction SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
+                        "  UPDATE ScheduledSplit SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
+                        "  UPDATE HistoryScheduledTransaction SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
+                        "  UPDATE HistoryScheduledSplit SET ProjectProjectID=Old.ParentProjectProjectID WHERE ProjectProjectID=Old.ProjectID;" +
+                        "END;"
+            )
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_receiver BEFORE DELETE ON Receiver FOR EACH ROW " +
+                        "BEGIN " +
+                        "  UPDATE `Transaction` SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
+                        "  UPDATE ScheduledTransaction SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
+                        "  UPDATE HistoryScheduledTransaction SET ReceiverReceiverID=NULL WHERE ReceiverReceiverID=Old.ReceiverID;" +
+                        "  DELETE FROM BudgetReceiver WHERE ReceiverReceiverID=Old.ReceiverID;" +
+                        "END;"
+            )
+            db.execSQL(
+                "CREATE TRIGGER IF NOT EXISTS delete_tag BEFORE DELETE ON Tags FOR EACH ROW " +
+                        "BEGIN " +
+                        "  DELETE FROM TagTransaction WHERE TagId=Old.Id;" +
+                        "END;"
+            )
+
         }
     }
 
     private fun updateForeignKeys(connection: SQLiteConnection) {
         foreignKeyMigration(
             connection,
+            false,
             "Account",
             ForeignKeyData("CurrencyCurrencyID", "Currency", "CurrencyID")
         )
         foreignKeyMigration(
             connection,
+            false,
             "AccountGroupPair",
             ForeignKeyData(
                 "ParentGroupAccountsGroupID",
@@ -64,6 +228,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "BudgetAccount",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -78,6 +243,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "BudgetCategory",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -92,6 +258,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "BudgetProject",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -106,6 +273,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "BudgetReceiver",
             ForeignKeyData(
                 "ParentBudgetBudgetID",
@@ -120,6 +288,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "Category",
             ForeignKeyData(
                 "ParentCategoryCategoryID",
@@ -129,6 +298,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "CurrencyRate",
             ForeignKeyData(
                 "ParentCurrencyCurrencyID",
@@ -137,14 +307,15 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        connection.execSQL(
-            "DELETE FROM HistoryScheduledSplit WHERE HistorySplitID IN (\n" +
-                    "SELECT HistorySplitID FROM HistoryScheduledSplit \n" +
-                    "LEFT JOIN `HistoryScheduledTransaction` ON `HistoryScheduledTransaction`.HistoryScheduleID=HistoryScheduledSplit.ParentTransactionHistoryScheduleID\n" +
-                    "WHERE HistoryScheduledTransaction.HistoryScheduleID IS NULL)"
-        )
+//        connection.execSQL(
+//            "DELETE FROM HistoryScheduledSplit WHERE HistorySplitID IN (\n" +
+//                    "SELECT HistorySplitID FROM HistoryScheduledSplit \n" +
+//                    "LEFT JOIN `HistoryScheduledTransaction` ON `HistoryScheduledTransaction`.HistoryScheduleID=HistoryScheduledSplit.ParentTransactionHistoryScheduleID\n" +
+//                    "WHERE HistoryScheduledTransaction.HistoryScheduleID IS NULL)"
+//        )
         foreignKeyMigration(
             connection,
+            true,
             "HistoryScheduledSplit",
             ForeignKeyData(
                 "ParentTransactionHistoryScheduleID",
@@ -164,6 +335,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "HistoryScheduledTransaction",
             ForeignKeyData(
                 "ParentScheduledTransactionID",
@@ -200,6 +372,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "Project",
             ForeignKeyData(
                 "ParentProjectProjectID",
@@ -208,14 +381,15 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        connection.execSQL(
-            "DELETE FROM ScheduledSplit WHERE SplitID IN (\n" +
-                    "SELECT SplitID FROM ScheduledSplit \n" +
-                    "LEFT JOIN ScheduledTransaction ON ScheduledTransaction.ScheduleID=ScheduledSplit.ParentTransactionScheduleID\n" +
-                    "WHERE ScheduledTransaction.ScheduleID IS NULL)"
-        )
+//        connection.execSQL(
+//            "DELETE FROM ScheduledSplit WHERE SplitID IN (\n" +
+//                    "SELECT SplitID FROM ScheduledSplit \n" +
+//                    "LEFT JOIN ScheduledTransaction ON ScheduledTransaction.ScheduleID=ScheduledSplit.ParentTransactionScheduleID\n" +
+//                    "WHERE ScheduledTransaction.ScheduleID IS NULL)"
+//        )
         foreignKeyMigration(
             connection,
+            true,
             "ScheduledSplit",
             ForeignKeyData(
                 "ParentTransactionScheduleID",
@@ -235,6 +409,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "ScheduledTransaction",
             ForeignKeyData(
                 "ReceiverReceiverID",
@@ -263,14 +438,15 @@ object Migration12 {
             )
         )
         // removing splits without transaction
-        connection.execSQL(
-            "DELETE FROM Split WHERE SplitID IN (\n" +
-                    "SELECT SplitID FROM Split \n" +
-                    "LEFT JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID\n" +
-                    "WHERE `Transaction`.TransactionID IS NULL)"
-        )
+//        connection.execSQL(
+//            "DELETE FROM Split WHERE SplitID IN (\n" +
+//                    "SELECT SplitID FROM Split \n" +
+//                    "LEFT JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID\n" +
+//                    "WHERE `Transaction`.TransactionID IS NULL)"
+//        )
         foreignKeyMigration(
             connection,
+            true,
             "Split",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -290,6 +466,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "TagTransaction",
             ForeignKeyData(
                 "TagId",
@@ -304,6 +481,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "Transaction",
             ForeignKeyData(
                 "ReceiverReceiverID",
@@ -333,6 +511,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "TransactionImage",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -342,6 +521,7 @@ object Migration12 {
         )
         foreignKeyMigration(
             connection,
+            false,
             "TransactionLocation",
             ForeignKeyData(
                 "ParentTransactionTransactionID",
@@ -455,7 +635,7 @@ object Migration12 {
                 while (it.step())
                     items.add(
                         Option(
-                            it.getUuid(0)!!,
+                            Uuid.parse(it.getText(0)),
                             it.getText(1),
                             it.getText(2)
                         )
@@ -565,7 +745,7 @@ object Migration12 {
                 it.bindText(1, table)
                 it.bindText(2, id)
                 if (it.step())
-                    it.getUuid(0)?.asString()
+                    it.getText(0)
                 else
                     null
             }
@@ -593,6 +773,7 @@ object Migration12 {
 
     private fun foreignKeyMigration(
         connection: SQLiteConnection,
+        fillNulls: Boolean,
         secondaryTableName: String,
         vararg keys: ForeignKeyData
     ) {
@@ -678,6 +859,22 @@ object Migration12 {
             "WHERE " + notNullColumns.joinToString(" AND ") { "($it IS NOT NULL)" }
         else
             ""
+        // Filling with new uuid values "unknown" keys
+        if (fillNulls) {
+            notNullColumns.forEach { column ->
+                connection.prepare("SELECT ROWID FROM `${secondaryTableName}_tmp` WHERE $column IS NULL")
+                    .use { stmt ->
+                        while (stmt.step()) {
+                            connection.execSQL(
+                                "UPDATE `${secondaryTableName}_tmp` SET $column='${
+                                    Uuid.new().toString().uppercase()
+                                }' WHERE ROWID = ${stmt.getInt(0)}"
+                            )
+                        }
+                    }
+            }
+        }
+        // Copy data from temporary table to the result
         connection.execSQL("INSERT INTO `$secondaryTableName` ($insertColumns) SELECT $selectColumns FROM `${secondaryTableName}_tmp` $condition")
         connection.execSQL("DROP TABLE IF EXISTS `${secondaryTableName}_tmp`")
 //        Log.d("Migration12", "foreignKeyMigration $secondaryTableName in ${Date().time - time}ms")

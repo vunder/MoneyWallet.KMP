@@ -12,6 +12,7 @@ import androidx.sqlite.execSQL
 object Migration13 {
     val MIGRATION: AppMigrationBase = object : AppMigrationBase(12, 13) {
         override fun doMigrate(connection: SQLiteConnection) {
+            val masterInfo = connection.getSqlInfo()
             connection.execSQL("DROP INDEX IF EXISTS `index_ScheduledTransaction_Date`")
             connection.execSQL("DROP INDEX IF EXISTS `index_Transaction_Date`")
             var hasError = false
@@ -21,7 +22,6 @@ object Migration13 {
                     hasError = hasError || cursor.getText(index) == "INTEGER ull"
             }
             if (hasError) {
-                val masterInfo = connection.getSqlInfo()
                 masterInfo.forEach { info -> connection.execSQL("DROP ${info.type} IF EXISTS `${info.name}`") }
                 connection.recreateTable(
                     "ScheduledTransaction",
@@ -29,9 +29,6 @@ object Migration13 {
                 )
                 masterInfo.forEach { info -> connection.execSQL(info.sql) }
             }
-
-            Indices.createIndices(connection)
-            Triggers.createTriggers(connection)
         }
 
         override fun doUpdateVersion(connection: SQLiteConnection) {
