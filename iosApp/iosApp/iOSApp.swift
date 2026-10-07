@@ -21,7 +21,7 @@ struct iOSApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .moniterWithMsr("ContentView")
+                .monitorWithMsr("ContentView")
                 .onOpenURL { url in
                     // Process the URL.
                     guard let components = NSURLComponents(url: url, resolvingAgainstBaseURL: true)
@@ -50,7 +50,7 @@ struct iOSApp: App {
                     }
                 }
         }
-        .onChange(of: phase) { newPhase in
+        .onChange(of: phase) { oldPhase, newPhase in
             switch newPhase {
             case .background:
                 print(".onChange .background")
