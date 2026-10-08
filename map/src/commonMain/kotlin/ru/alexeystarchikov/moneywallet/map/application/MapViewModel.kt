@@ -39,7 +39,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.convert
 import ru.alexeystarchikov.moneywallet.domain.toLocationData
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
-import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.map.domain.GeoBounds
 import ru.alexeystarchikov.moneywallet.map.domain.MapMode
 import ru.alexeystarchikov.moneywallet.map.domain.TransactionInfo
@@ -47,6 +46,8 @@ import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.toImmutableList
+import kotlin.time.Duration.Companion.microseconds
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class, FormatStringsInDatetimeFormats::class, FlowPreview::class)
 @Stable
@@ -84,7 +85,7 @@ class MapViewModel(
     val mode = mViewMode.asStateFlow()
     val data = mBoundariesFlow
         .receiveAsFlow()
-        .debounce(500)
+        .debounce(500.microseconds)
         .distinctUntilChanged()
         .onEach { Log.d("", "mBoundariesFlow=$it") }
         .flatMapLatest {
@@ -132,9 +133,9 @@ class MapViewModel(
                 bindDouble(4, topLeftLon)
 
                 while (step()) {
-                    val transactionId = getText(0).toUUID()
+                    val transactionId = Uuid.fromByteArray(getBlob(0))
                     val date = DateTypeConverter.toDate(getText(1))!!
-                    val accountId = getText(2).toUUID()
+                    val accountId = Uuid.fromByteArray(getBlob(2))
                     val amount = BigDecimalTypeConverter.toNullableBigDecimal(getDouble(3))
                     val latitude = getDouble(4)
                     val longitude = getDouble(5)
