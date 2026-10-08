@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -10,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -34,9 +33,9 @@ import kotlinx.datetime.plus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_repeat_24
 import moneywallet.composeapp.generated.resources.baseline_today_24
-import moneywallet.transactions_kit.generated.resources.has_splits_text
 import moneywallet.composeapp.generated.resources.schedule_transfer_dest
 import moneywallet.composeapp.generated.resources.schedule_transfer_source
+import moneywallet.transactions_kit.generated.resources.has_splits_text
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -177,17 +176,15 @@ fun ScheduledTransactionListItem(
                 Spacer(Modifier.size(4.dp))
                 FlowRow {
                     item.tags.forEach {
-                        Text(
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.inverseOnSurface,
-                                    RoundedCornerShape(35)
-                                )
-                                .padding(horizontal = 4.dp),
-                            text = it,
-                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
-                        )
+                        Badge(
+                            modifier = Modifier.padding(end = 4.dp),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            )
+                        }
                     }
                 }
             }
@@ -313,7 +310,8 @@ fun PreviewScheduledTransfer() {
             projectName = "Wife",
             otherAccountName = "Bank Account",
             otherAccountType = AccountType.BankAccount,
-            type = ScheduleType.Once
+            type = ScheduleType.Once,
+            tags = listOf("tag1", "Some other tag")
         ),
         onClick = {}
     )

@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,7 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,7 +45,6 @@ import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_ac
 import moneywallet.transactions_kit.generated.resources.transfer_source
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
@@ -256,17 +254,15 @@ fun TransactionListItem(
                 Spacer(Modifier.size(4.dp))
                 FlowRow {
                     item.tags.forEach {
-                        Text(
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.inverseOnSurface,
-                                    RoundedCornerShape(35)
-                                )
-                                .padding(horizontal = 4.dp),
-                            text = it,
-                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
-                        )
+                        Badge(
+                            modifier = Modifier.padding(end = 4.dp),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            )
+                        }
                     }
                 }
             }
@@ -437,7 +433,7 @@ fun PreviewIncomeSelected() {
     }
 }
 
-@Preview//(heightDp = 90)
+@Preview
 @Composable
 fun PreviewTags() {
     AppTheme {

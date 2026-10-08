@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.scheduledTransactions.history.presentation
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -9,7 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -173,17 +172,15 @@ fun ExecuteTemplate(
                 Spacer(Modifier.size(4.dp))
                 FlowRow {
                     item.tags.forEach {
-                        Text(
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.inverseOnSurface,
-                                    RoundedCornerShape(35)
-                                )
-                                .padding(horizontal = 4.dp),
-                            text = it,
-                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
-                        )
+                        Badge(
+                            modifier = Modifier.padding(end = 4.dp),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            )
+                        }
                     }
                 }
             }

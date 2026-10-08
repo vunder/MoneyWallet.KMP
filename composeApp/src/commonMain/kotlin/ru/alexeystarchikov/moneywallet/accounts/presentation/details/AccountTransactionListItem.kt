@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.presentation.details
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,7 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -32,11 +31,11 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_attach_file_24
 import moneywallet.composeapp.generated.resources.baseline_check_circle_24
 import moneywallet.composeapp.generated.resources.baseline_my_location_24
-import moneywallet.transactions_kit.generated.resources.has_splits_text
 import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
 import moneywallet.composeapp.generated.resources.ic_arrow_transfer_24dp
 import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
+import moneywallet.transactions_kit.generated.resources.has_splits_text
 import moneywallet.transactions_kit.generated.resources.transfer_dest
 import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_negative
 import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_positive
@@ -252,17 +251,15 @@ fun AccountTransactionListItem(
                 Spacer(Modifier.size(4.dp))
                 FlowRow {
                     item.tags.forEach {
-                        Text(
-                            modifier = Modifier
-                                .padding(end = 4.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.inverseOnSurface,
-                                    RoundedCornerShape(35)
-                                )
-                                .padding(horizontal = 4.dp),
-                            text = it,
-                            style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
-                        )
+                        Badge(
+                            modifier = Modifier.padding(end = 4.dp),
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer
+                        ) {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            )
+                        }
                     }
                 }
             }

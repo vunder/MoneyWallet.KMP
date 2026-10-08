@@ -10,7 +10,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -207,17 +207,15 @@ fun ScheduleItem(
                     Spacer(Modifier.size(4.dp))
                     FlowRow {
                         item.tags.forEach {
-                            Text(
-                                modifier = Modifier
-                                    .padding(end = 4.dp)
-                                    .background(
-                                        MaterialTheme.colorScheme.inverseOnSurface,
-                                        RoundedCornerShape(35)
-                                    )
-                                    .padding(horizontal = 4.dp),
-                                text = it,
-                                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurface)
-                            )
+                            Badge(
+                                modifier = Modifier.padding(end = 4.dp),
+                                containerColor = MaterialTheme.colorScheme.secondaryContainer
+                            ) {
+                                Text(
+                                    text = it,
+                                    style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                )
+                            }
                         }
                     }
                 }
@@ -278,7 +276,7 @@ private fun getScheduleReceiverString(item: ScheduleUiModel): String {
     return item.receiverName ?: ""
 }
 
-@Preview(heightDp = 100)//, uiMode = Configuration.UI_MODE_NIGHT_NO)
+@Preview(heightDp = 110)//, uiMode = Configuration.UI_MODE_NIGHT_NO)
 //@Preview//(heightDp = 100, uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 fun PreviewScheduleItemIncome() {
