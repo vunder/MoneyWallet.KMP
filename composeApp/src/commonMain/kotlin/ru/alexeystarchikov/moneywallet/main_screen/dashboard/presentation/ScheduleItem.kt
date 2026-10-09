@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.presentation.Tag
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
@@ -205,17 +206,9 @@ fun ScheduleItem(
                 // Tags
                 if (item.tags.isNotEmpty()) {
                     Spacer(Modifier.size(4.dp))
-                    FlowRow {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         item.tags.forEach {
-                            Badge(
-                                modifier = Modifier.padding(end = 4.dp),
-                                containerColor = MaterialTheme.colorScheme.secondaryContainer
-                            ) {
-                                Text(
-                                    text = it,
-                                    style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSecondaryContainer)
-                                )
-                            }
+                            Tag(it)
                         }
                     }
                 }

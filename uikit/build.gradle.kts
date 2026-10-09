@@ -91,6 +91,8 @@ kotlin {
                 //Glance
 //                implementation(libs.androidx.glance.appwidget)
                 implementation(libs.androidx.glance.material3)
+                // Required by Android Studio Compose Preview runtime (ComposeViewAdapter)
+                implementation(libs.androidx.compose.ui.tooling)
             }
         }
 

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.projection.presentation
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -9,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +35,7 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.presentation.Tag
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
 
@@ -159,17 +160,9 @@ fun AccountProjectionItem(
             // Tags
             if (!item.tags.isNullOrEmpty()) {
                 Spacer(Modifier.size(4.dp))
-                FlowRow {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     item.tags.forEach {
-                        Badge(
-                            modifier = Modifier.padding(end = 4.dp),
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer
-                        ) {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSecondaryContainer)
-                            )
-                        }
+                        Tag(it)
                     }
                 }
             }
