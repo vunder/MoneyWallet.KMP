@@ -11,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import ru.alexeystarchikov.moneywallet.calendar.domain.TransactionsCollection
 import ru.alexeystarchikov.moneywallet.presentation.ui.ScheduledTransactionListItem
-import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.TransactionListItem
 import kotlin.uuid.Uuid
 
 @Composable

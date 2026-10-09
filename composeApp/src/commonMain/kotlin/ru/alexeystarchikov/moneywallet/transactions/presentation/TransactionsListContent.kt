@@ -25,8 +25,8 @@ import moneywallet.composeapp.generated.resources.account_details_no_transaction
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
-import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
-import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
+import ru.alexeystarchikov.moneywallet.presentation.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.TransactionsGroupDayHeader
 import kotlin.uuid.Uuid
 
 @Composable

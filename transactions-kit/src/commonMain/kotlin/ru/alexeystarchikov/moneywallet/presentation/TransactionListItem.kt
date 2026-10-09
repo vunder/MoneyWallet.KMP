@@ -1,4 +1,4 @@
-package ru.alexeystarchikov.moneywallet.presentation.ui
+package ru.alexeystarchikov.moneywallet.presentation
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.combinedClickable
@@ -28,15 +28,15 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import moneywallet.reports.generated.resources.Res
-import moneywallet.reports.generated.resources.baseline_attach_file_24
-import moneywallet.reports.generated.resources.baseline_check_circle_24
-import moneywallet.reports.generated.resources.baseline_my_location_24
-import moneywallet.reports.generated.resources.ic_arrow_expense_24dp
-import moneywallet.reports.generated.resources.ic_arrow_income_24dp
-import moneywallet.reports.generated.resources.ic_arrow_transfer_24dp
-import moneywallet.reports.generated.resources.ic_confirmed_black_24dp
+import moneywallet.transactions_kit.generated.resources.Res
+import moneywallet.transactions_kit.generated.resources.baseline_attach_file_24
+import moneywallet.transactions_kit.generated.resources.baseline_check_circle_24
+import moneywallet.transactions_kit.generated.resources.baseline_my_location_24
 import moneywallet.transactions_kit.generated.resources.has_splits_text
+import moneywallet.transactions_kit.generated.resources.ic_arrow_expense_24dp
+import moneywallet.transactions_kit.generated.resources.ic_arrow_income_24dp
+import moneywallet.transactions_kit.generated.resources.ic_arrow_transfer_24dp
+import moneywallet.transactions_kit.generated.resources.ic_confirmed_black_24dp
 import moneywallet.transactions_kit.generated.resources.transfer_dest
 import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_negative
 import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_positive
@@ -50,7 +50,6 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.models.AccountType
-import ru.alexeystarchikov.moneywallet.presentation.Tag
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 
@@ -293,27 +292,27 @@ private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
         if (item.accountType == AccountType.Loan)
             return stringResource(
                 if (item.amount.isIncome)
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_debt_to_account_positive
+                    Res.string.transfer_from_debt_to_account_positive
                 else
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_debt_to_account_negative
+                    Res.string.transfer_from_debt_to_account_negative
             )
         else if (item.otherAccountType == AccountType.Loan)
             return stringResource(
                 if (item.amount.isIncome)
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_account_to_debt_positive
+                    Res.string.transfer_from_account_to_debt_positive
                 else
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_account_to_debt_negative
+                    Res.string.transfer_from_account_to_debt_negative
             )
         else
             return stringResource(
                 if (!item.amount.isIncome)
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_dest
+                    Res.string.transfer_dest
                 else
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_source,
+                    Res.string.transfer_source,
                 item.otherAccountName ?: "<unknown>"
             )
     } else if (item.hasSplits)
-        return stringResource(moneywallet.transactions_kit.generated.resources.Res.string.has_splits_text)
+        return stringResource(Res.string.has_splits_text)
     else if (!item.categoryName.isNullOrBlank())
         return item.categoryName
     else
@@ -330,9 +329,9 @@ private fun getDestString(item: TransactionUiModel.DataUiModel): String {
         else
             stringResource(
                 if (!item.amount.isIncome)
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_source
+                    Res.string.transfer_source
                 else
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_dest,
+                    Res.string.transfer_dest,
                 item.accountName ?: "<unknown>"
             )
     }

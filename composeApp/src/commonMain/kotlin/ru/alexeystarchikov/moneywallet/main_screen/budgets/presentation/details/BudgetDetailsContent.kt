@@ -23,8 +23,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.AmountLeft
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetInfoModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.StatisticsModel
-import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionListItem
-import ru.alexeystarchikov.moneywallet.presentation.ui.TransactionsGroupDayHeader
+import ru.alexeystarchikov.moneywallet.presentation.TransactionListItem
+import ru.alexeystarchikov.moneywallet.presentation.TransactionsGroupDayHeader
 import kotlin.uuid.Uuid
 
 @Composable
