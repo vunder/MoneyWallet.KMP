@@ -32,7 +32,6 @@ import io.github.koalaplot.core.line.AreaBaseline
 import io.github.koalaplot.core.line.AreaPlot
 import io.github.koalaplot.core.style.AreaStyle
 import io.github.koalaplot.core.style.LineStyle
-import io.github.koalaplot.core.util.ExperimentalKoalaPlotApi
 import io.github.koalaplot.core.xygraph.AxisContent
 import io.github.koalaplot.core.xygraph.CategoryAxisModel
 import io.github.koalaplot.core.xygraph.Point
@@ -59,10 +58,7 @@ private val LOSS_COLOR = Color(0xFF, 0, 0, 0xCF)
 private val PROFIT_COLOR = Color(0, 0x80, 0, 0xCF)
 private val DIFF_COLOR = Color(0, 0, 0xFF, 0xCF)
 
-@OptIn(
-    ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class,
-    ExperimentalMaterial3Api::class
-)
+@OptIn(FormatStringsInDatetimeFormats::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ProfitAndLossBarChartView(
     modifier: Modifier,

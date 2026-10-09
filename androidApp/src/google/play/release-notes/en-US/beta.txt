@@ -3,3 +3,4 @@ Improved performance for some database operations
 Updated tags visualization
 Fixed screen layout in Catalogs page
 Fixed cloud provider change for database backup
+Fixed "dots" colors for "Daily Expense" report

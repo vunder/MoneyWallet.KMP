@@ -46,7 +46,10 @@ class AppUpdateCheck(
             numbers[2] + numbers[1] * 10_000 + numbers[0] * 1_000_000
         }
         if (latestVersion.isNotBlank()) {
-            Log.d("AppUpdateCheck", "Latest version is $latestVersion")
+            Log.d(
+                "AppUpdateCheck",
+                "Latest version is $latestVersion (current is ${BuildKonfig.FullVersion})"
+            )
             val currentVersionNumbers = BuildKonfig.FullVersion
                 .split('.', '-')
                 .take(3)
