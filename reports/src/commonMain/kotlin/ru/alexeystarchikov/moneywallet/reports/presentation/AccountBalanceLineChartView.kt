@@ -122,6 +122,25 @@ fun AccountBalanceLineChartView(
     } else {
         min = min.coerceAtLeast(0f)
     }
+    var decimalsInFormat = 0
+    val minAbbreviation = HumanReadable.abbreviation(min)
+    val maxAbbreviation = HumanReadable.abbreviation(max)
+    val delta = (max - min) / list.size
+    when {
+        minAbbreviation.length == maxAbbreviation.length -> {
+            while (
+                HumanReadable.abbreviation(min, decimalsInFormat) ==
+                HumanReadable.abbreviation(min + delta, decimalsInFormat)
+                ||
+                HumanReadable.abbreviation(max, decimalsInFormat) ==
+                HumanReadable.abbreviation(max + delta, decimalsInFormat)
+            ) {
+                ++decimalsInFormat
+            }
+        }
+
+        minAbbreviation.length == 2 || maxAbbreviation.length == 2 -> decimalsInFormat = 1
+    }
 
     val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
     val minimumEndXValue = dates.first() + 10
@@ -168,7 +187,7 @@ fun AccountBalanceLineChartView(
                 ),
                 yAxisContent = AxisContent(
                     labels = {
-                        val text = HumanReadable.abbreviation(it)
+                        val text = HumanReadable.abbreviation(it, decimalsInFormat)
                         Text(
                             text,
                             color = MaterialTheme.colorScheme.onBackground,

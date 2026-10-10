@@ -125,14 +125,18 @@ fun ReportLineChartView(
     var decimalsInFormat = 0
     val minAbbreviation = HumanReadable.abbreviation(min)
     val maxAbbreviation = HumanReadable.abbreviation(max)
+    val delta = (max - min) / list.size
     when {
         minAbbreviation.length == maxAbbreviation.length -> {
-            while (HumanReadable.abbreviation(min, decimalsInFormat) == HumanReadable.abbreviation(
-                    max,
-                    decimalsInFormat
-                )
-            )
+            while (
+                HumanReadable.abbreviation(min, decimalsInFormat) ==
+                HumanReadable.abbreviation(min + delta, decimalsInFormat)
+                ||
+                HumanReadable.abbreviation(max, decimalsInFormat) ==
+                HumanReadable.abbreviation(max + delta, decimalsInFormat)
+            ) {
                 ++decimalsInFormat
+            }
         }
 
         minAbbreviation.length == 2 || maxAbbreviation.length == 2 -> decimalsInFormat = 1
@@ -150,7 +154,7 @@ fun ReportLineChartView(
     }
     val outlineColor = MaterialTheme.colorScheme.outline
     val hasPercentage = remember(list) { list.firstOrNull() is IPercentageChange }
-    val percentageList = remember(hasPercentage) { list.filterIsInstance<IPercentageChange>() }
+    val percentageList = remember(list) { list.filterIsInstance<IPercentageChange>() }
     val pointColors = remember(list) {
         if (hasPercentage)
             percentageList.map { point ->

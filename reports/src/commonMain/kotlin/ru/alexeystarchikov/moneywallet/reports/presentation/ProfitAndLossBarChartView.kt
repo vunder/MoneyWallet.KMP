@@ -101,16 +101,20 @@ fun ProfitAndLossBarChartView(
     val min = minValue - (maxValue - minValue) * 0.025f
     val max = maxValue + (maxValue - minValue) * 0.025f
     var decimalsInFormat = 0
-    val minAbbreviation = HumanReadable.abbreviation(min)
-    val maxAbbreviation = HumanReadable.abbreviation(max)
+    val minAbbreviation = HumanReadable.abbreviation(minValue)
+    val maxAbbreviation = HumanReadable.abbreviation(maxValue)
+    val delta = (max - min) / list.size
     when {
         minAbbreviation.length == maxAbbreviation.length -> {
-            while (HumanReadable.abbreviation(min, decimalsInFormat) == HumanReadable.abbreviation(
-                    max,
-                    decimalsInFormat
-                )
-            )
+            while (
+                HumanReadable.abbreviation(min, decimalsInFormat) ==
+                HumanReadable.abbreviation(min + delta, decimalsInFormat)
+                ||
+                HumanReadable.abbreviation(max, decimalsInFormat) ==
+                HumanReadable.abbreviation(max + delta, decimalsInFormat)
+            ) {
                 ++decimalsInFormat
+            }
         }
 
         minAbbreviation.length == 2 || maxAbbreviation.length == 2 -> decimalsInFormat = 1
