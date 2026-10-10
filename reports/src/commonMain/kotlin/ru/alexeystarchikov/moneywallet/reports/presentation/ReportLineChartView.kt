@@ -43,8 +43,12 @@ import kotlinx.datetime.format.char
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
+import org.koin.compose.KoinApplication
 import org.koin.compose.koinInject
+import org.koin.dsl.koinConfiguration
+import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.NumberFormatter
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -349,29 +353,86 @@ private fun buildTrendLinePoints(points: List<Point<Long, Float>>): List<Point<L
 @Preview
 @Composable
 private fun PreviewReportLineChartView() {
-    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
-        ReportLineChartView(
-            modifier = Modifier,
-            frequency = ReportFrequency.Month,
-            list = persistentListOf(
-                ChartItem(
-                    Date = LocalDateTime(2025, 10, 1, 0, 0),
-                    Value = BigDecimal.fromDouble(100.0)
+    KoinApplication(
+        configuration = koinConfiguration {
+            modules(module {
+                single<Platform> {
+                    object : Platform {
+                        override val name: String = "Test"
+                        override val deviceName: String = "Test"
+                        override val platform: String = "Test"
+                        override val language: String = "EN"
+                        override val country: String = ""
+
+                        override fun getShortWeekNames(): List<String> =
+                            (1..7).map { it.toString() }
+
+                        override fun getWeekNames(): List<String> = (1..7).map { it.toString() }
+
+                        override fun getShortMonthNames(): List<String> =
+                            (1..12).map { it.toString() }
+
+                        override fun getMonthNames(): List<String> =
+                            (1..12).map { it.toString() }
+
+                        override val decimalSeparator: String = "."
+                        override val groupingSeparator: String = " "
+                        override val shortDateFormat: String = "dd.MM"
+                        override val shortTimeFormat: String = "HH:mm"
+                        override val firstDayOfWeek: Int = 1
+
+                        override fun getFirstDayOfWeek(locale: String): Int = 1
+
+                        override val timeZoneSeconds: Int = 0
+
+                        override fun formatNumber(value: Float, digits: Int?): String =
+                            value.toString()
+
+                        override fun formatNumber(value: Double, digits: Int?): String =
+                            value.toString()
+
+                        override fun formatNumber(
+                            value: Double,
+                            decimalSeparator: Char,
+                            groupingSeparator: Char
+                        ): String = value.toString()
+
+                        override fun getNumberFormatter(
+                            decimalSeparator: Char,
+                            groupingSeparator: Char
+                        ): NumberFormatter {
+                            TODO("Not yet implemented")
+                        }
+
+                    }
+                }
+            })
+        }
+    ) {
+        AppTheme(useDarkTheme = isSystemInDarkTheme()) {
+            ReportLineChartView(
+                modifier = Modifier,
+                frequency = ReportFrequency.Month,
+                list = persistentListOf(
+                    ChartItem(
+                        Date = LocalDateTime(2025, 10, 1, 0, 0),
+                        Value = BigDecimal.fromDouble(100.0)
+                    ),
+                    ChartItem(
+                        Date = LocalDateTime(2025, 11, 1, 0, 0),
+                        Value = BigDecimal.fromDouble(110.0)
+                    ),
+                    ChartItem(
+                        Date = LocalDateTime(2025, 12, 1, 0, 0),
+                        Value = BigDecimal.fromDouble(98.0)
+                    ),
+                    ChartItem(
+                        Date = LocalDateTime(2026, 1, 1, 0, 0),
+                        Value = BigDecimal.fromDouble(120.0)
+                    )
                 ),
-                ChartItem(
-                    Date = LocalDateTime(2025, 11, 1, 0, 0),
-                    Value = BigDecimal.fromDouble(110.0)
-                ),
-                ChartItem(
-                    Date = LocalDateTime(2025, 12, 1, 0, 0),
-                    Value = BigDecimal.fromDouble(98.0)
-                ),
-                ChartItem(
-                    Date = LocalDateTime(2026, 1, 1, 0, 0),
-                    Value = BigDecimal.fromDouble(120.0)
-                )
-            ),
-            amount2Text = { it.toString() }
-        )
+                amount2Text = { it.toPlainString() }
+            )
+        }
     }
 }
