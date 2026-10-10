@@ -7,17 +7,22 @@ import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
+import dev.mokkery.matcher.matches
 import dev.mokkery.verify.VerifyMode
+import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountGroupEditError
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.AccountGroupDetails
@@ -207,5 +212,75 @@ class AccountGroupEditViewModelUnitTest {
         sut.save { }
 
         verify(VerifyMode.not) { accountDaoMock.getGroup(any()) }
+    }
+
+    @Test
+    fun `save should call onSave without db writes when nothing changed`() = runTest {
+        var saved = false
+
+        sut.save { saved = true }.join()
+
+        assertTrue(saved)
+        verifySuspend(VerifyMode.not) { accountDaoMock.addGroup(any()) }
+    }
+
+    @Test
+    fun `save should send EmptyName error when name is blank`() = runTest {
+        sut.setName("   ")
+        val error = async(Dispatchers.Default) { sut.errors.first() }
+
+        sut.save { }.join()
+
+        assertEquals(AccountGroupEditError.EmptyName, error.await())
+    }
+
+    @Test
+    fun `save should create new group with ordered pairs`() = runTest {
+        val accountId = Uuid.random()
+        var saved = false
+        sut.setName("Savings")
+        sut.addAccount(accountId)
+
+        sut.save { saved = true }.join()
+
+        verifySuspend { accountDaoMock.addGroup(matches<AccountsGroup> { it.name == "Savings" }) }
+        verifySuspend {
+            accountDaoMock.addPair(matches { it.accountId == accountId && it.order == 0 })
+        }
+        assertTrue(saved)
+    }
+
+    @Test
+    fun `save should update existing group and replace its pairs`() = runTest {
+        val groupId = Uuid.random()
+        val accountId = Uuid.random()
+        every { accountDaoMock.getGroup(groupId) } returns flowOf(
+            AccountsGroup(id = groupId, name = "old")
+        )
+        sut.setGroupId(groupId)
+        sut.setName("new")
+        sut.addAccount(accountId)
+
+        sut.save { }.join()
+
+        verifySuspend { accountDaoMock.update(matches<AccountsGroup> { it.id == groupId && it.name == "new" }) }
+        verifySuspend { accountDaoMock.clearGroup(groupId) }
+        verifySuspend {
+            accountDaoMock.addPair(matches { it.accountGroupId == groupId && it.accountId == accountId })
+        }
+    }
+
+    @Test
+    fun `save should not call onSave when existing group is missing`() = runTest {
+        val groupId = Uuid.random()
+        every { accountDaoMock.getGroup(groupId) } returns flowOf(null)
+        sut.setGroupId(groupId)
+        sut.setName("new")
+        var saved = false
+
+        sut.save { saved = true }.join()
+
+        assertFalse(saved)
+        verifySuspend(VerifyMode.not) { accountDaoMock.clearGroup(any()) }
     }
 }

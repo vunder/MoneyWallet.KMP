@@ -5,7 +5,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUseCase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -17,7 +17,7 @@ import kotlin.math.min
 import kotlin.uuid.Uuid
 
 class SetAccountInterestInfoUseCaseImpl(
-    private val database: MoneyWalletDatabase
+    private val database: IMoneyWalletDatabase
 ) : SetAccountInterestInfoUseCase {
     override suspend operator fun invoke(accountId: Uuid, day: Int, hour: Int, minute: Int): Boolean {
         var schedule = database.scheduledTransactionDao.getAccountInterestSchedule(accountId)

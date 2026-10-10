@@ -6,13 +6,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.accounts.domain.SetAccountInterestInfoUseCase
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import kotlin.uuid.Uuid
 
 class InterestRateSetupViewModel(
     private val setAccountInterestInfoUseCase: SetAccountInterestInfoUseCase,
-    private val database: MoneyWalletDatabase
+    private val database: IMoneyWalletDatabase
 ) : ViewModel() {
     fun setupInterestRatePayments(
         accountId: Uuid,
