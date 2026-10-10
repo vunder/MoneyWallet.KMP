@@ -43,7 +43,6 @@ import moneywallet.composeapp.generated.resources.notifications_backup_error_sig
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.annotation.KoinExperimentalAPI
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -54,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
+import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.AppServices
@@ -78,7 +78,6 @@ import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
 import ru.alexeystarchikov.moneywallet.projection.projectionNavigation
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
-import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfo
@@ -91,7 +90,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import kotlin.time.Duration.Companion.seconds
 
-@OptIn(KoinExperimentalAPI::class)
 @Composable
 fun MainNavigation(
     navController: NavHostController,
@@ -208,12 +206,12 @@ fun MainNavigation(
 
                 val lifeCycleOwner = LocalLifecycleOwner.current
                 LaunchedEffect(Unit) {
-                    val e = EventsReceiver()
+                    val receiptInfoReceiver = EventsReceiver()
                     navController.currentBackStackEntryFlow.collect {
                         if (it.destination.hasRoute(MainRoutes.Main::class)) {
-                            Log.d("main-navigation", "subscribe")
-                            e.unsubscribe(ReceiptInfo.Success::class)
-                            e.subscribe<ReceiptInfo.Success> { r ->
+                            Log.d("MainNavigation", "subscribe")
+                            receiptInfoReceiver.unsubscribe(ReceiptInfo.Success::class)
+                            receiptInfoReceiver.subscribe<ReceiptInfo.Success> { r ->
                                 GlobalBus.dropEvent(r::class)
 //                            delay(300)
                                 lifeCycleOwner.lifecycle.withCreated {
@@ -223,8 +221,8 @@ fun MainNavigation(
                                 }
                             }
                         } else {
-                            Log.d("", "unsubscribe")
-                            e.unsubscribe()
+                            Log.d("MainNavigation", "unsubscribe")
+                            receiptInfoReceiver.unsubscribe()
                         }
                     }
                 }
@@ -321,8 +319,8 @@ fun MainNavigation(
                                 .filter { it.isDeterministic() }
                                 .collect { state ->
                                     channel.send(state)
-                                    Log.d("", "cancelling collect")
-                                    cancel()
+                                    Log.d("MainNavigation", "cancelling collect")
+                                    scope.cancel()
                                 }
                         }
                         scope.launch {

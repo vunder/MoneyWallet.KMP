@@ -40,7 +40,6 @@ import moneywallet.composeapp.generated.resources.transaction_editor_has_changed
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.annotation.KoinExperimentalAPI
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
@@ -103,7 +102,6 @@ private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit
     }
 }
 
-@OptIn(KoinExperimentalAPI::class)
 fun NavGraphBuilder.transactionEditNavigation(
     navController: NavHostController
 ) {

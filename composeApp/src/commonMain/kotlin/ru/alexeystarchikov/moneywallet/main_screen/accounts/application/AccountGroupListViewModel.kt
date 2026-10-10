@@ -4,7 +4,6 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -25,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
 @Immutable
-@OptIn(ExperimentalCoroutinesApi::class)
 class AccountGroupListViewModel(
     private val database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,

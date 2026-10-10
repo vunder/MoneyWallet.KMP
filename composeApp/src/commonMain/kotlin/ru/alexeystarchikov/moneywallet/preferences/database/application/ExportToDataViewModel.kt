@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.preferences.database.domain.DataExportSta
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.ExportType
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class ExportToDataViewModel(
     private val database: IMoneyWalletDatabase,
     private val exportPreferenceAccessor: DataExportPreferenceAccessor,

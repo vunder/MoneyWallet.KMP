@@ -54,11 +54,10 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.math.abs
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalEncodingApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountEditViewModel(
     private val database: IMoneyWalletDatabase,
     preferenceAccessor: TransactionPreferenceAccessor,

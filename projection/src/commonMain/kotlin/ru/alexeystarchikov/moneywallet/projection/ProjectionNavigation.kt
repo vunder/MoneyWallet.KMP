@@ -5,7 +5,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import org.koin.compose.viewmodel.koinViewModel
-import org.koin.core.annotation.KoinExperimentalAPI
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.projection.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
@@ -13,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.projection.presentation.AccountProjection
 import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
 import kotlin.uuid.Uuid
 
-@OptIn(KoinExperimentalAPI::class)
 fun NavGraphBuilder.projectionNavigation(navController: NavController) {
     composable<Routes.Projection> {
         val viewModel = koinViewModel<ProjectionViewModel>()
@@ -27,7 +25,6 @@ fun NavGraphBuilder.projectionNavigation(navController: NavController) {
 fun NavController.navigateToProjection() =
     navigate(Routes.Projection)
 
-@OptIn(KoinExperimentalAPI::class)
 fun NavGraphBuilder.accountProjectionNavigation(navController: NavController) {
     composable<Routes.AccountProjection> { backStackEntry ->
         val route = backStackEntry.toRoute<Routes.AccountProjection>()

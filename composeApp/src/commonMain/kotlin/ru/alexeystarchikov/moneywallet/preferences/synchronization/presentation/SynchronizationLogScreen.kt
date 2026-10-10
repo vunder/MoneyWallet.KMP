@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
-import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.toInstant
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_check_24
@@ -66,7 +65,6 @@ fun SynchronizationLogScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
 fun SynchronizationLogContent(
     modifier: Modifier = Modifier,
