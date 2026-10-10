@@ -9,11 +9,15 @@ import dev.mokkery.answering.sequentiallyReturns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
+import dev.mokkery.verify
+import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
@@ -21,6 +25,11 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import androidx.sqlite.SQLiteStatement
+import dev.mokkery.answering.calls
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
+import kotlin.test.assertTrue
+import dev.mokkery.MockMode
 import kotlin.uuid.Uuid
 
 class CalculateInterestUseCaseImplUnitTest {
@@ -108,5 +117,43 @@ class CalculateInterestUseCaseImplUnitTest {
 
         println("interest=${result.toPlainString()}")
         assertEquals(1144.09, result.toDouble(), 1e-2)
+    }
+
+    // The bind lambda reads loop state when it runs, so bind inside the DAO call like the real query does
+    private fun bindingStatements(
+        accountId: Uuid,
+        fromDate: LocalDate,
+        toDate: LocalDate
+    ): List<SQLiteStatement> {
+        val statements = mutableListOf<SQLiteStatement>()
+        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } calls { (q: RoomRawQuery) ->
+            val statement = mock<SQLiteStatement>(MockMode.autofill)
+            q.getBindingFunction().invoke(statement)
+            statements.add(statement)
+            BigDecimal.ZERO
+        }
+        runTest { sut.invoke(accountId, 4.0, fromDate, toDate) }
+        return statements
+    }
+
+    @Test
+    fun `should bind account and start date to balance query`() {
+        val accountId = Uuid.new()
+
+        val statement = bindingStatements(accountId, LocalDate(2024, 1, 1), LocalDate(2024, 1, 1)).first()
+
+        verify { statement.bindBlob(1, matches { it.contentEquals(accountId.toByteArray()) }) }
+        verify { statement.bindText(2, DateTypeConverter.toString(LocalDate(2024, 1, 1).atTime(0, 0))) }
+    }
+
+    @Test
+    fun `should bind account, start date and day end to daily changes query`() {
+        val accountId = Uuid.new()
+
+        val statement = bindingStatements(accountId, LocalDate(2024, 1, 1), LocalDate(2024, 1, 2)).last()
+
+        verify { statement.bindBlob(1, matches { it.contentEquals(accountId.toByteArray()) }) }
+        verify { statement.bindText(2, DateTypeConverter.toString(LocalDate(2024, 1, 1).atTime(0, 0))) }
+        verify { statement.bindText(3, DateTypeConverter.toString(LocalDate(2024, 1, 2).atTime(0, 0, 0))) }
     }
 }

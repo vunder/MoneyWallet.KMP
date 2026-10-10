@@ -32,6 +32,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -189,5 +190,60 @@ class ReceiversViewModelUnitTest {
         val result = sut.uiState.first()
 
         assertEquals(1, result.closestReceivers.size)
+    }
+
+    @Test
+    fun `uiState should have closestReceivers in meters within 1200 meters`() = runTest {
+        everySuspend { daoMock.getReceivers(any()) } returns listOf(ReceiverWithLocation(name = "near", latitude = 0.0, longitude = 0.01))
+        every { locationObserver.locations } returns flowOf(Location(0.0, 0.0, null, 0.0, null, ""))
+        sut.setUseLocation(true)
+
+        val result = sut.uiState.first()
+
+        val receiver = result.closestReceivers.single()
+        assertTrue(receiver is ReceiverUiModel.MDistancedReceiverUiModel)
+    }
+
+    @Test
+    fun `uiState should have closestReceivers in kilometers beyond 1200 meters`() = runTest {
+        everySuspend { daoMock.getReceivers(any()) } returns listOf(ReceiverWithLocation(name = "far", latitude = 0.0, longitude = 0.1))
+        every { locationObserver.locations } returns flowOf(Location(0.0, 0.0, null, 0.0, null, ""))
+        sut.setUseLocation(true)
+
+        val result = sut.uiState.first()
+
+        val receiver = result.closestReceivers.single()
+        assertTrue(receiver is ReceiverUiModel.KmDistancedReceiverUiModel)
+    }
+
+    @Test
+    fun `uiState should have empty closestReceivers when location usage is disabled`() = runTest {
+        everySuspend { daoMock.getReceivers(any()) } returns listOf(ReceiverWithLocation())
+        every { locationObserver.locations } returns flowOf(Location(0.0, 0.0, null, 0.0, null, ""))
+        sut.setUseLocation(false)
+
+        val result = sut.uiState.first()
+
+        assertEquals(0, result.closestReceivers.size)
+    }
+
+    @Test
+    fun `uiState should map receivers to simple models`() = runTest {
+        val id = Uuid.random()
+        every { daoMock.all } returns flowOf(listOf(Receiver(name = "foo").apply { this.id = id }))
+
+        val result = sut.uiState.first()
+
+        assertEquals(id, result.receivers.single().id)
+    }
+
+    @Test
+    fun `add should call onAdded with created receiver`() = runTest {
+        everySuspend { daoMock.add(any()) } returns Unit
+        var added: Receiver? = null
+
+        sut.add("name", "desc") { added = it }.join()
+
+        assertEquals("name", added?.name)
     }
 }

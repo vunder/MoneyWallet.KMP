@@ -177,4 +177,56 @@ class CategoriesViewModelUnitTest {
         assertEquals("     C2", result[1].name)
         assertEquals("          C3", result[2].name)
     }
+
+    @Test
+    fun `delete should delete category`() = runTest {
+        val dbCategory = Category(id = Uuid.random(), fullName = "parent")
+        every { categoryDaoMock.getFlow(dbCategory.id) } returns flowOf(dbCategory)
+        everySuspend { categoryDaoMock.getSubcategories(dbCategory.id) } returns emptyList()
+
+        sut.delete(dbCategory.id).join()
+
+        verifySuspend { categoryDaoMock.delete(dbCategory) }
+    }
+
+    @Test
+    fun `delete should not call dao delete when category not found`() = runTest {
+        every { categoryDaoMock.getFlow(any<Uuid>()) } returns flowOf(null)
+
+        sut.delete(Uuid.random()).join()
+
+        verifySuspend(VerifyMode.not) { categoryDaoMock.delete(any()) }
+    }
+
+    @Test
+    fun `delete should reset fullName of subcategories when deleting root category`() = runTest {
+        val parent = Category(id = Uuid.random(), name = "root", fullName = "root")
+        val sub = Category(id = Uuid.random(), name = "sub", fullName = "root:sub", parentId = parent.id)
+        every { categoryDaoMock.getFlow(parent.id) } returns flowOf(parent)
+        everySuspend { categoryDaoMock.getSubcategories(parent.id) } returns listOf(sub)
+        everySuspend { categoryDaoMock.getSubcategories(sub.id) } returns emptyList()
+
+        sut.delete(parent.id).join()
+
+        verifySuspend { categoryDaoMock.update(matches { it.id == sub.id && it.fullName == "sub" && it.parentId == null }) }
+    }
+
+    @Test
+    fun `categories should keep matching categories with their ancestors`() = runTest {
+        val root = CategoryWithLevel(id = Uuid.random(), name = "root", level = 0, fullName = "root")
+        val child = CategoryWithLevel(id = Uuid.random(), name = "child", level = 1, fullName = "root:child", parentId = root.id)
+        val other = CategoryWithLevel(id = Uuid.random(), name = "other", level = 0, fullName = "other")
+        every {
+            modelFactoryMock.from(any<Category>(), any())
+        } calls { (c: Category, n: String?) ->
+            CategoryUiModel.IncomeCategoryUiModel(id = c.id, name = c.name, sourceName = n ?: c.name, fullName = c.fullName ?: c.name)
+        }
+        everySuspend { categoryDaoMock.getAll(any()) } returns flowOf(listOf(Category(id = child.id)))
+        structuredFlow.emit(listOf(root, child, other))
+
+        sut.setQuery("child")
+        val result = sut.categories.first()
+
+        assertEquals(listOf(root.id, child.id), result.map { it.id })
+    }
 }

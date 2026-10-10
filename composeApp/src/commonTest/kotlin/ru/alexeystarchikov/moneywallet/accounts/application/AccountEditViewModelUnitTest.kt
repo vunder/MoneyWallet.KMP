@@ -10,11 +10,13 @@ import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
@@ -24,13 +26,20 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.extensions.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.AccountHelper
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.BeforeTest
@@ -51,6 +60,9 @@ class AccountEditViewModelUnitTest {
     private lateinit var transactionPrefsAccessorMock: TransactionPreferenceAccessor
     private lateinit var accountUiModelFactoryMock: AccountUiModelFactory
     private lateinit var platformMock: Platform
+    private lateinit var dashboardStorageMock: DashboardTotalsStorage
+    private lateinit var widgetHelperMock: WidgetHelper
+    private lateinit var scheduledDaoMock: ScheduledTransactionDao
 
     private lateinit var sut: AccountEditViewModel
 
@@ -63,10 +75,12 @@ class AccountEditViewModelUnitTest {
         transactionDaoMock = mock(MockMode.autofill) {
             everySuspend { getSplits(any()) } returns emptyList()
         }
+        scheduledDaoMock = mock(MockMode.autofill)
         val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
             every { transactionDao } returns transactionDaoMock
             every { currencyRepo } returns mock(MockMode.autofill)
+            every { scheduledTransactionDao } returns scheduledDaoMock
             every { tagDao } returns mock {
                 everySuspend { getTags(any()) } returns emptyList()
             }
@@ -85,13 +99,15 @@ class AccountEditViewModelUnitTest {
             every { getLocalDateTime() } returns now
         }
 
+        dashboardStorageMock = mock(MockMode.autofill)
+        widgetHelperMock = mock(MockMode.autofill)
         sut = AccountEditViewModel(
             databaseMock,
             transactionPrefsAccessorMock,
-            mock(MockMode.autofill),
+            dashboardStorageMock,
             savedStateHandlerMock,
             dateFormatUseCaseMock,
-            mock(MockMode.autofill),
+            widgetHelperMock,
             platformMock,
             timeServiceMock
         )
@@ -271,5 +287,126 @@ class AccountEditViewModelUnitTest {
                 )
             })
         }
+    }
+
+    @Test
+    fun `setType should clear additional info when type changes`() {
+        savedStateHandlerMock["additional_info"] = "stale"
+
+        sut.setType(AccountType.Deposit)
+
+        assertNull(savedStateHandlerMock["additional_info"])
+    }
+
+    @Test
+    fun `setType should keep additional info when type is unchanged`() {
+        savedStateHandlerMock["additional_info"] = "keep"
+
+        sut.setType(AccountType.Cash)
+
+        assertEquals("keep", savedStateHandlerMock["additional_info"])
+    }
+
+    @Test
+    fun `interest rate+income tax+credit limit+overdraft should round trip`() {
+        sut.setInterestRateValue(2.5)
+        sut.setIncomeTaxValue(13.0)
+        sut.setCreditLimitValue(BigDecimal.fromInt(1500))
+        sut.setOverdraftValue(BigDecimal.fromInt(300))
+
+        assertEquals(2.5, sut.getInterestRateValue())
+        assertEquals(13.0, sut.getIncomeTaxValue())
+        assertEquals(1500.0, sut.getCreditLimitValue().toDouble())
+        assertEquals(300.0, sut.getOverdraftValue().toDouble())
+    }
+
+    @Test
+    fun `gracePeriod should default to 1 and reflect setGracePeriod`() = runTest {
+        assertEquals(1, sut.gracePeriod.first())
+
+        sut.setGracePeriod(3)
+
+        assertEquals(3, sut.gracePeriod.first { it == 3 })
+    }
+
+    @Test
+    fun `setImage null should clear image`() = runTest {
+        sut.setImage(byteArrayOf(1))
+        sut.setImage(null)
+
+        assertNull(sut.image.first())
+    }
+
+    @Test
+    fun `save should not create transaction when balance is zero`() = runTest {
+        everySuspend { accountDaoMock.get(any()) } returns null
+        sut.setName("123")
+        sut.setBalance(BigDecimal.ZERO)
+
+        sut.save("") {}.join()
+
+        verifySuspend(VerifyMode.not) { transactionDaoMock.add(any<Transaction>()) }
+    }
+
+    @Test
+    fun `save should update existing account without resetting dashboard when consider balance unchanged`() = runTest {
+        val id = Uuid.random()
+        val account = Account(id = id, name = "old", isConsiderBalance = true)
+        everySuspend { accountDaoMock.get(id) } returns account.copy()
+        accountFlow.emit(account)
+        sut.setId(id)
+        // Waiting for the init section to load the account before editing it
+        sut.name.first { it == "old" }
+        sut.setName("new")
+
+        sut.save("") {}.join()
+
+        verifySuspend { accountDaoMock.update(matches<Account> { it.id == id && it.name == "new" }) }
+        verifySuspend(VerifyMode.not) { dashboardStorageMock.reset() }
+    }
+
+    @Test
+    fun `save should reset dashboard when consider balance changes`() = runTest {
+        val id = Uuid.random()
+        val account = Account(id = id, name = "old", isConsiderBalance = false)
+        everySuspend { accountDaoMock.get(id) } returns account.copy()
+        accountFlow.emit(account)
+        sut.setId(id)
+        // Default is true, so waiting for false proves the init section has loaded the account
+        sut.considerBalance.first { !it }
+        sut.setConsiderBalance(true)
+
+        sut.save("") {}.join()
+
+        verifySuspend { dashboardStorageMock.reset() }
+    }
+
+    @Test
+    fun `save should disable interest schedule when interest rate is removed`() = runTest {
+        val id = Uuid.random()
+        val account = Account(
+            id = id,
+            name = "bank",
+            additionalInfo = AccountHelper.setValue(null, Account.INTEREST_RATE_INFO, 2.0)
+        )
+        val schedule = ScheduledTransaction(
+            id = Uuid.random(),
+            accountId = id,
+            date = LocalDateTime(2026, 6, 21, 10, 0),
+            nextPayDate = LocalDateTime(2026, 6, 21, 10, 0),
+            type = ScheduleType.AccountInterest,
+            isExecuteAutomatically = true
+        )
+        everySuspend { accountDaoMock.get(id) } returns account.copy()
+        everySuspend { scheduledDaoMock.getAccountInterestSchedule(id) } returns schedule
+        accountFlow.emit(account)
+        sut.setId(id)
+        // Waiting for the init section to load the account before editing it
+        sut.name.first { it == "bank" }
+        sut.setInterestRateValue(0.0)
+
+        sut.save("") {}.join()
+
+        verifySuspend { scheduledDaoMock.update(matches<ScheduledTransaction> { !it.isExecuteAutomatically }) }
     }
 }

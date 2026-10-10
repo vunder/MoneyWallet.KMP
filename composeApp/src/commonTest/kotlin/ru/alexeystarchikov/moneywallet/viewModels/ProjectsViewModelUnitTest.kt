@@ -5,12 +5,16 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.logical.not
+import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
 import dev.mokkery.mock
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -20,6 +24,8 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ProjectDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.ProjectWithLevel
+import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Project
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -32,6 +38,10 @@ import kotlin.uuid.Uuid
 class ProjectsViewModelUnitTest {
     private val structuredFlow = MutableSharedFlow<List<ProjectWithLevel>>(1)
     private lateinit var projectDaoMock: ProjectDao
+    private lateinit var preferenceAccessorMock: ApplicationPreferenceAccessor
+    private lateinit var transactionPreferenceAccessorMock: TransactionPreferenceAccessor
+    private val lastUsedProjectId = MutableStateFlow<Uuid?>(null)
+    private val activateProjectSearch = MutableStateFlow(false)
 
     private lateinit var sut: ProjectsViewModel
 
@@ -47,10 +57,17 @@ class ProjectsViewModelUnitTest {
             every { projectDao } returns projectDaoMock
         }
 
+        preferenceAccessorMock = mock(MockMode.autofill) {
+            every { lastUsedProjectIdFlow } returns lastUsedProjectId
+        }
+        transactionPreferenceAccessorMock = mock(MockMode.autofill) {
+            every { activateProjectSearchFlow } returns activateProjectSearch
+        }
+
         sut = ProjectsViewModel(
             databaseMock,
-            mock(MockMode.autofill),
-            mock(MockMode.autofill),
+            preferenceAccessorMock,
+            transactionPreferenceAccessorMock,
             mock<CrashLogger>(MockMode.autofill)
         )
     }
@@ -95,6 +112,30 @@ class ProjectsViewModelUnitTest {
         ).join()
 
         assertTrue(called)
+    }
+
+    @Test
+    fun `add should add project with parent id and parent fullName`() = runTest {
+        val parent = Project(name = "root").apply {
+            id = Uuid.random()
+            fullName = "root"
+        }
+
+        sut.add("child", "", parent, onAdded = {}).join()
+
+        verifySuspend {
+            projectDaoMock.add(matches { it.parentId == parent.id && it.fullName == "root:child" })
+        }
+    }
+
+    @Test
+    fun `delete should not write to dao when project has no db entity`() = runTest {
+        everySuspend { projectDaoMock.get(any<Uuid>()) } returns null
+
+        sut.delete(Project(name = "ghost").apply { id = Uuid.random() }).join()
+
+        verifySuspend(VerifyMode.not) { projectDaoMock.delete(any()) }
+        verifySuspend(VerifyMode.not) { projectDaoMock.update(any()) }
     }
 
     @Test
@@ -180,5 +221,43 @@ class ProjectsViewModelUnitTest {
         assertEquals("C1", result[0].name)
         assertEquals("     C2", result[1].name)
         assertEquals("          C3", result[2].name)
+    }
+
+    @Test
+    fun `setLastUsedProjectId should save id in preferences`() = runTest {
+        val id = Uuid.random()
+        everySuspend { preferenceAccessorMock.setLastUsedProjectId(any()) } returns Unit
+
+        sut.setLastUsedProjectId(id).join()
+
+        verifySuspend { preferenceAccessorMock.setLastUsedProjectId(id) }
+    }
+
+    @Test
+    fun `projectsTree should keep matching projects with their ancestors`() = runTest {
+        val root = ProjectWithLevel(id = Uuid.random(), name = "root", level = 0, fullName = "root")
+        val child = ProjectWithLevel(id = Uuid.random(), name = "child", level = 1, fullName = "root:child", parentId = root.id)
+        val other = ProjectWithLevel(id = Uuid.random(), name = "other", level = 0, fullName = "other")
+        everySuspend { projectDaoMock.query(any()) } returns flowOf(listOf(Project(name = "child").apply { id = child.id }))
+        structuredFlow.emit(listOf(root, child, other))
+
+        sut.setQuery("child")
+        val result = sut.projectsTree.first()
+
+        assertEquals(listOf(root.id, child.id), result.map { it.id })
+    }
+
+    @Test
+    fun `uiState should combine projects with last used project id and search flag`() = runTest {
+        val id = Uuid.random()
+        structuredFlow.emit(listOf(ProjectWithLevel(name = "C1", level = 0)))
+        lastUsedProjectId.value = id
+        activateProjectSearch.value = true
+
+        val result = sut.uiState.first()
+
+        assertEquals(1, result.projects.size)
+        assertEquals(id, result.lastUsedProjectId)
+        assertTrue(result.activateProjectSearch)
     }
 }
