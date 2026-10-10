@@ -10,6 +10,7 @@ import dev.mokkery.answering.sequentiallyRepeat
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
@@ -24,10 +25,13 @@ import kotlinx.coroutines.test.setMain
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountInterestParameters
 import ru.alexeystarchikov.moneywallet.accounts.domain.GetAccountInterestInfoUseCase
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.TagDao
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
@@ -37,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
@@ -44,8 +49,17 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiMode
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.models.Receiver
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
+import ru.alexeystarchikov.moneywallet.transactions.application.ChangeCategoryUseCase
+import ru.alexeystarchikov.moneywallet.transactions.application.ChangeProjectUseCase
+import ru.alexeystarchikov.moneywallet.transactions.application.ChangeReceiverUseCase
+import ru.alexeystarchikov.moneywallet.transactions.application.ChangeTagsUseCase
+import ru.alexeystarchikov.moneywallet.transactions.application.ConfirmTransactionsUseCase
+import ru.alexeystarchikov.moneywallet.transactions.application.DeleteTransactionsUseCase
+import ru.alexeystarchikov.moneywallet.transactions.application.RemoveLocationUseCase
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -60,6 +74,8 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalCoroutinesApi::class)
 class AccountDetailsViewModelUnitTest {
     private lateinit var accountDaoMock: AccountDao
+    private lateinit var transactionDaoMock: TransactionDao
+    private lateinit var tagDaoMock: TagDao
     private lateinit var currencyDaoMock: CurrencyDao
     private lateinit var savedStateHandleMock: SavedStateHandle
     private lateinit var applicationPrefsAccessorMock: ApplicationPreferenceAccessor
@@ -71,6 +87,7 @@ class AccountDetailsViewModelUnitTest {
     private lateinit var widgetHelperMock: WidgetHelper
     private lateinit var backgroundWorkerHelperMock: BackgroundWorkerHelper
     private lateinit var platformMock: Platform
+    private lateinit var databaseMock: IMoneyWalletDatabase
 
     private lateinit var sut: AccountDetailsViewModel
 
@@ -83,17 +100,45 @@ class AccountDetailsViewModelUnitTest {
         currencyDaoMock = mock {
             every { observeAll() } returns flowOf(listOf(Currency.UNKNOWN))
         }
-        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
+        transactionDaoMock = mock(MockMode.autofill) {
+            everySuspend { getSplits(any()) } returns emptyList()
+        }
+        tagDaoMock = mock(MockMode.autofill) {
+            everySuspend { getTags(any()) } returns emptyList()
+        }
+        databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
             every { accountDao } returns accountDaoMock
             every { accountRepo } returns AccountRepository(accountDaoMock)
             every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
+            every { transactionDao } returns transactionDaoMock
+            every { tagDao } returns tagDaoMock
+            every { categoryDao } returns mock(MockMode.autofill) {
+                every { getFlow(any<Uuid>()) } returns flowOf(null)
+            }
+            every { receiverDao } returns mock(MockMode.autofill) {
+                everySuspend { get(any<Uuid>()) } returns Receiver("receiver")
+            }
+            every { projectDao } returns mock(MockMode.autofill) {
+                everySuspend { get(any<Uuid>()) } returns null
+            }
+            everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
 
         applicationPrefsAccessorMock = mock(MockMode.autofill)
-        transactionPrefsAccessorMock = mock(MockMode.autofill)
+        transactionPrefsAccessorMock = mock(MockMode.autofill) {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
         accountUiModelFactoryMock = mock(MockMode.autofill)
         dashboardTotalsStorageMock = mock(MockMode.autofill)
-        useCasesFactoryMock = mock(MockMode.autofill)
+        useCasesFactoryMock = mock<TransactionsUseCasesFactory>(MockMode.autofill) {
+            every { getChangeReceiverUseCase() } returns ChangeReceiverUseCase(databaseMock)
+            every { getChangeCategoryUseCase() } returns ChangeCategoryUseCase(databaseMock)
+            every { getChangeProjectUseCase() } returns ChangeProjectUseCase(databaseMock)
+            every { getChangeTagsUseCase() } returns ChangeTagsUseCase(databaseMock)
+            every { getConfirmTransactionsUseCase() } returns ConfirmTransactionsUseCase(databaseMock)
+            every { getDeleteTransactionsUseCase() } returns DeleteTransactionsUseCase(databaseMock)
+            every { getRemoveLocationUseCase() } returns RemoveLocationUseCase(databaseMock)
+        }
         getAccountInterestInfoUseCaseMock = mock(MockMode.autofill)
         widgetHelperMock = mock(MockMode.autofill)
         backgroundWorkerHelperMock = mock(MockMode.autofill)
@@ -301,5 +346,135 @@ class AccountDetailsViewModelUnitTest {
             val account = awaitItem()
             assertEquals("2", account.balance.text)
         }
+    }
+
+    private val transactionId = Uuid.new()
+    private val accountId = Uuid.new()
+
+    private fun selectTransaction() {
+        savedStateHandleMock["selected_ids"] = listOf(transactionId.asString())
+    }
+
+    private fun stubTransaction() {
+        everySuspend { transactionDaoMock.get(transactionId) } returns Transaction(
+            id = transactionId,
+            accountId = accountId,
+            amount = BigDecimal.zero(),
+            isConfirmed = false,
+            date = currentLocalDateTime()
+        )
+    }
+
+    @Test
+    fun `changeReceiverForSelected should set receiver on selected transaction and clear selection`() = runTest {
+        val receiverId = Uuid.new()
+        selectTransaction()
+        stubTransaction()
+
+        sut.changeReceiverForSelected(receiverId).join()
+
+        verifySuspend { transactionDaoMock.update(matches<Transaction> { it.id == transactionId && it.receiverId == receiverId }) }
+        assertEquals(emptyList(), savedStateHandleMock.get<List<String>>("selected_ids"))
+    }
+
+    @Test
+    fun `clearReceiverForSelected should unset receiver on selected transaction`() = runTest {
+        selectTransaction()
+        stubTransaction()
+
+        sut.clearReceiverForSelected().join()
+
+        verifySuspend { transactionDaoMock.update(matches<Transaction> { it.id == transactionId && it.receiverId == null }) }
+    }
+
+    @Test
+    fun `changeCategoryForSelected should set category on selected transaction`() = runTest {
+        val categoryId = Uuid.new()
+        selectTransaction()
+        stubTransaction()
+
+        sut.changeCategoryForSelected(categoryId).join()
+
+        verifySuspend { transactionDaoMock.update(matches<Transaction> { it.id == transactionId && it.categoryId == categoryId }) }
+    }
+
+    @Test
+    fun `changeProjectForSelected should set project on selected transaction`() = runTest {
+        val projectId = Uuid.new()
+        selectTransaction()
+        stubTransaction()
+
+        sut.changeProjectForSelected(projectId).join()
+
+        verifySuspend { transactionDaoMock.update(matches<Transaction> { it.id == transactionId && it.projectId == projectId }) }
+    }
+
+    @Test
+    fun `clearProjectForSelected should unset project on selected transaction`() = runTest {
+        selectTransaction()
+        stubTransaction()
+
+        sut.clearProjectForSelected().join()
+
+        verifySuspend { transactionDaoMock.update(matches<Transaction> { it.id == transactionId && it.projectId == null }) }
+    }
+
+    @Test
+    fun `maskSelectedAsConfirmed should confirm selected transaction`() = runTest {
+        selectTransaction()
+        stubTransaction()
+
+        sut.maskSelectedAsConfirmed().join()
+
+        verifySuspend { transactionDaoMock.update(matches<Transaction> { it.id == transactionId && it.isConfirmed }) }
+    }
+
+    @Test
+    fun `deleteSelected should remove selected transaction and update widgets`() = runTest {
+        selectTransaction()
+        stubTransaction()
+
+        sut.deleteSelected().join()
+
+        verifySuspend { transactionDaoMock.remove(matches<Transaction> { it.id == transactionId }) }
+        verifySuspend { widgetHelperMock.updateAllWidgets(any()) }
+        assertEquals(emptyList(), savedStateHandleMock.get<List<String>>("selected_ids"))
+    }
+
+    @Test
+    fun `matchBalanceTo should add transaction with difference and update account balance`() = runTest {
+        val account = Account(id = accountId, balance = BigDecimal.fromInt(10))
+
+        sut.matchBalanceTo(account, BigDecimal.fromInt(5), "fix").join()
+
+        verifySuspend { accountDaoMock.update(matches<Account> { it.balance == BigDecimal.fromInt(15) }) }
+        verifySuspend {
+            transactionDaoMock.add(matches<Transaction> {
+                it.accountId == accountId && it.amount == BigDecimal.fromInt(5) && it.memo == "fix"
+            })
+        }
+    }
+
+    @Test
+    fun `getInterestInfo should pass use case result to callback`() = runTest {
+        val params = AccountInterestParameters(
+            day = 5,
+            lastDayOfMonth = false,
+            hour = 8,
+            minute = 0
+        )
+        everySuspend { getAccountInterestInfoUseCaseMock(accountId) } returns params
+        var received: AccountInterestParameters? = null
+
+        sut.getInterestInfo(accountId) { received = it }.join()
+
+        assertEquals(params, received)
+    }
+
+    @Test
+    fun `filterPanelText should be empty when no filters are applied`() = runTest {
+        savedStateHandleMock["accountId"] = accountId.asString()
+
+        assertEquals("" to 0, sut.filterPanelText.first())
     }
 }
