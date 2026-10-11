@@ -56,9 +56,7 @@ fun <T> AutoCompleteTextField(
     errorText: String = "",
     onPressEnter: (() -> Unit)? = null
 ) {
-    val filteredSuggestions = remember(value.value) {
-        suggestions.filter { onQuery(it) }
-    }
+    val filteredSuggestions = remember(value.value) { suggestions.filter { onQuery(it) } }
     val (allowExpanded, setExpanded) = remember { mutableStateOf(false) }
     val expanded = allowExpanded && filteredSuggestions.isNotEmpty() && value.value.isNotBlank()
     val softwareKeyboard = LocalSoftwareKeyboardController.current
@@ -108,8 +106,9 @@ fun <T> AutoCompleteTextField(
                     if ((it.key == Key.Enter || it.key == Key.NumPadEnter) && onPressEnter != null) {
                         onPressEnter.invoke()
                         true
-                    } else
+                    } else {
                         false
+                    }
                 },
             label = { Text(text = label) },
             value = value.value,
@@ -127,9 +126,7 @@ fun <T> AutoCompleteTextField(
                 unfocusedContainerColor = Color.Transparent
             ),
             trailingIcon = {
-                val hasClear by remember(value) {
-                    derivedStateOf { value.value.isNotEmpty() }
-                }
+                val hasClear by remember(value) { derivedStateOf { value.value.isNotEmpty() } }
                 if (hasClear) {
                     IconButton(
 //                        modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
