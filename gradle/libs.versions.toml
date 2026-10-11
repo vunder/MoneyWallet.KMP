@@ -92,7 +92,7 @@ poi = "5.5.1"
 dotmimsync = "1.1.1-beta25"
 
 # Test
-kover = "0.9.9"
+kover = "0.9.11"
 mokkery = "3.5.0"
 turbine = "1.2.1"
 kotlinx-resources = "0.16.2"
