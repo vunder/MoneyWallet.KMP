@@ -17,7 +17,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -694,7 +693,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
         sut.editAndExecuteSchedule(id)
 
-        assertContentEquals(arrayOf("t1", "t3"), sut.tags.first().toTypedArray())
+        assertContentEquals(listOf("t1", "t3"), sut.tags.first())
     }
 
     @Test
@@ -708,11 +707,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `AccountIdInTransaction - sourceAccount should be UNKNOWN when setting transaction with invalid account`() =
         runTest {
-            every { transactionDaoMock.getFlow(any()) } returns flowOf(
-                Transaction(
-                    accountId = Uuid.new()
-                )
-            )
+            everySuspend { transactionDaoMock.get(any()) } returns Transaction(accountId = Uuid.new())
 
             sut.setId(Uuid.new())
 
@@ -723,11 +718,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     fun `AccountIdInTransaction - should mark changed when setting transaction with invalid account`() =
         runTest {
             allAccountsFlow.emit(emptyList())
-            every { transactionDaoMock.getFlow(any()) } returns flowOf(
-                Transaction(
-                    accountId = Uuid.new()
-                )
-            )
+            everySuspend { transactionDaoMock.get(any()) } returns Transaction(accountId = Uuid.new())
 
             sut.setId(Uuid.new())
 
@@ -740,11 +731,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             val account =
                 Account(id = Uuid.new(), name = "Test account", balance = BigDecimal.ONE)
             allAccountsFlow.emit(listOf(account))
-            every { transactionDaoMock.getFlow(any()) } returns flowOf(
-                Transaction(
-                    accountId = account.id
-                )
-            )
+            everySuspend { transactionDaoMock.get(any()) } returns Transaction(accountId = account.id)
 
             sut.setId(Uuid.new())
 

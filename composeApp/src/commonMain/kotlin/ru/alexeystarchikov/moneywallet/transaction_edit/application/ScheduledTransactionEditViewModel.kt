@@ -544,7 +544,7 @@ class ScheduledTransactionEditViewModel(
                 .map { it.value }
                 .filter { it.isNotEmpty() }
                 .collect { id ->
-                    val transaction = database.transactionDao.getFlow(id).first()
+                    val transaction = database.transactionDao.get(id)
 
                     savedStateHandle["date"] = currentLocalDateTime().toString()
 

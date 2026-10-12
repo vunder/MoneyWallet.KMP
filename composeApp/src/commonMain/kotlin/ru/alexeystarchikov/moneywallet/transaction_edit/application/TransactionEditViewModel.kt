@@ -799,6 +799,8 @@ ${item.name}"""
         } else {
             if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
                 savedStateHandle["number"] = getNextNumber(accountId)
+            savedStateHandle["tags"] = emptyList<String>()
+            savedStateHandle["images"] = emptyList<String>()
         }
     }
 
@@ -810,8 +812,7 @@ ${item.name}"""
             ) { id, duplicate ->
                 Pair(id.value, duplicate)
             }.collect { (id, duplicate) ->
-                val transaction =
-                    if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null
+                val transaction = if (id.isNotEmpty()) database.transactionDao.get(id) else null
 
 //                discardChanges()
                 savedStateHandle["date"] = (
@@ -855,6 +856,7 @@ ${item.name}"""
                         ),
                         false
                     )
+                    savedStateHandle["tags"] = database.tagDao.getScheduledTags(id)
 
                     if (scheduledTransaction.otherTransactionId != null) {
                         database.scheduledTransactionDao.getOther(id)?.let { other ->

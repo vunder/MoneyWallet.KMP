@@ -154,7 +154,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
             every { all } returns allAccountsFlow
         }
         transactionDaoMock = mock {
-            every { getFlow(any()) } returns flowOf(null)
+            everySuspend { get(any()) } returns null
             everySuspend { getImages(any()) } returns emptyList()
         }
         scheduledTransactionDaoMock = mock(MockMode.autofill)
