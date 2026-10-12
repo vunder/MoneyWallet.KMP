@@ -697,11 +697,13 @@ abstract class TransactionEditViewModelBaseUnitTest {
                 accountId = accountId
             )
             every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("AllFields")
-            everySuspend { tagDaoMock.getTags(any()) } returns listOf("1", "Foo")
+            everySuspend { accountDaoMock.all() } returns emptyList()
+            everySuspend { transactionDaoMock.getSplits(any()) } returns emptyList()
+            everySuspend { tagDaoMock.getTags(any()) } returns listOf("All tags", "sample")
 
             _sut.setReceiverId(Uuid.new()).join()
 
-            assertContentEquals(listOf("1", "Foo"), _sut.tags.first())
+            assertContentEquals(listOf("All tags", "sample"), _sut.tags.first())
         }
 
     @Test
