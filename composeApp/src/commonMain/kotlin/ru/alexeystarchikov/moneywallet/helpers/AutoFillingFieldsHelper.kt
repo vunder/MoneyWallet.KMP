@@ -32,7 +32,9 @@ class AutoFillingFieldsHelper(value: String?) {
             amount = checked.isEmpty() || checked.contains(AMOUNT_FIELD)
             category = checked.isEmpty() || checked.contains(CATEGORY_FIELD)
             project = checked.isEmpty() || checked.contains(PROJECT_FIELD)
-            contact = checked.isEmpty() || checked.contains(CONTACT_FIELD)
+            contact = checked.isEmpty() || checked.contains(CONTACT_FIELD) || checked.contains(
+                CONTACT_FIELD_OLD
+            )
             memo = checked.isEmpty() || checked.contains(MEMO_FIELD)
             splits = checked.isEmpty() || checked.contains(SPLITS_FIELD)
             tags = checked.isEmpty() || checked.contains(TAGS_FIELD)
@@ -116,7 +118,8 @@ class AutoFillingFieldsHelper(value: String?) {
         private const val AMOUNT_FIELD = "Amount"
         private const val CATEGORY_FIELD = "Category"
         private const val PROJECT_FIELD = "Project"
-        private const val CONTACT_FIELD = "Constact"
+        private const val CONTACT_FIELD_OLD = "Constact"
+        private const val CONTACT_FIELD = "Contact"
         private const val MEMO_FIELD = "Memo"
         private const val SPLITS_FIELD = "Splits"
         private const val TAGS_FIELD = "Tags"
