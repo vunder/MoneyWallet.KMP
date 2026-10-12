@@ -44,6 +44,7 @@ import moneywallet.composeapp.generated.resources.baseline_contacts_24
 import moneywallet.composeapp.generated.resources.baseline_date_range_24
 import moneywallet.composeapp.generated.resources.baseline_location_on_24
 import moneywallet.composeapp.generated.resources.baseline_numbers_24
+import moneywallet.composeapp.generated.resources.catalogs_tags
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import moneywallet.composeapp.generated.resources.dialog_permissions_contacts_request_title
@@ -101,6 +102,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.toImmutableMap
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.NetworkResult
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.ReceiptInfoServiceFactory
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun TransactionsPreferencesContent(
@@ -236,7 +238,7 @@ fun TransactionsPreferencesContent(
 
     LaunchedEffect(Unit) {
         if (destination == "fns_login_key") {
-            delay(200)
+            delay(200.milliseconds)
             scrollState.animateScrollTo(fnsLoginItemPosition.toInt())
         }
     }
@@ -494,6 +496,7 @@ fun AutoFillingFieldsComponent(
         val contactChecked = remember { mutableStateOf(helper.contact()) }
         val memoChecked = remember { mutableStateOf(helper.memo()) }
         val splitsChecked = remember { mutableStateOf(helper.splits()) }
+        val tagsChecked = remember { mutableStateOf(helper.tags()) }
 
         AlertDialog(
             onDismissRequest = { openDialog = false },
@@ -507,7 +510,8 @@ fun AutoFillingFieldsComponent(
                     projectChecked = projectChecked,
                     contactChecked = contactChecked,
                     memoChecked = memoChecked,
-                    splitsChecked = splitsChecked
+                    splitsChecked = splitsChecked,
+                    tagsChecked = tagsChecked,
                 )
             },
             confirmButton = {
@@ -521,6 +525,7 @@ fun AutoFillingFieldsComponent(
                     helper.setContact(contactChecked.value)
                     helper.setMemo(memoChecked.value)
                     helper.setSplits(splitsChecked.value)
+                    helper.setTags(tagsChecked.value)
                     onSave(helper.state)
                 }) {
                     Text(text = stringResource(Res.string.dialog_ok))
@@ -710,6 +715,7 @@ private fun AutoFillingFieldsDialog(
     contactChecked: MutableState<Boolean>,
     memoChecked: MutableState<Boolean>,
     splitsChecked: MutableState<Boolean>,
+    tagsChecked: MutableState<Boolean>,
 ) {
     Column {
         CheckboxRow(
@@ -758,6 +764,12 @@ private fun AutoFillingFieldsDialog(
             checked = splitsChecked.value,
             enabled = !allChecked.value,
             onCheckedChange = { splitsChecked.value = !splitsChecked.value }
+        )
+        CheckboxRow(
+            name = stringResource(Res.string.catalogs_tags),
+            checked = tagsChecked.value,
+            enabled = !allChecked.value,
+            onCheckedChange = { tagsChecked.value = !tagsChecked.value }
         )
     }
 }
@@ -853,7 +865,26 @@ private fun PreviewAutoFillingFieldsDialog() {
             remember { mutableStateOf(false) },
             remember { mutableStateOf(true) },
             remember { mutableStateOf(false) },
-            remember { mutableStateOf(true) }
+            remember { mutableStateOf(true) },
+            remember { mutableStateOf(true) },
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewAutoFillingFieldsDialogAllFields() {
+    AppTheme {
+        AutoFillingFieldsDialog(
+            remember { mutableStateOf(true) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(true) },
+            remember { mutableStateOf(false) },
+            remember { mutableStateOf(true) },
+            remember { mutableStateOf(true) },
         )
     }
 }
