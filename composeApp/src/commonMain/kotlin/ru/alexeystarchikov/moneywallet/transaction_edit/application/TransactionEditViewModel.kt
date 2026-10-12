@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -86,6 +87,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.convertToString
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.retry
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toId
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.toImageData
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -652,7 +654,7 @@ open class TransactionEditViewModel(
             _receiptScanState.emit(ReceiptScanStatus.ReceiptError(receipt))
         } else {
             // Transaction
-            delay(300) // need delay otherwise "default" amount can overwrite this value
+            delay(300.milliseconds) // need delay otherwise "default" amount can overwrite this value
             val sign = if (receipt.type == 1) -1 else 1
             val amount = BigDecimal.fromDouble(receipt.amount * sign)
             savedStateHandle["date"] = receipt.date.toString()
@@ -803,10 +805,10 @@ ${item.name}"""
     init {
         viewModelScope.launch {
             combine(
-                _id_typed.filter { it is Id.TransactionId },
+                _id_typed.filterIsInstance<Id.TransactionId>(),
                 _duplicate
             ) { id, duplicate ->
-                Pair((id as Id.TransactionId).value, duplicate)
+                Pair(id.value, duplicate)
             }.collect { (id, duplicate) ->
                 val transaction =
                     if (id.isNotEmpty()) database.transactionDao.getFlow(id).first() else null
@@ -824,8 +826,9 @@ ${item.name}"""
         }
 
         viewModelScope.launch {
-            _id_typed.map { (it as? Id.EditAndExecuteScheduleId)?.value }
-                .filterNotNull()
+            _id_typed
+                .filterIsInstance<Id.EditAndExecuteScheduleId>()
+                .map { it.value }
                 .collect { id ->
                     val scheduledTransaction = database.scheduledTransactionDao.get(id)!!
 

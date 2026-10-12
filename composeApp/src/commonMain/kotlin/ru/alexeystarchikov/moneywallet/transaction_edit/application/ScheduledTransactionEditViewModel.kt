@@ -6,6 +6,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.filterIsInstance
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -538,8 +539,10 @@ class ScheduledTransactionEditViewModel(
         }
 
         viewModelScope.launch {
-            _id_typed.filter { it is Id.ScheduleRegularTransaction && it.value.isNotEmpty() }
-                .map { (it as Id.ScheduleRegularTransaction).value }
+            _id_typed
+                .filterIsInstance<Id.ScheduleRegularTransaction>()
+                .map { it.value }
+                .filter { it.isNotEmpty() }
                 .collect { id ->
                     val transaction = database.transactionDao.getFlow(id).first()
 
