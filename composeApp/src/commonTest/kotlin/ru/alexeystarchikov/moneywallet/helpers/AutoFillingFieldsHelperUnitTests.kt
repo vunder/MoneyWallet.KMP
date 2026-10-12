@@ -18,7 +18,7 @@ class AutoFillingFieldsHelperUnitTests {
         FieldAccess("Amount", { it.amount() }, { h, v -> h.setAmount(v) }),
         FieldAccess("Category", { it.category() }, { h, v -> h.setCategory(v) }),
         FieldAccess("Project", { it.project() }, { h, v -> h.setProject(v) }),
-        FieldAccess("Constact", { it.contact() }, { h, v -> h.setContact(v) }),
+        FieldAccess("Contact", { it.contact() }, { h, v -> h.setContact(v) }),
         FieldAccess("Memo", { it.memo() }, { h, v -> h.setMemo(v) }),
         FieldAccess("Splits", { it.splits() }, { h, v -> h.setSplits(v) }),
         FieldAccess("Tags", { it.tags() }, { h, v -> h.setTags(v) }),
@@ -73,7 +73,16 @@ class AutoFillingFieldsHelperUnitTests {
     @Test
     fun `should expose persisted contact token as Constact`() {
         assertTrue(AutoFillingFieldsHelper("Constact").contact())
-        assertFalse(AutoFillingFieldsHelper("Contact").contact())
+    }
+
+    @Test
+    fun `should expose persisted contact token as Contact`() {
+        assertTrue(AutoFillingFieldsHelper("Contact").contact())
+    }
+
+    @Test
+    fun `should migrate Constact to Contact`() {
+        assertEquals("Contact", AutoFillingFieldsHelper("Constact").state)
     }
 
     @Test
