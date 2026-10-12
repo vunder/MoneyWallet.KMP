@@ -25,6 +25,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.HistoryScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.random.Random
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -509,5 +510,50 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 //        }
 
         assertEquals(otherAccountId.asString(), savedStateHandle["other-account"])
+    }
+
+    @Test
+    fun `scheduleRegularTransaction - should request transaction details`() = runTest {
+        val id = Uuid.new()
+
+        sut.scheduleRegularTransaction(id)
+
+        verifySuspend(VerifyMode.exactly(1)) { transactionDaoMock.get(id) }
+    }
+
+    @Test
+    fun `scheduleRegularTransaction - should not request tags when no transaction`() = runTest {
+        val id = Uuid.new()
+
+        sut.scheduleRegularTransaction(id)
+
+        verifySuspend(VerifyMode.not) { tagDaoMock.getTags(id) }
+        assertTrue(sut.tags.first().isEmpty())
+    }
+
+    @Test
+    fun `scheduleRegularTransaction - should not request tags when transaction identifier is empty`() =
+        runTest {
+            val id = Uuid.new()
+            everySuspend { tagDaoMock.getTags(id) } returns listOf("1", "4")
+            everySuspend { transactionDaoMock.get(id) } returns Transaction(id = emptyGuid())
+
+            sut.scheduleRegularTransaction(id)
+
+            verifySuspend(VerifyMode.not) { tagDaoMock.getTags(id) }
+            assertTrue(sut.tags.first().isEmpty())
+        }
+
+    @Test
+    fun `scheduleRegularTransaction - should have transaction tags`() = runTest {
+        val id = Uuid.new()
+        everySuspend { tagDaoMock.getTags(id) } returns listOf("1", "4")
+        everySuspend { transactionDaoMock.get(id) } returns Transaction(id = id)
+        everySuspend { transactionDaoMock.getSplits(id) } returns emptyList()
+
+        sut.scheduleRegularTransaction(id)
+
+        verifySuspend(VerifyMode.exactly(1)) { tagDaoMock.getTags(id) }
+        assertContentEquals(listOf("1", "4"), savedStateHandle["tags"])
     }
 }
