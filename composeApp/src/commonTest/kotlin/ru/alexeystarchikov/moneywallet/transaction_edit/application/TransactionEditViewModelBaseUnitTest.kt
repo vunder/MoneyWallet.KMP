@@ -53,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFac
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
@@ -645,6 +646,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Account")
         val accounts = listOf(Account(id = accountId, balance = BigDecimal.ZERO))
         everySuspend { accountDaoMock.all() } returns accounts
+        everySuspend { tagDaoMock.getTags(any()) } returns emptyList()
 
         _sut.setReceiverId(Uuid.new()).join()
 
@@ -662,9 +664,43 @@ abstract class TransactionEditViewModelBaseUnitTest {
             )
             every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Account")
             everySuspend { accountDaoMock.all() } returns emptyList()
+            everySuspend { tagDaoMock.getTags(any()) } returns emptyList()
 
             _sut.setReceiverId(Uuid.new()).join()
 
             assertTrue(_sut.accountId.isEmpty())
+        }
+
+    @Test
+    fun `FillReceiverData - should set tags from transaction`() = runTest {
+        transactionAutoFillFlow.emit(true)
+
+        val accountId = Uuid.new()
+        everySuspend { transactionDaoMock.getLatestTransactionForReceiver(any()) } returns Transaction(
+            accountId = accountId
+        )
+        every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Tags")
+        everySuspend { tagDaoMock.getTags(any()) } returns listOf("1", "Foo")
+
+        _sut.setReceiverId(Uuid.new()).join()
+
+        assertContentEquals(listOf("1", "Foo"), _sut.tags.first())
+    }
+
+    @Test
+    fun `FillReceiverData - should not set tags from transaction when tags fill disabled`() =
+        runTest {
+            transactionAutoFillFlow.emit(true)
+
+            val accountId = Uuid.new()
+            everySuspend { transactionDaoMock.getLatestTransactionForReceiver(any()) } returns Transaction(
+                accountId = accountId
+            )
+            every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("Foo")
+            everySuspend { tagDaoMock.getTags(any()) } returns listOf("1", "Foo")
+
+            _sut.setReceiverId(Uuid.new()).join()
+
+            assertTrue(_sut.tags.first().isEmpty())
         }
 }

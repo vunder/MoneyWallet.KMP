@@ -9,6 +9,7 @@ class AutoFillingFieldsHelper(value: String?) {
     private var contact = false
     private var memo = false
     private var splits = false
+    private var tags = false
 
     var state: String
         get() {
@@ -21,6 +22,7 @@ class AutoFillingFieldsHelper(value: String?) {
             if (contact) checked.add(CONTACT_FIELD)
             if (memo) checked.add(MEMO_FIELD)
             if (splits) checked.add(SPLITS_FIELD)
+            if (tags) checked.add(TAGS_FIELD)
             return checked.joinToString(",")
         }
         private set(value) {
@@ -33,6 +35,7 @@ class AutoFillingFieldsHelper(value: String?) {
             contact = checked.isEmpty() || checked.contains(CONTACT_FIELD)
             memo = checked.isEmpty() || checked.contains(MEMO_FIELD)
             splits = checked.isEmpty() || checked.contains(SPLITS_FIELD)
+            tags = checked.isEmpty() || checked.contains(TAGS_FIELD)
         }
 
     fun allFields(): Boolean {
@@ -99,6 +102,14 @@ class AutoFillingFieldsHelper(value: String?) {
         splits = value
     }
 
+    fun tags(): Boolean {
+        return tags
+    }
+
+    fun setTags(value: Boolean) {
+        tags = value
+    }
+
     companion object {
         private const val ALL_FIELDS = "AllFields"
         private const val ACCOUNT_FIELD = "Account"
@@ -108,6 +119,7 @@ class AutoFillingFieldsHelper(value: String?) {
         private const val CONTACT_FIELD = "Constact"
         private const val MEMO_FIELD = "Memo"
         private const val SPLITS_FIELD = "Splits"
+        private const val TAGS_FIELD = "Tags"
     }
 
     init {
