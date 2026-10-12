@@ -688,6 +688,23 @@ abstract class TransactionEditViewModelBaseUnitTest {
     }
 
     @Test
+    fun `FillReceiverData - should set tags from transaction when all fields are filling`() =
+        runTest {
+            transactionAutoFillFlow.emit(true)
+
+            val accountId = Uuid.new()
+            everySuspend { transactionDaoMock.getLatestTransactionForReceiver(any()) } returns Transaction(
+                accountId = accountId
+            )
+            every { transactionPreferenceAccessorMock.autoFillingFieldsFlow } returns flowOf("AllFields")
+            everySuspend { tagDaoMock.getTags(any()) } returns listOf("1", "Foo")
+
+            _sut.setReceiverId(Uuid.new()).join()
+
+            assertContentEquals(listOf("1", "Foo"), _sut.tags.first())
+        }
+
+    @Test
     fun `FillReceiverData - should not set tags from transaction when tags fill disabled`() =
         runTest {
             transactionAutoFillFlow.emit(true)

@@ -465,7 +465,7 @@ abstract class TransactionEditViewModelBase(
                 if (transaction.contact != null && !transaction.contact.isNullOrBlank() && (helper.allFields() || helper.contact())) {
                     setContact(transaction.contact ?: "")
                 }
-                if (helper.tags()) {
+                if (helper.allFields() || helper.tags()) {
                     savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
                 }
                 readTransactionData(transaction.id)
