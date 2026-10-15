@@ -47,19 +47,21 @@ object DatabaseHelper {
         }
 
         var error = Error.NoError
+        var version = 0
+        var hasAndroidVersionColumn = false
+        var isAndroidDb = true
         BundledSQLiteDriver().open(databaseFileFullPath.toString()).use { sqliteConnection ->
             // Is there Android migration info
-            val isAndroidDb =
+            isAndroidDb =
                 sqliteConnection.prepare("select * from sqlite_master where name='room_master_table'")
                     .use { it.step() }
             // Is there such column
-            var hasAndroidVersionColumn = false
             sqliteConnection.prepare("pragma table_info('Version')").use { cursor ->
                 while (cursor.step())
                     hasAndroidVersionColumn =
                         hasAndroidVersionColumn || cursor.getText(1) == "AndroidVersion"
             }
-            var version = if (hasAndroidVersionColumn)
+            version = if (hasAndroidVersionColumn)
                 sqliteConnection.prepare("SELECT AndroidVersion FROM Version ORDER BY VersionID DESC LIMIT 1")
                     .use { cursor ->
                         if (cursor.step())
@@ -94,33 +96,33 @@ object DatabaseHelper {
                 }
             }
             sqliteConnection.close()
+        }
 
-            if (error.hasNoError()) {
-                try {
-                    error = Error.DatabaseCreate
-                    val db = MoneyWalletDatabase(
-                        MoneyWalletDatabaseInternal.createInstance(databaseBuilderFactory())
-                    )
+        if (error.hasNoError()) {
+            try {
+                error = Error.DatabaseCreate
+                val db = MoneyWalletDatabase(
+                    MoneyWalletDatabaseInternal.createInstance(databaseBuilderFactory())
+                )
 //                error = Error.DatabaseHelper
 //                val d = db.openHelper.writableDatabase
-                    error = Error.DatabaseQuery
-                    db.accountDao.all().forEach { _ -> }
-                    db.close()
-                    error = Error.NoError
-                } catch (exception: Exception) {
-                    crashLogger.logError(
-                        exception,
-                        "DatabaseHelper.checkDatabase",
-                        mutableMapOf(
-                            "version" to version.toString(),
-                            "hasAndroidVersionColumn" to hasAndroidVersionColumn.toString(),
-                            "isAndroidDb" to isAndroidDb.toString()
-                        )
+                error = Error.DatabaseQuery
+                db.accountDao.all().forEach { _ -> }
+                db.close()
+                error = Error.NoError
+            } catch (exception: Exception) {
+                crashLogger.logError(
+                    exception,
+                    "DatabaseHelper.checkDatabase",
+                    mutableMapOf(
+                        "version" to version.toString(),
+                        "hasAndroidVersionColumn" to hasAndroidVersionColumn.toString(),
+                        "isAndroidDb" to isAndroidDb.toString()
                     )
-                }
+                )
             }
-            return error
         }
+        return error
     }
 
     private suspend fun runMigration(
@@ -205,7 +207,7 @@ object DatabaseHelper {
             SystemFileSystem.source(databaseCopyFile).use { source ->
                 SystemFileSystem.sink(outputFilePath).use { sink ->
                     //getCrypto().encrypt(source.buffered(), sink.buffered())
-                    sink.buffered().use { s-> s.transferFrom(source)}
+                    sink.buffered().use { s -> s.transferFrom(source) }
                     Log.d("db helper", "prepare: encrypt finish")
                 }
             }

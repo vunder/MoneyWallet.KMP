@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.runTest
+import ru.alexeystarchikov.moneywallet.dao.migrations.Fts
 
 class SchemaMigrationTest : MigrationTestBase() {
     /** Every exported schema version must migrate to [DB_VERSION] and match the latest schema. */
@@ -22,7 +23,10 @@ class SchemaMigrationTest : MigrationTestBase() {
                 databaseClass = MoneyWalletDatabaseInternal::class
             )
             runCatching {
-                helper.createDatabase(version).close()
+                helper.createDatabase(version).use { connection ->
+                    if (version >= 34)
+                        Fts.initialize(connection)
+                }
                 helper.runMigrationsAndValidate(DB_VERSION, migrations).close()
             }.exceptionOrNull()?.let { "$version -> $DB_VERSION: ${it.message}" }
         }
