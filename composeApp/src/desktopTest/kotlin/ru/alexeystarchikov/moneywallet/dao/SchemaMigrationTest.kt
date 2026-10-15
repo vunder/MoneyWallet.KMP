@@ -35,13 +35,11 @@ class SchemaMigrationTest : MigrationTestBase() {
 
     @Test
     fun migrate1ToLatest() = runTest {
-        helper.createDatabase(1).apply {
+        helper.createDatabase(1).use { connection ->
             // db has schema version 1. insert some data using SQL queries.
             // You cannot use DAO classes because they expect the latest schema.
-            execSQL("select * from Account")
-            execSQL("insert into Option (Name, Value) VALUES('foo', 'boo')")
-            // Prepare for the next version.
-            close()
+            connection.execSQL("select * from Account")
+            connection.execSQL("insert into Option (Name, Value) VALUES('foo', 'boo')")
         }
 
         helper.runMigrationsAndValidate(DB_VERSION, migrations).apply {
