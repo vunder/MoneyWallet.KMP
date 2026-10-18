@@ -19,3 +19,25 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# Optional/JVM-only deps referenced by Apache POI, xmlbeans, log4j, nimbus-jose (never hit on Android)
+-dontwarn aQute.bnd.annotation.**
+-dontwarn com.google.crypto.tink.subtle.**
+-dontwarn java.awt.**
+-dontwarn javax.xml.stream.**
+-dontwarn net.sf.saxon.**
+-dontwarn org.apache.batik.**
+-dontwarn org.osgi.framework.**
+-dontwarn com.github.javaparser.**
+-dontwarn org.apache.tools.ant.**
+-dontwarn com.microsoft.schemas.**
+-dontwarn org.openxmlformats.schemas.**
+-dontwarn org.etsi.uri.**
+-dontwarn org.w3.x2000.**
+-dontwarn org.apache.maven.**
+-dontwarn com.sun.org.apache.xml.internal.resolver.**
+
+# xmlbeans loads POI's OOXML schema types reflectively
+-keep class org.apache.xmlbeans.** { *; }
+-keep class org.apache.poi.schemas.** { *; }
+-keep class org.openxmlformats.schemas.** { *; }
+-keep class com.microsoft.schemas.** { *; }
