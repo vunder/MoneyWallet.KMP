@@ -1,6 +1,0 @@
-Zmenšená velikost databáze
-Vyšší výkon u některých databázových operací
-Aktualizované zobrazení štítků
-Opravené rozvržení obrazovky na stránce Katalogů
-Opravena změna poskytovatele pro archivaci databáze
-Opraveny barvy „teček“ v přehledu "Denní výdaje"
