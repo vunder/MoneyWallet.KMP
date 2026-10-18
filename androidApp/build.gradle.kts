@@ -153,9 +153,9 @@ android {
             isDebuggable = true
         }
         getByName("release") {
-            isMinifyEnabled = false
-            isShrinkResources = false
-            isCrunchPngs = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            isCrunchPngs = true
         }
         // Configuring release uploads
         playConfigs {
