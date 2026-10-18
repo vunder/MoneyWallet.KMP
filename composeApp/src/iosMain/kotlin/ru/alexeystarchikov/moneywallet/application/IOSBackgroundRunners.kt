@@ -41,10 +41,10 @@ import ru.alexeystarchikov.moneywallet.reports.application.ReportEnumeratorImpl
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionProcessor
+import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSAppleWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSYALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.ServerLicenseServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
@@ -148,12 +148,12 @@ fun runScheduledTransactions(): Int {
                 )
                 val appService = IOSAppServices()
                 val appAnalytics = IOSAppAnalytics()
-                val purchaseService = ServerLicenseServiceImpl(httpClient, crashLogger)
+//                val purchaseService = ServerLicenseServiceImpl(httpClient, crashLogger)
                 val connectivity = Connectivity {}
                 synchronizationStatusProvider = IOSSynchronizationStatusProvider(
                     syncService = syncService,
                     authenticator = authenticator,
-                    purchaseService = purchaseService,
+//                    purchaseService = purchaseService,
                     httpClient = httpClient,
                     wdb = WorkDatabase.createInstance(getDatabaseBuilder("work.sqlite")),
                     syncPreferenceAccessor = syncPreferences,

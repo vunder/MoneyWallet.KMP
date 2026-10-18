@@ -93,28 +93,28 @@ class LicenseServiceImpl(
 
         val today = timeService.getLocalDate()
         val threeDaysAgo = today.minusDays(3).atTime(0, 0)
-        val tenDaysAgo = today.minusDays(10).atTime(0, 0)
+//        val tenDaysAgo = today.minusDays(10).atTime(0, 0)
 
         val isSyncEnabled = preferenceAccessor.syncEnabledFlow.first()
 
-        if ((isSyncEnabled || forceCheck) && loadLicense()?.isValid != true) {
-            val lastPositiveCheck =
-                preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]?.let {
-                    Instant.fromEpochMilliseconds(it)
-                        .toLocalDateTime(TimeZone.currentSystemDefault())
-                }
-            if (lastPositiveCheck == null) {
-                dataStore.edit {
-                    it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
-                        timeService.getTime()
-                }
-            } else {
-                if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
-                    // If more than 10 days license is invalid and last time checked it recently - disabling sync
-                    preferenceAccessor.setSyncEnabled(false)
-                }
-            }
-        }
+//        if ((isSyncEnabled || forceCheck) && loadLicense()?.isValid != true) {
+//            val lastPositiveCheck =
+//                preferences[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)]?.let {
+//                    Instant.fromEpochMilliseconds(it)
+//                        .toLocalDateTime(TimeZone.currentSystemDefault())
+//                }
+//            if (lastPositiveCheck == null) {
+//                dataStore.edit {
+//                    it[longPreferencesKey(LICENSE_LAST_POSITIVE_CHECK)] =
+//                        timeService.getTime()
+//                }
+//            } else {
+//                if (lastPositiveCheck < tenDaysAgo && (lastCheck != null && lastCheck > threeDaysAgo)) {
+//                    // If more than 10 days license is invalid and last time checked it recently - disabling sync
+//                    preferenceAccessor.setSyncEnabled(false)
+//                }
+//            }
+//        }
 
         var license = loadLicense()
         // Re-checking when force or have license that is Valid but date expired
