@@ -5,7 +5,7 @@ import platform.Foundation.NSNumberFormatter
 
 actual fun Double.format(fraction: Int): String {
     val formatter = NSNumberFormatter()
-    formatter.minimumFractionDigits = 0u
+    formatter.minimumFractionDigits = fraction.toULong()
     formatter.maximumFractionDigits = fraction.toULong()
     formatter.numberStyle = 1u //Decimal
     return formatter.stringFromNumber(NSNumber(this))!!
@@ -13,7 +13,7 @@ actual fun Double.format(fraction: Int): String {
 
 actual fun Float.format(fraction: Int): String {
     val formatter = NSNumberFormatter()
-    formatter.minimumFractionDigits = 0u
+    formatter.minimumFractionDigits = fraction.toULong()
     formatter.maximumFractionDigits = fraction.toULong()
     formatter.numberStyle = 1u //Decimal
     return formatter.stringFromNumber(NSNumber(this))!!

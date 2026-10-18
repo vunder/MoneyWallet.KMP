@@ -723,4 +723,13 @@ class AmountViewModelUnitTest {
         sut.equals()
         assertEquals(26.25.format(2), sut.currentNumber.first())
     }
+
+    @Test
+    fun `should show trailing zeros`() = runTest {
+        sut.setup(BigDecimal.ZERO, 2, false)
+        sut.inputNumber("1")
+        sut.separator()
+        sut.inputNumber("0")
+        assertEquals("1.0", sut.currentNumber.first())
+    }
 }
