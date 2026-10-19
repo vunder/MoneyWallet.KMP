@@ -33,8 +33,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
     val signedIn by viewModel.signedInFlow.collectAsState(initial = false)
-    val status by viewModel.licenseStatus.collectAsState(initial = SyncLicenseStatus.NoData)
-    val canGetLicense by viewModel.canGetLicense.collectAsState(initial = false)
+//    val status by viewModel.licenseStatus.collectAsState(initial = SyncLicenseStatus.NoData)
+//    val canGetLicense by viewModel.canGetLicense.collectAsState(initial = false)
 
 //    var showFreeMonthDialog by remember { mutableStateOf(false) }
 //    LaunchedEffect(signedIn, status) {
@@ -64,9 +64,9 @@ fun SyncLicenseComponent(viewModel: SynchronizationPreferencesViewModel) {
 //        )
 //    }
 
-    LicenseStatusComponent(status, enabled = signedIn && canGetLicense) {
-        viewModel.refreshLicenseStatus()
-    }
+//    LicenseStatusComponent(status, enabled = signedIn && canGetLicense) {
+//        viewModel.refreshLicenseStatus()
+//    }
 
     if (signedIn) {
         SupportComponent {
