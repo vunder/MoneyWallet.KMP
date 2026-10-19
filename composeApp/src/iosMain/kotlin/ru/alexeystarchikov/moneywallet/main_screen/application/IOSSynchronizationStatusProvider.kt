@@ -59,10 +59,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.data.service.GenericALWra
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSAppleWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSMSALWrapperImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSYALWrapperImpl
-import ru.alexeystarchikov.moneywallet.synchronization.data.service.ServerLicenseServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.data.service.SyncServiceImpl
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import kotlin.time.Duration.Companion.seconds
 
@@ -70,7 +68,7 @@ import kotlin.time.Duration.Companion.seconds
 class IOSSynchronizationStatusProvider(
     private val syncService: SyncService,
     private val authenticator: AuthLayerWrapper,
-    private val purchaseService: ServerLicenseService,
+//    private val purchaseService: ServerLicenseService,
     private val httpClient: HttpClient,
     private val wdb: IWorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
@@ -127,7 +125,7 @@ class IOSSynchronizationStatusProvider(
             ),
             syncService = syncService,
             authWrapper = authenticator,
-            purchaseService = purchaseService,
+//            purchaseService = purchaseService,
             httpClient = httpClient,
             wdb = wdb,
             syncPreferenceAccessor = syncPreferenceAccessor,
@@ -163,7 +161,7 @@ class IOSSynchronizationStatusProvider(
                     ),
                     syncService = syncService,
                     authWrapper = authenticator,
-                    purchaseService = purchaseService,
+//                    purchaseService = purchaseService,
                     httpClient = httpClient,
                     wdb = wdb,
                     syncPreferenceAccessor = syncPreferenceAccessor,
@@ -206,7 +204,7 @@ class IOSSynchronizationStatusProvider(
                     },
                     syncService = syncService,
                     authWrapper = authenticator,
-                    purchaseService = purchaseService,
+//                    purchaseService = purchaseService,
                     httpClient = httpClient,
                     wdb = wdb,
                     syncPreferenceAccessor = syncPreferenceAccessor,
@@ -301,7 +299,7 @@ fun runPeriodicSynchronizationIteration(): Double {
                     )
                 )
             )
-            val purchaseService = ServerLicenseServiceImpl(httpClient, crashLogger)
+//            val purchaseService = ServerLicenseServiceImpl(httpClient, crashLogger)
             val platform = IOSPlatform()
             val appPreferences =
                 ApplicationPreferenceAccessorImpl(dataStoreFactory, platform, crashLogger)
@@ -319,7 +317,7 @@ fun runPeriodicSynchronizationIteration(): Double {
                 ),
                 syncService = syncService,
                 authWrapper = authenticator,
-                purchaseService = purchaseService,
+//                purchaseService = purchaseService,
                 httpClient = httpClient,
                 wdb = WorkDatabase.createInstance(getDatabaseBuilder("work.sqlite")),
                 syncPreferenceAccessor = syncPreferences,

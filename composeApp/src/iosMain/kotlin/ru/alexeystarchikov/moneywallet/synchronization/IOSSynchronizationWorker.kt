@@ -63,10 +63,8 @@ import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
-import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.Validity
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -76,7 +74,7 @@ class IOSSynchronizationWorker(
     private val options: SynchronizationOptions,
     private val syncService: SyncService,
     private val authWrapper: AuthLayerWrapper,
-    private val purchaseService: ServerLicenseService,
+//    private val purchaseService: ServerLicenseService,
     private val httpClient: HttpClient,
     private val wdb: IWorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
@@ -332,79 +330,79 @@ class IOSSynchronizationWorker(
             }
         }
 
-//        updateNotification(R.string.prefs_sync_license_getting_data)
-        try {
-            val licenseSpan = topSpan.startNew("license")
-            val licenseData = purchaseService.licenseStatus(authHeader)
-            if (!licenseData.succeed || licenseData.data?.isValid == false) {
-                licenseSpan.checkpoint("invalid")
-                if (licenseData.data == null) {
-                    licenseCheckErrorNotification(
-                        userId,
-                        licenseData.error ?: ""
-                    )
-                    finishWithError(wdb, work, "license", "license get error")
-                    licenseSpan.setAttribute("error-type", "license get error")
-                } else if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data.validity < Validity.Valid) {
-                    licenseErrorNotification(
-                        userId,
-                        licenseData.error ?: "",
-                        licenseData.data.validity
-                    )
-                    finishWithError(wdb, work, "license", "license invalid")
-                    licenseSpan.setAttribute("error-type", "invalid license")
-                } else {
-                    noLicenseErrorNotification(
-                        userId,
-                        licenseData.error ?: "",
-                        licenseData.statusCode != "404" && licenseData.statusCode != "NotFound"
-                    )
-                    licenseSpan.setAttribute("error-type", "license not found")
-                    finishWithError(wdb, work, "license", "license not found")
-                }
-                licenseSpan.setAttribute("error", licenseData.error ?: "")
-                licenseSpan.end(false)
-                topSpan.end(false)
-                return
-            }
-            licenseSpan.end(true)
-        } catch (exception: Throwable) {
-            topSpan.checkpoint("exception-license")
-            Log.e("sync", "License get error", exception)
-            when (exception) {
-                is SocketTimeoutException -> networkErrorNotification(
-                    exception
-                )
-
-//                is CancellationException -> notificationManager.cancel(notificationId)
-                else -> {
-                    if (exception::class.simpleName == "HttpException"
-                        && exception.message?.contains("unauth", true) == true
-                    )
-                        authErrorNotification()
-                    else {
-                        crashLogger.logError(exception, "SynchronizationWorker.license")
-//                        if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
-//                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
-//                                .setContentTitle(getString(R.string.notifications_sync_failed))
-//                                .setStyle(
-//                                    Notification.BigTextStyle()
-//                                        .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
-//                                )
-//                            notificationManager.notify(notificationId, builder.build())
-                        errorNotification("License API call error", exception)
-//                        } else {
-//                            notificationManager.cancel(notificationId)
-//                        }
-                    }
-                }
-            }
-
-            finishWithError(wdb, work, "license", exception)
-
-            topSpan.end(false)
-            return
-        }
+////        updateNotification(R.string.prefs_sync_license_getting_data)
+//        try {
+//            val licenseSpan = topSpan.startNew("license")
+//            val licenseData = purchaseService.licenseStatus(authHeader)
+//            if (!licenseData.succeed || licenseData.data?.isValid == false) {
+//                licenseSpan.checkpoint("invalid")
+//                if (licenseData.data == null) {
+//                    licenseCheckErrorNotification(
+//                        userId,
+//                        licenseData.error ?: ""
+//                    )
+//                    finishWithError(wdb, work, "license", "license get error")
+//                    licenseSpan.setAttribute("error-type", "license get error")
+//                } else if (licenseData.succeed && (licenseData.statusCode != "404" && licenseData.statusCode != "NotFound") && licenseData.data.validity < Validity.Valid) {
+//                    licenseErrorNotification(
+//                        userId,
+//                        licenseData.error ?: "",
+//                        licenseData.data.validity
+//                    )
+//                    finishWithError(wdb, work, "license", "license invalid")
+//                    licenseSpan.setAttribute("error-type", "invalid license")
+//                } else {
+//                    noLicenseErrorNotification(
+//                        userId,
+//                        licenseData.error ?: "",
+//                        licenseData.statusCode != "404" && licenseData.statusCode != "NotFound"
+//                    )
+//                    licenseSpan.setAttribute("error-type", "license not found")
+//                    finishWithError(wdb, work, "license", "license not found")
+//                }
+//                licenseSpan.setAttribute("error", licenseData.error ?: "")
+//                licenseSpan.end(false)
+//                topSpan.end(false)
+//                return
+//            }
+//            licenseSpan.end(true)
+//        } catch (exception: Throwable) {
+//            topSpan.checkpoint("exception-license")
+//            Log.e("sync", "License get error", exception)
+//            when (exception) {
+//                is SocketTimeoutException -> networkErrorNotification(
+//                    exception
+//                )
+//
+////                is CancellationException -> notificationManager.cancel(notificationId)
+//                else -> {
+//                    if (exception::class.simpleName == "HttpException"
+//                        && exception.message?.contains("unauth", true) == true
+//                    )
+//                        authErrorNotification()
+//                    else {
+//                        crashLogger.logError(exception, "SynchronizationWorker.license")
+////                        if (applicationContext.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS)) {
+////                            val builder = createNotificationBuilder(CHANNEL_ID, GROUP_ID)
+////                                .setContentTitle(getString(R.string.notifications_sync_failed))
+////                                .setStyle(
+////                                    Notification.BigTextStyle()
+////                                        .bigText(getString(R.string.notifications_sync_failed_api_call_error) + "\n\n${exception.getCauseException().message ?: exception.message}")
+////                                )
+////                            notificationManager.notify(notificationId, builder.build())
+//                        errorNotification("License API call error", exception)
+////                        } else {
+////                            notificationManager.cancel(notificationId)
+////                        }
+//                    }
+//                }
+//            }
+//
+//            finishWithError(wdb, work, "license", exception)
+//
+//            topSpan.end(false)
+//            return
+//        }
 
         val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite").toString()
         BundledSQLiteDriver().open(databaseFullPath).use { sqliteConnection ->
@@ -1034,165 +1032,165 @@ class IOSSynchronizationWorker(
         GlobalBus.post(ShowSnackbarMessageEvent("Authentication required"))
     }
 
-    private fun licenseErrorNotification(userId: String, error: String, validity: Validity) {
-        Log.e("sync", "No active license")
-//        if (ActivityCompat.checkSelfPermission(
-//                applicationContext,
-//                Manifest.permission.POST_NOTIFICATIONS
-//            ) != PackageManager.PERMISSION_GRANTED
-//        ) {
-//            notificationManager.cancel(notificationId)
-//            return
-//        }
+//    private fun licenseErrorNotification(userId: String, error: String, validity: Validity) {
+//        Log.e("sync", "No active license")
+////        if (ActivityCompat.checkSelfPermission(
+////                applicationContext,
+////                Manifest.permission.POST_NOTIFICATIONS
+////            ) != PackageManager.PERMISSION_GRANTED
+////        ) {
+////            notificationManager.cancel(notificationId)
+////            return
+////        }
+////
+////        // Create an Intent for the activity you want to start
+////        val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
+////            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+////            putExtra(ActionReceiver.SUPPORT_REQUEST_ID, "LicenseInvalid")
+////            putExtra("UserId", userId)
+////            putExtra("Error", "$error. License validity is $validity")
+////            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
+////        }
+////        val resultPendingIntent =
+////            PendingIntent.getBroadcast(
+////                applicationContext,
+////                1,
+////                resultIntent,
+////                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+////            )
+////        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
+////            .setContentTitle(getString(R.string.notifications_sync_failed))
+////            .setContentText(getString(R.string.notifications_sync_failed_license_check))
+////            .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+////            .addAction(
+////                createNotificationAction(
+////                    R.drawable.ic_support_black_24,
+////                    R.string.prefs_sync_support_request,
+////                    resultPendingIntent
+////                )
+////            )
+////        notificationManager.notify(notificationId, builder.build())
+//        GlobalBus.post(ShowSnackbarMessageEvent("No active license"))
+//    }
 //
-//        // Create an Intent for the activity you want to start
-//        val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
-//            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-//            putExtra(ActionReceiver.SUPPORT_REQUEST_ID, "LicenseInvalid")
-//            putExtra("UserId", userId)
-//            putExtra("Error", "$error. License validity is $validity")
-//            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-//        }
-//        val resultPendingIntent =
-//            PendingIntent.getBroadcast(
-//                applicationContext,
-//                1,
-//                resultIntent,
-//                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//            )
-//        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
-//            .setContentTitle(getString(R.string.notifications_sync_failed))
-//            .setContentText(getString(R.string.notifications_sync_failed_license_check))
-//            .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
-//            .addAction(
-//                createNotificationAction(
-//                    R.drawable.ic_support_black_24,
-//                    R.string.prefs_sync_support_request,
-//                    resultPendingIntent
-//                )
-//            )
-//        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("No active license"))
-    }
-
-    private fun noLicenseErrorNotification(userId: String, error: String, hasLicense: Boolean) {
-//        if (ActivityCompat.checkSelfPermission(
-//                applicationContext,
-//                Manifest.permission.POST_NOTIFICATIONS
-//            ) != PackageManager.PERMISSION_GRANTED
-//        ) {
-//            notificationManager.cancel(notificationId)
-//            return
-//        }
+//    private fun noLicenseErrorNotification(userId: String, error: String, hasLicense: Boolean) {
+////        if (ActivityCompat.checkSelfPermission(
+////                applicationContext,
+////                Manifest.permission.POST_NOTIFICATIONS
+////            ) != PackageManager.PERMISSION_GRANTED
+////        ) {
+////            notificationManager.cancel(notificationId)
+////            return
+////        }
+////
+////        // Create an Intent for the activity you want to start
+////        val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
+////            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+////            putExtra(ActionReceiver.SUPPORT_REQUEST_ID, "BackgroundSync")
+////            putExtra("UserId", userId)
+////            putExtra("Error", error)
+////            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
+////        }
+////        // Get the PendingIntent containing the entire back stack
+////        val supportPendingIntent = PendingIntent.getBroadcast(
+////            applicationContext,
+////            1,
+////            resultIntent,
+////            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+////        )
+////
+////        val purchaseIntent =
+////            Intent(
+////                Intent.ACTION_VIEW,
+////                "mwapp://prefs/sync_preferences?action=ResetLicense&notificationId=$notificationId".toUri()
+////            ).apply {
+////                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+////            }
+////        // Create the TaskStackBuilder and add the intent, which inflates the back stack
+////        val purchaseStackBuilder = TaskStackBuilder.create(applicationContext)
+////        purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)
+////        // Get the PendingIntent containing the entire back stack
+////        val purchasePendingIntent =
+////            purchaseStackBuilder.getPendingIntent(
+////                2,
+////                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+////            )!!
+////
+////        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
+////            .setContentTitle(getString(R.string.notifications_sync_failed))
+////            .setContentText(
+////                getString(
+////                    if (hasLicense)
+////                        R.string.notifications_sync_failed_license_check
+////                    else
+////                        R.string.notifications_sync_failed_license_check_no_license
+////                )
+////            )
+////            .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
+////            /// TODO: NotificationCompat.Action.Builder(R.drawable.ic_prev, "Previous", prevPendingIntent).build();
+////            /// Notification.Action action = new Notification.Action.Builder(
+////            ///     Icon.createWithResource(this, R.drawable.ic_prev),
+////            ///     "action string",
+////            ///     pendingIntent).build();
+////            .addAction(
+////                createNotificationAction(
+////                    R.drawable.ic_shopping_cart_black_24dp,
+////                    R.string.prefs_sync_buy_description,
+////                    purchasePendingIntent
+////                )
+////            )
+////            .addAction(
+////                createNotificationAction(
+////                    R.drawable.ic_support_black_24,
+////                    R.string.prefs_sync_support_request,
+////                    supportPendingIntent
+////                )
+////            )
+////        notificationManager.notify(notificationId, builder.build())
+//        GlobalBus.post(ShowSnackbarMessageEvent("No license: $error"))
+//    }
 //
-//        // Create an Intent for the activity you want to start
-//        val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
-//            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-//            putExtra(ActionReceiver.SUPPORT_REQUEST_ID, "BackgroundSync")
-//            putExtra("UserId", userId)
-//            putExtra("Error", error)
-//            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-//        }
-//        // Get the PendingIntent containing the entire back stack
-//        val supportPendingIntent = PendingIntent.getBroadcast(
-//            applicationContext,
-//            1,
-//            resultIntent,
-//            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//        )
-//
-//        val purchaseIntent =
-//            Intent(
-//                Intent.ACTION_VIEW,
-//                "mwapp://prefs/sync_preferences?action=ResetLicense&notificationId=$notificationId".toUri()
-//            ).apply {
-//                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-//            }
-//        // Create the TaskStackBuilder and add the intent, which inflates the back stack
-//        val purchaseStackBuilder = TaskStackBuilder.create(applicationContext)
-//        purchaseStackBuilder.addNextIntentWithParentStack(purchaseIntent)
-//        // Get the PendingIntent containing the entire back stack
-//        val purchasePendingIntent =
-//            purchaseStackBuilder.getPendingIntent(
-//                2,
-//                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//            )!!
-//
-//        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
-//            .setContentTitle(getString(R.string.notifications_sync_failed))
-//            .setContentText(
-//                getString(
-//                    if (hasLicense)
-//                        R.string.notifications_sync_failed_license_check
-//                    else
-//                        R.string.notifications_sync_failed_license_check_no_license
-//                )
-//            )
-//            .setSubText(getString(R.string.notifications_sync_failed_license_check_license_invalid))
-//            /// TODO: NotificationCompat.Action.Builder(R.drawable.ic_prev, "Previous", prevPendingIntent).build();
-//            /// Notification.Action action = new Notification.Action.Builder(
-//            ///     Icon.createWithResource(this, R.drawable.ic_prev),
-//            ///     "action string",
-//            ///     pendingIntent).build();
-//            .addAction(
-//                createNotificationAction(
-//                    R.drawable.ic_shopping_cart_black_24dp,
-//                    R.string.prefs_sync_buy_description,
-//                    purchasePendingIntent
-//                )
-//            )
-//            .addAction(
-//                createNotificationAction(
-//                    R.drawable.ic_support_black_24,
-//                    R.string.prefs_sync_support_request,
-//                    supportPendingIntent
-//                )
-//            )
-//        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("No license: $error"))
-    }
-
-    private fun licenseCheckErrorNotification(userId: String, error: String) {
-//        if (ActivityCompat.checkSelfPermission(
-//                applicationContext,
-//                Manifest.permission.POST_NOTIFICATIONS
-//            ) != PackageManager.PERMISSION_GRANTED
-//        ) {
-//            notificationManager.cancel(notificationId)
-//            return
-//        }
-//
-//        // Create an Intent for the activity you want to start
-//        val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
-//            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-//            putExtra(ActionReceiver.SUPPORT_REQUEST_ID, "BackgroundSync")
-//            putExtra("UserId", userId)
-//            putExtra("Error", error)
-//            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
-//        }
-//        // Get the PendingIntent containing the entire back stack
-//        val supportPendingIntent = PendingIntent.getBroadcast(
-//            applicationContext,
-//            1,
-//            resultIntent,
-//            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-//        )
-//
-//        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
-//            .setContentTitle(getString(R.string.notifications_sync_failed))
-//            .setContentText(getString(R.string.notifications_sync_failed_license_check_error))
-//            .setSubText(error)
-//            .addAction(
-//                createNotificationAction(
-//                    R.drawable.ic_support_black_24,
-//                    R.string.prefs_sync_support_request,
-//                    supportPendingIntent
-//                )
-//            )
-//        notificationManager.notify(notificationId, builder.build())
-        if (!error.contains("Socket timeout has expired", true))
-            GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
-    }
+//    private fun licenseCheckErrorNotification(userId: String, error: String) {
+////        if (ActivityCompat.checkSelfPermission(
+////                applicationContext,
+////                Manifest.permission.POST_NOTIFICATIONS
+////            ) != PackageManager.PERMISSION_GRANTED
+////        ) {
+////            notificationManager.cancel(notificationId)
+////            return
+////        }
+////
+////        // Create an Intent for the activity you want to start
+////        val resultIntent = Intent(applicationContext, ActionReceiver::class.java).apply {
+////            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+////            putExtra(ActionReceiver.SUPPORT_REQUEST_ID, "BackgroundSync")
+////            putExtra("UserId", userId)
+////            putExtra("Error", error)
+////            putExtra(SignInHandlerActivity.NOTIFICATION_ID, notificationId)
+////        }
+////        // Get the PendingIntent containing the entire back stack
+////        val supportPendingIntent = PendingIntent.getBroadcast(
+////            applicationContext,
+////            1,
+////            resultIntent,
+////            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+////        )
+////
+////        val builder = createNotificationBuilder(IMPORTANT_CHANNEL_ID, GROUP_ID)
+////            .setContentTitle(getString(R.string.notifications_sync_failed))
+////            .setContentText(getString(R.string.notifications_sync_failed_license_check_error))
+////            .setSubText(error)
+////            .addAction(
+////                createNotificationAction(
+////                    R.drawable.ic_support_black_24,
+////                    R.string.prefs_sync_support_request,
+////                    supportPendingIntent
+////                )
+////            )
+////        notificationManager.notify(notificationId, builder.build())
+//        if (!error.contains("Socket timeout has expired", true))
+//            GlobalBus.post(ShowSnackbarMessageEvent("License check error: $error"))
+//    }
 
     private fun errorNotification(title: String, exception: Throwable) {
 //                                    .setContentTitle(getString(R.string.notifications_sync_title))

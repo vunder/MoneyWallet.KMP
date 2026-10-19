@@ -32,7 +32,6 @@ import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRu
 import ru.alexeystarchikov.moneywallet.synchronization.JVMSynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationOptions
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
-import ru.alexeystarchikov.moneywallet.synchronization.domain.service.ServerLicenseService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncService
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -40,7 +39,7 @@ import kotlin.time.Duration.Companion.milliseconds
 class JVMSynchronizationStatusProvider(
     private val syncService: SyncService,
     private val authenticator: AuthLayerWrapper,
-    private val purchaseService: ServerLicenseService,
+//    private val purchaseService: ServerLicenseService,
     private val httpClient: HttpClient,
     private val wdb: IWorkDatabase,
     private val syncPreferenceAccessor: SynchronizationPreferenceAccessor,
@@ -97,7 +96,7 @@ class JVMSynchronizationStatusProvider(
             ),
             syncService = syncService,
             authWrapper = authenticator,
-            purchaseService = purchaseService,
+//            purchaseService = purchaseService,
             httpClient = httpClient,
             wdb = wdb,
             syncPreferenceAccessor = syncPreferenceAccessor,
@@ -133,7 +132,7 @@ class JVMSynchronizationStatusProvider(
                     ),
                     syncService = syncService,
                     authWrapper = authenticator,
-                    purchaseService = purchaseService,
+//                    purchaseService = purchaseService,
                     httpClient = httpClient,
                     wdb = wdb,
                     syncPreferenceAccessor = syncPreferenceAccessor,
@@ -175,7 +174,7 @@ class JVMSynchronizationStatusProvider(
                     },
                     syncService = syncService,
                     authWrapper = authenticator,
-                    purchaseService = purchaseService,
+//                    purchaseService = purchaseService,
                     httpClient = httpClient,
                     wdb = wdb,
                     syncPreferenceAccessor = syncPreferenceAccessor,

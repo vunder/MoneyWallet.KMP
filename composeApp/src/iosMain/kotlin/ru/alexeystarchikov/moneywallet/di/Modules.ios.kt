@@ -145,7 +145,7 @@ actual val synchronizationModule = module {
         IOSSynchronizationStatusProvider(
             syncService = get(),
             authenticator = get(named("GenericSync")),
-            purchaseService = get(),
+//            purchaseService = get(),
             httpClient = get(),
             wdb = get(),
             syncPreferenceAccessor = get(),

@@ -178,7 +178,7 @@ actual val synchronizationModule = module {
         JVMSynchronizationStatusProvider(
             syncService = get(),
             authenticator = get(named("GenericSync")),
-            purchaseService = get(),
+//            purchaseService = get(),
             httpClient = get(),
             wdb = get(),
             syncPreferenceAccessor = get(),

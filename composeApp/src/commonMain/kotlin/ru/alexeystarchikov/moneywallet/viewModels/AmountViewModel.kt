@@ -32,6 +32,8 @@ class AmountViewModel(
         val formattedNumber = number.convertToBigDecimal().toDouble().format(decimalPoints)
         if (hasDecimalSeparator && decimalPoints == 0)
             "$formattedNumber${getDecimalSeparator()}"
+        else if (isNewInput() && decimalPoints > 0)
+            formattedNumber.trimEnd('0')
         else
             formattedNumber
     }
