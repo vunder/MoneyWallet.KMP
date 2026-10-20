@@ -442,7 +442,10 @@ compose.desktop {
                 }
             }
             windows {
-                iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.webp"))
+                iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.ico"))
+                menu = true
+                msiPackageVersion = appVersionSemantic
+                exePackageVersion = appVersionSemantic
             }
 
             buildTypes.release.proguard {
