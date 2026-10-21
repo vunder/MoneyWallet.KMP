@@ -244,7 +244,7 @@ class TransactionsWatcherService(
         }
         val budgets = database.budgetDao.allObservable.first()
         for (budget in budgets) {
-            val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+            val budgetTypeHelper = BudgetTypeHelper(budget)
             if (notification.Transaction!!.Date!! >= budgetTypeHelper.dateStart &&
                 notification.Transaction!!.Date!! < budgetTypeHelper.dateEnd
             ) {
@@ -275,6 +275,10 @@ class TransactionsWatcherService(
         }
     }
 
+    /** Budget without categories (allowed for one-time budgets) counts all expense categories */
+    private fun List<Category>.matches(category: Category?): Boolean =
+        category != null && (if (isEmpty()) !category.isIncome else contains(category))
+
     private suspend fun doProcessTransactionForBudgets(
         budget: Budget,
         transaction: TransactionNotificationModel?,
@@ -289,7 +293,7 @@ class TransactionsWatcherService(
         if (accounts.isNotEmpty() && !accounts.contains(transaction.Account)) {
             return
         }
-        if ((transaction.Category == null || !categories.contains(transaction.Category!!)) && !hasSplits) {
+        if (!categories.matches(transaction.Category) && !hasSplits) {
             return
         }
         if (projects.isNotEmpty() && !projects.contains(transaction.Project) && !hasSplits) {
@@ -305,7 +309,7 @@ class TransactionsWatcherService(
             return
         }
         var balance = budget.balance
-        val budgetTypeHelper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+        val budgetTypeHelper = BudgetTypeHelper(budget)
         if (balance == null || budget.lastUpdate == null || budgetTypeHelper.dateStart > budget.lastUpdate!! || budgetTypeHelper.dateEnd <= budget.lastUpdate!!) {
             balance = BudgetBalanceHelper.getBudgetBalance(budget, database, currentLocalDateTime())
         }
@@ -319,7 +323,7 @@ class TransactionsWatcherService(
                     balance.add(transaction.Amount!!.multiply(rate))
         } else {
             for (split in transaction.Splits!!) {
-                if (split.category == null || !categories.contains(split.category)) {
+                if (!categories.matches(split.category)) {
                     continue
                 }
                 if (projects.isNotEmpty() && !projects.contains(split.project)) {

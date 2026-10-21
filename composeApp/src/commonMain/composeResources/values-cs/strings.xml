@@ -51,6 +51,13 @@
     <string name="budget_type_weekly">Týdenní rozpočet</string>
     <string name="budget_type_monthly">Měsíční rozpočet</string>
     <string name="budget_type_yearly">Roční rozpočet</string>
+    <string name="budget_type_one_time">Jednorázový</string>
+    <string name="budget_upcoming">Nadcházející</string>
+    <string name="budgets_completed">Dokončené</string>
+    <string name="budget_categories_all_expenses">Všechny kategorie výdajů</string>
+    <string name="budget_period_start">Datum začátku</string>
+    <string name="budget_period_end">Datum konce</string>
+    <string name="budget_period_invalid">Datum konce nesmí být dříve než datum začátku ani v minulosti</string>
     <string name="budget_categories_empty_title">No selected categories</string>
     <string name="budget_categories_empty_message">You should select at least on category for budget</string>
     <string name="budget_delete_title">Deleting budget</string>

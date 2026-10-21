@@ -9,6 +9,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.currentPlatform
+import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import kotlin.math.max
 import kotlin.math.min
@@ -30,6 +31,15 @@ class BudgetTypeHelper {
         end: Int?,
         date: LocalDateTime = currentLocalDateTime()
     ) : this(budgetType, start, end, date, "")
+
+    /** Period of [budget] containing [date]; [BudgetType.OneTime] budgets always have their own fixed period */
+    constructor(budget: Budget, date: LocalDateTime = currentLocalDateTime()) :
+            this(budget.type, budget.startDate, budget.endDate, date) {
+        if (budget.type == BudgetType.OneTime) {
+            dateStart = budget.periodStart ?: dateStart
+            dateEnd = budget.periodEnd ?: dateEnd
+        }
+    }
 
     internal constructor(budgetType: BudgetType, date: LocalDateTime, locale: String) {
         mBudgetType = budgetType

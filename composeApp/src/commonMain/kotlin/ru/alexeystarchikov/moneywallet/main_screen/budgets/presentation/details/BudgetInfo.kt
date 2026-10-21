@@ -55,8 +55,10 @@ fun BudgetInfo(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onPrevPeriod) {
-                Icon(painterResource(Res.drawable.baseline_chevron_left_24), null)
+            if (infoValue.hasPeriods) {
+                IconButton(onClick = onPrevPeriod) {
+                    Icon(painterResource(Res.drawable.baseline_chevron_left_24), null)
+                }
             }
             Text(
                 modifier = Modifier.weight(1f),
@@ -71,8 +73,10 @@ fun BudgetInfo(
                 style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface),
                 textAlign = TextAlign.Center
             )
-            IconButton(onClick = onNextPeriod, enabled = canGoForward.value) {
-                Icon(painterResource(Res.drawable.baseline_chevron_right_24), null)
+            if (infoValue.hasPeriods) {
+                IconButton(onClick = onNextPeriod, enabled = canGoForward.value) {
+                    Icon(painterResource(Res.drawable.baseline_chevron_right_24), null)
+                }
             }
         }
 

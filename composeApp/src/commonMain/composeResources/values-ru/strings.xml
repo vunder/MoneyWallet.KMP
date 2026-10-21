@@ -52,6 +52,13 @@
     <string name="budget_type_weekly">Еженедельный</string>
     <string name="budget_type_monthly">Ежемесячный</string>
     <string name="budget_type_yearly">Ежегодный</string>
+    <string name="budget_type_one_time">Разовый</string>
+    <string name="budget_upcoming">Предстоящий</string>
+    <string name="budgets_completed">Завершённые</string>
+    <string name="budget_categories_all_expenses">Все категории расходов</string>
+    <string name="budget_period_start">Дата начала</string>
+    <string name="budget_period_end">Дата окончания</string>
+    <string name="budget_period_invalid">Дата окончания не может быть раньше даты начала или в прошлом</string>
     <string name="budget_categories_empty_title">Не выбрано категорий</string>
     <string name="budget_categories_empty_message">Необходимо выбрать хотя бы одну категорию</string>
     <string name="budget_delete_title">Удаление бюджета</string>

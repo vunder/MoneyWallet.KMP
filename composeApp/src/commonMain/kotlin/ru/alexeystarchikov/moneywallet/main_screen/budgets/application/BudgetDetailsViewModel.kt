@@ -98,7 +98,7 @@ class BudgetDetailsViewModel(
     ) { b, date, mainCurrency, preserveDecimals ->
         val history = database.budgetDao.changes(b.id, date)
         val budget = b.copy(limit = history?.limit ?: b.limit)
-        val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
+        val helper = BudgetTypeHelper(budget, date)
         val budgetBalance = BudgetBalanceHelper.getBudgetBalance(budget, database, date)
         val now = currentLocalDateTime()
         val budgetChanged =
@@ -119,8 +119,8 @@ class BudgetDetailsViewModel(
         )
 
     val canGoForward = combine(_budgetFlow, _dateFlow) { budget, date ->
-        val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
-        return@combine helper.dateStart > date
+        val helper = BudgetTypeHelper(budget)
+        return@combine budget.type != BudgetType.OneTime && helper.dateStart > date
     }
 
     val statistics = combine(
@@ -149,7 +149,7 @@ class BudgetDetailsViewModel(
         preferenceAccessor.preserveDecimalsFlow
     ) { budget, date, preserveDecimals ->
         val budgetTypeHelper =
-            BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
+            BudgetTypeHelper(budget, date)
         return@combine Triple(budget.id, budgetTypeHelper, preserveDecimals)
     }
         .flatMapLatest { (budgetId, budgetTypeHelper, preserveDecimals) ->
@@ -382,6 +382,11 @@ class BudgetDetailsViewModel(
     ): List<StatisticsModel> {
         val history = database.budgetDao.changes(b.id, date)
         val budget = b.copy(limit = history?.limit ?: b.limit)
+        if (budget.type == BudgetType.OneTime) {
+            // Single period - nothing to compare with
+            _infoWithPeriodsFlow.update { null }
+            return emptyList()
+        }
 
         val periods: MutableList<StatisticsModel> = ArrayList()
         var calendar = date.date
@@ -393,14 +398,9 @@ class BudgetDetailsViewModel(
                 BudgetType.Weekly -> calendar.minus(7, DateTimeUnit.DAY)
                 BudgetType.Monthly -> calendar.minus(1, DateTimeUnit.MONTH)
                 BudgetType.Yearly -> calendar.minus(1, DateTimeUnit.YEAR)
+                BudgetType.OneTime -> return emptyList()
             }
-            val helper =
-                BudgetTypeHelper(
-                    budget.type,
-                    budget.startDate,
-                    budget.endDate,
-                    calendar.atTime(0, 0)
-                )
+            val helper = BudgetTypeHelper(budget, calendar.atTime(0, 0))
             val period = when (budget.type) {
                 BudgetType.Weekly -> {
                     val dateTimeFormat =
@@ -414,6 +414,7 @@ class BudgetDetailsViewModel(
 
                 BudgetType.Monthly -> platform.getMonthNames()[helper.dateStart.month.number - 1]
                 BudgetType.Yearly -> helper.dateStart.year.toString()
+                BudgetType.OneTime -> return emptyList()
             }
             val amount = BudgetBalanceHelper.getBudgetBalance(
                 budget.id,
@@ -525,7 +526,8 @@ class BudgetDetailsViewModel(
             spend = this.balance!!.abs().formatWith(platform, currency, preserveDecimals),
             spendPart = progress,
             leftStatus = leftStatus,
-            left = amount.abs().formatWith(platform, currency, preserveDecimals)
+            left = amount.abs().formatWith(platform, currency, preserveDecimals),
+            hasPeriods = type != BudgetType.OneTime
         )
     }
 
@@ -534,7 +536,7 @@ class BudgetDetailsViewModel(
         date: LocalDateTime
     ): Pair<String, String?> {
         val budgetTypeHelper =
-            BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
+            BudgetTypeHelper(budget, date)
         if (budget.type === BudgetType.Weekly) {
             val weekNames = platform.getWeekNames()
             return weekNames[budgetTypeHelper.dateStart.dayOfWeek.ordinal] to weekNames[budgetTypeHelper.budgetDateEnd.dayOfWeek.ordinal]
@@ -568,6 +570,17 @@ class BudgetDetailsViewModel(
                     budgetTypeHelper.budgetDateEnd.date
                 )
             }
+        } else if (budget.type === BudgetType.OneTime) {
+            val dateFormat = LocalDate.Format {
+                day()
+                char(' ')
+                monthName(MonthNames(platform.getMonthNames()))
+                char(' ')
+                year()
+            }
+            return dateFormat.format(budgetTypeHelper.dateStart.date) to dateFormat.format(
+                budgetTypeHelper.budgetDateEnd.date
+            )
         } else
             return "UNKNOWN" to null
     }
@@ -580,6 +593,7 @@ class BudgetDetailsViewModel(
             BudgetType.Weekly -> date.date.minus(7, DateTimeUnit.DAY)
             BudgetType.Monthly -> date.date.minus(1, DateTimeUnit.MONTH)
             BudgetType.Yearly -> date.date.minus(1, DateTimeUnit.YEAR)
+            BudgetType.OneTime -> return@launch
         }
         savedStateHandle["date"] = calendar.atTime(date.time).toString()
     }
@@ -592,6 +606,7 @@ class BudgetDetailsViewModel(
             BudgetType.Weekly -> date.date.plus(1, DateTimeUnit.WEEK)
             BudgetType.Monthly -> date.date.plus(1, DateTimeUnit.MONTH)
             BudgetType.Yearly -> date.date.plus(1, DateTimeUnit.YEAR)
+            BudgetType.OneTime -> return@launch
         }
         savedStateHandle["date"] = calendar.atTime(date.time).toString()
     }

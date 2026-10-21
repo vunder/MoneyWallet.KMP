@@ -28,6 +28,9 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetEditError
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -273,5 +276,64 @@ class BudgetEditViewModelUnitTest {
         sut.dateStart.filter { it == 4 }.first()
 
         assertEquals("m4 - m9", sut.dateRangeText.first())
+    }
+
+    @Test
+    fun `should set inclusive period when loading one-time budget`() = runTest {
+        budgetFlow.emit(
+            Budget(
+                type = BudgetType.OneTime,
+                periodStart = LocalDateTime(2026, 5, 10, 0, 0),
+                periodEnd = LocalDateTime(2026, 5, 21, 0, 0)
+            )
+        )
+        savedStateHandleMock["budgetId"] = Uuid.random().asString()
+        sut.periodEnd.filter { it == LocalDate(2026, 5, 20) }.first()
+
+        assertEquals(LocalDate(2026, 5, 10), sut.periodStart.value)
+    }
+
+    @Test
+    fun `setType should keep date range for one-time budget`() = runTest {
+        sut.setDateRange(3, 9)
+        sut.setType(BudgetType.OneTime)
+
+        assertEquals(BudgetType.OneTime.name, savedStateHandleMock["type"])
+        assertEquals(3, savedStateHandleMock["date-start"])
+        assertEquals(9, savedStateHandleMock["date-end"])
+    }
+
+    @Test
+    fun `save should report invalid period when end is before start`() = runTest {
+        sut.setName("Trip")
+        sut.setType(BudgetType.OneTime)
+        sut.setPeriodStart(LocalDate(2099, 5, 10))
+        sut.setPeriodEnd(LocalDate(2099, 5, 9))
+
+        sut.save {}
+
+        assertEquals(BudgetEditError.InvalidPeriod, sut.saveError.first())
+    }
+
+    @Test
+    fun `save should report invalid period when new budget ends in the past`() = runTest {
+        sut.setName("Trip")
+        sut.setType(BudgetType.OneTime)
+        sut.setPeriodStart(LocalDate(2020, 5, 10))
+        sut.setPeriodEnd(LocalDate(2020, 5, 20))
+
+        sut.save {}
+
+        assertEquals(BudgetEditError.InvalidPeriod, sut.saveError.first())
+    }
+
+    @Test
+    fun `save should still require categories for recurring budget`() = runTest {
+        sut.setName("Food")
+        sut.setType(BudgetType.Monthly)
+
+        sut.save {}
+
+        assertEquals(BudgetEditError.NoCategories, sut.saveError.first())
     }
 }

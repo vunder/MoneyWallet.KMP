@@ -8,4 +8,5 @@
     <string name="projection_budget_type_weekly">tydenni</string>
     <string name="projection_budget_type_monthly">mesicni</string>
     <string name="projection_budget_type_yearly">rocni</string>
+    <string name="projection_budget_type_one_time">jednorazovy</string>
 </resources>

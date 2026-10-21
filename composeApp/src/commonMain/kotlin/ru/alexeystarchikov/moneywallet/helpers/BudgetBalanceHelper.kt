@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
 import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
 
@@ -15,9 +16,16 @@ object BudgetBalanceHelper {
         db: IMoneyWalletDatabase,
         date: LocalDateTime
     ): BigDecimal {
-        val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate, date)
+        val helper = BudgetTypeHelper(budget, date)
         return getBudgetBalance(budget.id, db, helper.dateStart, helper.dateEnd)
     }
+
+    /** Budget without categories (allowed for one-time budgets) counts all expense categories */
+    internal fun categoriesFilter(categories: List<Category>): String =
+        if (categories.isEmpty())
+            "SELECT CategoryID FROM Category WHERE IsIncome=0"
+        else
+            categories.joinToString(",") { "unhex('${it.id.toHexString()}')" }
 
     suspend fun getBudgetBalance(
         budgetId: Uuid,
@@ -45,7 +53,7 @@ object BudgetBalanceHelper {
         }
         queryBuilder
             .append(" AND (`Transaction`.CategoryCategoryID IN (")
-            .append(budgetCategories.joinToString(",") { "unhex('${it.id.toHexString()}')" })
+            .append(categoriesFilter(budgetCategories))
             .append("))")
         if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")
@@ -107,7 +115,7 @@ object BudgetBalanceHelper {
         }
         queryBuilder
             .append(" AND (Split.CategoryCategoryID IN (")
-            .append(budgetCategories.joinToString(",") { "unhex('${it.id.toHexString()}')" })
+            .append(categoriesFilter(budgetCategories))
             .append("))")
         if (budgetProjects.isNotEmpty()) {
             queryBuilder.append(" AND (")

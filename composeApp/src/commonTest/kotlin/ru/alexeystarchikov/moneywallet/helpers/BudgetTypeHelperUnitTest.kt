@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.char
+import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -243,5 +244,30 @@ class BudgetTypeHelperUnitTest {
             BudgetTypeHelper(BudgetType.Monthly, 31, 31, LocalDateTime(2025, 9, 30, 0, 0), mLocale)
         assertEquals("2025-09-30", helper.dateStart.date.toString(), "Wrong start date")
         assertEquals("2025-09-30", helper.dateEnd.date.toString(), "Wrong end date")
+    }
+
+    @Test
+    fun oneTimeBudgetShouldUseItsOwnPeriodForAnyDate() {
+        val budget = Budget(
+            type = BudgetType.OneTime,
+            periodStart = LocalDateTime(2026, 5, 10, 0, 0),
+            periodEnd = LocalDateTime(2026, 5, 21, 0, 0)
+        )
+
+        val helper = BudgetTypeHelper(budget, LocalDateTime(2027, 1, 1, 0, 0))
+
+        assertEquals(LocalDateTime(2026, 5, 10, 0, 0), helper.dateStart)
+        assertEquals(LocalDateTime(2026, 5, 21, 0, 0), helper.dateEnd)
+        assertEquals(LocalDateTime(2026, 5, 20, 0, 0), helper.budgetDateEnd)
+    }
+
+    @Test
+    fun recurringBudgetShouldUsePeriodContainingDate() {
+        val budget = Budget(type = BudgetType.Monthly, startDate = 1, endDate = 31)
+
+        val helper = BudgetTypeHelper(budget, LocalDateTime(2026, 4, 15, 0, 0))
+
+        assertEquals(LocalDateTime(2026, 4, 1, 0, 0), helper.dateStart)
+        assertEquals(LocalDateTime(2026, 5, 1, 0, 0), helper.dateEnd)
     }
 }

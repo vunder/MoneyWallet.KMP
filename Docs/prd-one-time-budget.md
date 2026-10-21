@@ -60,9 +60,12 @@ existing Budget entity, screens, transaction filters and balance recalculation.
 - Limit and dates are editable later; balance is recalculated.
 
 ### Sync compatibility
-- Older clients must tolerate an unknown budget type. Before shipping, verify the behavior of
-  `BudgetTypeTypeConverter` and the sync workers with an unknown value; ship `OneTime` only once the
-  minimum supported version ignores unknown types without crashing or corrupting data.
+- Shipped in a single release. Already released versions crash (`IndexOutOfBoundsException` in
+  `BudgetTypeTypeConverter`) when they read a synced `OneTime` budget; accepted, users must update
+  all devices.
+- From this release the converter maps unknown type values to `Monthly` instead of throwing.
+- New columns `PeriodStart`/`PeriodEnd` are added to `Budget` and `HistoryBudget` (Migration36).
+  The sync server schema is updated separately (server repository).
 
 ### Platforms
 - Shared commonMain code: Android (all flavors), iOS, Desktop.

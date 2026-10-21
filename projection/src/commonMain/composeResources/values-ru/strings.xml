@@ -9,4 +9,5 @@
     <string name="projection_budget_type_weekly">недельный</string>
     <string name="projection_budget_type_monthly">месячный</string>
     <string name="projection_budget_type_yearly">годовой</string>
+    <string name="projection_budget_type_one_time">разовый</string>
 </resources>

@@ -50,6 +50,13 @@
     <string name="budget_type_weekly">Weekly</string>
     <string name="budget_type_monthly">Monthly</string>
     <string name="budget_type_yearly">Yearly</string>
+    <string name="budget_type_one_time">One-time</string>
+    <string name="budget_upcoming">Upcoming</string>
+    <string name="budgets_completed">Completed</string>
+    <string name="budget_categories_all_expenses">All expense categories</string>
+    <string name="budget_period_start">Start date</string>
+    <string name="budget_period_end">End date</string>
+    <string name="budget_period_invalid">End date must not be earlier than start date or in the past</string>
     <string name="budget_categories_empty_title">No selected categories</string>
     <string name="budget_categories_empty_message">You should select at least on category for budget</string>
     <string name="budget_delete_title">Deleting budget</string>
