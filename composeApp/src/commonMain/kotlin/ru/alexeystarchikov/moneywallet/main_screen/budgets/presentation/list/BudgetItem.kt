@@ -14,6 +14,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_upcoming
+import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
@@ -39,7 +42,10 @@ fun BudgetItem(
         Row {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = budget.period,
+                    text = if (budget.isUpcoming)
+                        "${stringResource(Res.string.budget_upcoming)} · ${budget.period}"
+                    else
+                        budget.period,
                     style = MaterialTheme.typography.bodySmall
                 )
                 Text(

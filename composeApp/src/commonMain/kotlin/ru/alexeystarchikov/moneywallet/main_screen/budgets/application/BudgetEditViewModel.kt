@@ -18,6 +18,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.atTime
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -73,16 +78,20 @@ class BudgetEditViewModel(
 
     fun setType(value: BudgetType) {
         savedStateHandle["type"] = value.name
+        if (value == BudgetType.OneTime)
+            return
         if (savedStateHandle.contains("date-start") || savedStateHandle.contains("date-end")) {
             val startValue = when (value) {
                 BudgetType.Weekly -> min(max(1, dateStart.value), 7)
                 BudgetType.Monthly -> min(max(1, dateStart.value), 31)
                 BudgetType.Yearly -> min(max(1, dateStart.value), 12)
+                BudgetType.OneTime -> dateStart.value
             }
             val endValue = when (value) {
                 BudgetType.Weekly -> min(max(1, dateEnd.value), 7)
                 BudgetType.Monthly -> min(max(1, dateEnd.value), 31)
                 BudgetType.Yearly -> min(max(1, dateEnd.value), 12)
+                BudgetType.OneTime -> dateEnd.value
             }
             setDateRange(startValue, endValue)
         }
@@ -146,6 +155,8 @@ class BudgetEditViewModel(
                     "$dateStart - $dateEnd"
                 }
 
+                BudgetType.OneTime -> ""
+
                 else -> { //if (mBudget.getType() == BudgetType.Yearly) {
                     val monthNames = platform.getMonthNames()
                     dateStart = min(max(1, dateStart), 12)
@@ -159,6 +170,24 @@ class BudgetEditViewModel(
         savedStateHandle["date-start"] = start
         savedStateHandle["date-end"] = end
     }
+
+    // One-time budget period, end date is inclusive
+    val periodStart = savedStateHandle.getStateFlow("period-start", today().toString())
+        .map { LocalDate.parse(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, today())
+    val periodEnd = savedStateHandle.getStateFlow("period-end", today().toString())
+        .map { LocalDate.parse(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, today())
+
+    fun setPeriodStart(value: LocalDate) {
+        savedStateHandle["period-start"] = value.toString()
+    }
+
+    fun setPeriodEnd(value: LocalDate) {
+        savedStateHandle["period-end"] = value.toString()
+    }
+
+    private fun today() = currentLocalDateTime().date
 
     // Projects
     val projectsText = combine(
@@ -296,11 +325,17 @@ class BudgetEditViewModel(
     val saveError = _saveErrorChannel.receiveAsFlow()
 
     fun save(onSave: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {
+        val isOneTime = savedStateHandle.get<String>("type") == BudgetType.OneTime.name
         if (name.value.isEmpty()) {
             _saveErrorChannel.send(BudgetEditError.EmptyName)
             return@launch
-        } else if (savedStateHandle.get<String>("categories")?.isEmpty() != false) {
+        } else if (!isOneTime && savedStateHandle.get<String>("categories")?.isEmpty() != false) {
             _saveErrorChannel.send(BudgetEditError.NoCategories)
+            return@launch
+        } else if (isOneTime && (periodEnd.value < periodStart.value
+                    || (isNewBudget.value && periodEnd.value < today()))
+        ) {
+            _saveErrorChannel.send(BudgetEditError.InvalidPeriod)
             return@launch
         }
 //        _saveErrorChannel.send(BudgetEditError.NoError)
@@ -314,13 +349,22 @@ class BudgetEditViewModel(
         }
 
         budget.name = savedStateHandle["name"]!!
+        val startDate: Int? = if (isOneTime) null else savedStateHandle["date-start"]
+        val endDate: Int? = if (isOneTime) null else savedStateHandle["date-end"]
+        val periodStart = if (isOneTime) this@BudgetEditViewModel.periodStart.value.atTime(0, 0) else null
+        val periodEnd =
+            if (isOneTime) this@BudgetEditViewModel.periodEnd.value.plus(1, DateTimeUnit.DAY).atTime(0, 0) else null
         needsUpdate = budget.type.name != savedStateHandle.get<String>("type")!!
-                || budget.startDate != savedStateHandle["date-start"]
-                || budget.endDate != savedStateHandle["date-end"]
+                || budget.startDate != startDate
+                || budget.endDate != endDate
+                || budget.periodStart != periodStart
+                || budget.periodEnd != periodEnd
         budget.type = BudgetType.valueOf(savedStateHandle.get<String>("type")!!)
         budget.limit = savedStateHandle.get<String>("limit")!!.convertToBigDecimal()
-        budget.startDate = savedStateHandle["date-start"]
-        budget.endDate = savedStateHandle["date-end"]
+        budget.startDate = startDate
+        budget.endDate = endDate
+        budget.periodStart = periodStart
+        budget.periodEnd = periodEnd
 
         val shouldCreateBudget = budget.id.isEmpty()
         if (shouldCreateBudget) {
@@ -536,6 +580,8 @@ class BudgetEditViewModel(
                         if (budget.startDate != null && budget.endDate != null)
                             setDateRange(budget.startDate!!, budget.endDate!!)
                         setType(budget.type)
+                        budget.periodStart?.let { setPeriodStart(it.date) }
+                        budget.periodEnd?.let { setPeriodEnd(it.date.minus(1, DateTimeUnit.DAY)) }
                         setLimit(budget.limit)
 
                         setSelectedCategories(

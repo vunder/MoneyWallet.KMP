@@ -4,4 +4,5 @@ sealed class BudgetEditError {
     data object NoError : BudgetEditError()
     data object EmptyName : BudgetEditError()
     data object NoCategories : BudgetEditError()
+    data object InvalidPeriod : BudgetEditError()
 }

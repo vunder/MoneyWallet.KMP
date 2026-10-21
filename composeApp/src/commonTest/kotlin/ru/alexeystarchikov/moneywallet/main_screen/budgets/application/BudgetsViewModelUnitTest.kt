@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -10,23 +12,29 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Budget
+import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
@@ -120,5 +128,46 @@ class BudgetsViewModelUnitTest {
         sut.applyOrder(order).join()
 
         verifySuspend { applicationPreferenceAccessorMock.setBudgetsOrder(order) }
+    }
+
+    @Test
+    fun `completed one-time budgets should be listed separately and upcoming marked`() = runTest {
+        val now = currentLocalDateTime()
+        val monthly = Budget(id = Uuid.new(), name = "Food", balance = BigDecimal.ZERO, lastUpdate = now)
+        val upcoming = Budget(
+            id = Uuid.new(),
+            name = "Trip",
+            type = BudgetType.OneTime,
+            balance = BigDecimal.ZERO,
+            lastUpdate = now,
+            periodStart = LocalDateTime(2099, 5, 1, 0, 0),
+            periodEnd = LocalDateTime(2099, 5, 11, 0, 0)
+        )
+        val olderCompleted = upcoming.copy(
+            id = Uuid.new(),
+            name = "Old trip",
+            periodStart = LocalDateTime(2019, 5, 1, 0, 0),
+            periodEnd = LocalDateTime(2019, 5, 11, 0, 0)
+        )
+        val completed = upcoming.copy(
+            id = Uuid.new(),
+            name = "Past trip",
+            periodStart = LocalDateTime(2020, 5, 1, 0, 0),
+            periodEnd = LocalDateTime(2020, 5, 11, 0, 0)
+        )
+        every { budgetDaoMock.allObservable } returns flowOf(listOf(monthly, olderCompleted, upcoming, completed))
+        val viewModel = BudgetsViewModel(
+            databaseMock,
+            applicationPreferenceAccessorMock,
+            mock(MockMode.autofill),
+            transactionPreferenceAccessorMock
+        )
+
+        val active = viewModel.budgets.filter { it.isNotEmpty() }.first()
+        val completedList = viewModel.completedBudgets.filter { it.isNotEmpty() }.first()
+
+        assertEquals(listOf(monthly.id, upcoming.id), active.map { it.id })
+        assertEquals(listOf(false, true), active.map { it.isUpcoming })
+        assertEquals(listOf(completed.id, olderCompleted.id), completedList.map { it.id })
     }
 }

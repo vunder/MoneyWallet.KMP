@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.projection.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -13,7 +14,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import ru.alexeystarchikov.moneywallet.NumberFormatter
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -89,142 +89,106 @@ class ProjectionViewModelUnitTest {
         }
     }
 
+    private val accountId = Uuid.random()
+    private val currency = Currency(
+        id = Uuid.random(),
+        name = "Dollar",
+        isoCode = "USD",
+        suffix = "$",
+        isPrefix = true,
+        digits = 2,
+        isMain = true
+    )
+
+    private fun schedule(nextPayDate: LocalDateTime) = ScheduleDetails(
+        transaction = ScheduledTransaction(
+            id = Uuid.random(),
+            accountId = accountId,
+            amount = BigDecimal.fromInt(100),
+            type = ScheduleType.Once,
+            date = nextPayDate,
+            nextPayDate = nextPayDate
+        ),
+        accountName = "Cash",
+        currencyID = currency.id,
+        currency = currency,
+        tags = emptyList()
+    )
+
+    private fun createViewModel(
+        schedules: List<ScheduleDetails>,
+        budgets: List<Budget>,
+        today: LocalDate = LocalDate(2026, 4, 1)
+    ): ProjectionViewModel {
+        val projectionDao = mock<ScheduledTransactionDao>(MockMode.autofill) {
+            every { getProjectionFlow() } returns flowOf(schedules)
+        }
+        val budgetDaoMock = mock<BudgetDao>(MockMode.autofill) {
+            every { allObservable } returns flowOf(budgets)
+        }
+        val currencyDaoMock = mock<CurrencyDao>(MockMode.autofill) {
+            everySuspend { getForAccount(accountId) } returns currency
+        }
+        val currencyRateDaoMock = mock<CurrencyRateDao>(MockMode.autofill) {
+            everySuspend { getRateForCurrency(any()) } returns 1.0
+        }
+        val transactionDaoMock = mock<TransactionDao>(MockMode.autofill) {
+            everySuspend { sumTransactions(any()) } returns BigDecimal.ZERO
+        }
+        val currencyRepoMock = mock<CurrencyRepository>(MockMode.autofill) {
+            every { mainCurrency } returns MutableSharedFlow<Currency>(replay = 1).apply {
+                tryEmit(currency)
+            }
+        }
+        val database = mock<IMoneyWalletDatabase>(MockMode.autofill) {
+            every { scheduledTransactionDao } returns projectionDao
+            every { budgetDao } returns budgetDaoMock
+            every { currencyDao } returns currencyDaoMock
+            every { currencyRateDao } returns currencyRateDaoMock
+            every { transactionDao } returns transactionDaoMock
+            every { currencyRepo } returns currencyRepoMock
+        }
+
+        val preferences = mock<TransactionPreferenceAccessor>(MockMode.autofill) {
+            every { dateFormatFlow } returns flowOf("dd.MM.yyyy")
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
+        val memoProcessor = mock<MemoProcessor>(MockMode.autofill) {
+            everySuspend { processTemplates(any(), any()) } returns null
+        }
+        val platform = mock<Platform> {
+            every { getMonthNames() } returns listOf(
+                "January", "February", "March", "April", "May", "June", "July",
+                "August", "September", "October", "November", "December"
+            )
+            every { formatNumber(any<Double>(), any()) } calls { it.arg<Double>(0).toInt().toString() }
+        }
+        val timeService = mock<TimeService>(MockMode.autofill) {
+            every { getLocalDate() } returns today
+        }
+
+        return ProjectionViewModel(
+            database = database,
+            transactionPreferenceAccessor = preferences,
+            memoProcessor = memoProcessor,
+            platform = platform,
+            timeService = timeService
+        )
+    }
+
     @Test
     fun `uiState should include per-budget contributions and add budgets to group amount`() =
         runTest {
-            val accountId = Uuid.random()
-            val currency = Currency(
-                id = Uuid.random(),
-                name = "Dollar",
-                isoCode = "USD",
-                suffix = "$",
-                isPrefix = true,
-                digits = 2,
-                isMain = true
-            )
-
-            val projectionSchedule = ScheduleDetails(
-                transaction = ScheduledTransaction(
-                    id = Uuid.random(),
-                    accountId = accountId,
-                    amount = BigDecimal.fromInt(100),
-                    type = ScheduleType.Once,
-                    date = LocalDateTime(2026, 4, 15, 0, 0),
-                    nextPayDate = LocalDateTime(2026, 4, 15, 0, 0)
-                ),
-                accountName = "Cash",
-                currencyID = currency.id,
-                currency = currency,
-                tags = emptyList()
-            )
             val budgets = listOf(
                 Budget(name = "Food", type = BudgetType.Monthly, limit = BigDecimal.fromInt(50)),
                 Budget(name = "Travel", type = BudgetType.Yearly, limit = BigDecimal.fromInt(120)),
                 Budget(name = "Snacks", type = BudgetType.Weekly, limit = BigDecimal.fromInt(10))
             )
 
-            val projectionDao = mock<ScheduledTransactionDao>(MockMode.autofill) {
-                every { getProjectionFlow() } returns flowOf(listOf(projectionSchedule))
-            }
-            val budgetDaoMock = mock<BudgetDao>(MockMode.autofill) {
-                every { allObservable } returns flowOf(budgets)
-            }
-            val currencyDaoMock = mock<CurrencyDao>(MockMode.autofill) {
-                everySuspend { getForAccount(accountId) } returns currency
-            }
-            val currencyRateDaoMock = mock<CurrencyRateDao>(MockMode.autofill) {
-                everySuspend { getRateForCurrency(any()) } returns 1.0
-            }
-            val transactionDaoMock = mock<TransactionDao>(MockMode.autofill) {
-                everySuspend { sumTransactions(any()) } returns BigDecimal.ZERO
-            }
-            val currencyRepoMock = mock<CurrencyRepository>(MockMode.autofill) {
-                every { mainCurrency } returns MutableSharedFlow<Currency>(replay = 1).apply {
-                    tryEmit(currency)
-                }
-            }
-            val database = mock<IMoneyWalletDatabase>(MockMode.autofill) {
-                every { scheduledTransactionDao } returns projectionDao
-                every { budgetDao } returns budgetDaoMock
-                every { currencyDao } returns currencyDaoMock
-                every { currencyRateDao } returns currencyRateDaoMock
-                every { transactionDao } returns transactionDaoMock
-                every { currencyRepo } returns currencyRepoMock
-            }
-
-            val preferences = mock<TransactionPreferenceAccessor>(MockMode.autofill) {
-                every { dateFormatFlow } returns flowOf("dd.MM.yyyy")
-                every { preserveDecimalsFlow } returns flowOf(false)
-            }
-            val memoProcessor = mock<MemoProcessor>(MockMode.autofill) {
-                everySuspend { processTemplates(any(), any()) } returns null
-            }
-            val platform = object : Platform {
-                override val name = "test"
-                override val deviceName = "test"
-                override val platform = "test"
-                override val language = "en"
-                override val country = "US"
-                override fun getShortWeekNames(): List<String> = emptyList()
-                override fun getWeekNames(): List<String> = emptyList()
-                override fun getShortMonthNames(): List<String> = emptyList()
-                override fun getMonthNames(): List<String> = listOf(
-                    "January",
-                    "February",
-                    "March",
-                    "April",
-                    "May",
-                    "June",
-                    "July",
-                    "August",
-                    "September",
-                    "October",
-                    "November",
-                    "December"
-                )
-
-                override val decimalSeparator = "."
-                override val groupingSeparator = " "
-                override val shortDateFormat = "dd.MM.yyyy"
-                override val shortTimeFormat = "HH:mm"
-                override val firstDayOfWeek = 1
-                override fun getFirstDayOfWeek(locale: String): Int = 1
-                override val timeZoneSeconds = 0
-
-                override fun formatNumber(value: Float, digits: Int?): String =
-                    value.toInt().toString()
-
-                override fun formatNumber(value: Double, digits: Int?): String =
-                    value.toInt().toString()
-
-                override fun formatNumber(
-                    value: Double,
-                    decimalSeparator: Char,
-                    groupingSeparator: Char
-                ): String =
-                    value.toInt().toString()
-
-                override fun getNumberFormatter(
-                    decimalSeparator: Char,
-                    groupingSeparator: Char
-                ): NumberFormatter =
-                    object : NumberFormatter {
-                        override fun format(value: Double): String = value.toInt().toString()
-                    }
-            }
-            val timeService = mock<TimeService>(MockMode.autofill) {
-                every { getLocalDate() } returns LocalDate(2026, 4, 1)
-            }
-
-            val projectionViewModel = ProjectionViewModel(
-                database = database,
-                transactionPreferenceAccessor = preferences,
-                memoProcessor = memoProcessor,
-                platform = platform,
-                timeService = timeService
-            )
-
-            val result = projectionViewModel.uiState.first()
+            val result = createViewModel(
+                listOf(schedule(LocalDateTime(2026, 4, 15, 0, 0))),
+                budgets
+            ).uiState.first()
             val projectionGroup = result.second.first().first
 
             assertEquals("$210", projectionGroup.amount)
@@ -246,4 +210,68 @@ class ProjectionViewModelUnitTest {
             assertEquals("$50", weekly.amount)
             assertEquals("$10", weekly.limitAmount)
         }
+
+    @Test
+    fun `uiState should include budget-only groups for months without scheduled transactions`() =
+        runTest {
+            val budgets = listOf(
+                Budget(name = "Food", type = BudgetType.Monthly, limit = BigDecimal.fromInt(50))
+            )
+
+            val result = createViewModel(emptyList(), budgets).uiState.first()
+
+            assertEquals(
+                listOf(
+                    "April 2026",
+                    "May 2026",
+                    "June 2026",
+                    "July 2026",
+                    "August 2026",
+                    "September 2026"
+                ),
+                result.second.map { it.first.monthTitle }
+            )
+            result.second.forEach { (group, transactions) ->
+                assertEquals("$50", group.budgetAmount)
+                assertEquals("$50", group.amount)
+                assertEquals(emptyList(), transactions)
+            }
+        }
+
+    @Test
+    fun `uiState should merge scheduled months with budget-only months in date order`() =
+        runTest {
+            val budgets = listOf(
+                Budget(name = "Food", type = BudgetType.Monthly, limit = BigDecimal.fromInt(50))
+            )
+
+            val result = createViewModel(
+                listOf(schedule(LocalDateTime(2026, 6, 10, 0, 0))),
+                budgets
+            ).uiState.first()
+
+            assertEquals(6, result.second.size)
+            assertEquals(listOf(0, 0, 1, 0, 0, 0), result.second.map { it.second.size })
+            assertEquals("June 2026", result.second[2].first.monthTitle)
+            assertEquals("$150", result.second[2].first.amount)
+        }
+
+    @Test
+    fun `uiState should skip months with zero budget amount and no scheduled transactions`() =
+        runTest {
+            val budgets = listOf(
+                Budget(name = "Empty", type = BudgetType.Monthly, limit = BigDecimal.ZERO)
+            )
+
+            val result = createViewModel(emptyList(), budgets).uiState.first()
+
+            assertEquals(emptyList(), result.second)
+        }
+
+    @Test
+    fun `uiState should be empty without budgets and scheduled transactions`() = runTest {
+        val result = createViewModel(emptyList(), emptyList()).uiState.first()
+
+        assertEquals(emptyList(), result.second)
+    }
 }

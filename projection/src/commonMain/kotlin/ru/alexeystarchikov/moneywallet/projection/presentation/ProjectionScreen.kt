@@ -26,6 +26,7 @@ import moneywallet.projection.generated.resources.projection_budgets
 import moneywallet.projection.generated.resources.projection_budget_type_monthly
 import moneywallet.projection.generated.resources.projection_budget_type_weekly
 import moneywallet.projection.generated.resources.projection_budget_type_yearly
+import moneywallet.projection.generated.resources.projection_budget_type_one_time
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -170,4 +171,5 @@ private fun budgetTypeLabel(type: BudgetType): String = when (type) {
     BudgetType.Weekly -> stringResource(Res.string.projection_budget_type_weekly)
     BudgetType.Monthly -> stringResource(Res.string.projection_budget_type_monthly)
     BudgetType.Yearly -> stringResource(Res.string.projection_budget_type_yearly)
+    BudgetType.OneTime -> stringResource(Res.string.projection_budget_type_one_time)
 }

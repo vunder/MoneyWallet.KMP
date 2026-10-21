@@ -96,6 +96,9 @@ fun BudgetEditScreen(
         }
         val tags by viewModel.tags.collectAsState(initial = persistentListOf())
         val allTags by viewModel.allTags.collectAsState(initial = persistentListOf())
+        val isNewBudget by viewModel.isNewBudget.collectAsState()
+        val periodStart by viewModel.periodStart.collectAsState()
+        val periodEnd by viewModel.periodEnd.collectAsState()
 
         BudgetEditContent(
             modifier = Modifier
@@ -120,7 +123,12 @@ fun BudgetEditScreen(
             tags = tags,
             allTags = allTags,
             onAddTag = viewModel::addTag,
-            onRemoveTag = viewModel::removeTag
+            onRemoveTag = viewModel::removeTag,
+            isTypeEditable = isNewBudget,
+            periodStart = periodStart,
+            periodEnd = periodEnd,
+            onPeriodStartChanged = viewModel::setPeriodStart,
+            onPeriodEndChanged = viewModel::setPeriodEnd
         )
     }
 }

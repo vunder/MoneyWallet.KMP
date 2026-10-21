@@ -46,5 +46,13 @@ data class Budget(
     var startDate: Int? = null,
 
     @ColumnInfo(name = "EndDate")
-    var endDate: Int? = null
+    var endDate: Int? = null,
+
+    /** Start of [BudgetType.OneTime] budget period (inclusive) */
+    @ColumnInfo(name = "PeriodStart")
+    var periodStart: LocalDateTime? = null,
+
+    /** End of [BudgetType.OneTime] budget period (exclusive, start of the day after the last day) */
+    @ColumnInfo(name = "PeriodEnd")
+    var periodEnd: LocalDateTime? = null
 ) : SyncModel()

@@ -52,7 +52,13 @@ data class HistoryBudget(
     val startDate: Int? = null,
 
     @ColumnInfo(name = "EndDate")
-    val endDate: Int? = null
+    val endDate: Int? = null,
+
+    @ColumnInfo(name = "PeriodStart")
+    val periodStart: LocalDateTime? = null,
+
+    @ColumnInfo(name = "PeriodEnd")
+    val periodEnd: LocalDateTime? = null
 ) : SyncModel() {
     companion object {
         fun budgetCreated(budget: Budget, now: LocalDateTime = currentLocalDateTime()) = HistoryBudget(
@@ -64,7 +70,9 @@ data class HistoryBudget(
             type = budget.type,
             limit = budget.limit,
             startDate = budget.startDate,
-            endDate = budget.endDate
+            endDate = budget.endDate,
+            periodStart = budget.periodStart,
+            periodEnd = budget.periodEnd
         )
 
         fun budgetUpdated(budget: Budget, now: LocalDateTime = currentLocalDateTime()) = HistoryBudget(
@@ -76,7 +84,9 @@ data class HistoryBudget(
             type = budget.type,
             limit = budget.limit,
             startDate = budget.startDate,
-            endDate = budget.endDate
+            endDate = budget.endDate,
+            periodStart = budget.periodStart,
+            periodEnd = budget.periodEnd
         )
 
         fun budgetDeleted(budget: Budget, now: LocalDateTime = currentLocalDateTime()) = HistoryBudget(
@@ -88,7 +98,9 @@ data class HistoryBudget(
             type = budget.type,
             limit = budget.limit,
             startDate = budget.startDate,
-            endDate = budget.endDate
+            endDate = budget.endDate,
+            periodStart = budget.periodStart,
+            periodEnd = budget.periodEnd
         )
     }
 }

@@ -38,6 +38,7 @@ fun BudgetListScreen(
     onCloseMenu: () -> Unit
 ) {
     val budgets by viewModel.budgets.collectAsState()
+    val completedBudgets by viewModel.completedBudgets.collectAsState()
     var isReordering by remember { mutableStateOf(false) }
 
     additionalActions[3] = {
@@ -80,7 +81,8 @@ fun BudgetListScreen(
                 .fillMaxSize(),
             budgets,
             onItemClick = { onDetails(it.id) },
-            onItemLongClick = { contextMenuBudget = it }
+            onItemLongClick = { contextMenuBudget = it },
+            completedBudgets = completedBudgets
         )
 
         if (contextMenuBudget != null) {

@@ -21,7 +21,9 @@ import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_accounts
 import moneywallet.composeapp.generated.resources.budget_accounts_any
+import kotlinx.datetime.LocalDate
 import moneywallet.composeapp.generated.resources.budget_categories
+import moneywallet.composeapp.generated.resources.budget_categories_all_expenses
 import moneywallet.composeapp.generated.resources.budget_categories_empty_title
 import moneywallet.composeapp.generated.resources.budget_date_range
 import moneywallet.composeapp.generated.resources.budget_limit
@@ -60,7 +62,12 @@ fun BudgetEditContent(
     tags: ImmutableList<String>,
     allTags: ImmutableList<String>,
     onAddTag: (String) -> Unit,
-    onRemoveTag: (String) -> Unit
+    onRemoveTag: (String) -> Unit,
+    isTypeEditable: Boolean = true,
+    periodStart: LocalDate = LocalDate(2000, 1, 1),
+    periodEnd: LocalDate = LocalDate(2000, 1, 1),
+    onPeriodStartChanged: (LocalDate) -> Unit = {},
+    onPeriodEndChanged: (LocalDate) -> Unit = {}
 ) {
     val scrollState = rememberScrollState()
     Column(
@@ -84,7 +91,8 @@ fun BudgetEditContent(
 
         BudgetTypeSelector(
             type,
-            onTypeChanged
+            onTypeChanged,
+            enabled = isTypeEditable
         )
 
         Spacer(Modifier.size(8.dp))
@@ -109,7 +117,14 @@ fun BudgetEditContent(
         )
         ElevatedButton(onClick = onCategoriesClick) {
             Text(
-                text = categories.ifEmpty { stringResource(Res.string.budget_categories_empty_title) },
+                text = categories.ifEmpty {
+                    stringResource(
+                        if (type == BudgetType.OneTime)
+                            Res.string.budget_categories_all_expenses
+                        else
+                            Res.string.budget_categories_empty_title
+                    )
+                },
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
                 maxLines = 1,
@@ -120,16 +135,25 @@ fun BudgetEditContent(
 
         Spacer(Modifier.size(8.dp))
 
-        Text(
-            text = stringResource(Res.string.budget_date_range),
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        ElevatedButton(onClick = onDateRangeClick) {
-            Text(
-                text = dateRange,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth()
+        if (type == BudgetType.OneTime) {
+            BudgetPeriodSelector(
+                start = periodStart,
+                end = periodEnd,
+                onStartChanged = onPeriodStartChanged,
+                onEndChanged = onPeriodEndChanged
             )
+        } else {
+            Text(
+                text = stringResource(Res.string.budget_date_range),
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            ElevatedButton(onClick = onDateRangeClick) {
+                Text(
+                    text = dateRange,
+                    textAlign = TextAlign.Start,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            }
         }
 
         Spacer(Modifier.size(8.dp))

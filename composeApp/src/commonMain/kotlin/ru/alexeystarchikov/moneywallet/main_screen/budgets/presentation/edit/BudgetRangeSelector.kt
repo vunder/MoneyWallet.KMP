@@ -35,7 +35,8 @@ fun BudgetRangeSelector(
     val range = remember(type) {
         when (type) {
             BudgetType.Weekly -> 1..7
-            BudgetType.Monthly -> 1..31
+            // One-time budget uses dates instead of the range, so this selector is not shown for it
+            BudgetType.Monthly, BudgetType.OneTime -> 1..31
             BudgetType.Yearly -> 1..12
         }
     }
@@ -43,7 +44,7 @@ fun BudgetRangeSelector(
     val labels = remember(type) {
         when (type) {
             BudgetType.Weekly -> currentPlatform.getWeekNames()
-            BudgetType.Monthly -> (1..31).map { it.toString() }
+            BudgetType.Monthly, BudgetType.OneTime -> (1..31).map { it.toString() }
             BudgetType.Yearly -> currentPlatform.getMonthNames()
         }
     }

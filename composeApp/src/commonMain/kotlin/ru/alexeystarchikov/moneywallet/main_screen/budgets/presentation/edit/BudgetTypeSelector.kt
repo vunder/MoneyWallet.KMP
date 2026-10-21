@@ -25,6 +25,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_arrow_drop_down_24
 import moneywallet.composeapp.generated.resources.budget_type
 import moneywallet.composeapp.generated.resources.budget_type_monthly
+import moneywallet.composeapp.generated.resources.budget_type_one_time
 import moneywallet.composeapp.generated.resources.budget_type_weekly
 import moneywallet.composeapp.generated.resources.budget_type_yearly
 import org.jetbrains.compose.resources.painterResource
@@ -35,15 +36,17 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 fun BudgetTypeSelector(
     type: BudgetType,
-    onChange: (BudgetType) -> Unit
+    onChange: (BudgetType) -> Unit,
+    enabled: Boolean = true
 ) {
     var dropDownMenu by remember { mutableStateOf(false) }
     val items = mapOf(
         BudgetType.Weekly to stringResource(Res.string.budget_type_weekly),
         BudgetType.Monthly to stringResource(Res.string.budget_type_monthly),
-        BudgetType.Yearly to stringResource(Res.string.budget_type_yearly)
+        BudgetType.Yearly to stringResource(Res.string.budget_type_yearly),
+        BudgetType.OneTime to stringResource(Res.string.budget_type_one_time)
     )
-    Column(modifier = Modifier.clickable { dropDownMenu = true }) {
+    Column(modifier = Modifier.clickable(enabled = enabled) { dropDownMenu = true }) {
         Text(
             stringResource(Res.string.budget_type),
             color = MaterialTheme.colorScheme.onSurface

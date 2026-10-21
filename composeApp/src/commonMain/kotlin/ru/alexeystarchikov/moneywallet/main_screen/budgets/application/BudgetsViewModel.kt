@@ -68,6 +68,13 @@ class BudgetsViewModel(
     private val yearlyDateFormat = LocalDateTime.Format {
         monthName(MonthNames(currentPlatform.getMonthNames()))
     }
+    private val oneTimeDateFormat = LocalDateTime.Format {
+        day()
+        char('.')
+        monthNumber()
+        char('.')
+        year()
+    }
 
     private val _tableNotification = MutableStateFlow(0)
     private val triggerFlow = merge(flowOf(1), _tableNotification)
@@ -80,7 +87,7 @@ class BudgetsViewModel(
     ) { budgets, currency, preserveDecimals ->
         val today = currentLocalDateTime().date.atTime(0, 0)
         budgets.map { budget ->
-            val helper = BudgetTypeHelper(budget.type, budget.startDate, budget.endDate)
+            val helper = BudgetTypeHelper(budget)
             // Updating if
             //  - no balance value
             //  - last time update is not in the interval of the budget
@@ -97,6 +104,7 @@ class BudgetsViewModel(
                 BudgetType.Weekly -> weeklyDateFormat
                 BudgetType.Monthly -> monthlyDateFormat
                 BudgetType.Yearly -> yearlyDateFormat
+                BudgetType.OneTime -> oneTimeDateFormat
             }
             val text =
                 "${dateFormat.format(helper.dateStart)} - ${dateFormat.format(helper.budgetDateEnd)}"
@@ -118,7 +126,10 @@ class BudgetsViewModel(
                 limit = budget.limit,
                 limitText = budget.limit.formatWith(platform, currency, preserveDecimals),
                 balance = budget.balance!!,
-                balanceText = budget.balance.formatWith(platform, currency, preserveDecimals)
+                balanceText = budget.balance.formatWith(platform, currency, preserveDecimals),
+                isUpcoming = budget.type == BudgetType.OneTime && today < helper.dateStart,
+                isCompleted = budget.type == BudgetType.OneTime && today >= helper.dateEnd,
+                periodEnd = helper.dateEnd
             )
         }
     }
@@ -146,7 +157,15 @@ class BudgetsViewModel(
         }
 
     val budgets = _budgetsFlow
-        .map { it.toImmutableList() }
+        .map { list -> list.filter { !it.isCompleted }.toImmutableList() }
+        .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
+
+    val completedBudgets = _budgetsFlow
+        .map { list ->
+            list.filter { it.isCompleted }
+                .sortedByDescending { it.periodEnd }
+                .toImmutableList()
+        }
         .stateIn(viewModelScope, SharingStarted.Lazily, persistentListOf())
 
     fun delete(budgetId: Uuid, onDelete: () -> Unit) = viewModelScope.launch(Dispatchers.IO) {

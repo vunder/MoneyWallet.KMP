@@ -128,7 +128,7 @@ class AccountProjectionViewModel(
                 }
             }
         }
-        list.sortedBy { it.transaction.date }
+        list.sortedBy { it.transaction.date } to months
     }
 
     private val _currency =
@@ -148,7 +148,7 @@ class AccountProjectionViewModel(
                 .flatMapLatest { database.budgetDao.getProjectionBudgetsForAccount(it) },
             _currency,
             transactionPreferenceAccessor.preserveDecimalsFlow
-        ) { accountId, list, budgets, currency, preserveDecimals ->
+        ) { accountId, (list, monthsCount), budgets, currency, preserveDecimals ->
             val data = list.map {
                 ProjectionModel.ProjectionData(
                     it.transaction.date,
@@ -196,18 +196,30 @@ class AccountProjectionViewModel(
             val hasMemoField = fields.contains(TransactionTemplateFields.Memo)
             val hasTagsField = fields.contains(TransactionTemplateFields.Tags)
 
+            val currentDate = timeService.getLocalDate()
+            // Months without scheduled items still get a group when budgets contribute to them
+            val months = if (budgets.isEmpty())
+                groups.keys
+            else
+                (groups.keys + ProjectionBudgetCalculator.getProjectionMonths(currentDate, monthsCount)).sorted()
+            if (months.isEmpty())
+                return@combine persistentListOf()
+
             var prevDate = groups.keys.minOrNull()?.atTime(0, 0)
-                ?: return@combine persistentListOf()
+                ?: currentDate.plus(1, DateTimeUnit.DAY).atTime(0, 0)
             var accountBalance = database.accountDao.getBalanceBeforeDate(accountId, prevDate)
 
-            val projection = groups.map {
-                val groupDate = it.key.atTime(0, 0)
+            val projection = months.mapNotNull { month ->
+                val groupDate = month.atTime(0, 0)
                 val monthBudgetBreakdown = ProjectionBudgetCalculator.getMonthlyBudgetBreakdown(
                     budgets = budgets,
                     monthDate = groupDate,
-                    currentDate = timeService.getLocalDate()
+                    currentDate = currentDate
                 )
                 val monthBudgetAmount = monthBudgetBreakdown.sumBigDecimal { x -> x.amount }
+                val monthItems = groups[month].orEmpty()
+                if (monthItems.isEmpty() && monthBudgetAmount.isZero())
+                    return@mapNotNull null
                 val budgetContributions = monthBudgetBreakdown.map { budget ->
                     ProjectionBudgetContribution(
                         name = budget.name,
@@ -220,7 +232,7 @@ class AccountProjectionViewModel(
                     )
                 }
 
-                val groupItems = it.value
+                val groupItems = monthItems
                     .map { item ->
                         val itemAccountBalanceDifference =
                             database.accountDao.getBalanceBetweenDates(
@@ -284,9 +296,9 @@ class AccountProjectionViewModel(
                     }
                     .toImmutableList()
 
-                val groupAmount = it.value.sumBigDecimal { x -> x.amount }
+                val groupAmount = monthItems.sumBigDecimal { x -> x.amount }
                 val groupHeader = ProjectionModel.ProjectionHeader(
-                    dateFormatter.format(it.key),
+                    dateFormatter.format(month),
                     groupAmount
                         .add(monthBudgetAmount)
                         .formatWith(platform, currency, preserveDecimals),
