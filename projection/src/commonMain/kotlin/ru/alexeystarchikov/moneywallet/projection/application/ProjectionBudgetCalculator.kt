@@ -1,8 +1,10 @@
 package ru.alexeystarchikov.moneywallet.projection.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.daysInMonth
@@ -17,6 +19,12 @@ internal object ProjectionBudgetCalculator {
         val amount: BigDecimal,
         val limitAmount: BigDecimal
     )
+
+    /** Month starts covered by a projection of [monthsCount] months beginning with the current one. */
+    fun getProjectionMonths(currentDate: LocalDate, monthsCount: Int): List<LocalDate> {
+        val start = LocalDate(currentDate.year, currentDate.month, 1)
+        return List(monthsCount) { start.plus(it, DateTimeUnit.MONTH) }
+    }
 
     fun getMonthlyBudgetAmount(
         budgets: List<Budget>,

@@ -163,4 +163,14 @@ class ProjectionBudgetCalculatorUnitTest {
 
         assertEquals(BigDecimal.fromInt(30), result)
     }
+
+    @Test
+    fun `projection months should start at current month and cross year boundary`() {
+        val result = ProjectionBudgetCalculator.getProjectionMonths(LocalDate(2026, 11, 21), 3)
+
+        assertEquals(
+            listOf(LocalDate(2026, 11, 1), LocalDate(2026, 12, 1), LocalDate(2027, 1, 1)),
+            result
+        )
+    }
 }

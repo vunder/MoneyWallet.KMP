@@ -92,7 +92,7 @@ class ProjectionViewModel(
                     .plus(monthsCount, DateTimeUnit.MONTH)
                     .atTime(0, 0)
             }
-            expandProjection(items, maxDate) to budgets
+            Triple(expandProjection(items, maxDate), budgets, monthsCount)
         }
 
     private suspend fun expandProjection(
@@ -149,7 +149,8 @@ class ProjectionViewModel(
 
     private suspend fun getProjectedTransactions(
         scheduledTransactions: List<ScheduleDetails>,
-        budgets: List<Budget>
+        budgets: List<Budget>,
+        monthsCount: Int
     ): List<Pair<ProjectionGroup, List<ProjectionTransactionUiModel>>> {
         val dateFormat = transactionPreferenceAccessor.dateFormatFlow.first().let { fmt ->
             LocalDateTime.Format { byUnicodePattern(fmt) }
@@ -169,11 +170,6 @@ class ProjectionViewModel(
                 ""
         }
 
-        val groupingDateFormat = LocalDateTime.Format {
-            monthNumber()
-            year()
-        }
-
         val currencies = mutableMapOf<Uuid, Currency>()
         val rates = mutableMapOf<Uuid, Double>()
         val mainCurrency = database.currencyRepo.mainCurrency.first()
@@ -181,7 +177,7 @@ class ProjectionViewModel(
 
         var prevDate =
             scheduledTransactions.minOfOrNull { it.transaction.nextPayDate }?.date?.atTime(0, 0)
-                ?: LocalDateTime.fromEpochMilliseconds(0)
+                ?: timeService.getLocalDate().plus(1, DateTimeUnit.DAY).atTime(0, 0)
         val balanceQuery = "SELECT total(Amount * (" +
                 SQLQueryHelper.getCurrencyRateStatementForCurrency(
                     "CurrencyCurrencyID",
@@ -205,7 +201,8 @@ class ProjectionViewModel(
                 "LEFT JOIN Account ON Account.ConsiderBalance=1 AND Account.AccountID=`Transaction`.AccountAccountID " +
                 "WHERE `Transaction`.Date>=? AND `Transaction`.Date<?"
 
-        return scheduledTransactions
+        val currentDate = timeService.getLocalDate()
+        val groups = scheduledTransactions
             .onEach { item ->
                 if (!currencies.containsKey(item.transaction.accountId)) {
                     val currency = database.currencyDao.getForAccount(item.transaction.accountId)!!
@@ -217,15 +214,23 @@ class ProjectionViewModel(
                 }
             }
             .sortedBy { it.transaction.nextPayDate }
-            .groupBy { x -> groupingDateFormat.format(x.transaction.nextPayDate) }
-            .map { group ->
-                val currentDate = timeService.getLocalDate()
+            .groupBy { x -> x.transaction.nextPayDate.date.let { LocalDate(it.year, it.month, 1) } }
+        // Months without scheduled items still get a group when budgets contribute to them
+        val months = if (budgets.isEmpty())
+            groups.keys
+        else
+            (groups.keys + ProjectionBudgetCalculator.getProjectionMonths(currentDate, monthsCount)).sorted()
+        return months
+            .mapNotNull { month ->
+                val groupItems = groups[month].orEmpty()
                 val monthBudgetBreakdown = ProjectionBudgetCalculator.getMonthlyBudgetBreakdown(
                     budgets = budgets,
-                    monthDate = group.value[0].transaction.nextPayDate,
+                    monthDate = month.atTime(0, 0),
                     currentDate = currentDate
                 )
                 val monthBudgetAmount = monthBudgetBreakdown.sumBigDecimal { it.amount }
+                if (groupItems.isEmpty() && monthBudgetAmount.isZero())
+                    return@mapNotNull null
                 val budgetContributions = monthBudgetBreakdown.map {
                     ProjectionBudgetContribution(
                         name = it.name,
@@ -237,7 +242,7 @@ class ProjectionViewModel(
                             it.limitAmount.formatWith(platform, mainCurrency, preserveDecimals)
                     )
                 }
-                val projectionTransactions = group.value.map { item ->
+                val projectionTransactions = groupItems.map { item ->
                     val nextDate = item.transaction.date.date.plus(1, DateTimeUnit.DAY).atTime(0, 0)
                     val itemBalanceDifference =
                         database.transactionDao.sumTransactions(RoomRawQuery(balanceBetweenQuery) {
@@ -296,13 +301,13 @@ class ProjectionViewModel(
                         balance = balance.formatWith(platform, mainCurrency, preserveDecimals)
                     )
                 }
-                val groupAmount = group.value.sumBigDecimal {
+                val groupAmount = groupItems.sumBigDecimal {
                     val currency = currencies[it.transaction.accountId]!!
                     val rate = rates[currency.id]!!
                     it.transaction.amount.multiply(BigDecimal.fromDouble(rate))
                 }
                 val projectionGroup = ProjectionGroup(
-                    monthTitle = groupDateFormat.format(group.value[0].transaction.nextPayDate),
+                    monthTitle = groupDateFormat.format(month.atTime(0, 0)),
                     amount = groupAmount
                         .add(monthBudgetAmount)
                         .formatWith(platform, mainCurrency, preserveDecimals),
@@ -316,7 +321,7 @@ class ProjectionViewModel(
     }
 
     val summary = _projectionData
-        .map { (schedules, _) -> getSummary(schedules) }
+        .map { (schedules, _, _) -> getSummary(schedules) }
 
     private suspend fun getSummary(scheduledTransactions: List<ScheduleDetails>): ProjectionSummaryModel {
         val balanceQuery = "SELECT total(Amount * (" +
@@ -365,9 +370,9 @@ class ProjectionViewModel(
     }
 
     val uiState = _projectionData
-        .map { (schedules, budgets) ->
+        .map { (schedules, budgets, monthsCount) ->
             val summary = getSummary(schedules)
-            val projection = getProjectedTransactions(schedules, budgets)
+            val projection = getProjectedTransactions(schedules, budgets, monthsCount)
             summary to projection
         }
 }
