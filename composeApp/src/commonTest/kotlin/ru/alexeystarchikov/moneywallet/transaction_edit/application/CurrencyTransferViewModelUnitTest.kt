@@ -46,7 +46,7 @@ class CurrencyTransferViewModelUnitTest {
 
         platformMock = mock {
             every {
-                formatNumber(any<Double>(), any())
+                formatNumber(any(), any())
             } calls { (number: Double, digits: Int?) -> "$number with $digits" }
             every { decimalSeparator } returns "."
         }
@@ -317,4 +317,87 @@ class CurrencyTransferViewModelUnitTest {
         assertFalse(sut.uiState.first().amountError)
         assertFalse(sut.uiState.first().exchangeRateError)
     }
+
+    private suspend fun initWithCurrencies(
+        sourceIsMain: Boolean,
+        destIsMain: Boolean,
+        sourceAmount: Double
+    ): Pair<String, String> {
+        everySuspend { currencyDaoMock.getForAccount(any()) } sequentiallyReturns listOf(
+            Currency(isoCode = "SRC", digits = 2, isMain = sourceIsMain),
+            Currency(isoCode = "DST", digits = 2, isMain = destIsMain)
+        )
+        sut.init(
+            sourceAmount = BigDecimal.fromDouble(sourceAmount),
+            sourceAccountId = emptyGuid(),
+            destAccountId = emptyGuid(),
+            destAmount = BigDecimal.ONE
+        ).join()
+        val state = sut.uiState.first()
+        return state.currencyCode to state.exchangeCurrencyCode
+    }
+
+    @Test
+    fun `init should show dest to source codes when both currencies are main`() = runTest {
+        assertEquals(
+            "SRC" to "DST",
+            initWithCurrencies(
+                sourceIsMain = true,
+                destIsMain = true,
+                sourceAmount = -10.0
+            )
+        )
+    }
+
+    @Test
+    fun `init should show source to dest codes when source is main and amount is negative`() =
+        runTest {
+            assertEquals(
+                "SRC" to "DST",
+                initWithCurrencies(
+                    sourceIsMain = true,
+                    destIsMain = false,
+                    sourceAmount = -10.0
+                )
+            )
+        }
+
+    @Test
+    fun `init should show dest to source codes when source is main and amount is positive`() =
+        runTest {
+            assertEquals(
+                "DST" to "SRC",
+                initWithCurrencies(
+                    sourceIsMain = true,
+                    destIsMain = false,
+                    sourceAmount = 10.0
+                )
+            )
+        }
+
+    @Test
+    fun `init should show dest to source codes when dest is main and amount is negative`() =
+        runTest {
+            assertEquals(
+                "DST" to "SRC",
+                initWithCurrencies(
+                    sourceIsMain = false,
+                    destIsMain = true,
+                    sourceAmount = -10.0
+                )
+            )
+        }
+
+    @Test
+    fun `init should show source to dest codes when dest is main and amount is positive`() =
+        runTest {
+            assertEquals(
+                "SRC" to "DST",
+                initWithCurrencies(
+                    sourceIsMain = false,
+                    destIsMain = true,
+                    sourceAmount = 10.0
+                )
+            )
+        }
 }

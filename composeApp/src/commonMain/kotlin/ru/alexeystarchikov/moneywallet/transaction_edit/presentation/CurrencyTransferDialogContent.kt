@@ -126,7 +126,7 @@ fun CurrencyTransferDialogContent(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = state.value.exchangeCurrencyCode)
+                    Text(text = state.value.currencyCode)
                     TextField(
                         modifier = Modifier.width(100.dp),
                         value = state.value.sourceAmountText,
@@ -152,7 +152,7 @@ fun CurrencyTransferDialogContent(
                         isError = state.value.amountError,
                         keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
                     )
-                    Text(text = state.value.currencyCode)
+                    Text(text = state.value.exchangeCurrencyCode)
                 }
             }
 

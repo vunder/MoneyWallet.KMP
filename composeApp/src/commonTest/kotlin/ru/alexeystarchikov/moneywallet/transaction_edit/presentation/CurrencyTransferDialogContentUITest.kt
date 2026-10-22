@@ -54,9 +54,9 @@ class CurrencyTransferDialogContentUITest {
         assertEquals(2, usd.size)
 
         // Rate row: 1 EUR = rate USD
-        assertTrue(eur[0].left < usd[0].left)
+        assertTrue(eur[0].left < usd[0].left, "Rate row: 1 EUR = rate USD")
         // Amount row: source amount USD = dest amount EUR
-        assertTrue(usd[1].left < eur[1].left)
+        assertTrue(usd[1].left > eur[1].left, "Amount row: source amount USD = dest amount EUR")
     }
 
     @Test

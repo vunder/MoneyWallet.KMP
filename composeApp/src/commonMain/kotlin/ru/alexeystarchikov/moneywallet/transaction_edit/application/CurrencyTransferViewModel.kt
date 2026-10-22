@@ -72,8 +72,8 @@ class CurrencyTransferViewModel(
         val s: Currency
         val d: Currency
         if (sourceCurrency.isMain || destCurrency.isMain) {
-            s = if (!sourceCurrency.isMain) sourceCurrency else destCurrency
-            d = if (!sourceCurrency.isMain) destCurrency else sourceCurrency
+            s = if (sourceCurrency.isMain && sourceAmount.isNegative || !sourceCurrency.isMain && !sourceAmount.isNegative) sourceCurrency else destCurrency
+            d = if (sourceCurrency.isMain && sourceAmount.isNegative || !sourceCurrency.isMain && !sourceAmount.isNegative) destCurrency else sourceCurrency
             mExchangeRate = BigDecimal.fromDouble(if (!sourceCurrency.isMain) rate1 else rate2)
             mRevertRate = sourceCurrency.isMain
         } else {
@@ -112,9 +112,7 @@ class CurrencyTransferViewModel(
                 destCurrencyTitle = "${destCurrency.name}, ${destCurrency.isoCode}",
                 currencyCode = s.isoCode,
                 exchangeCurrencyCode = d.isoCode,
-
                 sourceAmountText = mSourceAmount!!.abs().toStringExpanded(),
-
                 exchangeRateText = _exchangeRateTextFlow.value,
                 amountText = destinationAmount.abs().toDouble().format(destCurrencyDigits)
             )
