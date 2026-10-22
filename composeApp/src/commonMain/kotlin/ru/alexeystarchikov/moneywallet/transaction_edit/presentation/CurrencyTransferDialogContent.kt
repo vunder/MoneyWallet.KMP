@@ -126,7 +126,7 @@ fun CurrencyTransferDialogContent(
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(text = state.value.currencyCode)
+                    Text(text = state.value.exchangeCurrencyCode)
                     TextField(
                         modifier = Modifier.width(100.dp),
                         value = state.value.sourceAmountText,
@@ -152,7 +152,7 @@ fun CurrencyTransferDialogContent(
                         isError = state.value.amountError,
                         keyboardOptions = KeyboardOptions.Default.copy(keyboardType = KeyboardType.Decimal)
                     )
-                    Text(text = state.value.exchangeCurrencyCode)
+                    Text(text = state.value.currencyCode)
                 }
             }
 
@@ -181,17 +181,15 @@ private fun PreviewCurrencyTransferDialogContent() {
             state = remember {
                 mutableStateOf(
                     CurrencyTransferUiState(
-                        sourceCurrencyTitle = "Currency1",
-                        destCurrencyTitle = "Currency2",
+                        sourceCurrencyTitle = "Currency1 [USD]",
+                        destCurrencyTitle = "Currency2 [EUR]",
                         currencyCode = "EUR",
                         exchangeCurrencyCode = "USD",
-
                         sourceAmountText = "1200",
                         exchangeRateText = "",
                         exchangeRateError = false,
                         amountText = "",
                         amountError = false,
-
                         refreshRateState = RefreshRateState.None
                     )
                 )

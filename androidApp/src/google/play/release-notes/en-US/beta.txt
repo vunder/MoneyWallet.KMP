@@ -1,3 +1,4 @@
+Fixed currency code display in the currency exchange dialog
 One-time budgets: plan a trip or event with its own dates and see them in Projection
 Projection shows budgets for months without scheduled transactions
 Synchronization is now free for everyone

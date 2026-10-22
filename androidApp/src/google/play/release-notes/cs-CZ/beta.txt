@@ -1,3 +1,4 @@
+Opraveno zobrazení kódu měny v dialogu směny měn
 Jednorázové rozpočty: naplánujte cestu nebo akci s vlastními daty a zahrňte je do projekce
 Projekce zobrazuje rozpočty i v měsících bez plánovaných transakcí
 Synchronizace je nyní zdarma pro všechny
