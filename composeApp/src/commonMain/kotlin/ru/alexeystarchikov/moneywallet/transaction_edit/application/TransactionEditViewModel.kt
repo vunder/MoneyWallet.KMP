@@ -47,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.domain.convert
 import ru.alexeystarchikov.moneywallet.domain.toLocationData
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.encodeTags
 import ru.alexeystarchikov.moneywallet.extensions.toLocationData
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -782,7 +783,7 @@ ${item.name}"""
                     savedStateHandle["project"] = null
                     savedStateHandle["category"] = null
                 }
-                savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
+                savedStateHandle["tags"] = database.tagDao.getTags(transaction.id).encodeTags()
                 if (!duplicate) {
                     savedStateHandle["location-data"] =
                         (database.transactionDao.getLocation(transaction.id)
@@ -793,7 +794,7 @@ ${item.name}"""
                         readImages(transaction.id).map { it.convertToString() }
                 }
             } else {
-                savedStateHandle["tags"] = emptyList<String>()
+                savedStateHandle["tags"] = ""
                 savedStateHandle["images"] = emptyList<String>()
             }
         } else {
@@ -856,7 +857,7 @@ ${item.name}"""
                         ),
                         false
                     )
-                    savedStateHandle["tags"] = database.tagDao.getScheduledTags(id)
+                    savedStateHandle["tags"] = database.tagDao.getScheduledTags(id).encodeTags()
 
                     if (scheduledTransaction.otherTransactionId != null) {
                         database.scheduledTransactionDao.getOther(id)?.let { other ->
@@ -888,7 +889,7 @@ ${item.name}"""
                         savedStateHandle["project"] = null
                         savedStateHandle["category"] = null
                     }
-                    savedStateHandle["tags"] = database.tagDao.getScheduledTags(id)
+                    savedStateHandle["tags"] = database.tagDao.getScheduledTags(id).encodeTags()
                 }
         }
 

@@ -1,10 +1,7 @@
-@file:OptIn(ExperimentalSerializationApi::class)
-
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
-import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
@@ -51,7 +48,7 @@ sealed interface TransactionEditRoutes {
 //        @EncodeDefault(EncodeDefault.Mode.NEVER)
         val editAndExecute: Boolean = false,
 //        @EncodeDefault(EncodeDefault.Mode.NEVER)
-        val tags: List<String> = emptyList(),
+        val tags: String = "",
 //        @EncodeDefault(EncodeDefault.Mode.NEVER)
         val shortcutId: String? = null
     ) : TransactionEditRoutes {

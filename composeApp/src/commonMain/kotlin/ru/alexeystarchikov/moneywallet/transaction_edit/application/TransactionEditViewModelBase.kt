@@ -25,6 +25,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.Amount
@@ -37,6 +38,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.decodeTags
+import ru.alexeystarchikov.moneywallet.extensions.encodeTags
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
@@ -168,10 +171,13 @@ abstract class TransactionEditViewModelBase(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(1000), persistentListOf())
 
-    private val _tags = savedStateHandle.getStateFlow("tags", emptyList<String>())
+    private val _tags = savedStateHandle.getStateFlow("tags", "").map {
+        Log.d("111", "tags=$it")
+        it.decodeTags()
+    }
     val tags = _tags.map { it.toImmutableList() }
     val allTags = database.tagDao.allTagsFlow.map { it.toImmutableList() }
-    protected fun getTags() = savedStateHandle.get<List<String>>("tags") ?: emptyList()
+    protected fun getTags() = savedStateHandle.get<String>("tags")?.decodeTags() ?: emptyList()
 
     val hasChanges = _hasChanges
 
@@ -466,7 +472,7 @@ abstract class TransactionEditViewModelBase(
                     setContact(transaction.contact ?: "")
                 }
                 if (helper.allFields() || helper.tags()) {
-                    savedStateHandle["tags"] = database.tagDao.getTags(transaction.id)
+                    savedStateHandle["tags"] = database.tagDao.getTags(transaction.id).encodeTags()
                 }
                 readTransactionData(transaction.id)
             }
@@ -766,12 +772,12 @@ abstract class TransactionEditViewModelBase(
         protected set
 
     fun addTag(value: String) {
-        savedStateHandle["tags"] = _tags.value + listOf(value)
+        savedStateHandle["tags"] = (getTags() + listOf(value)).encodeTags()
         changed()
     }
 
     fun removeTag(value: String) {
-        savedStateHandle["tags"] = _tags.value - setOf(value)
+        savedStateHandle["tags"] = (getTags() - setOf(value)).encodeTags()
         changed()
     }
 

@@ -19,7 +19,7 @@ import kotlin.time.Clock
 
 class IOSShortcutsProvider : ShortcutsProvider {
     private fun getSystemShortcuts() =
-        (UIApplication.sharedApplication.shortcutItems?.mapNotNull { it as? UIApplicationShortcutItem })
+        (UIApplication.sharedApplication.shortcutItems?.filterIsInstance<UIApplicationShortcutItem>())
             ?: emptyList()
 
     override fun shortcutsSupported(): Boolean = true
@@ -53,7 +53,7 @@ class IOSShortcutsProvider : ShortcutsProvider {
             ?: return null
         val (_, transaction, tags) = unpack(shortcut.userInfo?.map {
             (it.key?.toString() ?: "") to (it.value?.toString() ?: "")
-        }?.toMap() ?: emptyMap())
+        }?.distinct()?.toMap() ?: emptyMap())
         return shortcut.let {
             ShortcutsInfo(
                 id,

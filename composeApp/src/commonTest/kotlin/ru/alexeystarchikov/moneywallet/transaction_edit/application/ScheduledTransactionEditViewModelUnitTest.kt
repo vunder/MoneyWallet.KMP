@@ -555,6 +555,6 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         sut.scheduleRegularTransaction(id)
 
         verifySuspend(VerifyMode.exactly(1)) { tagDaoMock.getTags(id) }
-        assertContentEquals(listOf("1", "4"), savedStateHandle["tags"])
+        assertEquals("1|4", savedStateHandle["tags"])
     }
 }

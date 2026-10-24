@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.SystemContactsProvider
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
+import ru.alexeystarchikov.moneywallet.extensions.encodeTags
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -487,9 +488,9 @@ class ScheduledTransactionEditViewModel(
                 savedStateHandle["project"] = null
                 savedStateHandle["category"] = null
             }
-            savedStateHandle["tags"] = database.tagDao.getScheduledTags(transaction.id)
+            savedStateHandle["tags"] = database.tagDao.getScheduledTags(transaction.id).encodeTags()
         } else {
-            savedStateHandle["tags"] = emptyList<String>()
+            savedStateHandle["tags"] = ""
         }
     }
 
