@@ -58,6 +58,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -355,7 +356,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.amount = BigDecimal.fromDouble(-3.2)
 
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(100.milliseconds)
         }
         assertTrue(_sut.isNegative)
     }
@@ -375,7 +376,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.amount = BigDecimal.fromDouble(40.2)
 
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(100.milliseconds)
         }
         assertFalse(_sut.isNegative)
     }
@@ -387,7 +388,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.amount = BigDecimal.fromDouble(10.2)
 
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(100.milliseconds)
         }
         assertFalse(_sut.isNegative)
     }
@@ -399,7 +400,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.amount = BigDecimal.fromDouble(10.2)
 
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(100.milliseconds)
         }
         assertFalse(_sut.isNegative)
     }
@@ -411,7 +412,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.amount = BigDecimal.ZERO
 
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(100.milliseconds)
         }
         assertTrue(_sut.isNegative)
     }
@@ -423,7 +424,7 @@ abstract class TransactionEditViewModelBaseUnitTest {
         _sut.amount = BigDecimal.ZERO
 
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(100.milliseconds)
         }
         assertFalse(_sut.isNegative)
     }

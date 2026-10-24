@@ -799,8 +799,8 @@ ${item.name}"""
         } else {
             if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
                 savedStateHandle["number"] = getNextNumber(accountId)
-            savedStateHandle["tags"] = emptyList<String>()
-            savedStateHandle["images"] = emptyList<String>()
+//            savedStateHandle["tags"] = emptyList<String>()
+//            savedStateHandle["images"] = emptyList<String>()
         }
     }
 

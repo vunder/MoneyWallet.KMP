@@ -34,6 +34,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() {
@@ -442,7 +443,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 //        kotlinx.coroutines.delay(1000)
 
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(100.milliseconds)
         }
         assertEquals(id1, _sut.account.first().id)
     }
@@ -469,7 +470,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 //        kotlinx.coroutines.delay(1000)
 
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(100.milliseconds)
         }
         assertEquals(Account.UNKNOWN.name, _sut.account.first().name)
     }
