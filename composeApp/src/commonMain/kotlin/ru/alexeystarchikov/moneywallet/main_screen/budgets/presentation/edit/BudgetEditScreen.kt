@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.edit
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -29,7 +28,6 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BudgetEditScreen(
     viewModel: BudgetEditViewModel,

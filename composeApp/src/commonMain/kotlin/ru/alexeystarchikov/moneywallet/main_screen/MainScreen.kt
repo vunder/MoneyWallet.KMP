@@ -9,7 +9,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -85,7 +84,6 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainScreen(
     navController: NavHostController,

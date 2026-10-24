@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.currencies.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,7 +27,6 @@ import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrencyListScreen(
     viewModel: CurrencyListViewModel,

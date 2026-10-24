@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
@@ -13,7 +12,6 @@ import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PreferenceScaffold(
     title: String,

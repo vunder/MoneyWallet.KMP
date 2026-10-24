@@ -5,7 +5,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -57,10 +56,7 @@ import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.time.Instant
 
-@OptIn(
-    ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class,
-    ExperimentalMaterial3Api::class
-)
+@OptIn(ExperimentalKoalaPlotApi::class, FormatStringsInDatetimeFormats::class)
 @Composable
 fun AccountBalanceLineChartView(
     modifier: Modifier,

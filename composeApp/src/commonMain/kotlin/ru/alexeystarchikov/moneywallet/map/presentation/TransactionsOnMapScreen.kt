@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.map.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -38,7 +37,6 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRa
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TransactionsOnMapScreen(
     modifier: Modifier = Modifier,

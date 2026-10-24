@@ -42,7 +42,6 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountGroupEditScreen(
     viewModel: AccountGroupEditViewModel,

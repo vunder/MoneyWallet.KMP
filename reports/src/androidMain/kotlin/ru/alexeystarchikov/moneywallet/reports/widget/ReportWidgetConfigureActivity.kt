@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.datastore.preferences.core.Preferences
+import androidx.fragment.app.FragmentActivity
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.getAppWidgetState
@@ -49,10 +49,9 @@ import moneywallet.reports.generated.resources.reports_group_standard
 import moneywallet.reports.generated.resources.widget_report_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
-import androidx.fragment.app.FragmentActivity
-import ru.alexeystarchikov.moneywallet.reports.R
-import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
+import ru.alexeystarchikov.moneywallet.reports.R
 import ru.alexeystarchikov.moneywallet.reports.application.ReportsViewModel
 import ru.alexeystarchikov.moneywallet.reports.models.ReportPresenter
 import ru.alexeystarchikov.moneywallet.reports.widget.renders.BarChartRenderInterface
@@ -91,7 +90,6 @@ class ReportWidgetConfigureActivity : FragmentActivity() {
         }
     }
 
-    @OptIn(ExperimentalMaterial3Api::class)
     @Composable
     private fun ScreenContent() {
         val viewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = this)

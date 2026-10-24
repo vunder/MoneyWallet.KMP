@@ -4,7 +4,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -58,7 +57,7 @@ private val LOSS_COLOR = Color(0xFF, 0, 0, 0xCF)
 private val PROFIT_COLOR = Color(0, 0x80, 0, 0xCF)
 private val DIFF_COLOR = Color(0, 0, 0xFF, 0xCF)
 
-@OptIn(FormatStringsInDatetimeFormats::class, ExperimentalMaterial3Api::class)
+@OptIn(FormatStringsInDatetimeFormats::class)
 @Composable
 fun ProfitAndLossBarChartView(
     modifier: Modifier,

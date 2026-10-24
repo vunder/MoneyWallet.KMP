@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.calendar.presentation
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.CenterAlignedTopAppBar
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -25,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarToolbar(
     calendarState: CalendarState,

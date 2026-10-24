@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -34,7 +33,6 @@ import androidx.navigation.toRoute
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
-import kotlin.uuid.Uuid
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.baseline_reorder_24
 import moneywallet.reports.generated.resources.prefs_activity_title
@@ -60,8 +58,8 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScre
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
+import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
 fun NavGraphBuilder.reportsNavigation(
     navController: NavController,
     onOpenTransaction: (Uuid) -> Unit

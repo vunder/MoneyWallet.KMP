@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.projection.presentation
 
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -23,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.projection.application.AccountProjectionViewModel
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountProjectionScreen(
     viewModel: AccountProjectionViewModel,
