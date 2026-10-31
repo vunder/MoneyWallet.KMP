@@ -39,7 +39,7 @@ fun ShortcutsPreferencesScreen(
                 Icon(painterResource(Res.drawable.baseline_add_link_24), null)
             }
         }
-    ) { innerPaddings ->
+    ) {
         if (itemToRemove != null) {
             RemoveShortcutDialog(
                 shortcutName = itemToRemove!!.shortText,
@@ -50,7 +50,6 @@ fun ShortcutsPreferencesScreen(
 
         LazyColumn(
             modifier = Modifier
-                .padding(innerPaddings)
                 .fillMaxWidth()
         ) {
             items(items = shortcuts, key = { it.id }) {
