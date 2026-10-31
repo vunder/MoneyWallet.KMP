@@ -46,7 +46,7 @@ buildscript {
         // TODO: Apply conditionally
         if (taskName.contains("huawei", true)) {
             classpath("com.android.tools.build:gradle:9.2.0")
-            classpath("com.huawei.agconnect:agcp:1.9.5.302")
+            classpath("com.huawei.agconnect:agcp:1.9.6.300")
         }
 
 //        classpath(libs.androidx.navigation.safeargs)
