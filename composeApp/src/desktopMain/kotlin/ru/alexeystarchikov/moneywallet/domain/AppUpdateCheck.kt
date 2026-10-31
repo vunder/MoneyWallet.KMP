@@ -5,6 +5,8 @@ import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import me.kosert.flowbus.GlobalBus
+import org.jetbrains.skiko.OS
+import org.jetbrains.skiko.hostOs
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.Log
 
@@ -13,7 +15,7 @@ class AppUpdateCheck(
     private val httpClient: HttpClient
 ) {
     suspend fun checkForUpdate() {
-        if (!connectivity.status().isConnected)
+        if (BuildKonfig.IGNORE_UPDATES || !connectivity.status().isConnected)
             return
 
         var body = ""
@@ -25,8 +27,11 @@ class AppUpdateCheck(
         if (body.isBlank())
             return
 
-        val extension =
-            if (System.getProperty("os.name").contains("windows", true)) "msi" else "dmg"
+        val extension = when (hostOs) {
+            OS.MacOS -> "dmg"
+            OS.Windows -> "msi"
+            else -> return
+        }
         val findResults = "\">Money Wallet-(.+)\\.${extension}</a>".toRegex().findAll(body)
         val values = findResults
             .mapNotNull { if (it.groups.isNotEmpty()) it.groups[1] else null }

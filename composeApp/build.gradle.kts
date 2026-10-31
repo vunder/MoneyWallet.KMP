@@ -260,6 +260,9 @@ tasks.withType<Test>().configureEach {
     }
 }
 
+val isAppStoreRelease: Boolean =
+    (project.findProperty("macOsAppStoreRelease") as String?)?.toBoolean() ?: false
+
 buildkonfig {
     packageName = "ru.alexeystarchikov.moneywallet"
 
@@ -286,6 +289,7 @@ buildkonfig {
         val isDebugTask = taskName.isBlank() || !taskName.contains("release", true)
         println("${taskName}isDebugTask=$isDebugTask")
         buildConfigField(FieldSpec.Type.BOOLEAN, "IS_DEBUG_GRADLE_TASK", isDebugTask.toString())
+        buildConfigField(FieldSpec.Type.BOOLEAN, "IGNORE_UPDATES", false.toString())
     }
 
     targetConfigs {
@@ -323,6 +327,10 @@ buildkonfig {
             buildConfigField(FieldSpec.Type.STRING, "APPLE_PRIVATE_KEY", applePrivateKey)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
             buildConfigField(FieldSpec.Type.INT, "APPLE_CALLBACK_PORT", appleCallbackPort)
+
+            if (isAppStoreRelease) {
+                buildConfigField(FieldSpec.Type.BOOLEAN, "IGNORE_UPDATES", true.toString())
+            }
         }
     }
 }
@@ -365,9 +373,6 @@ dependencies {
     commonMainImplementation(project(":map"))
     commonMainImplementation(project(":currencies"))
 }
-
-val isAppStoreRelease: Boolean =
-    (project.findProperty("macOsAppStoreRelease") as String?)?.toBoolean() ?: false
 
 compose.desktop {
     application {
