@@ -38,6 +38,11 @@ dependencies {
 
     implementation(libs.hms.maps)
     implementation(libs.hms.maps.basic)
+    constraints {
+        // ponytail: maps 6.15.1.324 wants security-* 2.1.0.300, which is missing from Huawei's repo; drop once published
+        implementation("com.huawei.android.hms:security-base") { version { strictly("2.0.0.302") } }
+        implementation("com.huawei.android.hms:security-intent") { version { strictly("2.0.0.302") } }
+    }
 
     implementation(libs.compose.material3)
 
