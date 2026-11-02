@@ -43,6 +43,7 @@ fun SyncSigninComponent(viewModel: SynchronizationPreferencesViewModel) {
         SignoutComponent {
             viewModel.signOut()
         }
+
     }
 }
 

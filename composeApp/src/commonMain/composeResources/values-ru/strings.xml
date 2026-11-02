@@ -159,6 +159,8 @@
     <string name="prefs_sync_provider">Провайдер</string>
     <string name="prefs_sync_sign_in">Войти</string>
     <string name="prefs_sync_sign_out">Выйти</string>
+    <string name="prefs_sync_erase">Удалить аккаунт и синхронизированные данные</string>
+    <string name="prefs_sync_erase_url" translatable="false">https://money-wallet.net/ru/erase</string>
     <string name="prefs_sync_support_request">Обратиться в поддержку</string>
     <string name="prefs_sync_buy">Купить</string>
     <string name="prefs_sync_buy_description">Купить подписку</string>
