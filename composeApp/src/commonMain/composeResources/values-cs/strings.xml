@@ -757,6 +757,10 @@ Or you can restore all data from server</string>
     <string name="transactions_on_map_heatmap">Teplotní mapa</string>
 
     <!-- App update dialog -->
+    <string name="prefs_updates">Aktualizace</string>
+    <string name="prefs_updates_description">Kanál aktualizací</string>
+    <string name="prefs_updates_beta">Beta aktualizace</string>
+    <string name="prefs_updates_beta_description">Nabízet beta verze, pokud jsou novější než vydání</string>
     <string name="app_update_title">Je k dispozici aktualizace aplikace</string>
     <string name="app_update_text1">Aktuální verze aplikace je %1$s</string>
     <string name="app_update_text2">K dispozici je aktualizace %1$s</string>

@@ -770,6 +770,10 @@ Or you can restore all data from server</string>
     <string name="transactions_on_map_heatmap">Heatmap</string>
 
     <!-- App update dialog -->
+    <string name="prefs_updates">Updates</string>
+    <string name="prefs_updates_description">Update channel</string>
+    <string name="prefs_updates_beta">Beta updates</string>
+    <string name="prefs_updates_beta_description">Offer beta versions when they are newer than the release</string>
     <string name="app_update_title">An app update is available</string>
     <string name="app_update_text1">Current app version is %1$s</string>
     <string name="app_update_text2">There is an update available %1$s</string>

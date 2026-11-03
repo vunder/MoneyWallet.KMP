@@ -49,6 +49,9 @@ import ru.alexeystarchikov.moneywallet.domain.AppAnalytics
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.AppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.domain.AppUpdateCheck
+import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
+import ru.alexeystarchikov.moneywallet.domain.UpdateChannelPreference
+import ru.alexeystarchikov.moneywallet.preferences.UpdatesPreferenceSection
 import ru.alexeystarchikov.moneywallet.domain.ApplicationThemeDetector
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
@@ -156,6 +159,8 @@ actual val platformModule = module {
     factoryOf(::JVMPaymentService).bind<PaymentService>()
     factoryOf(::JVMPermissionsController).bind<PermissionsController>()
     singleOf(::AppUpdateCheck)
+    singleOf(::UpdateChannelPreference)
+    singleOf(::UpdatesPreferenceSection).bind<PlatformSpecificPreferenceSection>()
     singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
     includes(locationKitModule)
 }
