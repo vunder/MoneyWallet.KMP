@@ -160,7 +160,9 @@ actual val platformModule = module {
     factoryOf(::JVMPermissionsController).bind<PermissionsController>()
     singleOf(::AppUpdateCheck)
     singleOf(::UpdateChannelPreference)
-    singleOf(::UpdatesPreferenceSection).bind<PlatformSpecificPreferenceSection>()
+    if (!BuildKonfig.IGNORE_UPDATES) {
+        singleOf(::UpdatesPreferenceSection).bind<PlatformSpecificPreferenceSection>()
+    }
     singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
     includes(locationKitModule)
 }
