@@ -56,7 +56,7 @@ class AppUpdateCheckTest {
         }
         val preference = UpdateChannelPreference(factory)
         preference.setBeta(beta)
-        AppUpdateCheck(connectivity, HttpClient(engine), preference).checkForUpdate()
+        AppUpdateCheck(connectivity, HttpClient(engine), preference).apply { os = "macos" }.checkForUpdate()
         return withTimeoutOrNull(500.milliseconds) {
             GlobalBus.getFlow(AppVersionUpdateSuggestion::class).first()
         }

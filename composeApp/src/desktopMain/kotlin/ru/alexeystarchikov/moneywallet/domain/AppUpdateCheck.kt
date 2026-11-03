@@ -16,15 +16,18 @@ class AppUpdateCheck(
     private val httpClient: HttpClient,
     private val channel: UpdateChannelPreference
 ) {
+    // null = unsupported host (Linux); overridable so tests don't depend on the CI host.
+    internal var os: String? = when (hostOs) {
+        OS.MacOS -> "macos"
+        OS.Windows -> "windows"
+        else -> null
+    }
+
     suspend fun checkForUpdate() {
         if (BuildKonfig.IGNORE_UPDATES || !connectivity.status().isConnected)
             return
 
-        val os = when (hostOs) {
-            OS.MacOS -> "macos"
-            OS.Windows -> "windows"
-            else -> return
-        }
+        val os = os ?: return
         val body = try {
             httpClient.get("https://money-wallet.net/files/Distro/latest.json").bodyAsText()
         } catch (_: Throwable) {
