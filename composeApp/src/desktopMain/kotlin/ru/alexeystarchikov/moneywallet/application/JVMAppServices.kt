@@ -5,10 +5,13 @@ import io.github.vinceglb.filekit.dialogs.openFileSaver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import me.kosert.flowbus.GlobalBus
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
+import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.ErrorNotification
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import java.awt.Desktop
@@ -17,8 +20,11 @@ import java.lang.management.ManagementFactory
 import java.net.URI
 import kotlin.jvm.optionals.getOrNull
 import kotlin.system.exitProcess
+import kotlin.use
 
-class JVMAppServices : AppServices {
+class JVMAppServices(
+    private val crashLogger: CrashLogger
+) : AppServices {
     override fun launchEmail(receiver: String, subject: String, body: String) {
         if (Desktop.getDesktop().isSupported(Desktop.Action.MAIL)) {
             val encodedSubject = UrlEncoderUtil.encode(subject)
@@ -64,12 +70,25 @@ class JVMAppServices : AppServices {
     }
 
     override fun shareFile(fullPath: String, title: String, mediaType: String) {
-        CoroutineScope(Dispatchers.Main).launch {
+        CoroutineScope(Dispatchers.IO).launch {
             FileKit.openFileSaver(
                 suggestedName = Path(fullPath).name,
                 defaultExtension = null
             )?.let { file ->
-                SystemFileSystem.atomicMove(Path(fullPath), Path(file.file.absolutePath))
+                try {
+                    SystemFileSystem.sink(Path(file.file.absolutePath)).use { sink ->
+                        SystemFileSystem.source(Path(fullPath)).use { source ->
+                            source.buffered().use { b ->
+                                b.transferTo(sink)
+                            }
+                        }
+                    }
+                    SystemFileSystem.delete(Path(fullPath))
+//                    SystemFileSystem.atomicMove(Path(fullPath), Path(file.file.absolutePath))
+                } catch (ex: Throwable) {
+                    GlobalBus.post(ErrorNotification("Error", ex.message ?: ""))
+                    crashLogger.logError(ex, "JVMAppService.shareFile")
+                }
             }
         }
     }
