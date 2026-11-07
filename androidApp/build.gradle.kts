@@ -104,6 +104,7 @@ android {
             dimension = "store"
             val measureApiKey = (project.property("MEASURE_HUAWEI_API_KEY") as String).trim()
             resValue("string", "measure_api_key", measureApiKey)
+            proguardFiles("proguard-rules-huawei.pro")
         }
         create("rustore") {
             dimension = "store"
