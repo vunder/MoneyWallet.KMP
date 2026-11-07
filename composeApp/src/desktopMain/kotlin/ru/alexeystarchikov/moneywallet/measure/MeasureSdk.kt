@@ -448,7 +448,10 @@ internal object MeasureSdk {
 
         onRequest { request, content ->
             val url = request.url.buildString()
-            if (!url.startsWith(baseUrl) && !url.startsWith("https://money-wallet.net/files/Distro/")) {
+            if (!url.startsWith(baseUrl)
+                && !url.startsWith("https://money-wallet.net/files/Distro/")
+                && !url.startsWith("https://measure-ingest.money-wallet.net/")
+            ) {
                 val builder = HttpData.Builder().apply {
                     url(request.url.buildString())
                     method(request.method.value)
@@ -466,14 +469,17 @@ internal object MeasureSdk {
             items[response.request.hashCode()]?.let { builder ->
                 items.remove(response.request.hashCode())
 
-                builder.statusCode(response.status.value)
-                builder.startTime(response.requestTime.timestamp)
-                builder.endTime(response.responseTime.timestamp)
-                builder.responseHeaders(
-                    response.headers.entries().associate { it.key to it.value.joinToString(";") })
+                if (::httpClient.isInitialized && sendAnalytics && sessionId.isNotEmpty()) {
+                    builder.statusCode(response.status.value)
+                    builder.startTime(response.requestTime.timestamp)
+                    builder.endTime(response.responseTime.timestamp)
+                    builder.responseHeaders(
+                        response.headers.entries()
+                            .associate { it.key to it.value.joinToString(";") })
 
-                val data = builder.build()
-                sendEventRequest(createHttpEvent(data))
+                    val data = builder.build()
+                    sendEventRequest(createHttpEvent(data))
+                }
             }
         }
     }
