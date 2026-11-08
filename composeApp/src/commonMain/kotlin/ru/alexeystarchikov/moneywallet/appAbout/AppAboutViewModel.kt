@@ -66,5 +66,5 @@ class AppAboutViewModel(
     }
 }
 
-fun userGuideUrl(language: String) =
+private fun userGuideUrl(language: String) =
     "https://money-wallet.net/${if (language.equals("ru", true)) "ru" else "en"}/help/"
