@@ -120,3 +120,13 @@ Five canonical triage roles mapped to default label strings (applied as ADO tags
 ### Domain docs
 
 Multi-context layout: `CONTEXT-MAP.md` at root, per-context `CONTEXT.md` and `docs/adr/` per module. See `docs/agents/domain.md`.
+
+## Development Workflow
+
+**Always use TDD (red-green-refactor)** for features and bug fixes (see the `tdd` skill):
+
+1. **Red** — write a failing test first (`commonTest` for shared code) and run it to confirm it fails for the expected reason.
+2. **Green** — write the minimum production code to make it pass.
+3. **Refactor** — clean up with tests green.
+
+For bug fixes, the first step is a test that reproduces the bug. Run `./gradlew test` (or the single-module task) before calling work done.
