@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.huawei.hms.maps.CameraUpdateFactory
@@ -114,8 +115,7 @@ class HuaweiLocationSelectUseCase(context: Context) : LocationSelectUseCase {
                     horizontalArrangement = Arrangement.End
                 ) {
                     TextButton(onClick = onDismiss) {
-                        Text("Cancel")
-//                        Text(stringResource(id = R.string.dialog_cancel))
+                        Text(stringResource(id = ru.alexeystarchikov.moneywallet.map.R.string.dialog_cancel))
                     }
                     TextButton(onClick = {
                         if (tempPosition || markerPosition == null)
@@ -123,8 +123,7 @@ class HuaweiLocationSelectUseCase(context: Context) : LocationSelectUseCase {
                         else
                             onConfirm(markerPosition!!.latitude, markerPosition!!.longitude)
                     }) {
-                        Text("OK")
-//                        Text(stringResource(id = R.string.dialog_ok))
+                        Text(stringResource(id = ru.alexeystarchikov.moneywallet.map.R.string.dialog_ok))
                     }
                 }
             }
