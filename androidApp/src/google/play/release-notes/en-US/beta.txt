@@ -1,2 +1,3 @@
 Fixed layout in shortcuts list
 Fixed tags visualization in transactions list when payment has multiple tags
+Fixed currency transfer dialog layout on big screen
