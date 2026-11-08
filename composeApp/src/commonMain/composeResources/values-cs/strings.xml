@@ -282,6 +282,7 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_balance_reset_completed">Operation completed</string>
     <string name="prefs_about">About</string>
     <string name="prefs_about_version">Current version</string>
+    <string name="about_user_guide">User guide</string>
     <string name="about_author">Aleksei Starchikov</string>
     <string name="about_icons_by">Icons by</string>
     <string name="about_icons_author">Artem Baranov</string>

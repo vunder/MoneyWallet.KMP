@@ -38,6 +38,7 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.about_author
 import moneywallet.composeapp.generated.resources.about_icons_author
 import moneywallet.composeapp.generated.resources.about_icons_by
+import moneywallet.composeapp.generated.resources.about_user_guide
 import moneywallet.composeapp.generated.resources.baseline_email_24
 import moneywallet.composeapp.generated.resources.ic_icon
 import moneywallet.composeapp.generated.resources.prefs_about
@@ -62,6 +63,7 @@ fun AppAboutContent(
     onSendIconAuthorEmail: () -> Unit = {},
     onOpenVkPage: () -> Unit = {},
     onOpenFbPage: () -> Unit = {},
+    onOpenUserGuide: () -> Unit = {},
     onGoBack: (() -> Unit)? = null
 ) {
     Scaffold(
@@ -173,6 +175,15 @@ fun AppAboutContent(
                         text = stringResource(Res.string.about_icons_author)
                     )
                 }
+
+                Text(
+                    modifier = Modifier
+                        .padding(top = 8.dp, start = 8.dp)
+                        .clickable { onOpenUserGuide() },
+                    fontWeight = FontWeight.Bold,
+                    color = customColors.colorAccent,
+                    text = stringResource(Res.string.about_user_guide)
+                )
 
                 // Links
                 Row(

@@ -57,7 +57,14 @@ class AppAboutViewModel(
         appServices.openUrl("http://vk.com/MoneyWallet")
     }
 
+    fun openUserGuide() {
+        appServices.openUrl(userGuideUrl(platform.language))
+    }
+
     fun openFbPage() = viewModelScope.launch(Dispatchers.IO) {
         appServices.openUrl(getString(Res.string.prefs_app_web_site_fb))
     }
 }
+
+fun userGuideUrl(language: String) =
+    "https://money-wallet.net/${if (language.equals("ru", true)) "ru" else "en"}/help/"

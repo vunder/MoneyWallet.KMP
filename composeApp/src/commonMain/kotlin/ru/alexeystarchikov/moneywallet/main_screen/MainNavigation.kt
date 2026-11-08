@@ -259,6 +259,7 @@ fun MainNavigation(
                     onSendIconAuthorEmail = viewModel::sendIconAuthorEmail,
                     onOpenVkPage = viewModel::openVkPage,
                     onOpenFbPage = viewModel::openFbPage,
+                    onOpenUserGuide = viewModel::openUserGuide,
                     onGoBack = onGoBack
                 )
             }
