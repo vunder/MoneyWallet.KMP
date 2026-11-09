@@ -58,7 +58,7 @@
     <string name="budget_period_end">End date</string>
     <string name="budget_period_invalid">End date must not be earlier than start date or in the past</string>
     <string name="budget_categories_empty_title">No selected categories</string>
-    <string name="budget_categories_empty_message">You should select at least on category for budget</string>
+    <string name="budget_categories_empty_message">You should select at least one category for budget</string>
     <string name="budget_delete_title">Deleting budget</string>
     <string name="budget_delete_message">Deleting budget "%1$s" will not affect any transaction within it</string>
     <string name="budget_delete_button_yes">Delete budget</string>
@@ -557,7 +557,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="schedule_postpone">Postpone</string>
     <string name="schedule_postpone_title">Postpone scheduled transaction</string>
     <string name="schedule_postpone_1day">1 day</string>
-    <string name="schedule_postpone_3days">3 day</string>
+    <string name="schedule_postpone_3days">3 days</string>
     <string name="schedule_postpone_week">Week</string>
     <string name="schedule_postpone_custom">Select date</string>
     <string name="schedule_postpone_wrong_date_title">Incorrect date</string>

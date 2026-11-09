@@ -29,13 +29,13 @@
     <string name="account_credit_card_wrong_numeric_value">Wrong numeric value</string>
 
     <!-- Budgets -->
-    <string name="budget_create_title">Create budget</string>
+    <string name="budget_create_title">Vytvořit rozpočet</string>
     <string name="budget_edit_title">Editovat a provést</string>
     <string name="budget_add">Add</string>
     <string name="budget_edit">Edit</string>
     <string name="budget_delete">Delete</string>
     <string name="budget_name">Jméno</string>
-    <string name="budget_name_empty">Budget name cannot be empty</string>
+    <string name="budget_name_empty">Název rozpočtu nesmí být prázdný</string>
     <string name="budget_type">Druh rozpočtu</string>
     <string name="budget_limit">Limit</string>
     <string name="budget_categories">Kategorie</string>
@@ -58,11 +58,11 @@
     <string name="budget_period_start">Datum začátku</string>
     <string name="budget_period_end">Datum konce</string>
     <string name="budget_period_invalid">Datum konce nesmí být dříve než datum začátku ani v minulosti</string>
-    <string name="budget_categories_empty_title">No selected categories</string>
-    <string name="budget_categories_empty_message">You should select at least on category for budget</string>
+    <string name="budget_categories_empty_title">Žádné vybrané kategorie</string>
+    <string name="budget_categories_empty_message">Pro rozpočet byste měli vybrat alespoň jednu kategorii</string>
     <string name="budget_delete_title">Deleting budget</string>
-    <string name="budget_delete_message">Deleting budget "%1$s" will not affect any transaction within it</string>
-    <string name="budget_delete_button_yes">Delete budget</string>
+    <string name="budget_delete_message">Smazání rozpočtu "%1$s" nebude mít vliv na žádnou transakci v něm obsaženou</string>
+    <string name="budget_delete_button_yes">Odstranit rozpočet</string>
     <string name="budget_no_budgets">Žádné rozpočty</string>
 
     <!-- Budget details -->
@@ -544,9 +544,9 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="schedule_skip_message">Opravdu chcete vynechat plánovanou transakci z %1$s s částkou %2$s ?</string>
     <string name="schedule_postpone">Postpone</string>
     <string name="schedule_postpone_title">Postpone scheduled transaction</string>
-    <string name="schedule_postpone_1day">1 day</string>
-    <string name="schedule_postpone_3days">3 day</string>
-    <string name="schedule_postpone_week">Week</string>
+    <string name="schedule_postpone_1day">1 den</string>
+    <string name="schedule_postpone_3days">3 dny</string>
+    <string name="schedule_postpone_week">Týden</string>
     <string name="schedule_postpone_custom">Select date</string>
     <string name="schedule_postpone_wrong_date_title">Chybné datum</string>
     <string name="schedule_postpone_wrong_date_message">New value of schedule execution date could not be less or equals to current value</string>
