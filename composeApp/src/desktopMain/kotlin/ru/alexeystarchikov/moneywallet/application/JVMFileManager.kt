@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.application
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import java.io.File
 
 class JVMFileManager : FileManager {
@@ -38,22 +37,6 @@ class JVMFileManager : FileManager {
                 SystemFileSystem.createDirectories(path)
         }
         return path
-    }
-
-    override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
-        val savedFilesDir = File(baseDir.toString(), "Copies")
-        return if (savedFilesDir.exists()) {
-            savedFilesDir.list()?.map { name ->
-                val file = File(savedFilesDir, name)
-                SavedBackupModel(
-                    name,
-                    file.path,
-                    file.length()
-                )
-            } ?: emptyList()
-        } else {
-            emptyList()
-        }
     }
 
     override fun getFileSize(path: String): Long =

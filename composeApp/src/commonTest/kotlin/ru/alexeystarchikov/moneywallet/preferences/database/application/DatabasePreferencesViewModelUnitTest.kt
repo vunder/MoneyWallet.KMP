@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
-import app.cash.turbine.test
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
@@ -10,7 +9,6 @@ import dev.mokkery.verify
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -21,11 +19,9 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
-import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -73,21 +69,6 @@ class DatabasePreferencesViewModelUnitTest {
     @AfterTest
     fun tearDown() {
         Dispatchers.resetMain()
-    }
-
-    @Test
-    fun `refreshSavedBackups should update savedBackups with result from FileManager`() = runTest {
-        val files = listOf(
-            SavedBackupModel("", "", 0)
-        )
-        every { fileManagerMock.enumerateDatabaseCopies() } returns files
-
-        sut.refreshSavedBackups()
-
-        sut.savedBackups.test {
-            val items = awaitItem()
-            assertContentEquals(files, items)
-        }
     }
 
     @Test

@@ -445,7 +445,6 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 }
             )
         ) {
-            val scrollTo = it.arguments?.read { getStringOrNull("scrollTo") } ?: ""
             val notificationId =
                 it.arguments?.read { getStringOrNull("notificationId")?.toIntOrNull() }
 
@@ -462,7 +461,6 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             ) { innerPaddings ->
                 DatabasePreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
-                    destination = scrollTo,
                     onNavigateToImport = {
                         navController.navigate(PrefsScreen.DatabaseCsvImportScreen.route)
                     }

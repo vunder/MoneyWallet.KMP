@@ -8,7 +8,6 @@ import platform.Foundation.NSFileSize
 import ru.alexeystarchikov.moneywallet.cacheDirectory
 import ru.alexeystarchikov.moneywallet.documentDirectory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 
 @OptIn(ExperimentalForeignApi::class)
 class IOSFileManager : FileManager {
@@ -40,19 +39,6 @@ class IOSFileManager : FileManager {
 //                SystemFileSystem.createDirectories(path)
         }
         return path
-    }
-
-    override fun enumerateDatabaseCopies(): List<SavedBackupModel> {
-        val path = Path(documentDirectory(), "Copies")
-        return listFiles(path.toString())
-            .map {
-                val fullPath = Path(path, it).toString()
-                SavedBackupModel(
-                    filename = it,
-                    fullpath = fullPath,
-                    length = getFileSize(fullPath)
-                )
-            }
     }
 
     override fun getFileSize(path: String): Long {

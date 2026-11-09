@@ -203,15 +203,6 @@ Location data within payment information help app to detect closest receiver and
         <item>Three days</item>
         <item>Week</item>
     </string-array>
-    <string name="prefs_database_saved_backups">Saved backups</string>
-    <string name="prefs_database_saved_backups_description">Existuje %1$s uložených kopií databáze</string>
-    <string name="prefs_database_saved_backups_file">Velikost souboru je %1$sKb</string>
-    <string name="prefs_database_saved_backups_file_upload">Upload</string>
-    <string name="prefs_database_saved_backups_file_upload_description">Upload data "as is"</string>
-    <string name="prefs_database_saved_backups_file_backup_description">Encrypt data and upload</string>
-    <string name="prefs_database_saved_backups_file_delete_title">Smazat soubor</string>
-    <string name="prefs_database_saved_backups_file_delete_message">Delete database copy file %1$s</string>
-    <string name="prefs_database_saved_backups_file_delete_yes">Smazat soubor</string>
     <string name="prefs_sync">Synchronization</string>
     <string name="prefs_sync_data_processing">Synchronization data processing</string>
     <string name="prefs_sync_data_processing_message">None of the information entered by the user is used as advertising and is not transferred to third parties\n

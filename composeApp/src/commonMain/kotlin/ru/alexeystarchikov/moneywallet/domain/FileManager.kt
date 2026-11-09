@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.io.files.Path
-import ru.alexeystarchikov.moneywallet.preferences.database.domain.SavedBackupModel
 
 interface FileManager {
     fun getExportsFolder(): Path
@@ -10,7 +9,6 @@ interface FileManager {
     fun getDatabasePath(name: String): Path
     fun getPreferencePath(name: String): Path
     fun getCachePath(name: String, ensureExists: Boolean = false): Path
-    fun enumerateDatabaseCopies(): List<SavedBackupModel>
     fun getFileSize(path: String): Long
 
     /**
