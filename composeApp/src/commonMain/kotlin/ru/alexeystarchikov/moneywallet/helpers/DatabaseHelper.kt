@@ -168,9 +168,11 @@ object DatabaseHelper {
         )
         if (performVacuum) {
             Log.d("db helper", "prepare: vacuum")
-//            database.serviceDao.vacuum()
             database.statement("VACUUM") { step() }
         }
+        // WAL mode: flush pending writes (e.g. Options) into the main file before copying it
+        Log.d("db helper", "prepare: writing all changes from journal to database")
+        database.statement("PRAGMA wal_checkpoint(TRUNCATE)") { step() }
 
         Log.d("db helper", "prepare: file copy start")
 //        val databaseCopyFile = "dbBackup_${Uuid.new()}.sqlite"
