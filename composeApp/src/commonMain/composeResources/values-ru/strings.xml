@@ -164,8 +164,8 @@
     <string name="prefs_sync_support_request">Обратиться в поддержку</string>
     <string name="prefs_sync_buy">Купить</string>
     <string name="prefs_sync_buy_description">Купить подписку</string>
-    <string name="prefs_sync_get_free">Купить</string>
-    <string name="prefs_sync_get_free_description">Купить подписку</string>
+    <string name="prefs_sync_get_free">Получить бесплатно</string>
+    <string name="prefs_sync_get_free_description">Получить бесплатно</string>
 <!--    <string name="prefs_sync_free_message">У Вас приобретена Pro-версия приложения. Вы можете активировать финкцию синхронизации на 30 дней совершенно бесплатно</string>-->
 <!--    <string name="prefs_sync_free_title">Доступна бесплатная синхронизация</string>-->
 <!--    <string name="prefs_sync_free_agree">Получить 30 дней бесплатно</string>-->
@@ -355,7 +355,7 @@
     <string name="prefs_database_import_from_csv_progress_importing_transactions">Импорт платежей и сплитов</string>
     <string name="prefs_database_import_from_csv_progress_importing_transfers">Импорт переводов</string>
     <string name="prefs_database_import_from_csv_completed">Импорт завершен за %1$s, добавлено %2$d счета(в), %3$d платежей, %4$d сплитов и %5$d переводов</string>
-    <string name="prefs_database_import_from_csv_error">При выпонении импорта из CSV произошла ошибка\n
+    <string name="prefs_database_import_from_csv_error">При выполнении импорта из CSV произошла ошибка\n
 %1$s</string>
     <string name="prefs_database_export">Экспортировать</string>
     <string name="prefs_database_export_not_available_without_accounts">Импорт/Экспорт недоступен, т.к. нет ни одного счета</string>
@@ -737,7 +737,7 @@
     <string name="notifications_database_check_no_error">Ошибок не обнаружено</string>
 
     <!-- Sync notifications -->
-    <string name="notifications_sync_title">Синхронизация базы банных</string>
+    <string name="notifications_sync_title">Синхронизация базы данных</string>
     <string name="notifications_sync_data">Есть данные на сервере и клиента\n
 Вы можете продолжить синхронизацию, но это займет какое-то время\n
 Либо вы можете заменить текущие данные на данные с сервера</string>
