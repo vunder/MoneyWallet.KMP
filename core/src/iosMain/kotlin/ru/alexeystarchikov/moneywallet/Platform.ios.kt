@@ -10,10 +10,7 @@ import platform.Foundation.NSTimeZone
 import platform.Foundation.preferredLanguages
 import platform.Foundation.secondsFromGMT
 import platform.UIKit.UIDevice
-import kotlin.collections.plus
-import kotlin.experimental.ExperimentalNativeApi
 
-@OptIn(ExperimentalNativeApi::class)
 class IOSPlatform : Platform {
     override val name: String =
         UIDevice.currentDevice.systemName + " " + UIDevice.currentDevice.systemVersion

@@ -77,7 +77,9 @@ import ru.alexeystarchikov.moneywallet.synchronization.data.service.IOSYALWrappe
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.PaymentService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
+import kotlin.experimental.ExperimentalNativeApi
 
+@OptIn(ExperimentalNativeApi::class)
 actual val platformModule = module {
     singleOf(::IOSCrashLogger).bind<CrashLogger>()
     factoryOf(::IOSAppServices).bind<AppServices>()
@@ -116,7 +118,9 @@ actual val platformModule = module {
 
     // Preferences
     singleOf(::ShortcutsPreferenceSection).bind<PlatformSpecificPreferenceSection>()
-    singleOf(::BGTasksPreferencesSection).bind<PlatformSpecificPreferenceSection>()
+    if (Platform.isDebugBinary) {
+        singleOf(::BGTasksPreferencesSection).bind<PlatformSpecificPreferenceSection>()
+    }
 
     singleOf(::IOSScheduledTransactionsNotifier).bind<ScheduledTransactionsNotifier>()
     singleOf(::IOSDatabaseMaintenanceNotifier).bind<DatabaseMaintenanceNotifier>()
