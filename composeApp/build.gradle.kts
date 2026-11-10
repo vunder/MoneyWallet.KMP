@@ -79,7 +79,7 @@ kotlin {
                     products = {
                         add("MSAL", exportToKotlin = true)
                     },
-                    version = "2.17.0"
+                    version = "2.18.1"
                 )
                 remotePackageVersion(
                     url = URI("https://github.com/jmcnamara/libxlsxwriter"),
