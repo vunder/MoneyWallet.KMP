@@ -9,6 +9,6 @@
     <string name="loan_calculator_monthly_payment">Платеж</string>
     <string name="loan_calculator_loan_price">Переплата</string>
     <string name="loan_calculator_principal">Тело</string>
-    <string name="loan_calculator_interest">Проценцы</string>
+    <string name="loan_calculator_interest">Проценты</string>
 
 </resources>
