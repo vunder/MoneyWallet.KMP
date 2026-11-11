@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -80,7 +79,7 @@ fun ShortcutEditPreferencesScreen(
             }) {
                 Icon(painterResource(Res.drawable.baseline_save_24), null)
             }
-        }) { padding ->
+        }) {
         var amountDialog by remember { mutableStateOf(false) }
         if (amountDialog) {
             val amountViewModel = koinViewModel<AmountViewModel>()
@@ -135,8 +134,7 @@ fun ShortcutEditPreferencesScreen(
 
         ShortcutEditPreferencesContent(
             modifier = Modifier
-                .fillMaxSize()
-                .padding(padding),
+                .fillMaxSize(),
             shortTitleText = shortText,
             longTitleText = longText,
             amountText = amountText,
