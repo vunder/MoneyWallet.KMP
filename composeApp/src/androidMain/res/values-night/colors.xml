@@ -12,7 +12,7 @@
     <color name="amountNegative">#FFFF6859</color>
     <color name="amountNegative1">#4FFF6859</color>
     <color name="amountTransfer">#72DEFF</color>
-    <color name="today">#FFCA7F</color>
+    <color name="today">#FFE08A00</color>
 
     <color name="accountNegativeBalance">#fb989c</color>
     <color name="accountPositiveBalance">@android:color/tab_indicator_text</color>

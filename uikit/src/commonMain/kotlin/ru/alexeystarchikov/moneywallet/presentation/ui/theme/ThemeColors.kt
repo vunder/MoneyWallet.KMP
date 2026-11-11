@@ -89,7 +89,7 @@ val customDarkColors = CustomColorScheme(
     amountNegativeColor = Color(0xFFFF6859),
     amountNegative1Color = Color(0x4FFF6859),
     amountTransferColor = Color(0xFF72DEFF),
-    todayColor = Color(0xFFFFCA7F),
+    todayColor = Color(0xFFE08A00),
     accountNegativeBalanceColor = Color(0XFFfb989c),
     accountPositiveBalanceColor = Color(0XFF808080)
 )
