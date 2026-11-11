@@ -38,8 +38,6 @@ import moneywallet.transactions_kit.generated.resources.ic_arrow_income_24dp
 import moneywallet.transactions_kit.generated.resources.ic_arrow_transfer_24dp
 import moneywallet.transactions_kit.generated.resources.ic_confirmed_black_24dp
 import moneywallet.transactions_kit.generated.resources.transfer_dest
-import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_negative
-import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_positive
 import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_negative
 import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_positive
 import moneywallet.transactions_kit.generated.resources.transfer_source
@@ -299,9 +297,9 @@ private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
         else if (item.otherAccountType == AccountType.Loan)
             return stringResource(
                 if (item.amount.isIncome)
-                    Res.string.transfer_from_account_to_debt_positive
+                    Res.string.transfer_from_debt_to_account_negative
                 else
-                    Res.string.transfer_from_account_to_debt_negative
+                    Res.string.transfer_from_debt_to_account_positive
             )
         else
             return stringResource(
@@ -322,10 +320,14 @@ private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
 @Composable
 private fun getDestString(item: TransactionUiModel.DataUiModel): String {
     if (item.amount is Amount.TransferAmount) {
-        return if (item.accountType == AccountType.Loan)
-            "[${item.accountName ?: "<unknown>"}]"
-        else if (item.otherAccountType == AccountType.Loan)
-            "[${item.otherAccountName ?: "<unknown>"}]"
+        return if (item.accountType == AccountType.Loan || item.otherAccountType == AccountType.Loan)
+            stringResource(
+                if (item.amount.isIncome)
+                    Res.string.transfer_source
+                else
+                    Res.string.transfer_dest,
+                item.otherAccountName ?: "<unknown>"
+            )
         else
             stringResource(
                 if (!item.amount.isIncome)
@@ -442,4 +444,57 @@ fun PreviewTags() {
             )
         )
     }
+}
+
+@Preview(heightDp = 90)
+@Composable
+private fun PreviewBorrowFromLoanAccount() {
+    TransactionListItem(
+        item = TransactionUiModel.DataUiModel(
+            amount = Amount.TransferAmount("-$100", BigDecimal.fromInt(-100), false),
+            accountType = AccountType.Loan,
+            accountName = "Loan",
+            otherAccountName = "My Cash"
+        )
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+private fun PreviewRepayToLoanAccount() {
+    TransactionListItem(
+        item = TransactionUiModel.DataUiModel(
+            amount = Amount.TransferAmount("$100", BigDecimal.fromInt(100), true),
+            accountType = AccountType.Loan,
+            accountName = "Loan",
+            otherAccountName = "My Cash"
+        )
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+private fun PreviewBorrowToAccount() {
+    TransactionListItem(
+        item = TransactionUiModel.DataUiModel(
+            amount = Amount.TransferAmount("$100", BigDecimal.fromInt(100), true),
+            accountType = AccountType.Cash,
+            accountName = "My Cash",
+            otherAccountType = AccountType.Loan
+        )
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+private fun PreviewRepayFromAccount() {
+    TransactionListItem(
+        item = TransactionUiModel.DataUiModel(
+            amount = Amount.TransferAmount("-$100", BigDecimal.fromInt(-100), false),
+            isConfirmed = true,
+            accountType = AccountType.Cash,
+            accountName = "My Cash",
+            otherAccountType = AccountType.Loan
+        )
+    )
 }

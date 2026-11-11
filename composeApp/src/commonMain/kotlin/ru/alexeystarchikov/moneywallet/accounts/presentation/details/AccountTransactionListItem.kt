@@ -304,9 +304,9 @@ private fun getSourceString(item: AccountTransactionUiModel.DataUiModel): String
         else if (item.otherAccountType == AccountType.Loan)
             return stringResource(
                 if (item.amount.isIncome)
-                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_account_to_debt_positive
-                else
                     moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_account_to_debt_negative
+                else
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_from_account_to_debt_positive
             )
         else
             return stringResource(
@@ -327,16 +327,20 @@ private fun getSourceString(item: AccountTransactionUiModel.DataUiModel): String
 @Composable
 private fun getDestString(item: AccountTransactionUiModel.DataUiModel): String {
     if (item.amount is Amount.TransferAmount) {
-        return if (item.accountType == AccountType.Loan)
-            "[${item.accountName ?: "<unknown>"}]"
-        else if (item.otherAccountType == AccountType.Loan)
-            "[${item.otherAccountName ?: "<unknown>"}]"
-        else
+        return if (item.accountType == AccountType.Loan || item.otherAccountType == AccountType.Loan)
             stringResource(
-                if (!item.amount.isIncome)
+                if (item.amount.isIncome)
                     moneywallet.transactions_kit.generated.resources.Res.string.transfer_source
                 else
                     moneywallet.transactions_kit.generated.resources.Res.string.transfer_dest,
+                item.otherAccountName ?: "<unknown>"
+            )
+        else
+            stringResource(
+                if (item.amount.isIncome)
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_dest
+                else
+                    moneywallet.transactions_kit.generated.resources.Res.string.transfer_source,
                 item.accountName ?: "<unknown>"
             )
     }
@@ -465,6 +469,61 @@ private fun PreviewTags() {
             projectName = "Work",
             tags = listOf("foo", "Goo", "boo-moo"),
             balance = AccountBalance(BigDecimal.TEN, "$123.45")
+        )
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+private fun PreviewBorrowFromLoanAccount() {
+    AccountTransactionListItem(
+        AccountTransactionUiModel.DataUiModel(
+            amount = Amount.TransferAmount("-$100", BigDecimal.fromInt(-100), false),
+            balance = AccountBalance(BigDecimal.TEN, "$123.45"),
+            accountType = AccountType.Loan,
+            otherAccountName = "My Cash"
+        )
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+private fun PreviewRepayToLoanAccount() {
+    AccountTransactionListItem(
+        AccountTransactionUiModel.DataUiModel(
+            amount = Amount.TransferAmount("$100", BigDecimal.fromInt(100), true),
+            balance = AccountBalance(BigDecimal.TEN, "$123.45"),
+            accountType = AccountType.Loan,
+            otherAccountName = "My Cash"
+        )
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+private fun PreviewBorrowToAccount() {
+    AccountTransactionListItem(
+        AccountTransactionUiModel.DataUiModel(
+            amount = Amount.TransferAmount("$100", BigDecimal.fromInt(100), true),
+            balance = AccountBalance(BigDecimal.TEN, "$123.45"),
+            accountType = AccountType.Cash,
+            otherAccountType = AccountType.Loan,
+            otherAccountName = "Loan"
+        )
+    )
+}
+
+@Preview(heightDp = 90)
+@Composable
+private fun PreviewRepayFromAccount() {
+    AccountTransactionListItem(
+        AccountTransactionUiModel.DataUiModel(
+            amount = Amount.TransferAmount("-$100", BigDecimal.fromInt(-100), false),
+            isConfirmed = true,
+            balance = AccountBalance(BigDecimal.TEN, "$123.45"),
+            accountType = AccountType.Cash,
+            otherAccountType = AccountType.Loan,
+            otherAccountName = "Loan"
         )
     )
 }

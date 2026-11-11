@@ -6,9 +6,9 @@
 
     <string name="has_splits_text">&lt;Rozdělit&gt;</string>
     <string name="transfer_from_debt_to_account_positive">Debt repayment</string>
-    <string name="transfer_from_debt_to_account_negative">Debt borrow</string>
-    <string name="transfer_from_account_to_debt_positive">Debt borrow</string>
-    <string name="transfer_from_account_to_debt_negative">Debt repayment</string>
+    <string name="transfer_from_debt_to_account_negative">Borrowed money</string>
+    <string name="transfer_from_account_to_debt_positive">Debt repayment</string>
+    <string name="transfer_from_account_to_debt_negative">Lent money</string>
 
     <string name="dialog_ok">OK</string>
     <string name="dialog_cancel">Zrušit</string>
@@ -22,7 +22,7 @@
     <string name="account_type_creditcard">Kreditní karta</string>
     <string name="account_type_debitcard">Debetní karta</string>
     <string name="account_type_investments">Investments</string>
-    <string name="account_type_loan">Půjčka</string>
+    <string name="account_type_loan">Půjčka/Výpůjčka</string>
     <string name="account_type_deposit">Termínovaný vklad</string>
     <string name="account_type_other">Další</string>
 

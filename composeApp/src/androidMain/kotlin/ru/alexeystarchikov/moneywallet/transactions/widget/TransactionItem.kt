@@ -285,9 +285,9 @@ private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
         else if (item.otherAccountType == AccountType.Loan)
             return LocalContext.current.getString(
                 if (amount.isIncome)
-                    R.string.transfer_from_account_to_debt_positive
-                else
                     R.string.transfer_from_account_to_debt_negative
+                else
+                    R.string.transfer_from_account_to_debt_positive
             )
         else
             return LocalContext.current.getString(
@@ -307,10 +307,14 @@ private fun getSourceString(item: TransactionUiModel.DataUiModel): String {
 private fun getDestString(item: TransactionUiModel.DataUiModel): String {
     val amount = item.amount
     if (amount is Amount.TransferAmount) {
-        return if (item.accountType == AccountType.Loan)
-            "[${item.accountName ?: "<unknown>"}]"
-        else if (item.otherAccountType == AccountType.Loan)
-            "[${item.otherAccountName ?: "<unknown>"}]"
+        return if (item.accountType == AccountType.Loan || item.otherAccountType == AccountType.Loan)
+            LocalContext.current.getString(
+                if (item.amount.value.isPositive)
+                    R.string.transfer_source
+                else
+                    R.string.transfer_dest,
+                item.otherAccountName ?: "<unknown>"
+            )
         else
             LocalContext.current.getString(
                 if (!amount.isIncome) R.string.transfer_source else R.string.transfer_dest,

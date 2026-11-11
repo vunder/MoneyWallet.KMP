@@ -206,9 +206,9 @@ private fun getSourceString(item: ProjectionUiModel): String {
         else if (item.otherAccountType == AccountType.Loan)
             return stringResource(
                 if (item.amount.isIncome)
-                    Res.string.transfer_from_account_to_debt_positive
-                else
                     Res.string.transfer_from_account_to_debt_negative
+                else
+                    Res.string.transfer_from_account_to_debt_positive
             )
         else
             return stringResource(
@@ -229,16 +229,20 @@ private fun getSourceString(item: ProjectionUiModel): String {
 @Composable
 private fun getDestString(item: ProjectionUiModel): String {
     if (item.amount is Amount.TransferAmount) {
-        return if (item.accountType == AccountType.Loan)
-            "[${item.accountName ?: "<unknown>"}]"
-        else if (item.otherAccountType == AccountType.Loan)
-            "[${item.otherAccountName ?: "<unknown>"}]"
-        else
+        return if (item.accountType == AccountType.Loan || item.otherAccountType == AccountType.Loan)
             stringResource(
-                if (!item.amount.isIncome)
+                if (item.amount.isIncome)
                     Res.string.transfer_source
                 else
                     Res.string.transfer_dest,
+                item.otherAccountName ?: "<unknown>"
+            )
+        else
+            stringResource(
+                if (item.amount.isIncome)
+                    Res.string.transfer_dest
+                else
+                    Res.string.transfer_source,
                 item.accountName ?: "<unknown>"
             )
     }
