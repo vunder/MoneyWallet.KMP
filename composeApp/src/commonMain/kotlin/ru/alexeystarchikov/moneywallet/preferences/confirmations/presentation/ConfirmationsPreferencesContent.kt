@@ -16,6 +16,7 @@ import moneywallet.composeapp.generated.resources.prefs_confirmations_transactio
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.preferences.confirmations.application.ConfirmationsPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
@@ -28,10 +29,12 @@ fun ConfirmationsPreferencesContent(modifier: Modifier = Modifier) {
     val confirmChangesCancellation = viewModel.confirmChangesCancellation.collectAsState()
 
     Column(modifier = modifier.fillMaxWidth()) {
-        ExitConfirmationComponent(
-            value = exitConfirmation,
-            onChange = viewModel::setExitConfirmation
-        )
+        if (currentPlatform.name.startsWith("Android ")) {
+            ExitConfirmationComponent(
+                value = exitConfirmation,
+                onChange = viewModel::setExitConfirmation
+            )
+        }
 
         ScheduledTransactionExecutionComponent(
             value = scheduledTransactionExecution,
