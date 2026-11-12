@@ -167,7 +167,12 @@ class DatabasePreferencesViewModel(
     fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
         val errorHandler = CoroutineExceptionHandler { _, err ->
             crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
-            dbRestoreError.update { RestoreError(DatabaseHelper.Error.Exception, err.message ?: "") }
+            dbRestoreError.update {
+                RestoreError(
+                    DatabaseHelper.Error.Exception,
+                    err.message ?: ""
+                )
+            }
             onResult(false)
         }
         return viewModelScope.launch(Dispatchers.IO + errorHandler) {
@@ -241,19 +246,18 @@ class DatabasePreferencesViewModel(
             if (helper.allData) {
                 database.close()
                 SystemFileSystem.delete(databaseFullPath)
-            } else if (syncPreferenceAccessor.syncEnabledFlow.first()) {
-                try {
-                    BundledSQLiteDriver().open(databaseFullPath.toString())
-                        .use { sqliteConnection ->
-                            sqliteConnection.disableSync()
-                        }
-                } catch (e: Exception) {
-                    crashLogger.logError(
-                        e,
-                        "DatabaseResetPreferenceDialogFragmentCompat.deprovision"
-                    )
+            } else {
+                if (syncPreferenceAccessor.syncEnabledFlow.first()) {
+                    try {
+                        BundledSQLiteDriver().open(databaseFullPath.toString())
+                            .use { sqliteConnection -> sqliteConnection.disableSync() }
+                    } catch (e: Exception) {
+                        crashLogger.logError(
+                            e,
+                            "DatabaseResetPreferenceDialogFragmentCompat.deprovision"
+                        )
+                    }
                 }
-
                 database.runInTransaction {
                     if (helper.budgetsData) {
                         clearTable("BudgetCategory")
