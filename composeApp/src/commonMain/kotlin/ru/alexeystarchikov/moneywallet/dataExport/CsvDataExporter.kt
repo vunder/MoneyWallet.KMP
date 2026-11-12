@@ -30,7 +30,7 @@ class CsvDataExporter(
     private val categoryNames: MutableMap<Uuid, String?> = HashMap()
     private val projectNames: MutableMap<Uuid, String?> = HashMap()
     private val receiverNames: MutableMap<Uuid, String?> = HashMap()
-    private val sdf = LocalDateTime.Format { byUnicodePattern("$dateFormat'T'HH:mm:ss") }
+    private val sdf = LocalDateTime.Format { byUnicodePattern("$dateFormat HH:mm:ss") }
 
     override suspend fun exportAllAccounts(
         startDate: LocalDateTime,

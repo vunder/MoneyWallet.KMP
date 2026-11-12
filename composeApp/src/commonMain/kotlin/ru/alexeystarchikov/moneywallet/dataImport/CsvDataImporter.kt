@@ -14,6 +14,7 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.io.Source
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -112,7 +113,10 @@ class CsvDataImporter(
                 fields.firstOrNull { it.field == DataField.Confirmation }?.position ?: -1
             val tags = fields.firstOrNull { it.field == DataField.Tags }?.position ?: -1
             val location = fields.firstOrNull { it.field == DataField.Location }?.position ?: -1
-            val rAccounts = accounts.associate { it.sourceName to it.existingAccount.id }
+            val dbAccount =
+                database.accountDao.all().filter { !accounts.any { x -> x.name == it.name } }
+            val rAccounts =
+                (accounts.map { it.sourceName to it.existingAccount.id } + dbAccount.map { it.name to it.id }).toMap()
             val regex = "^[\\s\\S]*\\[(.+)\\]$".toRegex()
 
             var transaction: Transaction? = null
@@ -218,7 +222,7 @@ class CsvDataImporter(
                             receiverId = transaction.receiverId,
                             date = transaction.date,
                             accountId = rAccounts[transferMatch.groupValues[1]]
-                                ?: throw Exception("Account \"${values[account]}\" was not found"),
+                                ?: throw Exception("Account \"${transferMatch.groupValues[1]}\" was not found"),
                             amount = -transaction.amount,
                             categoryId = transaction.categoryId,
                             projectId = transaction.projectId,
