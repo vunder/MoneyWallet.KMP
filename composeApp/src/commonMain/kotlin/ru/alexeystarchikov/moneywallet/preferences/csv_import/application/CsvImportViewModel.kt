@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.preferences.csv_import.application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.io.RawSource
 import kotlinx.io.Source
 import kotlinx.io.buffered
@@ -85,56 +87,56 @@ class CsvImportViewModel(
     val currencies = mDatabase.currencyRepo.observeAll.map { it.toImmutableList() }
     val accounts = mDatabase.accountRepo.all.map { it.toImmutableList() }
 
-    fun init() {
+    fun init() = viewModelScope.launch {
         setStep(CsvImportConfigurationStep.WelcomeAndFileSelect)
     }
 
     fun goBack() {
-        try {
-            setStep(CsvImportConfigurationStep.entries[_stepFlow.value.ordinal - 1], true)
-        } catch (e: Throwable) {
-            crashLogger.logError(e, "CSV import - goBack")
-            viewModelScope.launch {
-                _errorsFlow.emit(e.message ?: e.toString())
+        val errorHandler = CoroutineExceptionHandler { _, err ->
+            crashLogger.logError(err, "CSV import - goBack")
+            runBlocking {
+                _errorsFlow.emit(err.message ?: err.toString())
             }
             goForward()
+        }
+
+        viewModelScope.launch(errorHandler) {
+            setStep(CsvImportConfigurationStep.entries[_stepFlow.first().ordinal - 1], true)
         }
     }
 
     fun goForward() {
-        try {
-            setStep(CsvImportConfigurationStep.entries[_stepFlow.value.ordinal + 1])
-        } catch (e: Throwable) {
-            crashLogger.logError(e, "CSV import - goForward")
-            viewModelScope.launch {
-                _errorsFlow.emit(e.message ?: e.toString())
+        val errorHandler = CoroutineExceptionHandler { _, err ->
+            crashLogger.logError(err, "CSV import - goForward")
+            runBlocking {
+                _errorsFlow.emit(err.message ?: err.toString())
             }
             goBack()
         }
+        viewModelScope.launch(errorHandler) {
+            setStep(CsvImportConfigurationStep.entries[_stepFlow.first().ordinal + 1])
+        }
     }
 
-    fun setClearDatabase(value: Boolean) {
+    fun setClearDatabase(value: Boolean) =
         viewModelScope.launch {
             _clearDatabaseFlow.emit(value)
         }
-    }
 
-    fun setSkipFirstRow(value: Boolean) {
-        _skipSetted = true
+    fun setSkipFirstRow(value: Boolean) =
         viewModelScope.launch {
+            _skipSetted = true
             _skipFirstRowFlow.emit(value)
         }
-    }
 
-    fun setSeparator(value: String) {
+    fun setSeparator(value: String) =
         viewModelScope.launch {
             _separatorFlow.emit(value)
             _canDoNextFlow.emit(value.isNotBlank())
+            if (!_skipSetted)
+                analyzeHeaders()
+            analyzeColumns()
         }
-        if (!_skipSetted)
-            analyzeHeaders()
-        analyzeColumns()
-    }
 
     var inputStream: RawSource?
         get() = _inputSource
@@ -200,25 +202,27 @@ class CsvImportViewModel(
         }
     }
 
-    private fun setStep(value: CsvImportConfigurationStep, backward: Boolean = false) {
-        viewModelScope.launch {
-            _stepFlow.emit(value)
-            checkIfHasNextOrPrev(value)
-            if (value == CsvImportConfigurationStep.FileParameters && !backward) {
-                // Do not analyze again when came from prev page
-                analyzeHeaders()
-                analyzeColumns()
-            }
-            if (value == CsvImportConfigurationStep.AccountSettings && !backward && _accountsMappingFlow.value.isEmpty()) {
-                // Do not analyze again when came from prev page
-                analyzeAccounts()
-            }
-            if (value == CsvImportConfigurationStep.ImportProgress && !backward && _accountsMappingFlow.value.isNotEmpty()) {
-                // Do not analyze again when came from prev page
-                startImport()
-            }
-            checkIfCanNextOrPrev(value)
+    private suspend fun setStep(value: CsvImportConfigurationStep, backward: Boolean = false) {
+        _stepFlow.emit(value)
+        checkIfHasNextOrPrev(value)
+        if (value == CsvImportConfigurationStep.FileParameters && !backward) {
+            // Do not analyze again when came from prev page
+            analyzeHeaders()
+            analyzeColumns()
         }
+        if (value == CsvImportConfigurationStep.AccountSettings && !backward && _accountsMappingFlow.first()
+                .isEmpty()
+        ) {
+            // Do not analyze again when came from prev page
+            analyzeAccounts()
+        }
+        if (value == CsvImportConfigurationStep.ImportProgress && !backward && _accountsMappingFlow.first()
+                .isNotEmpty()
+        ) {
+            // Do not analyze again when came from prev page
+            startImport()
+        }
+        checkIfCanNextOrPrev(value)
     }
 
     private suspend fun checkIfHasNextOrPrev(step: CsvImportConfigurationStep) {
@@ -235,12 +239,12 @@ class CsvImportViewModel(
 
             CsvImportConfigurationStep.FileParameters -> {
                 _canDoPrevFlow.emit(true)
-                _canDoNextFlow.emit(_separatorFlow.value.isNotEmpty())
+                _canDoNextFlow.emit(_separatorFlow.first().isNotEmpty())
             }
 
             CsvImportConfigurationStep.AccountSettings -> {
                 _canDoPrevFlow.emit(true)
-                _canDoNextFlow.emit(_accountsMappingFlow.value.isNotEmpty())
+                _canDoNextFlow.emit(_accountsMappingFlow.first().isNotEmpty())
             }
 
             CsvImportConfigurationStep.ImportProgress -> {
@@ -255,55 +259,49 @@ class CsvImportViewModel(
         }
     }
 
-    private fun analyzeHeaders() {
-        if (_separatorFlow.value.isNotBlank()) {
-            viewModelScope.launch {
-                val hasHeaders = CsvColumnAnalyzer().hasHeaders(
-                    _inputSource!!.peek(),
-                    _separatorFlow.value
-                )
-                _skipFirstRowFlow.emit(hasHeaders)
-                _accountsMappingFlow.emit(emptyList<ImportAccountInfo>().toImmutableList())
-            }
+    private suspend fun analyzeHeaders() {
+        if (_separatorFlow.first().isNotBlank()) {
+            val hasHeaders = CsvColumnAnalyzer().hasHeaders(
+                _inputSource!!.peek(),
+                _separatorFlow.first()
+            )
+            _skipFirstRowFlow.emit(hasHeaders)
+            _accountsMappingFlow.emit(emptyList<ImportAccountInfo>().toImmutableList())
         }
     }
 
-    private fun analyzeColumns() {
-        if (_separatorFlow.value.isNotBlank()) {
-            viewModelScope.launch {
-                val fields = CsvColumnAnalyzer().analyzeColumns(
-                    _inputSource!!.peek(),
-                    _separatorFlow.value
-                )
-                _fieldsMappingFlow.emit(fields.toImmutableList())
-                _accountsMappingFlow.emit(emptyList<ImportAccountInfo>().toImmutableList())
-            }
+    private suspend fun analyzeColumns() {
+        if (_separatorFlow.first().isNotBlank()) {
+            val fields = CsvColumnAnalyzer().analyzeColumns(
+                _inputSource!!.peek(),
+                _separatorFlow.first()
+            )
+            _fieldsMappingFlow.emit(fields.toImmutableList())
+            _accountsMappingFlow.emit(emptyList<ImportAccountInfo>().toImmutableList())
         }
     }
 
-    private fun analyzeAccounts() {
-        if (_separatorFlow.value.isNotBlank()) {
-            viewModelScope.launch {
-                try {
-                    val result = CsvColumnAnalyzer().analyzeAccounts(
-                        _inputSource!!.peek(),
-                        _separatorFlow.value,
-                        _skipFirstRowFlow.value,
-                        _clearDatabaseFlow.value,
-                        _fieldsMappingFlow.value,
-                        mDatabase
-                    )
-                    _accountsMappingFlow.emit(result.first.toImmutableList())
-                    checkIfCanNextOrPrev(_stepFlow.value)
-                    _totalRows = result.second
-                } catch (ex: Throwable) {
-                    crashLogger.logError(ex, "CsvImportViewModel.analyzeAccounts")
-                    _errorsFlow.emit(ex.message ?: ex.toString())
-                    _job?.cancel()
-                    _job = null
-                    _resultsFlow.emit(null)
-                    setStep(CsvImportConfigurationStep.Finish)
-                }
+    private suspend fun analyzeAccounts() {
+        if (_separatorFlow.first().isNotBlank()) {
+            try {
+                val result = CsvColumnAnalyzer().analyzeAccounts(
+                    _inputSource!!.peek(),
+                    _separatorFlow.first(),
+                    _skipFirstRowFlow.first(),
+                    _clearDatabaseFlow.first(),
+                    _fieldsMappingFlow.first(),
+                    mDatabase
+                )
+                _accountsMappingFlow.emit(result.first.toImmutableList())
+                checkIfCanNextOrPrev(_stepFlow.first())
+                _totalRows = result.second
+            } catch (ex: Throwable) {
+                crashLogger.logError(ex, "CsvImportViewModel.analyzeAccounts")
+                _errorsFlow.emit(ex.message ?: ex.toString())
+                _job?.cancel()
+                _job = null
+                _resultsFlow.emit(null)
+                setStep(CsvImportConfigurationStep.Finish)
             }
         }
     }
@@ -321,16 +319,16 @@ class CsvImportViewModel(
                         )
                         setImportProgress(0)
                         setImportStatus(ImportProgressStatus.ImportingAccounts)
-                        importer.importAccounts(mDatabase, _accountsMappingFlow.value, _job!!)
+                        importer.importAccounts(mDatabase, _accountsMappingFlow.first(), _job!!)
 
                         setImportStatus(ImportProgressStatus.ImportingTransactions)
                         importStatistics = importer.importTransactions(
                             _inputSource!!,
-                            _skipFirstRowFlow.value,
-                            _separatorFlow.value.first(),
+                            _skipFirstRowFlow.first(),
+                            _separatorFlow.first().first(),
                             mDatabase,
-                            _accountsMappingFlow.value,
-                            _fieldsMappingFlow.value,
+                            _accountsMappingFlow.first(),
+                            _fieldsMappingFlow.first(),
                             _job!!
                         ) {
                             setImportProgress((it.toFloat() / _totalRows * 100.0).toInt())
@@ -352,15 +350,11 @@ class CsvImportViewModel(
         }
     }
 
-    private fun setImportStatus(value: ImportProgressStatus) {
-        viewModelScope.launch {
-            _importStatusFlow.emit(value)
-        }
+    private suspend fun setImportStatus(value: ImportProgressStatus) {
+        _importStatusFlow.emit(value)
     }
 
-    private fun setImportProgress(value: Int) {
-        viewModelScope.launch {
-            _importProgressFlow.emit(value)
-        }
+    private suspend fun setImportProgress(value: Int) {
+        _importProgressFlow.emit(value)
     }
 }

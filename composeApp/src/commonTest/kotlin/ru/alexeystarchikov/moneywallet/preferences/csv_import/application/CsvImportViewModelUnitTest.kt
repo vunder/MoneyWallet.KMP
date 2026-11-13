@@ -63,7 +63,7 @@ class CsvImportViewModelUnitTest {
 
     @Test
     fun `setClearDatabase should update state`() = runTest {
-        sut.setClearDatabase(true)
+        sut.setClearDatabase(true).join()
 
         assertEquals(true, sut.clearDatabase.value)
     }
