@@ -2,9 +2,6 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.toBigDecimal
-import de.halfbit.csv.CsvNoHeader
-import de.halfbit.csv.CsvWithHeader
-import io.ktor.utils.io.core.readText
 import kotlinx.coroutines.Job
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -14,7 +11,7 @@ import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.io.Source
 import ru.alexeystarchikov.moneywallet.CrashLogger
-import ru.alexeystarchikov.moneywallet.Log
+import ru.alexeystarchikov.moneywallet.csv.readCsvRecord
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -79,7 +76,7 @@ class CsvDataImporter(
         accounts: List<ImportAccountInfo>,
         fields: List<FieldPositionInfo>,
         job: Job,
-        progress: (Int) -> Unit
+        progress: suspend (Int) -> Unit
     ): ImportStatistics {
         var transactionsCount = 0
         var splitsCount = 0
@@ -87,18 +84,9 @@ class CsvDataImporter(
         val dataResolver = ImportDataResolver.create(database)
 
         database.runInTransaction {
-            val csv = if (skipFirstLine)
-                CsvWithHeader.fromCsvText(source.readText())
-            else
-                CsvNoHeader.fromCsvText(source.readText())
-            if (csv == null)
-                return@runInTransaction
-//            csvReader { delimiter = separator }.openAsync(inputStream) {
+            if (skipFirstLine)
+                source.readCsvRecord(separator) ?: return@runInTransaction
             var row = 0
-//                if (skipFirstLine) {
-//                    readNext()
-//                    progress(++row)
-//                }
 
             val receiver = fields.firstOrNull { it.field == DataField.Receiver }?.position ?: -1
             val date = fields.first { it.field == DataField.Date }.position
@@ -121,9 +109,9 @@ class CsvDataImporter(
 
             var transaction: Transaction? = null
 
-            while (job.isActive && row < csv.data.size) {
-//                    val values = readNext() ?: break
-                val values = csv.data[row]
+            while (job.isActive) {
+                val values = source.readCsvRecord(separator) ?: break
+                if (values.size == 1 && values[0].isBlank()) continue // blank line
 
                 if (values[account].isBlank()) {
                     if (transaction == null)
@@ -239,7 +227,6 @@ class CsvDataImporter(
                 }
                 progress(++row)
             }
-//            }
         }
 
         return ImportStatistics(
