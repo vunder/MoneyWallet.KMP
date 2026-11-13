@@ -15,7 +15,12 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import kotlin.test.AfterTest
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -56,6 +61,8 @@ class AccountGroupListViewModelUnitTest {
 
     @BeforeTest
     fun setup() {
+        // viewModelScope uses Dispatchers.Main; on iOS that is the run loop blocked by runTest
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         accountDaoMock = mock(MockMode.autofill) {
             every { groupsWithDetails() } returns _groupsWithDetails
         }
@@ -102,6 +109,11 @@ class AccountGroupListViewModelUnitTest {
             accountUiModelFactory,
             platformMock
         )
+    }
+
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
     }
 
     private fun group(vararg accounts: Account) = AccountGroupDetails().apply {
