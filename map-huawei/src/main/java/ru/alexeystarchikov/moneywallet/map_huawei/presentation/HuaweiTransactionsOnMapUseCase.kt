@@ -95,8 +95,6 @@ class HuaweiTransactionsOnMapUseCase(context: Context) : TransactionsOnMapUseCas
                                 }
                             }
                         }
-                        map?.uiSettings?.isZoomControlsEnabled = true
-                        map?.uiSettings?.isMyLocationButtonEnabled = true
                         if (ActivityCompat.checkSelfPermission(
                                 context,
                                 Manifest.permission.ACCESS_FINE_LOCATION
@@ -106,6 +104,8 @@ class HuaweiTransactionsOnMapUseCase(context: Context) : TransactionsOnMapUseCas
                                 Manifest.permission.ACCESS_COARSE_LOCATION
                             ) == PackageManager.PERMISSION_GRANTED
                         ) {
+                            map?.uiSettings?.isZoomControlsEnabled = true
+                            map?.uiSettings?.isMyLocationButtonEnabled = true
                             map?.isMyLocationEnabled = true
                         }
                     }

@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.map_huawei.presentation
 
+import android.Manifest
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.app.ActivityCompat
 import com.huawei.hms.maps.CameraUpdateFactory
 import com.huawei.hms.maps.HuaweiMap
 import com.huawei.hms.maps.MapsInitializer
@@ -86,9 +89,19 @@ class HuaweiLocationSelectUseCase(context: Context) : LocationSelectUseCase {
                                         tempPosition = false
                                     }
                                 }
-                                map?.uiSettings?.isZoomControlsEnabled = true
-                                map?.uiSettings?.isMyLocationButtonEnabled = true
-                                map?.isMyLocationEnabled = true
+                                if (ActivityCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.ACCESS_FINE_LOCATION
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                    || ActivityCompat.checkSelfPermission(
+                                        context,
+                                        Manifest.permission.ACCESS_COARSE_LOCATION
+                                    ) == PackageManager.PERMISSION_GRANTED
+                                ) {
+                                    map?.uiSettings?.isZoomControlsEnabled = true
+                                    map?.uiSettings?.isMyLocationButtonEnabled = true
+                                    map?.isMyLocationEnabled = true
+                                }
 
                                 if (lat != null && lon != null) {
                                     map.moveCamera(
