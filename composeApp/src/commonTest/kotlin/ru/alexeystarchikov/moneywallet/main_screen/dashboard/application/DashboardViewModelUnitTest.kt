@@ -7,9 +7,12 @@ import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
-import dev.mokkery.verify.VerifyMode
-import dev.mokkery.verifySuspend
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import dev.mokkery.answering.calls
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
@@ -183,10 +186,14 @@ class DashboardViewModelUnitTest {
         val nextDay = LocalDate(2024, 6, 16)
         every { timeServiceMock.getLocalDate() } returns nextDay
 
+        val updated = CompletableDeferred<Unit>()
+        everySuspend { dashboardStorageMock.update(any()) } calls { updated.complete(Unit) }
+
         sut.triggerDate()
         advanceUntilIdle()
 
-        verifySuspend(VerifyMode.atLeast(1)) { dashboardStorageMock.update(any()) }
+        // update runs on Dispatchers.IO (real thread), so wait in real time rather than virtual time
+        withContext(Dispatchers.Default) { withTimeout(5.seconds) { updated.await() } }
     }
 
     // --- title formatting ---

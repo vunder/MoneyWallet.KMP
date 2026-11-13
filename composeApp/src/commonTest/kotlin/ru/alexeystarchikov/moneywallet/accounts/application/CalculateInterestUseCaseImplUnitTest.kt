@@ -147,7 +147,7 @@ class CalculateInterestUseCaseImplUnitTest {
     }
 
     @Test
-    fun `should bind account, start date and day end to daily changes query`() {
+    fun `should bind account start date and day end to daily changes query`() {
         val accountId = Uuid.new()
 
         val statement = bindingStatements(accountId, LocalDate(2024, 1, 1), LocalDate(2024, 1, 2)).last()

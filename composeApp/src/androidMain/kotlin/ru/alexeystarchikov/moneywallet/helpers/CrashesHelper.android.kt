@@ -1,10 +1,11 @@
 package ru.alexeystarchikov.moneywallet.helpers
 
 import android.os.Build
+import ru.alexeystarchikov.moneywallet.getCurrentStore
 
 actual object DeviceProperties {
     actual fun fill(properties: MutableMap<String, String>) {
-        properties["StoreFlavor"] = "android-store"
+        properties["StoreFlavor"] = getCurrentStore()
         properties["DeviceManufacturer"] = Build.MANUFACTURER
         properties["DeviceModel"] = Build.MODEL
         properties["DeviceBrand"] = Build.BRAND

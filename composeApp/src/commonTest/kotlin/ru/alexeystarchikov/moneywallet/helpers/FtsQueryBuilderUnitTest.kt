@@ -105,7 +105,7 @@ class FtsQueryBuilderUnitTest {
     }
 
     @Test
-    fun `a single resulting sub-token is a plain prefix term, not phrase-wrapped`() {
+    fun `a single resulting sub-token is a plain prefix term not phrase-wrapped`() {
         assertEquals("foo*", buildFtsQuery("foo."))
     }
 

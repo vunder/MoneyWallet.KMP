@@ -486,3 +486,13 @@ tasks.matching { it.name == "packageReleasePkg" }.configureEach {
     if (isAppStoreRelease)
         dependsOn(unquarantineApp)
 }
+
+// test.kexe loads MSAL via @rpath/Frameworks, but nothing copies the SPM-built framework there
+tasks.matching { it.name == "iosSimulatorArm64Test" }.configureEach {
+    doFirst {
+        copy {
+            from(layout.buildDirectory.dir("spmKmpPlugin/cinterop/scratch/arm64-apple-ios-simulator/release/MSAL.framework"))
+            into(layout.buildDirectory.dir("bin/iosSimulatorArm64/debugTest/Frameworks/MSAL.framework"))
+        }
+    }
+}
