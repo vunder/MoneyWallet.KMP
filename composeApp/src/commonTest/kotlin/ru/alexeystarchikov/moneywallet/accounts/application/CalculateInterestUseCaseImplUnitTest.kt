@@ -1,7 +1,10 @@
 package ru.alexeystarchikov.moneywallet.accounts.application
 
 import androidx.room3.RoomRawQuery
+import androidx.sqlite.SQLiteStatement
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.repeat
 import dev.mokkery.answering.returns
 import dev.mokkery.answering.sequentially
@@ -12,7 +15,6 @@ import dev.mokkery.matcher.any
 import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify
-import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.test.runTest
@@ -22,14 +24,10 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import androidx.sqlite.SQLiteStatement
-import dev.mokkery.answering.calls
-import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
-import kotlin.test.assertTrue
-import dev.mokkery.MockMode
 import kotlin.uuid.Uuid
 
 class CalculateInterestUseCaseImplUnitTest {
@@ -38,8 +36,8 @@ class CalculateInterestUseCaseImplUnitTest {
 
     @BeforeTest
     fun setup() {
-        transactionsDaoMock = mock<TransactionDao> {
-            everySuspend { sumTransactions(any<RoomRawQuery>()) } returns BigDecimal.ZERO
+        transactionsDaoMock = mock {
+            everySuspend { sumTransactions(any()) } returns BigDecimal.ZERO
         }
         val dbMock = mock<IMoneyWalletDatabase> {
             every { transactionDao } returns transactionsDaoMock
@@ -51,7 +49,7 @@ class CalculateInterestUseCaseImplUnitTest {
     @Test
     fun should_calculate() = runTest {
         val x = 10.0 / 365 // 100% annual rate, 10 days
-        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } sequentially {
+        everySuspend { transactionsDaoMock.sumTransactions(any()) } sequentially {
             returns(BigDecimal.TEN) // balance before
             repeat { returns(BigDecimal.ZERO) }
         }
@@ -63,14 +61,14 @@ class CalculateInterestUseCaseImplUnitTest {
             LocalDate(2024, 1, 11)
         )
 
-        verifySuspend(VerifyMode.exactly(1 + 10)) { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) }
+        verifySuspend(VerifyMode.exactly(1 + 10)) { transactionsDaoMock.sumTransactions(any()) }
         assertEquals(x * 10, result.toDouble(), 1e-6)
     }
 
     @Test
     fun should_calculate_with_additional_incomes() = runTest {
         val x = 1.0 / 365 // 100% annual rate, 1 day
-        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } sequentiallyReturns listOf(
+        everySuspend { transactionsDaoMock.sumTransactions(any()) } sequentiallyReturns listOf(
             BigDecimal.TEN, // balance
             BigDecimal.ZERO, // 1 day
             BigDecimal.ONE, // 2 day
@@ -93,7 +91,7 @@ class CalculateInterestUseCaseImplUnitTest {
 
     @Test
     fun `should calculate interest`() = runTest {
-        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } sequentially {
+        everySuspend { transactionsDaoMock.sumTransactions(any()) } sequentially {
             sequentially {
                 returns(BigDecimal.fromDouble(347661.5)) // balance
                 returns(BigDecimal.fromDouble(0.0)) // 1 day
@@ -126,7 +124,7 @@ class CalculateInterestUseCaseImplUnitTest {
         toDate: LocalDate
     ): List<SQLiteStatement> {
         val statements = mutableListOf<SQLiteStatement>()
-        everySuspend { transactionsDaoMock.sumTransactions(any<RoomRawQuery>()) } calls { (q: RoomRawQuery) ->
+        everySuspend { transactionsDaoMock.sumTransactions(any()) } calls { (q: RoomRawQuery) ->
             val statement = mock<SQLiteStatement>(MockMode.autofill)
             q.getBindingFunction().invoke(statement)
             statements.add(statement)

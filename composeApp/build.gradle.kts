@@ -206,7 +206,6 @@ kotlin {
             implementation(libs.filekit.dialogs.compose)
             implementation(libs.connectivity.core)
             implementation(libs.cryptography.core)
-            implementation(libs.csv)
             implementation(libs.coil.compose)
 
             // Ktor

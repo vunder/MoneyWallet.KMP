@@ -1,12 +1,10 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
-import androidx.collection.mutableObjectListOf
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import de.halfbit.csv.CsvWithHeader
-import io.ktor.utils.io.readText
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.io.Source
+import ru.alexeystarchikov.moneywallet.csv.readCsvRecord
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -19,33 +17,15 @@ class CsvColumnAnalyzer {
         source: Source,
         separator: String
     ): Boolean {
-        val fields = mutableObjectListOf<DataField>()
-        var headersSize = 0
-
-        val csv = CsvWithHeader.fromCsvText(source.peek().readText())
-            ?: return false
-        headersSize = csv.header.size
-        csv.header.forEach { column ->
-            val field = try {
-                DataField.valueOf(column.name)
-            } catch (ex: Throwable) {
+        val headers = source.peek().readCsvRecord(separator.first()) ?: return false
+        val fields = headers.map { column ->
+            try {
+                DataField.valueOf(column)
+            } catch (_: Throwable) {
                 DataField.Ignore
             }
-            fields.add(field)
         }
-//        csvReader { delimiter = separator.first() }.open(inputStream) {
-//            val headers = readNext()!!
-//            headersSize = headers.size
-//            for (value in headers) {
-//                val field = try {
-//                    DataField.valueOf(value)
-//                } catch (ex: Throwable) {
-//                    DataField.Ignore
-//                }
-//                fields.add(field)
-//            }
-//        }
-        return fields.size > (headersSize / 2.0)
+        return fields.count { it != DataField.Ignore } > (headers.size / 2.0)
     }
 
     fun analyzeColumns(
@@ -54,36 +34,19 @@ class CsvColumnAnalyzer {
     ): List<FieldPositionInfo> {
         val result = mutableListOf<FieldPositionInfo>()
 
-        val csv = CsvWithHeader.fromCsvText(source.readText())
-            ?: return emptyList()
-        for (column in csv.header) {
+        val headers = source.readCsvRecord(separator.first()) ?: return emptyList()
+        for ((index, column) in headers.withIndex()) {
             val field = try {
-                val fld = DataField.valueOf(column.name)
+                val fld = DataField.valueOf(column)
                 if (result.find { it.field == fld } == null)
                     fld
                 else
                     DataField.Ignore
-            } catch (ex: Throwable) {
+            } catch (_: Throwable) {
                 DataField.Ignore
             }
-            result.add(FieldPositionInfo(column.index, field, column.name))
+            result.add(FieldPositionInfo(index, field, column))
         }
-
-//        csvReader { delimiter = separator.first() }.open(inputStream) {
-//            val headers = readNext()!!
-//            for ((index, value) in headers.withIndex()) {
-//                val field = try {
-//                    val fld = DataField.valueOf(value)
-//                    if (result.find { it.field == fld } == null)
-//                        fld
-//                    else
-//                        DataField.Ignore
-//                } catch (ex: Throwable) {
-//                    DataField.Ignore
-//                }
-//                result.add(FieldPositionInfo(index, field, value))
-//            }
-//        }
         return result
     }
 
@@ -115,9 +78,11 @@ class CsvColumnAnalyzer {
         val dbFirstAccount = dbAccounts.first()
         val dbCurrencies = database.currencyRepo.observeAll.first()
 
-        val csv = CsvWithHeader.fromCsvText(source.readText())
-            ?: return Pair(emptyList(), 0)
-        csv.data.forEach { line ->
+        if (skipFirstRow)
+            source.readCsvRecord(separator.first()) ?: return Pair(emptyList(), 0)
+        while (true) {
+            val line = source.readCsvRecord(separator.first()) ?: break
+            if (line.size == 1 && line[0].isBlank()) continue // blank line
             ++rowsCount
 
             // Processing account
@@ -152,50 +117,6 @@ class CsvColumnAnalyzer {
                     result
                 )
         }
-
-//        csvReader { delimiter = separator.first() }.open(inputStream) {
-//            if (skipFirstRow) {
-//                readNext()
-//                ++rowsCount
-//            }
-//
-//            while (true) {
-//                val line = readNext() ?: break
-//                ++rowsCount
-//
-//                // Processing account
-//                val sourceAccount = line[accountField.position]
-//                val currency = currencyField?.let {
-//                    val pattern = line[it.position]
-//                    dbCurrencies.firstOrNull { c ->
-//                        c.isoCode.equals(pattern, true)
-//                                || c.name.equals(pattern, true)
-//                    }
-//                } ?: run { mainCurrency }
-//                processAccount(
-//                    dbAccounts,
-//                    dbFirstAccount,
-//                    sourceAccount,
-//                    currency,
-//                    clearDatabase,
-//                    hasAccounts,
-//                    result
-//                )
-//                //Adding account from transfer
-//                val category = line[categoryField.position]
-//                val transferMatch = regex.find(category)
-//                if (transferMatch != null)
-//                    processAccount(
-//                        dbAccounts,
-//                        dbFirstAccount,
-//                        if (transferMatch.groupValues.size > 1) transferMatch.groupValues[1] else "",
-//                        mainCurrency,
-//                        clearDatabase,
-//                        hasAccounts,
-//                        result
-//                    )
-//            }
-//        }
         return Pair(result, rowsCount)
     }
 

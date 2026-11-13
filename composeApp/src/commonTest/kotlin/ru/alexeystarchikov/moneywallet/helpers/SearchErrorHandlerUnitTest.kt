@@ -44,7 +44,7 @@ class SearchErrorHandlerUnitTest {
 
         val result = with(handler) { failingFlow().catchSearchErrors(emptyList()) }.toList()
 
-        assertEquals(listOf(emptyList<String>()), result)
+        assertEquals(listOf(emptyList()), result)
         assertEquals(listOf("TestSource"), crashLogger.loggedSources)
         assertEquals(1, snackbars.size)
     }
