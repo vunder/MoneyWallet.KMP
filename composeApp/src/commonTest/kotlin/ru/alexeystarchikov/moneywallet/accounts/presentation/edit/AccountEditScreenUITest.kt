@@ -21,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.ProvideTestPlatformLocals
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.Test
@@ -65,7 +66,8 @@ class AccountEditScreenUITest {
         )
 
         setContent {
-            CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
+            ProvideTestPlatformLocals {
+                CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
                 AccountEditScreen(
                     viewModel = vm,
                     onAmountClick = {},
@@ -75,6 +77,7 @@ class AccountEditScreenUITest {
                     onOverdraftClick = {},
                     onGoBack = {}
                 )
+                }
             }
         }
     }

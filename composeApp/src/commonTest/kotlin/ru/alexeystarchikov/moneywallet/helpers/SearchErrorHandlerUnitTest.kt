@@ -37,7 +37,7 @@ class SearchErrorHandlerUnitTest {
     }
 
     @Test
-    fun `single failure logs the error, posts one snackbar, and emits the fallback`() = runTest {
+    fun `single failure logs the error posts one snackbar and emits the fallback`() = runTest {
         val crashLogger = FakeCrashLogger()
         val snackbars = mutableListOf<String>()
         val handler = SearchErrorHandler(crashLogger, "TestSource") { snackbars.add(it) }
