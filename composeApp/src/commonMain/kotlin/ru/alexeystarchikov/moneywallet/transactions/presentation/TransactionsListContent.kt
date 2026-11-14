@@ -13,18 +13,18 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_details_no_transactions
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.presentation.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.TransactionsGroupDayHeader
 import kotlin.uuid.Uuid
@@ -32,7 +32,7 @@ import kotlin.uuid.Uuid
 @Composable
 fun TransactionsListContent(
     transactions: LazyPagingItems<TransactionUiModel>,
-    selectedItems: SnapshotStateList<String>,
+    isSelected: (Uuid) -> Boolean,
     onItemClick: (Uuid) -> Unit,
     onItemLongClick: (Uuid) -> Unit,
     modifier: Modifier,
@@ -57,18 +57,16 @@ fun TransactionsListContent(
         LazyColumn(state = listState) {
             items(
                 count = transactions.itemCount,
-                key = {
-                    when (val item = transactions[it]) {
-                        is TransactionUiModel.SeparatorUiModel -> item.text
-                        is TransactionUiModel.DataUiModel -> item.id
-                        else -> it
+                key = transactions.itemKey {
+                    when (it) {
+                        is TransactionUiModel.SeparatorUiModel -> "separator_${it.text}"
+                        is TransactionUiModel.DataUiModel -> it.id.toString()
                     }
                 },
-                contentType = {
-                    when (transactions[it]) {
+                contentType = transactions.itemContentType {
+                    when (it) {
                         is TransactionUiModel.SeparatorUiModel -> 0
                         is TransactionUiModel.DataUiModel -> 1
-                        else -> 2
                     }
                 }
             ) { index ->
@@ -91,7 +89,7 @@ fun TransactionsListContent(
                             modifier = Modifier
                                 .animateItem()
                                 .padding(horizontal = 10.dp),
-                            isSelected = selectedItems.contains(item.id.asString())
+                            isSelected = { isSelected(item.id) }
                         )
                     }
 

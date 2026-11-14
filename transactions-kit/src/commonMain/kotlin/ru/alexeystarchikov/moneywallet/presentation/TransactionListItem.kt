@@ -21,6 +21,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,8 +59,9 @@ fun TransactionListItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
-    isSelected: Boolean = false
+    isSelected: () -> Boolean = { false }
 ) {
+    val selected = isSelected()
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -66,10 +69,11 @@ fun TransactionListItem(
                 onClick = onClick,
                 onLongClick = onLongClick
             )
+            .semantics { this.selected = selected }
             .padding(vertical = 10.dp)
             .then(modifier)
     ) {
-        AnimatedVisibility(visible = isSelected) {
+        AnimatedVisibility(visible = selected) {
             Icon(
                 modifier = Modifier
                     .align(Alignment.CenterVertically)
@@ -422,7 +426,7 @@ fun PreviewIncomeSelected() {
                 categoryName = "Incomes:Salary",
                 projectName = "Work"
             ),
-            isSelected = true
+            isSelected = { true }
         )
     }
 }

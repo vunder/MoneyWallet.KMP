@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -66,8 +65,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
-import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
+import ru.alexeystarchikov.moneywallet.helpers.toggle
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
@@ -123,21 +122,21 @@ fun AccountDetailsScreen(
     onDelete: (Uuid, String) -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
-    val selectedState = remember { mutableStateListOf<String>() }
+    var selectedState by remember { mutableStateOf(emptySet<Uuid>()) }
     val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
     var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
     val searchFocusRequester = remember { FocusRequester() }
 
     ListBackHandler(
         viewModel = viewModel,
-        onSelectionReset = { selectedState.clear() },
+        onSelectionReset = { selectedState = emptySet() },
         onSearchReset = { searchMode = false }
     )
 
     LaunchedEffect(Unit) {
         viewModel.selectedIds.collect {
             if (it.isEmpty())
-                selectedState.clear()
+                selectedState = emptySet()
         }
     }
 
@@ -274,7 +273,7 @@ fun AccountDetailsScreen(
                     val selectionMode by viewModel.selectionMode.collectAsState(initial = false)
                     IconButton(onClick = {
                         if (selectionMode) {
-                            selectedState.clear()
+                            selectedState = emptySet()
                             viewModel.clearSelectedIds()
                         } else if (viewModel.hasFilter) {
                             viewModel.clearFilter()
@@ -374,14 +373,10 @@ fun AccountDetailsScreen(
                 .consumeWindowInsets(innerPaddings)
                 .fillMaxSize(),
             transactions = transactions,
-            selectedItems = selectedState,
+            isSelected = { it in selectedState },
             onItemClick = { id ->
                 if (selectedState.isNotEmpty()) {
-                    if (selectedState.contains(id.asString()))
-                        selectedState.remove(id.asString())
-                    else
-                        selectedState.add(id.asString())
-
+                    selectedState = selectedState.toggle(id)
                     viewModel.triggerSelected(id)
                 } else {
                     onEditTransaction(id)
@@ -389,11 +384,7 @@ fun AccountDetailsScreen(
             },
             onItemLongClick = { id ->
                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                if (selectedState.contains(id.asString()))
-                    selectedState.remove(id.asString())
-                else
-                    selectedState.add(id.asString())
-
+                selectedState = selectedState.toggle(id)
                 viewModel.triggerSelected(id)
             },
             listState = transactionsListState
