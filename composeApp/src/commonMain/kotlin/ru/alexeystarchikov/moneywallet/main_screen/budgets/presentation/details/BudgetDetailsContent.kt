@@ -12,6 +12,8 @@ import androidx.compose.runtime.State
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.itemContentType
+import androidx.paging.compose.itemKey
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_details_left
 import moneywallet.composeapp.generated.resources.budget_details_not_earned
@@ -56,7 +58,7 @@ fun BudgetDetailsContent(
         item {
             Spacer(modifier = Modifier.padding(top = 8.dp))
         }
-        items(items = statistics) { BudgetStatisticsRow(it) }
+        items(items = statistics, contentType = { "statistics" }) { BudgetStatisticsRow(it) }
 
         periodsInfo?.let {
             if (it.first != AmountLeft.Unknown && it.second.isNotBlank()) {
@@ -86,18 +88,16 @@ fun BudgetDetailsContent(
 
         items(
             count = transactions.itemCount,
-            key = {
-                when (val item = transactions[it]) {
-                    is TransactionUiModel.SeparatorUiModel -> item.text
-                    is TransactionUiModel.DataUiModel -> item.id
-                    else -> it
+            key = transactions.itemKey {
+                when (it) {
+                    is TransactionUiModel.SeparatorUiModel -> "separator_${it.text}"
+                    is TransactionUiModel.DataUiModel -> it.id.toString()
                 }
             },
-            contentType = {
-                when (transactions[it]) {
+            contentType = transactions.itemContentType {
+                when (it) {
                     is TransactionUiModel.SeparatorUiModel -> 0
                     is TransactionUiModel.DataUiModel -> 1
-                    else -> 2
                 }
             }
         ) { index ->

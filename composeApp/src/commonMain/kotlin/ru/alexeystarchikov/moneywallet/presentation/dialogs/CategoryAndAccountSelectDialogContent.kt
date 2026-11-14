@@ -136,7 +136,7 @@ fun CategoryAndAccountSelectDialogContent(
             accounts.filter { it.name.contains(searchQuery, ignoreCase = true) }.toImmutableList()
         }
         LazyColumn(state = lazyListState, modifier = Modifier.fillMaxWidth()) {
-            items(items = topCategories) {
+            items(items = topCategories, contentType = { "category" }) {
                 CategoryItem(
                     modifier = Modifier.fillMaxWidth(),
                     name = it.name,
@@ -146,7 +146,7 @@ fun CategoryAndAccountSelectDialogContent(
                 )
             }
 
-            items(items = categories) {
+            items(items = categories, contentType = { "category" }) {
                 CategoryItem(
                     modifier = Modifier.fillMaxWidth(),
                     name = it.name,
@@ -156,7 +156,7 @@ fun CategoryAndAccountSelectDialogContent(
                 )
             }
 
-            items(items = filteredAccounts) {
+            items(items = filteredAccounts, contentType = { "account" }) {
                 AccountItem(
                     modifier = Modifier.fillMaxWidth(),
                     name = it.name,

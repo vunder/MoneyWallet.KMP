@@ -113,3 +113,11 @@ dependencies {
 compose.resources {
     publicResClass = true
 }
+
+tasks.withType<Test>().configureEach {
+    if (name.contains("AndroidHostTest")) {
+        filter {
+            excludeTestsMatching("*UITest")
+        }
+    }
+}

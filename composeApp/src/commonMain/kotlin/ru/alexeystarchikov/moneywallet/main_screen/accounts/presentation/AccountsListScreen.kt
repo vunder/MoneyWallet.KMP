@@ -10,7 +10,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -54,15 +53,13 @@ fun AccountsListScreen(
                 key = { it.id },
                 contentType = { it.type }
             ) {
-                val clickHandler = remember(it.id) { { onClick(it) } }
-                val longClickHandler = remember(it.id) { { onLongClick(it) } }
                 AccountItemComponent(
                     modifier = Modifier
                         .padding(12.dp)
                         .animateItem(),
                     item = it,
-                    onClick = clickHandler,
-                    onLongClick = longClickHandler
+                    onClick = { onClick(it) },
+                    onLongClick = { onLongClick(it) }
                 )
             }
         }

@@ -44,6 +44,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
@@ -123,7 +124,7 @@ fun AccountDetailsScreen(
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     var selectedState by remember { mutableStateOf(emptySet<Uuid>()) }
-    val filterPanelData by viewModel.filterPanelText.collectAsState(initial = Pair("", 0))
+    val filterPanelData by viewModel.filterPanelText.collectAsStateWithLifecycle(initialValue = Pair("", 0))
     var searchMode by remember { mutableStateOf(viewModel.hasSearchText) }
     val searchFocusRequester = remember { FocusRequester() }
 

@@ -20,8 +20,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -52,7 +52,7 @@ fun ProjectsSelectDialog(
     onConfirm: (Pair<List<Uuid>?, Boolean>) -> Unit
 ) {
     val selectedItems = remember(projects, selected) {
-        mutableStateListOf(*(selected ?: projects.map { it.id }).toTypedArray())
+        mutableStateSetOf(*(selected ?: projects.map { it.id }).toTypedArray())
     }
     var includeEmptyProjectState by remember(includeEmptyProject) {
         mutableStateOf(
@@ -160,7 +160,7 @@ fun ProjectsSelectDialog(
                                         if (selectedItems.contains(item.id))
                                             selectedItems.removeAll(children)
                                         else
-                                            selectedItems.addAll(children - selectedItems)
+                                            selectedItems.addAll(children)
                                     },
                                     role = Role.Checkbox
                                 )
@@ -193,7 +193,7 @@ fun ProjectsSelectDialog(
                     onConfirm(
                         if (selectedItems.size != projects.size)
                             Pair(
-                                List(selectedItems.size) { selectedItems[it] },
+                                selectedItems.toList(),
                                 includeEmptyProjectState
                             )
                         else

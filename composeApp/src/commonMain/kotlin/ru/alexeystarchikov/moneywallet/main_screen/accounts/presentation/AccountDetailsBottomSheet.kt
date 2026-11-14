@@ -68,7 +68,7 @@ fun AccountDetailsBottomSheet(
         }
         BottomSheetDivider()
         LazyColumn {
-            items(items = itemValue.details) {
+            items(items = itemValue.details, contentType = { "detail" }) {
                 Column(modifier = Modifier.padding(vertical = 8.dp, horizontal = 16.dp)) {
                     val res = Res.allStringResources["account_details_${it.first}"]
 

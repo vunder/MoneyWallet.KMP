@@ -22,7 +22,6 @@ import moneywallet.composeapp.generated.resources.account_debit_card_available
 import moneywallet.composeapp.generated.resources.account_edit_state_closed
 import moneywallet.composeapp.generated.resources.account_type_debitcard
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
@@ -83,7 +82,7 @@ fun DebitCardListItem(
                         text = item.available.text,
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontSize = 12.sp,
-                            color = if (item.available.value < BigDecimal.ZERO && item.available.value.abs().toDouble() > 1e-6)
+                            color = if (item.available.isNegative)
                                 customColors.accountNegativeBalanceColor
                             else
                                 customColors.accountPositiveBalanceColor

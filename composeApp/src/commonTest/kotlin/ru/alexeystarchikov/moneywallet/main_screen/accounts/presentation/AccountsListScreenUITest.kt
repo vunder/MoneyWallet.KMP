@@ -2,11 +2,15 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
@@ -19,8 +23,8 @@ import kotlin.uuid.Uuid
 @OptIn(ExperimentalTestApi::class)
 class AccountsListScreenUITest {
 
-    private fun buildAccount(name: String) = AccountUiModel.GenericAccountUiModel(
-        id = Uuid.random(),
+    private fun buildAccount(name: String, id: Uuid = Uuid.random()) = AccountUiModel.GenericAccountUiModel(
+        id = id,
         name = name,
         type = AccountType.Cash,
         balance = AccountBalance.ZERO,
@@ -78,5 +82,29 @@ class AccountsListScreenUITest {
 
         onNodeWithText("My Wallet").performClick()
         assertEquals(account.id, clickedId)
+    }
+
+    @Test
+    fun passesLatestAccountModelToOnClickAfterUpdate() = runComposeUiTest {
+        val account = buildAccount("My Wallet")
+        var accounts by mutableStateOf<ImmutableList<AccountUiModel>>(persistentListOf(account))
+        var clickedName: String? = null
+
+        setContent {
+            CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
+                AccountsListScreen(
+                    accounts = accounts,
+                    onAdd = {},
+                    onClick = { clickedName = it.name },
+                    onLongClick = {}
+                )
+            }
+        }
+
+        accounts = persistentListOf(buildAccount("Renamed", id = account.id))
+        waitForIdle()
+
+        onNodeWithText("Renamed").performClick()
+        assertEquals("Renamed", clickedName)
     }
 }

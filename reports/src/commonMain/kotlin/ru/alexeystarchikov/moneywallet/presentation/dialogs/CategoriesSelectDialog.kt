@@ -21,8 +21,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -53,7 +53,7 @@ fun CategoriesSelectDialog(
     onConfirm: (Pair<List<Uuid>?, Boolean>) -> Unit
 ) {
     val selectedItems = remember(categories, selected) {
-        mutableStateListOf(*(selected ?: categories.map { it.id }).toTypedArray())
+        mutableStateSetOf(*(selected ?: categories.map { it.id }).toTypedArray())
     }
     var includeEmptyCategoryState by remember(includeEmptyCategory) {
         mutableStateOf(
@@ -164,7 +164,7 @@ fun CategoriesSelectDialog(
                                         if (selectedItems.contains(item.id))
                                             selectedItems.removeAll(children)
                                         else
-                                            selectedItems.addAll(children - selectedItems)
+                                            selectedItems.addAll(children)
                                     },
                                     role = Role.Checkbox
                                 )
@@ -197,7 +197,7 @@ fun CategoriesSelectDialog(
                     onConfirm(
                         if (selectedItems.size != categories.size)
                             Pair(
-                                List(selectedItems.size) { selectedItems[it] },
+                                selectedItems.toList(),
                                 includeEmptyCategoryState
                             )
                         else

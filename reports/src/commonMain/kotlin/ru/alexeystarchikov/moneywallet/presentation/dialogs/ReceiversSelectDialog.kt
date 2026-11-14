@@ -21,8 +21,8 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -57,7 +57,7 @@ fun ReceiversSelectDialog(
 ) {
     val selectedItems =
         remember(receivers, selected) {
-            mutableStateListOf(*(selected ?: receivers.map { it.id }).toTypedArray())
+            mutableStateSetOf(*(selected ?: receivers.map { it.id }).toTypedArray())
         }
     var includeEmptyReceiverState by remember(includeEmptyReceiver) {
         mutableStateOf(
@@ -191,7 +191,7 @@ fun ReceiversSelectDialog(
                     onConfirm(
                         if (selectedItems.size != receivers.size)
                             Pair(
-                                List(selectedItems.size) { selectedItems[it] },
+                                selectedItems.toList(),
                                 includeEmptyReceiverState
                             )
                         else

@@ -17,7 +17,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.selected
@@ -49,7 +48,6 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
-import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -66,6 +64,12 @@ fun AccountTransactionListItem(
     isSelected: () -> Boolean = { false }
 ) {
     val selected = isSelected()
+    val bodyStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface)
+    val amountColor = when (item.amount) {
+        is Amount.TransferAmount -> customColors.amountTransferColor
+        is Amount.IncomeAmount -> customColors.amountPositiveColor
+        else -> customColors.amountNegativeColor
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -92,28 +96,16 @@ fun AccountTransactionListItem(
                 .padding(top = 2.dp, end = 10.dp, start = 0.dp),
         ) {
             //Income or Expense
-            val amountKey = remember(item.amount) {
-                when (item.amount) {
-                    is Amount.TransferAmount -> 0
-                    is Amount.IncomeAmount -> 1
-                    else -> 2
-                }
-            }
-
             DrawableResource(
                 modifier = Modifier
                     .size(14.dp)
                     .offset(x = 4.dp, y = 10.dp),
-                drawableRes = when (amountKey) {
-                    0 -> Res.drawable.ic_arrow_transfer_24dp
-                    1 -> Res.drawable.ic_arrow_income_24dp
+                drawableRes = when (item.amount) {
+                    is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
+                    is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
                     else -> Res.drawable.ic_arrow_expense_24dp
                 },
-                tint = when (amountKey) {
-                    0 -> customColors.amountTransferColor
-                    1 -> customColors.amountPositiveColor
-                    else -> customColors.amountNegativeColor
-                }
+                tint = amountColor
             )
             //Location
             if (item.hasLocation)
@@ -156,7 +148,7 @@ fun AccountTransactionListItem(
                 Text(
                     text = it.toString(),
                     textAlign = TextAlign.End,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    style = bodyStyle,
                     fontSize = 9.sp,
                     lineHeight = 11.sp
                 )
@@ -164,7 +156,7 @@ fun AccountTransactionListItem(
             //Date
             Text(
                 text = item.date.dateText,
-                style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                style = bodyStyle,
                 fontSize = 12.sp,
                 lineHeight = 14.sp
             )
@@ -172,7 +164,7 @@ fun AccountTransactionListItem(
             if (item.date.timeText.isNotBlank()) {
                 Text(
                     text = item.date.timeText,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    style = bodyStyle,
                     fontSize = 9.sp,
                     lineHeight = 11.sp
                 )
@@ -183,7 +175,7 @@ fun AccountTransactionListItem(
                     text = item.number.trim(),
                     fontSize = 8.sp,
                     lineHeight = 8.sp,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    style = bodyStyle,
                 )
         }
 
@@ -203,7 +195,7 @@ fun AccountTransactionListItem(
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
                     lineHeight = 16.sp,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    style = bodyStyle,
                 )
             val paymentDestText = getDestString(item)
             if (paymentDestText.isNotBlank())
@@ -214,7 +206,7 @@ fun AccountTransactionListItem(
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
                     lineHeight = 16.sp,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    style = bodyStyle,
                 )
             //Receiver
             if (!item.receiverName.isNullOrBlank())
@@ -226,7 +218,7 @@ fun AccountTransactionListItem(
                     fontSize = 10.sp,
                     lineHeight = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    style = bodyStyle,
                 )
             //Project
             if (!item.projectName.isNullOrBlank())
@@ -237,7 +229,7 @@ fun AccountTransactionListItem(
                     overflow = TextOverflow.Ellipsis,
                     fontSize = 14.sp,
                     lineHeight = 16.sp,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    style = bodyStyle,
                 )
             //Memo
             val memoText = item.memo ?: ""
@@ -247,7 +239,7 @@ fun AccountTransactionListItem(
                         .fillMaxWidth()
                         .padding(top = 2.dp),
                     text = memoText,
-                    style = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurface),
+                    style = bodyStyle,
                     fontSize = 10.sp,
                     lineHeight = 12.sp
                 )
@@ -270,25 +262,19 @@ fun AccountTransactionListItem(
                 text = item.amount.text,
                 fontSize = 14.sp,
                 lineHeight = 16.sp,
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    color = when (item.amount) {
-                        is Amount.TransferAmount -> customColors.amountTransferColor
-                        is Amount.IncomeAmount -> customColors.amountPositiveColor
-                        else -> customColors.amountNegativeColor
-                    }
-                )
+                style = bodyStyle,
+                color = amountColor
             )
             item.balance?.let {
                 Text(
                     text = it.text,
                     fontSize = 11.sp,
                     lineHeight = 13.sp,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = if (it.value < BigDecimal.ZERO && it.value.abs().toDouble() > 1e-6)
-                            customColors.accountNegativeBalanceColor
-                        else
-                            customColors.accountPositiveBalanceColor
-                    ),
+                    style = bodyStyle,
+                    color = if (it.isNegative)
+                        customColors.accountNegativeBalanceColor
+                    else
+                        customColors.accountPositiveBalanceColor,
                 )
             }
         }

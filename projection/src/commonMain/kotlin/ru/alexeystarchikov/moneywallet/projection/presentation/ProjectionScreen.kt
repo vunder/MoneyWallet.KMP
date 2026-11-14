@@ -80,7 +80,7 @@ fun ProjectionScreen(
                         balance = group.balance
                     )
                 }
-                items(items.size) {
+                items(items.size, contentType = { "projection" }) {
                     val item = items[it]
                     ProjectionItem(
                         modifier = Modifier

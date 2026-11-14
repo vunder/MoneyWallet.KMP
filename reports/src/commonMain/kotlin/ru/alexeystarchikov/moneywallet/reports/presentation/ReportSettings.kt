@@ -101,7 +101,7 @@ fun ReportSettingsScreen(
     var openTagsSelectDialog by remember { mutableStateOf(false) }
 
     LazyColumn(modifier = modifier) {
-        items(items = reportSettings) { item ->
+        items(items = reportSettings, contentType = { "setting" }) { item ->
             ReportSettingsItem(
                 viewModel,
                 item

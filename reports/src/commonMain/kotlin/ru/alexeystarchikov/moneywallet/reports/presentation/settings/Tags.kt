@@ -22,8 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -112,7 +112,7 @@ fun TagsSelectionDialog(
 ) {
     val selectedItems =
         remember(allItems, selected) {
-            mutableStateListOf(
+            mutableStateSetOf(
                 *(selected ?: allItems.map { it.id }).toTypedArray()
             )
         }
@@ -244,7 +244,7 @@ fun TagsSelectionDialog(
                             Pair(emptyList(), noTagsSelectState)
                         else if (selectedItems.size != allItems.size)
                             Pair(
-                                List(selectedItems.size) { selectedItems[it] },
+                                selectedItems.toList(),
                                 noTagsSelectState
                             )
                         else
