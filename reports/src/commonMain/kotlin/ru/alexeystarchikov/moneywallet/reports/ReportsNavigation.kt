@@ -41,6 +41,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -140,16 +141,9 @@ fun NavGraphBuilder.reportsNavigation(
         val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
         val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
         if (deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE || deviceConfiguration == DeviceConfiguration.DESKTOP) {
-            val rootEntry = remember(backStackEntry) {
-                try {
-                    navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-                } catch (_: Throwable) {
-                    null
-                }
-            }
             val reportsViewModel =
                 koinViewModel<ReportsViewModel>(
-                    viewModelStoreOwner = rootEntry ?: backStackEntry
+                    viewModelStoreOwner = flowScopeOwnerOrNull<ReportRoutes.ReportsListScreen>() ?: backStackEntry
                 )
 
             ReportViewTabletScreen(
@@ -183,13 +177,7 @@ fun NavGraphBuilder.reportsNavigation(
     }
 
     composable<ReportRoutes.ReportTransactionsScreen> { backStackEntry ->
-        val entry = remember(backStackEntry) {
-            try {
-                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            } catch (_: Throwable) {
-                backStackEntry
-            }
-        }
+        val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>() ?: backStackEntry
 
         val reportDetailsViewModel =
             koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
@@ -249,13 +237,7 @@ fun NavGraphBuilder.reportsNavigation(
     }
 
     composable<ReportRoutes.ReportSettingsScreen> { backStackEntry ->
-        val entry = remember(backStackEntry) {
-            try {
-                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            } catch (_: Throwable) {
-                backStackEntry
-            }
-        }
+        val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>() ?: backStackEntry
         val args = backStackEntry.toRoute<ReportRoutes.ReportSettingsScreen>()
         val reportDetailsViewModel =
             koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
@@ -295,15 +277,8 @@ fun NavGraphBuilder.reportsNavigation(
             }
         ) { innerPaddings ->
             if (newReportDialogOpened.value) {
-                val rootEntry = remember(backStackEntry) {
-                    try {
-                        navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-                    } catch (_: Throwable) {
-                        null
-                    }
-                }
                 val reportsViewModel = koinViewModel<ReportsViewModel>(
-                    viewModelStoreOwner = rootEntry ?: backStackEntry
+                    viewModelStoreOwner = flowScopeOwnerOrNull<ReportRoutes.ReportsListScreen>() ?: backStackEntry
                 )
                 val sourceTitle by reportDetailsViewModel.reportTitle.collectAsState()
                 val sourceDescription by reportDetailsViewModel.reportDescription.collectAsState()

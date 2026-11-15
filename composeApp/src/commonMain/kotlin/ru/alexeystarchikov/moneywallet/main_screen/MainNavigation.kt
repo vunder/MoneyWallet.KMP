@@ -7,6 +7,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +72,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.RootRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
 import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
+import ru.alexeystarchikov.moneywallet.navigation.LocalFlowScope
+import ru.alexeystarchikov.moneywallet.navigation.NavControllerFlowScope
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
@@ -92,6 +96,19 @@ import kotlin.time.Duration.Companion.seconds
 
 @Composable
 fun MainNavigation(
+    navController: NavHostController,
+    usePinProtection: Boolean,
+    onGoBack: () -> Unit,
+    tabChangeCallBack: () -> Unit
+) {
+    val flowScope = remember(navController) { NavControllerFlowScope(navController) }
+    CompositionLocalProvider(LocalFlowScope provides flowScope) {
+        MainNavigationContent(navController, usePinProtection, onGoBack, tabChangeCallBack)
+    }
+}
+
+@Composable
+private fun MainNavigationContent(
     navController: NavHostController,
     usePinProtection: Boolean,
     onGoBack: () -> Unit,
@@ -247,11 +264,9 @@ fun MainNavigation(
 
             budgetsNavigation(navController = navController)
 
-            composable<MainRoutes.AppAbout> { backStackEntry ->
-                val rootEntry = remember(backStackEntry) {
-                    navController.getBackStackEntry(MainRoutes.Main::class)
-                }
-                val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
+            composable<MainRoutes.AppAbout> {
+                val mainViewModel =
+                    koinViewModel<MainViewModel>(viewModelStoreOwner = flowScopeOwner<MainRoutes.Main>())
                 val viewModel = koinViewModel<AppAboutViewModel>()
 
                 AppAboutContent(

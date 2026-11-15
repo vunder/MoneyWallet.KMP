@@ -24,7 +24,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
-import androidx.savedstate.read
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -57,6 +56,8 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.typeMapOf
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeRoute
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
@@ -127,9 +128,8 @@ fun NavGraphBuilder.transactionEditNavigation(
                 if (route.editAndExecute)
                     editAndExecuteSchedule(route.transactionId)
             }
-        val rootEntry =
-            remember(backStackEntry) { navController.getBackStackEntry(MainRoutes.Main::class) }
-        val scanViewModel = koinViewModel<ScanQrCodeViewModel>(viewModelStoreOwner = rootEntry)
+        val scanViewModel =
+            koinViewModel<ScanQrCodeViewModel>(viewModelStoreOwner = flowScopeOwner<MainRoutes.Main>())
 
         if (!route.scheduleRegular && !route.editAndExecute)
             transactionEditViewModel.setId(route.transactionId)
@@ -596,15 +596,13 @@ fun NavGraphBuilder.transactionEditNavigation(
             splitEditViewModel.setAmount(it.convertToBigDecimal())
         }
 
-        val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditRoutes.Editor::class)
-        }
-        val editorRoute = entry.toRoute<TransactionEditRoutes.Editor>()
+        val editorOwner = flowScopeOwner<TransactionEditRoutes.Editor>()
+        val editorRoute = flowScopeRoute<TransactionEditRoutes.Editor>()
 
         val transactionEditViewModel = if (editorRoute.schedule)
-            koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = editorOwner)
         else
-            koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = editorOwner)
 
         val categoryName = splitEditViewModel.categoryName.collectAsState()
         val projectName = splitEditViewModel.projectName.collectAsState()
@@ -674,7 +672,7 @@ fun NavGraphBuilder.transactionEditNavigation(
     ) { backStackEntry ->
         val route = backStackEntry.toRoute<TransactionEditRoutes.CategorySplitSelect>()
         val splitEditViewModel =
-            koinViewModel<SplitEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
+            koinViewModel<SplitEditViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionEditRoutes.SplitEdit>())
 
         val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
         val topFrequentCategories by categoriesViewModel.topFrequentCategories.collectAsState(
@@ -708,7 +706,7 @@ fun NavGraphBuilder.transactionEditNavigation(
         val route = backStackEntry.toRoute<TransactionEditRoutes.ProjectSplitSelect>()
 
         val splitEditViewModel =
-            koinViewModel<SplitEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
+            koinViewModel<SplitEditViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionEditRoutes.SplitEdit>())
 
         val projectsViewModel = koinViewModel<ProjectsViewModel>()
         val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
@@ -791,15 +789,13 @@ fun NavGraphBuilder.transactionEditNavigation(
             backStackEntry.savedStateHandle["foo"] = true
         }
 
-        val entry = remember(backStackEntry) {
-            navController.getBackStackEntry(TransactionEditRoutes.Editor::class)
-        }
-        val schedule = entry.arguments?.read { getBooleanOrNull("schedule") } == true
+        val editorOwner = flowScopeOwner<TransactionEditRoutes.Editor>()
+        val schedule = flowScopeRoute<TransactionEditRoutes.Editor>().schedule
 
         val transactionEditViewModel = if (schedule)
-            koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<ScheduledTransactionEditViewModel>(viewModelStoreOwner = editorOwner)
         else
-            koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = editorOwner)
 
         val uiState = viewModel.uiState.collectAsState(initial = CurrencyTransferUiState.EMPTY)
 
@@ -842,7 +838,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
     composable<TransactionEditRoutes.TransactionImages> {
         val transactionEditViewModel =
-            koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
+            koinViewModel<TransactionEditViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionEditRoutes.Editor>())
 
         TransactionImagesScreen(
             viewModel = transactionEditViewModel,

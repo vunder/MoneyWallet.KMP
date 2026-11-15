@@ -17,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectSelectDialogContent
@@ -111,11 +112,9 @@ fun NavGraphBuilder.transactionsNavigation(
         )
     }
 
-    dialog<TransactionsRoutes.Confirm> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.Confirm> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         MarkSelectedAsConfirmedDialogContent(
@@ -128,11 +127,9 @@ fun NavGraphBuilder.transactionsNavigation(
         )
     }
 
-    dialog<TransactionsRoutes.Delete> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.Delete> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         DeleteSelectedDialogContent(
@@ -145,11 +142,9 @@ fun NavGraphBuilder.transactionsNavigation(
         )
     }
 
-    dialog<TransactionsRoutes.ClearReceiver> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.ClearReceiver> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearReceiverDialogContent(
@@ -162,11 +157,9 @@ fun NavGraphBuilder.transactionsNavigation(
         )
     }
 
-    dialog<TransactionsRoutes.ChangeReceiver> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.ChangeReceiver> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedReceiver by remember { mutableStateOf<ReceiverUiModel?>(null) }
@@ -201,11 +194,9 @@ fun NavGraphBuilder.transactionsNavigation(
         }
     }
 
-    dialog<TransactionsRoutes.ChangeCategory> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.ChangeCategory> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedCategory by remember { mutableStateOf<CategoryUiModel?>(null) }
@@ -245,11 +236,9 @@ fun NavGraphBuilder.transactionsNavigation(
         }
     }
 
-    dialog<TransactionsRoutes.ClearProject> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.ClearProject> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearProjectDialogContent(
@@ -262,11 +251,9 @@ fun NavGraphBuilder.transactionsNavigation(
         )
     }
 
-    dialog<TransactionsRoutes.ChangeProject> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.ChangeProject> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         var selectedProject by remember { mutableStateOf<Project?>(null) }
@@ -301,11 +288,9 @@ fun NavGraphBuilder.transactionsNavigation(
         }
     }
 
-    dialog<TransactionsRoutes.ClearTags> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.ClearTags> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         ClearTagsDialogContent(
@@ -318,11 +303,9 @@ fun NavGraphBuilder.transactionsNavigation(
         )
     }
 
-    dialog<TransactionsRoutes.ChangeTags> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.ChangeTags> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
         var confirmationDialog by remember { mutableStateOf(false) }
         val selectedTags = remember { mutableStateListOf<String>() }
@@ -353,11 +336,9 @@ fun NavGraphBuilder.transactionsNavigation(
         }
     }
 
-    dialog<TransactionsRoutes.RemoveLocationData> { backStackEntry ->
-        val entry =
-            remember(backStackEntry) { navController.getBackStackEntry<TransactionsRoutes.List>() }
+    dialog<TransactionsRoutes.RemoveLocationData> {
         val transactionsViewModel =
-            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = entry)
+            koinViewModel<TransactionsListViewModel>(viewModelStoreOwner = flowScopeOwner<TransactionsRoutes.List>())
         val selectedItems by transactionsViewModel.selectedIds.collectAsState(emptyList())
 
         RemoveLocationDataDialog(

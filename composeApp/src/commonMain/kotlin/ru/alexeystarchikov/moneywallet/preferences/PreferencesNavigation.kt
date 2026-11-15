@@ -37,6 +37,8 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.preferences.analytics.presentation.AnalyticsContent
 import ru.alexeystarchikov.moneywallet.preferences.app.presentation.ApplicationPreferencesContent
@@ -131,17 +133,9 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         }
 
         composable<PrefsRoutes.SecurityPinEnter> { backStackEntry ->
-            val securityScreenEntry =
-                remember(backStackEntry) {
-                    try {
-                        navController.getBackStackEntry<PrefsRoutes.Security>()
-                    } catch (_: Throwable) {
-                        null
-                    }
-                }
             val securityPreferencesViewModel =
                 koinViewModel<SecurityPreferencesViewModel>(
-                    viewModelStoreOwner = securityScreenEntry ?: backStackEntry
+                    viewModelStoreOwner = flowScopeOwnerOrNull<PrefsRoutes.Security>() ?: backStackEntry
                 )
 
             val mode = backStackEntry.toRoute<PrefsRoutes.SecurityPinEnter>().pinEnterMode
@@ -212,7 +206,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 koinViewModel(viewModelStoreOwner = backStackEntry)
             shortcutEditViewModel.setShortcutId(shortcutId)
             val shortcutsViewmodel =
-                koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
+                koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = flowScopeOwner<PrefsRoutes.PlatformSection>())
 
             PreferenceScaffold(
                 title = stringResource(
@@ -248,7 +242,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
         dialog<PrefsRoutes.CategorySelect> { backStackEntry ->
             val shortcutEditViewModel: ShortcutEditViewModel =
-                koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
+                koinViewModel(viewModelStoreOwner = flowScopeOwner<PrefsRoutes.ShortcutEdit>())
             val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
             val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
             val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
@@ -270,7 +264,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         dialog<PrefsRoutes.ReceiverSelect> { backStackEntry ->
             val receiversViewModel = koinViewModel<ReceiversViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
-                koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
+                koinViewModel(viewModelStoreOwner = flowScopeOwner<PrefsRoutes.ShortcutEdit>())
 
             val selectedId =
                 remember { backStackEntry.toRoute<PrefsRoutes.ReceiverSelect>().receiverId?.toUUID() }
@@ -294,7 +288,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val accountListViewModel = koinViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
             val shortcutEditViewModel: ShortcutEditViewModel =
-                koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
+                koinViewModel(viewModelStoreOwner = flowScopeOwner<PrefsRoutes.ShortcutEdit>())
             AccountSelectDialogContent(
                 accounts = accounts,
                 onAccountSelected = { account ->
@@ -308,7 +302,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         dialog<PrefsRoutes.ProjectSelect> { backStackEntry ->
             val projectsViewModel = koinViewModel<ProjectsViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
-                koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
+                koinViewModel(viewModelStoreOwner = flowScopeOwner<PrefsRoutes.ShortcutEdit>())
 
             val selectedId =
                 remember { backStackEntry.toRoute<PrefsRoutes.ProjectSelect>().projectId?.toUUID() }
