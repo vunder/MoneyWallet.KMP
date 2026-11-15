@@ -14,7 +14,7 @@ TDD: write unit tests for `ResultEventBus` first (send→receive, consume-once, 
 
 - [x] `ResultEventBus` + tests in commonMain/commonTest (in `core/` or `uikit/`, so `reports` can use it)
 - [x] No `previousBackStackEntry?.savedStateHandle` / `currentBackStackEntry?.savedStateHandle` usages remain
-- [ ] Transaction edit: picking an account, category, project, receiver, amount, split amount or location still updates the editor
+- [x] Transaction edit: picking an account, category, project, receiver, amount, split amount or location still updates the editor
 - [x] `TransactionEditScreenUITest`, `CurrencyTransferDialogContentUITest` and `ReportDetailsViewModelUnitTest` stay green
 
 ## Comments
