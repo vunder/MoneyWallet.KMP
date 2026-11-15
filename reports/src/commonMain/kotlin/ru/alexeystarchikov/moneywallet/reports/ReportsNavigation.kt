@@ -13,25 +13,21 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
 import androidx.navigation.toRoute
 import androidx.paging.compose.collectAsLazyPagingItems
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.baseline_reorder_24
@@ -41,6 +37,8 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.navigation.ResultEffect
+import ru.alexeystarchikov.moneywallet.navigation.ResultKeys
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
@@ -182,7 +180,7 @@ fun NavGraphBuilder.reportsNavigation(
         val reportDetailsViewModel =
             koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
 
-        backStackEntry.PassViaState<Boolean>("changed") {
+        ResultEffect<Boolean>(ResultKeys.TRANSACTION_CHANGED) {
             if (it)
                 reportDetailsViewModel.dataChanged()
         }
@@ -314,19 +312,5 @@ fun NavGraphBuilder.reportsNavigation(
                 viewModel = vm
             )
         }
-    }
-}
-
-@Composable
-private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
-    var seed by remember { mutableIntStateOf(0) }
-    LaunchedEffect(seed) {
-        savedStateHandle.getStateFlow<T?>(name, null)
-            .filterNotNull()
-            .collect {
-                setter(it)
-                savedStateHandle.remove<T?>(name)
-                ++seed
-            }
     }
 }

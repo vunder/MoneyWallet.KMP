@@ -73,7 +73,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
 import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.navigation.LocalFlowScope
+import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.NavControllerFlowScope
+import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
@@ -102,7 +104,11 @@ fun MainNavigation(
     tabChangeCallBack: () -> Unit
 ) {
     val flowScope = remember(navController) { NavControllerFlowScope(navController) }
-    CompositionLocalProvider(LocalFlowScope provides flowScope) {
+    val resultEventBus = remember { ResultEventBus() }
+    CompositionLocalProvider(
+        LocalFlowScope provides flowScope,
+        LocalResultEventBus provides resultEventBus
+    ) {
         MainNavigationContent(navController, usePinProtection, onGoBack, tabChangeCallBack)
     }
 }
