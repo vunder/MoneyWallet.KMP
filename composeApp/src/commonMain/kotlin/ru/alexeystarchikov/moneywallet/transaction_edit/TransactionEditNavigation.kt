@@ -59,7 +59,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountL
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.map.presentation.LocationSelectionDialog
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
@@ -296,7 +296,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             onTransactionImages = { navController.navigate(TransactionEditRoutes.TransactionImages) },
             onNavigateToFnsLogin = {
-                navController.navigate(PrefsScreen.TransactionsScreen.route + "?scrollTo=fns_login_key")
+                navController.navigate(PrefsRoutes.Transactions(scrollTo = "fns_login_key"))
             },
             onChangeLocation = {
                 when (it) {

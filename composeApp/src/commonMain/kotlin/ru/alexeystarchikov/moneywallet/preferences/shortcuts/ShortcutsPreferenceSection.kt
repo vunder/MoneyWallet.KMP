@@ -16,7 +16,7 @@ import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSec
 import ru.alexeystarchikov.moneywallet.preferences.PreferencePlacementStrategy
 import ru.alexeystarchikov.moneywallet.preferences.VisibilityClass
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
-import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.application.ShortcutsViewModel
 import ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation.ShortcutsPreferencesScreen
 
@@ -40,7 +40,6 @@ class ShortcutsPreferenceSection : PlatformSpecificPreferenceSection {
     override val placementStrategy: PreferencePlacementStrategy =
         PreferencePlacementStrategy.After
     override val visibilityClass: VisibilityClass = VisibilityClass.Regular
-    override val navigationRoute: String = "prefs-shortcuts"
 
     @Composable
     override fun Preferences(
@@ -54,12 +53,7 @@ class ShortcutsPreferenceSection : PlatformSpecificPreferenceSection {
             modifier = modifier,
             viewModel = shortcutsViewmodel
         ) { shortcutId ->
-            navController.navigate(
-                if (shortcutId.isNullOrEmpty())
-                    PrefsScreen.ShortcutEditScreen.route
-                else
-                    PrefsScreen.ShortcutEditScreen.edit(shortcutId)
-            )
+            navController.navigate(PrefsRoutes.ShortcutEdit(shortcutId?.ifEmpty { null }))
         }
     }
 }

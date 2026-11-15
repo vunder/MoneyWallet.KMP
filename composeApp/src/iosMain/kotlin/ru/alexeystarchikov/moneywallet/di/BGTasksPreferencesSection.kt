@@ -33,7 +33,6 @@ class BGTasksPreferencesSection : PlatformSpecificPreferenceSection {
 
     @OptIn(ExperimentalNativeApi::class)
     override fun isVisible(): Boolean = Platform.isDebugBinary
-    override val navigationRoute: String = "prefs-bg-tasks"
 
     @Composable
     override fun Preferences(

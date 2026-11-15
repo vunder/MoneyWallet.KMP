@@ -34,7 +34,6 @@ class NotificationsPreferencesSection : PlatformSpecificPreferenceSection {
     override val placementStrategy: PreferencePlacementStrategy =
         PreferencePlacementStrategy.Before
     override val visibilityClass: VisibilityClass = VisibilityClass.Extended
-    override val navigationRoute: String = "prefs-notifications"
 
     @Composable
     override fun Preferences(

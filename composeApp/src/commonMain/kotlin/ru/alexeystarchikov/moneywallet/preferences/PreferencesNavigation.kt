@@ -9,13 +9,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
-import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import androidx.savedstate.read
+import androidx.navigation.toRoute
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.prefs_activity_title
 import moneywallet.composeapp.generated.resources.prefs_analytics
@@ -35,7 +33,8 @@ import org.koin.compose.viewmodel.koinViewModel
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.AppServices
-import ru.alexeystarchikov.moneywallet.extensions.getUuidOrNull
+import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -46,7 +45,7 @@ import ru.alexeystarchikov.moneywallet.preferences.confirmations.presentation.Co
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.prefentation.CsvImportScreen
 import ru.alexeystarchikov.moneywallet.preferences.database.presentation.DatabasePreferencesContent
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
-import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferenceScaffold
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesListContent
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
@@ -72,8 +71,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
     val customSections =
         KoinPlatform.getKoin().getAll<PlatformSpecificPreferenceSection>().toImmutableList()
 
-    navigation(route = PrefsScreen.Root.route, startDestination = PrefsScreen.ListScreen.route) {
-        composable(route = PrefsScreen.ListScreen.route) { backStackEntry ->
+    navigation<PrefsRoutes.Root>(startDestination = PrefsRoutes.List) {
+        composable<PrefsRoutes.List> { backStackEntry ->
             val viewModel =
                 koinViewModel<PreferencesViewModel>(viewModelStoreOwner = backStackEntry)
             val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
@@ -92,24 +91,24 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     customSections = customSections
                 ) {
                     when (it) {
-                        PreferenceScreen.Security -> navController.navigate(PrefsScreen.SecurityScreen.route)
-                        PreferenceScreen.Application -> navController.navigate(PrefsScreen.ApplicationScreen.route)
-                        PreferenceScreen.Transactions -> navController.navigate(PrefsScreen.TransactionsScreen.route)
-                        PreferenceScreen.Confirmations -> navController.navigate(PrefsScreen.ConfirmationsScreen.route)
-                        PreferenceScreen.Database -> navController.navigate(PrefsScreen.DatabaseScreen.route)
-                        PreferenceScreen.Synchronization -> navController.navigate(PrefsScreen.SynchronizationScreen.route)
-                        PreferenceScreen.Analytics -> navController.navigate(PrefsScreen.AnalyticsScreen.route)
+                        PreferenceScreen.Security -> navController.navigate(PrefsRoutes.Security)
+                        PreferenceScreen.Application -> navController.navigate(PrefsRoutes.Application)
+                        PreferenceScreen.Transactions -> navController.navigate(PrefsRoutes.Transactions())
+                        PreferenceScreen.Confirmations -> navController.navigate(PrefsRoutes.Confirmations)
+                        PreferenceScreen.Database -> navController.navigate(PrefsRoutes.Database())
+                        PreferenceScreen.Synchronization -> navController.navigate(PrefsRoutes.Synchronization())
+                        PreferenceScreen.Analytics -> navController.navigate(PrefsRoutes.Analytics)
                         PreferenceScreen.AppAbout -> navController.navigate(MainRoutes.AppAbout)
                         else ->
                             if (it is PreferenceScreen.Custom) {
-                                navController.navigate(it.route)
+                                navController.navigate(PrefsRoutes.PlatformSection(it.name))
                             }
                     }
                 }
             }
         }
 
-        composable(route = PrefsScreen.SecurityScreen.route) { backStackEntry ->
+        composable<PrefsRoutes.Security> { backStackEntry ->
             val securityPreferencesViewModel =
                 koinViewModel<SecurityPreferencesViewModel>(viewModelStoreOwner = backStackEntry)
 
@@ -122,23 +121,20 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     viewModel = securityPreferencesViewModel,
                     onSecurityEnableChanged = { enableSecurity ->
                         if (enableSecurity)
-                            navController.navigate(PrefsScreen.SecurityPinEnterScreen.setupNewPin())
+                            navController.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.Create))
                         else
-                            navController.navigate(PrefsScreen.SecurityPinEnterScreen.askPinToDisable())
+                            navController.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.AskToDisable))
                     },
-                    onChangePin = { navController.navigate(PrefsScreen.SecurityPinEnterScreen.change()) }
+                    onChangePin = { navController.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.Update)) }
                 )
             }
         }
 
-        composable(
-            route = PrefsScreen.SecurityPinEnterScreen.route + "?mode={mode}",
-            arguments = listOf(navArgument("mode") { type = NavType.StringType })
-        ) { backStackEntry ->
+        composable<PrefsRoutes.SecurityPinEnter> { backStackEntry ->
             val securityScreenEntry =
                 remember(backStackEntry) {
                     try {
-                        navController.getBackStackEntry(PrefsScreen.SecurityScreen.route)
+                        navController.getBackStackEntry<PrefsRoutes.Security>()
                     } catch (_: Throwable) {
                         null
                     }
@@ -148,9 +144,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     viewModelStoreOwner = securityScreenEntry ?: backStackEntry
                 )
 
-            val mode =
-                PinEnterMode.valueOf(backStackEntry.arguments?.read { getStringOrNull("mode") }
-                    ?: "")
+            val mode = backStackEntry.toRoute<PrefsRoutes.SecurityPinEnter>().pinEnterMode
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_security),
                 onGoBack = { navController.navigateUp() }
@@ -187,7 +181,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(route = PrefsScreen.ApplicationScreen.route) {
+        composable<PrefsRoutes.Application> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_application),
                 onGoBack = { navController.navigateUp() }
@@ -196,18 +190,10 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(
-            route = PrefsScreen.TransactionsScreen.route + "?scrollTo={scrollTo}",
-            deepLinks = listOf(navDeepLink {
-                uriPattern = "mwapp://prefs/transactions_preferences?scrollTo={scrollTo}"
-            }),
-            arguments = listOf(navArgument("scrollTo") {
-                type = NavType.StringType
-                defaultValue = null
-                nullable = true
-            })
+        composable<PrefsRoutes.Transactions>(
+            deepLinks = listOf(navDeepLink { uriPattern = PrefsRoutes.Transactions.DEEP_LINK })
         ) {
-            val scrollTo = it.arguments?.read { getStringOrNull("scrollTo") } ?: ""
+            val scrollTo = it.toRoute<PrefsRoutes.Transactions>().scrollTo ?: ""
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_transactions),
@@ -220,35 +206,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-//        composable(route = PrefsScreen.ShortcutsScreen.route) { backStackEntry ->
-//            val shortcutsViewmodel =
-//                koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
-//            PreferenceScaffold(
-//                title = stringResource(Res.string.prefs_shortcuts),
-//                onGoBack = { navController.navigateUp() }
-//            ) { innerPaddings ->
-//                ShortcutsPreferencesScreen(
-//                    modifier = Modifier.padding(innerPaddings),
-//                    viewModel = shortcutsViewmodel
-//                ) { shortcutId ->
-//                    navController.navigate(
-//                        if (shortcutId.isNullOrEmpty())
-//                            PrefsScreen.ShortcutEditScreen.route
-//                        else
-//                            PrefsScreen.ShortcutEditScreen.edit(shortcutId)
-//                    )
-//                }
-//            }
-//        }
-
-        composable(
-            route = PrefsScreen.ShortcutEditScreen.route + "?shortcutId={shortcutId}",
-            arguments = listOf(navArgument("shortcutId") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
-            val shortcutId = backStackEntry.arguments?.read { getStringOrNull("shortcutId") }
+        composable<PrefsRoutes.ShortcutEdit> { backStackEntry ->
+            val shortcutId = backStackEntry.toRoute<PrefsRoutes.ShortcutEdit>().shortcutId
             val shortcutEditViewModel: ShortcutEditViewModel =
                 koinViewModel(viewModelStoreOwner = backStackEntry)
             shortcutEditViewModel.setShortcutId(shortcutId)
@@ -268,36 +227,16 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     modifier = Modifier.padding(innerPaddings).imePadding(),
                     viewModel = shortcutEditViewModel,
                     onCategoryChangeRequest = {
-                        navController.navigate(
-                            if (it != null)
-                                PrefsScreen.CategorySelectScreen.selected(it)
-                            else
-                                PrefsScreen.CategorySelectScreen.route
-                        )
+                        navController.navigate(PrefsRoutes.CategorySelect(categoryId = it?.asString()))
                     },
                     onReceiverChangeRequest = {
-                        navController.navigate(
-                            if (it != null)
-                                PrefsScreen.ReceiverSelectScreen.selected(it)
-                            else
-                                PrefsScreen.ReceiverSelectScreen.route
-                        )
+                        navController.navigate(PrefsRoutes.ReceiverSelect(it?.asString()))
                     },
                     onAccountSelectRequest = {
-                        navController.navigate(
-                            if (it != null)
-                                PrefsScreen.AccountSelectScreen.selected(it)
-                            else
-                                PrefsScreen.AccountSelectScreen.route
-                        )
+                        navController.navigate(PrefsRoutes.AccountSelect(it?.asString()))
                     },
                     onProjectSelectRequest = {
-                        navController.navigate(
-                            if (it != null)
-                                PrefsScreen.ProjectSelectScreen.selected(it)
-                            else
-                                PrefsScreen.ProjectSelectScreen.route
-                        )
+                        navController.navigate(PrefsRoutes.ProjectSelect(it?.asString()))
                     },
                     onGoBack = {
                         shortcutsViewmodel.refreshList()
@@ -307,26 +246,14 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        dialog(
-            route = PrefsScreen.CategorySelectScreen.route + "?categoryId={categoryId}&accountId={accountId}",
-            arguments = listOf(
-                navArgument("categoryId") {
-                    type = NavType.StringType
-                    nullable = true
-                },
-                navArgument("accountId") {
-                    type = NavType.StringType
-                    nullable = true
-                }
-            )
-        ) { backStackEntry ->
+        dialog<PrefsRoutes.CategorySelect> { backStackEntry ->
             val shortcutEditViewModel: ShortcutEditViewModel =
                 koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
             val categoriesViewModel = koinViewModel<CategorySelectViewModel>()
             val topCategories by categoriesViewModel.topFrequentCategories.collectAsState(initial = persistentListOf())
             val categories by categoriesViewModel.categories.collectAsState(initial = persistentListOf())
             val selectedId =
-                remember { backStackEntry.arguments?.read { getUuidOrNull("categoryId") } }
+                remember { backStackEntry.toRoute<PrefsRoutes.CategorySelect>().categoryId?.toUUID() }
 
             CategoryAndAccountSelectDialogContent(
                 topCategories = topCategories,
@@ -340,19 +267,13 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             )
         }
 
-        dialog(
-            route = PrefsScreen.ReceiverSelectScreen.route + "?receiverId={receiverId}",
-            arguments = listOf(navArgument("receiverId") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
+        dialog<PrefsRoutes.ReceiverSelect> { backStackEntry ->
             val receiversViewModel = koinViewModel<ReceiversViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
             val selectedId =
-                remember { backStackEntry.arguments?.read { getUuidOrNull("receiverId") } }
+                remember { backStackEntry.toRoute<PrefsRoutes.ReceiverSelect>().receiverId?.toUUID() }
             val uiState by receiversViewModel.uiState.collectAsState(initial = ReceiversViewModel.UiState.EMPTY)
 
             ReceiverSelectDialogContent(
@@ -367,14 +288,8 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             )
         }
 
-        dialog(
-            route = PrefsScreen.AccountSelectScreen.route + "?accountId={accountId}",
-            arguments = listOf(navArgument("accountId") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
-            val accountId = backStackEntry.arguments?.read { getUuidOrNull("accountId") }
+        dialog<PrefsRoutes.AccountSelect> { backStackEntry ->
+            val accountId = backStackEntry.toRoute<PrefsRoutes.AccountSelect>().accountId?.toUUID()
 
             val accountListViewModel = koinViewModel<AccountListViewModel>()
             val accounts by accountListViewModel.accounts.collectAsState(initial = persistentListOf())
@@ -390,19 +305,13 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             )
         }
 
-        dialog(
-            route = PrefsScreen.ProjectSelectScreen.route + "?projectId={projectId}",
-            arguments = listOf(navArgument("projectId") {
-                type = NavType.StringType
-                nullable = true
-            })
-        ) { backStackEntry ->
+        dialog<PrefsRoutes.ProjectSelect> { backStackEntry ->
             val projectsViewModel = koinViewModel<ProjectsViewModel>()
             val shortcutEditViewModel: ShortcutEditViewModel =
                 koinViewModel(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
             val selectedId =
-                remember { backStackEntry.arguments?.read { getUuidOrNull("projectId") } }
+                remember { backStackEntry.toRoute<PrefsRoutes.ProjectSelect>().projectId?.toUUID() }
             val uiState by projectsViewModel.uiState.collectAsState(initial = ProjectsViewModel.UiState.EMPTY)
 
             ProjectSelectDialogContent(
@@ -417,7 +326,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             )
         }
 
-        composable(route = PrefsScreen.ConfirmationsScreen.route) {
+        composable<PrefsRoutes.Confirmations> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_confirmations),
                 onGoBack = { navController.navigateUp() }
@@ -426,27 +335,11 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(
-            route = PrefsScreen.DatabaseScreen.route,
-            deepLinks = listOf(navDeepLink {
-                uriPattern =
-                    "mwapp://prefs/database_preferences?scrollTo={scrollTo}&notificationId={notificationId}"
-            }),
-            arguments = listOf(
-                navArgument("scrollTo") {
-                    type = NavType.StringType
-                    defaultValue = null
-                    nullable = true
-                },
-                navArgument("notificationId") {
-                    type = NavType.StringType
-                    defaultValue = null
-                    nullable = true
-                }
-            )
+        composable<PrefsRoutes.Database>(
+            deepLinks = listOf(navDeepLink { uriPattern = PrefsRoutes.Database.DEEP_LINK })
         ) {
             val notificationId =
-                it.arguments?.read { getStringOrNull("notificationId")?.toIntOrNull() }
+                it.toRoute<PrefsRoutes.Database>().notificationId?.toIntOrNull()
 
             val appServices = koinInject<AppServices>()
             LaunchedEffect(Unit) {
@@ -462,37 +355,19 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 DatabasePreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
                     onNavigateToImport = {
-                        navController.navigate(PrefsScreen.DatabaseCsvImportScreen.route)
+                        navController.navigate(PrefsRoutes.DatabaseCsvImport)
                     }
                 )
             }
         }
 
-        composable(
-            route = PrefsScreen.SynchronizationScreen.route,
-            deepLinks = listOf(
-                navDeepLink {
-                    uriPattern =
-                        "mwapp://prefs/sync_preferences?action={action}&notificationId={notificationId}"
-                }
-            ),
-            arguments = listOf(
-                navArgument("action") {
-                    type = NavType.StringType
-                    defaultValue = null
-                    nullable = true
-                },
-                navArgument("notificationId") {
-                    type = NavType.StringType
-                    defaultValue = null
-                    nullable = true
-                }
-            )
+        composable<PrefsRoutes.Synchronization>(
+            deepLinks = listOf(navDeepLink { uriPattern = PrefsRoutes.Synchronization.DEEP_LINK })
         ) {
             val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
-            val action = it.arguments?.read { getStringOrNull("action") }
-            val notificationId =
-                it.arguments?.read { getStringOrNull("notificationId")?.toIntOrNull() }
+            val route = it.toRoute<PrefsRoutes.Synchronization>()
+            val action = route.action
+            val notificationId = route.notificationId?.toIntOrNull()
 
             LaunchedEffect(Unit) {
                 if (action == "ResetLicense") {
@@ -514,12 +389,12 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 SynchronizationPreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
                     viewModel = syncViewModel,
-                    onLogScreen = { navController.navigate(PrefsScreen.SynchronizationLogScreen.route) }
+                    onLogScreen = { navController.navigate(PrefsRoutes.SynchronizationLog) }
                 )
             }
         }
 
-        composable(route = PrefsScreen.DatabaseCsvImportScreen.route) {
+        composable<PrefsRoutes.DatabaseCsvImport> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_database_import_from_csv_title),
                 onGoBack = { navController.navigateUp() }
@@ -528,7 +403,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(route = PrefsScreen.SynchronizationLogScreen.route) {
+        composable<PrefsRoutes.SynchronizationLog> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_sync_view_sync_log),
                 onGoBack = { navController.navigateUp() }
@@ -537,7 +412,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        composable(route = PrefsScreen.AnalyticsScreen.route) {
+        composable<PrefsRoutes.Analytics> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_analytics),
                 onGoBack = { navController.navigateUp() }
@@ -546,18 +421,19 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             }
         }
 
-        for (customSection in customSections) {
-            composable(route = customSection.navigationRoute) { backStackEntry ->
-                PreferenceScaffold(
-                    title = customSection.title(),
-                    onGoBack = { navController.navigateUp() }
-                ) { innerPaddings ->
-                    customSection.Preferences(
-                        modifier = Modifier.padding(innerPaddings),
-                        backStackEntry = backStackEntry,
-                        navController = navController
-                    )
-                }
+        composable<PrefsRoutes.PlatformSection> { backStackEntry ->
+            val name = backStackEntry.toRoute<PrefsRoutes.PlatformSection>().name
+            val customSection = customSections.find { it.name == name } ?: return@composable
+
+            PreferenceScaffold(
+                title = customSection.title(),
+                onGoBack = { navController.navigateUp() }
+            ) { innerPaddings ->
+                customSection.Preferences(
+                    modifier = Modifier.padding(innerPaddings),
+                    backStackEntry = backStackEntry,
+                    navController = navController
+                )
             }
         }
     }
