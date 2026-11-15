@@ -28,12 +28,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
-import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
-import androidx.navigation.navArgument
 import androidx.navigation.navDeepLink
-import androidx.savedstate.read
+import androidx.navigation.toRoute
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
@@ -51,19 +49,17 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountDetailsViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.InterestRateSetupViewModel
-import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
-import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
-import ru.alexeystarchikov.moneywallet.extensions.getUuidOrNull
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.stripTrailingZeros
 import ru.alexeystarchikov.moneywallet.extensions.zero
-import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Project
@@ -96,12 +92,8 @@ import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 fun NavGraphBuilder.accountDetailsNavigation(
     navController: NavHostController
 ) {
-    composable(
-        route = AccountDetailsScreen.Details.route + "/{accountId}",
-        deepLinks = listOf(navDeepLink {
-            uriPattern = "mwapp://${AccountDetailsScreen.Details.route}/{accountId}"
-        }),
-        arguments = listOf(navArgument("accountId") { type = NavType.StringType })
+    composable<AccountDetailsRoutes.Details>(
+        deepLinks = listOf(navDeepLink { uriPattern = AccountDetailsRoutes.Details.DEEP_LINK })
     ) { backStackEntry ->
         val viewModel = koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = backStackEntry)
         val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
@@ -119,10 +111,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
             onActionOverSelection = {
                 when (it) {
                     ActionOverSelection.Confirm ->
-                        navController.navigate(AccountDetailsScreen.Confirm.route)
+                        navController.navigate(AccountDetailsRoutes.Confirm)
 
                     ActionOverSelection.Delete ->
-                        navController.navigate(AccountDetailsScreen.Delete.route)
+                        navController.navigate(AccountDetailsRoutes.Delete)
 
                     ActionOverSelection.Duplicate -> {
                         navController.navigate(
@@ -141,36 +133,36 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     }
 
                     ActionOverSelection.ClearReceiver ->
-                        navController.navigate(AccountDetailsScreen.ClearReceiver.route)
+                        navController.navigate(AccountDetailsRoutes.ClearReceiver)
 
                     ActionOverSelection.ChangeReceiver ->
-                        navController.navigate(AccountDetailsScreen.ChangeReceiver.route)
+                        navController.navigate(AccountDetailsRoutes.ChangeReceiver)
 
                     ActionOverSelection.ChangeCategory ->
-                        navController.navigate(AccountDetailsScreen.ChangeCategory.route)
+                        navController.navigate(AccountDetailsRoutes.ChangeCategory)
 
                     ActionOverSelection.ChangeProject ->
-                        navController.navigate(AccountDetailsScreen.ChangeProject.route)
+                        navController.navigate(AccountDetailsRoutes.ChangeProject)
 
                     ActionOverSelection.ClearProject ->
-                        navController.navigate(AccountDetailsScreen.ClearProject.route)
+                        navController.navigate(AccountDetailsRoutes.ClearProject)
 
                     ActionOverSelection.ClearTags ->
-                        navController.navigate(AccountDetailsScreen.ClearTags.route)
+                        navController.navigate(AccountDetailsRoutes.ClearTags)
 
                     ActionOverSelection.ChangeTags ->
-                        navController.navigate(AccountDetailsScreen.ChangeTags.route)
+                        navController.navigate(AccountDetailsRoutes.ChangeTags)
 
                     ActionOverSelection.RemoveLocationData ->
-                        navController.navigate(AccountDetailsScreen.RemoveLocationData.route)
+                        navController.navigate(AccountDetailsRoutes.RemoveLocationData)
                 }
             },
-            onMatchBalance = { navController.navigate(AccountDetailsScreen.MatchBalanceConfirmation.route) },
+            onMatchBalance = { navController.navigate(AccountDetailsRoutes.MatchBalanceConfirmation) },
             onProjection = { navController.navigateToAccountProjection(it) },
             onSetupInterest = { account, day, hour, minute ->
                 coroutineScope.launch {
                     navController.navigate(
-                        AccountDetailsScreen.AccountInterestSetup.setupFor(
+                        AccountDetailsRoutes.InterestSetup.setupFor(
                             account,
                             day,
                             hour,
@@ -181,14 +173,14 @@ fun NavGraphBuilder.accountDetailsNavigation(
             },
             onEdit = { navController.navigate(AccountRoutes.Edit(it)) },
             onDelete = { id, name ->
-                navController.navigate(AccountDetailsScreen.RemoveAccount.delete(id, name))
+                navController.navigate(AccountDetailsRoutes.RemoveAccount(id, name))
             }
         )
     }
 
-    dialog(route = AccountDetailsScreen.Confirm.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.Confirm> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -203,9 +195,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         )
     }
 
-    dialog(route = AccountDetailsScreen.Delete.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.Delete> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -220,12 +212,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         )
     }
 
-//        dialog(route = AccountDetailsScreen.Duplicate.route) { backStackEntry ->}
-//        dialog(route = AccountDetailsScreen.Schedule.route) { backStackEntry ->}
-
-    dialog(route = AccountDetailsScreen.ClearReceiver.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.ClearReceiver> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -240,9 +229,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         )
     }
 
-    dialog(route = AccountDetailsScreen.ChangeReceiver.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.ChangeReceiver> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -279,9 +268,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         }
     }
 
-    dialog(route = AccountDetailsScreen.ChangeCategory.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.ChangeCategory> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -323,9 +312,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         }
     }
 
-    dialog(route = AccountDetailsScreen.ClearProject.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.ClearProject> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -340,9 +329,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         )
     }
 
-    dialog(route = AccountDetailsScreen.ChangeProject.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.ChangeProject> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -379,9 +368,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         }
     }
 
-    dialog(route = AccountDetailsScreen.ClearTags.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.ClearTags> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -396,9 +385,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         )
     }
 
-    dialog(route = AccountDetailsScreen.ChangeTags.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.ChangeTags> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -431,9 +420,9 @@ fun NavGraphBuilder.accountDetailsNavigation(
         }
     }
 
-    dialog(route = AccountDetailsScreen.RemoveLocationData.route) { backStackEntry ->
+    dialog<AccountDetailsRoutes.RemoveLocationData> { backStackEntry ->
         val entry =
-            remember(backStackEntry) { navController.getBackStackEntry(AccountDetailsScreen.Details.route + "/{accountId}") }
+            remember(backStackEntry) { navController.getBackStackEntry<AccountDetailsRoutes.Details>() }
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = entry)
         val selectedItems by accountDetailsViewModel.selectedIds.collectAsState(emptyList())
@@ -448,20 +437,10 @@ fun NavGraphBuilder.accountDetailsNavigation(
         )
     }
 
-    dialog(
-        route = AccountDetailsScreen.RemoveAccount.route + "/{accountId}/{name}",
-        arguments = listOf(
-            navArgument("accountId") {
-                type = NavType.StringType
-            },
-            navArgument("name") {
-                type = NavType.StringType
-            }
-        )
-    ) { backStackEntry ->
-        val accountId =
-            backStackEntry.arguments?.read { getUuidOrNull("accountId") } ?: emptyGuid()
-        val accountName = backStackEntry.arguments?.read { getStringOrNull("name") } ?: ""
+    dialog<AccountDetailsRoutes.RemoveAccount> { backStackEntry ->
+        val route = backStackEntry.toRoute<AccountDetailsRoutes.RemoveAccount>()
+        val accountId = route.accountId.toUUID()
+        val accountName = route.name
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
 
@@ -476,18 +455,18 @@ fun NavGraphBuilder.accountDetailsNavigation(
         )
     }
 
-    dialog(route = AccountDetailsScreen.MatchBalanceConfirmation.route) {
+    dialog<AccountDetailsRoutes.MatchBalanceConfirmation> {
         AccountBalanceMatchDialog(
             onDismiss = { navController.popBackStack() },
             onConfirm = {
-                navController.navigate(AccountDetailsScreen.MatchBalanceAmountDialog.route) {
-                    popUpTo(AccountDetailsScreen.Details.route + "/{accountId}")
+                navController.navigate(AccountDetailsRoutes.MatchBalanceAmount) {
+                    popUpTo<AccountDetailsRoutes.Details>()
                 }
             }
         )
     }
 
-    dialog(route = AccountDetailsScreen.MatchBalanceAmountDialog.route) {
+    dialog<AccountDetailsRoutes.MatchBalanceAmount> {
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val account by accountDetailsViewModel.accountRaw.collectAsState()
@@ -513,11 +492,11 @@ fun NavGraphBuilder.accountDetailsNavigation(
                     onDismiss = { navController.popBackStack() },
                     onAmountSelected = {
                         navController.navigate(
-                            AccountDetailsScreen.MatchBalanceApplyDialog.amount(
+                            AccountDetailsRoutes.MatchBalanceApply(
                                 amountViewModel.getCurrentNumber()
                             )
                         ) {
-                            popUpTo(AccountDetailsScreen.Details.route + "/{accountId}")
+                            popUpTo<AccountDetailsRoutes.Details>()
                         }
                     }
                 )
@@ -525,17 +504,8 @@ fun NavGraphBuilder.accountDetailsNavigation(
         }
     }
 
-    dialog(
-        route = AccountDetailsScreen.MatchBalanceApplyDialog.route + "/{amount}",
-        arguments = listOf(
-            navArgument("amount") {
-                type = NavType.StringType
-            }
-        )
-    ) {
-        val value =
-            it.arguments?.read { getStringOrNull("amount")?.convertToBigDecimal() }
-                ?: BigDecimal.zero()
+    dialog<AccountDetailsRoutes.MatchBalanceApply> {
+        val value = it.toRoute<AccountDetailsRoutes.MatchBalanceApply>().value
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = navController.previousBackStackEntry!!)
         val account by accountDetailsViewModel.accountRaw.collectAsState()
@@ -602,28 +572,12 @@ fun NavGraphBuilder.accountDetailsNavigation(
         }
     }
 
-    dialog(
-        route = AccountDetailsScreen.AccountInterestSetup.routeTemplate,
-        arguments = listOf(
-            navArgument("accountId") { type = NavType.StringType },
-            navArgument("day") {
-                type = NavType.IntType
-                defaultValue = 0
-            },
-            navArgument("hour") {
-                type = NavType.IntType
-                defaultValue = 23
-            },
-            navArgument("minute") {
-                type = NavType.IntType
-                defaultValue = 59
-            }
-        )
-    ) { backStackEntry ->
-        val accountId = backStackEntry.arguments?.read { getUuidOrNull("accountId") } ?: emptyGuid()
-        val dayValue = backStackEntry.arguments?.read { getIntOrNull("day") } ?: 0
-        val hourValue = backStackEntry.arguments?.read { getIntOrNull("hour") } ?: 23
-        val minuteValue = backStackEntry.arguments?.read { getIntOrNull("minute") } ?: 59
+    dialog<AccountDetailsRoutes.InterestSetup> { backStackEntry ->
+        val route = backStackEntry.toRoute<AccountDetailsRoutes.InterestSetup>()
+        val accountId = route.accountId.toUUID()
+        val dayValue = route.day
+        val hourValue = route.hour
+        val minuteValue = route.minute
 
         val viewModel =
             koinViewModel<InterestRateSetupViewModel>(viewModelStoreOwner = backStackEntry)

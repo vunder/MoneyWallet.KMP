@@ -55,7 +55,7 @@ import moneywallet.projection.generated.resources.projection
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.currencies.navigateToCurrencies
@@ -82,7 +82,7 @@ import ru.alexeystarchikov.moneywallet.projection.navigateToAccountProjection
 import ru.alexeystarchikov.moneywallet.projection.navigateToProjection
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
-import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsScreen
+import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsRoutes
 
 @Composable
 fun MainScreen(
@@ -304,9 +304,7 @@ fun MainScreen(
                         scheduleViewModel = scheduleViewModel,
                         budgetsViewModel = budgetsViewModel,
                         onDashboardTransactions = {
-                            navController.navigate(
-                                TransactionsScreen.List.navigate(it)
-                            )
+                            navController.navigate(TransactionsRoutes.List(it))
                         },
                         onAddTransaction = { navController.navigate(TransactionEditRoutes.Editor.new()) },
                         onScheduleClick = { navController.navigate(MainRoutes.ScheduleHistory(it.asString())) },
@@ -324,9 +322,7 @@ fun MainScreen(
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false },
                         onAccountClick = {
-                            navController.navigate(
-                                AccountDetailsScreen.Details.details(it)
-                            )
+                            navController.navigate(AccountDetailsRoutes.Details(it))
                         },
                         onAccountEdit = { navController.navigate(AccountRoutes.Edit(it)) },
                         onAccountProjection = { navController.navigateToAccountProjection(it) },
