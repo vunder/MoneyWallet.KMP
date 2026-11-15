@@ -55,7 +55,7 @@ import moneywallet.projection.generated.resources.projection
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
-import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsScreen
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.currencies.navigateToCurrencies
@@ -324,9 +324,7 @@ fun MainScreen(
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false },
                         onAccountClick = {
-                            navController.navigate(
-                                AccountDetailsScreen.Details.details(it)
-                            )
+                            navController.navigate(AccountDetailsRoutes.Details(it))
                         },
                         onAccountEdit = { navController.navigate(AccountRoutes.Edit(it)) },
                         onAccountProjection = { navController.navigateToAccountProjection(it) },
