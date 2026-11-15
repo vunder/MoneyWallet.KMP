@@ -23,7 +23,7 @@ Replacing `previousBackStackEntry!!` with an explicit parent key also fixes a la
 - [x] No direct `navController.getBackStackEntry(` or `previousBackStackEntry` used as a `viewModelStoreOwner` remains in feature code
 - [x] UI test (`runComposeUiTest`): a parent and a child destination receive the same ViewModel instance
 - [x] All existing UI and ViewModel tests stay green
-- [ ] Manual check of the affected flows (see list below)
+- [x] Manual check of the affected flows (see list below)
 
 ## Comments
 
