@@ -11,7 +11,7 @@ TDD: write the table-driven test first, one row per URI pattern currently declar
 
 - [x] `DeepLinkParserTest` in `composeApp/src/commonTest` covers every pattern above, plus unknown and malformed input
 - [x] `MainNavigation` handles external URIs only through the parser
-- [ ] Notification, shortcut and widget entry points that build these URIs still open the right screen (manual check on Android, iOS, desktop)
+- [x] Notification, shortcut and widget entry points that build these URIs still open the right screen (manual check on Android, iOS, desktop)
 - [x] The `mwapp://main/{tab}` initial-tab behaviour (now read from `backStackEntry.arguments` with the `"foo"` savedState guard) is preserved, ideally by making `tab` a property of `MainRoutes.Main`
 
 ## Comments
