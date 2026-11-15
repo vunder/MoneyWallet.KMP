@@ -9,7 +9,7 @@
 - [x] No string-route destinations remain in `TransactionsNavigation.kt`
 - [x] `getBackStackEntry(...)` calls use the typed route class
 - [x] `TransactionsScreen.*.route` string usages are gone project-wide
-- [ ] The transactions deep link still opens the list with the right review type
+- [x] The transactions deep link still opens the list with the right review type
 - [x] `TransactionsListScreenUITest`, `TransactionsListContentUITest` and `TransactionsListViewModelUnitTest` stay green
 
 ## Comments
