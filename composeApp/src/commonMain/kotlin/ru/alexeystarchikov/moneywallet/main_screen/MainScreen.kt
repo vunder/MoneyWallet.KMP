@@ -75,7 +75,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.ScanQrButtonComp
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.ScheduleScreen
-import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsScreen
+import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.projection.navigateToAccountProjection
@@ -245,7 +245,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.prefs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(PrefsScreen.Root.route)
+                                    navController.navigate(PrefsRoutes.Root)
                                 }
                             )
                             DropdownMenuItem(

@@ -41,7 +41,6 @@ class UpdatesPreferenceSection(
     override val placement: PreferenceScreen = PreferenceScreen.Application
     override val placementStrategy = PreferencePlacementStrategy.After
     override val visibilityClass = VisibilityClass.Regular
-    override val navigationRoute: String = "prefs-updates"
 
     @Composable
     override fun Preferences(

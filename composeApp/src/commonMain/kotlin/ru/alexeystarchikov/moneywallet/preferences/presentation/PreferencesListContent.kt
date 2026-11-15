@@ -71,7 +71,7 @@ fun PreferencesListContent(
             customSection?.let {
                 if (it.placementStrategy == PreferencePlacementStrategy.Before) {
                     InsertCustomSection(it, extendedPreferences) {
-                        onScreenClick(PreferenceScreen.Custom(it.navigationRoute))
+                        onScreenClick(PreferenceScreen.Custom(it.name))
                     }
                 }
             }
@@ -191,7 +191,7 @@ fun PreferencesListContent(
             customSection?.let {
                 if (it.placementStrategy == PreferencePlacementStrategy.After) {
                     InsertCustomSection(it, extendedPreferences) {
-                        onScreenClick(PreferenceScreen.Custom(it.navigationRoute))
+                        onScreenClick(PreferenceScreen.Custom(it.name))
                     }
                 }
             }
