@@ -9,7 +9,7 @@
 - [x] No `composable(`/`dialog(` with a string route remains in `AccountDetailsNavigation.kt`
 - [x] `getBackStackEntry(...)` calls in this file use the typed route class
 - [x] No string-route `AccountDetailsScreen.*.route` usages remain outside the file (or the enum/sealed object is deleted)
-- [ ] The existing account-details deep link URI still opens the right account (manual check on Android + desktop)
+- [x] The existing account-details deep link URI still opens the right account (manual check on Android + desktop)
 - [x] `AccountDetailsContentUITest` and the account ViewModel unit tests stay green
 
 ## Comments
