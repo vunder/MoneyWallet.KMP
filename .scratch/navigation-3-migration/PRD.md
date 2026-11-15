@@ -61,6 +61,24 @@ The main-screen tabs stay inside `MainScreen` as they are now. They are not navi
 4. **The swap** (issue 09): `NavDisplay` replaces `NavHost`. Nested graphs are flattened. Auth becomes conditional navigation. Nav3 implementations of the phase-2 seams replace the Nav2 ones. Nav2 and the Koin Nav2 dependencies are removed.
 5. **Optional adaptive follow-up** (issue 10): list-detail and two-pane Scenes for tablet and desktop (e.g. reports, accounts).
 
+### Branching & PR workflow
+
+- `feature/nav-3` is the parent (integration) branch for the whole migration.
+- **Each phase gets its own branch, created from the latest `feature/nav-3`** before work on that phase starts:
+
+  | Phase | Branch |
+  |---|---|
+  | 1 (issues 01–03) | `feature/nav-3-phase-1-typed-routes` |
+  | 2 (issues 04–07) | `feature/nav-3-phase-2-seams` |
+  | 3 (issue 08) | `feature/nav-3-phase-3-navkeys` |
+  | 4 (issue 09) | `feature/nav-3-phase-4-navdisplay` |
+  | 5 (issue 10, optional) | `feature/nav-3-phase-5-adaptive` |
+
+- Work on a phase is committed to its phase branch (one or more commits per issue).
+- **Once the phase is complete and all its changes are committed**, suggest creating a PR (GitLab merge request) from the phase branch into `feature/nav-3`. Only suggest it: do not create, push or merge it without the user's confirmation.
+- Start the next phase only after the previous phase's PR has been merged into `feature/nav-3`, so that the new branch includes it.
+- `feature/nav-3` is merged into `master` separately, when the user decides (at the earliest after phase 4).
+
 ## Implementation Decisions
 
 - **Single host, single back stack.** One `NavDisplay` in `MainNavigation`. Sections (reports, preferences, transactions, …) are separated only in code, through per-module `EntryProviderScope` extension functions. They don't get separate hosts.
