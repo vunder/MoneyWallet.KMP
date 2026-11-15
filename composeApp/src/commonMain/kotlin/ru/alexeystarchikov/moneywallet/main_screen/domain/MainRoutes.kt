@@ -4,8 +4,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 sealed interface MainRoutes {
+    // tab: initial tab to open, set by the mwapp://main/{tab} deep link
     @Serializable
-    data object Main : MainRoutes
+    data class Main(val tab: String? = null) : MainRoutes
 
     @Serializable
     data object Catalogs : MainRoutes

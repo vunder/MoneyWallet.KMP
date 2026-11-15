@@ -17,12 +17,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withCreated
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
-import androidx.navigation.NavUri
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
-import androidx.savedstate.read
+import androidx.navigation.toRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -71,6 +70,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.RootRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
+import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
@@ -119,10 +119,12 @@ fun MainNavigation(
 
     // The effect is produced only once, as `Unit` never changes
     DisposableEffect(Unit) {
-        // Sets up the listener to call `NavController.navigate()`
-        // for the composable that has a matching `navDeepLink` listed
+        // Sets up the listener to navigate to the route matching the URI (iOS, desktop).
+        // Android intents are still matched by Nav2 through the `navDeepLink` declarations.
         ExternalUriHandler.listener = { uri ->
-            navController.navigate(NavUri(uri))
+            DeepLinkParser.parse(uri)
+                ?.let { navController.navigate(it) }
+                ?: Log.d("MainNavigation", "Unknown deep link: $uri")
         }
         // Removes the listener when the composable is no longer active
         onDispose {
@@ -200,7 +202,7 @@ fun MainNavigation(
                 val accountGroupsVM = koinViewModel<AccountGroupListViewModel>()
                 val initialTab = if (!backStackEntry.savedStateHandle.contains(("foo"))) {
                     backStackEntry.savedStateHandle["foo"] = true
-                    backStackEntry.arguments?.read { getStringOrNull("tab") } ?: ""
+                    backStackEntry.toRoute<MainRoutes.Main>().tab ?: ""
                 } else
                     ""
 
