@@ -8,7 +8,7 @@
 
 - [x] No string-route destinations remain in `PreferencesNavigation.kt`
 - [x] `PlatformSpecificPreferenceSection` has no `String` route property
-- [ ] All three preference deep links still work (manual check)
+- [x] All three preference deep links still work (manual check)
 - [x] Android (all flavors), iOS and desktop compile
 
 ## Comments
@@ -27,10 +27,10 @@
 
 **Manual verification:**
 - [x] `mwapp://prefs/transactions_preferences?scrollTo=fns_login_key` deep link
-- [ ] `mwapp://prefs/database_preferences?...` deep link
-- [ ] `mwapp://prefs/sync_preferences?...` deep link
+- [x] `mwapp://prefs/database_preferences?...` deep link
+- [x] `mwapp://prefs/sync_preferences?...` deep link
 - [x] Platform section: Shortcuts (Android)
 - [x] Platform section: Shortcuts (iOS)
 - [x] Platform section: Updates (desktop)
-- [ ] Platform section: Notifications (Android)
-- [ ] Platform section: BG tasks (iOS)
+- [x] Platform section: Notifications (Android)
+- [x] Platform section: BG tasks (iOS)
