@@ -24,3 +24,13 @@
   - `prefs-security-pin-enter?mode={mode}` → `prefs-security-pin-enter/{mode}`, because `mode` is required.
 - Removed a stale commented-out Shortcuts screen block that still referenced `PrefsScreen` (that screen now lives in `ShortcutsPreferenceSection`).
 - Tests: `PrefsRoutesTest` (new, 4 tests). `:composeApp:desktopTest` (1288 tests) and `./gradlew test` pass, and `compileKotlinIosSimulatorArm64` compiles.
+
+**Manual verification:**
+- [x] `mwapp://prefs/transactions_preferences?scrollTo=fns_login_key` deep link
+- [ ] `mwapp://prefs/database_preferences?...` deep link
+- [ ] `mwapp://prefs/sync_preferences?...` deep link
+- [x] Platform section: Shortcuts (Android)
+- [x] Platform section: Shortcuts (iOS)
+- [x] Platform section: Updates (desktop)
+- [ ] Platform section: Notifications (Android)
+- [ ] Platform section: BG tasks (iOS)
