@@ -185,6 +185,8 @@ kotlin {
             // Navigation
             implementation(libs.navigation.compose)
             implementation(libs.navigation3.runtime)
+            implementation(libs.navigation3)
+            implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.navigationevent)
 
             implementation(libs.datastore.preferences)
