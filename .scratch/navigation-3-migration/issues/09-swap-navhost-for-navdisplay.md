@@ -19,7 +19,7 @@
 - [x] No `androidx.navigation.` (non-`navigationevent`) imports remain
 - [x] `./gradlew test` green; Android google/huawei/rustore release builds, iOS and desktop build
 - [x] Manual smoke test on Android, iOS and desktop: PIN lock on cold start and on resume, every deep link from 04, process-death restore (Android "Don't keep activities"; on desktop and iOS, restore across recreation), predictive back, all transaction-edit dialogs, report → settings → back, preferences platform sections
-- [ ] Analytics screen events verified in debug logs
+- [x] Analytics screen events verified in debug logs
 
 ## Comments
 
