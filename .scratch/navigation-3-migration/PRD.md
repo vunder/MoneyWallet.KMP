@@ -64,7 +64,7 @@ The main-screen tabs stay inside `MainScreen` as they are now. They are not navi
 ### Branching & PR workflow
 
 - `feature/nav-3` is the parent (integration) branch for the whole migration.
-- **Each phase gets its own branch, created from the latest `feature/nav-3`** before work on that phase starts:
+- **Each phase gets its own branch** before work on that phase starts:
 
   | Phase | Branch |
   |---|---|
@@ -75,8 +75,16 @@ The main-screen tabs stay inside `MainScreen` as they are now. They are not navi
   | 5 (issue 10, optional) | `feature/nav-3-phase-5-adaptive` |
 
 - Work on a phase is committed to its phase branch (one or more commits per issue).
-- **Once the phase is complete and all its changes are committed**, suggest creating a PR (GitLab merge request) from the phase branch into `feature/nav-3`. Only suggest it: do not create, push or merge it without the user's confirmation.
-- Start the next phase only after the previous phase's PR has been merged into `feature/nav-3`, so that the new branch includes it.
+- **Phase 1** was branched from `feature/nav-3` and merged back into it. **Phase 2** was branched from `feature/nav-3` and is not merged yet.
+- **From phase 3 on, branches are stacked:** each phase branch is created from the **previous phase branch** (its parent), not from `feature/nav-3`. The resulting chain is:
+
+  ```
+  master <- feature/nav-3 <- feature/nav-3-phase-2-seams <- feature/nav-3-phase-3-navkeys <- feature/nav-3-phase-4-navdisplay <- feature/nav-3-phase-5-adaptive
+  ```
+
+  The next phase can start as soon as the previous phase is complete and committed; it does not wait for a merge.
+- **Once a phase is complete and all its changes are committed**, suggest creating a PR (GitLab merge request) from the phase branch into its **parent branch** in the chain above (e.g. phase 3 → `feature/nav-3-phase-2-seams`, phase 2 → `feature/nav-3`). Only suggest it: do not create, push or merge it without the user's confirmation.
+- If a parent branch gets new commits after a child branch was created, update the child (merge or rebase onto the parent) before opening the child's PR, so the PR only shows the child phase's changes.
 - `feature/nav-3` is merged into `master` separately, when the user decides (at the earliest after phase 4).
 
 ## Implementation Decisions
