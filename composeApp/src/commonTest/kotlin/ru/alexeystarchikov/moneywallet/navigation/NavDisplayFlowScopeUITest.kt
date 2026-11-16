@@ -47,6 +47,9 @@ internal data object N3Child : NavKey
 @Serializable
 internal data class N3ParentWithArgument(val id: String) : NavKey
 
+@Serializable
+internal data class N3WithDefaults(val id: String, val config: String = "", val count: Int = 3) : NavKey
+
 private class N3ArgsViewModel(val handle: SavedStateHandle) : ViewModel()
 
 private val n3Keys = SerializersModule {
@@ -56,6 +59,7 @@ private val n3Keys = SerializersModule {
         subclass(N3OtherParent::class, N3OtherParent.serializer())
         subclass(N3Child::class, N3Child.serializer())
         subclass(N3ParentWithArgument::class, N3ParentWithArgument.serializer())
+        subclass(N3WithDefaults::class, N3WithDefaults.serializer())
     }
 }
 
@@ -185,6 +189,24 @@ class NavDisplayFlowScopeUITest {
 
         assertEquals("42", own?.handle?.get<String>("id"))
         assertSame(own, fromChild)
+    }
+
+    // Like Navigation 2, arguments left at their default value are in the SavedStateHandle too
+    @Test
+    fun defaultKeyArgumentsAreInTheSavedStateHandle() = runComposeUiTest {
+        var viewModel: N3ArgsViewModel? = null
+        setNavDisplay {
+            entry<N3Root> {}
+            entry<N3WithDefaults> {
+                viewModel = viewModel { N3ArgsViewModel(createSavedStateHandle()) }
+            }
+        }
+
+        push(N3WithDefaults("42"))
+
+        assertEquals("42", viewModel?.handle?.get<String>("id"))
+        assertEquals("", viewModel?.handle?.get<String>("config"))
+        assertEquals(3, viewModel?.handle?.get<Int>("count"))
     }
 
     @Test

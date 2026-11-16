@@ -68,7 +68,11 @@ private class EntryOwners(
     private val viewModelStoreProvider: ViewModelStoreProvider,
     private val serializersModule: SerializersModule,
 ) {
-    private val configuration = SavedStateConfiguration { serializersModule = this@EntryOwners.serializersModule }
+    // Navigation 2 passed every argument, including those left at their default value
+    private val configuration = SavedStateConfiguration {
+        serializersModule = this@EntryOwners.serializersModule
+        encodeDefaults = true
+    }
 
     fun keyOf(contentKey: Any): NavKey? = backStack.lastOrNull { contentKeyOf(it) == contentKey }
 
