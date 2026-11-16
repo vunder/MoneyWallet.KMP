@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.navigation
 
+import androidx.navigation3.runtime.NavKey
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
@@ -11,14 +12,22 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsRoutes
 
 /**
  * Maps an external `mwapp://` URI to the route it opens, or `null` if the URI is not a known deep link.
- *
- * Mirrors the `navDeepLink` patterns declared in the Nav2 graph, so it can replace them once
- * navigation no longer relies on Nav2 deep link matching.
  */
 object DeepLinkParser {
     private const val SCHEME = "mwapp://"
 
-    fun parse(uri: String): Any? {
+    /**
+     * Back stack for starting the app with [uri] (e.g. an Android intent): the main screen with the
+     * deep link target on top, or just the main screen when there is no known deep link.
+     */
+    fun initialBackStack(uri: String?): List<NavKey> =
+        when (val target = uri?.let(::parse)) {
+            null -> listOf(MainRoutes.Main())
+            is MainRoutes.Main -> listOf(target)
+            else -> listOf(MainRoutes.Main(), target)
+        }
+
+    fun parse(uri: String): NavKey? {
         if (!uri.startsWith(SCHEME)) return null
 
         return try {
@@ -32,7 +41,7 @@ object DeepLinkParser {
         }
     }
 
-    private fun match(segments: List<String>, query: Map<String, String>): Any? {
+    private fun match(segments: List<String>, query: Map<String, String>): NavKey? {
         val argument = segments.getOrNull(1)?.takeIf { segments.size == 2 && it.isNotEmpty() }
         val noArguments = segments.size == 1
 

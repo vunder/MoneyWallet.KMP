@@ -22,10 +22,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.navDeepLink
-import androidx.navigation.toRoute
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
 import moneywallet.reports.generated.resources.Res
@@ -59,12 +58,12 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
 
-fun NavGraphBuilder.reportsNavigation(
+fun EntryProviderScope<NavKey>.reportsNavigation(
     navigator: AppNavigator,
     onOpenTransaction: (Uuid) -> Unit
 ) {
-    composable<ReportRoutes.ReportsListScreen> { backStackEntry ->
-        val viewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = backStackEntry)
+    entry<ReportRoutes.ReportsListScreen> {
+        val viewModel = koinViewModel<ReportsViewModel>()
         var isReordering by remember { mutableStateOf(false) }
 
         Scaffold(
@@ -117,15 +116,9 @@ fun NavGraphBuilder.reportsNavigation(
         }
     }
 
-    composable<ReportRoutes.ReportScreen>(
-        deepLinks = listOf(navDeepLink {
-            uriPattern = "mwapp://report-details/{reportType}?configName={configName}"
-        })
-    ) { backStackEntry ->
+    entry<ReportRoutes.ReportScreen> { args ->
         // Selecting report from widget
-        val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
-        val reportDetailsViewModel =
-            koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = backStackEntry)
+        val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>()
 
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
 //            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
@@ -141,7 +134,7 @@ fun NavGraphBuilder.reportsNavigation(
         if (deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE || deviceConfiguration == DeviceConfiguration.DESKTOP) {
             val reportsViewModel =
                 koinViewModel<ReportsViewModel>(
-                    viewModelStoreOwner = flowScopeOwnerOrNull<ReportRoutes.ReportsListScreen>() ?: backStackEntry
+                    viewModelStoreOwner = flowScopeOwnerOrNull<ReportRoutes.ReportsListScreen>() ?: checkNotNull(LocalViewModelStoreOwner.current)
                 )
 
             ReportViewTabletScreen(
@@ -174,8 +167,8 @@ fun NavGraphBuilder.reportsNavigation(
         }
     }
 
-    composable<ReportRoutes.ReportTransactionsScreen> { backStackEntry ->
-        val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>() ?: backStackEntry
+    entry<ReportRoutes.ReportTransactionsScreen> {
+        val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>() ?: checkNotNull(LocalViewModelStoreOwner.current)
 
         val reportDetailsViewModel =
             koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
@@ -234,9 +227,9 @@ fun NavGraphBuilder.reportsNavigation(
         }
     }
 
-    composable<ReportRoutes.ReportSettingsScreen> { backStackEntry ->
-        val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>() ?: backStackEntry
-        val args = backStackEntry.toRoute<ReportRoutes.ReportSettingsScreen>()
+    entry<ReportRoutes.ReportSettingsScreen> { args ->
+        val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>()
+            ?: checkNotNull(LocalViewModelStoreOwner.current)
         val reportDetailsViewModel =
             koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
 
@@ -276,7 +269,7 @@ fun NavGraphBuilder.reportsNavigation(
         ) { innerPaddings ->
             if (newReportDialogOpened.value) {
                 val reportsViewModel = koinViewModel<ReportsViewModel>(
-                    viewModelStoreOwner = flowScopeOwnerOrNull<ReportRoutes.ReportsListScreen>() ?: backStackEntry
+                    viewModelStoreOwner = flowScopeOwnerOrNull<ReportRoutes.ReportsListScreen>() ?: checkNotNull(LocalViewModelStoreOwner.current)
                 )
                 val sourceTitle by reportDetailsViewModel.reportTitle.collectAsState()
                 val sourceDescription by reportDetailsViewModel.reportDescription.collectAsState()

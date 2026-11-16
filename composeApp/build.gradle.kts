@@ -130,8 +130,6 @@ kotlin {
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.compose)
             implementation(libs.koin.core.coroutines)
-            implementation(libs.koin.compose.viewmodel.navigation)
-            implementation(libs.koin.navigation)
             implementation(libs.koin.workmanager)
 
             //To combine View and Compose
@@ -183,7 +181,6 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
 
             // Navigation
-            implementation(libs.navigation.compose)
             implementation(libs.navigation3.runtime)
             implementation(libs.navigation3)
             implementation(libs.lifecycle.viewmodel.navigation3)

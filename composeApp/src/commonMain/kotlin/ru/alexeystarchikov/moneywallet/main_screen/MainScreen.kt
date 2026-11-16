@@ -245,7 +245,7 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.prefs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navigator.navigate(PrefsRoutes.Root)
+                                    navigator.navigate(PrefsRoutes.List)
                                 }
                             )
                             DropdownMenuItem(

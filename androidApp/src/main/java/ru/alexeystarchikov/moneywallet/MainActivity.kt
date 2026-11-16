@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
-import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,6 +49,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
+import ru.alexeystarchikov.moneywallet.navigation.rememberAppBackStack
+import ru.alexeystarchikov.moneywallet.navigation.screenInfo
+import ru.alexeystarchikov.moneywallet.navigation.topEntries
 import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceWorker
 import ru.alexeystarchikov.moneywallet.services.ScheduledTransactionsWorker
@@ -201,7 +203,8 @@ class MainActivity : ComposableActivityBase() {
             permissionsController.requestNotificationsPermissions()
         }
 
-        val navController = rememberNavController()
+        // A deep link intent (widget, notification, shortcut) opens on top of the main screen
+        val backStack = rememberAppBackStack(intent?.dataString)
         val snackbarHostState = remember { SnackbarHostState() }
         val databaseUpdateVersion = remember { mutableStateOf("") }
 
@@ -227,45 +230,23 @@ class MainActivity : ComposableActivityBase() {
             eventReceiver.subscribe<DatabaseMigrationFinish> { databaseUpdateVersion.value = "" }
         }
 
-        LaunchedEffect(Unit) {
+        LaunchedEffect(backStack) {
             lifecycleScope.launch {
-                navController.currentBackStackEntryFlow.collect {
-//                    navController.previousBackStackEntry?.let { prev ->
-//                        screenLogger.pageEnd(prev.destination.route ?: "")
-//                    }
+                topEntries(backStack).collect {
                     snackbarHostState.currentSnackbarData?.dismiss()
                     cancelExitConfirmation()
-                    val listOfValues =
-                        if (it.arguments != null)
-                            it.destination.arguments
-                                .map { a -> a.key to "${a.value.type[it.arguments!!, a.key]}" }
-                                .toMap()
-                        else
-                            emptyMap()
-                    val argumentsValues = listOfValues
+                    val screen = screenInfo(it)
+                    val argumentsValues = screen.arguments
                         .map { a -> "${a.key}=${a.value}" }
                         .joinToString(", ")
-                    Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
+                    Log.d("", "main-navigation=${screen.route} | $argumentsValues")
                     appAnalytics.trackScreen(
-                        name = it.destination.route?.replace(
-                            BuildConfig.APPLICATION_ID,
-                            ""
-                        )?.trim('.') ?: "",
-                        properties = listOfValues
+                        name = screen.route.replace(BuildConfig.APPLICATION_ID, "").trim('.'),
+                        properties = screen.arguments
                     )
                 }
             }
         }
-
-//        DisposableEffect(Unit) {
-//            val listener = Consumer<Intent> {
-//                navController.handleDeepLink(it)
-//            }
-//            addOnNewIntentListener(listener)
-//            onDispose {
-//                removeOnNewIntentListener(listener)
-//            }
-//        }
 
         val showAnalyticsDialog = remember { mutableStateOf(false) }
         AppAnalyticsDialogWrapper(showAnalyticsDialog)
@@ -318,12 +299,9 @@ class MainActivity : ComposableActivityBase() {
 
             if (isRoot || !intent.dataString.isNullOrBlank()) {
                 MainNavigation(
-                    navController = navController,
+                    backStack = backStack,
                     usePinProtection = passwordProtection && (isRoot || lockInBackground),
-                    onGoBack = {
-                        if (!navController.navigateUp())
-                            onBackPressedDispatcher.onBackPressed()
-                    },
+                    onGoBack = { onBackPressedDispatcher.onBackPressed() },
                     tabChangeCallBack = ::cancelExitConfirmation
                 )
             } else if (intent.dataString.isNullOrBlank()) {

@@ -12,9 +12,7 @@ import kotlinx.serialization.modules.SerializersModuleCollector
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetRoutes
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AuthRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
-import ru.alexeystarchikov.moneywallet.main_screen.domain.RootRoutes
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
@@ -30,10 +28,8 @@ class NavSavedStateConfigTest {
     private val publicRoots: List<KSerializer<*>> = listOf(
         AccountRoutes.serializer(),
         AccountDetailsRoutes.serializer(),
-        AuthRoutes.serializer(),
         BudgetRoutes.serializer(),
         MainRoutes.serializer(),
-        RootRoutes.serializer(),
         PrefsRoutes.serializer(),
         TransactionEditRoutes.serializer(),
         TransactionsRoutes.serializer(),
@@ -42,7 +38,6 @@ class NavSavedStateConfigTest {
 
     // Route types that are internal to their modules, by serial name
     private val internalRoutes = listOf(
-        "ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRoutes.Root",
         "ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRoutes.List",
         "ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRoutes.Details",
         "ru.alexeystarchikov.moneywallet.loanCalculator.Routes.LoanCalculator",
@@ -97,7 +92,6 @@ class NavSavedStateConfigTest {
     @Test
     fun `back stack round-trips through the saved state configuration`() {
         val backStack: List<NavKey> = listOf(
-            RootRoutes.Main,
             MainRoutes.Main(tab = "schedule"),
             AccountRoutes.Edit("account-id"),
             AccountDetailsRoutes.InterestSetup("account-id", day = 5, hour = 9, minute = 30),
@@ -108,7 +102,6 @@ class NavSavedStateConfigTest {
             PrefsRoutes.Database(scrollTo = "backup", notificationId = "7"),
             PrefsRoutes.PlatformSection("shortcuts"),
             ReportRoutes.ReportScreen("Receivers", "config"),
-            AuthRoutes.EnterPin,
         )
         val serializer = ListSerializer(PolymorphicSerializer(NavKey::class))
 

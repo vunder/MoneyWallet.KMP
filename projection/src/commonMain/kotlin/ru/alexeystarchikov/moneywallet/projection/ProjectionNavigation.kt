@@ -1,8 +1,7 @@
 package ru.alexeystarchikov.moneywallet.projection
 
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
@@ -12,8 +11,8 @@ import ru.alexeystarchikov.moneywallet.projection.presentation.AccountProjection
 import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
 import kotlin.uuid.Uuid
 
-fun NavGraphBuilder.projectionNavigation(navigator: AppNavigator) {
-    composable<Routes.Projection> {
+fun EntryProviderScope<NavKey>.projectionNavigation(navigator: AppNavigator) {
+    entry<Routes.Projection> {
         val viewModel = koinViewModel<ProjectionViewModel>()
         ProjectionScreen(
             viewModel = viewModel,
@@ -25,11 +24,9 @@ fun NavGraphBuilder.projectionNavigation(navigator: AppNavigator) {
 fun AppNavigator.navigateToProjection() =
     navigate(Routes.Projection)
 
-fun NavGraphBuilder.accountProjectionNavigation(navigator: AppNavigator) {
-    composable<Routes.AccountProjection> { backStackEntry ->
-        val route = backStackEntry.toRoute<Routes.AccountProjection>()
-        val viewModel =
-            koinViewModel<AccountProjectionViewModel>(viewModelStoreOwner = backStackEntry)
+fun EntryProviderScope<NavKey>.accountProjectionNavigation(navigator: AppNavigator) {
+    entry<Routes.AccountProjection> { route ->
+        val viewModel = koinViewModel<AccountProjectionViewModel>()
         viewModel.setAccountId(route.accountId.toUUID())
 
         AccountProjectionScreen(

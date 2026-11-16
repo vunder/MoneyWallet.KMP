@@ -56,13 +56,11 @@ kotlin {
                 implementation(libs.lifecycle.runtime.compose)
                 implementation(libs.kotlinx.coroutines.core)
 
-                implementation(libs.navigation.compose)
                 implementation(libs.navigation3.runtime)
                 implementation(libs.navigationevent)
 
                 implementation(libs.koin.core)
                 implementation(libs.koin.compose.viewmodel)
-                implementation(libs.koin.compose.viewmodel.navigation)
 
                 implementation(libs.datastore.preferences)
                 implementation(libs.paging.common)

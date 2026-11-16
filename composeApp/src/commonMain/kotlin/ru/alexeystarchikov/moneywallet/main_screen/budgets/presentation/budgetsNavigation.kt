@@ -7,10 +7,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.dialog
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
@@ -35,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.list.Bud
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
+import ru.alexeystarchikov.moneywallet.navigation.dialog
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialog
@@ -46,11 +45,11 @@ import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
-fun NavGraphBuilder.budgetsNavigation(
+fun EntryProviderScope<NavKey>.budgetsNavigation(
     navigator: AppNavigator
 ) {
-    composable<BudgetRoutes.List> { backStackEntry ->
-        val viewModel = koinViewModel<BudgetsViewModel>(viewModelStoreOwner = backStackEntry)
+    entry<BudgetRoutes.List> {
+        val viewModel = koinViewModel<BudgetsViewModel>()
         val additionalActions =
             remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
         BudgetListScreen(
@@ -66,9 +65,8 @@ fun NavGraphBuilder.budgetsNavigation(
         )
     }
 
-    composable<BudgetRoutes.Details> { backStackEntry ->
-        val budgetDetailsViewModel =
-            koinViewModel<BudgetDetailsViewModel>(viewModelStoreOwner = backStackEntry)
+    entry<BudgetRoutes.Details> {
+        val budgetDetailsViewModel = koinViewModel<BudgetDetailsViewModel>()
 
         BudgetDetailsScreen(
             viewModel = budgetDetailsViewModel,
@@ -82,8 +80,8 @@ fun NavGraphBuilder.budgetsNavigation(
         )
     }
 
-    composable<BudgetRoutes.Edit> { backStackEntry ->
-        val editViewModel = koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = backStackEntry)
+    entry<BudgetRoutes.Edit> {
+        val editViewModel = koinViewModel<BudgetEditViewModel>()
         val coroutineScope = rememberCoroutineScope()
 
         BudgetEditScreen(
@@ -106,8 +104,7 @@ fun NavGraphBuilder.budgetsNavigation(
         )
     }
 
-    dialog<BudgetRoutes.Delete> { backStackEntry ->
-        val route = backStackEntry.toRoute<BudgetRoutes.Delete>()
+    dialog<BudgetRoutes.Delete> { route ->
         if (route.budgetId.isEmpty()) {
             koinInject<CrashLogger>().logError(
                 Throwable("budgetId is null or empty, ${route.budgetName}"),
@@ -135,8 +132,7 @@ fun NavGraphBuilder.budgetsNavigation(
         )
     }
 
-    dialog<BudgetRoutes.Amount> { backStackEntry ->
-        val route = backStackEntry.toRoute<BudgetRoutes.Amount>()
+    dialog<BudgetRoutes.Amount> { route ->
 
         val amountViewModel = koinViewModel<AmountViewModel>()
         val budgetEditViewModel =

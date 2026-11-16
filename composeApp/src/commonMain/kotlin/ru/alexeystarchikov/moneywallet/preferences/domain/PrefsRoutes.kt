@@ -10,10 +10,6 @@ import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 @Serializable
 sealed interface PrefsRoutes : NavKey {
     @Serializable
-    @SerialName("prefs-root")
-    data object Root : PrefsRoutes
-
-    @Serializable
     @SerialName("prefs-list")
     data object List : PrefsRoutes
 

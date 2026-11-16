@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.DialogProperties
-import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -52,6 +51,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
+import ru.alexeystarchikov.moneywallet.navigation.rememberAppBackStack
+import ru.alexeystarchikov.moneywallet.navigation.screenInfo
+import ru.alexeystarchikov.moneywallet.navigation.topEntries
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 
@@ -73,7 +75,7 @@ fun App() {
     AppTheme(useDarkTheme = isDarkTheme) {
         koinInject<PermissionsController>().requestNotificationsPermissions()
 
-        val navController = rememberNavController()
+        val backStack = rememberAppBackStack()
         val snackbarHostState = remember { SnackbarHostState() }
 
         val eventReceiver = remember { EventsReceiver() }
@@ -169,29 +171,17 @@ fun App() {
 
         val mainVM = koinInject<MainViewModel>()
         val appAnalytics = koinInject<AppAnalytics>()
-        LaunchedEffect(Unit) {
-            navController.currentBackStackEntryFlow.collect {
-//                    navController.previousBackStackEntry?.let { prev ->
-//                        screenLogger.pageEnd(prev.destination.route ?: "")
-//                    }
+        LaunchedEffect(backStack) {
+            topEntries(backStack).collect {
                 snackbarHostState.currentSnackbarData?.dismiss()
-                val listOfValues =
-                    if (it.arguments != null)
-                        it.destination.arguments
-                            .map { a -> a.key to "${a.value.type[it.arguments!!, a.key]}" }
-                            .toMap()
-                    else
-                        emptyMap()
-                val argumentsValues = listOfValues
+                val screen = screenInfo(it)
+                val argumentsValues = screen.arguments
                     .map { a -> "${a.key}=${a.value}" }
                     .joinToString(", ")
-                Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
+                Log.d("", "main-navigation=${screen.route} | $argumentsValues")
                 appAnalytics.trackScreen(
-                    name = it.destination.route?.replace(
-                        BuildKonfig.APPLICATION_ID,
-                        ""
-                    )?.trim('.') ?: "",
-                    properties = listOfValues
+                    name = screen.route.replace(BuildKonfig.APPLICATION_ID, "").trim('.'),
+                    properties = screen.arguments
                 )
             }
         }
@@ -220,12 +210,9 @@ fun App() {
             }
 
             MainNavigation(
-                navController = navController,
+                backStack = backStack,
                 usePinProtection = passwordProtection,
-                onGoBack = {
-                    if (!navController.navigateUp())
-                        appGoBack = true
-                },
+                onGoBack = { appGoBack = true },
                 tabChangeCallBack = {}
             )
         }

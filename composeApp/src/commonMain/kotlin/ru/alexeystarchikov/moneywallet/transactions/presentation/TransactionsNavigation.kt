@@ -6,17 +6,15 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.dialog
-import androidx.navigation.navDeepLink
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
+import ru.alexeystarchikov.moneywallet.navigation.dialog
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
@@ -37,13 +35,11 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
-fun NavGraphBuilder.transactionsNavigation(
+fun EntryProviderScope<NavKey>.transactionsNavigation(
     navigator: AppNavigator
 ) {
-    composable<TransactionsRoutes.List>(
-        deepLinks = listOf(navDeepLink { uriPattern = TransactionsRoutes.List.DEEP_LINK })
-    ) { backStackEntry ->
-        val reviewType = backStackEntry.toRoute<TransactionsRoutes.List>().type
+    entry<TransactionsRoutes.List> { route ->
+        val reviewType = route.type
 
         val viewModel = koinViewModel<TransactionsListViewModel>()
         viewModel.setReviewType(reviewType)

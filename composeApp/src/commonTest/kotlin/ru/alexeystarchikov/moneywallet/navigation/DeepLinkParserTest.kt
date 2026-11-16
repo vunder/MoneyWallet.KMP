@@ -163,6 +163,28 @@ class DeepLinkParserTest {
     }
 
     @Test
+    fun `initial back stack without deep link is the main screen`() {
+        assertEquals(listOf(MainRoutes.Main()), DeepLinkParser.initialBackStack(null))
+        assertEquals(listOf(MainRoutes.Main()), DeepLinkParser.initialBackStack("SCAN_QR_CODE"))
+    }
+
+    @Test
+    fun `initial back stack puts the deep link above the main screen`() {
+        assertEquals(
+            listOf(MainRoutes.Main(), AccountDetailsRoutes.Details(id)),
+            DeepLinkParser.initialBackStack("mwapp://account-details/$id")
+        )
+    }
+
+    @Test
+    fun `initial back stack for a main screen link is that screen only`() {
+        assertEquals(
+            listOf(MainRoutes.Main(tab = "schedule")),
+            DeepLinkParser.initialBackStack("mwapp://main/schedule")
+        )
+    }
+
+    @Test
     fun `unknown or malformed uris are not matched`() {
         listOf(
             "",
