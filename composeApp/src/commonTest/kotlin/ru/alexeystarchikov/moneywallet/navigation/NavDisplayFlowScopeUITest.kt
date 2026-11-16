@@ -7,7 +7,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
@@ -17,6 +19,9 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.modules.SerializersModule
+import kotlinx.serialization.modules.polymorphic
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -26,11 +31,33 @@ import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
+// Keys are @Serializable: like Nav2, the decorator puts a key's fields into its SavedStateHandle
+@Serializable
 internal data object N3Root : NavKey
+
+@Serializable
 internal data object N3Parent : NavKey
+
+@Serializable
 internal data object N3OtherParent : NavKey
+
+@Serializable
 internal data object N3Child : NavKey
+
+@Serializable
 internal data class N3ParentWithArgument(val id: String) : NavKey
+
+private class N3ArgsViewModel(val handle: SavedStateHandle) : ViewModel()
+
+private val n3Keys = SerializersModule {
+    polymorphic(NavKey::class) {
+        subclass(N3Root::class, N3Root.serializer())
+        subclass(N3Parent::class, N3Parent.serializer())
+        subclass(N3OtherParent::class, N3OtherParent.serializer())
+        subclass(N3Child::class, N3Child.serializer())
+        subclass(N3ParentWithArgument::class, N3ParentWithArgument.serializer())
+    }
+}
 
 private class N3ProbeViewModel : ViewModel() {
     var cleared = false
@@ -62,7 +89,7 @@ class NavDisplayFlowScopeUITest {
                     onBack = { backStack.removeLastOrNull() },
                     entryDecorators = listOf(
                         rememberSaveableStateHolderNavEntryDecorator(),
-                        rememberFlowScopeNavEntryDecorator(backStack)
+                        rememberFlowScopeNavEntryDecorator(backStack, n3Keys)
                     ),
                     entryProvider = remember { entryProvider(builder = entries) }
                 )
@@ -136,6 +163,28 @@ class NavDisplayFlowScopeUITest {
         push(N3ParentWithArgument("42"), N3Child)
 
         assertEquals(N3ParentWithArgument("42"), parentRoute)
+    }
+
+    @Test
+    fun keyArgumentsAreInTheSavedStateHandle() = runComposeUiTest {
+        var own: N3ArgsViewModel? = null
+        var fromChild: N3ArgsViewModel? = null
+        setNavDisplay {
+            entry<N3Root> {}
+            entry<N3ParentWithArgument> {
+                own = viewModel { N3ArgsViewModel(createSavedStateHandle()) }
+            }
+            entry<N3Child> {
+                fromChild = viewModel(viewModelStoreOwner = flowScopeOwner<N3ParentWithArgument>()) {
+                    N3ArgsViewModel(createSavedStateHandle())
+                }
+            }
+        }
+
+        push(N3ParentWithArgument("42"), N3Child)
+
+        assertEquals("42", own?.handle?.get<String>("id"))
+        assertSame(own, fromChild)
     }
 
     @Test
