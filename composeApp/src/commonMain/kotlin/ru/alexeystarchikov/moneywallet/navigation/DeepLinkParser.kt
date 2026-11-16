@@ -27,6 +27,14 @@ object DeepLinkParser {
             else -> listOf(MainRoutes.Main(), target)
         }
 
+    /**
+     * Whether an Android launch with [uri] should restart its task (relaunch with
+     * `FLAG_ACTIVITY_CLEAR_TASK`), as Navigation 2 did: a deep link started as a new task then opens
+     * on a fresh back stack instead of stacking another activity instance on the previous ones.
+     */
+    fun restartsTask(uri: String?, newTask: Boolean, clearTask: Boolean): Boolean =
+        newTask && !clearTask && uri != null && parse(uri) != null
+
     fun parse(uri: String): NavKey? {
         if (!uri.startsWith(SCHEME)) return null
 

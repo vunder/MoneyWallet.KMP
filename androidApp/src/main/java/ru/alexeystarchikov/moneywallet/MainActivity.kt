@@ -49,6 +49,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.MainNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.MainScreenBackHandler
+import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppBackStack
 import ru.alexeystarchikov.moneywallet.navigation.screenInfo
 import ru.alexeystarchikov.moneywallet.navigation.topEntries
@@ -88,6 +89,24 @@ class MainActivity : ComposableActivityBase() {
     private val exitConfirmationCancellationFlow = MutableStateFlow(0)
     private fun cancelExitConfirmation() = exitConfirmationCancellationFlow.update { it + 1 }
     private val eventReceiver = EventsReceiver()
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // A deep link started as a new task (widgets, notifications, shortcuts) replaces the task,
+        // as Navigation 2 did, instead of stacking another instance of this activity
+        val flags = intent.flags
+        if (savedInstanceState == null && DeepLinkParser.restartsTask(
+                uri = intent.dataString,
+                newTask = flags and Intent.FLAG_ACTIVITY_NEW_TASK != 0,
+                clearTask = flags and Intent.FLAG_ACTIVITY_CLEAR_TASK != 0
+            )
+        ) {
+            startActivity(Intent(intent).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))
+            finish()
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+        super.onCreate(savedInstanceState)
+    }
 
     @Deprecated("")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

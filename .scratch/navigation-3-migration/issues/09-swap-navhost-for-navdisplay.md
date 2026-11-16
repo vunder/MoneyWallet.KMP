@@ -68,7 +68,10 @@
 - `compileKotlinIosSimulatorArm64` and `compileKotlinIosArm64` compile.
 
 **Behaviour differences to check manually:**
-- **Android widget/notification links:** they open `[main screen, target]` in a new activity instance, instead of Nav2 restarting the task with `FLAG_ACTIVITY_NEW_TASK`. Back from the target goes to the main screen; back from there goes to the previous app instance or leaves.
+- **Android widget/notification links:** they open `[main screen, target]`.
+  - **Regression found in manual testing and fixed:** at first each deep link stacked another `MainActivity` instance, so after several links back walked through all of them.
+  - **Cause:** Nav2's `handleDeepLink` used to restart the task for `FLAG_ACTIVITY_NEW_TASK` intents (widgets, notifications and shortcuts all set it).
+  - **Fix:** `MainActivity.onCreate` does the same. When `DeepLinkParser.restartsTask(uri, newTask, clearTask)` is true, it relaunches itself with `FLAG_ACTIVITY_CLEAR_TASK` and finishes. `ComposableActivityBase` skips content setup for a finishing activity. Tests: 2 new `DeepLinkParserTest` cases.
 - **Transitions:** the same 700 ms fade as Nav2's defaults. Predictive back now animates with the same fade.
 - **Content keys:** two equal keys on the stack (e.g. the same account details opened twice) would share their saved state and ViewModels, because content keys equal `key:class`. This is rare and not seen in normal flows.
 - **Formatting:** `PreferencesNavigation.kt` keeps one extra indentation level from the removed `navigation<Root>` wrapper; Studio's Reformat fixes it.
