@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.accounts.domain
 
+import androidx.navigation3.runtime.NavKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -11,7 +12,7 @@ import kotlin.uuid.Uuid
 // Serial names keep the former string routes, so Nav2 route patterns,
 // deep links and analytics screen names stay unchanged.
 @Serializable
-sealed interface AccountDetailsRoutes {
+sealed interface AccountDetailsRoutes : NavKey {
     @Serializable
     @SerialName("account-details")
     data class Details(val accountId: String) : AccountDetailsRoutes {

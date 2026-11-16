@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transactions.domain
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -7,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.models.ReviewType
 // Serial names keep the former string routes, so Nav2 route patterns,
 // deep links and analytics screen names stay unchanged.
 @Serializable
-sealed interface TransactionsRoutes {
+sealed interface TransactionsRoutes : NavKey {
     // reviewType stays a String: TransactionsListViewModel reads it from SavedStateHandle as String
     @Serializable
     @SerialName("transactions-list")

@@ -75,6 +75,7 @@ kotlin {
                 implementation(libs.jetbrains.serialization.json)
 
                 implementation(libs.navigation.compose)
+                implementation(libs.navigation3.runtime)
 
                 implementation(libs.koin.core)
                 implementation(libs.koin.compose.viewmodel)

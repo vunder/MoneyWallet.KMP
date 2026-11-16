@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.preferences.domain
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
@@ -7,7 +8,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 // Serial names keep the former string routes, so Nav2 route patterns,
 // deep links and analytics screen names stay unchanged.
 @Serializable
-sealed interface PrefsRoutes {
+sealed interface PrefsRoutes : NavKey {
     @Serializable
     @SerialName("prefs-root")
     data object Root : PrefsRoutes

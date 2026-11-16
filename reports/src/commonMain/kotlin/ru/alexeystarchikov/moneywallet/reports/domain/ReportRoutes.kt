@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.reports.domain
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed class ReportRoutes {
+sealed class ReportRoutes : NavKey {
     @Serializable
     data object ReportsListScreen : ReportRoutes()
 

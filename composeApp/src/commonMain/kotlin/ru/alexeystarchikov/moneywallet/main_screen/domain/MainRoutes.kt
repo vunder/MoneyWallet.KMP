@@ -1,9 +1,10 @@
 package ru.alexeystarchikov.moneywallet.main_screen.domain
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-sealed interface MainRoutes {
+sealed interface MainRoutes : NavKey {
     // tab: initial tab to open, set by the mwapp://main/{tab} deep link
     @Serializable
     data class Main(val tab: String? = null) : MainRoutes

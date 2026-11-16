@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.domain
 
+import androidx.navigation3.runtime.NavKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.serialization.SerialName
@@ -16,7 +17,7 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.uuid.Uuid
 
 @Serializable
-sealed interface TransactionEditRoutes {
+sealed interface TransactionEditRoutes : NavKey {
     @Serializable
     data class Editor(
 //        @EncodeDefault(EncodeDefault.Mode.NEVER)
@@ -172,7 +173,7 @@ sealed interface TransactionEditRoutes {
         val amount: String,
         val currencyDigits: Int,
         val isNegative: Boolean
-    ) {
+    ) : TransactionEditRoutes {
         companion object {
             fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = Amount(
                 amount = amount.convertToString(),
@@ -187,7 +188,7 @@ sealed interface TransactionEditRoutes {
         val amount: String,
         val currencyDigits: Int,
         val isNegative: Boolean
-    ) {
+    ) : TransactionEditRoutes {
         companion object {
             fun edit(amount: BigDecimal, currencyDigits: Int, isNegative: Boolean) = AmountSplit(
                 amount = amount.convertToString(),
@@ -211,7 +212,7 @@ sealed interface TransactionEditRoutes {
         val amount: String,
         @SerialName("m")
         val memo: String
-    ) {
+    ) : TransactionEditRoutes {
 
         companion object {
             fun new(currencyId: Uuid?, amount: BigDecimal? = null) = SplitEdit(
