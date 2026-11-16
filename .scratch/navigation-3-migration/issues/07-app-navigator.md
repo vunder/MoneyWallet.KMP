@@ -29,7 +29,7 @@ TDD: write the unit tests for the eventual list-based implementation now (a `Fak
 - [x] Analytics still reports a screen event on every navigation, and the name mapping is documented
 - [x] `FakeAppNavigator` + tests exist
 - [x] All tests green; Android (3 flavors), iOS and desktop compile
-- [ ] Manual check: navigation across the app still works (see below)
+- [x] Manual check: navigation across the app still works (see below)
 
 ## Comments
 
