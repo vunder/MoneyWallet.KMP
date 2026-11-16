@@ -9,8 +9,17 @@ Entries opt in through metadata (`ListDetailSceneStrategy.listPane()` / `detailP
 
 **Blocked by:** 09.
 
-**Status:** needs-triage
+**Status:** split into 11, 12, 13
 
-- [ ] Decide which screens get list-detail (comment below)
-- [ ] Phones behave exactly as before; on wide windows both panes are shown
-- [ ] Back behaves correctly in both layouts, including predictive back
+- [x] Decide which screens get list-detail (comment below)
+- [ ] Phones behave exactly as before; on wide windows both panes are shown (tracked in 11–13)
+- [ ] Back behaves correctly in both layouts, including predictive back (tracked in 11–13)
+
+## Comments
+
+**Decision:** all three screens get adaptive scenes, each as its own task:
+- 11 — Preferences list-detail
+- 12 — Reports list-detail (replaces `ReportViewTabletScreen`)
+- 13 — Accounts list-detail
+
+Shared groundwork (adding `compose-material3-adaptive-navigation3` and the `ListDetailSceneStrategy` in `MainNavigation`'s `sceneStrategies`) is done in whichever of them is implemented first; 11 is the suggested first one.
