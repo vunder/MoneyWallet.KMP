@@ -1,31 +1,31 @@
 package ru.alexeystarchikov.moneywallet.projection
 
-import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.projection.application.AccountProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.presentation.AccountProjectionScreen
 import ru.alexeystarchikov.moneywallet.projection.presentation.ProjectionScreen
 import kotlin.uuid.Uuid
 
-fun NavGraphBuilder.projectionNavigation(navController: NavController) {
+fun NavGraphBuilder.projectionNavigation(navigator: AppNavigator) {
     composable<Routes.Projection> {
         val viewModel = koinViewModel<ProjectionViewModel>()
         ProjectionScreen(
             viewModel = viewModel,
-            onGoBack = { navController.navigateUp() }
+            onGoBack = { navigator.navigateUp() }
         )
     }
 }
 
-fun NavController.navigateToProjection() =
+fun AppNavigator.navigateToProjection() =
     navigate(Routes.Projection)
 
-fun NavGraphBuilder.accountProjectionNavigation(navController: NavController) {
+fun NavGraphBuilder.accountProjectionNavigation(navigator: AppNavigator) {
     composable<Routes.AccountProjection> { backStackEntry ->
         val route = backStackEntry.toRoute<Routes.AccountProjection>()
         val viewModel =
@@ -34,10 +34,10 @@ fun NavGraphBuilder.accountProjectionNavigation(navController: NavController) {
 
         AccountProjectionScreen(
             viewModel = viewModel,
-            onGoBack = { navController.navigateUp() }
+            onGoBack = { navigator.navigateUp() }
         )
     }
 }
 
-fun NavController.navigateToAccountProjection(accountId: Uuid) =
+fun AppNavigator.navigateToAccountProjection(accountId: Uuid) =
     navigate(Routes.AccountProjection(accountId))

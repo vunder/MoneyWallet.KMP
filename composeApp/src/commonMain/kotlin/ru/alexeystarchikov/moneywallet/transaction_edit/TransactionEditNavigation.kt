@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navDeepLink
@@ -53,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.helpers.typeMapOf
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.ResultKeys
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
@@ -99,7 +99,7 @@ private fun editorViewModel(): TransactionEditViewModel {
 }
 
 fun NavGraphBuilder.transactionEditNavigation(
-    navController: NavHostController
+    navigator: AppNavigator
 ) {
     composable<TransactionEditRoutes.Editor>(
         deepLinks = listOf(
@@ -190,7 +190,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             viewModel = transactionEditViewModel,
             scanViewModel = scanViewModel,
             onAmountChangeRequest = {
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.Amount.edit(
                         amount = transactionEditViewModel.amount,
                         currencyDigits = transactionEditViewModel.currencyDigits,
@@ -200,7 +200,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             onTransactionCategoryChangeRequest = {
                 coroutineScope.launch {
-                    navController.navigate(
+                    navigator.navigate(
                         TransactionEditRoutes.CategoryTransactionSelect(
                             transactionEditViewModel.preferredCategoryId.first()?.asString(),
                             transactionEditViewModel.preferredAccountId.first()?.asString()
@@ -209,7 +209,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 }
             },
             onReceiverChangeRequest = {
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.ReceiverSelect(
                         transactionEditViewModel.canChangeLocation.value && !transactionEditViewModel.editMode.value,
                         transactionEditViewModel.receiverId?.asString()
@@ -217,7 +217,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
             },
             onAccountSelectRequest = {
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.AccountSelect(
                         transactionEditViewModel.accountId.asString()
                     )
@@ -225,7 +225,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             onProjectSelectRequest = {
                 coroutineScope.launch {
-                    navController.navigate(
+                    navigator.navigate(
                         TransactionEditRoutes.ProjectSelect(
                             transactionEditViewModel.preferredProjectId.first()?.asString()
                         )
@@ -238,7 +238,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     is SplitSumAmount.NotAssigned -> splitsSum.extraValue
                     else -> null
                 }
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.SplitEdit.new(
                         sourceAccount.value?.second?.id,
                         amount
@@ -246,7 +246,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
             },
             onEditSplit = {
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.SplitEdit.edit(
                         it,
                         sourceAccount.value?.second?.id
@@ -254,7 +254,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                 )
             },
             onDuplicateSplit = {
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.SplitEdit.duplicate(
                         it,
                         sourceAccount.value?.second?.id
@@ -263,7 +263,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             onCurrencyTransfer = {
                 val otherAmount = transactionEditViewModel.otherAmount
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.CurrencyTransfer(
                         sourceAccountId = transactionEditViewModel.accountId.asString(),
                         destAccountId = (transactionEditViewModel.otherAccountId
@@ -273,14 +273,14 @@ fun NavGraphBuilder.transactionEditNavigation(
                     )
                 )
             },
-            onTransactionImages = { navController.navigate(TransactionEditRoutes.TransactionImages) },
+            onTransactionImages = { navigator.navigate(TransactionEditRoutes.TransactionImages) },
             onNavigateToFnsLogin = {
-                navController.navigate(PrefsRoutes.Transactions(scrollTo = "fns_login_key"))
+                navigator.navigate(PrefsRoutes.Transactions(scrollTo = "fns_login_key"))
             },
             onChangeLocation = {
                 when (it) {
                     is LocationData.Value ->
-                        navController.navigate(
+                        navigator.navigate(
                             TransactionEditRoutes.TransactionLocation(
                                 it.lat,
                                 it.lon,
@@ -290,7 +290,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                         )
 
                     is LocationData.ManualValue ->
-                        navController.navigate(
+                        navigator.navigate(
                             TransactionEditRoutes.TransactionLocation(
                                 it.lat,
                                 it.lon,
@@ -299,7 +299,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                         )
 
                     else ->
-                        navController.navigate(TransactionEditRoutes.TransactionLocation())
+                        navigator.navigate(TransactionEditRoutes.TransactionLocation())
                 }
 
             },
@@ -311,7 +311,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
                 if (force || hadChanges != true)
                 // Force "back" to skip transaction changes back handler
-                    navController.navigateUp()
+                    navigator.navigateUp()
                 else {
                     showUnsavedChangedDialog = true
                 }
@@ -328,7 +328,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                         showUnsavedChangedDialog = false
                         transactionEditViewModel.discardChanges()
                         resultEventBus.sendResult(ResultKeys.TRANSACTION_CHANGED, false)
-                        navController.navigateUp()
+                        navigator.navigateUp()
                     }) {
                         Text(stringResource(Res.string.transaction_editor_confirm_cancel))
                     }
@@ -356,7 +356,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onAccountSelected = {
                 accountListViewModel.setAccountId(it.id)
                 transactionEditViewModel.setAccountId(it.id)
-                navController.navigateUp()
+                navigator.navigateUp()
             },
             selectedAccount = route.id?.toUUID()
         )
@@ -391,17 +391,17 @@ fun NavGraphBuilder.transactionEditNavigation(
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
                 transactionEditViewModel.setCategoryId(it.id)
-                navController.navigateUp()
+                navigator.navigateUp()
             },
             onAccountSelect = {
                 categoriesViewModel.setLastUsedTransferAccountId(it.id)
                 transactionEditViewModel.otherAccountId = it.id
-                navController.navigateUp()
+                navigator.navigateUp()
             },
             isSearchActive = activateCategorySearch,
             selectedCategory = route.categoryId?.toUUID() ?: lastUsedCategoryId,
             selectedAccount = route.accountId?.toUUID() ?: lastUsedTransferAccountId,
-            onAddCategory = { navController.navigate(TransactionEditRoutes.AddCategory) }
+            onAddCategory = { navigator.navigate(TransactionEditRoutes.AddCategory) }
         )
     }
 
@@ -416,13 +416,13 @@ fun NavGraphBuilder.transactionEditNavigation(
             onConfirm = { name, description, income, parent ->
                 categoriesViewModel.add(name, description, income, parent) { category ->
                     transactionEditViewModel.setCategoryId(category.id)
-                    navController.popBackStack(
+                    navigator.popBackStack(
                         TransactionEditRoutes.Editor::class,
                         false
                     )
                 }
             },
-            onDismiss = { navController.navigateUp() }
+            onDismiss = { navigator.navigateUp() }
         )
     }
 
@@ -441,10 +441,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
                 transactionEditViewModel.projectId = it.id
-                navController.navigateUp()
+                navigator.navigateUp()
             },
             isSearchActive = uiState.activateProjectSearch,
-            onAddProject = { navController.navigate(TransactionEditRoutes.AddProject) }
+            onAddProject = { navigator.navigate(TransactionEditRoutes.AddProject) }
         )
     }
 
@@ -460,13 +460,13 @@ fun NavGraphBuilder.transactionEditNavigation(
             onConfirm = { name, description, parent ->
                 projectsViewModel.add(name, description, parent) { project ->
                     transactionEditViewModel.projectId = project.id
-                    navController.popBackStack(
+                    navigator.popBackStack(
                         TransactionEditRoutes.Editor::class,
                         false
                     )
                 }
             },
-            onDismiss = { navController.navigateUp() }
+            onDismiss = { navigator.navigateUp() }
         )
     }
 
@@ -487,10 +487,10 @@ fun NavGraphBuilder.transactionEditNavigation(
             onQueryChange = receiversViewModel::setQuery,
             onSelected = {
                 transactionEditViewModel.setReceiverId(it.id)
-                navController.navigateUp()
+                navigator.navigateUp()
             },
             isSearchActive = uiState.activateReceiverSearch,
-            onAddReceiver = { navController.navigate(TransactionEditRoutes.AddReceiver) }
+            onAddReceiver = { navigator.navigate(TransactionEditRoutes.AddReceiver) }
         )
     }
 
@@ -503,13 +503,13 @@ fun NavGraphBuilder.transactionEditNavigation(
             onConfirm = { name, description ->
                 receiversViewModel.add(name, description) { receiver ->
                     transactionEditViewModel.setReceiverId(receiver.id)
-                    navController.popBackStack(
+                    navigator.popBackStack(
                         TransactionEditRoutes.Editor::class,
                         false
                     )
                 }
             },
-            onDismiss = { navController.navigateUp() }
+            onDismiss = { navigator.navigateUp() }
         )
     }
 
@@ -531,10 +531,10 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
-            onDismiss = { navController.navigateUp() },
+            onDismiss = { navigator.navigateUp() },
             onAmountSelected = {
                 transactionEditViewModel.amount = amountViewModel.getCurrentNumber()
-                navController.navigateUp()
+                navigator.navigateUp()
             }
         )
     }
@@ -559,7 +559,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             isNew = !route.edit,
             categoryName = categoryName,
             onCategoryClick = {
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.CategorySplitSelect(
                         splitEditViewModel.getCategoryId()?.asString()
                     )
@@ -568,7 +568,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onCategoryClear = { splitEditViewModel.setCategoryId(null) },
             projectName = projectName,
             onProjectClick = {
-                navController.navigate(
+                navigator.navigate(
                     TransactionEditRoutes.ProjectSplitSelect(
                         splitEditViewModel.getProjectId()?.asString()
                     )
@@ -578,7 +578,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             amount = amountText,
             onAmountClick = {
                 coroutineScope.launch {
-                    navController.navigate(
+                    navigator.navigate(
                         TransactionEditRoutes.AmountSplit.edit(
                             splitEditViewModel.amount.first(),
                             splitEditViewModel.currency.value?.digits ?: 2,
@@ -589,7 +589,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             },
             memo,
             onMemoChange = splitEditViewModel::setMemo,
-            onDismiss = { navController.navigateUp() },
+            onDismiss = { navigator.navigateUp() },
             onSave = {
                 splitEditViewModel.checkAmount {
                     val splitId = if (route.edit)
@@ -604,7 +604,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                         memo = splitEditViewModel.memo.value
                     )
                     coroutineScope.launch {
-                        navController.navigateUp()
+                        navigator.navigateUp()
                     }
                 }
             }
@@ -636,7 +636,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     it.id,
                     it is CategoryUiModel.IncomeCategoryUiModel
                 ) {
-                    navController.navigateUp()
+                    navigator.navigateUp()
                 }
             },
             isSearchActive = activateCategorySearch,
@@ -662,7 +662,7 @@ fun NavGraphBuilder.transactionEditNavigation(
             onSelected = {
                 projectsViewModel.setLastUsedProjectId(it.id)
                 splitEditViewModel.setProjectId(it.id)
-                navController.navigateUp()
+                navigator.navigateUp()
             },
             isSearchActive = uiState.activateProjectSearch
         )
@@ -687,10 +687,10 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         AmountSelectDialogContent(
             viewModel = amountViewModel,
-            onDismiss = { navController.navigateUp() },
+            onDismiss = { navigator.navigateUp() },
             onAmountSelected = {
                 splitEditViewModel.setAmount(amountViewModel.getCurrentNumber())
-                navController.navigateUp()
+                navigator.navigateUp()
             }
         )
     }
@@ -717,7 +717,7 @@ fun NavGraphBuilder.transactionEditNavigation(
                     )
                 )
             }
-            navController.navigateUp()
+            navigator.navigateUp()
         }
 
         val viewModel = koinViewModel<CurrencyTransferViewModel>()
@@ -762,11 +762,11 @@ fun NavGraphBuilder.transactionEditNavigation(
                 transactionEditViewModel.confirmTransfer(viewModel.destAmount.value) { hadChanges ->
                     resultEventBus.sendResult(ResultKeys.TRANSACTION_CHANGED, hadChanges)
                     // Popping current and transaction edit
-                    navController.popBackStack()
-                    navController.popBackStack()
+                    navigator.popBackStack()
+                    navigator.popBackStack()
                 }
             },
-            onDismiss = { navController.navigateUp() }
+            onDismiss = { navigator.navigateUp() }
         )
 
         RefreshCurrencyRateState(uiState)
@@ -777,7 +777,7 @@ fun NavGraphBuilder.transactionEditNavigation(
 
         TransactionImagesScreen(
             viewModel = transactionEditViewModel,
-            onGoBack = { navController.navigateUp() }
+            onGoBack = { navigator.navigateUp() }
         )
     }
 
@@ -797,9 +797,9 @@ fun NavGraphBuilder.transactionEditNavigation(
             locationsFlow,
             onConfirm = { lat, lon ->
                 transactionEditViewModel.setManualLocation(lat, lon)
-                navController.navigateUp()
+                navigator.navigateUp()
             },
-            onDismiss = { navController.navigateUp() }
+            onDismiss = { navigator.navigateUp() }
         )
     }
 }

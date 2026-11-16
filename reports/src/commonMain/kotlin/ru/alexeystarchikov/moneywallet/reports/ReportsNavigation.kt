@@ -22,7 +22,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navDeepLink
@@ -37,6 +36,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.navigation.ResultEffect
 import ru.alexeystarchikov.moneywallet.navigation.ResultKeys
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
@@ -60,7 +60,7 @@ import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
 
 fun NavGraphBuilder.reportsNavigation(
-    navController: NavController,
+    navigator: AppNavigator,
     onOpenTransaction: (Uuid) -> Unit
 ) {
     composable<ReportRoutes.ReportsListScreen> { backStackEntry ->
@@ -78,7 +78,7 @@ fun NavGraphBuilder.reportsNavigation(
                             maxLines = 1
                         )
                     },
-                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) },
+                    navigationIcon = { BackNavigationButton(onClick = { navigator.navigateUp() }) },
                     actions = {
                         IconButton(onClick = { isReordering = true }) {
                             Icon(painterResource(Res.drawable.baseline_reorder_24), null)
@@ -93,7 +93,7 @@ fun NavGraphBuilder.reportsNavigation(
                 reports = reports,
                 onDeleteReport = { viewModel.deleteCustomReport(it) },
                 onSelectReport = { reportPresenter ->
-                    navController.navigate(
+                    navigator.navigate(
                         ReportRoutes.ReportScreen(
                             reportPresenter.reportType.name,
                             reportPresenter.configName ?: ""
@@ -150,18 +150,18 @@ fun NavGraphBuilder.reportsNavigation(
                 onTransactionClick = {
                     onOpenTransaction(it)
                 },
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             )
         } else {
             ReportViewPhoneScreen(
                 reportViewModel = reportDetailsViewModel,
                 onReportSettings = {
-                    navController.navigate(
+                    navigator.navigate(
                         ReportRoutes.ReportSettingsScreen(args.reportType, args.configName)
                     )
                 },
                 onReportTransactions = {
-                    navController.navigate(
+                    navigator.navigate(
                         ReportRoutes.ReportTransactionsScreen(
                             args.reportType,
                             args.configName,
@@ -169,7 +169,7 @@ fun NavGraphBuilder.reportsNavigation(
                         )
                     )
                 },
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             )
         }
     }
@@ -218,7 +218,7 @@ fun NavGraphBuilder.reportsNavigation(
                             }
                         }
                     },
-                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) }
+                    navigationIcon = { BackNavigationButton(onClick = { navigator.navigateUp() }) }
                 )
             }
         ) { innerPaddings ->
@@ -261,7 +261,7 @@ fun NavGraphBuilder.reportsNavigation(
                             )
                         }
                     },
-                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) },
+                    navigationIcon = { BackNavigationButton(onClick = { navigator.navigateUp() }) },
                     actions = {
                         val configurationChangeCounter by reportDetailsViewModel.configurationChangeCounter.collectAsState()
 

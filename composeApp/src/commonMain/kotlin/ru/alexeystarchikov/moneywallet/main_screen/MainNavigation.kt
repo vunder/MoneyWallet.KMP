@@ -75,6 +75,7 @@ import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.navigation.LocalFlowScope
 import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.NavControllerFlowScope
+import ru.alexeystarchikov.moneywallet.navigation.NavControllerNavigator
 import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
@@ -120,6 +121,8 @@ private fun MainNavigationContent(
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
+    // Feature navigation goes through the navigator; the host below keeps using navController
+    val navigator = remember(navController) { NavControllerNavigator(navController) }
     val useAuthenticationNavGraph = remember { mutableStateOf(usePinProtection) }
     val shouldNavigateToAuthentication = remember { mutableStateOf(usePinProtection) }
     val pinAskViewModel = koinViewModel<PinAskViewModel>()
@@ -253,7 +256,7 @@ private fun MainNavigationContent(
                 }
 
                 MainScreen(
-                    navController = navController,
+                    navigator = navigator,
                     viewModel = mainViewModel,
                     scanViewModel = scanViewModel,
                     dashboardViewModel = dashboardVM,
@@ -266,9 +269,9 @@ private fun MainNavigationContent(
                 )
             }
 
-            accountsNavigation(navController = navController)
+            accountsNavigation(navigator = navigator)
 
-            budgetsNavigation(navController = navController)
+            budgetsNavigation(navigator = navigator)
 
             composable<MainRoutes.AppAbout> {
                 val mainViewModel =
@@ -287,11 +290,11 @@ private fun MainNavigationContent(
                 )
             }
 
-            transactionsNavigation(navController)
+            transactionsNavigation(navigator)
 
-            transactionEditNavigation(navController)
+            transactionEditNavigation(navigator)
 
-            preferencesNavigation(navController)
+            preferencesNavigation(navigator)
 
             composable<MainRoutes.Catalogs> {
                 val receiversViewModel = koinViewModel<ReceiversViewModel>()
@@ -308,22 +311,22 @@ private fun MainNavigationContent(
                 )
             }
 
-            calendarNavigation(navController)
+            calendarNavigation(navigator)
 
-            loanCalculatorNavigation(navController)
+            loanCalculatorNavigation(navigator)
 
-            scheduledTransactionsHistoryNavigation(navController)
+            scheduledTransactionsHistoryNavigation(navigator)
 
-            currenciesNavigation(navController)
+            currenciesNavigation(navigator)
 
-            mapViewNavigation(navController)
+            mapViewNavigation(navigator)
 
             reportsNavigation(
-                navController = navController,
-                onOpenTransaction = { navController.navigate(TransactionEditRoutes.Editor.edit(it)) }
+                navigator = navigator,
+                onOpenTransaction = { navigator.navigate(TransactionEditRoutes.Editor.edit(it)) }
             )
 
-            projectionNavigation(navController)
+            projectionNavigation(navigator)
 
             composable<MainRoutes.BackupSignInError>(
                 deepLinks = listOf(navDeepLink { uriPattern = "mwapp://backup-sign-in-error" })

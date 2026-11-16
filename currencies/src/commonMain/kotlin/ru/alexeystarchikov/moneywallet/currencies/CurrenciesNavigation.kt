@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.navigation
@@ -15,8 +14,9 @@ import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyEditScree
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 
-fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
+fun NavGraphBuilder.currenciesNavigation(navigator: AppNavigator) {
     navigation<CurrencyRoutes.Root>(startDestination = CurrencyRoutes.List::class) {
         composable<CurrencyRoutes.List> { backStackEntry ->
             val viewModel =
@@ -25,9 +25,9 @@ fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
             CurrencyListScreen(
                 viewModel = viewModel,
                 onCurrencyEdit = {
-                    navController.navigate(CurrencyRoutes.Details(it.asString()))
+                    navigator.navigate(CurrencyRoutes.Details(it.asString()))
                 },
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             )
         }
 
@@ -39,10 +39,10 @@ fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
 
             CurrencyEditScreen(
                 viewModel = currencyViewModel,
-                onGoBack = { coroutineScope.launch { navController.navigateUp() } }
+                onGoBack = { coroutineScope.launch { navigator.navigateUp() } }
             )
         }
     }
 }
 
-fun NavController.navigateToCurrencies() = this.navigate(CurrencyRoutes.Root)
+fun AppNavigator.navigateToCurrencies() = this.navigate(CurrencyRoutes.Root)

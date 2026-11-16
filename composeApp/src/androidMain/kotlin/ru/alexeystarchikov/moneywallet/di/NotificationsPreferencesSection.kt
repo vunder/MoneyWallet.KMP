@@ -5,9 +5,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavHostController
 import ru.alexeystarchikov.moneywallet.R
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.PreferencePlacementStrategy
 import ru.alexeystarchikov.moneywallet.preferences.VisibilityClass
@@ -38,8 +37,7 @@ class NotificationsPreferencesSection : PlatformSpecificPreferenceSection {
     @Composable
     override fun Preferences(
         modifier: Modifier,
-        backStackEntry: NavBackStackEntry,
-        navController: NavHostController
+        navigator: AppNavigator
     ) {
         NotificationsPreferencesContent(modifier)
     }

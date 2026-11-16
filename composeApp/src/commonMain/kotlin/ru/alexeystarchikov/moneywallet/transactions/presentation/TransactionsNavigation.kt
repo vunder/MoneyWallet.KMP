@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.navDeepLink
@@ -17,6 +16,7 @@ import ru.alexeystarchikov.moneywallet.application.CategorySelectViewModel
 import ru.alexeystarchikov.moneywallet.domain.CategoryUiModel
 import ru.alexeystarchikov.moneywallet.domain.ReceiverUiModel
 import ru.alexeystarchikov.moneywallet.models.Project
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoryAndAccountSelectDialogContent
@@ -38,7 +38,7 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
 fun NavGraphBuilder.transactionsNavigation(
-    navController: NavHostController
+    navigator: AppNavigator
 ) {
     composable<TransactionsRoutes.List>(
         deepLinks = listOf(navDeepLink { uriPattern = TransactionsRoutes.List.DEEP_LINK })
@@ -52,19 +52,19 @@ fun NavGraphBuilder.transactionsNavigation(
         TransactionsListScreen(
             viewModel = viewModel,
             onTransactionEdit = {
-                navController.navigate(TransactionEditRoutes.Editor.edit(it))
+                navigator.navigate(TransactionEditRoutes.Editor.edit(it))
             },
-            onNavigateBack = { navController.popBackStack() },
+            onNavigateBack = { navigator.popBackStack() },
             onActionOverSelection = {
                 when (it) {
                     ActionOverSelection.Confirm ->
-                        navController.navigate(TransactionsRoutes.Confirm)
+                        navigator.navigate(TransactionsRoutes.Confirm)
 
                     ActionOverSelection.Delete ->
-                        navController.navigate(TransactionsRoutes.Delete)
+                        navigator.navigate(TransactionsRoutes.Delete)
 
                     ActionOverSelection.Duplicate -> {
-                        navController.navigate(
+                        navigator.navigate(
                             TransactionEditRoutes.Editor.duplicate(
                                 selectedItems.first()
                             )
@@ -73,7 +73,7 @@ fun NavGraphBuilder.transactionsNavigation(
                     }
 
                     ActionOverSelection.Schedule -> {
-                        navController.navigate(
+                        navigator.navigate(
                             TransactionEditRoutes.Editor.scheduleRegular(
                                 selectedItems.first()
                             )
@@ -82,32 +82,32 @@ fun NavGraphBuilder.transactionsNavigation(
                     }
 
                     ActionOverSelection.ClearReceiver ->
-                        navController.navigate(TransactionsRoutes.ClearReceiver)
+                        navigator.navigate(TransactionsRoutes.ClearReceiver)
 
                     ActionOverSelection.ChangeReceiver ->
-                        navController.navigate(TransactionsRoutes.ChangeReceiver)
+                        navigator.navigate(TransactionsRoutes.ChangeReceiver)
 
                     ActionOverSelection.ChangeCategory ->
-                        navController.navigate(TransactionsRoutes.ChangeCategory)
+                        navigator.navigate(TransactionsRoutes.ChangeCategory)
 
                     ActionOverSelection.ChangeProject ->
-                        navController.navigate(TransactionsRoutes.ChangeProject)
+                        navigator.navigate(TransactionsRoutes.ChangeProject)
 
                     ActionOverSelection.ClearProject ->
-                        navController.navigate(TransactionsRoutes.ClearProject)
+                        navigator.navigate(TransactionsRoutes.ClearProject)
 
                     ActionOverSelection.ClearTags ->
-                        navController.navigate(TransactionsRoutes.ClearTags)
+                        navigator.navigate(TransactionsRoutes.ClearTags)
 
                     ActionOverSelection.ChangeTags ->
-                        navController.navigate(TransactionsRoutes.ChangeTags)
+                        navigator.navigate(TransactionsRoutes.ChangeTags)
 
                     ActionOverSelection.RemoveLocationData ->
-                        navController.navigate(TransactionsRoutes.RemoveLocationData)
+                        navigator.navigate(TransactionsRoutes.RemoveLocationData)
                 }
             },
             onAddTransaction = {
-                navController.navigate(TransactionEditRoutes.Editor())
+                navigator.navigate(TransactionEditRoutes.Editor())
             }
         )
     }
@@ -121,9 +121,9 @@ fun NavGraphBuilder.transactionsNavigation(
             count = selectedItems.size,
             onConfirm = {
                 transactionsViewModel.maskSelectedAsConfirmed()
-                navController.popBackStack()
+                navigator.popBackStack()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navigator.popBackStack() }
         )
     }
 
@@ -136,9 +136,9 @@ fun NavGraphBuilder.transactionsNavigation(
             count = selectedItems.size,
             onConfirm = {
                 transactionsViewModel.deleteSelected()
-                navController.popBackStack()
+                navigator.popBackStack()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navigator.popBackStack() }
         )
     }
 
@@ -151,9 +151,9 @@ fun NavGraphBuilder.transactionsNavigation(
             count = selectedItems.size,
             onConfirm = {
                 transactionsViewModel.clearReceiverForSelected()
-                navController.popBackStack()
+                navigator.popBackStack()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navigator.popBackStack() }
         )
     }
 
@@ -166,16 +166,16 @@ fun NavGraphBuilder.transactionsNavigation(
 
         if (confirmationDialog) {
             if (selectedReceiver == null) {
-                navController.popBackStack()
+                navigator.popBackStack()
             } else {
                 ChangeReceiverDialog(
                     name = selectedReceiver!!.name,
                     count = selectedItems.size,
                     onConfirm = {
                         transactionsViewModel.changeReceiverForSelected(selectedReceiver!!.id)
-                        navController.popBackStack()
+                        navigator.popBackStack()
                     },
-                    onDismiss = { navController.popBackStack() }
+                    onDismiss = { navigator.popBackStack() }
                 )
             }
         } else {
@@ -203,16 +203,16 @@ fun NavGraphBuilder.transactionsNavigation(
 
         if (confirmationDialog) {
             if (selectedCategory == null) {
-                navController.popBackStack()
+                navigator.popBackStack()
             } else {
                 ChangeCategoryDialog(
                     name = selectedCategory!!.fullName,
                     count = selectedItems.size,
                     onConfirm = {
-                        navController.popBackStack()
+                        navigator.popBackStack()
                         transactionsViewModel.changeCategoryForSelected(selectedCategory!!.id)
                     },
-                    onDismiss = { navController.popBackStack() }
+                    onDismiss = { navigator.popBackStack() }
                 )
             }
         } else {
@@ -245,9 +245,9 @@ fun NavGraphBuilder.transactionsNavigation(
             count = selectedItems.size,
             onConfirm = {
                 transactionsViewModel.clearProjectForSelected()
-                navController.popBackStack()
+                navigator.popBackStack()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navigator.popBackStack() }
         )
     }
 
@@ -260,16 +260,16 @@ fun NavGraphBuilder.transactionsNavigation(
 
         if (confirmationDialog) {
             if (selectedProject == null) {
-                navController.popBackStack()
+                navigator.popBackStack()
             } else {
                 ChangeProjectDialog(
                     name = selectedProject!!.fullName ?: selectedProject!!.name,
                     count = selectedItems.size,
                     onConfirm = {
                         transactionsViewModel.changeProjectForSelected(selectedProject!!.id)
-                        navController.popBackStack()
+                        navigator.popBackStack()
                     },
-                    onDismiss = { navController.popBackStack() }
+                    onDismiss = { navigator.popBackStack() }
                 )
             }
         } else {
@@ -297,9 +297,9 @@ fun NavGraphBuilder.transactionsNavigation(
             count = selectedItems.size,
             onConfirm = {
                 transactionsViewModel.clearTagsForSelected()
-                navController.popBackStack()
+                navigator.popBackStack()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navigator.popBackStack() }
         )
     }
 
@@ -316,9 +316,9 @@ fun NavGraphBuilder.transactionsNavigation(
                 count = selectedItems.size,
                 onConfirm = {
                     transactionsViewModel.changeTagsForSelected(selectedTags)
-                    navController.popBackStack()
+                    navigator.popBackStack()
                 },
-                onDismiss = { navController.popBackStack() }
+                onDismiss = { navigator.popBackStack() }
             )
         } else {
             val tagsViewModel = koinViewModel<TagsViewModel>()
@@ -331,7 +331,7 @@ fun NavGraphBuilder.transactionsNavigation(
                     selectedTags.addAll(it)
                     confirmationDialog = true
                 },
-                onDismiss = { navController.popBackStack() }
+                onDismiss = { navigator.popBackStack() }
             )
         }
     }
@@ -345,9 +345,9 @@ fun NavGraphBuilder.transactionsNavigation(
             count = selectedItems.size,
             onConfirm = {
                 transactionsViewModel.removeLocationForSelected()
-                navController.popBackStack()
+                navigator.popBackStack()
             },
-            onDismiss = { navController.popBackStack() }
+            onDismiss = { navigator.popBackStack() }
         )
     }
 }

@@ -7,8 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_cloud_download_24
@@ -19,6 +17,7 @@ import moneywallet.composeapp.generated.resources.prefs_updates_description
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.UpdateChannelPreference
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.SettingsSwitch
 
@@ -45,8 +44,7 @@ class UpdatesPreferenceSection(
     @Composable
     override fun Preferences(
         modifier: Modifier,
-        backStackEntry: NavBackStackEntry,
-        navController: NavHostController
+        navigator: AppNavigator
     ) {
         val beta = preference.betaFlow.collectAsState(false)
         val scope = rememberCoroutineScope()

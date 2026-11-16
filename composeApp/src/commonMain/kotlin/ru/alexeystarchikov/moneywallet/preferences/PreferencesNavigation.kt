@@ -8,7 +8,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
-import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.navigation
@@ -37,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -69,7 +69,7 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 
-fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
+fun NavGraphBuilder.preferencesNavigation(navigator: AppNavigator) {
     val customSections =
         KoinPlatform.getKoin().getAll<PlatformSpecificPreferenceSection>().toImmutableList()
 
@@ -81,7 +81,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_activity_title),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 val extendedPreferences by viewModel.extendedPreferences.collectAsState()
                 val syncStatus by syncViewModel.latestStatusFlow.collectAsState(initial = null)
@@ -93,17 +93,17 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     customSections = customSections
                 ) {
                     when (it) {
-                        PreferenceScreen.Security -> navController.navigate(PrefsRoutes.Security)
-                        PreferenceScreen.Application -> navController.navigate(PrefsRoutes.Application)
-                        PreferenceScreen.Transactions -> navController.navigate(PrefsRoutes.Transactions())
-                        PreferenceScreen.Confirmations -> navController.navigate(PrefsRoutes.Confirmations)
-                        PreferenceScreen.Database -> navController.navigate(PrefsRoutes.Database())
-                        PreferenceScreen.Synchronization -> navController.navigate(PrefsRoutes.Synchronization())
-                        PreferenceScreen.Analytics -> navController.navigate(PrefsRoutes.Analytics)
-                        PreferenceScreen.AppAbout -> navController.navigate(MainRoutes.AppAbout)
+                        PreferenceScreen.Security -> navigator.navigate(PrefsRoutes.Security)
+                        PreferenceScreen.Application -> navigator.navigate(PrefsRoutes.Application)
+                        PreferenceScreen.Transactions -> navigator.navigate(PrefsRoutes.Transactions())
+                        PreferenceScreen.Confirmations -> navigator.navigate(PrefsRoutes.Confirmations)
+                        PreferenceScreen.Database -> navigator.navigate(PrefsRoutes.Database())
+                        PreferenceScreen.Synchronization -> navigator.navigate(PrefsRoutes.Synchronization())
+                        PreferenceScreen.Analytics -> navigator.navigate(PrefsRoutes.Analytics)
+                        PreferenceScreen.AppAbout -> navigator.navigate(MainRoutes.AppAbout)
                         else ->
                             if (it is PreferenceScreen.Custom) {
-                                navController.navigate(PrefsRoutes.PlatformSection(it.name))
+                                navigator.navigate(PrefsRoutes.PlatformSection(it.name))
                             }
                     }
                 }
@@ -116,18 +116,18 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_security),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 SecurityPreferencesScreen(
                     modifier = Modifier.padding(innerPaddings),
                     viewModel = securityPreferencesViewModel,
                     onSecurityEnableChanged = { enableSecurity ->
                         if (enableSecurity)
-                            navController.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.Create))
+                            navigator.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.Create))
                         else
-                            navController.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.AskToDisable))
+                            navigator.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.AskToDisable))
                     },
-                    onChangePin = { navController.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.Update)) }
+                    onChangePin = { navigator.navigate(PrefsRoutes.SecurityPinEnter(PinEnterMode.Update)) }
                 )
             }
         }
@@ -141,7 +141,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
             val mode = backStackEntry.toRoute<PrefsRoutes.SecurityPinEnter>().pinEnterMode
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_security),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 val useBiometric = securityPreferencesViewModel.useBiometric.collectAsState()
 
@@ -168,7 +168,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                                 else -> {}
                             }
                         }
-                        navController.popBackStack()
+                        navigator.popBackStack()
                     },
                     useBiometrics = useBiometric.value
                 )
@@ -178,7 +178,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         composable<PrefsRoutes.Application> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_application),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 ApplicationPreferencesContent(Modifier.padding(innerPaddings))
             }
@@ -191,7 +191,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_transactions),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 TransactionsPreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
@@ -215,26 +215,26 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                     else
                         Res.string.prefs_shortcuts_edit
                 ),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 ShortcutEditPreferencesScreen(
                     modifier = Modifier.padding(innerPaddings).imePadding(),
                     viewModel = shortcutEditViewModel,
                     onCategoryChangeRequest = {
-                        navController.navigate(PrefsRoutes.CategorySelect(categoryId = it?.asString()))
+                        navigator.navigate(PrefsRoutes.CategorySelect(categoryId = it?.asString()))
                     },
                     onReceiverChangeRequest = {
-                        navController.navigate(PrefsRoutes.ReceiverSelect(it?.asString()))
+                        navigator.navigate(PrefsRoutes.ReceiverSelect(it?.asString()))
                     },
                     onAccountSelectRequest = {
-                        navController.navigate(PrefsRoutes.AccountSelect(it?.asString()))
+                        navigator.navigate(PrefsRoutes.AccountSelect(it?.asString()))
                     },
                     onProjectSelectRequest = {
-                        navController.navigate(PrefsRoutes.ProjectSelect(it?.asString()))
+                        navigator.navigate(PrefsRoutes.ProjectSelect(it?.asString()))
                     },
                     onGoBack = {
                         shortcutsViewmodel.refreshList()
-                        navController.popBackStack()
+                        navigator.popBackStack()
                     }
                 )
             }
@@ -256,7 +256,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 onFilterChange = categoriesViewModel::setFilter,
                 onCategorySelect = { category ->
                     shortcutEditViewModel.setCategoryId(category.id)
-                    navController.popBackStack()
+                    navigator.popBackStack()
                 }
             )
         }
@@ -276,7 +276,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 onQueryChange = { receiversViewModel.setQuery(it) },
                 onSelected = { receiver ->
                     shortcutEditViewModel.setReceiverId(receiver.id)
-                    navController.popBackStack()
+                    navigator.popBackStack()
                 },
                 isSearchActive = uiState.activateReceiverSearch
             )
@@ -293,7 +293,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 accounts = accounts,
                 onAccountSelected = { account ->
                     shortcutEditViewModel.setAccountId(account.id)
-                    navController.popBackStack()
+                    navigator.popBackStack()
                 },
                 selectedAccount = accountId
             )
@@ -314,7 +314,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
                 onQueryChange = { projectsViewModel.setQuery(it) },
                 onSelected = { project ->
                     shortcutEditViewModel.setProjectId(project.id)
-                    navController.popBackStack()
+                    navigator.popBackStack()
                 },
                 isSearchActive = uiState.activateProjectSearch
             )
@@ -323,7 +323,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         composable<PrefsRoutes.Confirmations> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_confirmations),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 ConfirmationsPreferencesContent(Modifier.padding(innerPaddings))
             }
@@ -344,12 +344,12 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_database),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 DatabasePreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
                     onNavigateToImport = {
-                        navController.navigate(PrefsRoutes.DatabaseCsvImport)
+                        navigator.navigate(PrefsRoutes.DatabaseCsvImport)
                     }
                 )
             }
@@ -378,12 +378,12 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_sync),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 SynchronizationPreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
                     viewModel = syncViewModel,
-                    onLogScreen = { navController.navigate(PrefsRoutes.SynchronizationLog) }
+                    onLogScreen = { navigator.navigate(PrefsRoutes.SynchronizationLog) }
                 )
             }
         }
@@ -391,16 +391,16 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         composable<PrefsRoutes.DatabaseCsvImport> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_database_import_from_csv_title),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
-                CsvImportScreen(Modifier.padding(innerPaddings)) { navController.navigateUp() }
+                CsvImportScreen(Modifier.padding(innerPaddings)) { navigator.navigateUp() }
             }
         }
 
         composable<PrefsRoutes.SynchronizationLog> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_sync_view_sync_log),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 SynchronizationLogScreen(Modifier.padding(innerPaddings))
             }
@@ -409,7 +409,7 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
         composable<PrefsRoutes.Analytics> {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_analytics),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 AnalyticsContent(Modifier.padding(innerPaddings))
             }
@@ -421,12 +421,11 @@ fun NavGraphBuilder.preferencesNavigation(navController: NavHostController) {
 
             PreferenceScaffold(
                 title = customSection.title(),
-                onGoBack = { navController.navigateUp() }
+                onGoBack = { navigator.navigateUp() }
             ) { innerPaddings ->
                 customSection.Preferences(
                     modifier = Modifier.padding(innerPaddings),
-                    backStackEntry = backStackEntry,
-                    navController = navController
+                    navigator = navigator
                 )
             }
         }

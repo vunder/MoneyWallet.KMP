@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavHostController
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_group_view_accounts
@@ -75,6 +74,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.presentation.ScanQrButtonComp
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SyncButtonComponent
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.presentation.ScheduleScreen
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.presentation.ContextMenuText
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -86,7 +86,7 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsRoutes
 
 @Composable
 fun MainScreen(
-    navController: NavHostController,
+    navigator: AppNavigator,
     viewModel: MainViewModel,
     scanViewModel: ScanQrCodeViewModel,
     dashboardViewModel: DashboardViewModel,
@@ -224,63 +224,63 @@ fun MainScreen(
                                 text = { ContextMenuText(stringResource(Res.string.title_activity_reports)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(ReportRoutes.ReportsListScreen)
+                                    navigator.navigate(ReportRoutes.ReportsListScreen)
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(moneywallet.projection.generated.resources.Res.string.projection)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigateToProjection()
+                                    navigator.navigateToProjection()
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.title_activity_currencies)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigateToCurrencies()
+                                    navigator.navigateToCurrencies()
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.prefs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(PrefsRoutes.Root)
+                                    navigator.navigate(PrefsRoutes.Root)
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.catalogs_activity_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoutes.Catalogs)
+                                    navigator.navigate(MainRoutes.Catalogs)
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(moneywallet.loancalculator.generated.resources.Res.string.loan_calculator_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigateToLoanCalculator()
+                                    navigator.navigateToLoanCalculator()
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.calendar_view_title)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoutes.Calendar)
+                                    navigator.navigate(MainRoutes.Calendar)
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.transactions_on_map)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoutes.MapView)
+                                    navigator.navigate(MainRoutes.MapView)
                                 }
                             )
                             DropdownMenuItem(
                                 text = { ContextMenuText(stringResource(Res.string.prefs_about)) },
                                 onClick = {
                                     menuExpanded = false
-                                    navController.navigate(MainRoutes.AppAbout)
+                                    navigator.navigate(MainRoutes.AppAbout)
                                 }
                             )
                             // Other actions
@@ -304,16 +304,16 @@ fun MainScreen(
                         scheduleViewModel = scheduleViewModel,
                         budgetsViewModel = budgetsViewModel,
                         onDashboardTransactions = {
-                            navController.navigate(TransactionsRoutes.List(it))
+                            navigator.navigate(TransactionsRoutes.List(it))
                         },
-                        onAddTransaction = { navController.navigate(TransactionEditRoutes.Editor.new()) },
-                        onScheduleClick = { navController.navigate(MainRoutes.ScheduleHistory(it.asString())) },
+                        onAddTransaction = { navigator.navigate(TransactionEditRoutes.Editor.new()) },
+                        onScheduleClick = { navigator.navigate(MainRoutes.ScheduleHistory(it.asString())) },
                         onEditAndExecuteSchedule = {
-                            navController.navigate(
+                            navigator.navigate(
                                 TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
                         },
-                        onBudgetClick = { navController.navigate(BudgetRoutes.Details(it.asString())) }
+                        onBudgetClick = { navigator.navigate(BudgetRoutes.Details(it.asString())) }
                     )
 
                     1 -> AccountsAndGroupsScreen(
@@ -322,41 +322,41 @@ fun MainScreen(
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false },
                         onAccountClick = {
-                            navController.navigate(AccountDetailsRoutes.Details(it))
+                            navigator.navigate(AccountDetailsRoutes.Details(it))
                         },
-                        onAccountEdit = { navController.navigate(AccountRoutes.Edit(it)) },
-                        onAccountProjection = { navController.navigateToAccountProjection(it) },
-                        onAccountGroupEdit = { navController.navigate(AccountRoutes.EditGroup(it)) }
+                        onAccountEdit = { navigator.navigate(AccountRoutes.Edit(it)) },
+                        onAccountProjection = { navigator.navigateToAccountProjection(it) },
+                        onAccountGroupEdit = { navigator.navigate(AccountRoutes.EditGroup(it)) }
                     )
 
                     2 -> ScheduleScreen(
                         viewModel = scheduleViewModel,
-                        onAddSchedule = { navController.navigate(TransactionEditRoutes.Editor.newSchedule()) },
+                        onAddSchedule = { navigator.navigate(TransactionEditRoutes.Editor.newSchedule()) },
                         onEditSchedule = {
-                            navController.navigate(
+                            navigator.navigate(
                                 TransactionEditRoutes.Editor.editSchedule(it)
                             )
                         },
                         onEditAndExecuteSchedule = {
-                            navController.navigate(
+                            navigator.navigate(
                                 TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
                         },
                         onDuplicateSchedule = {
-                            navController.navigate(
+                            navigator.navigate(
                                 TransactionEditRoutes.Editor.duplicateSchedule(it)
                             )
                         },
-                        onScheduleHistory = { navController.navigate(MainRoutes.ScheduleHistory(it.asString())) }
+                        onScheduleHistory = { navigator.navigate(MainRoutes.ScheduleHistory(it.asString())) }
                     )
 
                     else -> BudgetListScreen(
                         viewModel = budgetsViewModel,
-                        onDetails = { navController.navigate(BudgetRoutes.Details(it.asString())) },
-                        onAdd = { navController.navigate(BudgetRoutes.Edit()) },
-                        onEdit = { navController.navigate(BudgetRoutes.Edit(it.asString())) },
+                        onDetails = { navigator.navigate(BudgetRoutes.Details(it.asString())) },
+                        onAdd = { navigator.navigate(BudgetRoutes.Edit()) },
+                        onEdit = { navigator.navigate(BudgetRoutes.Edit(it.asString())) },
                         onDelete = { id, name ->
-                            navController.navigate(BudgetRoutes.Delete(id.asString(), name))
+                            navigator.navigate(BudgetRoutes.Delete(id.asString(), name))
                         },
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false }
