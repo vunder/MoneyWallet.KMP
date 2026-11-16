@@ -76,6 +76,10 @@
   - **Cause:** the `SavedStateHandle` seeding encoded keys without `encodeDefaults`. `ReportScreen.configName` (default `""`, used by built-in reports) was therefore missing from `ReportDetailsViewModel`'s `SavedStateHandle`, while Nav2 always passed every argument.
   - **Fix:** the decorator's `SavedStateConfiguration` has `encodeDefaults = true`. This affects every key with default arguments.
   - Test: `NavDisplayFlowScopeUITest.defaultKeyArgumentsAreInTheSavedStateHandle`.
+- **Regression found in manual testing and fixed — iOS: no PIN when the app is opened from a shortcut:**
+  - **Cause:** the iOS FaceID workaround skipped the next `ON_RESUME` relock after every unlock. After a typed PIN (no FaceID resume follows), it swallowed the real return from background, so the shortcut opened the app unlocked.
+  - **Fix:** `PinLockPolicy` locks only on `ON_START` after `ON_STOP`, i.e. a real return from background. A FaceID prompt only pauses the app, so the iOS skip flag is gone. On desktop, losing window focus no longer locks; minimising does.
+  - Test: `PinLockPolicyTest` (6 cases).
 - **Transitions:** the same 700 ms fade as Nav2's defaults. Predictive back now animates with the same fade.
 - **Content keys:** two equal keys on the stack (e.g. the same account details opened twice) would share their saved state and ViewModels, because content keys equal `key:class`. This is rare and not seen in normal flows.
 - **Formatting:** `PreferencesNavigation.kt` keeps one extra indentation level from the removed `navigation<Root>` wrapper; Studio's Reformat fixes it.

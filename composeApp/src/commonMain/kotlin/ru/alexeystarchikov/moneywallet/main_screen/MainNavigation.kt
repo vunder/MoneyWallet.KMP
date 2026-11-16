@@ -20,7 +20,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withCreated
 import androidx.navigation3.runtime.NavBackStack
@@ -62,7 +61,6 @@ import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
-import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavigation
@@ -119,15 +117,12 @@ fun MainNavigation(
 
     // The PIN screen covers the navigation while locked; the back stack stays as it is
     val locked = rememberSaveable { mutableStateOf(usePinProtection) }
-    val shouldNavigateToAuthentication = remember { mutableStateOf(usePinProtection) }
+    val pinLockPolicy = remember { PinLockPolicy() }
     val pinAskViewModel = koinViewModel<PinAskViewModel>()
     val lockInBackground = remember { mutableStateOf(false) }
     OnLifecycleEvent { _, e ->
-        if (e == Lifecycle.Event.ON_RESUME && lockInBackground.value && !locked.value) {
-            if (shouldNavigateToAuthentication.value)
-                locked.value = true
-            shouldNavigateToAuthentication.value = true
-        }
+        if (pinLockPolicy.shouldLock(e, lockInBackground.value, locked.value))
+            locked.value = true
     }
     LaunchedEffect(Unit) {
         pinAskViewModel.lockInBackground.collect {
@@ -358,16 +353,7 @@ fun MainNavigation(
             )
 
             if (locked.value) {
-                PinScreen(
-                    onUnlocked = {
-                        if (currentPlatform.platform == "ios") {
-                            // On iOS FaceID changes lifecycle, app goes to PAUSE
-                            // therefore, need to skip one round of auth navigation
-                            shouldNavigateToAuthentication.value = false
-                        }
-                        locked.value = false
-                    }
-                )
+                PinScreen(onUnlocked = { locked.value = false })
             }
         }
     }
