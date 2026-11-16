@@ -14,7 +14,7 @@
 
 **Blocked by:** 04, 05, 06, 07, 08.
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] No `androidx.navigation.` (non-`navigationevent`) imports remain
 - [x] `./gradlew test` green; Android google/huawei/rustore release builds, iOS and desktop build
