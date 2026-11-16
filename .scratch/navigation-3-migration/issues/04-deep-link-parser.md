@@ -7,7 +7,7 @@ TDD: write the table-driven test first, one row per URI pattern currently declar
 
 **Blocked by:** 01, 02, 03 (the deep link targets must be typed routes).
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] `DeepLinkParserTest` in `composeApp/src/commonTest` covers every pattern above, plus unknown and malformed input
 - [x] `MainNavigation` handles external URIs only through the parser

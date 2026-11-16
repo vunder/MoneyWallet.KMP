@@ -8,7 +8,7 @@ TDD: write the round-trip test first. Encode and decode a list containing one in
 
 **Blocked by:** 01, 02, 03.
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] Every `@Serializable` route implements `NavKey`
 - [x] Each route-owning module exposes its key `SerializersModule`, and `composeApp` combines them

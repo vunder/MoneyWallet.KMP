@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately.
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] No `composable(`/`dialog(` with a string route remains in `AccountDetailsNavigation.kt`
 - [x] `getBackStackEntry(...)` calls in this file use the typed route class
