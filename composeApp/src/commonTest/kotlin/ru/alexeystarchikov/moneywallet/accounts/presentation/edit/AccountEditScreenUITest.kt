@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.SavedStateHandle
@@ -25,6 +26,8 @@ import ru.alexeystarchikov.moneywallet.helpers.ProvideTestPlatformLocals
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalTestApi::class)
@@ -32,6 +35,24 @@ class AccountEditScreenUITest {
 
     @Test
     fun rendersWithoutCrashWhenCreatingNewAccount() = runComposeUiTest {
+        setEditor(createViewModel(), UnsavedChangesGuard())
+    }
+
+    @Test
+    fun reportsUnsavedChangesToTheGuard() = runComposeUiTest {
+        val vm = createViewModel()
+        val guard = UnsavedChangesGuard()
+        setEditor(vm, guard)
+        waitForIdle()
+        assertFalse(guard.hasChanges)
+
+        vm.setName("Cash")
+        waitForIdle()
+
+        assertTrue(guard.hasChanges)
+    }
+
+    private fun createViewModel(): AccountEditViewModel {
         val currency = Currency(id = Uuid.random(), name = "USD", isoCode = "USD", isMain = true)
         val now = LocalDateTime(2026, 6, 21, 18, 23)
 
@@ -54,7 +75,7 @@ class AccountEditScreenUITest {
             every { getLocalDateTime() } returns now
         }
 
-        val vm = AccountEditViewModel(
+        return AccountEditViewModel(
             database = dbMock,
             preferenceAccessor = txPrefsMock,
             dashboardStorage = mock(MockMode.autofill),
@@ -64,19 +85,22 @@ class AccountEditScreenUITest {
             platform = mock(MockMode.autofill),
             timeService = timeServiceMock
         )
+    }
 
+    private fun ComposeUiTest.setEditor(vm: AccountEditViewModel, guard: UnsavedChangesGuard) {
         setContent {
             ProvideTestPlatformLocals {
                 CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
-                AccountEditScreen(
-                    viewModel = vm,
-                    onAmountClick = {},
-                    onInterestClick = {},
-                    onIncomeTaxClick = {},
-                    onCreditLimitClick = {},
-                    onOverdraftClick = {},
-                    onGoBack = {}
-                )
+                    AccountEditScreen(
+                        viewModel = vm,
+                        onAmountClick = {},
+                        onInterestClick = {},
+                        onIncomeTaxClick = {},
+                        onCreditLimitClick = {},
+                        onOverdraftClick = {},
+                        unsavedChangesGuard = guard,
+                        onGoBack = {}
+                    )
                 }
             }
         }

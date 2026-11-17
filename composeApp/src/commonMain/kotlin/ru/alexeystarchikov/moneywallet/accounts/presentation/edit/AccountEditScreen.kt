@@ -2,13 +2,17 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -21,14 +25,19 @@ import kotlinx.io.buffered
 import kotlinx.io.readByteArray
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_create_title
+import moneywallet.composeapp.generated.resources.account_edit_has_changed
 import moneywallet.composeapp.generated.resources.account_edit_initial_balance_transaction_memo
 import moneywallet.composeapp.generated.resources.account_edit_title
+import moneywallet.composeapp.generated.resources.account_group_edit_cancel_changes
+import moneywallet.composeapp.generated.resources.account_group_edit_confirm_cancel
 import moneywallet.composeapp.generated.resources.baseline_save_24
+import moneywallet.composeapp.generated.resources.dialog_no
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
+import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditBackHandler
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -41,9 +50,41 @@ fun AccountEditScreen(
     onIncomeTaxClick: () -> Unit,
     onCreditLimitClick: () -> Unit,
     onOverdraftClick: () -> Unit,
+    unsavedChangesGuard: UnsavedChangesGuard,
     onGoBack: () -> Unit
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
+
+    val changedState = viewModel.changed.collectAsState()
+    LaunchedEffect(unsavedChangesGuard, changedState.value) {
+        unsavedChangesGuard.hasChanges = changedState.value
+    }
+    DisposableEffect(unsavedChangesGuard) {
+        onDispose { unsavedChangesGuard.reset() }
+    }
+    AccountGroupEditBackHandler(changedState) {
+        unsavedChangesGuard.runOrAsk(onGoBack)
+    }
+    if (unsavedChangesGuard.pending != null) {
+        AlertDialog(
+            onDismissRequest = unsavedChangesGuard::dismiss,
+            title = { Text(stringResource(Res.string.account_edit_has_changed)) },
+            text = { Text(stringResource(Res.string.account_group_edit_cancel_changes)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    viewModel.discardChanges()
+                    unsavedChangesGuard.confirm()
+                }) {
+                    Text(stringResource(Res.string.account_group_edit_confirm_cancel))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = unsavedChangesGuard::dismiss) {
+                    Text(stringResource(Res.string.dialog_no))
+                }
+            }
+        )
+    }
 
     Scaffold(
         modifier = Modifier.imePadding() // for iOS
@@ -63,7 +104,9 @@ fun AccountEditScreen(
                         )
                     )
                 },
-                navigationIcon = { BackNavigationButton(onClick = onGoBack) }
+                navigationIcon = {
+                    BackNavigationButton(onClick = { unsavedChangesGuard.runOrAsk(onGoBack) })
+                }
             )
         },
         floatingActionButton = {

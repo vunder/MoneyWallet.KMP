@@ -54,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
+import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.UnsavedChangesGuard
 import ru.alexeystarchikov.moneywallet.accounts.presentation.details.ACCOUNTS_PANES
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
@@ -118,6 +119,8 @@ fun MainNavigation(
 ) {
     val navigator = remember(backStack) { BackStackNavigator(backStack) }
     val resultEventBus = remember { ResultEventBus() }
+    // Shared by the account editor and the main screen next to it on wide windows
+    val accountEditGuard = remember { UnsavedChangesGuard() }
 
     // The PIN screen covers the navigation while locked; the back stack stays as it is
     val locked = rememberSaveable { mutableStateOf(usePinProtection) }
@@ -226,6 +229,7 @@ fun MainNavigation(
                             accountListViewModel = accountsVM,
                             accountGroupsViewModel = accountGroupsVM,
                             activeTab = initialTab,
+                            accountEditGuard = accountEditGuard,
                             accountDetailsBeside = accountDetailsBesideMain(
                                 backStack,
                                 twoPanes = listDetailHasTwoPanes()
@@ -234,7 +238,7 @@ fun MainNavigation(
                         )
                     }
 
-                    accountsNavigation(navigator = navigator)
+                    accountsNavigation(navigator = navigator, accountEditGuard = accountEditGuard)
 
                     budgetsNavigation(navigator = navigator)
 

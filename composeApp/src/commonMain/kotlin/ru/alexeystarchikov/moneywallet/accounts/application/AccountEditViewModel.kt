@@ -83,23 +83,38 @@ class AccountEditViewModel(
 
     fun setId(value: Uuid) = _accountIdFlow.update { value }
 
+    /** Whether the user edited the account since it was opened, loaded or saved */
+    val changed = savedStateHandle.getStateFlow("changed", false)
+
+    fun discardChanges() {
+        savedStateHandle["changed"] = false
+    }
+
+    /** Sets a value edited by the user, marking the account changed if the value differs */
+    private fun edit(key: String, value: Any?) {
+        if (savedStateHandle.get<Any?>(key) != value) {
+            savedStateHandle[key] = value
+            savedStateHandle["changed"] = true
+        }
+    }
+
     val isNewAccount = _accountIdFlow.map { it.isEmpty() }
         .stateIn(viewModelScope, SharingStarted.Lazily, true)
 
     val name = savedStateHandle.getStateFlow("name", "")
-    fun setName(value: String) = savedStateHandle.set("name", value)
+    fun setName(value: String) = edit("name", value)
 
     val type = savedStateHandle.getStateFlow("type", AccountType.Cash.name)
         .map { AccountType.valueOf(it) }
 
     val isOpen = savedStateHandle.getStateFlow("is_open", true)
-    fun setIsOpen(value: Boolean) = savedStateHandle.set("is_open", value)
+    fun setIsOpen(value: Boolean) = edit("is_open", value)
 
     val considerBalance = savedStateHandle.getStateFlow("consider_balance", true)
-    fun setConsiderBalance(value: Boolean) = savedStateHandle.set("consider_balance", value)
+    fun setConsiderBalance(value: Boolean) = edit("consider_balance", value)
 
     val description = savedStateHandle.getStateFlow("description", "")
-    fun setDescription(value: String) = savedStateHandle.set("description", value)
+    fun setDescription(value: String) = edit("description", value)
 
     val image = savedStateHandle.getStateFlow<String?>("image", null)
         .map { x -> x?.let { Base64.decode(it) } }
@@ -134,24 +149,21 @@ class AccountEditViewModel(
             CurrencyUiModel(Uuid.new(), "", "", "", 2)
         )
 
-    fun setCurrencyId(value: Uuid) = savedStateHandle.set("currency_id", value.asString())
+    fun setCurrencyId(value: Uuid) = edit("currency_id", value.asString())
 
-    fun setBalance(value: BigDecimal) {
-        savedStateHandle["balance"] = value.convertToString()
-    }
+    fun setBalance(value: BigDecimal) = edit("balance", value.convertToString())
 
     fun getBalanceValue(): BigDecimal = _balance.value.convertToBigDecimal()
 
     fun setType(value: AccountType) {
-        if (savedStateHandle.get<String>("type") != value.name) {
-            savedStateHandle["type"] = value.name
-            savedStateHandle["additional_info"] = null
+        // The default type isn't stored until it changes
+        if ((savedStateHandle.get<String>("type") ?: AccountType.Cash.name) != value.name) {
+            edit("type", value.name)
+            edit("additional_info", null)
         }
     }
 
-    fun setImage(value: ByteArray?) {
-        savedStateHandle["image"] = value?.let { Base64.encode(it) }
-    }
+    fun setImage(value: ByteArray?) = edit("image", value?.let { Base64.encode(it) })
 
     fun save(memoText: String, onSave: () -> Unit) =
         viewModelScope.launch(Dispatchers.IO) {
@@ -216,6 +228,7 @@ class AccountEditViewModel(
             }
             GlobalBus.post(DataChangeNotification("Account", accountModel))
 
+            discardChanges()
             onSave()
         }
 
@@ -334,7 +347,7 @@ class AccountEditViewModel(
 
     private fun <T> setAdditionalValue(name: String?, value: T) {
         val info = AccountHelper.setValue(_additionalInfo.value, name, value)
-        savedStateHandle["additional_info"] = info
+        edit("additional_info", info)
     }
 
     init {
@@ -344,14 +357,15 @@ class AccountEditViewModel(
                 .flatMapLatest { database.accountDao.getLive(it) }
                 .filterNotNull()
                 .collect { account ->
-                    setName(account.name)
-                    setType(account.type)
-                    setIsOpen(account.isOpen)
-                    setConsiderBalance(account.isConsiderBalance)
-                    setDescription(account.description ?: "")
-                    setImage(account.image)
+                    // Loaded values are not user edits, so they don't mark the account changed
+                    savedStateHandle["name"] = account.name
+                    savedStateHandle["type"] = account.type.name
+                    savedStateHandle["is_open"] = account.isOpen
+                    savedStateHandle["consider_balance"] = account.isConsiderBalance
+                    savedStateHandle["description"] = account.description ?: ""
+                    savedStateHandle["image"] = account.image?.let { Base64.encode(it) }
                     savedStateHandle["additional_info"] = account.additionalInfo
-                    setCurrencyId(account.currencyId)
+                    savedStateHandle["currency_id"] = account.currencyId.asString()
                 }
         }
     }

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import kotlin.test.Test
@@ -20,6 +21,11 @@ class AccountDetailsBesideMainTest {
         assertTrue(
             accountDetailsBesideMain(listOf(MainRoutes.Main(), details, AccountDetailsRoutes.Confirm), twoPanes = true)
         )
+    }
+
+    @Test
+    fun `account editor right above the main screen is beside it`() {
+        assertTrue(accountDetailsBesideMain(listOf(MainRoutes.Main(), AccountRoutes.Edit("")), twoPanes = true))
     }
 
     @Test

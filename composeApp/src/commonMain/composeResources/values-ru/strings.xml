@@ -447,6 +447,7 @@
     <string name="account_edit_initial_balance_transaction_memo">Начальный баланс</string>
     <string name="account_create_title">Новый счет</string>
     <string name="account_edit_title">Изменить счет</string>
+    <string name="account_edit_has_changed">В счете есть изменения</string>
     <string name="account_edit_clear_image">Сбросить картинку</string>
     <string name="account_delete_title">Удаление счета</string>
     <string name="account_delete_message">Вместе со счетом "%1$s" будут удалены все платежи, принадлежащие данному счету.</string>

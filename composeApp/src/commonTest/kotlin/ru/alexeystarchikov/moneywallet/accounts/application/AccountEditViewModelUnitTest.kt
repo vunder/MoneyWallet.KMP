@@ -409,4 +409,80 @@ class AccountEditViewModelUnitTest {
 
         verifySuspend { scheduledDaoMock.update(matches<ScheduledTransaction> { !it.isExecuteAutomatically }) }
     }
+
+    @Test
+    fun `new account is not changed`() {
+        assertFalse(sut.changed.value)
+    }
+
+    @Test
+    fun `editing a field marks the account changed`() {
+        sut.setName("foo")
+
+        assertTrue(sut.changed.value)
+    }
+
+    @Test
+    fun `setting the same value does not mark the account changed`() {
+        sut.setIsOpen(true)
+        sut.setType(AccountType.Cash)
+
+        assertFalse(sut.changed.value)
+    }
+
+    @Test
+    fun `editing additional values marks the account changed`() {
+        sut.setCreditLimitValue(BigDecimal.fromInt(100))
+
+        assertTrue(sut.changed.value)
+    }
+
+    @Test
+    fun `loading an account does not mark it changed`() = runTest {
+        val account = Account(
+            name = "bank",
+            type = AccountType.Deposit,
+            description = "details",
+            isOpen = false,
+            isConsiderBalance = false,
+            additionalInfo = AccountHelper.setValue(null, Account.INTEREST_RATE_INFO, 2.0),
+            currencyId = Uuid.random(),
+            image = listOf<Byte>(1, 2).toByteArray()
+        )
+        accountFlow.emit(account)
+        sut.setId(Uuid.random())
+        // Waiting for the init section to load the account
+        sut.name.first { it == "bank" }
+
+        assertFalse(sut.changed.value)
+    }
+
+    @Test
+    fun `editing a loaded account marks it changed`() = runTest {
+        accountFlow.emit(Account(name = "bank"))
+        sut.setId(Uuid.random())
+        sut.name.first { it == "bank" }
+
+        sut.setDescription("new")
+
+        assertTrue(sut.changed.value)
+    }
+
+    @Test
+    fun `discarding changes clears the changed flag`() {
+        sut.setName("foo")
+
+        sut.discardChanges()
+
+        assertFalse(sut.changed.value)
+    }
+
+    @Test
+    fun `save clears the changed flag`() = runTest {
+        sut.setName("foo")
+
+        sut.save("") {}.join()
+
+        assertFalse(sut.changed.value)
+    }
 }

@@ -446,6 +446,7 @@ Are you sure to restore this backup?</string>
     <string name="account_edit_initial_balance_transaction_memo">Initial balance</string>
     <string name="account_create_title">Nový účet</string>
     <string name="account_edit_title">Editace účtu</string>
+    <string name="account_edit_has_changed">Účet má změny</string>
     <string name="account_edit_clear_image">Jasný obraz</string>
     <string name="account_delete_title">Smazání účtu</string>
     <string name="account_delete_message">Upozornění! Smazání "%1$s" účtu povede ke smazání všech transakcí na tomto účtu.</string>

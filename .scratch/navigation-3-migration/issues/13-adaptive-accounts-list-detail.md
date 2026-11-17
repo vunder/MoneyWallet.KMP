@@ -30,6 +30,19 @@ Details:
 - Leaving the accounts tab while details is open beside it closes details (`MainScreen`, on settled page changes; the initial page is skipped). On phones the tab can't change while details is open.
 - Whenever details is right above the main screen and the window has two panes, the main screen switches to the accounts tab (`accountDetailsBesideMain`, unit tested). This covers a widget or deep link `[Main, Details]`, and rotating to landscape with details open. Phones in portrait keep the previous tab.
 
+**Account editor as a pane (follow-up request):**
+- `AccountRoutes.Edit` → `detailPane(ACCOUNTS_PANES)`.
+  - From the list (`[Main, Edit]`), the editor opens next to the main screen. That includes creating a new account.
+  - From details (`[Main, Details, Edit]`), the editor replaces details in the right pane, and back returns to details.
+  - Phones are unchanged.
+- The list opens the editor with `popUpTo = MainRoutes.Main::class`, like account details.
+- `accountDetailsBesideMain` also covers the editor: the main screen switches to the accounts tab, and leaving the tab closes the editor.
+- **Unsaved changes guard:**
+  - `AccountEditViewModel.changed` is set only by user edits that change a value; loading the account doesn't set it. It is cleared by `discardChanges()` and by save. Unit tested.
+  - `UnsavedChangesGuard` (unit tested) is shared by the editor and the main screen. It shows a "discard changes?" dialog before leaving the editor through system or predictive back, the back arrow, picking another account or the editor from the list next to it, or leaving the accounts tab. Cancelling a tab switch scrolls back to the accounts tab.
+  - New string `account_edit_has_changed` (en/ru/cs). Body and buttons reuse the group editor's strings.
+- `AccountGroupEditScreen` keeps its own guard; group editing isn't a pane.
+
 **Regression found in manual testing (fixed):** on an Android phone in landscape, opening an account from the widget showed the dashboard tab next to the account. The widget restarts the task with `[Main(), Details]`, and the main screen started on its first tab.
 - Dialogs over details stay dialogs. The transaction editor, account edit and projection open full screen over the split.
 - Known look: inside the narrow list pane, `NavigationSuiteScaffold` picks its navigation type from the window size, so it shows a navigation rail rather than a bottom bar.
