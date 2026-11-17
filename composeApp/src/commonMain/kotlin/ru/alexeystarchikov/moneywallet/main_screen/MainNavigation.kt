@@ -76,11 +76,13 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
 import ru.alexeystarchikov.moneywallet.navigation.BackStackNavigator
 import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
+import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppListDetailSceneStrategy
 import ru.alexeystarchikov.moneywallet.navigation.rememberFlowScopeNavEntryDecorator
+import ru.alexeystarchikov.moneywallet.preferences.PREFERENCES_PANES
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
@@ -228,7 +230,8 @@ fun MainNavigation(
 
                     budgetsNavigation(navigator = navigator)
 
-                    entry<MainRoutes.AppAbout> {
+                    // A preferences section when opened from the preferences list
+                    entry<MainRoutes.AppAbout>(metadata = ListDetailPanes.detailPane(PREFERENCES_PANES)) {
                         val mainViewModel =
                             koinViewModel<MainViewModel>(viewModelStoreOwner = flowScopeOwner<MainRoutes.Main>())
                         val viewModel = koinViewModel<AppAboutViewModel>()
