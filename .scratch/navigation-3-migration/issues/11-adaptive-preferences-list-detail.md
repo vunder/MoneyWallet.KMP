@@ -12,11 +12,11 @@
 
 **Blocked by:** 09.
 
-**Status:** needs-triage
+**Status:** closed
 
-- [ ] Phones behave exactly as before; on wide windows the list and the section are shown side by side
-- [ ] Back behaves correctly in both layouts, including predictive back
-- [ ] Deep links into preferences sections (04) still open correctly in both layouts
+- [x] Phones behave exactly as before; on wide windows the list and the section are shown side by side
+- [x] Back behaves correctly in both layouts, including predictive back
+- [x] Deep links into preferences sections (04) still open correctly in both layouts
 - [x] `./gradlew test` green; Android, iOS and desktop build
 
 ## Comments
