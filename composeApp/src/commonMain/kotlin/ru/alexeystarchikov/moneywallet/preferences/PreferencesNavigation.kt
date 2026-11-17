@@ -1,7 +1,9 @@
 package ru.alexeystarchikov.moneywallet.preferences
 
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.application.AccountListViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
+import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.navigation.dialog
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
@@ -67,11 +70,22 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 
+/** List-detail scene key of the preferences list and its sections (see [ListDetailPanes]) */
+const val PREFERENCES_PANES = "preferences"
+
 fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
     val customSections =
         KoinPlatform.getKoin().getAll<PlatformSpecificPreferenceSection>().toImmutableList()
+    val detailPane = ListDetailPanes.detailPane(PREFERENCES_PANES)
 
-        entry<PrefsRoutes.List> {
+    // On wide windows a picked section replaces the open one; on phones the list is on top anyway
+    fun openSection(route: NavKey) = navigator.navigate(route, popUpTo = PrefsRoutes.List::class)
+
+        entry<PrefsRoutes.List>(
+            metadata = ListDetailPanes.listPane(PREFERENCES_PANES) {
+                Surface(Modifier.fillMaxSize()) {}
+            }
+        ) {
             val viewModel = koinViewModel<PreferencesViewModel>()
             val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
 
@@ -89,24 +103,24 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
                     customSections = customSections
                 ) {
                     when (it) {
-                        PreferenceScreen.Security -> navigator.navigate(PrefsRoutes.Security)
-                        PreferenceScreen.Application -> navigator.navigate(PrefsRoutes.Application)
-                        PreferenceScreen.Transactions -> navigator.navigate(PrefsRoutes.Transactions())
-                        PreferenceScreen.Confirmations -> navigator.navigate(PrefsRoutes.Confirmations)
-                        PreferenceScreen.Database -> navigator.navigate(PrefsRoutes.Database())
-                        PreferenceScreen.Synchronization -> navigator.navigate(PrefsRoutes.Synchronization())
-                        PreferenceScreen.Analytics -> navigator.navigate(PrefsRoutes.Analytics)
-                        PreferenceScreen.AppAbout -> navigator.navigate(MainRoutes.AppAbout)
+                        PreferenceScreen.Security -> openSection(PrefsRoutes.Security)
+                        PreferenceScreen.Application -> openSection(PrefsRoutes.Application)
+                        PreferenceScreen.Transactions -> openSection(PrefsRoutes.Transactions())
+                        PreferenceScreen.Confirmations -> openSection(PrefsRoutes.Confirmations)
+                        PreferenceScreen.Database -> openSection(PrefsRoutes.Database())
+                        PreferenceScreen.Synchronization -> openSection(PrefsRoutes.Synchronization())
+                        PreferenceScreen.Analytics -> openSection(PrefsRoutes.Analytics)
+                        PreferenceScreen.AppAbout -> openSection(MainRoutes.AppAbout)
                         else ->
                             if (it is PreferenceScreen.Custom) {
-                                navigator.navigate(PrefsRoutes.PlatformSection(it.name))
+                                openSection(PrefsRoutes.PlatformSection(it.name))
                             }
                     }
                 }
             }
         }
 
-        entry<PrefsRoutes.Security> {
+        entry<PrefsRoutes.Security>(metadata = detailPane) {
             val securityPreferencesViewModel = koinViewModel<SecurityPreferencesViewModel>()
 
             PreferenceScaffold(
@@ -127,7 +141,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.SecurityPinEnter> { route ->
+        entry<PrefsRoutes.SecurityPinEnter>(metadata = detailPane) { route ->
             val securityPreferencesViewModel =
                 koinViewModel<SecurityPreferencesViewModel>(
                     viewModelStoreOwner = flowScopeOwnerOrNull<PrefsRoutes.Security>()
@@ -171,7 +185,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.Application> {
+        entry<PrefsRoutes.Application>(metadata = detailPane) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_application),
                 onGoBack = { navigator.navigateUp() }
@@ -180,7 +194,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.Transactions> {
+        entry<PrefsRoutes.Transactions>(metadata = detailPane) {
             val scrollTo = it.scrollTo ?: ""
 
             PreferenceScaffold(
@@ -194,7 +208,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.ShortcutEdit> { route ->
+        entry<PrefsRoutes.ShortcutEdit>(metadata = detailPane) { route ->
             val shortcutId = route.shortcutId
             val shortcutEditViewModel: ShortcutEditViewModel = koinViewModel()
             shortcutEditViewModel.setShortcutId(shortcutId)
@@ -313,7 +327,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             )
         }
 
-        entry<PrefsRoutes.Confirmations> {
+        entry<PrefsRoutes.Confirmations>(metadata = detailPane) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_confirmations),
                 onGoBack = { navigator.navigateUp() }
@@ -322,7 +336,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.Database> {
+        entry<PrefsRoutes.Database>(metadata = detailPane) {
             val notificationId = it.notificationId?.toIntOrNull()
 
             val appServices = koinInject<AppServices>()
@@ -345,7 +359,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.Synchronization> { route ->
+        entry<PrefsRoutes.Synchronization>(metadata = detailPane) { route ->
             val syncViewModel = koinViewModel<SynchronizationPreferencesViewModel>()
             val action = route.action
             val notificationId = route.notificationId?.toIntOrNull()
@@ -375,7 +389,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.DatabaseCsvImport> {
+        entry<PrefsRoutes.DatabaseCsvImport>(metadata = detailPane) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_database_import_from_csv_title),
                 onGoBack = { navigator.navigateUp() }
@@ -384,7 +398,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.SynchronizationLog> {
+        entry<PrefsRoutes.SynchronizationLog>(metadata = detailPane) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_sync_view_sync_log),
                 onGoBack = { navigator.navigateUp() }
@@ -393,7 +407,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.Analytics> {
+        entry<PrefsRoutes.Analytics>(metadata = detailPane) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_analytics),
                 onGoBack = { navigator.navigateUp() }
@@ -402,7 +416,7 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
             }
         }
 
-        entry<PrefsRoutes.PlatformSection> { route ->
+        entry<PrefsRoutes.PlatformSection>(metadata = detailPane) { route ->
             val customSection = customSections.find { it.name == route.name } ?: return@entry
 
             PreferenceScaffold(
