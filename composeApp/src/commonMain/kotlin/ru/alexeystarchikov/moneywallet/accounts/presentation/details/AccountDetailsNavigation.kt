@@ -60,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteA
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
+import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.navigation.dialog
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -87,11 +88,17 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
+/**
+ * List-detail scene key of the main screen (accounts tab) and account details (see [ListDetailPanes]).
+ * The main screen has no detail placeholder, so it stays full screen until an account is opened.
+ */
+const val ACCOUNTS_PANES = "accounts"
+
 @OptIn(ExperimentalMaterial3Api::class)
 fun EntryProviderScope<NavKey>.accountDetailsNavigation(
     navigator: AppNavigator
 ) {
-    entry<AccountDetailsRoutes.Details> {
+    entry<AccountDetailsRoutes.Details>(metadata = ListDetailPanes.detailPane(ACCOUNTS_PANES)) {
         val viewModel = koinViewModel<AccountDetailsViewModel>()
         val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
         val coroutineScope = rememberCoroutineScope()

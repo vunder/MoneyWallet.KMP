@@ -25,7 +25,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_group_view_accounts
@@ -113,6 +115,16 @@ fun MainScreen(
     LaunchedEffect(activeTab) {
         if (activeTab == "schedule")
             pagerState.scrollToPage(2)
+    }
+    // On wide windows account details is shown next to this screen: leaving the accounts tab
+    // closes it. On phones the tab can't change while details is open.
+    LaunchedEffect(pagerState) {
+        snapshotFlow { pagerState.settledPage }
+            .drop(1)
+            .collect { page ->
+                if (page != 1)
+                    navigator.popBackStack(AccountDetailsRoutes.Details::class, inclusive = true)
+            }
     }
     val additionalActions =
         remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
@@ -322,7 +334,11 @@ fun MainScreen(
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false },
                         onAccountClick = {
-                            navigator.navigate(AccountDetailsRoutes.Details(it))
+                            // On wide windows a picked account replaces the open one; on phones the main screen is on top anyway
+                            navigator.navigate(
+                                AccountDetailsRoutes.Details(it),
+                                popUpTo = MainRoutes.Main::class
+                            )
                         },
                         onAccountEdit = { navigator.navigate(AccountRoutes.Edit(it)) },
                         onAccountProjection = { navigator.navigateToAccountProjection(it) },

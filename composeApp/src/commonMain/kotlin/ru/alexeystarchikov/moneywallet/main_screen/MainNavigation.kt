@@ -54,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
+import ru.alexeystarchikov.moneywallet.accounts.presentation.details.ACCOUNTS_PANES
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
@@ -76,6 +77,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
 import ru.alexeystarchikov.moneywallet.navigation.BackStackNavigator
 import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
+import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
@@ -170,7 +172,10 @@ fun MainNavigation(
                     fadeIn(tween(TRANSITION_MILLIS)) togetherWith fadeOut(tween(TRANSITION_MILLIS))
                 },
                 entryProvider = entryProvider {
-                    entry<MainRoutes.Main> { route ->
+                    // On wide windows account details opens next to the main screen
+                    entry<MainRoutes.Main>(
+                        metadata = ListDetailPanes.listPane(ACCOUNTS_PANES, detailPlaceholder = null)
+                    ) { route ->
                         val mainViewModel = koinViewModel<MainViewModel>()
                         val scanViewModel = koinViewModel<ScanQrCodeViewModel>()
                         val dashboardVM = koinViewModel<DashboardViewModel>()

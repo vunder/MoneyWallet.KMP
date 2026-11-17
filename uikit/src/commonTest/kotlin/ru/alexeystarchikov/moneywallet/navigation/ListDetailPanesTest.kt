@@ -51,6 +51,21 @@ class ListDetailPanesTest {
     }
 
     @Test
+    fun `list without a placeholder alone has no list pane`() {
+        val list = ListDetailPanes.listPane("accounts", detailPlaceholder = null)
+
+        assertFalse(ListDetailPanes.hasListPane(listOf(list)))
+    }
+
+    @Test
+    fun `detail on top of a list without a placeholder has a list pane`() {
+        val list = ListDetailPanes.listPane("accounts", detailPlaceholder = null)
+        val detail = ListDetailPanes.detailPane("accounts")
+
+        assertTrue(ListDetailPanes.hasListPane(listOf(list, detail)))
+    }
+
+    @Test
     fun `empty back stack has no list pane`() {
         assertFalse(ListDetailPanes.hasListPane(emptyList<Map<String, Any>>()))
     }

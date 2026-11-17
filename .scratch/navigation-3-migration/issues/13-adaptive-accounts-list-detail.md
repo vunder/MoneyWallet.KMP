@@ -15,10 +15,19 @@ Details:
 
 **Status:** needs-triage
 
-- [ ] Approach chosen and noted in the comments
+- [x] Approach chosen and noted in the comments
 - [ ] Phones behave exactly as before; on wide windows the accounts list and details are shown side by side
 - [ ] Other main screen tabs are not affected on wide windows
 - [ ] Back behaves correctly in both layouts, including predictive back and selection mode in details
-- [ ] `./gradlew test` green; Android, iOS and desktop build
+- [x] `./gradlew test` green; Android, iOS and desktop build
 
 ## Comments
+
+**Approach: A** (branch `feature/nav-3-phase-5-adaptive-scenes-13`). B would take `AccountDetailsRoutes.Details` out of the back stack. Its dialogs (confirm, delete, change category, match balance and the rest) and their `flowScopeOwner<Details>()` ViewModel sharing depend on it being an entry.
+- `MainRoutes.Main` → `ListDetailPanes.listPane(ACCOUNTS_PANES, detailPlaceholder = null)`. `AccountDetailsRoutes.Details` → `detailPane(ACCOUNTS_PANES)`.
+- New in `ListDetailPanes`: a list pane with `detailPlaceholder = null` gets no placeholder pane. The list stays full screen until a detail is opened (unit tested). So the main screen keeps full width on every tab while no account is open.
+- Picking an account uses `navigate(Details, popUpTo = MainRoutes.Main::class)`. On wide windows it replaces the open account; on phones the back stack is unchanged.
+- Leaving the accounts tab while details is open beside it closes details (`MainScreen`, on settled page changes; the initial page is skipped). On phones the tab can't change while details is open.
+- A deep link `[Main, Details]` opens split on wide windows (main screen on its first tab + details). Switching tabs then closes details.
+- Dialogs over details stay dialogs. The transaction editor, account edit and projection open full screen over the split.
+- Known look: inside the narrow list pane, `NavigationSuiteScaffold` picks its navigation type from the window size, so it shows a navigation rail rather than a bottom bar.
