@@ -49,15 +49,12 @@ kotlin {
                 implementation(libs.compose.components.resources)
                 implementation(libs.compose.components.uiToolingPreview)
                 implementation(libs.compose.material3.adaptive)
-                implementation(libs.compose.material3.adaptive.layout)
-                implementation(libs.compose.material3.adaptive.navigation)
 
                 implementation(libs.lifecycle.viewmodel.compose)
                 implementation(libs.lifecycle.runtime.compose)
                 implementation(libs.kotlinx.coroutines.core)
 
                 implementation(libs.navigation3.runtime)
-                implementation(libs.navigationevent)
 
                 implementation(libs.koin.core)
                 implementation(libs.koin.compose.viewmodel)

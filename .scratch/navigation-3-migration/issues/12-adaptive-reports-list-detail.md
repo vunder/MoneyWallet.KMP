@@ -21,6 +21,18 @@ Today on `TABLET_LANDSCAPE` / `DESKTOP`, `ReportRoutes.ReportScreen` renders `Re
 - [ ] Phones behave exactly as before; on wide windows list and report are shown side by side
 - [ ] Back behaves correctly in both layouts, including predictive back; no custom `NavigationBackHandler` left in reports
 - [ ] Report → settings → back and report → transactions → transaction → back work in both layouts
-- [ ] `./gradlew test` green; Android, iOS and desktop build
+- [x] `./gradlew test` green; Android, iOS and desktop build
 
 ## Comments
+
+**Implementation notes** (branch `feature/nav-3-phase-5-adaptive-scenes-12`):
+- `ListDetailPanes` moved to `uikit` on the phase 5 base branch (same package), because `reports` can't depend on `composeApp`.
+- `ReportsListScreen` → list pane with an empty placeholder. `ReportScreen` → detail pane, always `ReportViewPhoneScreen`. `ReportSettingsScreen` / `ReportTransactionsScreen` → extra panes.
+- With two partitions (840dp+), Material shows two panes at a time:
+  - list | report;
+  - once settings or transactions open, report | settings or report | transactions, with the list hidden.
+  - On very wide windows this is the same two panes; Material's directive never gives three partitions.
+- Picking a report in the list uses `navigate(…, popUpTo = ReportsListScreen::class)`. Opening settings or transactions from the report uses `popUpTo = ReportScreen::class`. So on wide windows they replace each other instead of stacking. On phones the source screen is on top anyway, so the back stack is unchanged.
+- A report opened from a widget or deep link (`[Main, ReportScreen]`) has no list below it and stays full screen.
+- Deleted `ReportViewTabletScreen` along with its `SupportingPaneScaffoldNavigator` and `NavigationBackHandler`. Dropped the now unused `adaptive-layout`, `adaptive-navigation` and `navigationevent` dependencies from `reports`.
+- Behaviour change on tablets and desktop: the "new report" menu is no longer in the report's top bar. As on phones, it is in the settings pane's top bar.
