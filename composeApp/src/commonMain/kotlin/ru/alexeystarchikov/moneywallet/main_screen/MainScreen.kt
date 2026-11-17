@@ -97,6 +97,7 @@ fun MainScreen(
     accountListViewModel: AccountListViewModel,
     accountGroupsViewModel: AccountGroupListViewModel,
     activeTab: String,
+    accountDetailsBeside: Boolean,
     tabChangeCallBack: () -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
@@ -116,8 +117,13 @@ fun MainScreen(
         if (activeTab == "schedule")
             pagerState.scrollToPage(2)
     }
-    // On wide windows account details is shown next to this screen: leaving the accounts tab
-    // closes it. On phones the tab can't change while details is open.
+    // On wide windows account details is shown next to this screen, with the accounts tab (e.g. after
+    // opening an account from a widget or rotating to landscape)
+    LaunchedEffect(accountDetailsBeside) {
+        if (accountDetailsBeside && pagerState.currentPage != 1)
+            pagerState.scrollToPage(1)
+    }
+    // Leaving the accounts tab then closes it. On phones the tab can't change while details is open.
     LaunchedEffect(pagerState) {
         snapshotFlow { pagerState.settledPage }
             .drop(1)

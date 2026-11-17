@@ -79,6 +79,7 @@ import ru.alexeystarchikov.moneywallet.navigation.BackStackNavigator
 import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
+import ru.alexeystarchikov.moneywallet.navigation.listDetailHasTwoPanes
 import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppListDetailSceneStrategy
@@ -225,6 +226,10 @@ fun MainNavigation(
                             accountListViewModel = accountsVM,
                             accountGroupsViewModel = accountGroupsVM,
                             activeTab = initialTab,
+                            accountDetailsBeside = accountDetailsBesideMain(
+                                backStack,
+                                twoPanes = listDetailHasTwoPanes()
+                            ),
                             tabChangeCallBack = tabChangeCallBack
                         )
                     }

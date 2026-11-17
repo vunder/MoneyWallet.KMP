@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.navigation
 
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
@@ -62,6 +64,12 @@ fun <T : Any> rememberAppListDetailSceneStrategy(): SceneStrategy<T> {
     )
     return remember(strategy) { ListPaneRequiredSceneStrategy(strategy) }
 }
+
+/** Whether the window is wide enough for [rememberAppListDetailSceneStrategy] to show two panes. */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+fun listDetailHasTwoPanes(): Boolean =
+    calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2()).maxHorizontalPartitions > 1
 
 private class ListPaneRequiredSceneStrategy<T : Any>(
     private val strategy: SceneStrategy<T>

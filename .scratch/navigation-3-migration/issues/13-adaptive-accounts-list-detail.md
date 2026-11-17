@@ -28,6 +28,8 @@ Details:
 - New in `ListDetailPanes`: a list pane with `detailPlaceholder = null` gets no placeholder pane. The list stays full screen until a detail is opened (unit tested). So the main screen keeps full width on every tab while no account is open.
 - Picking an account uses `navigate(Details, popUpTo = MainRoutes.Main::class)`. On wide windows it replaces the open account; on phones the back stack is unchanged.
 - Leaving the accounts tab while details is open beside it closes details (`MainScreen`, on settled page changes; the initial page is skipped). On phones the tab can't change while details is open.
-- A deep link `[Main, Details]` opens split on wide windows (main screen on its first tab + details). Switching tabs then closes details.
+- Whenever details is right above the main screen and the window has two panes, the main screen switches to the accounts tab (`accountDetailsBesideMain`, unit tested). This covers a widget or deep link `[Main, Details]`, and rotating to landscape with details open. Phones in portrait keep the previous tab.
+
+**Regression found in manual testing (fixed):** on an Android phone in landscape, opening an account from the widget showed the dashboard tab next to the account. The widget restarts the task with `[Main(), Details]`, and the main screen started on its first tab.
 - Dialogs over details stay dialogs. The transaction editor, account edit and projection open full screen over the split.
 - Known look: inside the narrow list pane, `NavigationSuiteScaffold` picks its navigation type from the window size, so it shows a navigation rail rather than a bottom bar.
