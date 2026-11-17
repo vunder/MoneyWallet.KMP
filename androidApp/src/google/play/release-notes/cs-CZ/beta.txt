@@ -1,5 +1,2 @@
-Opraveno rozvržení v seznamu zkratek
-Opraveno zobrazení štítků v seznamu transakcí, pokud má platba více štítků
-Opraveno rozvržení dialogu pro převod měn na velké obrazovce
-Opraven export data/času do formátu CSV
-Šablona transakce pro účet "Půjčka" byla opravena.
+Na tabletech a na šířku se vybraný přehled otevírá vedle seznamu přehledů
+Na velké obrazovce se nastavení a transakce přehledu otevírají vedle přehledu
