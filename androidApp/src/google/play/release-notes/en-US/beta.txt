@@ -1,5 +1,2 @@
-Fixed layout in shortcuts list
-Fixed tags visualization in transactions list when payment has multiple tags
-Fixed currency transfer dialog layout on big screen
-Fixed date/time export in CSV
-Fixed transaction template for Loan/Debt account
+On tablets and in landscape, account details and account editing open next to the accounts list
+Account editor asks before discarding unsaved changes

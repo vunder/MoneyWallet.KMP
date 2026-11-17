@@ -13,12 +13,12 @@ Details:
 
 **Blocked by:** 09. Needs the scene strategy groundwork from 11, or does it itself if it goes first.
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] Approach chosen and noted in the comments
-- [ ] Phones behave exactly as before; on wide windows the accounts list and details are shown side by side
-- [ ] Other main screen tabs are not affected on wide windows
-- [ ] Back behaves correctly in both layouts, including predictive back and selection mode in details
+- [x] Phones behave exactly as before; on wide windows the accounts list and details are shown side by side
+- [x] Other main screen tabs are not affected on wide windows
+- [x] Back behaves correctly in both layouts, including predictive back and selection mode in details
 - [x] `./gradlew test` green; Android, iOS and desktop build
 
 ## Comments
