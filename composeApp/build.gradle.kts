@@ -183,6 +183,7 @@ kotlin {
             // Navigation
             implementation(libs.navigation3.runtime)
             implementation(libs.navigation3)
+            implementation(libs.compose.material3.adaptive.navigation3)
             implementation(libs.lifecycle.viewmodel.navigation3)
             implementation(libs.navigationevent)
 

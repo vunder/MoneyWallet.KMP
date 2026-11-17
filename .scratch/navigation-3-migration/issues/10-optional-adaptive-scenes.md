@@ -22,4 +22,9 @@ Entries opt in through metadata (`ListDetailSceneStrategy.listPane()` / `detailP
 - 12 — Reports list-detail (replaces `ReportViewTabletScreen`)
 - 13 — Accounts list-detail
 
-Shared groundwork (adding `compose-material3-adaptive-navigation3` and the `ListDetailSceneStrategy` in `MainNavigation`'s `sceneStrategies`) is done in whichever of them is implemented first; 11 is the suggested first one.
+Shared groundwork lives on `feature/nav-3-phase-5-adaptive-scenes`:
+- the `compose-material3-adaptive-navigation3` dependency
+- `navigation/ListDetailPanes.kt`
+- `rememberAppListDetailSceneStrategy()` in `MainNavigation`'s `sceneStrategies`
+
+It changes nothing on its own, because no entry has pane metadata yet. Each task has its own branch from it: `feature/nav-3-phase-5-adaptive-scenes-11`, `-12` and `-13`. That way each layout can be tested and merged on its own.
