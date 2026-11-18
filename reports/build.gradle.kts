@@ -57,6 +57,7 @@ kotlin {
                 implementation(libs.kotlinx.coroutines.core)
 
                 implementation(libs.navigation.compose)
+                implementation(libs.navigation3.runtime)
                 implementation(libs.navigationevent)
 
                 implementation(libs.koin.core)

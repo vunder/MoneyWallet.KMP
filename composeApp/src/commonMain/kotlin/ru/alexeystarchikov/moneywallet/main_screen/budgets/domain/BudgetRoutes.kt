@@ -1,11 +1,12 @@
 package ru.alexeystarchikov.moneywallet.main_screen.budgets.domain
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 
 @Serializable
-sealed interface BudgetRoutes {
+sealed interface BudgetRoutes : NavKey {
     @Serializable
     data object List : BudgetRoutes
 

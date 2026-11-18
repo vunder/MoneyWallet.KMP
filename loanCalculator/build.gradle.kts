@@ -63,6 +63,7 @@ kotlin {
                 implementation(libs.lifecycle.viewmodel.compose)
 
                 implementation(libs.navigation.compose)
+                implementation(libs.navigation3.runtime)
 
                 implementation(libs.koin.core)
                 implementation(libs.koin.compose.viewmodel)
