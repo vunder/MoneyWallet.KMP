@@ -79,6 +79,7 @@ import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
+import ru.alexeystarchikov.moneywallet.navigation.rememberAppListDetailSceneStrategy
 import ru.alexeystarchikov.moneywallet.navigation.rememberFlowScopeNavEntryDecorator
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
@@ -158,7 +159,7 @@ fun MainNavigation(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberFlowScopeNavEntryDecorator(backStack)
                 ),
-                sceneStrategies = listOf(DialogSceneStrategy()),
+                sceneStrategies = listOf(rememberAppListDetailSceneStrategy(), DialogSceneStrategy()),
                 transitionSpec = {
                     fadeIn(tween(TRANSITION_MILLIS)) togetherWith fadeOut(tween(TRANSITION_MILLIS))
                 },
