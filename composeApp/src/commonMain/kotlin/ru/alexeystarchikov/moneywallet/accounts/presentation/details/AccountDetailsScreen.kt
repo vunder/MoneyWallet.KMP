@@ -120,7 +120,8 @@ fun AccountDetailsScreen(
     onProjection: (Uuid) -> Unit,
     onSetupInterest: (Uuid, Int?, Int?, Int?) -> Unit,
     onEdit: (Uuid) -> Unit,
-    onDelete: (Uuid, String) -> Unit
+    onDelete: (Uuid, String) -> Unit,
+    titleModifier: Modifier = Modifier
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     var selectedState by remember { mutableStateOf(emptySet<Uuid>()) }
@@ -223,6 +224,7 @@ fun AccountDetailsScreen(
                                     horizontalAlignment = Alignment.Start
                                 ) {
                                     Text(
+                                        modifier = titleModifier,
                                         text = account.name,
                                         maxLines = 1,
                                         softWrap = false,

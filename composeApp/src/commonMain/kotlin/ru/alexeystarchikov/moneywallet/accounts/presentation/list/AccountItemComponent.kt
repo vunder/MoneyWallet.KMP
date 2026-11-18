@@ -13,7 +13,8 @@ fun AccountItemComponent(
     modifier: Modifier = Modifier,
     item: AccountUiModel,
     onClick: () -> Unit = {},
-    onLongClick: () -> Unit = {}
+    onLongClick: () -> Unit = {},
+    nameModifier: Modifier = Modifier
 ) {
     when (item) {
         is AccountUiModel.CreditCardAccountUiModel ->
@@ -21,7 +22,8 @@ fun AccountItemComponent(
                 modifier = modifier,
                 item = item,
                 onClick = onClick,
-                onLongClick = onLongClick
+                onLongClick = onLongClick,
+                nameModifier = nameModifier
             )
 
         is AccountUiModel.DebitCardAccountUiModel ->
@@ -29,7 +31,8 @@ fun AccountItemComponent(
                 modifier = modifier,
                 item = item,
                 onClick = onClick,
-                onLongClick = onLongClick
+                onLongClick = onLongClick,
+                nameModifier = nameModifier
             )
 
         is AccountUiModel.LoanAccountUiModel ->
@@ -37,7 +40,8 @@ fun AccountItemComponent(
                 modifier = modifier,
                 item = item,
                 onClick = onClick,
-                onLongClick = onLongClick
+                onLongClick = onLongClick,
+                nameModifier = nameModifier
             )
 
         else ->
@@ -45,7 +49,8 @@ fun AccountItemComponent(
                 modifier = modifier,
                 item = item,
                 onClick = onClick,
-                onLongClick = onLongClick
+                onLongClick = onLongClick,
+                nameModifier = nameModifier
             )
     }
 }

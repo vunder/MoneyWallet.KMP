@@ -64,7 +64,8 @@ fun AppAboutContent(
     onOpenVkPage: () -> Unit = {},
     onOpenFbPage: () -> Unit = {},
     onOpenUserGuide: () -> Unit = {},
-    onGoBack: (() -> Unit)? = null
+    onGoBack: (() -> Unit)? = null,
+    titleModifier: Modifier = Modifier
 ) {
     Scaffold(
         modifier = modifier,
@@ -78,7 +79,7 @@ fun AppAboutContent(
             if (onGoBack != null)
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
-                    title = { Text(text = stringResource(Res.string.prefs_about)) },
+                    title = { Text(modifier = titleModifier, text = stringResource(Res.string.prefs_about)) },
                     navigationIcon = { BackNavigationButton(onClick = onGoBack) }
                 )
         },

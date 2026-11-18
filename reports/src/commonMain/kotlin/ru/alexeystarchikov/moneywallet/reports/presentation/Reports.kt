@@ -41,6 +41,7 @@ import moneywallet.reports.generated.resources.reports_group_standard
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import ru.alexeystarchikov.moneywallet.navigation.sharedNavBounds
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetDivider
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
@@ -141,6 +142,9 @@ fun ReportsScreen(
     }
 }
 
+/** Shared element key of a report title, animated from the reports list to the report screen */
+data class ReportTitleSharedKey(val reportType: String, val configName: String)
+
 @Composable
 fun ReportGroupHeader(modifier: Modifier = Modifier, groupName: String) {
     Text(
@@ -174,7 +178,10 @@ fun ReportItem(
     ) {
         Text(
             modifier = Modifier
-                .padding(start = 8.dp),
+                .padding(start = 8.dp)
+                .sharedNavBounds(
+                    ReportTitleSharedKey(presenter.reportType.name, presenter.configName ?: "")
+                ),
             maxLines = 1,
             softWrap = false,
             fontSize = 24.sp,

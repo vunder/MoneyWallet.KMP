@@ -14,8 +14,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 @Composable
-fun NameItem(text: String, enabled: Boolean = true) {
+fun NameItem(text: String, modifier: Modifier = Modifier, enabled: Boolean = true) {
     Text(
+        modifier = modifier,
         text = text,
         style = MaterialTheme.typography.titleMedium.copy(
             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else .5f)

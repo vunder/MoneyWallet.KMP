@@ -34,7 +34,8 @@ fun DebitCardListItem(
     item: AccountUiModel.DebitCardAccountUiModel,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
-    onLongClick: () -> Unit
+    onLongClick: () -> Unit,
+    nameModifier: Modifier = Modifier
 ) {
     Row(
         modifier = Modifier
@@ -48,6 +49,7 @@ fun DebitCardListItem(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
+                modifier = nameModifier,
                 text = item.name,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)
             )

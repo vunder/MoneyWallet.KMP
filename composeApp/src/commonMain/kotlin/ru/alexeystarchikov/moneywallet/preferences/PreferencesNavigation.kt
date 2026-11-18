@@ -51,6 +51,7 @@ import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferenceScaffold
 import ru.alexeystarchikov.moneywallet.preferences.presentation.PreferencesListContent
+import ru.alexeystarchikov.moneywallet.preferences.presentation.sharedPreferenceTitle
 import ru.alexeystarchikov.moneywallet.preferences.security.application.SecurityPreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
@@ -125,7 +126,8 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_security),
-                onGoBack = { navigator.navigateUp() }
+                onGoBack = { navigator.navigateUp() },
+                titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Security)
             ) { innerPaddings ->
                 SecurityPreferencesScreen(
                     modifier = Modifier.padding(innerPaddings),
@@ -188,7 +190,8 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
         entry<PrefsRoutes.Application>(metadata = detailPane) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_application),
-                onGoBack = { navigator.navigateUp() }
+                onGoBack = { navigator.navigateUp() },
+                titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Application)
             ) { innerPaddings ->
                 ApplicationPreferencesContent(Modifier.padding(innerPaddings))
             }
@@ -199,7 +202,8 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_transactions),
-                onGoBack = { navigator.navigateUp() }
+                onGoBack = { navigator.navigateUp() },
+                titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Transactions)
             ) { innerPaddings ->
                 TransactionsPreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
@@ -330,7 +334,8 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
         entry<PrefsRoutes.Confirmations>(metadata = detailPane) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_confirmations),
-                onGoBack = { navigator.navigateUp() }
+                onGoBack = { navigator.navigateUp() },
+                titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Confirmations)
             ) { innerPaddings ->
                 ConfirmationsPreferencesContent(Modifier.padding(innerPaddings))
             }
@@ -348,7 +353,8 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_database),
-                onGoBack = { navigator.navigateUp() }
+                onGoBack = { navigator.navigateUp() },
+                titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Database)
             ) { innerPaddings ->
                 DatabasePreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
@@ -379,7 +385,8 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
 
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_sync),
-                onGoBack = { navigator.navigateUp() }
+                onGoBack = { navigator.navigateUp() },
+                titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Synchronization)
             ) { innerPaddings ->
                 SynchronizationPreferencesContent(
                     modifier = Modifier.padding(innerPaddings),
@@ -410,7 +417,8 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
         entry<PrefsRoutes.Analytics>(metadata = detailPane) {
             PreferenceScaffold(
                 title = stringResource(Res.string.prefs_analytics),
-                onGoBack = { navigator.navigateUp() }
+                onGoBack = { navigator.navigateUp() },
+                titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Analytics)
             ) { innerPaddings ->
                 AnalyticsContent(Modifier.padding(innerPaddings))
             }
@@ -421,7 +429,8 @@ fun EntryProviderScope<NavKey>.preferencesNavigation(navigator: AppNavigator) {
 
             PreferenceScaffold(
                 title = customSection.title(),
-                onGoBack = { navigator.navigateUp() }
+                onGoBack = { navigator.navigateUp() },
+                titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Custom(customSection.name))
             ) { innerPaddings ->
                 customSection.Preferences(
                     modifier = Modifier.padding(innerPaddings),

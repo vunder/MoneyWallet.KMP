@@ -28,6 +28,7 @@ fun SettingsClickable(
     name: String,
     description: String? = null,
     enabled: Boolean = true,
+    nameModifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     Row(
@@ -44,7 +45,7 @@ fun SettingsClickable(
             Spacer(modifier = Modifier.width(32.dp))
         }
         Column(modifier = Modifier.weight(1.0f)) {
-            NameItem(text = name)
+            NameItem(text = name, modifier = nameModifier)
             if (!description.isNullOrEmpty())
                 ValueItem(text = description)
         }

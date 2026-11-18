@@ -59,7 +59,8 @@ fun AccountsListScreen(
                         .animateItem(),
                     item = it,
                     onClick = { onClick(it) },
-                    onLongClick = { onLongClick(it) }
+                    onLongClick = { onLongClick(it) },
+                    nameModifier = Modifier.sharedAccountTitle(it.id)
                 )
             }
         }

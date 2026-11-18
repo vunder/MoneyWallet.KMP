@@ -57,6 +57,7 @@ import ru.alexeystarchikov.moneywallet.extensions.stripTrailingZeros
 import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteAccountDialog
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.sharedAccountTitle
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
@@ -98,7 +99,7 @@ const val ACCOUNTS_PANES = "accounts"
 fun EntryProviderScope<NavKey>.accountDetailsNavigation(
     navigator: AppNavigator
 ) {
-    entry<AccountDetailsRoutes.Details>(metadata = ListDetailPanes.detailPane(ACCOUNTS_PANES)) {
+    entry<AccountDetailsRoutes.Details>(metadata = ListDetailPanes.detailPane(ACCOUNTS_PANES)) { route ->
         val viewModel = koinViewModel<AccountDetailsViewModel>()
         val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
         val coroutineScope = rememberCoroutineScope()
@@ -178,7 +179,8 @@ fun EntryProviderScope<NavKey>.accountDetailsNavigation(
             onEdit = { navigator.navigate(AccountRoutes.Edit(it)) },
             onDelete = { id, name ->
                 navigator.navigate(AccountDetailsRoutes.RemoveAccount(id, name))
-            }
+            },
+            titleModifier = Modifier.sharedAccountTitle(route.accountId.toUUID())
         )
     }
 

@@ -23,7 +23,8 @@ fun ReportViewPhoneScreen(
     reportViewModel: ReportDetailsViewModel,
     onReportSettings: () -> Unit,
     onReportTransactions: (Uuid) -> Unit,
-    onGoBack: () -> Unit
+    onGoBack: () -> Unit,
+    titleModifier: Modifier = Modifier
 ) {
     Scaffold(
         topBar = {
@@ -31,7 +32,7 @@ fun ReportViewPhoneScreen(
                 colors = topAppBarColorsDefault(),
                 title = {
                     val title = reportViewModel.reportTitle.collectAsState()
-                    Text(text = title.value, maxLines = 1)
+                    Text(modifier = titleModifier, text = title.value, maxLines = 1)
                 },
                 navigationIcon = { BackNavigationButton(onClick = onGoBack) },
                 actions = {

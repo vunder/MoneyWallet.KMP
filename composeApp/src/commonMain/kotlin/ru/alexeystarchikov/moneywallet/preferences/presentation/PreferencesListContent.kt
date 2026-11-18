@@ -81,7 +81,8 @@ fun PreferencesListContent(
                     SettingsClickable(
                         name = stringResource(Res.string.prefs_security),
                         description = stringResource(Res.string.prefs_security_description),
-                        icon = { Icon(painterResource(Res.drawable.baseline_security_24), null) }
+                        icon = { Icon(painterResource(Res.drawable.baseline_security_24), null) },
+                        nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Security)
                     ) {
                         onScreenClick(PreferenceScreen.Security)
                     }
@@ -91,7 +92,8 @@ fun PreferencesListContent(
                     SettingsClickable(
                         name = stringResource(Res.string.prefs_application),
                         description = stringResource(Res.string.prefs_app_description),
-                        icon = { Icon(painterResource(Res.drawable.baseline_settings_24), null) }
+                        icon = { Icon(painterResource(Res.drawable.baseline_settings_24), null) },
+                        nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Application)
                     ) {
                         onScreenClick(PreferenceScreen.Application)
                     }
@@ -101,7 +103,8 @@ fun PreferencesListContent(
                     SettingsClickable(
                         name = stringResource(Res.string.prefs_transactions),
                         description = stringResource(Res.string.prefs_transactions_description),
-                        icon = { Icon(painterResource(Res.drawable.baseline_receipt_24), null) }
+                        icon = { Icon(painterResource(Res.drawable.baseline_receipt_24), null) },
+                        nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Transactions)
                     ) {
                         onScreenClick(PreferenceScreen.Transactions)
                     }
@@ -111,7 +114,8 @@ fun PreferencesListContent(
                     SettingsClickable(
                         name = stringResource(Res.string.prefs_confirmations),
                         description = stringResource(Res.string.prefs_confirmations_description),
-                        icon = { Icon(painterResource(Res.drawable.baseline_check_24), null) }
+                        icon = { Icon(painterResource(Res.drawable.baseline_check_24), null) },
+                        nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Confirmations)
                     ) {
                         onScreenClick(PreferenceScreen.Confirmations)
                     }
@@ -121,7 +125,8 @@ fun PreferencesListContent(
                     SettingsClickable(
                         name = stringResource(Res.string.prefs_database),
                         description = stringResource(Res.string.prefs_database_description),
-                        icon = { Icon(painterResource(Res.drawable.baseline_data_usage_24), null) }
+                        icon = { Icon(painterResource(Res.drawable.baseline_data_usage_24), null) },
+                        nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Database)
                     ) {
                         onScreenClick(PreferenceScreen.Database)
                     }
@@ -154,7 +159,8 @@ fun PreferencesListContent(
                     SettingsClickable(
                         name = stringResource(Res.string.prefs_sync),
                         description = syncSummary,
-                        icon = { Icon(painterResource(Res.drawable.baseline_sync_24), null) }
+                        icon = { Icon(painterResource(Res.drawable.baseline_sync_24), null) },
+                        nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Synchronization)
                     ) {
                         onScreenClick(PreferenceScreen.Synchronization)
                     }
@@ -164,7 +170,8 @@ fun PreferencesListContent(
                     SettingsClickable(
                         name = stringResource(Res.string.prefs_analytics),
                         description = stringResource(Res.string.prefs_analytics_description),
-                        icon = { Icon(painterResource(Res.drawable.baseline_bug_report_24), null) }
+                        icon = { Icon(painterResource(Res.drawable.baseline_bug_report_24), null) },
+                        nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Analytics)
                     ) {
                         onScreenClick(PreferenceScreen.Analytics)
                     }
@@ -179,7 +186,8 @@ fun PreferencesListContent(
                                 painterResource(Res.drawable.baseline_info_outlined_24),
                                 null
                             )
-                        }
+                        },
+                        nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.AppAbout)
                     ) {
                         onScreenClick(PreferenceScreen.AppAbout)
                     }
@@ -215,6 +223,7 @@ private fun InsertCustomSection(
             name = section.title(),
             description = section.description(),
             icon = { section.icon() },
+            nameModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.Custom(section.name)),
             onClick = onClick
         )
     }

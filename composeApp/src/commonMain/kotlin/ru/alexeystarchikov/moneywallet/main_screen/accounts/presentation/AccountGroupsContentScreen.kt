@@ -128,7 +128,8 @@ fun AccountGroupsContentScreen(
                             .padding(12.dp),
                         item = it,
                         onClick = clickHandler,
-                        onLongClick = longClickHandler
+                        onLongClick = longClickHandler,
+                        nameModifier = Modifier.sharedAccountTitle(it.id)
                     )
                 }
             }

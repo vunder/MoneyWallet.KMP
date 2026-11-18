@@ -4,7 +4,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -86,6 +85,9 @@ import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.listDetailHasTwoPanes
 import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
+import ru.alexeystarchikov.moneywallet.navigation.SharedNavTransitionLayout
+import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
+import ru.alexeystarchikov.moneywallet.preferences.presentation.sharedPreferenceTitle
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppListDetailSceneStrategy
 import ru.alexeystarchikov.moneywallet.navigation.rememberFlowScopeNavEntryDecorator
 import ru.alexeystarchikov.moneywallet.preferences.PREFERENCES_PANES
@@ -166,10 +168,11 @@ fun MainNavigation(
         .collectAsState(initial = remember { runBlocking { listDetailFlow.first() } })
 
     CompositionLocalProvider(LocalResultEventBus provides resultEventBus) {
-        Box(Modifier.fillMaxSize()) {
+        SharedNavTransitionLayout(Modifier.fillMaxSize()) {
             NavDisplay(
                 backStack = backStack,
                 onBack = { navigator.popBackStack() },
+                sharedTransitionScope = this,
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberFlowScopeNavEntryDecorator(backStack)
@@ -268,7 +271,8 @@ fun MainNavigation(
                             onOpenVkPage = viewModel::openVkPage,
                             onOpenFbPage = viewModel::openFbPage,
                             onOpenUserGuide = viewModel::openUserGuide,
-                            onGoBack = goBack
+                            onGoBack = goBack,
+                            titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.AppAbout)
                         )
                     }
 

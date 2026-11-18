@@ -40,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.navigation.ResultEffect
 import ru.alexeystarchikov.moneywallet.navigation.ResultKeys
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
+import ru.alexeystarchikov.moneywallet.navigation.sharedNavBounds
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -51,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.reports.presentation.NewReportDialog
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportSettingsScreen
+import ru.alexeystarchikov.moneywallet.reports.presentation.ReportTitleSharedKey
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewPhoneScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
@@ -157,7 +159,10 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
                     popUpTo = ReportRoutes.ReportScreen::class
                 )
             },
-            onGoBack = { navigator.navigateUp() }
+            onGoBack = { navigator.navigateUp() },
+            titleModifier = Modifier.sharedNavBounds(
+                ReportTitleSharedKey(args.reportType, args.configName)
+            )
         )
     }
 

@@ -35,16 +35,26 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.models.AccountType
+import ru.alexeystarchikov.moneywallet.navigation.sharedNavBounds
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.uuid.Uuid
+
+/** Shared element key of an account name, animated from the accounts list to account details */
+data class AccountTitleSharedKey(val accountId: Uuid)
+
+/** Animates the name of the account [accountId] between the accounts list and account details */
+@Composable
+fun Modifier.sharedAccountTitle(accountId: Uuid): Modifier =
+    sharedNavBounds(AccountTitleSharedKey(accountId))
 
 @Composable
 fun AccountListItem(
     item: AccountUiModel,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
-    onLongClick: () -> Unit
+    onLongClick: () -> Unit,
+    nameModifier: Modifier = Modifier
 ) {
     Row(
         modifier = Modifier
@@ -58,6 +68,7 @@ fun AccountListItem(
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
+                modifier = nameModifier,
                 text = item.name,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)
             )
