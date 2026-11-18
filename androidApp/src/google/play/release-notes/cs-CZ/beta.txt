@@ -1,2 +1,3 @@
 Na tabletech a na šířku se vybraný přehled otevírá vedle seznamu přehledů
 Na velké obrazovce se nastavení a transakce přehledu otevírají vedle přehledu
+Na tabletech a na šířku se vybraná sekce nastavení otevírá vedle seznamu nastavení

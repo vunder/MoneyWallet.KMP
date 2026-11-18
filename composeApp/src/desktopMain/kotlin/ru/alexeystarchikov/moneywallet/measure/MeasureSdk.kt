@@ -181,6 +181,20 @@ internal object MeasureSdk {
         return span
     }
 
+    fun trackEvent(eventName: String, properties: Map<String, String>) {
+        if (!::httpClient.isInitialized || !sendAnalytics || sessionId.isEmpty())
+            return
+
+        val logs = mutableMapOf<String, String>()
+        properties.filter { it.value.length > 126 }.forEach {
+            logs["${it.key}.txt"] = it.value
+        }
+        CoroutineScope(Dispatchers.IO + SupervisorJob()).launch {
+            val event = createCustomEvent(eventName, properties)
+            sendEventRequest(event)
+        }
+    }
+
     private fun createExceptionEvent(error: Throwable, properties: Map<String, String>): Event =
         Event(
             id = Uuid.new().toString(),
@@ -209,6 +223,18 @@ internal object MeasureSdk {
             id = Uuid.new().toString(),
             type = "screen_view",
             screenView = ScreenViewData(name = screen),
+            sessionId = sessionId,
+            timestamp = dateFormatter.format(currentUtcDateTime()),
+            userTriggered = true,
+            attributes = createAttributes(),
+            userAttributes = fillUserAttributes(properties)
+        )
+
+    private fun createCustomEvent(screen: String, properties: Map<String, String>): Event =
+        Event(
+            id = Uuid.new().toString(),
+            type = "custom",
+            custom = CustomEventData(name = screen),
             sessionId = sessionId,
             timestamp = dateFormatter.format(currentUtcDateTime()),
             userTriggered = true,
