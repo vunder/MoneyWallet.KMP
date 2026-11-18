@@ -3,8 +3,6 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavHostController
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_link_24
 import moneywallet.composeapp.generated.resources.prefs_shortcuts
@@ -12,6 +10,7 @@ import moneywallet.composeapp.generated.resources.prefs_shortcuts_description
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.PreferencePlacementStrategy
 import ru.alexeystarchikov.moneywallet.preferences.VisibilityClass
@@ -44,16 +43,15 @@ class ShortcutsPreferenceSection : PlatformSpecificPreferenceSection {
     @Composable
     override fun Preferences(
         modifier: Modifier,
-        backStackEntry: NavBackStackEntry,
-        navController: NavHostController
+        navigator: AppNavigator
     ) {
-        val shortcutsViewmodel =
-            koinViewModel<ShortcutsViewModel>(viewModelStoreOwner = backStackEntry)
+        // Scoped to the section's entry, which ShortcutEdit resolves as its flow parent
+        val shortcutsViewmodel = koinViewModel<ShortcutsViewModel>()
         ShortcutsPreferencesScreen(
             modifier = modifier,
             viewModel = shortcutsViewmodel
         ) { shortcutId ->
-            navController.navigate(PrefsRoutes.ShortcutEdit(shortcutId?.ifEmpty { null }))
+            navigator.navigate(PrefsRoutes.ShortcutEdit(shortcutId?.ifEmpty { null }))
         }
     }
 }

@@ -3,8 +3,7 @@ package ru.alexeystarchikov.moneywallet.di
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavHostController
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.preferences.PlatformSpecificPreferenceSection
 import ru.alexeystarchikov.moneywallet.preferences.PreferencePlacementStrategy
 import ru.alexeystarchikov.moneywallet.preferences.VisibilityClass
@@ -37,8 +36,7 @@ class BGTasksPreferencesSection : PlatformSpecificPreferenceSection {
     @Composable
     override fun Preferences(
         modifier: Modifier,
-        backStackEntry: NavBackStackEntry,
-        navController: NavHostController
+        navigator: AppNavigator
     ) {
         BGTasksPreferencesContent(modifier)
     }

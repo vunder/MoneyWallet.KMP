@@ -68,6 +68,7 @@ kotlin {
                 api(libs.compose.material3)
 //                api(libs.compose.material3.adaptive.navigation.suite)
                 api(libs.compose.material3.adaptive)
+                implementation(libs.lifecycle.viewmodel.compose)
 //                api(libs.compose.material3.adaptive.layout)
 //                api(libs.compose.material3.adaptive.navigation)
 //                api(libs.compose.ui.backhandler)

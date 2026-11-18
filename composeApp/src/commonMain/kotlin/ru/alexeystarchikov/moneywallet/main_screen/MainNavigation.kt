@@ -7,6 +7,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
@@ -17,12 +18,11 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withCreated
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
-import androidx.navigation.NavUri
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.navigation
 import androidx.navigation.navDeepLink
-import androidx.savedstate.read
+import androidx.navigation.toRoute
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -71,6 +71,13 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.RootRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
+import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
+import ru.alexeystarchikov.moneywallet.navigation.LocalFlowScope
+import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
+import ru.alexeystarchikov.moneywallet.navigation.NavControllerFlowScope
+import ru.alexeystarchikov.moneywallet.navigation.NavControllerNavigator
+import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
@@ -97,6 +104,25 @@ fun MainNavigation(
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
+    val flowScope = remember(navController) { NavControllerFlowScope(navController) }
+    val resultEventBus = remember { ResultEventBus() }
+    CompositionLocalProvider(
+        LocalFlowScope provides flowScope,
+        LocalResultEventBus provides resultEventBus
+    ) {
+        MainNavigationContent(navController, usePinProtection, onGoBack, tabChangeCallBack)
+    }
+}
+
+@Composable
+private fun MainNavigationContent(
+    navController: NavHostController,
+    usePinProtection: Boolean,
+    onGoBack: () -> Unit,
+    tabChangeCallBack: () -> Unit
+) {
+    // Feature navigation goes through the navigator; the host below keeps using navController
+    val navigator = remember(navController) { NavControllerNavigator(navController) }
     val useAuthenticationNavGraph = remember { mutableStateOf(usePinProtection) }
     val shouldNavigateToAuthentication = remember { mutableStateOf(usePinProtection) }
     val pinAskViewModel = koinViewModel<PinAskViewModel>()
@@ -119,10 +145,12 @@ fun MainNavigation(
 
     // The effect is produced only once, as `Unit` never changes
     DisposableEffect(Unit) {
-        // Sets up the listener to call `NavController.navigate()`
-        // for the composable that has a matching `navDeepLink` listed
+        // Sets up the listener to navigate to the route matching the URI (iOS, desktop).
+        // Android intents are still matched by Nav2 through the `navDeepLink` declarations.
         ExternalUriHandler.listener = { uri ->
-            navController.navigate(NavUri(uri))
+            DeepLinkParser.parse(uri)
+                ?.let { navController.navigate(it) }
+                ?: Log.d("MainNavigation", "Unknown deep link: $uri")
         }
         // Removes the listener when the composable is no longer active
         onDispose {
@@ -200,7 +228,7 @@ fun MainNavigation(
                 val accountGroupsVM = koinViewModel<AccountGroupListViewModel>()
                 val initialTab = if (!backStackEntry.savedStateHandle.contains(("foo"))) {
                     backStackEntry.savedStateHandle["foo"] = true
-                    backStackEntry.arguments?.read { getStringOrNull("tab") } ?: ""
+                    backStackEntry.toRoute<MainRoutes.Main>().tab ?: ""
                 } else
                     ""
 
@@ -228,7 +256,7 @@ fun MainNavigation(
                 }
 
                 MainScreen(
-                    navController = navController,
+                    navigator = navigator,
                     viewModel = mainViewModel,
                     scanViewModel = scanViewModel,
                     dashboardViewModel = dashboardVM,
@@ -241,15 +269,13 @@ fun MainNavigation(
                 )
             }
 
-            accountsNavigation(navController = navController)
+            accountsNavigation(navigator = navigator)
 
-            budgetsNavigation(navController = navController)
+            budgetsNavigation(navigator = navigator)
 
-            composable<MainRoutes.AppAbout> { backStackEntry ->
-                val rootEntry = remember(backStackEntry) {
-                    navController.getBackStackEntry(MainRoutes.Main::class)
-                }
-                val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
+            composable<MainRoutes.AppAbout> {
+                val mainViewModel =
+                    koinViewModel<MainViewModel>(viewModelStoreOwner = flowScopeOwner<MainRoutes.Main>())
                 val viewModel = koinViewModel<AppAboutViewModel>()
 
                 AppAboutContent(
@@ -264,11 +290,11 @@ fun MainNavigation(
                 )
             }
 
-            transactionsNavigation(navController)
+            transactionsNavigation(navigator)
 
-            transactionEditNavigation(navController)
+            transactionEditNavigation(navigator)
 
-            preferencesNavigation(navController)
+            preferencesNavigation(navigator)
 
             composable<MainRoutes.Catalogs> {
                 val receiversViewModel = koinViewModel<ReceiversViewModel>()
@@ -285,22 +311,22 @@ fun MainNavigation(
                 )
             }
 
-            calendarNavigation(navController)
+            calendarNavigation(navigator)
 
-            loanCalculatorNavigation(navController)
+            loanCalculatorNavigation(navigator)
 
-            scheduledTransactionsHistoryNavigation(navController)
+            scheduledTransactionsHistoryNavigation(navigator)
 
-            currenciesNavigation(navController)
+            currenciesNavigation(navigator)
 
-            mapViewNavigation(navController)
+            mapViewNavigation(navigator)
 
             reportsNavigation(
-                navController = navController,
-                onOpenTransaction = { navController.navigate(TransactionEditRoutes.Editor.edit(it)) }
+                navigator = navigator,
+                onOpenTransaction = { navigator.navigate(TransactionEditRoutes.Editor.edit(it)) }
             )
 
-            projectionNavigation(navController)
+            projectionNavigation(navigator)
 
             composable<MainRoutes.BackupSignInError>(
                 deepLinks = listOf(navDeepLink { uriPattern = "mwapp://backup-sign-in-error" })
