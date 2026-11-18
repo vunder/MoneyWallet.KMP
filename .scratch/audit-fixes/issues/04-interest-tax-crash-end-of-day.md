@@ -7,8 +7,8 @@ aborts.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test: interest dated 23:59:59 with non-zero income tax produces both interest and tax
+- [x] Test: interest dated 23:59:59 with non-zero income tax produces both interest and tax
   transactions
-- [ ] Tax transaction is dated strictly after the interest transaction
+- [x] Tax transaction is dated strictly after the interest transaction
