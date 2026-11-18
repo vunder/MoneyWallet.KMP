@@ -771,4 +771,10 @@ Or you can restore all data from server</string>
     <string name="app_update_text2">There is an update available %1$s</string>
     <string name="app_update_text3">Download app installer?</string>
     <string name="app_update_download">Download</string>
+    <string name="prefs_app_list_detail">Two-pane layout (beta)</string>
+    <string name="prefs_app_list_detail_description">On wide screens, open details next to the list</string>
+    <string name="list_detail_feedback_title">How do you like the two-pane layout?</string>
+    <string name="list_detail_feedback_text">On wide screens, details now open next to the list. You can turn this off in Settings.</string>
+    <string name="list_detail_feedback_like">Like it</string>
+    <string name="list_detail_feedback_dislike">Not for me</string>
 </resources>

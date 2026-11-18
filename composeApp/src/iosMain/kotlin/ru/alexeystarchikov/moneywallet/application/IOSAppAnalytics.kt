@@ -9,4 +9,7 @@ internal class IOSAppAnalytics : AppAnalytics {
 
     override fun startSpan(name: String): TraceSpan =
         AppTracker.createSpan(name)
+
+    override fun trackEvent(name: String, properties: Map<String, String>) =
+        AppTracker.trackEventWithMeasure(name, properties)
 }
