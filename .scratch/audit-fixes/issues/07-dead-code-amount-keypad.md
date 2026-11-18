@@ -4,7 +4,7 @@
 
 **Blocked by:** 03 (same file)
 
-**Status:** ready-for-agent (optional, low priority)
+**Status:** done
 
-- [ ] No commented-out code blocks remain in the amount keypad view model
-- [ ] Existing amount keypad tests pass unchanged
+- [x] No commented-out code blocks remain in the amount keypad view model
+- [x] Existing amount keypad tests pass unchanged

@@ -170,7 +170,7 @@ class AmountViewModel(
             return
 
         setHasDecimalSeparator(true)
-        if ( /*!StringUtils.isEmpty(mOperation) &&*/isNewInput()) {
+        if (isNewInput()) {
             setNewInput(false)
             setCurrentNumber(BigDecimal.zero())
             if (getHistory().isNotEmpty()) {
@@ -279,7 +279,6 @@ class AmountViewModel(
                 getCurrentNumber().scale(getDecimalPoints().toLong())
             else
                 getCurrentNumber()
-//            setHistory(getHistory() + num.toDouble().format(getDecimalPoints()))
             setHistory(getHistory() + num.toPlainString())
         }
         setCurrentNumber(getAmount() ?: BigDecimal.zero())
