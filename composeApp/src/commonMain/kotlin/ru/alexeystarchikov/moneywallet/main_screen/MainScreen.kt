@@ -24,8 +24,11 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_group_view_accounts
@@ -56,6 +59,7 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
+import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.UnsavedChangesGuard
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.currencies.navigateToCurrencies
 import ru.alexeystarchikov.moneywallet.helpers.asString
@@ -95,6 +99,8 @@ fun MainScreen(
     accountListViewModel: AccountListViewModel,
     accountGroupsViewModel: AccountGroupListViewModel,
     activeTab: String,
+    accountDetailsBeside: Boolean,
+    accountEditGuard: UnsavedChangesGuard,
     tabChangeCallBack: () -> Unit
 ) {
     val pagerState = rememberPagerState(pageCount = { 4 })
@@ -113,6 +119,27 @@ fun MainScreen(
     LaunchedEffect(activeTab) {
         if (activeTab == "schedule")
             pagerState.scrollToPage(2)
+    }
+    // On wide windows account details or the account editor is shown next to this screen, with the
+    // accounts tab (e.g. after opening an account from a widget or rotating to landscape)
+    LaunchedEffect(accountDetailsBeside) {
+        if (accountDetailsBeside && pagerState.currentPage != 1)
+            pagerState.scrollToPage(1)
+    }
+    // Leaving the accounts tab then closes it, asking first if the editor has unsaved changes.
+    // On phones the tab can't change while details or the editor is open.
+    val currentAccountDetailsBeside by rememberUpdatedState(accountDetailsBeside)
+    LaunchedEffect(pagerState) {
+        val effectScope = this
+        snapshotFlow { pagerState.settledPage }
+            .drop(1)
+            .collect { page ->
+                if (page != 1 && currentAccountDetailsBeside)
+                    accountEditGuard.runOrAsk(
+                        action = { navigator.popBackStack(MainRoutes.Main::class, inclusive = false) },
+                        onCancel = { effectScope.launch { pagerState.animateScrollToPage(1) } }
+                    )
+            }
     }
     val additionalActions =
         remember { mutableStateMapOf<Int, @Composable ColumnScope.() -> Unit>() }
@@ -321,10 +348,21 @@ fun MainScreen(
                         groupsViewModel = accountGroupsViewModel,
                         additionalActions = additionalActions,
                         onCloseMenu = { menuExpanded = false },
+                        // On wide windows a picked account replaces the open details or editor (asking
+                        // first about unsaved changes); on phones the main screen is on top anyway
                         onAccountClick = {
-                            navigator.navigate(AccountDetailsRoutes.Details(it))
+                            accountEditGuard.runOrAsk({
+                                navigator.navigate(
+                                    AccountDetailsRoutes.Details(it),
+                                    popUpTo = MainRoutes.Main::class
+                                )
+                            })
                         },
-                        onAccountEdit = { navigator.navigate(AccountRoutes.Edit(it)) },
+                        onAccountEdit = {
+                            accountEditGuard.runOrAsk({
+                                navigator.navigate(AccountRoutes.Edit(it), popUpTo = MainRoutes.Main::class)
+                            })
+                        },
                         onAccountProjection = { navigator.navigateToAccountProjection(it) },
                         onAccountGroupEdit = { navigator.navigate(AccountRoutes.EditGroup(it)) }
                     )

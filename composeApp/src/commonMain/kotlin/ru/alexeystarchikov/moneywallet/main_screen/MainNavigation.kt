@@ -57,6 +57,8 @@ import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
+import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.UnsavedChangesGuard
+import ru.alexeystarchikov.moneywallet.accounts.presentation.details.ACCOUNTS_PANES
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
@@ -81,6 +83,7 @@ import ru.alexeystarchikov.moneywallet.navigation.BackStackNavigator
 import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
 import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
+import ru.alexeystarchikov.moneywallet.navigation.listDetailHasTwoPanes
 import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppListDetailSceneStrategy
@@ -120,6 +123,8 @@ fun MainNavigation(
 ) {
     val navigator = remember(backStack) { BackStackNavigator(backStack) }
     val resultEventBus = remember { ResultEventBus() }
+    // Shared by the account editor and the main screen next to it on wide windows
+    val accountEditGuard = remember { UnsavedChangesGuard() }
 
     // The PIN screen covers the navigation while locked; the back stack stays as it is
     val locked = rememberSaveable { mutableStateOf(usePinProtection) }
@@ -183,7 +188,10 @@ fun MainNavigation(
                     fadeIn(tween(TRANSITION_MILLIS)) togetherWith fadeOut(tween(TRANSITION_MILLIS))
                 },
                 entryProvider = entryProvider {
-                    entry<MainRoutes.Main> { route ->
+                    // On wide windows account details opens next to the main screen
+                    entry<MainRoutes.Main>(
+                        metadata = ListDetailPanes.listPane(ACCOUNTS_PANES, detailPlaceholder = null)
+                    ) { route ->
                         val mainViewModel = koinViewModel<MainViewModel>()
                         val scanViewModel = koinViewModel<ScanQrCodeViewModel>()
                         val dashboardVM = koinViewModel<DashboardViewModel>()
@@ -233,11 +241,16 @@ fun MainNavigation(
                             accountListViewModel = accountsVM,
                             accountGroupsViewModel = accountGroupsVM,
                             activeTab = initialTab,
+                            accountEditGuard = accountEditGuard,
+                            accountDetailsBeside = accountDetailsBesideMain(
+                                backStack,
+                                twoPanes = listDetailHasTwoPanes()
+                            ),
                             tabChangeCallBack = tabChangeCallBack
                         )
                     }
 
-                    accountsNavigation(navigator = navigator)
+                    accountsNavigation(navigator = navigator, accountEditGuard = accountEditGuard)
 
                     budgetsNavigation(navigator = navigator)
 

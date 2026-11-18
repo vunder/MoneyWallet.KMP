@@ -1,6 +1,8 @@
 package ru.alexeystarchikov.moneywallet.navigation
 
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.adaptive.layout.calculatePaneScaffoldDirective
 import androidx.compose.material3.adaptive.navigation.BackNavigationBehavior
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
@@ -21,11 +23,15 @@ import androidx.navigation3.scene.SceneStrategyScope
 object ListDetailPanes {
     private const val PANE_KEY = "ru.alexeystarchikov.moneywallet.navigation.ListDetailPane"
 
-    private class Pane(val sceneKey: Any, val isList: Boolean)
+    private class Pane(val sceneKey: Any, val isList: Boolean, val needsDetail: Boolean = false)
 
-    fun listPane(sceneKey: Any, detailPlaceholder: @Composable () -> Unit = {}): Map<String, Any> =
-        ListDetailSceneStrategy.listPane(sceneKey) { detailPlaceholder() } +
-            (PANE_KEY to Pane(sceneKey, isList = true))
+    /**
+     * @param detailPlaceholder shown next to the list while no detail is open; with `null` the list
+     * stays full screen until a detail is opened
+     */
+    fun listPane(sceneKey: Any, detailPlaceholder: (@Composable () -> Unit)? = {}): Map<String, Any> =
+        ListDetailSceneStrategy.listPane(sceneKey) { detailPlaceholder?.invoke() } +
+            (PANE_KEY to Pane(sceneKey, isList = true, needsDetail = detailPlaceholder == null))
 
     fun detailPane(sceneKey: Any): Map<String, Any> =
         ListDetailSceneStrategy.detailPane(sceneKey) + (PANE_KEY to Pane(sceneKey, isList = false))
@@ -36,10 +42,10 @@ object ListDetailPanes {
     /** Whether the top entries of the back stack ([metadata] of each entry) sit on their list entry. */
     fun hasListPane(metadata: List<Map<String, Any>>): Boolean {
         val sceneKey = (metadata.lastOrNull()?.get(PANE_KEY) as? Pane)?.sceneKey ?: return false
-        for (entry in metadata.asReversed()) {
-            val pane = entry[PANE_KEY] as? Pane
+        for (index in metadata.indices.reversed()) {
+            val pane = metadata[index][PANE_KEY] as? Pane
             if (pane == null || pane.sceneKey != sceneKey) return false
-            if (pane.isList) return true
+            if (pane.isList) return !pane.needsDetail || index < metadata.lastIndex
         }
         return false
     }
@@ -59,6 +65,12 @@ fun <T : Any> rememberAppListDetailSceneStrategy(enabled: Boolean = true): Scene
     )
     return remember(strategy, enabled) { ListPaneRequiredSceneStrategy(strategy, enabled) }
 }
+
+/** Whether the window is wide enough for [rememberAppListDetailSceneStrategy] to show two panes. */
+@OptIn(ExperimentalMaterial3AdaptiveApi::class)
+@Composable
+fun listDetailHasTwoPanes(): Boolean =
+    calculatePaneScaffoldDirective(currentWindowAdaptiveInfoV2()).maxHorizontalPartitions > 1
 
 private class ListPaneRequiredSceneStrategy<T : Any>(
     private val strategy: SceneStrategy<T>,

@@ -16,22 +16,27 @@ import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
+import ru.alexeystarchikov.moneywallet.accounts.presentation.details.ACCOUNTS_PANES
 import ru.alexeystarchikov.moneywallet.accounts.presentation.details.accountDetailsNavigation
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountEditScreen
+import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.UnsavedChangesGuard
 import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditScreen
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
+import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.projection.accountProjectionNavigation
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 fun EntryProviderScope<NavKey>.accountsNavigation(
-    navigator: AppNavigator
+    navigator: AppNavigator,
+    accountEditGuard: UnsavedChangesGuard
 ) {
-    entry<AccountRoutes.Edit> { route ->
+    // On wide windows the editor opens next to the main screen (accounts tab), like account details
+    entry<AccountRoutes.Edit>(metadata = ListDetailPanes.detailPane(ACCOUNTS_PANES)) { route ->
         val viewModel = koinViewModel<AccountEditViewModel>()
         viewModel.setId(route.accountId.toUUID())
 
@@ -82,6 +87,7 @@ fun EntryProviderScope<NavKey>.accountsNavigation(
                 amountDialogValue = viewModel.getOverdraftValue()
                 amountSetCallback = viewModel::setOverdraftValue
             },
+            unsavedChangesGuard = accountEditGuard,
             onGoBack = {
                 coroutineScope.launch {
                     navigator.popBackStack()

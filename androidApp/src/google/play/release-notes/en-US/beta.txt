@@ -1,3 +1,5 @@
+On tablets and in landscape, account details and account editing open next to the accounts list
+Account editor asks before discarding unsaved changes
 On tablets and in landscape, the selected report opens next to the reports list
 Report settings and transactions open next to the report on big screens
 On tablets and in landscape, the selected settings section opens next to the settings list
