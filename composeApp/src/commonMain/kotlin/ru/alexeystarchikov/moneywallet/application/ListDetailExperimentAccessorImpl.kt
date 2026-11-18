@@ -16,7 +16,7 @@ class ListDetailExperimentAccessorImpl(
     dataStoreFactory: DataStoreFactory,
     private val coinFlip: () -> Boolean = { Random.nextBoolean() }
 ) : ListDetailExperimentAccessor {
-    private val preferences = dataStoreFactory.create(EXPERIMENTS_PREFS_NAME)
+    private val preferences = dataStoreFactory.create(EXPERIMENTS_PREFERENCES_LIST_DETAILS_PREFS_NAME)
 
     override val enabledFlow: Flow<Boolean> = preferences.data
         .map { it[LIST_DETAIL_ENABLED] }
@@ -49,7 +49,7 @@ class ListDetailExperimentAccessorImpl(
     }
 
     companion object {
-        private const val EXPERIMENTS_PREFS_NAME = "experiments"
+        private const val EXPERIMENTS_PREFERENCES_LIST_DETAILS_PREFS_NAME = "experiments-preferences-list-details"
         private const val FEEDBACK_AFTER_SESSIONS = 3
         private val LIST_DETAIL_ENABLED = booleanPreferencesKey("exp_list_detail")
         private val LIST_DETAIL_SESSIONS = intPreferencesKey("exp_list_detail_sessions")
