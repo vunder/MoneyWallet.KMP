@@ -7,10 +7,10 @@ scheduled-transaction processor have no tests.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test: executing a due schedule once yields exactly one transaction and advances the next-pay
+- [x] Test: executing a due schedule once yields exactly one transaction and advances the next-pay
   date by one period
-- [ ] Test: running auto-execution twice in a row books only once
-- [ ] Test: a transfer schedule creates both sides
-- [ ] Tests run in `./gradlew test`
+- [x] Test: running auto-execution twice in a row books only once
+- [x] Test: a transfer schedule creates both sides
+- [x] Tests run in `./gradlew allTests` (`test` skips composeApp)

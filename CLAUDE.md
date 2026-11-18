@@ -29,8 +29,8 @@ open iosApp/iosApp.xcodeproj
 ./build-rustore.sh
 
 # Tests
-./gradlew test
-./gradlew :composeApp:testDebugUnitTest   # single module
+./gradlew allTests                        # all modules and targets (`test` skips composeApp)
+./gradlew :composeApp:desktopTest         # fastest loop for shared code; add --tests "*Name*"
 ./gradlew koverReport                     # coverage report
 ```
 
@@ -129,4 +129,4 @@ Multi-context layout: `CONTEXT-MAP.md` at root, per-context `CONTEXT.md` and `do
 2. **Green** — write the minimum production code to make it pass.
 3. **Refactor** — clean up with tests green.
 
-For bug fixes, the first step is a test that reproduces the bug. Run `./gradlew test` (or the single-module task) before calling work done.
+For bug fixes, the first step is a test that reproduces the bug. Run `./gradlew allTests` (or the single-module task) before calling work done.

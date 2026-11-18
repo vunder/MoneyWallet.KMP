@@ -37,6 +37,50 @@ class ScheduledTransactionProcessorDbTest {
     @AfterTest
     fun close() = database.close()
 
+    private val processor = ScheduledTransactionProcessor(
+        database = database,
+        memoProcessor = object : MemoProcessor {
+            override suspend fun processTemplates(input: String?, date: LocalDateTime) = input
+        },
+        calculateInterestUseCase = mock<CalculateInterestUseCase> {
+            everySuspend { invoke(any(), any(), any(), any()) } returns BigDecimal.fromInt(100)
+        },
+        widgetHelper = mock(MockMode.autoUnit),
+        notifier = mock(MockMode.autofill),
+        permissionsController = mock<PermissionsController>(MockMode.autofill) {
+            every { canShowNotifications() } returns flowOf(false)
+        },
+        platform = mock(MockMode.autofill),
+        transactionPreferences = mock<TransactionPreferenceAccessor>(MockMode.autofill) {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        },
+    )
+
+    private suspend fun transactionCount(): Long {
+        var count = 0L
+        database.statement("SELECT count(*) FROM `Transaction`") { step(); count = getLong(0) }
+        return count
+    }
+
+    @Test
+    fun autoExecutionRunTwiceBooksOnlyOnce() = runTest {
+        val today = currentLocalDateTime().date
+        val due = LocalDateTime(today.year, today.month, today.day, 0, 0)
+        database.scheduledTransactionDao.add(
+            ScheduledTransaction(
+                id = Uuid.random(),
+                accountId = database.accountDao.all().first().id,
+                amount = BigDecimal.fromInt(-100),
+                date = due,
+            ).apply { type = ScheduleType.EveryMonth; nextPayDate = due; isExecuteAutomatically = true }
+        )
+
+        processor.process(lastRun = null)
+        processor.process(lastRun = null)
+
+        assertEquals(1, transactionCount())
+    }
+
     @Test
     fun interestAt235959BooksInterestAndTax() = runTest {
         val account = database.accountDao.all().first()
@@ -48,25 +92,6 @@ class ScheduledTransactionProcessorDbTest {
             ScheduledTransaction(id = Uuid.random(), accountId = account.id, date = due)
                 .apply { type = ScheduleType.AccountInterest; nextPayDate = due }
         )
-        val processor = ScheduledTransactionProcessor(
-            database = database,
-            memoProcessor = object : MemoProcessor {
-                override suspend fun processTemplates(input: String?, date: LocalDateTime) = input
-            },
-            calculateInterestUseCase = mock<CalculateInterestUseCase> {
-                everySuspend { invoke(any(), any(), any(), any()) } returns BigDecimal.fromInt(100)
-            },
-            widgetHelper = mock(MockMode.autoUnit),
-            notifier = mock(MockMode.autofill),
-            permissionsController = mock<PermissionsController>(MockMode.autofill) {
-                every { canShowNotifications() } returns flowOf(false)
-            },
-            platform = mock(MockMode.autofill),
-            transactionPreferences = mock<TransactionPreferenceAccessor>(MockMode.autofill) {
-                every { preserveDecimalsFlow } returns flowOf(false)
-            },
-        )
-
         processor.process(lastRun = null)
 
         val booked = mutableListOf<Pair<String, String>>()
