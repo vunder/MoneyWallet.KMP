@@ -5,10 +5,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
 import me.kosert.flowbus.GlobalBus
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_schedule_execution_message
@@ -51,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 class ScheduledTransactionProcessor(
@@ -172,12 +176,7 @@ class ScheduledTransactionProcessor(
                 val taxesTransaction = TransactionFactory
                     .fromScheduledTransaction(scheduledTransaction, database, memoProcessor)
                     .copy(
-                        date = interestTransaction.date.date
-                            .atTime(
-                                LocalTime.fromSecondOfDay(
-                                    interestTransaction.date.time.toSecondOfDay() + 1
-                                )
-                            ),
+                        date = taxDateAfter(interestTransaction.date),
                         amount = interest.abs().negate()
                             .multiply(BigDecimal.fromDouble(incomeTax / 100.0))
                             .roundBy(currency.digits),
@@ -439,3 +438,7 @@ class ScheduledTransactionProcessor(
         }
     }
 }
+
+// UTC on both sides: a plain +1s on wall-clock time, no DST shifts.
+internal fun taxDateAfter(interestDate: LocalDateTime): LocalDateTime =
+    interestDate.toInstant(TimeZone.UTC).plus(1.seconds).toLocalDateTime(TimeZone.UTC)
