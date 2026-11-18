@@ -7,8 +7,8 @@ counted as one fractional digit, breaking backspace and display.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done (ad06411ea)
 
-- [ ] Test: 3,000,000,000 (0 decimals) loads and saves back unchanged
-- [ ] Test: 1.05 shows 1.05; one backspace gives 1.0
-- [ ] Loading uses decimal arithmetic only (no Double/Int round-trip)
+- [x] Test: 3,000,000,000 (0 decimals) loads and saves back unchanged
+- [x] Test: 1.05 shows 1.05; one backspace gives 1.0
+- [x] Loading uses decimal arithmetic only (no Double/Int round-trip)
