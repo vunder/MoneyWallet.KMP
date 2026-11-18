@@ -1,12 +1,10 @@
 package ru.alexeystarchikov.moneywallet.currencies.domain
 
+import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-internal sealed interface CurrencyRoutes {
-    @Serializable
-    data object Root : CurrencyRoutes
-
+internal sealed interface CurrencyRoutes : NavKey {
     @Serializable
     data object List : CurrencyRoutes
 

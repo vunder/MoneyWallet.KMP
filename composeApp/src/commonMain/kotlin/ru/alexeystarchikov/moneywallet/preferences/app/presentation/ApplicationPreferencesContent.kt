@@ -30,6 +30,8 @@ import moneywallet.composeapp.generated.resources.prefs_app_balance_reset_comple
 import moneywallet.composeapp.generated.resources.prefs_app_dashboard_reset_completed
 import moneywallet.composeapp.generated.resources.prefs_app_extended_preferences
 import moneywallet.composeapp.generated.resources.prefs_app_language
+import moneywallet.composeapp.generated.resources.prefs_app_list_detail
+import moneywallet.composeapp.generated.resources.prefs_app_list_detail_description
 import moneywallet.composeapp.generated.resources.prefs_app_language_description
 import moneywallet.composeapp.generated.resources.prefs_app_language_names
 import moneywallet.composeapp.generated.resources.prefs_app_language_values
@@ -70,6 +72,7 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
     val yearlyValuesMonth = viewModel.yearlyValuesMonth.collectAsState()
     val transactionOperations by viewModel.transactionOperations.collectAsState()
     val extendedPreferences = viewModel.extendedPreferences.collectAsState()
+    val listDetail = viewModel.listDetail.collectAsState()
 
     Column(
         modifier = modifier
@@ -112,6 +115,13 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
         TransactionOperationsComponent(
             value = transactionOperations,
             onChange = viewModel::setTransactionOperations
+        )
+
+        SettingsSwitch(
+            name = stringResource(Res.string.prefs_app_list_detail),
+            description = stringResource(Res.string.prefs_app_list_detail_description),
+            state = listDetail,
+            onClick = { viewModel.setListDetail(!listDetail.value) }
         )
 
         PrefsDivider()

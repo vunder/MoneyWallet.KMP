@@ -15,7 +15,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.window.DialogProperties
-import androidx.navigation.compose.rememberNavController
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -28,6 +27,14 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_db_update_message
 import moneywallet.composeapp.generated.resources.notifications_db_update_title
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.window.core.layout.WindowSizeClass
+import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
+import moneywallet.composeapp.generated.resources.list_detail_feedback_title
+import moneywallet.composeapp.generated.resources.list_detail_feedback_text
+import moneywallet.composeapp.generated.resources.list_detail_feedback_like
+import moneywallet.composeapp.generated.resources.list_detail_feedback_dislike
 import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.application.ApplicationAppearanceViewModel
@@ -52,6 +59,9 @@ import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRateStorage
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppReviewLauncher
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.AppRateDialog
+import ru.alexeystarchikov.moneywallet.navigation.rememberAppBackStack
+import ru.alexeystarchikov.moneywallet.navigation.screenInfo
+import ru.alexeystarchikov.moneywallet.navigation.topEntries
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 
@@ -73,7 +83,7 @@ fun App() {
     AppTheme(useDarkTheme = isDarkTheme) {
         koinInject<PermissionsController>().requestNotificationsPermissions()
 
-        val navController = rememberNavController()
+        val backStack = rememberAppBackStack()
         val snackbarHostState = remember { SnackbarHostState() }
 
         val eventReceiver = remember { EventsReceiver() }
@@ -169,30 +179,41 @@ fun App() {
 
         val mainVM = koinInject<MainViewModel>()
         val appAnalytics = koinInject<AppAnalytics>()
-        LaunchedEffect(Unit) {
-            navController.currentBackStackEntryFlow.collect {
-//                    navController.previousBackStackEntry?.let { prev ->
-//                        screenLogger.pageEnd(prev.destination.route ?: "")
-//                    }
+        val listDetailExperiment = koinInject<ListDetailExperimentAccessor>()
+        val listDetailEnabled by listDetailExperiment.enabledFlow.collectAsState(initial = false)
+        LaunchedEffect(backStack) {
+            topEntries(backStack).collect {
                 snackbarHostState.currentSnackbarData?.dismiss()
-                val listOfValues =
-                    if (it.arguments != null)
-                        it.destination.arguments
-                            .map { a -> a.key to "${a.value.type[it.arguments!!, a.key]}" }
-                            .toMap()
-                    else
-                        emptyMap()
-                val argumentsValues = listOfValues
+                val screen = screenInfo(it)
+                val argumentsValues = screen.arguments
                     .map { a -> "${a.key}=${a.value}" }
                     .joinToString(", ")
-                Log.d("", "main-navigation=${it.destination.route} | $argumentsValues")
+                Log.d("", "main-navigation=${screen.route} | $argumentsValues")
                 appAnalytics.trackScreen(
-                    name = it.destination.route?.replace(
-                        BuildKonfig.APPLICATION_ID,
-                        ""
-                    )?.trim('.') ?: "",
-                    properties = listOfValues
+                    name = screen.route.replace(BuildKonfig.APPLICATION_ID, "").trim('.'),
+                    properties = screen.arguments +
+                        (LIST_DETAIL_EXPERIMENT to if (listDetailEnabled) "on" else "off")
                 )
+            }
+        }
+
+        val isWideWindow = currentWindowAdaptiveInfoV2().windowSizeClass
+            .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+        var showListDetailFeedback by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            showListDetailFeedback = listDetailExperiment.registerSessionAndCheckFeedback()
+        }
+        if (showListDetailFeedback && isWideWindow) {
+            ListDetailFeedbackDialog { vote ->
+                showListDetailFeedback = false
+                vote?.let {
+                    // shortcut: AppAnalytics has no custom events, so the vote is a screen view; add trackEvent if more events appear
+                    appAnalytics.trackEvent(
+                        LIST_DETAIL_FEEDBACK,
+                        mapOf(LIST_DETAIL_EXPERIMENT to it)
+                    )
+                    CoroutineScope(Dispatchers.IO).launch { listDetailExperiment.setFeedbackAsked() }
+                }
             }
         }
 
@@ -220,16 +241,37 @@ fun App() {
             }
 
             MainNavigation(
-                navController = navController,
+                backStack = backStack,
                 usePinProtection = passwordProtection,
-                onGoBack = {
-                    if (!navController.navigateUp())
-                        appGoBack = true
-                },
+                onGoBack = { appGoBack = true },
                 tabChangeCallBack = {}
             )
         }
     }
+}
+
+private const val LIST_DETAIL_EXPERIMENT = "exp_list_detail"
+private const val LIST_DETAIL_FEEDBACK = "feedback.list_detail"
+
+/** Asks once whether the two-pane layout works; [onResult] gets "up", "down" or null if dismissed. */
+@Composable
+private fun ListDetailFeedbackDialog(onResult: (String?) -> Unit) {
+    AlertDialog(
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        onDismissRequest = { onResult(null) },
+        title = { Text(stringResource(Res.string.list_detail_feedback_title)) },
+        text = { Text(stringResource(Res.string.list_detail_feedback_text)) },
+        confirmButton = {
+            TextButton(onClick = { onResult("up") }) {
+                Text(stringResource(Res.string.list_detail_feedback_like))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onResult("down") }) {
+                Text(stringResource(Res.string.list_detail_feedback_dislike))
+            }
+        }
+    )
 }
 
 @Composable

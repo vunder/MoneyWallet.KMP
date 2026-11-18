@@ -1,5 +1,10 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -7,22 +12,22 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.withCreated
-import androidx.navigation.NavDestination.Companion.hasRoute
-import androidx.navigation.NavHostController
-import androidx.navigation.NavUri
-import androidx.navigation.compose.NavHost
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.navigation
-import androidx.navigation.navDeepLink
-import androidx.savedstate.read
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.scene.DialogSceneStrategy
+import androidx.navigation3.ui.NavDisplay
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -30,6 +35,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
@@ -42,12 +48,17 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_backup_error_sign_in_request_error
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
+import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.UnsavedChangesGuard
+import ru.alexeystarchikov.moneywallet.accounts.presentation.details.ACCOUNTS_PANES
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutContent
 import ru.alexeystarchikov.moneywallet.appAbout.AppAboutViewModel
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
@@ -55,7 +66,6 @@ import ru.alexeystarchikov.moneywallet.calendar.calendarNavigation
 import ru.alexeystarchikov.moneywallet.catalogs_screen.CatalogsScreen
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.currencies.currenciesNavigation
-import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavigation
@@ -66,11 +76,19 @@ import ru.alexeystarchikov.moneywallet.main_screen.application.PinAskViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation.budgetsNavigation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AuthRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
-import ru.alexeystarchikov.moneywallet.main_screen.domain.RootRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.map.mapViewNavigation
+import ru.alexeystarchikov.moneywallet.navigation.BackStackNavigator
+import ru.alexeystarchikov.moneywallet.navigation.DeepLinkParser
+import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
+import ru.alexeystarchikov.moneywallet.navigation.LocalResultEventBus
+import ru.alexeystarchikov.moneywallet.navigation.listDetailHasTwoPanes
+import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
+import ru.alexeystarchikov.moneywallet.navigation.rememberAppListDetailSceneStrategy
+import ru.alexeystarchikov.moneywallet.navigation.rememberFlowScopeNavEntryDecorator
+import ru.alexeystarchikov.moneywallet.preferences.PREFERENCES_PANES
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
@@ -90,26 +108,32 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 import kotlin.time.Duration.Companion.seconds
 
+// Same as the Navigation 2 NavHost defaults
+private const val TRANSITION_MILLIS = 700
+
+/**
+ * @param onGoBack called when going back from the first screen of [backStack] (leaves the app)
+ */
 @Composable
 fun MainNavigation(
-    navController: NavHostController,
+    backStack: NavBackStack<NavKey>,
     usePinProtection: Boolean,
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
-    val useAuthenticationNavGraph = remember { mutableStateOf(usePinProtection) }
-    val shouldNavigateToAuthentication = remember { mutableStateOf(usePinProtection) }
+    val navigator = remember(backStack) { BackStackNavigator(backStack) }
+    val resultEventBus = remember { ResultEventBus() }
+    // Shared by the account editor and the main screen next to it on wide windows
+    val accountEditGuard = remember { UnsavedChangesGuard() }
+
+    // The PIN screen covers the navigation while locked; the back stack stays as it is
+    val locked = rememberSaveable { mutableStateOf(usePinProtection) }
+    val pinLockPolicy = remember { PinLockPolicy() }
     val pinAskViewModel = koinViewModel<PinAskViewModel>()
     val lockInBackground = remember { mutableStateOf(false) }
     OnLifecycleEvent { _, e ->
-        if (e == Lifecycle.Event.ON_RESUME
-            && lockInBackground.value
-            && navController.currentDestination?.hasRoute(AuthRoutes.EnterPin::class) != true
-        ) {
-            if (shouldNavigateToAuthentication.value)
-                navController.navigate(RootRoutes.Auth)
-            shouldNavigateToAuthentication.value = true
-        }
+        if (pinLockPolicy.shouldLock(e, lockInBackground.value, locked.value))
+            locked.value = true
     }
     LaunchedEffect(Unit) {
         pinAskViewModel.lockInBackground.collect {
@@ -119,10 +143,11 @@ fun MainNavigation(
 
     // The effect is produced only once, as `Unit` never changes
     DisposableEffect(Unit) {
-        // Sets up the listener to call `NavController.navigate()`
-        // for the composable that has a matching `navDeepLink` listed
+        // Opens deep links arriving while the app is running (iOS, desktop)
         ExternalUriHandler.listener = { uri ->
-            navController.navigate(NavUri(uri))
+            DeepLinkParser.parse(uri)
+                ?.let { navigator.navigate(it) }
+                ?: Log.d("MainNavigation", "Unknown deep link: $uri")
         }
         // Removes the listener when the composable is no longer active
         onDispose {
@@ -130,249 +155,259 @@ fun MainNavigation(
         }
     }
 
-    NavHost(
-        navController = navController,
-        startDestination =
-            if (useAuthenticationNavGraph.value)
-                RootRoutes.Auth::class
-            else
-                RootRoutes.Main::class
-    ) {
-        navigation<RootRoutes.Auth>(
-            startDestination = AuthRoutes.EnterPin::class
-        ) {
-            composable<AuthRoutes.EnterPin> {
-                val viewModel = koinViewModel<PinAskViewModel>()
+    val goBack = {
+        if (!navigator.navigateUp())
+            onGoBack()
+    }
 
-                PinBackHandler()
+    // Read synchronously, as the PIN flag in App, so the layout doesn't flip after the first frame
+    val listDetailFlow = koinInject<ListDetailExperimentAccessor>().enabledFlow
+    val listDetailEnabled by listDetailFlow
+        .collectAsState(initial = remember { runBlocking { listDetailFlow.first() } })
 
-                Scaffold(
-                    snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
-                ) { innerPaddings ->
-                    val useBiometrics = runBlocking {
-                        viewModel.useBiometrics.first()
-                    }
+    CompositionLocalProvider(LocalResultEventBus provides resultEventBus) {
+        Box(Modifier.fillMaxSize()) {
+            NavDisplay(
+                backStack = backStack,
+                onBack = { navigator.popBackStack() },
+                entryDecorators = listOf(
+                    rememberSaveableStateHolderNavEntryDecorator(),
+                    rememberFlowScopeNavEntryDecorator(backStack)
+                ),
+                sceneStrategies = listOf(
+                    rememberAppListDetailSceneStrategy(listDetailEnabled),
+                    DialogSceneStrategy()
+                ),
+                transitionSpec = {
+                    fadeIn(tween(TRANSITION_MILLIS)) togetherWith fadeOut(tween(TRANSITION_MILLIS))
+                },
+                popTransitionSpec = {
+                    fadeIn(tween(TRANSITION_MILLIS)) togetherWith fadeOut(tween(TRANSITION_MILLIS))
+                },
+                predictivePopTransitionSpec = {
+                    fadeIn(tween(TRANSITION_MILLIS)) togetherWith fadeOut(tween(TRANSITION_MILLIS))
+                },
+                entryProvider = entryProvider {
+                    // On wide windows account details opens next to the main screen
+                    entry<MainRoutes.Main>(
+                        metadata = ListDetailPanes.listPane(ACCOUNTS_PANES, detailPlaceholder = null)
+                    ) { route ->
+                        val mainViewModel = koinViewModel<MainViewModel>()
+                        val scanViewModel = koinViewModel<ScanQrCodeViewModel>()
+                        val dashboardVM = koinViewModel<DashboardViewModel>()
+                        val scheduleVM = koinViewModel<ScheduledTransactionsViewModel>()
+                        val budgetsVM = koinViewModel<BudgetsViewModel>()
+                        val accountsVM = koinViewModel<AccountListViewModel>()
+                        val accountGroupsVM = koinViewModel<AccountGroupListViewModel>()
+                        // The deep link tab is applied only once, not after returning to the screen
+                        val tabApplied = rememberSaveable { mutableStateOf(false) }
+                        val initialTab = if (!tabApplied.value) {
+                            tabApplied.value = true
+                            route.tab ?: ""
+                        } else
+                            ""
 
-                    PinEnterScreen(
-                        modifier = Modifier
-                            .padding(innerPaddings)
-                            .fillMaxSize(),
-                        mode = PinEnterMode.Ask,
-                        isCorrect = viewModel::isCorrectPin,
-                        onEnter = {
-                            if (currentPlatform.platform == "ios") {
-                                // On iOS FaceID changes lifecycle, app goes to PAUSE
-                                // therefore, need to skip one round of auth navigation
-                                shouldNavigateToAuthentication.value = false
-                                useAuthenticationNavGraph.value = false
-                            }
-
-                            if (navController.previousBackStackEntry == null) {
-                                navController.navigate(RootRoutes.Main) {
-                                    popUpTo(RootRoutes.Auth) {
-                                        inclusive = true
+                        val lifeCycleOwner = LocalLifecycleOwner.current
+                        LaunchedEffect(Unit) {
+                            val receiptInfoReceiver = EventsReceiver()
+                            snapshotFlow { backStack.lastOrNull() is MainRoutes.Main }
+                                .distinctUntilChanged()
+                                .collect { isOnTop ->
+                                    if (isOnTop) {
+                                        Log.d("MainNavigation", "subscribe")
+                                        receiptInfoReceiver.unsubscribe(ReceiptInfo.Success::class)
+                                        receiptInfoReceiver.subscribe<ReceiptInfo.Success> { r ->
+                                            GlobalBus.dropEvent(r::class)
+                                            lifeCycleOwner.lifecycle.withCreated {
+                                                navigator.navigate(
+                                                    TransactionEditRoutes.Editor.scanResult(r.qr)
+                                                )
+                                            }
+                                        }
+                                    } else {
+                                        Log.d("MainNavigation", "unsubscribe")
+                                        receiptInfoReceiver.unsubscribe()
                                     }
                                 }
-                            } else {
-                                navController.popBackStack()
-                            }
-                        },
-                        useBiometrics = useBiometrics
-                    )
-                }
-            }
-        }
-        navigation<RootRoutes.Main>(
-            startDestination = MainRoutes.Main::class
-        ) {
-            composable<MainRoutes.Main>(
-                deepLinks = listOf(navDeepLink { uriPattern = "mwapp://main/{tab}" }),
-            ) { backStackEntry ->
-                val mainViewModel =
-                    koinViewModel<MainViewModel>(viewModelStoreOwner = backStackEntry)
-                val scanViewModel =
-                    koinViewModel<ScanQrCodeViewModel>(viewModelStoreOwner = backStackEntry)
-                val dashboardVM = koinViewModel<DashboardViewModel>()
-                val scheduleVM = koinViewModel<ScheduledTransactionsViewModel>()
-                val budgetsVM =
-                    koinViewModel<BudgetsViewModel>(viewModelStoreOwner = backStackEntry)
-                val accountsVM = koinViewModel<AccountListViewModel>()
-                val accountGroupsVM = koinViewModel<AccountGroupListViewModel>()
-                val initialTab = if (!backStackEntry.savedStateHandle.contains(("foo"))) {
-                    backStackEntry.savedStateHandle["foo"] = true
-                    backStackEntry.arguments?.read { getStringOrNull("tab") } ?: ""
-                } else
-                    ""
-
-                val lifeCycleOwner = LocalLifecycleOwner.current
-                LaunchedEffect(Unit) {
-                    val receiptInfoReceiver = EventsReceiver()
-                    navController.currentBackStackEntryFlow.collect {
-                        if (it.destination.hasRoute(MainRoutes.Main::class)) {
-                            Log.d("MainNavigation", "subscribe")
-                            receiptInfoReceiver.unsubscribe(ReceiptInfo.Success::class)
-                            receiptInfoReceiver.subscribe<ReceiptInfo.Success> { r ->
-                                GlobalBus.dropEvent(r::class)
-//                            delay(300)
-                                lifeCycleOwner.lifecycle.withCreated {
-                                    navController.navigate(
-                                        TransactionEditRoutes.Editor.scanResult(r.qr)
-                                    )
-                                }
-                            }
-                        } else {
-                            Log.d("MainNavigation", "unsubscribe")
-                            receiptInfoReceiver.unsubscribe()
                         }
+
+                        MainScreen(
+                            navigator = navigator,
+                            viewModel = mainViewModel,
+                            scanViewModel = scanViewModel,
+                            dashboardViewModel = dashboardVM,
+                            scheduleViewModel = scheduleVM,
+                            budgetsViewModel = budgetsVM,
+                            accountListViewModel = accountsVM,
+                            accountGroupsViewModel = accountGroupsVM,
+                            activeTab = initialTab,
+                            accountEditGuard = accountEditGuard,
+                            accountDetailsBeside = accountDetailsBesideMain(
+                                backStack,
+                                twoPanes = listDetailHasTwoPanes()
+                            ),
+                            tabChangeCallBack = tabChangeCallBack
+                        )
                     }
-                }
 
-                MainScreen(
-                    navController = navController,
-                    viewModel = mainViewModel,
-                    scanViewModel = scanViewModel,
-                    dashboardViewModel = dashboardVM,
-                    scheduleViewModel = scheduleVM,
-                    budgetsViewModel = budgetsVM,
-                    accountListViewModel = accountsVM,
-                    accountGroupsViewModel = accountGroupsVM,
-                    activeTab = initialTab,
-                    tabChangeCallBack = tabChangeCallBack
-                )
-            }
+                    accountsNavigation(navigator = navigator, accountEditGuard = accountEditGuard)
 
-            accountsNavigation(navController = navController)
+                    budgetsNavigation(navigator = navigator)
 
-            budgetsNavigation(navController = navController)
+                    // A preferences section when opened from the preferences list
+                    entry<MainRoutes.AppAbout>(metadata = ListDetailPanes.detailPane(PREFERENCES_PANES)) {
+                        val mainViewModel =
+                            koinViewModel<MainViewModel>(viewModelStoreOwner = flowScopeOwner<MainRoutes.Main>())
+                        val viewModel = koinViewModel<AppAboutViewModel>()
 
-            composable<MainRoutes.AppAbout> { backStackEntry ->
-                val rootEntry = remember(backStackEntry) {
-                    navController.getBackStackEntry(MainRoutes.Main::class)
-                }
-                val mainViewModel = koinViewModel<MainViewModel>(viewModelStoreOwner = rootEntry)
-                val viewModel = koinViewModel<AppAboutViewModel>()
+                        AppAboutContent(
+                            storeName = viewModel.storeName,
+                            isRussian = mainViewModel.isRussian,
+                            onSendEmail = viewModel::sendEmail,
+                            onSendIconAuthorEmail = viewModel::sendIconAuthorEmail,
+                            onOpenVkPage = viewModel::openVkPage,
+                            onOpenFbPage = viewModel::openFbPage,
+                            onOpenUserGuide = viewModel::openUserGuide,
+                            onGoBack = goBack
+                        )
+                    }
 
-                AppAboutContent(
-                    storeName = viewModel.storeName,
-                    isRussian = mainViewModel.isRussian,
-                    onSendEmail = viewModel::sendEmail,
-                    onSendIconAuthorEmail = viewModel::sendIconAuthorEmail,
-                    onOpenVkPage = viewModel::openVkPage,
-                    onOpenFbPage = viewModel::openFbPage,
-                    onOpenUserGuide = viewModel::openUserGuide,
-                    onGoBack = onGoBack
-                )
-            }
+                    transactionsNavigation(navigator)
 
-            transactionsNavigation(navController)
+                    transactionEditNavigation(navigator)
 
-            transactionEditNavigation(navController)
+                    preferencesNavigation(navigator)
 
-            preferencesNavigation(navController)
+                    entry<MainRoutes.Catalogs> {
+                        val receiversViewModel = koinViewModel<ReceiversViewModel>()
+                        val categoriesViewModel = koinViewModel<CategoriesViewModel>()
+                        val projectsViewModel = koinViewModel<ProjectsViewModel>()
+                        val tagsViewModel = koinViewModel<TagsViewModel>()
 
-            composable<MainRoutes.Catalogs> {
-                val receiversViewModel = koinViewModel<ReceiversViewModel>()
-                val categoriesViewModel = koinViewModel<CategoriesViewModel>()
-                val projectsViewModel = koinViewModel<ProjectsViewModel>()
-                val tagsViewModel = koinViewModel<TagsViewModel>()
+                        CatalogsScreen(
+                            receiversViewModel,
+                            categoriesViewModel,
+                            projectsViewModel,
+                            tagsViewModel,
+                            onGoBack = goBack
+                        )
+                    }
 
-                CatalogsScreen(
-                    receiversViewModel,
-                    categoriesViewModel,
-                    projectsViewModel,
-                    tagsViewModel,
-                    onGoBack = onGoBack
-                )
-            }
+                    calendarNavigation(navigator)
 
-            calendarNavigation(navController)
+                    loanCalculatorNavigation(navigator)
 
-            loanCalculatorNavigation(navController)
+                    scheduledTransactionsHistoryNavigation(navigator)
 
-            scheduledTransactionsHistoryNavigation(navController)
+                    currenciesNavigation(navigator)
 
-            currenciesNavigation(navController)
+                    mapViewNavigation(navigator)
 
-            mapViewNavigation(navController)
+                    reportsNavigation(
+                        navigator = navigator,
+                        onOpenTransaction = { navigator.navigate(TransactionEditRoutes.Editor.edit(it)) }
+                    )
 
-            reportsNavigation(
-                navController = navController,
-                onOpenTransaction = { navController.navigate(TransactionEditRoutes.Editor.edit(it)) }
-            )
+                    projectionNavigation(navigator)
 
-            projectionNavigation(navController)
+                    entry<MainRoutes.BackupSignInError> {
+                        val authLayer =
+                            koinInject<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator"))
+                        LaunchedEffect(Unit) {
 
-            composable<MainRoutes.BackupSignInError>(
-                deepLinks = listOf(navDeepLink { uriPattern = "mwapp://backup-sign-in-error" })
-            ) {
-                val authLayer =
-                    koinInject<AuthLayerWrapper>(named("GenericCloudStorageAuthenticator"))
-                LaunchedEffect(Unit) {
-
-                    if (!authLayer.initialize(true)) {
-                        Log.d("MainNavigation", "Resign-in: starting sign-in scope")
-                        val channel = Channel<AuthState>()
-                        val job = Job()
-                        val scope = CoroutineScope(Dispatchers.IO + job)
-                        scope.launch {
-                            authLayer.state
-                                .onEach { Log.d("MainNavigation", "Resign-in: wrapper.state=$it") }
-                                .filter { it.isDeterministic() }
-                                .collect { state ->
-                                    channel.send(state)
-                                    Log.d("MainNavigation", "cancelling collect")
+                            if (!authLayer.initialize(true)) {
+                                Log.d("MainNavigation", "Resign-in: starting sign-in scope")
+                                val channel = Channel<AuthState>()
+                                val job = Job()
+                                val scope = CoroutineScope(Dispatchers.IO + job)
+                                scope.launch {
+                                    authLayer.state
+                                        .onEach { Log.d("MainNavigation", "Resign-in: wrapper.state=$it") }
+                                        .filter { it.isDeterministic() }
+                                        .collect { state ->
+                                            channel.send(state)
+                                            Log.d("MainNavigation", "cancelling collect")
+                                            scope.cancel()
+                                        }
+                                }
+                                scope.launch {
+                                    Log.d("MainNavigation", "Resign-in: receiving state in channel")
+                                    if (channel.receive() == AuthState.SignedIn) {
+                                        Log.d("MainNavigation", "Resign-in: calling callback")
+                                        navigator.navigateUp()
+                                        Log.d("MainNavigation", "Resign-in: stopping scope by cancelling")
+                                        scope.cancel()
+                                    }
+                                }
+                                scope.launch {
+                                    delay(60.seconds)
+                                    Log.d("MainNavigation", "Resign-in: cancelling await due to timeout")
                                     scope.cancel()
                                 }
+                                Log.d(
+                                    "MainNavigation",
+                                    "Resign-in: starting to wait for sign-in to complete..."
+                                )
+                                try {
+                                    job.join()
+                                } catch (e: Throwable) {
+                                    Log.d("MainNavigation", "Resign-in: error job wait - ${e.message}")
+                                }
+                                Log.d("MainNavigation", "Resign-in: sign-in to completed!")
+                            } else {
+                                navigator.navigateUp()
+                            }
+                            Log.d("MainNavigation", "Resign-in: finishing activity")
                         }
-                        scope.launch {
-                            Log.d("MainNavigation", "Resign-in: receiving state in channel")
-                            if (channel.receive() == AuthState.SignedIn) {
-                                Log.d("MainNavigation", "Resign-in: calling callback")
-                                navController.navigateUp()
-                                Log.d("MainNavigation", "Resign-in: stopping scope by cancelling")
-                                scope.cancel()
+
+                        Text(
+                            text = stringResource(Res.string.notifications_backup_error_sign_in_request_error),
+                            style = MaterialTheme.typography.bodyLarge
+                        )
+                    }
+
+                    entry<MainRoutes.QuotaError> {
+                        val appServices = koinInject<AppServices>()
+                        val databasePreferences = koinInject<DatabasePreferenceAccessor>()
+                        LaunchedEffect(Unit) {
+                            val provider = databasePreferences.autoBackupAuthProviderFlow.first()
+                            when (provider) {
+                                CloudStorageAuthProvider.Microsoft -> appServices.openUrl("https://onedrive.live.com/?v=managestorage")
+                                CloudStorageAuthProvider.Yandex -> appServices.openUrl("https://disk.yandex.ru/client/memory-management")
                             }
                         }
-                        scope.launch {
-                            delay(60.seconds)
-                            Log.d("MainNavigation", "Resign-in: cancelling await due to timeout")
-                            scope.cancel()
-                        }
-                        Log.d(
-                            "MainNavigation",
-                            "Resign-in: starting to wait for sign-in to complete..."
-                        )
-                        try {
-                            job.join()
-                        } catch (e: Throwable) {
-                            Log.d("MainNavigation", "Resign-in: error job wait - ${e.message}")
-                        }
-                        Log.d("MainNavigation", "Resign-in: sign-in to completed!")
-                    } else {
-                        navController.navigateUp()
-                    }
-                    Log.d("MainNavigation", "Resign-in: finishing activity")
-                }
-
-                Text(
-                    text = stringResource(Res.string.notifications_backup_error_sign_in_request_error),
-                    style = MaterialTheme.typography.bodyLarge
-                )
-            }
-
-            composable<MainRoutes.QuotaError>(
-                deepLinks = listOf(navDeepLink { uriPattern = "mwapp://quota-error" })
-            ) {
-                val appServices = koinInject<AppServices>()
-                val databasePreferences = koinInject<DatabasePreferenceAccessor>()
-                LaunchedEffect(Unit) {
-                    val provider = databasePreferences.autoBackupAuthProviderFlow.first()
-                    when (provider) {
-                        CloudStorageAuthProvider.Microsoft -> appServices.openUrl("https://onedrive.live.com/?v=managestorage")
-                        CloudStorageAuthProvider.Yandex -> appServices.openUrl("https://disk.yandex.ru/client/memory-management")
                     }
                 }
+            )
+
+            if (locked.value) {
+                PinScreen(onUnlocked = { locked.value = false })
             }
         }
+    }
+}
+
+@Composable
+private fun PinScreen(onUnlocked: () -> Unit) {
+    val viewModel = koinViewModel<PinAskViewModel>()
+
+    PinBackHandler()
+
+    Scaffold(
+        snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
+    ) { innerPaddings ->
+        val useBiometrics = runBlocking {
+            viewModel.useBiometrics.first()
+        }
+
+        PinEnterScreen(
+            modifier = Modifier
+                .padding(innerPaddings)
+                .fillMaxSize(),
+            mode = PinEnterMode.Ask,
+            isCorrect = viewModel::isCorrectPin,
+            onEnter = { onUnlocked() },
+            useBiometrics = useBiometrics
+        )
     }
 }

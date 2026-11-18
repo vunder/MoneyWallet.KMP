@@ -3,12 +3,12 @@ package ru.alexeystarchikov.moneywallet.preferences
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavHostController
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 
 @Stable
 interface PlatformSpecificPreferenceSection {
+    // Unique section id, also used as the navigation argument of PrefsRoutes.PlatformSection
     val name: String
 
     @Composable
@@ -26,12 +26,9 @@ interface PlatformSpecificPreferenceSection {
     val placementStrategy: PreferencePlacementStrategy
     val visibilityClass: VisibilityClass
 
-    val navigationRoute: String
-
     @Composable
     fun Preferences(
         modifier: Modifier,
-        backStackEntry: NavBackStackEntry,
-        navController: NavHostController
+        navigator: AppNavigator
     )
 }

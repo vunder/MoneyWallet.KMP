@@ -1,11 +1,8 @@
 package ru.alexeystarchikov.moneywallet.currencies
 
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.navigation
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
@@ -15,34 +12,31 @@ import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyEditScree
 import ru.alexeystarchikov.moneywallet.currencies.presentation.CurrencyListScreen
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 
-fun NavGraphBuilder.currenciesNavigation(navController: NavController) {
-    navigation<CurrencyRoutes.Root>(startDestination = CurrencyRoutes.List::class) {
-        composable<CurrencyRoutes.List> { backStackEntry ->
-            val viewModel =
-                koinViewModel<CurrencyListViewModel>(viewModelStoreOwner = backStackEntry)
+fun EntryProviderScope<NavKey>.currenciesNavigation(navigator: AppNavigator) {
+    entry<CurrencyRoutes.List> {
+        val viewModel = koinViewModel<CurrencyListViewModel>()
 
-            CurrencyListScreen(
-                viewModel = viewModel,
-                onCurrencyEdit = {
-                    navController.navigate(CurrencyRoutes.Details(it.asString()))
-                },
-                onGoBack = { navController.navigateUp() }
-            )
-        }
+        CurrencyListScreen(
+            viewModel = viewModel,
+            onCurrencyEdit = {
+                navigator.navigate(CurrencyRoutes.Details(it.asString()))
+            },
+            onGoBack = { navigator.navigateUp() }
+        )
+    }
 
-        composable<CurrencyRoutes.Details> { backStackEntry ->
-            val route = backStackEntry.toRoute<CurrencyRoutes.Details>()
-            val currencyViewModel = koinViewModel<CurrencyViewModel>()
-            currencyViewModel.setCurrencyId(route.currencyId.toUUID())
-            val coroutineScope = rememberCoroutineScope()
+    entry<CurrencyRoutes.Details> { route ->
+        val currencyViewModel = koinViewModel<CurrencyViewModel>()
+        currencyViewModel.setCurrencyId(route.currencyId.toUUID())
+        val coroutineScope = rememberCoroutineScope()
 
-            CurrencyEditScreen(
-                viewModel = currencyViewModel,
-                onGoBack = { coroutineScope.launch { navController.navigateUp() } }
-            )
-        }
+        CurrencyEditScreen(
+            viewModel = currencyViewModel,
+            onGoBack = { coroutineScope.launch { navigator.navigateUp() } }
+        )
     }
 }
 
-fun NavController.navigateToCurrencies() = this.navigate(CurrencyRoutes.Root)
+fun AppNavigator.navigateToCurrencies() = this.navigate(CurrencyRoutes.List)

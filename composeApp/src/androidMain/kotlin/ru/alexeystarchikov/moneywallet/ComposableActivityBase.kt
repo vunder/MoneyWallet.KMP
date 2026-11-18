@@ -30,6 +30,8 @@ abstract class ComposableActivityBase : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Finished before creation (e.g. relaunched in a new task): don't set up the content
+        if (isFinishing) return
 
 //        WindowCompat.enableEdgeToEdge(window)
 //        WindowCompat.setDecorFitsSystemWindows(window, false)

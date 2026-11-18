@@ -50,7 +50,8 @@ class ApplicationPreferencesViewModelUnitTest {
             dashboardStorageMock,
             databaseMock,
             platformMock,
-            appServicesMock
+            appServicesMock,
+            mock(MockMode.autofill)
         )
     }
 

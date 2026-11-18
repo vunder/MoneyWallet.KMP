@@ -9,7 +9,7 @@ sealed class PreferenceScreen {
     data object Synchronization : PreferenceScreen()
     data object Analytics : PreferenceScreen()
     data object AppAbout : PreferenceScreen()
-    data class Custom(val route: String) : PreferenceScreen()
+    data class Custom(val name: String) : PreferenceScreen()
 
     companion object {
         fun all() = listOf(

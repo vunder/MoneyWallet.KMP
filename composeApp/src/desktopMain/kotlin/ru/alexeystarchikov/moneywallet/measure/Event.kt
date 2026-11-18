@@ -13,6 +13,8 @@ internal data class Event(
     val exception: ExceptionData? = null,
     @SerialName("screen_view")
     val screenView: ScreenViewData? = null,
+    @SerialName("custom")
+    val custom: CustomEventData? = null,
     @SerialName("app_exit")
     val appExit: ApplicationExitData? = null,
     @SerialName("memory_usage")

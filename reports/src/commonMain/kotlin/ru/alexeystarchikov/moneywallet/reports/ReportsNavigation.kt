@@ -10,28 +10,22 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
-import androidx.navigation.NavBackStackEntry
-import androidx.navigation.NavController
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.navDeepLink
-import androidx.navigation.toRoute
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.zip
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.baseline_reorder_24
@@ -41,6 +35,11 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
+import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
+import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
+import ru.alexeystarchikov.moneywallet.navigation.ResultEffect
+import ru.alexeystarchikov.moneywallet.navigation.ResultKeys
+import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -54,18 +53,23 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewPhoneScreen
-import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
 
-fun NavGraphBuilder.reportsNavigation(
-    navController: NavController,
+/** List-detail scene key of the reports list, a report and its settings or transactions */
+private const val REPORTS_PANES = "reports"
+
+fun EntryProviderScope<NavKey>.reportsNavigation(
+    navigator: AppNavigator,
     onOpenTransaction: (Uuid) -> Unit
 ) {
-    composable<ReportRoutes.ReportsListScreen> { backStackEntry ->
-        val viewModel = koinViewModel<ReportsViewModel>(viewModelStoreOwner = backStackEntry)
+    entry<ReportRoutes.ReportsListScreen>(
+        metadata = ListDetailPanes.listPane(REPORTS_PANES) {
+            Surface(Modifier.fillMaxSize()) {}
+        }
+    ) {
+        val viewModel = koinViewModel<ReportsViewModel>()
         var isReordering by remember { mutableStateOf(false) }
 
         Scaffold(
@@ -79,7 +83,7 @@ fun NavGraphBuilder.reportsNavigation(
                             maxLines = 1
                         )
                     },
-                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) },
+                    navigationIcon = { BackNavigationButton(onClick = { navigator.navigateUp() }) },
                     actions = {
                         IconButton(onClick = { isReordering = true }) {
                             Icon(painterResource(Res.drawable.baseline_reorder_24), null)
@@ -94,11 +98,13 @@ fun NavGraphBuilder.reportsNavigation(
                 reports = reports,
                 onDeleteReport = { viewModel.deleteCustomReport(it) },
                 onSelectReport = { reportPresenter ->
-                    navController.navigate(
+                    // On wide windows a picked report replaces the open one; on phones the list is on top anyway
+                    navigator.navigate(
                         ReportRoutes.ReportScreen(
                             reportPresenter.reportType.name,
                             reportPresenter.configName ?: ""
-                        )
+                        ),
+                        popUpTo = ReportRoutes.ReportsListScreen::class
                     )
                 }
             )
@@ -118,15 +124,9 @@ fun NavGraphBuilder.reportsNavigation(
         }
     }
 
-    composable<ReportRoutes.ReportScreen>(
-        deepLinks = listOf(navDeepLink {
-            uriPattern = "mwapp://report-details/{reportType}?configName={configName}"
-        })
-    ) { backStackEntry ->
+    entry<ReportRoutes.ReportScreen>(metadata = ListDetailPanes.detailPane(REPORTS_PANES)) { args ->
         // Selecting report from widget
-        val args = backStackEntry.toRoute<ReportRoutes.ReportScreen>()
-        val reportDetailsViewModel =
-            koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = backStackEntry)
+        val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>()
 
 //        if (widgetId == AppWidgetManager.INVALID_APPWIDGET_ID
 //            && (windowSizeClass.windowWidthSizeClass == WindowWidthSizeClass.EXPANDED || windowSizeClass.windowHeightSizeClass == WindowHeightSizeClass.EXPANDED)
@@ -137,64 +137,37 @@ fun NavGraphBuilder.reportsNavigation(
 //            }
 //        }
 
-        val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-        val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
-        if (deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE || deviceConfiguration == DeviceConfiguration.DESKTOP) {
-            val rootEntry = remember(backStackEntry) {
-                try {
-                    navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-                } catch (_: Throwable) {
-                    null
-                }
-            }
-            val reportsViewModel =
-                koinViewModel<ReportsViewModel>(
-                    viewModelStoreOwner = rootEntry ?: backStackEntry
+        // On wide windows settings and transactions replace each other next to the report;
+        // on phones the report is on top anyway
+        ReportViewPhoneScreen(
+            reportViewModel = reportDetailsViewModel,
+            onReportSettings = {
+                navigator.navigate(
+                    ReportRoutes.ReportSettingsScreen(args.reportType, args.configName),
+                    popUpTo = ReportRoutes.ReportScreen::class
                 )
-
-            ReportViewTabletScreen(
-                reportsViewModel = reportsViewModel,
-                reportViewModel = reportDetailsViewModel,
-                onTransactionClick = {
-                    onOpenTransaction(it)
-                },
-                onGoBack = { navController.navigateUp() }
-            )
-        } else {
-            ReportViewPhoneScreen(
-                reportViewModel = reportDetailsViewModel,
-                onReportSettings = {
-                    navController.navigate(
-                        ReportRoutes.ReportSettingsScreen(args.reportType, args.configName)
-                    )
-                },
-                onReportTransactions = {
-                    navController.navigate(
-                        ReportRoutes.ReportTransactionsScreen(
-                            args.reportType,
-                            args.configName,
-                            it.asString()
-                        )
-                    )
-                },
-                onGoBack = { navController.navigateUp() }
-            )
-        }
+            },
+            onReportTransactions = {
+                navigator.navigate(
+                    ReportRoutes.ReportTransactionsScreen(
+                        args.reportType,
+                        args.configName,
+                        it.asString()
+                    ),
+                    popUpTo = ReportRoutes.ReportScreen::class
+                )
+            },
+            onGoBack = { navigator.navigateUp() }
+        )
     }
 
-    composable<ReportRoutes.ReportTransactionsScreen> { backStackEntry ->
-        val entry = remember(backStackEntry) {
-            try {
-                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            } catch (_: Throwable) {
-                backStackEntry
-            }
-        }
+    entry<ReportRoutes.ReportTransactionsScreen>(metadata = ListDetailPanes.extraPane(REPORTS_PANES)) {
+        val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>() ?: checkNotNull(LocalViewModelStoreOwner.current)
 
         val reportDetailsViewModel =
             koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
 
-        backStackEntry.PassViaState<Boolean>("changed") {
+        ResultEffect<Boolean>(ResultKeys.TRANSACTION_CHANGED) {
             if (it)
                 reportDetailsViewModel.dataChanged()
         }
@@ -232,7 +205,7 @@ fun NavGraphBuilder.reportsNavigation(
                             }
                         }
                     },
-                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) }
+                    navigationIcon = { BackNavigationButton(onClick = { navigator.navigateUp() }) }
                 )
             }
         ) { innerPaddings ->
@@ -248,15 +221,9 @@ fun NavGraphBuilder.reportsNavigation(
         }
     }
 
-    composable<ReportRoutes.ReportSettingsScreen> { backStackEntry ->
-        val entry = remember(backStackEntry) {
-            try {
-                navController.getBackStackEntry<ReportRoutes.ReportScreen>()
-            } catch (_: Throwable) {
-                backStackEntry
-            }
-        }
-        val args = backStackEntry.toRoute<ReportRoutes.ReportSettingsScreen>()
+    entry<ReportRoutes.ReportSettingsScreen>(metadata = ListDetailPanes.extraPane(REPORTS_PANES)) { args ->
+        val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>()
+            ?: checkNotNull(LocalViewModelStoreOwner.current)
         val reportDetailsViewModel =
             koinViewModel<ReportDetailsViewModel>(viewModelStoreOwner = entry)
 
@@ -281,7 +248,7 @@ fun NavGraphBuilder.reportsNavigation(
                             )
                         }
                     },
-                    navigationIcon = { BackNavigationButton(onClick = { navController.navigateUp() }) },
+                    navigationIcon = { BackNavigationButton(onClick = { navigator.navigateUp() }) },
                     actions = {
                         val configurationChangeCounter by reportDetailsViewModel.configurationChangeCounter.collectAsState()
 
@@ -295,15 +262,8 @@ fun NavGraphBuilder.reportsNavigation(
             }
         ) { innerPaddings ->
             if (newReportDialogOpened.value) {
-                val rootEntry = remember(backStackEntry) {
-                    try {
-                        navController.getBackStackEntry<ReportRoutes.ReportsListScreen>()
-                    } catch (_: Throwable) {
-                        null
-                    }
-                }
                 val reportsViewModel = koinViewModel<ReportsViewModel>(
-                    viewModelStoreOwner = rootEntry ?: backStackEntry
+                    viewModelStoreOwner = flowScopeOwnerOrNull<ReportRoutes.ReportsListScreen>() ?: checkNotNull(LocalViewModelStoreOwner.current)
                 )
                 val sourceTitle by reportDetailsViewModel.reportTitle.collectAsState()
                 val sourceDescription by reportDetailsViewModel.reportDescription.collectAsState()
@@ -339,19 +299,5 @@ fun NavGraphBuilder.reportsNavigation(
                 viewModel = vm
             )
         }
-    }
-}
-
-@Composable
-private fun <T> NavBackStackEntry.PassViaState(name: String, setter: (T) -> Unit) {
-    var seed by remember { mutableIntStateOf(0) }
-    LaunchedEffect(seed) {
-        savedStateHandle.getStateFlow<T?>(name, null)
-            .filterNotNull()
-            .collect {
-                setter(it)
-                savedStateHandle.remove<T?>(name)
-                ++seed
-            }
     }
 }
