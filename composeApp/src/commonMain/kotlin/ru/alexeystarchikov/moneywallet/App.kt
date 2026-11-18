@@ -251,7 +251,7 @@ fun App() {
 }
 
 private const val LIST_DETAIL_EXPERIMENT = "exp_list_detail"
-private const val LIST_DETAIL_FEEDBACK = "feedback.list_detail"
+private const val LIST_DETAIL_FEEDBACK = "feedback.list_detail.preferences"
 
 /** Asks once whether the two-pane layout works; [onResult] gets "up", "down" or null if dismissed. */
 @Composable
