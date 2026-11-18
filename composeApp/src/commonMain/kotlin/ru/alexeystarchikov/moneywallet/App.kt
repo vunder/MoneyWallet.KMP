@@ -208,9 +208,12 @@ fun App() {
                 showListDetailFeedback = false
                 vote?.let {
                     // shortcut: AppAnalytics has no custom events, so the vote is a screen view; add trackEvent if more events appear
-                    appAnalytics.trackScreen(LIST_DETAIL_FEEDBACK, mapOf(LIST_DETAIL_EXPERIMENT to it))
+                    appAnalytics.trackEvent(
+                        LIST_DETAIL_FEEDBACK,
+                        mapOf(LIST_DETAIL_EXPERIMENT to it)
+                    )
+                    CoroutineScope(Dispatchers.IO).launch { listDetailExperiment.setFeedbackAsked() }
                 }
-                CoroutineScope(Dispatchers.IO).launch { listDetailExperiment.setFeedbackAsked() }
             }
         }
 
@@ -254,6 +257,7 @@ private const val LIST_DETAIL_FEEDBACK = "feedback.list_detail"
 @Composable
 private fun ListDetailFeedbackDialog(onResult: (String?) -> Unit) {
     AlertDialog(
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         onDismissRequest = { onResult(null) },
         title = { Text(stringResource(Res.string.list_detail_feedback_title)) },
         text = { Text(stringResource(Res.string.list_detail_feedback_text)) },
