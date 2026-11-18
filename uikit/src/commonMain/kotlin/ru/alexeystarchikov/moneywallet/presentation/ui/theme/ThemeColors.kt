@@ -84,13 +84,13 @@ val customLightColors = CustomColorScheme(
 val customDarkColors = CustomColorScheme(
     colorAccent = Color(0xFF2196F3),
     colorAccentLight = Color(0xAF2196F3),
-    amountPositiveColor = Color(0xFF1EB980),
-    amountPositive1Color = Color(0x4F1EB980),
-    amountNegativeColor = Color(0xFFFF6859),
-    amountNegative1Color = Color(0x4FFF6859),
+    amountPositiveColor = Color(0xFF4CA584),
+    amountPositive1Color = Color(0x4F4CA584),
+    amountNegativeColor = Color(0xFFE06A5E),
+    amountNegative1Color = Color(0x4FE06A5E),
     amountTransferColor = Color(0xFF72DEFF),
     todayColor = Color(0xFFE08A00),
-    accountNegativeBalanceColor = Color(0XFFfb989c),
+    accountNegativeBalanceColor = Color(0XFFD98A8D),
     accountPositiveBalanceColor = Color(0XFF808080)
 )
 
