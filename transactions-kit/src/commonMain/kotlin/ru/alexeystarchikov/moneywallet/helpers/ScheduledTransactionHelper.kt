@@ -31,6 +31,19 @@ suspend fun ScheduledTransaction.execute(
     automatically: Boolean = false,
     mutator: (Transaction) -> Unit = {}
 ): Uuid {
+    // One DB transaction: a worker killed mid-way must not leave a booked payment with an un-advanced schedule.
+    lateinit var id: Uuid
+    database.runInTransaction { id = executeUnsafe(database, memoProcessor, sync, automatically, mutator) }
+    return id
+}
+
+private suspend fun ScheduledTransaction.executeUnsafe(
+    database: IMoneyWalletDatabase,
+    memoProcessor: MemoProcessor,
+    sync: Boolean,
+    automatically: Boolean,
+    mutator: (Transaction) -> Unit
+): Uuid {
     val scheduledSplits: List<ScheduledSplit> = database.scheduledTransactionDao.getSplits(this.id)
     val scheduledTags = database.tagDao.getScheduledTags(this.id)
     val otherTransaction =
