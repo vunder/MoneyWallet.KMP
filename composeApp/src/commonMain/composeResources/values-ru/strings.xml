@@ -760,4 +760,10 @@
     <string name="app_update_text2">Доступна новая версия - %1$s</string>
     <string name="app_update_text3">Загрузить установщик новой версии?</string>
     <string name="app_update_download">Загрузить</string>
+    <string name="prefs_app_list_detail">Двухпанельный режим (бета)</string>
+    <string name="prefs_app_list_detail_description">На широких экранах подробности открываются рядом со списком</string>
+    <string name="list_detail_feedback_title">Как вам двухпанельный режим?</string>
+    <string name="list_detail_feedback_text">На широких экранах подробности теперь открываются рядом со списком. Его можно отключить в настройках.</string>
+    <string name="list_detail_feedback_like">Нравится</string>
+    <string name="list_detail_feedback_dislike">Не нравится</string>
 </resources>

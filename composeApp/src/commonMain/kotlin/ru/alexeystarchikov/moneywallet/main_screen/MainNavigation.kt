@@ -48,6 +48,9 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_backup_error_sign_in_request_error
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
@@ -85,6 +88,7 @@ import ru.alexeystarchikov.moneywallet.navigation.ResultEventBus
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.navigation.rememberAppListDetailSceneStrategy
 import ru.alexeystarchikov.moneywallet.navigation.rememberFlowScopeNavEntryDecorator
+import ru.alexeystarchikov.moneywallet.preferences.PREFERENCES_PANES
 import ru.alexeystarchikov.moneywallet.preferences.preferencesNavigation
 import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
@@ -156,6 +160,11 @@ fun MainNavigation(
             onGoBack()
     }
 
+    // Read synchronously, as the PIN flag in App, so the layout doesn't flip after the first frame
+    val listDetailFlow = koinInject<ListDetailExperimentAccessor>().enabledFlow
+    val listDetailEnabled by listDetailFlow
+        .collectAsState(initial = remember { runBlocking { listDetailFlow.first() } })
+
     CompositionLocalProvider(LocalResultEventBus provides resultEventBus) {
         Box(Modifier.fillMaxSize()) {
             NavDisplay(
@@ -165,7 +174,10 @@ fun MainNavigation(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberFlowScopeNavEntryDecorator(backStack)
                 ),
-                sceneStrategies = listOf(rememberAppListDetailSceneStrategy(), DialogSceneStrategy()),
+                sceneStrategies = listOf(
+                    rememberAppListDetailSceneStrategy(listDetailEnabled),
+                    DialogSceneStrategy()
+                ),
                 transitionSpec = {
                     fadeIn(tween(TRANSITION_MILLIS)) togetherWith fadeOut(tween(TRANSITION_MILLIS))
                 },
@@ -242,7 +254,8 @@ fun MainNavigation(
 
                     budgetsNavigation(navigator = navigator)
 
-                    entry<MainRoutes.AppAbout> {
+                    // A preferences section when opened from the preferences list
+                    entry<MainRoutes.AppAbout>(metadata = ListDetailPanes.detailPane(PREFERENCES_PANES)) {
                         val mainViewModel =
                             koinViewModel<MainViewModel>(viewModelStoreOwner = flowScopeOwner<MainRoutes.Main>())
                         val viewModel = koinViewModel<AppAboutViewModel>()

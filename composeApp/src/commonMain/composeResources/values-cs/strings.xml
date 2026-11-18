@@ -759,4 +759,10 @@ Or you can restore all data from server</string>
     <string name="app_update_text2">K dispozici je aktualizace %1$s</string>
     <string name="app_update_text3">Stáhnout instalační program aplikace?</string>
     <string name="app_update_download">Stáhnout</string>
+    <string name="prefs_app_list_detail">Dvoupanelové zobrazení (beta)</string>
+    <string name="prefs_app_list_detail_description">Na širokých obrazovkách se podrobnosti otevírají vedle seznamu</string>
+    <string name="list_detail_feedback_title">Jak se vám líbí dvoupanelové zobrazení?</string>
+    <string name="list_detail_feedback_text">Na širokých obrazovkách se podrobnosti nyní otevírají vedle seznamu. Můžete ho vypnout v Nastavení.</string>
+    <string name="list_detail_feedback_like">Líbí se mi</string>
+    <string name="list_detail_feedback_dislike">Nelíbí se mi</string>
 </resources>
