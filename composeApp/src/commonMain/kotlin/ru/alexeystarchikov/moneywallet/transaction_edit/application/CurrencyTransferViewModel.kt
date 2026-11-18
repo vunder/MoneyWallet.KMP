@@ -120,33 +120,13 @@ class CurrencyTransferViewModel(
     }
 
     fun updateRate(value: String) {
-        tryParseDouble(value)?.let { rate ->
+        parseRate(value)?.let { rate ->
             updateRate(rate, false)
         } ?: run {
             _uiState.update { it.copy(exchangeRateError = true) }
         }
     }
 
-    private fun tryParseDouble(value: String): Double? {
-        var v = value.removeSpaces()
-        var rate: Double?
-        try {
-            rate = v.toDouble()
-        } catch (_: NumberFormatException) {
-            v = v.replace(",", ".")
-            try {
-                rate = v.toDouble()
-            } catch (_: NumberFormatException) {
-                v = v.replace(".", ",")
-                rate = try {
-                    v.toDouble()
-                } catch (_: NumberFormatException) {
-                    null
-                }
-            }
-        }
-        return rate
-    }
 
     /**
      * Get rate value from the online currency exchange rate service
@@ -172,16 +152,16 @@ class CurrencyTransferViewModel(
                     if (rateInfo == null || rateInfo.code.isBlank()) {
                         _uiState.update { it.copy(refreshRateState = RefreshRateState.NoRate("Rate for $sourceCurrencyCode not found")) }
                     } else {
-                        updateRate(if (mRevertRate) 1.0 / rateInfo.rate else rateInfo.rate, true)
+                        updateRate(BigDecimal.fromDouble(if (mRevertRate) 1.0 / rateInfo.rate else rateInfo.rate), true)
                     }
                 }
         }
     }
 
-    private fun updateRate(rate: Double, raiseRate: Boolean) {
-        if (abs(rate - mExchangeRate!!.toDouble()) > 1e-6) {
-            mExchangeRate = BigDecimal.fromDouble(rate)
-            mExchangeRate = mExchangeRate!!.roundBy(destCurrencyDigits * 2)
+    private fun updateRate(rate: BigDecimal, raiseRate: Boolean) {
+        val rounded = rate.roundBy(destCurrencyDigits * 2)
+        if (rounded.compareTo(mExchangeRate!!) != 0) {
+            mExchangeRate = rounded
             _exchangeRateTextFlow.update {
                 platform.formatNumber(mExchangeRate!!.toDouble(), destCurrencyDigits * 2)
                     .trimEnd('0', platform.decimalSeparator.first())
@@ -278,4 +258,16 @@ class CurrencyTransferViewModel(
 
     private fun String.removeSpaces() =
         replace(Char(160).toString(), "").replace(" ", "")
+}
+
+/** The last `.` or `,` is the decimal separator; earlier ones must group digits by three. */
+internal fun parseRate(value: String): BigDecimal? {
+    val compact = value.filterNot { it.isWhitespace() || it == '\u00A0' || it == '\u202F' }
+    val decimalAt = compact.lastIndexOfAny(charArrayOf('.', ','))
+    val groups = (if (decimalAt >= 0) compact.take(decimalAt) else compact).split('.', ',')
+    if (groups.drop(1).any { it.length != 3 }) return null
+    val integer = groups.joinToString("")
+    val fraction = if (decimalAt >= 0) compact.drop(decimalAt + 1) else ""
+    if ((integer + fraction).let { it.isEmpty() || !it.all(Char::isDigit) }) return null
+    return BigDecimal.parseString("${integer.ifEmpty { "0" }}.${fraction.ifEmpty { "0" }}")
 }

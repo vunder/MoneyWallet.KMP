@@ -6,8 +6,8 @@ swapped separators, so "1,234.5" is rejected and rates lose precision.
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test: "1,234.5", "1 234,5", "1234.5", "0,0001234" parse to the exact decimal
-- [ ] Test: empty or garbage input is rejected without crashing
-- [ ] Rate is held as a decimal, not Double
+- [x] Test: "1,234.5", "1 234,5", "1234.5", "0,0001234" parse to the exact decimal
+- [x] Test: empty or garbage input is rejected without crashing
+- [x] Rate is held as a decimal, not Double
