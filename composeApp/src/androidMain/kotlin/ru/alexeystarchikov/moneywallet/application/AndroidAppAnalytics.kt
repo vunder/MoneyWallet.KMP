@@ -7,7 +7,7 @@ import sh.measure.android.attributes.StringAttr
 import sh.measure.android.tracing.SpanStatus
 
 class AndroidAppAnalytics : AppAnalytics {
-    override fun trackScreen(name: String, properties: Map<String, String>) {
+    override fun trackScreen(name: String, properties: Map<String, String>) =
         Measure.trackScreenView(
             screenName = name,
             attributes = properties.map {
@@ -19,10 +19,22 @@ class AndroidAppAnalytics : AppAnalytics {
                 )
             }.toMap()
         )
-    }
 
     override fun startSpan(name: String): TraceSpan =
         AndroidSpan(Measure.startSpan(name, Measure.getCurrentTime()))
+
+    override fun trackEvent(name: String, properties: Map<String, String>) =
+        Measure.trackEvent(
+            name = name,
+            attributes = properties.map {
+                it.key to StringAttr(
+                    it.value.substring(
+                        0,
+                        it.value.length.coerceAtMost(254)
+                    )
+                )
+            }.toMap()
+        )
 }
 
 private class AndroidSpan(val s: sh.measure.android.tracing.Span) : TraceSpan {

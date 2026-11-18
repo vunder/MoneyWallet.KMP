@@ -27,6 +27,14 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_db_update_message
 import moneywallet.composeapp.generated.resources.notifications_db_update_title
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.window.core.layout.WindowSizeClass
+import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
+import moneywallet.composeapp.generated.resources.list_detail_feedback_title
+import moneywallet.composeapp.generated.resources.list_detail_feedback_text
+import moneywallet.composeapp.generated.resources.list_detail_feedback_like
+import moneywallet.composeapp.generated.resources.list_detail_feedback_dislike
 import org.koin.compose.koinInject
 import org.koin.mp.KoinPlatform
 import ru.alexeystarchikov.moneywallet.application.ApplicationAppearanceViewModel
@@ -171,6 +179,8 @@ fun App() {
 
         val mainVM = koinInject<MainViewModel>()
         val appAnalytics = koinInject<AppAnalytics>()
+        val listDetailExperiment = koinInject<ListDetailExperimentAccessor>()
+        val listDetailEnabled by listDetailExperiment.enabledFlow.collectAsState(initial = false)
         LaunchedEffect(backStack) {
             topEntries(backStack).collect {
                 snackbarHostState.currentSnackbarData?.dismiss()
@@ -181,8 +191,29 @@ fun App() {
                 Log.d("", "main-navigation=${screen.route} | $argumentsValues")
                 appAnalytics.trackScreen(
                     name = screen.route.replace(BuildKonfig.APPLICATION_ID, "").trim('.'),
-                    properties = screen.arguments
+                    properties = screen.arguments +
+                        (LIST_DETAIL_EXPERIMENT to if (listDetailEnabled) "on" else "off")
                 )
+            }
+        }
+
+        val isWideWindow = currentWindowAdaptiveInfoV2().windowSizeClass
+            .isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_EXPANDED_LOWER_BOUND)
+        var showListDetailFeedback by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            showListDetailFeedback = listDetailExperiment.registerSessionAndCheckFeedback()
+        }
+        if (showListDetailFeedback && isWideWindow) {
+            ListDetailFeedbackDialog { vote ->
+                showListDetailFeedback = false
+                vote?.let {
+                    // shortcut: AppAnalytics has no custom events, so the vote is a screen view; add trackEvent if more events appear
+                    appAnalytics.trackEvent(
+                        LIST_DETAIL_FEEDBACK,
+                        mapOf(LIST_DETAIL_EXPERIMENT to it)
+                    )
+                    CoroutineScope(Dispatchers.IO).launch { listDetailExperiment.setFeedbackAsked() }
+                }
             }
         }
 
@@ -217,6 +248,30 @@ fun App() {
             )
         }
     }
+}
+
+private const val LIST_DETAIL_EXPERIMENT = "exp_list_detail"
+private const val LIST_DETAIL_FEEDBACK = "feedback.list_detail"
+
+/** Asks once whether the two-pane layout works; [onResult] gets "up", "down" or null if dismissed. */
+@Composable
+private fun ListDetailFeedbackDialog(onResult: (String?) -> Unit) {
+    AlertDialog(
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        onDismissRequest = { onResult(null) },
+        title = { Text(stringResource(Res.string.list_detail_feedback_title)) },
+        text = { Text(stringResource(Res.string.list_detail_feedback_text)) },
+        confirmButton = {
+            TextButton(onClick = { onResult("up") }) {
+                Text(stringResource(Res.string.list_detail_feedback_like))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { onResult("down") }) {
+                Text(stringResource(Res.string.list_detail_feedback_dislike))
+            }
+        }
+    )
 }
 
 @Composable
