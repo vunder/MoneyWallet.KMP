@@ -10,9 +10,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -36,6 +36,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
+import ru.alexeystarchikov.moneywallet.navigation.ListDetailPanes
 import ru.alexeystarchikov.moneywallet.navigation.ResultEffect
 import ru.alexeystarchikov.moneywallet.navigation.ResultKeys
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwnerOrNull
@@ -52,17 +53,22 @@ import ru.alexeystarchikov.moneywallet.reports.presentation.ReportCreationMenu
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportSettingsScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportTransactionsScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewPhoneScreen
-import ru.alexeystarchikov.moneywallet.reports.presentation.ReportViewTabletScreen
 import ru.alexeystarchikov.moneywallet.reports.presentation.ReportsScreen
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
+
+/** List-detail scene key of the reports list, a report and its settings or transactions */
+private const val REPORTS_PANES = "reports"
 
 fun EntryProviderScope<NavKey>.reportsNavigation(
     navigator: AppNavigator,
     onOpenTransaction: (Uuid) -> Unit
 ) {
-    entry<ReportRoutes.ReportsListScreen> {
+    entry<ReportRoutes.ReportsListScreen>(
+        metadata = ListDetailPanes.listPane(REPORTS_PANES) {
+            Surface(Modifier.fillMaxSize()) {}
+        }
+    ) {
         val viewModel = koinViewModel<ReportsViewModel>()
         var isReordering by remember { mutableStateOf(false) }
 
@@ -92,11 +98,13 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
                 reports = reports,
                 onDeleteReport = { viewModel.deleteCustomReport(it) },
                 onSelectReport = { reportPresenter ->
+                    // On wide windows a picked report replaces the open one; on phones the list is on top anyway
                     navigator.navigate(
                         ReportRoutes.ReportScreen(
                             reportPresenter.reportType.name,
                             reportPresenter.configName ?: ""
-                        )
+                        ),
+                        popUpTo = ReportRoutes.ReportsListScreen::class
                     )
                 }
             )
@@ -116,7 +124,7 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
         }
     }
 
-    entry<ReportRoutes.ReportScreen> { args ->
+    entry<ReportRoutes.ReportScreen>(metadata = ListDetailPanes.detailPane(REPORTS_PANES)) { args ->
         // Selecting report from widget
         val reportDetailsViewModel = koinViewModel<ReportDetailsViewModel>()
 
@@ -129,45 +137,31 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
 //            }
 //        }
 
-        val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-        val deviceConfiguration = DeviceConfiguration.fromWindowSizeClass(windowSizeClass)
-        if (deviceConfiguration == DeviceConfiguration.TABLET_LANDSCAPE || deviceConfiguration == DeviceConfiguration.DESKTOP) {
-            val reportsViewModel =
-                koinViewModel<ReportsViewModel>(
-                    viewModelStoreOwner = flowScopeOwnerOrNull<ReportRoutes.ReportsListScreen>() ?: checkNotNull(LocalViewModelStoreOwner.current)
+        // On wide windows settings and transactions replace each other next to the report;
+        // on phones the report is on top anyway
+        ReportViewPhoneScreen(
+            reportViewModel = reportDetailsViewModel,
+            onReportSettings = {
+                navigator.navigate(
+                    ReportRoutes.ReportSettingsScreen(args.reportType, args.configName),
+                    popUpTo = ReportRoutes.ReportScreen::class
                 )
-
-            ReportViewTabletScreen(
-                reportsViewModel = reportsViewModel,
-                reportViewModel = reportDetailsViewModel,
-                onTransactionClick = {
-                    onOpenTransaction(it)
-                },
-                onGoBack = { navigator.navigateUp() }
-            )
-        } else {
-            ReportViewPhoneScreen(
-                reportViewModel = reportDetailsViewModel,
-                onReportSettings = {
-                    navigator.navigate(
-                        ReportRoutes.ReportSettingsScreen(args.reportType, args.configName)
-                    )
-                },
-                onReportTransactions = {
-                    navigator.navigate(
-                        ReportRoutes.ReportTransactionsScreen(
-                            args.reportType,
-                            args.configName,
-                            it.asString()
-                        )
-                    )
-                },
-                onGoBack = { navigator.navigateUp() }
-            )
-        }
+            },
+            onReportTransactions = {
+                navigator.navigate(
+                    ReportRoutes.ReportTransactionsScreen(
+                        args.reportType,
+                        args.configName,
+                        it.asString()
+                    ),
+                    popUpTo = ReportRoutes.ReportScreen::class
+                )
+            },
+            onGoBack = { navigator.navigateUp() }
+        )
     }
 
-    entry<ReportRoutes.ReportTransactionsScreen> {
+    entry<ReportRoutes.ReportTransactionsScreen>(metadata = ListDetailPanes.extraPane(REPORTS_PANES)) {
         val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>() ?: checkNotNull(LocalViewModelStoreOwner.current)
 
         val reportDetailsViewModel =
@@ -227,7 +221,7 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
         }
     }
 
-    entry<ReportRoutes.ReportSettingsScreen> { args ->
+    entry<ReportRoutes.ReportSettingsScreen>(metadata = ListDetailPanes.extraPane(REPORTS_PANES)) { args ->
         val entry = flowScopeOwnerOrNull<ReportRoutes.ReportScreen>()
             ?: checkNotNull(LocalViewModelStoreOwner.current)
         val reportDetailsViewModel =
