@@ -69,6 +69,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.toggle
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountDetailsBottomSheet
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountSharedModifiers
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
@@ -119,7 +120,7 @@ fun AccountDetailsScreen(
     onSetupInterest: (Uuid, Int?, Int?, Int?) -> Unit,
     onEdit: (Uuid) -> Unit,
     onDelete: (Uuid, String) -> Unit,
-    titleModifier: Modifier = Modifier
+    sharedModifiers: AccountSharedModifiers = AccountSharedModifiers.None
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     var selectedState by remember { mutableStateOf(emptySet<Uuid>()) }
@@ -205,13 +206,13 @@ fun AccountDetailsScreen(
 //                                            100,
 //                                            100
 //                                        ),
-                                        modifier = Modifier.size(40.dp),
+                                        modifier = sharedModifiers.icon.size(40.dp),
                                         contentDescription = null
                                     )
                                 } else {
                                     DrawableResource(
                                         drawableRes = account.type.getImageResource(),
-                                        modifier = Modifier.size(40.dp),
+                                        modifier = sharedModifiers.icon.size(40.dp),
                                         tint = MaterialTheme.colorScheme.onSurface
                                     )
                                 }
@@ -222,7 +223,7 @@ fun AccountDetailsScreen(
                                     horizontalAlignment = Alignment.Start
                                 ) {
                                     Text(
-                                        modifier = titleModifier,
+                                        modifier = sharedModifiers.name,
                                         text = account.name,
                                         maxLines = 1,
                                         softWrap = false,
@@ -230,6 +231,7 @@ fun AccountDetailsScreen(
                                         style = MaterialTheme.typography.titleLarge
                                     )
                                     Text(
+                                        modifier = sharedModifiers.balance,
                                         text = account.balance.text,
                                         style = MaterialTheme.typography.bodyMedium
                                     )

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
@@ -13,23 +12,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_balance_caption
 import moneywallet.composeapp.generated.resources.account_edit_state_closed
-import moneywallet.composeapp.generated.resources.account_type_bankaccount
-import moneywallet.composeapp.generated.resources.account_type_cash
-import moneywallet.composeapp.generated.resources.account_type_credit
-import moneywallet.composeapp.generated.resources.account_type_creditcard
-import moneywallet.composeapp.generated.resources.account_type_debitcard
-import moneywallet.composeapp.generated.resources.account_type_deposit
-import moneywallet.composeapp.generated.resources.account_type_investments
-import moneywallet.composeapp.generated.resources.account_type_loan
-import moneywallet.composeapp.generated.resources.account_type_other
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.tooling.preview.Preview
 import ru.alexeystarchikov.moneywallet.accounts.presentation.getAccountTypeText
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
@@ -40,13 +30,30 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.uuid.Uuid
 
-/** Shared element key of an account name, animated from the accounts list to account details */
-data class AccountTitleSharedKey(val accountId: Uuid)
+/** Account elements animated from the accounts list to account details */
+private enum class AccountSharedElement { Name, Icon, Balance }
 
-/** Animates the name of the account [accountId] between the accounts list and account details */
+/** Shared element key of an account element, animated from the accounts list to account details */
+private data class AccountSharedKey(val accountId: Uuid, val element: AccountSharedElement)
+
+/** Modifiers of the account name, icon and balance, animated between the accounts list and account details */
+class AccountSharedModifiers(
+    val name: Modifier = Modifier,
+    val icon: Modifier = Modifier,
+    val balance: Modifier = Modifier
+) {
+    companion object {
+        val None = AccountSharedModifiers()
+    }
+}
+
+/** Animates the name, icon and balance of the account [accountId] between the accounts list and account details */
 @Composable
-fun Modifier.sharedAccountTitle(accountId: Uuid): Modifier =
-    sharedNavBounds(AccountTitleSharedKey(accountId))
+fun accountSharedModifiers(accountId: Uuid) = AccountSharedModifiers(
+    name = Modifier.sharedNavBounds(AccountSharedKey(accountId, AccountSharedElement.Name)),
+    icon = Modifier.sharedNavBounds(AccountSharedKey(accountId, AccountSharedElement.Icon)),
+    balance = Modifier.sharedNavBounds(AccountSharedKey(accountId, AccountSharedElement.Balance))
+)
 
 @Composable
 fun AccountListItem(
@@ -54,7 +61,7 @@ fun AccountListItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    nameModifier: Modifier = Modifier
+    sharedModifiers: AccountSharedModifiers = AccountSharedModifiers.None
 ) {
     Row(
         modifier = Modifier
@@ -62,13 +69,13 @@ fun AccountListItem(
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AccountImage(item)
+        AccountImage(item, modifier = sharedModifiers.icon)
 
         Spacer(Modifier.size(8.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                modifier = nameModifier,
+                modifier = sharedModifiers.name,
                 text = item.name,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)
             )
@@ -98,7 +105,7 @@ fun AccountListItem(
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp)
                 )
                 Spacer(Modifier.size(8.dp))
-                AccountBalanceComponent(item.balance)
+                AccountBalanceComponent(item.balance, sharedModifiers.balance)
             }
         }
     }

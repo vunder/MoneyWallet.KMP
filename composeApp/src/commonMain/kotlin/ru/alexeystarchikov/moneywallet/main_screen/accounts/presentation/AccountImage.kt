@@ -14,7 +14,7 @@ import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 
 @Composable
-fun AccountImage(item: AccountUiModel, dbSize: Int = 64) {
+fun AccountImage(item: AccountUiModel, modifier: Modifier = Modifier, dbSize: Int = 64) {
     if (item.image?.isNotEmpty() == true) {
 //        val bitmap = try {
 //            decodeSampledBitmapFromResource(item.image!!, 100, 100)
@@ -28,14 +28,14 @@ fun AccountImage(item: AccountUiModel, dbSize: Int = 64) {
 //        }
         val bitmap = item.image!!.toImageBitmap()
         Image(
-            modifier = Modifier.size(dbSize.dp),
+            modifier = modifier.size(dbSize.dp),
             bitmap = bitmap,
             contentScale = ContentScale.Fit,
             contentDescription = null
         )
     } else {
         Image(
-            modifier = Modifier.size(dbSize.dp),
+            modifier = modifier.size(dbSize.dp),
             painter = painterResource(item.type.getImageResource()),
             contentScale = ContentScale.Fit,
             contentDescription = null,

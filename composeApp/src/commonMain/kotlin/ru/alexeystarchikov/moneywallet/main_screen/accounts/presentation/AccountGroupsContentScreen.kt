@@ -129,7 +129,7 @@ fun AccountGroupsContentScreen(
                         item = it,
                         onClick = clickHandler,
                         onLongClick = longClickHandler,
-                        nameModifier = Modifier.sharedAccountTitle(it.id)
+                        sharedModifiers = accountSharedModifiers(it.id)
                     )
                 }
             }

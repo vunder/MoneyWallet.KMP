@@ -36,7 +36,7 @@ fun LoanListItem(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
-    nameModifier: Modifier = Modifier
+    sharedModifiers: AccountSharedModifiers = AccountSharedModifiers.None
 ) {
     Row(
         modifier = Modifier
@@ -44,13 +44,13 @@ fun LoanListItem(
             .then(modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        AccountImage(item)
+        AccountImage(item, modifier = sharedModifiers.icon)
 
         Spacer(Modifier.size(8.dp))
 
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                modifier = nameModifier,
+                modifier = sharedModifiers.name,
                 text = item.name,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 16.sp)
             )
@@ -87,7 +87,7 @@ fun LoanListItem(
                 )
                 if (item.owe != null) {
                     Spacer(Modifier.size(8.dp))
-                    AccountBalanceComponent(item.balance)
+                    AccountBalanceComponent(item.balance, sharedModifiers.balance)
                 }
             }
         }

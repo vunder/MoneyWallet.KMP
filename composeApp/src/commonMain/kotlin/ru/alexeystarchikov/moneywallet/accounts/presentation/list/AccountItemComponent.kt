@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountListItem
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.AccountSharedModifiers
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.CreditCardListItem
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DebitCardListItem
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.LoanListItem
@@ -14,7 +15,7 @@ fun AccountItemComponent(
     item: AccountUiModel,
     onClick: () -> Unit = {},
     onLongClick: () -> Unit = {},
-    nameModifier: Modifier = Modifier
+    sharedModifiers: AccountSharedModifiers = AccountSharedModifiers.None
 ) {
     when (item) {
         is AccountUiModel.CreditCardAccountUiModel ->
@@ -23,7 +24,7 @@ fun AccountItemComponent(
                 item = item,
                 onClick = onClick,
                 onLongClick = onLongClick,
-                nameModifier = nameModifier
+                sharedModifiers = sharedModifiers
             )
 
         is AccountUiModel.DebitCardAccountUiModel ->
@@ -32,7 +33,7 @@ fun AccountItemComponent(
                 item = item,
                 onClick = onClick,
                 onLongClick = onLongClick,
-                nameModifier = nameModifier
+                sharedModifiers = sharedModifiers
             )
 
         is AccountUiModel.LoanAccountUiModel ->
@@ -41,7 +42,7 @@ fun AccountItemComponent(
                 item = item,
                 onClick = onClick,
                 onLongClick = onLongClick,
-                nameModifier = nameModifier
+                sharedModifiers = sharedModifiers
             )
 
         else ->
@@ -50,7 +51,7 @@ fun AccountItemComponent(
                 item = item,
                 onClick = onClick,
                 onLongClick = onLongClick,
-                nameModifier = nameModifier
+                sharedModifiers = sharedModifiers
             )
     }
 }
