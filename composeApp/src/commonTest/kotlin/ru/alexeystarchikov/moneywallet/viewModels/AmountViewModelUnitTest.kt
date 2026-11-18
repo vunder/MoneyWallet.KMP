@@ -732,4 +732,18 @@ class AmountViewModelUnitTest {
         sut.inputNumber("0")
         assertEquals("1.0", sut.currentNumber.first())
     }
+
+    @Test
+    fun `setup keeps amounts above Int range`() {
+        sut.setup(BigDecimal.parseString("3000000000"), 0, false)
+        assertEquals(0, BigDecimal.parseString("3000000000").compareTo(sut.getCurrentNumber()))
+    }
+
+    @Test
+    fun `setup keeps leading zero in decimal part`() = runTest {
+        sut.setup(BigDecimal.parseString("1.05"), 2, false)
+        assertEquals(0, BigDecimal.parseString("1.05").compareTo(sut.getCurrentNumber()))
+        sut.back()
+        assertEquals("1.0", sut.currentNumber.first())
+    }
 }

@@ -15,9 +15,6 @@ import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.format
 import kotlin.math.absoluteValue
 import kotlin.math.max
-import kotlin.math.pow
-import kotlin.math.roundToInt
-import kotlin.math.truncate
 
 class AmountViewModel(
     private val savedStateHandle: SavedStateHandle
@@ -107,32 +104,15 @@ class AmountViewModel(
                 )
             )
         } else {
-            val doubleAmount = amount.abs().toDouble()
-            val truncatedAmount = truncate(doubleAmount)
-            val difference = (doubleAmount - truncatedAmount).absoluteValue
-            val amountSignFactor = if (amount.isNegative) -1 else 1
-            if (difference > 10.0.pow(-precision.coerceAtLeast(2))) {
-                // Has decimal part
-//                val decimalPart = truncate(difference * 10.0.pow(precision)).toInt()
-                val decimalPart = (difference * 10.0.pow(precision)).roundToInt()
-                setCurrentNumber(
-                    BigDecimal.fromDouble(
-                        (truncatedAmount + decimalPart * 10.0.pow(-precision)) * amountSignFactor,
-                        DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, precision.toLong())
-                    )
-                )
-                fraction = decimalPart.toString().length
-            } else {
-                // No decimal part, integer value
-                setCurrentNumber(
-                    BigDecimal.fromInt(
-                        truncatedAmount.toInt() * amountSignFactor,
-                        DecimalMode(30, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO, 0)
-                    )
-                )
-                fraction = 0
-            }
-            setDigits(truncatedAmount.toInt().toString().length + fraction)
+            // Digits beyond the currency precision are dropped, not rounded.
+            val truncated = amount.roundToDigitPositionAfterDecimalPoint(
+                precision.toLong(),
+                RoundingMode.TOWARDS_ZERO
+            )
+            val integerPart = truncated.abs().toBigInteger()
+            fraction = if (truncated.abs() > BigDecimal.fromBigInteger(integerPart)) precision else 0
+            setCurrentNumber(truncated.scale(fraction.toLong()))
+            setDigits(integerPart.toString().length + fraction)
         }
 
         setHasDecimalSeparator(fraction > 0)
