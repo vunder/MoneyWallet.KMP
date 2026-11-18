@@ -5,9 +5,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-class ParseRateUnitTest {
+class ParseDecimalUnitTest {
     private fun assertParses(expected: String, input: String) =
-        assertEquals(0, BigDecimal.parseString(expected).compareTo(parseRate(input)!!), "input: $input")
+        assertEquals(0, BigDecimal.parseString(expected).compareTo(parseDecimal(input)!!), "input: $input")
 
     @Test
     fun `parses both decimal separators and drops grouping`() {
@@ -26,10 +26,10 @@ class ParseRateUnitTest {
 
     @Test
     fun `rejects empty and garbage`() {
-        assertNull(parseRate(""))
-        assertNull(parseRate("  "))
-        assertNull(parseRate("abc"))
-        assertNull(parseRate("1.2.x"))
-        assertNull(parseRate("4,1.1"))
+        assertNull(parseDecimal(""))
+        assertNull(parseDecimal("  "))
+        assertNull(parseDecimal("abc"))
+        assertNull(parseDecimal("1.2.x"))
+        assertNull(parseDecimal("4,1.1"))
     }
 }

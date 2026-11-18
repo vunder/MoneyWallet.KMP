@@ -9,9 +9,9 @@ from them.
 
 **Blocked by:** None (issue 06 is done; its `parseRate` is the parser to reuse)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test: typing "1,234.5" and "1 234,5" sets the destination amount to exactly 1234.5
-- [ ] Test: "4,1.1", "abc" and empty input set the amount error and leave the amount unchanged
-- [ ] The amount field and the rate field share one parser; the old copy and the private `removeSpaces` helper are gone if nothing else uses them
-- [ ] The typed amount is compared and stored as a decimal, not Double
+- [x] Test: typing "1,234.5" and "1 234,5" sets the destination amount to exactly 1234.5
+- [x] Test: "4,1.1", "abc" and empty input set the amount error and leave the amount unchanged
+- [x] The amount field and the rate field share one parser; the old copy and the private `removeSpaces` helper are gone if nothing else uses them
+- [x] The typed amount is compared and stored as a decimal, not Double

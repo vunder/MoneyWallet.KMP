@@ -22,7 +22,6 @@ import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.CurrencyTransferUiState
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.RefreshRateState
-import kotlin.math.abs
 import kotlin.uuid.Uuid
 
 class CurrencyTransferViewModel(
@@ -120,7 +119,7 @@ class CurrencyTransferViewModel(
     }
 
     fun updateRate(value: String) {
-        parseRate(value)?.let { rate ->
+        parseDecimal(value)?.let { rate ->
             updateRate(rate, false)
         } ?: run {
             _uiState.update { it.copy(exchangeRateError = true) }
@@ -199,35 +198,17 @@ class CurrencyTransferViewModel(
     }
 
     fun updateAmount(value: String) {
-        var v = value.removeSpaces()
-        var amount: Double
-        try {
-            amount = v.toDouble()
-        } catch (_: NumberFormatException) {
-            v = v.replace(",", ".")
-            try {
-                amount = v.toDouble()
-            } catch (_: NumberFormatException) {
-                v = v.replace(".", ",")
-                amount = try {
-                    v.toDouble()
-                } catch (_: NumberFormatException) {
-//                    _destAmountFlow.value.toDouble()
-                    _uiState.update {
-                        it.copy(amountError = true)
-                    }
-                    return
-                }
-            }
+        val amount = parseDecimal(value) ?: run {
+            _uiState.update { it.copy(amountError = true) }
+            return
         }
 
         var destAmount = _destAmountFlow.value
-        if (abs(amount - destAmount.abs().toDouble()) > 1e-6) {
-            destAmount = BigDecimal.fromDouble(amount)
+        if (amount.compareTo(destAmount.abs()) != 0) {
+            destAmount = amount
             if (mSourceAmount!! < BigDecimal.ZERO) {
                 destAmount = destAmount.negate()
             }
-            //            mDestAmountText.postValue(String.format(Locale.getDefault(), "%." + mDestCurrency.getDigits() +"f", mDestAmount.abs().floatValue()));
             _destAmountFlow.update { destAmount }
             mExchangeRate =
                 if (mRevertRate)
@@ -255,13 +236,10 @@ class CurrencyTransferViewModel(
     val destAmount = _destAmountFlow.asStateFlow()
 
     val uiState = _uiState.asStateFlow()
-
-    private fun String.removeSpaces() =
-        replace(Char(160).toString(), "").replace(" ", "")
 }
 
 /** The last `.` or `,` is the decimal separator; earlier ones must group digits by three. */
-internal fun parseRate(value: String): BigDecimal? {
+internal fun parseDecimal(value: String): BigDecimal? {
     val compact = value.filterNot { it.isWhitespace() || it == '\u00A0' || it == '\u202F' }
     val decimalAt = compact.lastIndexOfAny(charArrayOf('.', ','))
     val groups = (if (decimalAt >= 0) compact.take(decimalAt) else compact).split('.', ',')

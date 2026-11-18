@@ -400,4 +400,49 @@ class CurrencyTransferViewModelUnitTest {
                 )
             )
         }
+
+    @Test
+    fun `updateAmount parses grouped amounts with either decimal separator`() = runTest {
+        sut.init(
+            sourceAmount = BigDecimal.fromDouble(3.0, DecimalMode.US_CURRENCY),
+            emptyGuid(),
+            emptyGuid(),
+            destAmount = BigDecimal.ONE
+        ).join()
+
+        for (input in listOf("1,234.5", "1 234,5")) {
+            sut.updateAmount(input)
+            assertEquals(0, BigDecimal.parseString("1234.5").compareTo(sut.destAmount.value), input)
+            assertFalse(sut.uiState.first().amountError, input)
+        }
+    }
+
+    @Test
+    fun `updateAmount keeps all typed digits`() = runTest {
+        sut.init(
+            sourceAmount = BigDecimal.fromDouble(3.0, DecimalMode.US_CURRENCY),
+            emptyGuid(),
+            emptyGuid(),
+            destAmount = BigDecimal.ONE
+        ).join()
+
+        sut.updateAmount("12345678901234567.89")
+
+        assertEquals(0, BigDecimal.parseString("12345678901234567.89").compareTo(sut.destAmount.value))
+    }
+
+    @Test
+    fun `updateAmount with garbage keeps amount and sets error`() = runTest {
+        sut.init(
+            sourceAmount = BigDecimal.fromDouble(3.0, DecimalMode.US_CURRENCY),
+            emptyGuid(),
+            emptyGuid(),
+            destAmount = BigDecimal.ONE
+        ).join()
+
+        sut.updateAmount("abc")
+
+        assertTrue(sut.uiState.first().amountError)
+        assertEquals(0, BigDecimal.ONE.compareTo(sut.destAmount.value))
+    }
 }
