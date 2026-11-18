@@ -47,23 +47,25 @@ object ListDetailPanes {
 
 /**
  * Material list-detail scenes for entries marked with [ListDetailPanes]. On narrow windows it
- * yields to the next strategy, so phones keep one entry per screen.
+ * yields to the next strategy, so phones keep one entry per screen. When [enabled] is false it
+ * always yields, so every window shows one entry per screen.
  */
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
-fun <T : Any> rememberAppListDetailSceneStrategy(): SceneStrategy<T> {
+fun <T : Any> rememberAppListDetailSceneStrategy(enabled: Boolean = true): SceneStrategy<T> {
     // System back pops one entry at a time, as on phones
     val strategy = rememberListDetailSceneStrategy<T>(
         backNavigationBehavior = BackNavigationBehavior.PopUntilContentChange
     )
-    return remember(strategy) { ListPaneRequiredSceneStrategy(strategy) }
+    return remember(strategy, enabled) { ListPaneRequiredSceneStrategy(strategy, enabled) }
 }
 
 private class ListPaneRequiredSceneStrategy<T : Any>(
-    private val strategy: SceneStrategy<T>
+    private val strategy: SceneStrategy<T>,
+    private val enabled: Boolean
 ) : SceneStrategy<T> {
     override fun SceneStrategyScope<T>.calculateScene(entries: List<NavEntry<T>>): Scene<T>? =
-        if (ListDetailPanes.hasListPane(entries.map { it.metadata }))
+        if (enabled && ListDetailPanes.hasListPane(entries.map { it.metadata }))
             with(strategy) { calculateScene(entries) }
         else
             null

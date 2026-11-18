@@ -29,6 +29,7 @@ import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImp
 import ru.alexeystarchikov.moneywallet.application.ScanQrCodeViewModel
 import ru.alexeystarchikov.moneywallet.application.ScheduleOverdueCalculatorImpl
 import ru.alexeystarchikov.moneywallet.application.SecurityPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.ListDetailExperimentAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.StringResourceProviderImpl
 import ru.alexeystarchikov.moneywallet.application.SynchronizationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
@@ -57,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdueCalculator
 import ru.alexeystarchikov.moneywallet.domain.SecurityPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import ru.alexeystarchikov.moneywallet.domain.StringResourceProvider
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -152,6 +154,7 @@ val sharedModule = module {
         .bind<DatabasePreferenceAccessor>()
         .bind<PreferenceBackupRestore>()
     singleOf(::SecurityPreferenceAccessorImpl).bind<SecurityPreferenceAccessor>()
+    single<ListDetailExperimentAccessor> { ListDetailExperimentAccessorImpl(get()) }
     singleOf(::DashboardTotalsAccessorFactoryImpl).bind<DashboardTotalsAccessorFactory>()
     singleOf(::DashboardTotalsStorageImpl).bind<DashboardTotalsStorage>()
 //    singleOf(::WidgetHelperImpl).bind<WidgetHelper>()

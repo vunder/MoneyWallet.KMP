@@ -48,6 +48,9 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.notifications_backup_error_sign_in_request_error
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
@@ -152,6 +155,11 @@ fun MainNavigation(
             onGoBack()
     }
 
+    // Read synchronously, as the PIN flag in App, so the layout doesn't flip after the first frame
+    val listDetailFlow = koinInject<ListDetailExperimentAccessor>().enabledFlow
+    val listDetailEnabled by listDetailFlow
+        .collectAsState(initial = remember { runBlocking { listDetailFlow.first() } })
+
     CompositionLocalProvider(LocalResultEventBus provides resultEventBus) {
         Box(Modifier.fillMaxSize()) {
             NavDisplay(
@@ -161,7 +169,10 @@ fun MainNavigation(
                     rememberSaveableStateHolderNavEntryDecorator(),
                     rememberFlowScopeNavEntryDecorator(backStack)
                 ),
-                sceneStrategies = listOf(rememberAppListDetailSceneStrategy(), DialogSceneStrategy()),
+                sceneStrategies = listOf(
+                    rememberAppListDetailSceneStrategy(listDetailEnabled),
+                    DialogSceneStrategy()
+                ),
                 transitionSpec = {
                     fadeIn(tween(TRANSITION_MILLIS)) togetherWith fadeOut(tween(TRANSITION_MILLIS))
                 },
