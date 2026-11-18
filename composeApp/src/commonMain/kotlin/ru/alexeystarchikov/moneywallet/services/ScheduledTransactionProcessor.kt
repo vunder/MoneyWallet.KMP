@@ -4,7 +4,6 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
@@ -54,6 +53,7 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
@@ -347,7 +347,7 @@ class ScheduledTransactionProcessor(
         return false
     }
 
-    private fun isTimeForScheduledNotification(
+    internal fun isTimeForScheduledNotification(
         expired: Int,
         execute: Int,
         today: Int,
@@ -358,9 +358,9 @@ class ScheduledTransactionProcessor(
         if (expired + execute + today < 0 || currentHour < 7 || currentHour > 21)
             return false
 
-        val anHourAhead = lastRunDateTime.time.apply { LocalTime((hour + 1) % 24, minute, second) }
+        val anHourAhead = lastRunDateTime.toInstant(TimeZone.UTC).plus(1.hours).toLocalDateTime(TimeZone.UTC)
         if (lastRunDateTime != minDateTime
-            && anHourAhead > currentDateTime.time
+            && anHourAhead > currentDateTime
             && isTheBestForScheduledNotification(expired, execute, today, lastRunDateTime)
         ) {
             //Last time there was notification
@@ -371,7 +371,7 @@ class ScheduledTransactionProcessor(
         } else if (lastRunDateTime != minDateTime
             && isNecessaryForScheduledNotification(expired, execute, today, currentDateTime)
             && isNecessaryForScheduledNotification(expired, execute, today, lastRunDateTime)
-            && anHourAhead > currentDateTime.time
+            && anHourAhead > currentDateTime
         ) //No execution last time, no execution right now, but both times are around necessary hour value
         {
             return true

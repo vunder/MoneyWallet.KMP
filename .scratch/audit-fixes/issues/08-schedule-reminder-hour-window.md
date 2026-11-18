@@ -11,8 +11,8 @@ inside the same best-time window. The check also compares only time of day, igno
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** done
 
-- [ ] Test: last run 30 minutes ago inside the best-time window, with a reminder sent then → no new reminder
-- [ ] Test: last run more than an hour ago → reminder allowed as before
-- [ ] The window compares full date-times (last run + 1 hour vs now), not time of day only
+- [x] Test: last run 30 minutes ago inside the best-time window, with a reminder sent then → no new reminder
+- [x] Test: last run more than an hour ago → reminder allowed as before
+- [x] The window compares full date-times (last run + 1 hour vs now), not time of day only
