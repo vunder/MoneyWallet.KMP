@@ -4,7 +4,7 @@
 
 **Blocked by:** None — can start immediately (independent of 01).
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] No string-route destinations remain in `TransactionsNavigation.kt`
 - [x] `getBackStackEntry(...)` calls use the typed route class

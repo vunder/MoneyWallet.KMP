@@ -23,7 +23,7 @@ TDD: write the unit tests for the eventual list-based implementation now (a `Fak
 
 **Blocked by:** 01, 02, 03.
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] No `NavController`/`NavHostController`/`NavBackStackEntry` types outside `MainNavigation.kt` and the per-module graph builder files
 - [x] Analytics still reports a screen event on every navigation, and the name mapping is documented

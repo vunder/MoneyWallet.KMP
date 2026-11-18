@@ -23,17 +23,18 @@ interface AppNavigator {
 }
 
 /**
- * [AppNavigator] over a plain back stack list, e.g. a Navigation 3 `NavBackStack`.
- * The last route is never popped.
+ * [AppNavigator] over a plain back stack list, e.g. a Navigation 3 `NavBackStack<NavKey>`.
+ * Routes must be of the list's element type [T]. The last route is never popped.
  */
-class BackStackNavigator(private val backStack: MutableList<Any>) : AppNavigator {
+class BackStackNavigator<T : Any>(private val backStack: MutableList<T>) : AppNavigator {
+    @Suppress("UNCHECKED_CAST")
     override fun navigate(route: Any) {
-        backStack.add(route)
+        backStack.add(route as T)
     }
 
     override fun navigate(route: Any, popUpTo: KClass<*>, inclusive: Boolean) {
         popBackStack(popUpTo, inclusive)
-        backStack.add(route)
+        navigate(route)
     }
 
     override fun navigateUp(): Boolean = popBackStack()

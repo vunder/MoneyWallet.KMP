@@ -163,6 +163,46 @@ class DeepLinkParserTest {
     }
 
     @Test
+    fun `initial back stack without deep link is the main screen`() {
+        assertEquals(listOf(MainRoutes.Main()), DeepLinkParser.initialBackStack(null))
+        assertEquals(listOf(MainRoutes.Main()), DeepLinkParser.initialBackStack("SCAN_QR_CODE"))
+    }
+
+    @Test
+    fun `initial back stack puts the deep link above the main screen`() {
+        assertEquals(
+            listOf(MainRoutes.Main(), AccountDetailsRoutes.Details(id)),
+            DeepLinkParser.initialBackStack("mwapp://account-details/$id")
+        )
+    }
+
+    @Test
+    fun `initial back stack for a main screen link is that screen only`() {
+        assertEquals(
+            listOf(MainRoutes.Main(tab = "schedule")),
+            DeepLinkParser.initialBackStack("mwapp://main/schedule")
+        )
+    }
+
+    // Like Navigation 2: a deep link started as a new task replaces the task instead of stacking
+    @Test
+    fun `deep link started in a new task restarts the task`() {
+        assertTrue(
+            DeepLinkParser.restartsTask("mwapp://account-details/$id", newTask = true, clearTask = false)
+        )
+    }
+
+    @Test
+    fun `task is not restarted twice or for other launches`() {
+        val link = "mwapp://account-details/$id"
+        assertFalse(DeepLinkParser.restartsTask(link, newTask = true, clearTask = true))
+        assertFalse(DeepLinkParser.restartsTask(link, newTask = false, clearTask = false))
+        assertFalse(DeepLinkParser.restartsTask(null, newTask = true, clearTask = false))
+        assertFalse(DeepLinkParser.restartsTask("SCAN_QR_CODE", newTask = true, clearTask = false))
+        assertFalse(DeepLinkParser.restartsTask("mwapp://unknown", newTask = true, clearTask = false))
+    }
+
+    @Test
     fun `unknown or malformed uris are not matched`() {
         listOf(
             "",

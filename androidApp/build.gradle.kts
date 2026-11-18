@@ -206,7 +206,7 @@ dependencies {
     implementation(libs.core.ktx)
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
 
-    implementation(libs.navigation.compose)
+    implementation(libs.navigation3.runtime)
 
     implementation(libs.startup.runtime)
 

@@ -12,9 +12,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.currencies.currenciesNavKeys
 import ru.alexeystarchikov.moneywallet.loanCalculator.loanCalculatorNavKeys
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetRoutes
-import ru.alexeystarchikov.moneywallet.main_screen.domain.AuthRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
-import ru.alexeystarchikov.moneywallet.main_screen.domain.RootRoutes
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.projection.projectionNavKeys
 import ru.alexeystarchikov.moneywallet.reports.reportsNavKeys
@@ -26,10 +24,8 @@ private val composeAppNavKeys = SerializersModule {
     polymorphic(NavKey::class) {
         subclassesOfSealed(AccountRoutes.serializer())
         subclassesOfSealed(AccountDetailsRoutes.serializer())
-        subclassesOfSealed(AuthRoutes.serializer())
         subclassesOfSealed(BudgetRoutes.serializer())
         subclassesOfSealed(MainRoutes.serializer())
-        subclassesOfSealed(RootRoutes.serializer())
         subclassesOfSealed(PrefsRoutes.serializer())
         subclassesOfSealed(TransactionEditRoutes.serializer())
         subclassesOfSealed(TransactionsRoutes.serializer())

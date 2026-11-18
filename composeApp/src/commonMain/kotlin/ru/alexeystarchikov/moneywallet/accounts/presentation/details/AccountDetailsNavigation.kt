@@ -26,11 +26,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.DialogProperties
-import androidx.navigation.NavGraphBuilder
-import androidx.navigation.compose.composable
-import androidx.navigation.compose.dialog
-import androidx.navigation.navDeepLink
-import androidx.navigation.toRoute
+import androidx.navigation3.runtime.EntryProviderScope
+import androidx.navigation3.runtime.NavKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
@@ -63,6 +60,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.DeleteA
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Project
 import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
+import ru.alexeystarchikov.moneywallet.navigation.dialog
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
@@ -90,13 +88,11 @@ import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
-fun NavGraphBuilder.accountDetailsNavigation(
+fun EntryProviderScope<NavKey>.accountDetailsNavigation(
     navigator: AppNavigator
 ) {
-    composable<AccountDetailsRoutes.Details>(
-        deepLinks = listOf(navDeepLink { uriPattern = AccountDetailsRoutes.Details.DEEP_LINK })
-    ) { backStackEntry ->
-        val viewModel = koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = backStackEntry)
+    entry<AccountDetailsRoutes.Details> {
+        val viewModel = koinViewModel<AccountDetailsViewModel>()
         val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
         val coroutineScope = rememberCoroutineScope()
 
@@ -418,8 +414,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
         )
     }
 
-    dialog<AccountDetailsRoutes.RemoveAccount> { backStackEntry ->
-        val route = backStackEntry.toRoute<AccountDetailsRoutes.RemoveAccount>()
+    dialog<AccountDetailsRoutes.RemoveAccount> { route ->
         val accountId = route.accountId.toUUID()
         val accountName = route.name
         val accountDetailsViewModel =
@@ -486,7 +481,7 @@ fun NavGraphBuilder.accountDetailsNavigation(
     }
 
     dialog<AccountDetailsRoutes.MatchBalanceApply> {
-        val value = it.toRoute<AccountDetailsRoutes.MatchBalanceApply>().value
+        val value = it.value
         val accountDetailsViewModel =
             koinViewModel<AccountDetailsViewModel>(viewModelStoreOwner = flowScopeOwner<AccountDetailsRoutes.Details>())
         val account by accountDetailsViewModel.accountRaw.collectAsState()
@@ -553,15 +548,13 @@ fun NavGraphBuilder.accountDetailsNavigation(
         }
     }
 
-    dialog<AccountDetailsRoutes.InterestSetup> { backStackEntry ->
-        val route = backStackEntry.toRoute<AccountDetailsRoutes.InterestSetup>()
+    dialog<AccountDetailsRoutes.InterestSetup> { route ->
         val accountId = route.accountId.toUUID()
         val dayValue = route.day
         val hourValue = route.hour
         val minuteValue = route.minute
 
-        val viewModel =
-            koinViewModel<InterestRateSetupViewModel>(viewModelStoreOwner = backStackEntry)
+        val viewModel = koinViewModel<InterestRateSetupViewModel>()
         val day = remember { mutableIntStateOf(dayValue) }
         val timeState = rememberTimePickerState(
             initialHour = hourValue,

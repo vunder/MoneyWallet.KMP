@@ -54,7 +54,6 @@ class PrefsRoutesTest {
     @Test
     fun `serial names match former string routes`() {
         val expected = mapOf<KSerializer<*>, String>(
-            serializer<PrefsRoutes.Root>() to "prefs-root",
             serializer<PrefsRoutes.List>() to "prefs-list",
             serializer<PrefsRoutes.Security>() to "prefs-security",
             serializer<PrefsRoutes.SecurityPinEnter>() to "prefs-security-pin-enter",

@@ -10,7 +10,7 @@ TDD: write unit tests for `ResultEventBus` first (send→receive, consume-once, 
 
 **Blocked by:** None for the bus itself. Call-site migration in transaction edit is easier after 06.
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] `ResultEventBus` + tests in commonMain/commonTest (in `core/` or `uikit/`, so `reports` can use it)
 - [x] No `previousBackStackEntry?.savedStateHandle` / `currentBackStackEntry?.savedStateHandle` usages remain

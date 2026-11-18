@@ -6,9 +6,6 @@ import kotlinx.serialization.Serializable
 @Serializable
 internal sealed interface CurrencyRoutes : NavKey {
     @Serializable
-    data object Root : CurrencyRoutes
-
-    @Serializable
     data object List : CurrencyRoutes
 
     @Serializable

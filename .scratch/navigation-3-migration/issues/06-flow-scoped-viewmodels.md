@@ -17,7 +17,7 @@ Replacing `previousBackStackEntry!!` with an explicit parent key also fixes a la
 
 **Blocked by:** 01, 02, 03 (parents must be typed routes).
 
-**Status:** needs-triage
+**Status:** closed
 
 - [x] Spike result recorded in `## Comments` below (go/no-go plus API adjustments)
 - [x] No direct `navController.getBackStackEntry(` or `previousBackStackEntry` used as a `viewModelStoreOwner` remains in feature code
