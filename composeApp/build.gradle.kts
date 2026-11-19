@@ -256,6 +256,8 @@ tasks.withType<Test>().configureEach {
     if (name.contains("AndroidHostTest")) {
         filter {
             excludeTestsMatching("*UITest")
+            // SavedState is an android.os.Bundle, stubbed on the host JVM; the round-trip runs on desktop
+            excludeTestsMatching("*NavSavedStateConfigTest.back stack round-trips*")
         }
     }
 }

@@ -25,6 +25,8 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.flow.map
 import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -48,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Category
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.SplitDataModelFactory
 import kotlin.test.AfterTest
@@ -59,6 +62,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -723,4 +727,64 @@ abstract class TransactionEditViewModelBaseUnitTest {
 
             assertTrue(_sut.tags.first().isEmpty())
         }
+
+    private suspend fun setupSplits(amount: String, vararg splitAmounts: String) {
+        val accountId = Uuid.new()
+        allAccountsFlow.value = listOf(Account(id = accountId, balance = BigDecimal.ZERO))
+        every { currencyDaoMock.byId(any()) } returns flowOf(Currency(digits = 2))
+        every { categoryUiModelFactoryMock.from(null, any()) } returns CategoryUiModel.Empty
+        _sut.setAccountId(accountId).join()
+        _sut.amount = BigDecimal.parseString(amount)
+        splitAmounts.forEach { _sut.editSplit(null, null, null, BigDecimal.parseString(it), "").join() }
+        awaitSplits { it.size == splitAmounts.size }
+    }
+
+    // editSplit runs on Dispatchers.IO outside the test scheduler, so wait on real time
+    private suspend fun awaitSplits(predicate: (List<BigDecimal>) -> Boolean): List<BigDecimal> =
+        withContext(Dispatchers.Default) {
+            withTimeout(5.seconds) {
+                _sut.splits.map { l -> l.map { it.amount.value } }.first(predicate)
+            }
+        }
+
+    @Test
+    fun `ShareSplit - should share non-divisible remainder over three splits`() = runTest {
+        setupSplits("37", "10", "10", "10")
+
+        _sut.shareSplit().join()
+
+        val result = awaitSplits { l -> l.none { it.compareTo(BigDecimal.TEN) == 0 } }
+        assertEquals(listOf("12.33", "12.33", "12.34"), result.map { it.toStringExpanded() })
+        assertEquals(0, result.reduce { a, b -> a + b }.compareTo(BigDecimal.fromInt(37)))
+    }
+
+    @Test
+    fun `ShareSplit - should share divisible remainder equally`() = runTest {
+        setupSplits("36", "10", "10", "10")
+
+        _sut.shareSplit().join()
+
+        val result = awaitSplits { l -> l.none { it.compareTo(BigDecimal.TEN) == 0 } }
+        assertTrue(result.all { it.compareTo(BigDecimal.fromInt(12)) == 0 })
+    }
+
+    @Test
+    fun `ShareSplit - should reduce splits when split sum exceeds amount`() = runTest {
+        setupSplits("15", "10", "10")
+
+        _sut.shareSplit().join()
+
+        val result = awaitSplits { l -> l.none { it.compareTo(BigDecimal.TEN) == 0 } }
+        assertTrue(result.all { it.compareTo(BigDecimal.fromDouble(7.5)) == 0 })
+    }
+
+    @Test
+    fun `ShareSplit - should keep splits when no remainder`() = runTest {
+        setupSplits("20", "10", "10")
+
+        _sut.shareSplit().join()
+
+        val result = awaitSplits { true }
+        assertTrue(result.all { it.compareTo(BigDecimal.TEN) == 0 })
+    }
 }

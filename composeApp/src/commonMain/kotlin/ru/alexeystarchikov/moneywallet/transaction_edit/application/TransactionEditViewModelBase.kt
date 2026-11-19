@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -708,7 +709,7 @@ abstract class TransactionEditViewModelBase(
         val currency = _accountFlow.first().second
         val splits = splits.value
         val sum = splits.sumBigDecimal { i -> i.amount.value }
-        val extra = amount.subtract(sum)
+        val extra = amount.subtract(sum, decimalMode = BigDecimalTypeConverter.DECIMAL_MODE)
         val portion =
             extra.divide(splits.size.toBigDecimal(decimalMode = BigDecimalTypeConverter.DECIMAL_MODE))
                 .roundBy(currency.digits)
@@ -725,13 +726,13 @@ abstract class TransactionEditViewModelBase(
             )
             splitSum += s.amount.value + portion
         }
-        val s = splits.last()
+        val lastSplit = splits.last()
         editSplit(
-            splitId = s.id,
-            categoryId = if (s.category is CategoryUiModel.Empty) null else s.category.id,
-            projectId = s.project?.id,
+            splitId = lastSplit.id,
+            categoryId = if (lastSplit.category is CategoryUiModel.Empty) null else lastSplit.category.id,
+            projectId = lastSplit.project?.id,
             amount = amount - splitSum,
-            memo = s.memo
+            memo = lastSplit.memo
         )
     }
 
@@ -822,9 +823,7 @@ abstract class TransactionEditViewModelBase(
         viewModelScope.launch(Dispatchers.IO) {
             _accountId.filterNotNull()
                 .map { it.toUUID() }
-                .filterNotNull()
-                .map { database.currencyDao.getForAccount(it) }
-                .filterNotNull()
+                .mapNotNull { database.currencyDao.getForAccount(it) }
                 .collect {
                     currencyDigits = it.digits
                 }
