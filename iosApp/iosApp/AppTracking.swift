@@ -2,6 +2,12 @@ import ComposeApp
 import AppTrackingTransparency
 import Measure
 
+// KSCrash (inside Measure) swaps __cxa_throw by default; every Kotlin exception then pays a dladdr()
+// lookup, and mass coroutine cancellation on screen close freezes the main thread ~1s.
+// shortcut: private KSCrash C API, remove once Measure sets enableSwapCxaThrow = false upstream.
+@_silgen_name("ksct_swapReset")
+private func ksct_swapReset()
+
 func registerAppTracking() {
     guard let pListDict: [String: Any] = Bundle.main.infoDictionary else {
         fatalError("PList file not found")
@@ -18,6 +24,7 @@ func registerAppTracking() {
     AppTracker.shared.setMeasureStart(callback: {
         print("[Measure.start]")
         Measure.start()
+        ksct_swapReset()
     })
     AppTracker.shared.setMeasureInit(callback: { (analyticReports: KotlinBoolean, crashReports: KotlinBoolean) -> Void in
         print("[Measure.init]: analyticReports=\(analyticReports) crashReports=\(crashReports)")
@@ -45,6 +52,7 @@ func registerAppTracking() {
         let measureApiUrl = pListDict["MEASURE_API_URL"] as! String
         let clientInfo = ClientInfo(apiKey: measureApiKey, apiUrl: measureApiUrl)
         Measure.initialize(with: clientInfo, config: config)
+        ksct_swapReset()
         // if (crashReports.boolValue) {
         //     let foo: KotlinMutableDictionary<NSString, NSString> = [:]
         //     CrashesHelper_iosKt.fillDeviceProperties(foo)
