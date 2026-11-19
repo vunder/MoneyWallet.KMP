@@ -319,4 +319,20 @@ class DashboardViewModelUnitTest {
 
         assertTrue(sut.totalValues.value.dailyIncome.init)
     }
+
+    @Test
+    fun `totalValues keeps pending income animation when a following emission changes only expense`() = runTest {
+        activateFlow(dashboardValues(BigDecimal.ONE))
+        dashboardDataFlow.value = dashboardValues(BigDecimal.ONE).copy(dailyIncome = BigDecimal.TEN)
+        advanceUntilIdle()
+        dashboardDataFlow.value = dashboardValues(BigDecimal.ONE)
+            .copy(dailyIncome = BigDecimal.TEN, dailyExpense = BigDecimal.TWO)
+        advanceUntilIdle()
+
+        val state = sut.totalValues.value
+        assertEquals(BigDecimal.ONE, state.dailyIncome.previous)
+        assertEquals(BigDecimal.TEN, state.dailyIncome.current)
+        assertEquals(BigDecimal.ONE, state.dailyExpense.previous)
+        assertEquals(BigDecimal.TWO, state.dailyExpense.current)
+    }
 }
