@@ -14,6 +14,8 @@ import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -241,5 +243,47 @@ class ReportDetailsViewModelUnitTest {
 
         assertEquals(ReportClassType.Receivers.name, savedStateHandleMock["reportType"])
         assertEquals("my-cfg", savedStateHandleMock["configName"])
+    }
+
+    @Test
+    fun `reportTitle should be empty`() = runTest {
+        assertEquals("", sut.reportTitle.first(), "reportTitle should be empty by default")
+    }
+
+    @Test
+    fun `reportTitle should have value from state when no presenter`() = runTest {
+        savedStateHandleMock["reportTitle"] = "My report"
+        sut = ReportDetailsViewModel(
+            savedStateHandleMock,
+            configLoaderMock,
+            reportEnumeratorMock,
+            reportCalculatorFactoryMock,
+            mock(),
+            preferenceAccessorMock,
+            platformMock
+        )
+
+        assertEquals("My report", sut.reportTitle.first())
+    }
+
+    @Test
+    fun `reportTitle should have value presenter`() = runTest {
+        savedStateHandleMock["reportTitle"] = "My report"
+        savedStateHandleMock["reportType"] = ReportClassType.Receivers.name
+        savedStateHandleMock["configName"] = "123"
+        every {
+            reportEnumeratorMock.getTitle(ReportClassType.Receivers, "123")
+        } returns flowOf(UIText.Text("New report"))
+        sut = ReportDetailsViewModel(
+            savedStateHandleMock,
+            configLoaderMock,
+            reportEnumeratorMock,
+            reportCalculatorFactoryMock,
+            mock(),
+            preferenceAccessorMock,
+            platformMock
+        )
+
+        assertEquals("New report", sut.reportTitle.first())
     }
 }

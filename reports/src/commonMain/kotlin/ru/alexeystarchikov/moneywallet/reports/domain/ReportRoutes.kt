@@ -11,7 +11,8 @@ sealed class ReportRoutes : NavKey {
     @Serializable
     data class ReportScreen(
         val reportType: String,
-        val configName: String = ""
+        val configName: String = "",
+        val reportTitle: String = ""
     ) : ReportRoutes()
 
     @Serializable

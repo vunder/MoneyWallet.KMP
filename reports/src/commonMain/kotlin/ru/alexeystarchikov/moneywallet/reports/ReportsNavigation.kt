@@ -27,6 +27,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import androidx.navigation3.runtime.NavKey
 import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.zip
+import kotlinx.coroutines.runBlocking
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.baseline_reorder_24
 import moneywallet.reports.generated.resources.prefs_activity_title
@@ -100,14 +101,17 @@ fun EntryProviderScope<NavKey>.reportsNavigation(
                 reports = reports,
                 onDeleteReport = { viewModel.deleteCustomReport(it) },
                 onSelectReport = { reportPresenter ->
-                    // On wide windows a picked report replaces the open one; on phones the list is on top anyway
-                    navigator.navigate(
-                        ReportRoutes.ReportScreen(
-                            reportPresenter.reportType.name,
-                            reportPresenter.configName ?: ""
-                        ),
-                        popUpTo = ReportRoutes.ReportsListScreen::class
-                    )
+                    runBlocking {
+                        // On wide windows a picked report replaces the open one; on phones the list is on top anyway
+                        navigator.navigate(
+                            ReportRoutes.ReportScreen(
+                                reportPresenter.reportType.name,
+                                reportPresenter.configName ?: "",
+                                reportPresenter.name.getText()
+                            ),
+                            popUpTo = ReportRoutes.ReportsListScreen::class
+                        )
+                    }
                 }
             )
             if (isReordering) {

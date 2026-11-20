@@ -106,7 +106,11 @@ class ReportDetailsViewModel(
             )
         }
         .map { it.getText() }
-        .stateIn(viewModelScope, SharingStarted.Lazily, "")
+        .stateIn(
+            viewModelScope,
+            SharingStarted.Lazily,
+            savedStateHandle.get<String>("reportTitle") ?: ""
+        )
 
     val reportDescription = _presenter
         .flatMapLatest { (reportType, configName) ->
