@@ -58,7 +58,6 @@ jetbrains-lifecycle = "2.11.0"
 adaptive = "1.3.0"
 kotlinx-coroutines = "1.11.0"
 material3-adaptive = "1.3.0"
-navigation-compose = "2.10.0"
 androidx-paging = "3.5.3"
 room = "3.1.0-alpha04"
 sqlite = "2.8.0-alpha04"
@@ -148,7 +147,6 @@ androidx-activity-compose = { module = "androidx.activity:activity-compose", ver
 androidx-glance-appwidget = { module = "androidx.glance:glance-appwidget", version.ref = "glance" }
 androidx-glance-material3 = { module = "androidx.glance:glance-material3", version.ref = "glance" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
-navigation-compose = { module = "org.jetbrains.androidx.navigation:navigation-compose", version.ref = "navigation-compose" }
 billingclient-billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "android-billing-ktx" }
 biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 compose-calendar = { module = "com.kizitonwose.calendar:compose-multiplatform", version.ref = "compose-calendar" }
