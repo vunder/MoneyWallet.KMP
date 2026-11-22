@@ -1,9 +1,9 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.DateTimeUnit
@@ -67,8 +67,10 @@ fun DashboardScreen(
         onScheduleClick = onScheduleClick
     )
 
-    LaunchedEffect(Unit) {
-        Log.d("DashboardScreen", "DashboardScreen LaunchedEffect->triggerDate")
+    // ON_START, not first composition: iOS resumes the app without recomposing, so the day may have changed
+    LifecycleStartEffect(Unit) {
+        Log.d("DashboardScreen", "DashboardScreen LifecycleStartEffect->triggerDate")
         dashboardViewModel.triggerDate()
+        onStopOrDispose {}
     }
 }

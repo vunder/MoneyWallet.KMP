@@ -2,10 +2,16 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
@@ -34,6 +40,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.Schedule
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalTestApi::class)
@@ -41,9 +48,35 @@ class DashboardScreenUITest {
 
     @Test
     fun rendersWithoutCrashWhenNoAccountsExist() = runComposeUiTest {
-        val currency = Currency(id = Uuid.random(), name = "US Dollar", isoCode = "USD", isMain = true)
-        val today = LocalDate(2026, 6, 21)
+        setDashboard(today = { LocalDate(2026, 6, 21) }, savedStateHandle = SavedStateHandle())
+    }
 
+    @Test
+    fun returningToForegroundOnNextDayRefreshesDate() = runComposeUiTest {
+        var today = LocalDate(2026, 6, 21)
+        val savedState = SavedStateHandle()
+        val owner = object : LifecycleOwner {
+            override val lifecycle = LifecycleRegistry.createUnsafe(this)
+        }
+        owner.lifecycle.currentState = Lifecycle.State.RESUMED
+        setDashboard(today = { today }, savedStateHandle = savedState, lifecycleOwner = owner)
+        waitForIdle()
+        assertEquals("21.06.2026", savedState.get<String>("Date"))
+
+        runOnIdle { owner.lifecycle.currentState = Lifecycle.State.CREATED }
+        today = LocalDate(2026, 6, 22)
+        runOnIdle { owner.lifecycle.currentState = Lifecycle.State.RESUMED }
+        waitForIdle()
+
+        assertEquals("22.06.2026", savedState.get<String>("Date"))
+    }
+
+    private fun ComposeUiTest.setDashboard(
+        today: () -> LocalDate,
+        savedStateHandle: SavedStateHandle,
+        lifecycleOwner: LifecycleOwner? = null,
+    ) {
+        val currency = Currency(id = Uuid.random(), name = "US Dollar", isoCode = "USD", isMain = true)
         val accountDaoMock = mock<AccountDao>(MockMode.autofill) {
             every { all } returns MutableStateFlow(emptyList())
         }
@@ -83,7 +116,7 @@ class DashboardScreenUITest {
             every { getShortMonthNames() } returns (1..12).map { it.toString() }
         }
         val timeServiceMock = mock<TimeService> {
-            every { getLocalDate() } returns today
+            every { getLocalDate() } calls { today() }
         }
         val dashboardStorageMock = mock<DashboardTotalsStorage>(MockMode.autofill) {
             every { data } returns flowOf(null)
@@ -91,7 +124,7 @@ class DashboardScreenUITest {
 
         val dashboardVm = DashboardViewModel(
             database = dbMock,
-            savedStateHandle = SavedStateHandle(),
+            savedStateHandle = savedStateHandle,
             appPreferenceAccessor = appPrefsMock,
             dashboardStorage = dashboardStorageMock,
             platform = platformMock,
@@ -118,7 +151,10 @@ class DashboardScreenUITest {
         )
 
         setContent {
-            CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
+            CompositionLocalProvider(
+                LocalSnackbarHostState provides SnackbarHostState(),
+                LocalLifecycleOwner provides (lifecycleOwner ?: LocalLifecycleOwner.current)
+            ) {
                 DashboardScreen(
                     dashboardViewModel = dashboardVm,
                     scheduleViewModel = scheduleVm,
