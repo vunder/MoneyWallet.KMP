@@ -1,6 +1,7 @@
 import BackgroundTasks
 import SwiftUI
 import ComposeApp
+// import AppTrackingTransparency
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
@@ -17,7 +18,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
-        AppTracker.shared.measureInit(analyticReports: true, crashReports: true)
+//         if (ATTrackingManager.trackingAuthorizationStatus == .authorized) {
+//             AppTracker.shared.measureInit(analyticReports: true, crashReports: true)
+//         }
         return true
     }
 
