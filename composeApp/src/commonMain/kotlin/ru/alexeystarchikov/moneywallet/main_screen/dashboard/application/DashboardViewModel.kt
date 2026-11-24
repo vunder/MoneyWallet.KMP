@@ -89,7 +89,9 @@ class DashboardViewModel(
             .onEach { Log.d("ViewModel", "DashboardViewModel _currentDate=$it") }
             .onEach { GlobalBus.post(SqlTableNotification("ScheduledTransaction")) } // Forcing ScheduledTransaction sql notification to force scheduled transactions update within ScheduledTransactionsViewModel
 
+    // Re-derive titles on day change too (raw saved-state flow: avoids re-posting _currentDate's side effect)
     private val _initialDashboardState = appPreferenceAccessor.yearlyDashboardValuesFlow
+        .combine(savedStateHandle.getStateFlow("Date", "")) { showAnnual, _ -> showAnnual }
         .map { _valuesState.value.copy(showAnnualValue = it) }
         .map { state ->
             val today = timeService.getLocalDate()
@@ -309,17 +311,21 @@ class DashboardViewModel(
         value.formatWith(platform, mainCurrency, preserveDecimals)
 
     init {
+        // Captured before launch: triggerDate() may run before the IO collector starts
+        var lastDate = savedStateHandle.get<String>("Date") ?: dateFormat.format(timeService.getLocalDate())
         viewModelScope.launch(Dispatchers.IO) {
             combine(
                 _currentDate,
                 appPreferenceAccessor.yearlyDashboardValuesMonthFlow.distinctUntilChanged()
-            ) { _, _ -> }
-                .collect {
+            ) { date, _ -> date }
+                .collect { date ->
                     Log.d(
                         "DashboardViewModel",
                         "_currentDate or yearlyDashboardValuesMonthFlow: triggering updates"
                     )
-                    updateValues(forceUpdate = false)
+                    // Day changed: force, since lastUpdateDate may already be today (any total-only write bumps it)
+                    updateValues(forceUpdate = date != lastDate)
+                    lastDate = date
                 }
         }
         viewModelScope.launch {

@@ -36,6 +36,9 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import kotlin.time.Clock
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessor
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -196,6 +199,35 @@ class DashboardViewModelUnitTest {
         withContext(Dispatchers.Default) { withTimeout(5.seconds) { updated.await() } }
     }
 
+    @Test
+    fun `day change recalculates totals even when storage was already touched today`() = runTest {
+        // Another writer (e.g. TransactionsWatcherService updating only the total) bumped lastUpdateDate to now
+        val accessorMock = mock<DashboardTotalsAccessor>()
+        every { accessorMock.lastUpdateDate } returns Clock.System.now().toEpochMilliseconds()
+        val recalculated = CompletableDeferred<Unit>()
+        every { accessorMock.updateDailyIncome(any()) } calls { recalculated.complete(Unit); Unit }
+        every { accessorMock.updateDailyExpense(any()) } returns Unit
+        every { accessorMock.updateWeeklyIncome(any()) } returns Unit
+        every { accessorMock.updateWeeklyExpense(any()) } returns Unit
+        every { accessorMock.updateMonthlyIncome(any()) } returns Unit
+        every { accessorMock.updateMonthlyExpense(any()) } returns Unit
+        every { accessorMock.updateYearlyIncome(any()) } returns Unit
+        every { accessorMock.updateYearlyExpense(any()) } returns Unit
+        every { accessorMock.updateTotal(any()) } returns Unit
+        val transactionDaoMock = mock<TransactionDao>()
+        everySuspend { transactionDaoMock.sumTransactions(any()) } returns BigDecimal.ZERO
+        every { databaseMock.transactionDao } returns transactionDaoMock
+
+        everySuspend { dashboardStorageMock.update(any()) } calls { (updater: suspend (DashboardTotalsAccessor) -> Unit) ->
+            updater(accessorMock)
+        }
+        every { timeServiceMock.getLocalDate() } returns LocalDate(2024, 6, 16)
+
+        sut.triggerDate()
+        advanceUntilIdle()
+        withContext(Dispatchers.Default) { withTimeout(5.seconds) { recalculated.await() } }
+    }
+
     // --- title formatting ---
 
     @Test
@@ -220,6 +252,18 @@ class DashboardViewModelUnitTest {
     fun `totalValues weekNumber is positive`() = runTest {
         activateFlow()
         assertTrue(sut.totalValues.value.weekNumber > 0)
+    }
+
+    @Test
+    fun `totalValues titles follow day change`() = runTest {
+        activateFlow()
+        every { timeServiceMock.getLocalDate() } returns LocalDate(2024, 7, 1)
+        sut.triggerDate()
+        advanceUntilIdle()
+        dashboardDataFlow.value = dashboardValues(BigDecimal.TWO)
+        advanceUntilIdle()
+        assertEquals("01 Jul", sut.totalValues.value.dailyTitle)
+        assertEquals("Jul 2024", sut.totalValues.value.monthTitle)
     }
 
     // --- showAnnualValue ---
