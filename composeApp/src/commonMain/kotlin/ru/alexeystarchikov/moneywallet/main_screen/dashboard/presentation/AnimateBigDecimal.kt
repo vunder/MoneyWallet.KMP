@@ -7,11 +7,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.Saver
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
@@ -25,11 +23,10 @@ private val BigDecimalVectorConverter = object : TwoWayConverter<BigDecimal, Ani
 }
 
 @Composable
-fun animateBigDecimal(value: History): State<BigDecimal> {
-    // Survives navigation back stack — records the last value we finished animating to.
-    // Lets us distinguish "navigate back after new transaction" (not yet animated)
-    // from "navigate away and back with no change" (already animated).
-    var lastAnimatedTarget by rememberSaveable { mutableStateOf(Double.NaN) }
+fun animateBigDecimal(value: History, key: String, animatedTargets: AnimatedTargets): State<BigDecimal> {
+    // Last value animated to, per key: tells "back after a new transaction" (animate)
+    // from "back or rotated with no change" (already animated).
+    val lastAnimatedTarget = animatedTargets[key] ?: Double.NaN
 
     val alreadyAnimated = !lastAnimatedTarget.isNaN() &&
             (lastAnimatedTarget - value.current.toDouble()).let { d -> d * d } < 1e-12
@@ -53,8 +50,16 @@ fun animateBigDecimal(value: History): State<BigDecimal> {
         } else {
             animatable.snapTo(value.current)
         }
-        lastAnimatedTarget = value.current.toDouble()
+        animatedTargets[key] = value.current.toDouble()
     }
 
     return animatable.asState()
 }
+
+typealias AnimatedTargets = MutableMap<String, Double>
+
+/** Saveable so the dashboard survives the navigation back stack and Android recreation. */
+@Composable
+fun rememberAnimatedTargets(): AnimatedTargets = rememberSaveable(
+    saver = Saver(save = { HashMap(it) }, restore = { HashMap(it) })
+) { HashMap() }

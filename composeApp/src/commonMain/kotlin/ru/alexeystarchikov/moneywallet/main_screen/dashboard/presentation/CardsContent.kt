@@ -33,11 +33,13 @@ fun CardsContent(
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val deviceConfiguration =
         remember(windowSizeClass) { DeviceConfiguration.fromWindowSizeClass(windowSizeClass) }
+    // Hoisted above the portrait/landscape branch so rotation (a branch swap on iOS) keeps it.
+    val animatedTargets = rememberAnimatedTargets()
     Column(Modifier.fillMaxWidth()) {
         if (deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT || deviceConfiguration == DeviceConfiguration.TABLET_PORTRAIT) {
-            PortraitCards(state = state.value, format = format, onCardClick = onCardClick)
+            PortraitCards(state = state.value, format = format, onCardClick = onCardClick, animatedTargets = animatedTargets)
         } else {
-            LandscapeCards(state = state.value, format = format, onCardClick = onCardClick)
+            LandscapeCards(state = state.value, format = format, onCardClick = onCardClick, animatedTargets = animatedTargets)
         }
     }
 }
@@ -46,20 +48,21 @@ fun CardsContent(
 private fun PortraitCards(
     state: DashboardValuesState,
     format: (BigDecimal) -> String,
-    onCardClick: (ReviewType) -> Unit
+    onCardClick: (ReviewType) -> Unit,
+    animatedTargets: AnimatedTargets
 ) {
     Row(Modifier.fillMaxWidth()) {
         val cardModifier = Modifier
             .weight(.5f)
             .padding(8.dp)
-        val di by animateBigDecimal(state.dailyIncome)
+        val di by animateBigDecimal(state.dailyIncome, "dailyIncome", animatedTargets)
         IncomeCard(
             modifier = cardModifier,
             title = state.dailyTitle,
             value = { format(di) },
             onClick = { onCardClick(ReviewType.DayIncome) }
         )
-        val de by animateBigDecimal(state.dailyExpense)
+        val de by animateBigDecimal(state.dailyExpense, "dailyExpense", animatedTargets)
         ExpenseCard(
             modifier = cardModifier,
             title = state.dailyTitle,
@@ -72,14 +75,14 @@ private fun PortraitCards(
         val cardModifier = Modifier
             .weight(.5f)
             .padding(8.dp)
-        val wi by animateBigDecimal(state.weeklyIncome)
+        val wi by animateBigDecimal(state.weeklyIncome, "weeklyIncome", animatedTargets)
         IncomeCard(
             modifier = cardModifier,
             title = stringResource(Res.string.review_week_text, state.weekNumber),
             value = { format(wi) },
             onClick = { onCardClick(ReviewType.WeekIncome) }
         )
-        val we by animateBigDecimal(state.weeklyExpense)
+        val we by animateBigDecimal(state.weeklyExpense, "weeklyExpense", animatedTargets)
         ExpenseCard(
             modifier = cardModifier,
             title = stringResource(Res.string.review_week_text, state.weekNumber),
@@ -92,14 +95,14 @@ private fun PortraitCards(
         val cardModifier = Modifier
             .weight(.5f)
             .padding(8.dp)
-        val mi by animateBigDecimal(state.monthlyIncome)
+        val mi by animateBigDecimal(state.monthlyIncome, "monthlyIncome", animatedTargets)
         IncomeCard(
             modifier = cardModifier,
             title = state.monthTitle,
             value = { format(mi) },
             onClick = { onCardClick(ReviewType.MonthIncome) }
         )
-        val me by animateBigDecimal(state.monthlyExpense)
+        val me by animateBigDecimal(state.monthlyExpense, "monthlyExpense", animatedTargets)
         ExpenseCard(
             modifier = cardModifier,
             title = state.monthTitle,
@@ -113,14 +116,14 @@ private fun PortraitCards(
             val cardModifier = Modifier
                 .weight(.5f)
                 .padding(8.dp)
-            val yi by animateBigDecimal(state.yearlyIncome)
+            val yi by animateBigDecimal(state.yearlyIncome, "yearlyIncome", animatedTargets)
             IncomeCard(
                 modifier = cardModifier,
                 title = state.yearlyTitle,
                 value = { format(yi) },
                 onClick = { onCardClick(ReviewType.YearIncome) }
             )
-            val ye by animateBigDecimal(state.yearlyExpense)
+            val ye by animateBigDecimal(state.yearlyExpense, "yearlyExpense", animatedTargets)
             ExpenseCard(
                 modifier = cardModifier,
                 title = state.yearlyTitle,
@@ -130,7 +133,7 @@ private fun PortraitCards(
         }
     }
 
-    val t by animateBigDecimal(state.total)
+    val t by animateBigDecimal(state.total, "total", animatedTargets)
     TotalCard(
         modifier = Modifier.padding(8.dp),
         value = { format(t) },
@@ -142,27 +145,28 @@ private fun PortraitCards(
 private fun LandscapeCards(
     state: DashboardValuesState,
     format: (BigDecimal) -> String,
-    onCardClick: (ReviewType) -> Unit
+    onCardClick: (ReviewType) -> Unit,
+    animatedTargets: AnimatedTargets
 ) {
     Row(Modifier.fillMaxWidth()) {
         val cardModifier = Modifier
             .weight(.5f)
             .padding(8.dp)
-        val di by animateBigDecimal(state.dailyIncome)
+        val di by animateBigDecimal(state.dailyIncome, "dailyIncome", animatedTargets)
         IncomeCard(
             modifier = cardModifier,
             title = state.dailyTitle,
             value = { format(di) },
             onClick = { onCardClick(ReviewType.DayIncome) }
         )
-        val wi by animateBigDecimal(state.weeklyIncome)
+        val wi by animateBigDecimal(state.weeklyIncome, "weeklyIncome", animatedTargets)
         IncomeCard(
             modifier = cardModifier,
             title = stringResource(Res.string.review_week_text, state.weekNumber),
             value = { format(wi) },
             onClick = { onCardClick(ReviewType.WeekIncome) }
         )
-        val mi by animateBigDecimal(state.monthlyIncome)
+        val mi by animateBigDecimal(state.monthlyIncome, "monthlyIncome", animatedTargets)
         IncomeCard(
             modifier = cardModifier,
             title = state.monthTitle,
@@ -175,21 +179,21 @@ private fun LandscapeCards(
         val cardModifier = Modifier
             .weight(.5f)
             .padding(8.dp)
-        val de by animateBigDecimal(state.dailyExpense)
+        val de by animateBigDecimal(state.dailyExpense, "dailyExpense", animatedTargets)
         ExpenseCard(
             modifier = cardModifier,
             title = state.dailyTitle,
             value = { format(de) },
             onClick = { onCardClick(ReviewType.DayExpense) }
         )
-        val we by animateBigDecimal(state.weeklyExpense)
+        val we by animateBigDecimal(state.weeklyExpense, "weeklyExpense", animatedTargets)
         ExpenseCard(
             modifier = cardModifier,
             title = stringResource(Res.string.review_week_text, state.weekNumber),
             value = { format(we) },
             onClick = { onCardClick(ReviewType.WeekExpense) }
         )
-        val me by animateBigDecimal(state.monthlyExpense)
+        val me by animateBigDecimal(state.monthlyExpense, "monthlyExpense", animatedTargets)
         ExpenseCard(
             modifier = cardModifier,
             title = state.monthTitle,
@@ -203,14 +207,14 @@ private fun LandscapeCards(
             val cardModifier = Modifier
                 .weight(.5f)
                 .padding(8.dp)
-            val yi by animateBigDecimal(state.yearlyIncome)
+            val yi by animateBigDecimal(state.yearlyIncome, "yearlyIncome", animatedTargets)
             IncomeCard(
                 modifier = cardModifier,
                 title = state.yearlyTitle,
                 value = { format(yi) },
                 onClick = { onCardClick(ReviewType.YearIncome) }
             )
-            val ye by animateBigDecimal(state.yearlyExpense)
+            val ye by animateBigDecimal(state.yearlyExpense, "yearlyExpense", animatedTargets)
             ExpenseCard(
                 modifier = cardModifier,
                 title = state.yearlyTitle,
@@ -220,7 +224,7 @@ private fun LandscapeCards(
         }
     }
 
-    val t by animateBigDecimal(state.total)
+    val t by animateBigDecimal(state.total, "total", animatedTargets)
     TotalCard(
         modifier = Modifier.padding(8.dp),
         value = { format(t) },
@@ -236,7 +240,8 @@ private fun PreviewPortraitCards() {
             PortraitCards(
                 state = DashboardValuesState.Empty,
                 format = { "$$it" },
-                onCardClick = {})
+                onCardClick = {},
+                animatedTargets = rememberAnimatedTargets())
         }
     }
 }
@@ -249,7 +254,8 @@ private fun PreviewLandscapeCards() {
             LandscapeCards(
                 state = DashboardValuesState.Empty,
                 format = { "$$it" },
-                onCardClick = {})
+                onCardClick = {},
+                animatedTargets = rememberAnimatedTargets())
         }
     }
 }
