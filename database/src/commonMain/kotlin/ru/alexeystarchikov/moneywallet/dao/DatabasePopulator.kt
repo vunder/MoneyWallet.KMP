@@ -52,7 +52,7 @@ internal class DatabasePopulator {
         if (noCurrency) {
             val code = currentPlatform.country.ifBlank { currentPlatform.language }.lowercase()
             when (code) {
-                "us" -> {
+                "us", "en" -> {
                     val mainId =
                         insertCurrency(
                             connection,
@@ -948,13 +948,13 @@ internal class DatabasePopulator {
             }
         val rowId = connection.prepare("SELECT last_insert_rowid()").use { cursor ->
             if (cursor.step())
-                cursor.getBlob(0)
+                cursor.getLong(0)
             else
-                ByteArray(0)
+                0L
         }
 
         connection.prepare("SELECT CurrencyID FROM Currency WHERE ROWID=? LIMIT 1").use { cursor ->
-            cursor.bindBlob(1, rowId)
+            cursor.bindLong(1, rowId)
             return if (cursor.step())
                 cursor.getUuid(0)!!
             else

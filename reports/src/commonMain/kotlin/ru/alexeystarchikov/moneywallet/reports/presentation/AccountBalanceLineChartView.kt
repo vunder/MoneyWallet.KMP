@@ -99,6 +99,9 @@ fun AccountBalanceLineChartView(
             it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
         }
         .toMutableList()
+    if (dates.isEmpty())
+        return
+
     val averageDifference = dates
         .mapIndexed { i, date -> if (i > 0) date - dates[i - 1] else 0 }
         .filter { it > 0 }
@@ -123,7 +126,7 @@ fun AccountBalanceLineChartView(
     val maxAbbreviation = HumanReadable.abbreviation(max)
     val delta = (max - min) / list.size
     when {
-        minAbbreviation.length == maxAbbreviation.length -> {
+        minAbbreviation.length == maxAbbreviation.length && minAbbreviation != maxAbbreviation -> {
             while (
                 HumanReadable.abbreviation(min, decimalsInFormat) ==
                 HumanReadable.abbreviation(min + delta, decimalsInFormat)

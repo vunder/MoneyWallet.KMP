@@ -66,7 +66,7 @@ internal class AndroidCrashLogger : CrashLogger {
         val attributes = AttributesBuilder().apply {
             filterAndTruncateProperties(properties).forEach { put(it.key, it.value) }
         }.build()
-        Measure.trackHandledException(throwable, attributes)
+        Measure.trackError(throwable, attributes)
         Measure.trackEvent(
             "exception_details",
             attributes
