@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- AGC plugin's generated agc_* strings are read via getIdentifier; resource shrinking would drop them -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@string/agc_*" />

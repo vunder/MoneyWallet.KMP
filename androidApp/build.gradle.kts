@@ -126,6 +126,7 @@ android {
         }
         getByName("huawei") {
             kotlin.directories.add("src/android-huawei/kotlin")
+            res.directories.add("src/android-huawei/res")
             manifest.srcFile("src/android-huawei/AndroidManifest.xml")
         }
         getByName("rustore") {
