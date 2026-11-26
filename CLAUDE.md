@@ -30,7 +30,7 @@ open iosApp/iosApp.xcodeproj
 # Tests
 ./gradlew allTests                        # all modules and targets (`test` skips composeApp)
 ./gradlew :composeApp:desktopTest         # fastest loop for shared code; add --tests "*Name*"
-./gradlew koverReport                     # coverage report
+./gradlew koverHtmlReportDesktop          # coverage report → reports/build/reports/kover/htmlDesktop/
 ```
 
 ## Module Structure
