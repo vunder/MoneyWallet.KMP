@@ -8,17 +8,21 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.io.Buffer
+import kotlinx.io.writeString
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
+import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgressStatus
@@ -97,5 +101,33 @@ class CsvImportViewModelUnitTest {
     @Test
     fun `importProgress should be 0 initially`() = runTest {
         assertEquals(0, sut.importProgress.value)
+    }
+
+    private fun loadCsv() {
+        sut.inputStream = Buffer().apply { writeString("Date,Amount\n2024-01-01,10\n") }
+    }
+
+    @Test
+    fun `setNewFieldPosition should change field of matching position only`() = runTest {
+        loadCsv()
+        val before = sut.fieldsMapping.first()
+        val target = before.first()
+
+        sut.setNewFieldPosition(target, DataField.Notes)
+
+        val after = sut.fieldsMapping.first()
+        assertEquals(target.copy(field = DataField.Notes), after.first())
+        assertEquals(before.drop(1), after.drop(1))
+    }
+
+    @Test
+    fun `setNewFieldPosition with unknown position should keep state`() = runTest {
+        loadCsv()
+        val before = sut.fieldsMapping.first()
+        val unknown = before.first().copy(position = 999)
+
+        sut.setNewFieldPosition(unknown, DataField.Notes)
+
+        assertEquals(before, sut.fieldsMapping.first())
     }
 }

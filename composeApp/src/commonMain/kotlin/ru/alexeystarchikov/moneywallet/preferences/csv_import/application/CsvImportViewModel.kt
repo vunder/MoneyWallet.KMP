@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
 import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
+import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportStatistics
@@ -356,5 +357,13 @@ class CsvImportViewModel(
 
     private suspend fun setImportProgress(value: Int) {
         _importProgressFlow.emit(value)
+    }
+
+    fun setNewFieldPosition(position: FieldPositionInfo, field: DataField) {
+        _fieldsMappingFlow.update { list ->
+            val pos = list.indexOf(position)
+            if (pos < 0) list
+            else list.toMutableList().apply { this[pos] = this[pos].copy(field = field) }.toImmutableList()
+        }
     }
 }
