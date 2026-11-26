@@ -53,7 +53,8 @@ fun FileParametersStageScreen(
         onHeaderRow = viewModel::setSkipFirstRow,
         separator = separator,
         onSeparatorChange = viewModel::setSeparator,
-        fieldMappings = fieldsMapping
+        fieldMappings = fieldsMapping,
+        onUpdatePosition = { position, field -> viewModel.setNewFieldPosition(position, field) }
     )
 }
 
@@ -66,7 +67,8 @@ private fun FileParametersStageContent(
     onHeaderRow: (Boolean) -> Unit,
     separator: String,
     onSeparatorChange: (String) -> Unit,
-    fieldMappings: ImmutableList<FieldPositionInfo>
+    fieldMappings: ImmutableList<FieldPositionInfo>,
+    onUpdatePosition: (FieldPositionInfo, DataField) -> Unit
 ) {
     val widthModifier = Modifier.fillMaxWidth()
     Column(modifier = modifier) {
@@ -128,23 +130,16 @@ private fun FileParametersStageContent(
 
         Spacer(modifier = Modifier.size(16.dp))
 
-        FieldMappingsList(modifier = widthModifier, list = fieldMappings)
-    }
-}
-
-@Composable
-private fun FieldMappingsList(
-    list: ImmutableList<FieldPositionInfo>,
-    modifier: Modifier = Modifier
-) {
-    LazyColumn(modifier = modifier) {
-        items(items = list, contentType = { "field" }) {
-            FieldMappingListItem(
-                item = it,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 8.dp)
-            )
+        LazyColumn(modifier = widthModifier) {
+            items(items = fieldMappings, contentType = { "field" }) {
+                FieldMappingListItem(
+                    item = it,
+                    onClick = { field -> onUpdatePosition(it, field) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 8.dp)
+                )
+            }
         }
     }
 }
@@ -165,7 +160,8 @@ private fun PreviewFileParametersStageContent() {
                 FieldPositionInfo(0, DataField.Category, "B"),
                 FieldPositionInfo(0, DataField.Confirmation, "C"),
                 FieldPositionInfo(0, DataField.Date, "D"),
-            )
+            ),
+            onUpdatePosition = { _, _ -> }
         )
     }
 }

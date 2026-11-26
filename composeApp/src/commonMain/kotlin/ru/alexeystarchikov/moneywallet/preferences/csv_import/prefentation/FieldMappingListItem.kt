@@ -26,7 +26,11 @@ import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 @Composable
-fun FieldMappingListItem(item: FieldPositionInfo, modifier: Modifier = Modifier) {
+fun FieldMappingListItem(
+    item: FieldPositionInfo,
+    onClick: (DataField) -> Unit,
+    modifier: Modifier = Modifier
+) {
     var dropDownMenu by remember { mutableStateOf(false) }
 
     Row(
@@ -46,15 +50,18 @@ fun FieldMappingListItem(item: FieldPositionInfo, modifier: Modifier = Modifier)
                 text = item.field.name
             )
             Icon(painterResource(Res.drawable.baseline_arrow_drop_down_24), null)
-        }
-    }
-    if (dropDownMenu) {
-        DropdownMenu(expanded = dropDownMenu, onDismissRequest = { dropDownMenu = false }) {
-            DataField.entries.forEach { field ->
-                DropdownMenuItem(
-                    text = { Text(field.name) },
-                    onClick = { }
-                )
+            if (dropDownMenu) {
+                DropdownMenu(expanded = dropDownMenu, onDismissRequest = { dropDownMenu = false }) {
+                    DataField.entries.forEach { field ->
+                        DropdownMenuItem(
+                            text = { Text(field.name) },
+                            onClick = {
+                                dropDownMenu = false
+                                onClick(field)
+                            }
+                        )
+                    }
+                }
             }
         }
     }
@@ -66,6 +73,7 @@ private fun PreviewFieldMappingListItem() {
     AppTheme {
         FieldMappingListItem(
             item = FieldPositionInfo(8, DataField.Amount, "Sum"),
+            onClick = {},
             modifier = Modifier.width(300.dp)
         )
     }
