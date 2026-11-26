@@ -26,6 +26,13 @@ class CsvTest {
     }
 
     @Test
+    fun stripsUtf8Bom() {
+        val source = source("\uFEFFa,b\n1,2\n")
+        assertEquals(listOf("a", "b"), source.readCsvRecord())
+        assertEquals(listOf("1", "2"), source.readCsvRecord())
+    }
+
+    @Test
     fun emptySourceHasNoRecords() = runTest {
         assertEquals(emptyList(), source("").csvRecords().toList())
     }

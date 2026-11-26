@@ -18,7 +18,8 @@ fun Source.csvRecords(delimiter: Char = ','): Flow<List<String>> = flow {
 
 /** Reads one record (may span several lines when a quoted field contains line breaks), or null at EOF. */
 fun Source.readCsvRecord(delimiter: Char = ','): List<String>? {
-    var line = readLine() ?: return null
+    // UTF-8 BOM only appears at file start; stateless strip keeps peek()-then-read callers working
+    var line = readLine()?.removePrefix("\uFEFF") ?: return null
     val fields = mutableListOf<String>()
     val field = StringBuilder()
     var inQuotes = false
