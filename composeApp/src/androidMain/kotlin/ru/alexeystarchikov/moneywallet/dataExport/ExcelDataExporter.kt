@@ -149,7 +149,7 @@ class ExcelDataExporter(
         job: Job
     ) {
         val headerFont = workbook.createFont()
-        headerFont.setBold(true)
+        headerFont.bold = true
 //        headerFont.fontHeightInPoints = 12.toShort()
         headerFont.color = IndexedColors.RED.index
         val headerCellStyle = workbook.createCellStyle()
@@ -185,14 +185,13 @@ class ExcelDataExporter(
             val transactionBatch =
                 database.transactionDao.getExportTransactions(
                     RoomRawQuery(
-                        "SELECT * FROM ($sqlQuery) LIMIT 100 OFFSET $fetchedTransactionsCount",
-                        { stmt ->
-                            stmt.bindText(1, dateStart)
-                            stmt.bindText(2, dateEnd)
-                            if (accountId != null)
-                                stmt.bindBlob(3, accountId.toByteArray())
-                        }
-                    )
+                        "SELECT * FROM ($sqlQuery) LIMIT 100 OFFSET $fetchedTransactionsCount"
+                    ) { stmt ->
+                        stmt.bindText(1, dateStart)
+                        stmt.bindText(2, dateEnd)
+                        if (accountId != null)
+                            stmt.bindBlob(3, accountId.toByteArray())
+                    }
                 )
             if (transactionBatch.isEmpty())
                 break

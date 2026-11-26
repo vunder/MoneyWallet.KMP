@@ -43,7 +43,6 @@ kotlin {
         freeCompilerArgs.add("-opt-in=kotlin.uuid.ExperimentalUuidApi")
         freeCompilerArgs.add("-opt-in=kotlin.time.ExperimentalTime")
         freeCompilerArgs.add("-Xexpect-actual-classes")
-        freeCompilerArgs.add("-Xcontext-parameters")
     }
 
     android {
@@ -157,7 +156,9 @@ kotlin {
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.android)
             implementation(libs.cryptography.jdk)
-            implementation(libs.poi.ooxml)
+            // poi-ooxml-lite 6.x strips nest hosts that D8 needs; use the full schemas on Android
+            implementation("org.apache.poi:poi-ooxml:${libs.versions.poi.get()}") { exclude(group = "org.apache.poi", module = "poi-ooxml-lite") }
+            implementation(libs.poi.ooxml.full)
         }
         commonMain.dependencies {
             // Compose
