@@ -42,7 +42,6 @@ huawei-publish = "1.6.0"
 
 msal = "8.6.0"
 msal4j = "1.26.0"
-nimbus-jose-jwt = "10.10"
 rustore-appupdate = "10.1.0"
 rustore-review = "10.1.0"
 koin = "4.2.2"
@@ -219,7 +218,6 @@ connectivity-device = { module = "dev.jordond.connectivity:connectivity-device",
 connectivity-http = { module = "dev.jordond.connectivity:connectivity-http", version.ref = "connectivity" }
 connectivity-android = { module = "dev.jordond.connectivity:connectivity-android", version.ref = "connectivity" }
 msal4j = { module = "com.microsoft.azure:msal4j", version.ref = "msal4j" }
-nimbus-jose-jwt = { module = "com.nimbusds:nimbus-jose-jwt", version.ref = "nimbus-jose-jwt" }
 cryptography-core = { module = "dev.whyoleg.cryptography:cryptography-core", version.ref = "cryptography-kotlin" }
 cryptography-jdk = { module = "dev.whyoleg.cryptography:cryptography-provider-jdk", version.ref = "cryptography-kotlin" }
 cryptography-apple = { module = "dev.whyoleg.cryptography:cryptography-provider-apple", version.ref = "cryptography-kotlin" }

@@ -151,8 +151,6 @@ kotlin {
             // Ktor
             implementation(libs.ktor.client.okhttp)
 
-            implementation(libs.nimbus.jose.jwt)
-
             implementation(libs.androidx.compose.material3.adaptive.navigation)
             implementation(libs.connectivity.android)
             implementation(libs.cryptography.jdk)
@@ -223,7 +221,6 @@ kotlin {
             implementation(libs.ktor.client.okhttp)
             implementation(libs.connectivity.http)
             implementation(libs.msal4j)
-            implementation(libs.nimbus.jose.jwt)
             implementation(libs.cryptography.jdk)
             implementation(libs.jSystemThemeDetector)
             implementation(libs.poi.ooxml)
@@ -299,16 +296,10 @@ buildkonfig {
 //        this name should be the same as target names you specified
         create("android") {
             val appleServicesId = project.findProperty("APPLE_SERVICES_ID") as? String ?: ""
-            val appleTeamId = project.findProperty("APPLE_TEAM_ID") as? String ?: ""
-            val appleKeyId = project.findProperty("APPLE_KEY_ID") as? String ?: ""
-            val applePrivateKey = project.findProperty("APPLE_PRIVATE_KEY") as? String ?: ""
             val appleRelayUrl = project.findProperty("APPLE_RELAY_URL") as? String ?: ""
             val appleTokenProxyUrl = project.findProperty("APPLE_TOKEN_PROXY_URL") as? String ?: ""
 
             buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
-            buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)
-            buildConfigField(FieldSpec.Type.STRING, "APPLE_KEY_ID", appleKeyId)
-            buildConfigField(FieldSpec.Type.STRING, "APPLE_PRIVATE_KEY", applePrivateKey)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_TOKEN_PROXY_URL", appleTokenProxyUrl)
         }
@@ -319,18 +310,12 @@ buildkonfig {
             buildConfigField(FieldSpec.Type.STRING, "MEASURE_KEY", key)
 
             val appleServicesId = project.findProperty("APPLE_SERVICES_ID") as? String ?: ""
-            val appleTeamId = project.findProperty("APPLE_TEAM_ID") as? String ?: ""
-            val appleKeyId = project.findProperty("APPLE_KEY_ID") as? String ?: ""
-            val applePrivateKey = project.findProperty("APPLE_PRIVATE_KEY") as? String ?: ""
             val appleCallbackPort =
                 project.findProperty("APPLE_CALLBACK_PORT") as? String ?: "38472"
             val appleRelayUrl = project.findProperty("APPLE_RELAY_URL") as? String ?: ""
             val appleTokenProxyUrl = project.findProperty("APPLE_TOKEN_PROXY_URL") as? String ?: ""
 
             buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
-            buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)
-            buildConfigField(FieldSpec.Type.STRING, "APPLE_KEY_ID", appleKeyId)
-            buildConfigField(FieldSpec.Type.STRING, "APPLE_PRIVATE_KEY", applePrivateKey)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
             buildConfigField(FieldSpec.Type.INT, "APPLE_CALLBACK_PORT", appleCallbackPort)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_TOKEN_PROXY_URL", appleTokenProxyUrl)

@@ -32,9 +32,13 @@ MEASURE_RUSTORE_API_KEY=<some-key>
 
 #Apple
 APPLE_SERVICES_ID=com.your.service.id
-APPLE_TEAM_ID=XXXXXXXXXX
-APPLE_KEY_ID=XXXXXXXXXX
-APPLE_PRIVATE_KEY=MIGHAgEAMBMGByqGSM49...your stripped base64 key...
 APPLE_CALLBACK_PORT=38472
 APPLE_RELAY_URL=https://your-domain.com/apple-callback
+APPLE_TOKEN_PROXY_URL=https://your-domain.com/auth/apple/token
+```
+
+The Apple private key is never part of the app: the backend adds the client secret. Before publishing, check that builds contain no key material:
+
+```bash
+scripts/check-no-apple-key.sh androidApp/build/outputs/apk/google/release/*.apk "composeApp/build/compose/binaries/main/app/Money Wallet.app"
 ```

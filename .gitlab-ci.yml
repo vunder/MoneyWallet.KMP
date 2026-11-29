@@ -74,11 +74,8 @@ before_script:
   - echo 'MEASURE_HUAWEI_API_KEY=$MEASURE_HUAWEI_API_KEY' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'MEASURE_RUSTORE_API_KEY=$MEASURE_RUSTORE_API_KEY' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'APPLE_SERVICES_ID=$APPLE_SERVICES_ID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'APPLE_TEAM_ID=$APPLE_TEAM_ID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'APPLE_KEY_ID=$APPLE_KEY_ID' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'APPLE_PRIVATE_KEY=$APPLE_PRIVATE_KEY' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - echo 'APPLE_RELAY_URL=$APPLE_RELAY_URL' >> /builds/vunder/MoneyWallet.Android/gradle.properties
-  - echo 'APPLE_TOKEN_PROXY_URL=APPLE_TOKEN_PROXY_URL' >> /builds/vunder/MoneyWallet.Android/gradle.properties
+  - echo 'APPLE_TOKEN_PROXY_URL=$APPLE_TOKEN_PROXY_URL' >> /builds/vunder/MoneyWallet.Android/gradle.properties
   - cp $GOOGLE_SERVICES_JSON /builds/vunder/MoneyWallet.Android/composeApp/google-services.json
 
 # Basic android and gradle stuff
