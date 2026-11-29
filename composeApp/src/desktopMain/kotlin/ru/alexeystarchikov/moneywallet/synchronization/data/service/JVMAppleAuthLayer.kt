@@ -30,11 +30,12 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
 import java.util.UUID
+import kotlin.time.Duration.Companion.seconds
 
 class JVMAppleAuthLayer(
     timeService: TimeService,
     dataStoreFactory: DataStoreFactory,
-    private val client: HttpClient,
+    client: HttpClient,
     private val crashLogger: CrashLogger
 ) : AuthLayerBase("sync-apple", emptyArray(), timeService), SynchronizationAuthenticationProvider {
 
@@ -104,7 +105,7 @@ class JVMAppleAuthLayer(
                 "&nonce=$nonce"
             withContext(Dispatchers.IO) { Desktop.getDesktop().browse(URI(authUrl)) }
 
-            val params = withTimeoutOrNull(120_000L) { deferred.await() }
+            val params = withTimeoutOrNull(120.seconds) { deferred.await() }
             if (params == null) {
                 Log.w(TAG, "Apple auth timed out after 2 minutes")
                 resetState()
