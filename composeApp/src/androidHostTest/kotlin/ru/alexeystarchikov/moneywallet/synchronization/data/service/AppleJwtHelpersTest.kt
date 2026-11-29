@@ -17,6 +17,15 @@ class AppleJwtHelpersTest {
     }
 
     @Test
+    fun appleNonceMatches_trueOnlyForSameNonce() {
+        val payload = Base64.encode("""{"sub":"u","nonce":"n1"}""".encodeToByteArray())
+        val token = "h.$payload.s"
+        kotlin.test.assertTrue(appleNonceMatches(token, "n1"))
+        kotlin.test.assertFalse(appleNonceMatches(token, "n2"))
+        kotlin.test.assertFalse(appleNonceMatches(buildFakeToken("u", 1L), "n1"))
+    }
+
+    @Test
     fun parseAppleJwtClaim_returnsSub() {
         val token = buildFakeToken("user123", 9999999999L)
         assertEquals("user123", parseAppleJwtClaim(token, "sub"))

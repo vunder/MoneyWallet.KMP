@@ -303,12 +303,14 @@ buildkonfig {
             val appleKeyId = project.findProperty("APPLE_KEY_ID") as? String ?: ""
             val applePrivateKey = project.findProperty("APPLE_PRIVATE_KEY") as? String ?: ""
             val appleRelayUrl = project.findProperty("APPLE_RELAY_URL") as? String ?: ""
+            val appleTokenProxyUrl = project.findProperty("APPLE_TOKEN_PROXY_URL") as? String ?: ""
 
             buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_KEY_ID", appleKeyId)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_PRIVATE_KEY", applePrivateKey)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_TOKEN_PROXY_URL", appleTokenProxyUrl)
         }
         create("desktop") {
             val url = project.findProperty("MEASURE_API_URL") as? String ?: ""
