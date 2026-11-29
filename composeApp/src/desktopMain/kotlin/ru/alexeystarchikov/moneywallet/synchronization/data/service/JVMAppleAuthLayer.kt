@@ -30,9 +30,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
 import java.util.UUID
-import kotlin.io.encoding.ExperimentalEncodingApi
 
-@OptIn(ExperimentalEncodingApi::class)
 class JVMAppleAuthLayer(
     timeService: TimeService,
     dataStoreFactory: DataStoreFactory,

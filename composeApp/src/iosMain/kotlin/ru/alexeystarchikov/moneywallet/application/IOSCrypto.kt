@@ -8,11 +8,10 @@ import kotlinx.io.Sink
 import kotlinx.io.Source
 import ru.alexeystarchikov.moneywallet.domain.Crypto
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 
 actual fun getCrypto(): Crypto = IOSCrypto()
 
-@OptIn(ExperimentalEncodingApi::class, DelicateCryptographyApi::class)
+@OptIn(DelicateCryptographyApi::class)
 class IOSCrypto : Crypto {
     private val KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1"
     private val CIPHER_ALGORITHM = "AES/CBC/PKCS5PADDING"

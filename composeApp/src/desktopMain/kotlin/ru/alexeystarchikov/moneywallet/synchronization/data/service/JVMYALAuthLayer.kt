@@ -50,10 +50,8 @@ import java.net.InetSocketAddress
 import java.net.URI
 import java.util.stream.Collectors
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Instant
 
-@OptIn(ExperimentalEncodingApi::class)
 class JVMYALAuthLayer(
     private val clientId: String,
     private val clientSecret: String,

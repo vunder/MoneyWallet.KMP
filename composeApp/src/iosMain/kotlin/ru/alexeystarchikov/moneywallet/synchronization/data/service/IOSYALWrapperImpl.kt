@@ -50,10 +50,8 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Instant
 
-@OptIn(ExperimentalEncodingApi::class)
 class IOSYALWrapperImpl(
     private val clientId: String,
     private val clientSecret: String,

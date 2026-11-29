@@ -25,7 +25,6 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthPr
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 import java.net.URI
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Instant
 
 class JVMMSALAuthLayer(
@@ -175,7 +174,6 @@ class JVMMSALAuthLayer(
         crashLogger.logError(this, properties)
     }
 
-    @OptIn(ExperimentalEncodingApi::class)
     private fun IAuthenticationResult.getUserId(): String {
         val parts = this.idToken().split('.')
         val payloadToDecode = parts[1].trim()

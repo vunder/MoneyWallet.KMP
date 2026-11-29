@@ -1,13 +1,11 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
+import kotlinx.datetime.toInstant
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlinx.datetime.toInstant
 
-@OptIn(ExperimentalEncodingApi::class)
 class AppleJwtHelpersTest {
 
     private fun buildFakeToken(sub: String, exp: Long): String {

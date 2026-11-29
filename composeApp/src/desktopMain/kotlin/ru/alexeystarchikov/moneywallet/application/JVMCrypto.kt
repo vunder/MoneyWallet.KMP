@@ -14,11 +14,9 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.IvParameterSpec
 import javax.crypto.spec.SecretKeySpec
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 
 actual fun getCrypto(): Crypto = JVMCrypto()
 
-@OptIn(ExperimentalEncodingApi::class)
 class JVMCrypto : Crypto {
     private val KEY_DERIVATION_ALGORITHM = "PBKDF2WithHmacSHA1"
     private val CIPHER_ALGORITHM = "AES/CBC/PKCS5PADDING"

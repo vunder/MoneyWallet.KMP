@@ -7,10 +7,8 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import kotlin.io.encoding.Base64
-import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Instant
 
-@OptIn(ExperimentalEncodingApi::class)
 internal fun parseAppleJwtClaim(token: String, claim: String, crashLogger: CrashLogger? = null): String? = try {
     val parts = token.split('.')
     if (parts.size < 2) null
@@ -27,7 +25,6 @@ internal fun parseAppleJwtClaim(token: String, claim: String, crashLogger: Crash
 internal fun appleNonceMatches(idToken: String, nonce: String): Boolean =
     parseAppleJwtClaim(idToken, "nonce") == nonce
 
-@OptIn(ExperimentalEncodingApi::class)
 internal fun parseAppleJwtExpiration(token: String, crashLogger: CrashLogger? = null): LocalDateTime? = try {
     val parts = token.split('.')
     if (parts.size < 2) null
