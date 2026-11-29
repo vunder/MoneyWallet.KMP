@@ -255,6 +255,7 @@ class BudgetEditViewModelUnitTest {
         budgetFlow.emit(Budget(type = BudgetType.Weekly, startDate = 4, endDate = 1))
         savedStateHandleMock["budgetId"] = Uuid.random().asString()
         sut.dateStart.filter { it == 4 }.first()
+        sut.type.first { it == BudgetType.Weekly }
 
         assertEquals("w4 - w1", sut.dateRangeText.first())
     }
@@ -274,6 +275,7 @@ class BudgetEditViewModelUnitTest {
         budgetFlow.emit(Budget(type = BudgetType.Yearly, startDate = 4, endDate = 9))
         savedStateHandleMock["budgetId"] = Uuid.random().asString()
         sut.dateStart.filter { it == 4 }.first()
+        sut.type.first { it == BudgetType.Yearly }
 
         assertEquals("m4 - m9", sut.dateRangeText.first())
     }
