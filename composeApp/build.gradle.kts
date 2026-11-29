@@ -271,10 +271,10 @@ buildkonfig {
         buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", appFullVersion)
         buildConfigField(FieldSpec.Type.INT, "VERSION_CODE", appVersionCode.toString())
 
-        val fnsClientSecret = project.findProperty("FnsClientSecret") as? String
-        val yandexClientId = project.findProperty("YANDEX_CLIENT_ID") as? String
-        val yandexClientSecret = project.findProperty("YANDEX_CLIENT_SECRET") as? String
-        val msalClientId = project.findProperty("MSAL_CLIENT_ID") as? String
+        val fnsClientSecret = project.findProperty("FnsClientSecret") as? String ?: ""
+        val yandexClientId = project.findProperty("YANDEX_CLIENT_ID") as? String ?: ""
+        val yandexClientSecret = project.findProperty("YANDEX_CLIENT_SECRET") as? String ?: ""
+        val msalClientId = project.findProperty("MSAL_CLIENT_ID") as? String ?: ""
 
         buildConfigField(FieldSpec.Type.STRING, "ShortVersion", appVersion)
         buildConfigField(FieldSpec.Type.STRING, "FullVersion", appFullVersion)
