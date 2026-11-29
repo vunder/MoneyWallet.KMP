@@ -216,9 +216,7 @@ class ScheduledTransactionEditViewModel(
             emptyGuid()
 
         database.runInTransaction {
-            if (_autoCorrectAmount) {
-                checkAutoCorrectAmount()
-            }
+            checkAutoCorrectAmount()
 
             val transactionId = saveScheduledTransaction(sourceId)
             saveScheduledSplits(transactionId)

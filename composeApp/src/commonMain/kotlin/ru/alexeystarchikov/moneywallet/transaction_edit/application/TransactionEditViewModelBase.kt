@@ -111,7 +111,6 @@ abstract class TransactionEditViewModelBase(
             }
     protected val _otherAmount =
         savedStateHandle.getStateFlow<String?>("other-amount", BigDecimal.ZERO.convertToString())
-    protected var _autoCorrectAmount = false
     private val _accountId = savedStateHandle.getStateFlow<String?>("account", null)
     private val _accountChanged = savedStateHandle.getStateFlow("account-changed", false)
 
@@ -309,6 +308,7 @@ abstract class TransactionEditViewModelBase(
         }
 
     protected suspend fun checkAutoCorrectAmount() {
+        if (!transactionPreferenceAccessor.autoCorrectAmountFlow.first()) return
         database.categoryDao.getFlow(categoryId).first()?.let { c ->
             amount =
                 if (c.isIncome) {
@@ -345,9 +345,7 @@ abstract class TransactionEditViewModelBase(
         savedStateHandle["category"] = value?.asString()
         savedStateHandle["other-account"] = null
         savedStateHandle["other-amount"] = BigDecimal.zero().convertToString()
-        if (_autoCorrectAmount) {
-            checkAutoCorrectAmount()
-        }
+        checkAutoCorrectAmount()
         clearSplits()
         changed()
     }
@@ -812,12 +810,6 @@ abstract class TransactionEditViewModelBase(
                 else
                     amount < BigDecimal.ZERO
             }.collect { isNegative = it }
-        }
-
-        viewModelScope.launch(Dispatchers.IO) {
-            transactionPreferenceAccessor.autoCorrectAmountFlow.collect {
-                _autoCorrectAmount = it
-            }
         }
 
         viewModelScope.launch(Dispatchers.IO) {

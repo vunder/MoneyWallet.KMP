@@ -294,9 +294,7 @@ open class TransactionEditViewModel(
             else
                 null
             val oldTransactionNotification = ModelFactory.toNotification(database, oldTransaction)
-            if (_autoCorrectAmount) {
-                checkAutoCorrectAmount()
-            }
+            checkAutoCorrectAmount()
             val transactionId = saveTransaction(id)
             saveSplits(transactionId)
             val transaction = database.transactionDao.get(transactionId)
