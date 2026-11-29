@@ -55,3 +55,12 @@ jobs:
         uses: EnricoMi/publish-unit-test-result-action@v2
         with:
           files: '**/build/test-results/desktopTest/**/TEST-*.xml'
+
+      - name: Publish coverage
+        if: ${{ !cancelled() }}
+        uses: madrapps/jacoco-report@v1.7.2
+        with:
+          paths: ${{ github.workspace }}/**/build/reports/kover/reportDesktop.xml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          title: Coverage
+          comment-type: both
