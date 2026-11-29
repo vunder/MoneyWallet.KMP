@@ -30,8 +30,14 @@ jobs:
       ORG_GRADLE_PROJECT_MEASURE_RUSTORE_API_KEY: ci
       ORG_GRADLE_PROJECT_RU_STORE_CONSOLE_APPLICATION_ID: ci
       ORG_GRADLE_PROJECT_MEASURE_API_URL: https://example.invalid
+      ORG_GRADLE_PROJECT_FnsClientSecret: ci
+      ORG_GRADLE_PROJECT_MSAL_CLIENT_ID: ci
+      ORG_GRADLE_PROJECT_YANDEX_CLIENT_ID: ci
+      ORG_GRADLE_PROJECT_YANDEX_CLIENT_SECRET: ci
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # version is derived from git history/tags
 
       - uses: actions/setup-java@v4
         with:
