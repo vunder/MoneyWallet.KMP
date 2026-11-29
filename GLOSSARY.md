@@ -1,0 +1,27 @@
+# Glossary
+
+**Line tag** — git tag `MAJOR.MINOR` (e.g. `1.2`) marking the commit where a version line starts. Never moves.
+
+**Build tag** — git tag `MAJOR.MINOR.BUILD` (e.g. `1.2.57`) marking the exact commit of one published Beta.
+
+**Short version** — `MAJOR.MINOR` (e.g. `3.12`); taken from the nearest Line tag.
+_Avoid_: tag version, marketing version
+
+**Build number** — commits since the nearest Line tag (e.g. `131`). Keeps growing across re-publishes on the same line.
+
+**Full version** — mobile display form `<Short version>-<Build number>` (e.g. `3.12-131`).
+
+**Semantic version** — desktop/iOS form `<Short version>.<Build number>` (e.g. `3.12.131`).
+
+**Version code** — store-facing monotonically increasing integer; total commit count on the branch.
+
+**Beta** — one build published by CI to every Target's Test track. Any Beta may later become a Release.
+
+**Release** — promotion of an existing Beta to production. Never a fresh build.
+_Avoid_: using "release" for a CI publish
+
+**Hotfix** — a Beta deliberately kept on an already-released line instead of starting the next one.
+
+**Target** — one distribution destination: Google Play, Huawei AppGallery, RuStore, App Store (iOS), Mac App Store, Desktop macOS, Desktop Windows.
+
+**Test track** — a Target's pre-production lane (Play internal, TestFlight, store drafts, desktop `beta` channel). Releases land here; promotion to production is manual.
