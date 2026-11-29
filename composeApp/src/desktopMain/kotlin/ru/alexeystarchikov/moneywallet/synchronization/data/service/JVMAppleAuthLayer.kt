@@ -1,16 +1,10 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
+import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.sun.net.httpserver.HttpServer
 import io.ktor.client.HttpClient
-import io.ktor.client.call.body
-import io.ktor.client.request.post
-import io.ktor.client.request.setBody
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.ContentType
-import io.ktor.http.contentType
-import io.ktor.http.isSuccess
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
@@ -20,12 +14,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import me.kosert.flowbus.GlobalBus
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.BuildKonfig
@@ -42,9 +30,7 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.URI
 import java.util.UUID
-import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
-import kotlin.time.Instant
 
 @OptIn(ExperimentalEncodingApi::class)
 class JVMAppleAuthLayer(
@@ -56,10 +42,10 @@ class JVMAppleAuthLayer(
 
     private val port = BuildKonfig.APPLE_CALLBACK_PORT
     private val servicesId = BuildKonfig.APPLE_SERVICES_ID
-    private val teamId = BuildKonfig.APPLE_TEAM_ID
-    private val keyId = BuildKonfig.APPLE_KEY_ID
-    private val privateKey = BuildKonfig.APPLE_PRIVATE_KEY
     private val relayUrl = BuildKonfig.APPLE_RELAY_URL
+    private val tokenProxy = AppleTokenProxyClient(client, BuildKonfig.APPLE_TOKEN_PROXY_URL)
+    // shortcut: tokens stay plaintext in DataStore off macOS; add a keyring library if Windows/Linux builds ship
+    private val keychain = if (MacKeychain.isAvailable) MacKeychain(KEYCHAIN_SERVICE) else null
 
     private var identityToken: String? = null
     private var storedUserId: String? = null
@@ -69,14 +55,6 @@ class JVMAppleAuthLayer(
     override val authHeader: String get() = identityToken?.let { "Bearer $it" } ?: ""
     override val userId: String get() = storedUserId ?: ""
 
-    @Serializable
-    private data class AppleTokenResponse(
-        @SerialName("access_token") val accessToken: String? = null,
-        @SerialName("refresh_token") val refreshToken: String? = null,
-        @SerialName("id_token") val identityToken: String? = null,
-        @SerialName("error") val error: String? = null
-    )
-
     override suspend fun doSignin(canUseInteractiveFlow: Boolean) {
         updateState(AuthState.SigningIn)
         if (identityToken != null) {
@@ -85,8 +63,8 @@ class JVMAppleAuthLayer(
             return
         }
 
-        val savedRefresh = _preferences.data.map { it[REFRESH_TOKEN] ?: "" }.first()
-        if (savedRefresh.isNotEmpty()) {
+        val savedRefresh = readSecret(REFRESH_TOKEN)
+        if (savedRefresh != null) {
             updateState(AuthState.GettingTokenSilently)
             if (tryRefresh(savedRefresh)) return
         }
@@ -104,6 +82,7 @@ class JVMAppleAuthLayer(
 
     private suspend fun runInteractiveFlow() {
         val stateNonce = UUID.randomUUID().toString()
+        val nonce = UUID.randomUUID().toString()
         val deferred = CompletableDeferred<Map<String, String>>()
 
         val server = try {
@@ -123,7 +102,8 @@ class JVMAppleAuthLayer(
                 "&response_type=code" +
                     "&scope" +
                 "&response_mode=query" +
-                "&state=$stateNonce"
+                "&state=$stateNonce" +
+                "&nonce=$nonce"
             withContext(Dispatchers.IO) { Desktop.getDesktop().browse(URI(authUrl)) }
 
             val params = withTimeoutOrNull(120_000L) { deferred.await() }
@@ -153,7 +133,7 @@ class JVMAppleAuthLayer(
                 return
             }
 
-            exchangeCode(code)
+            handleTokenResponse(tokenProxy.exchangeCode(code), expectedNonce = nonce)
         } catch (ex: kotlinx.coroutines.CancellationException) {
             resetState()
             throw ex
@@ -178,47 +158,15 @@ class JVMAppleAuthLayer(
         return server
     }
 
-    private suspend fun exchangeCode(code: String) {
-        val clientSecret = JVMAppleClientSecretGenerator.generate(teamId, servicesId, keyId, privateKey)
-        val response = client.post("https://appleid.apple.com/auth/token") {
-            contentType(ContentType.Application.FormUrlEncoded)
-            setBody(
-                "grant_type=authorization_code" +
-                "&client_id=${UrlEncoderUtil.encode(servicesId)}" +
-                "&client_secret=${UrlEncoderUtil.encode(clientSecret)}" +
-                "&code=${UrlEncoderUtil.encode(code)}" +
-                "&redirect_uri=${UrlEncoderUtil.encode(relayUrl)}"
-            )
-        }
-        if (!response.status.isSuccess()) {
-            Log.e(TAG, "Token exchange failed: ${response.status} ${response.bodyAsText()}")
+    private suspend fun tryRefresh(refreshToken: String): Boolean {
+        handleTokenResponse(tokenProxy.refresh(refreshToken), expectedNonce = null)
+        return currentState == AuthState.SignedIn
+    }
+    private suspend fun handleTokenResponse(tokenResponse: AppleTokenResponse?, expectedNonce: String?) {
+        if (tokenResponse == null) {
             resetState()
             return
         }
-        handleTokenResponse(response.body<AppleTokenResponse>())
-    }
-
-    private suspend fun tryRefresh(refreshToken: String): Boolean {
-        val clientSecret = JVMAppleClientSecretGenerator.generate(teamId, servicesId, keyId, privateKey)
-        val response = client.post("https://appleid.apple.com/auth/token") {
-            contentType(ContentType.Application.FormUrlEncoded)
-            setBody(
-                "grant_type=refresh_token" +
-                "&client_id=${UrlEncoderUtil.encode(servicesId)}" +
-                "&client_secret=${UrlEncoderUtil.encode(clientSecret)}" +
-                "&refresh_token=${UrlEncoderUtil.encode(refreshToken)}"
-            )
-        }
-        if (!response.status.isSuccess()) {
-            Log.e(TAG, "Token refresh failed: ${response.status} ${response.bodyAsText()}")
-            resetState()
-            return false
-        }
-        handleTokenResponse(response.body<AppleTokenResponse>())
-        return currentState == AuthState.SignedIn
-    }
-
-    private suspend fun handleTokenResponse(tokenResponse: AppleTokenResponse) {
         if (tokenResponse.error != null) {
             Log.e(TAG, "Apple token error: ${tokenResponse.error}")
             resetState()
@@ -229,31 +177,43 @@ class JVMAppleAuthLayer(
             resetState()
             return
         }
-        val sub = parseJwtClaim(idToken, "sub") ?: run {
+        // refreshed id_tokens carry no nonce; only the interactive exchange is checked
+        if (expectedNonce != null && !appleNonceMatches(idToken, expectedNonce)) {
+            Log.e(TAG, "Apple id_token nonce mismatch")
+            resetState()
+            return
+        }
+        val sub = parseAppleJwtClaim(idToken, "sub", crashLogger) ?: run {
             Log.e(TAG, "No sub claim in Apple id_token")
             resetState()
             return
         }
         identityToken = idToken
         storedUserId = sub
-        saveCredentials(idToken, sub, tokenResponse.refreshToken)
+        try {
+            saveCredentials(idToken, sub, tokenResponse.refreshToken)
+        } catch (ex: Exception) {
+            crashLogger.logError(ex, "JVMAppleAuthLayer.saveCredentials")
+            resetState()
+            return
+        }
         commitState(AuthState.SignedIn)
     }
 
     override suspend fun getTokenExpiration(): LocalDateTime? {
         val token = identityToken ?: run {
-            val saved = _preferences.data.map { it[IDENTITY_TOKEN] ?: "" }.first()
-            if (saved.isBlank()) return null
+            val saved = readSecret(IDENTITY_TOKEN) ?: return null
             identityToken = saved
             storedUserId = _preferences.data.map { it[USER_ID] ?: "" }.first().ifBlank { null }
             saved
         }
-        return parseJwtExpiration(token)
+        return parseAppleJwtExpiration(token, crashLogger)
     }
 
     override suspend fun onTokenExpired() {
         identityToken = null
         storedUserId = null
+        keychain?.let { store -> listOf(IDENTITY_TOKEN, REFRESH_TOKEN).forEach { runCatching { store.remove(it.name) } } }
         _preferences.edit { it.clear() }
     }
 
@@ -265,11 +225,29 @@ class JVMAppleAuthLayer(
     }
 
     private suspend fun saveCredentials(token: String, userId: String, refreshToken: String?) {
-        _preferences.edit {
-            it[IDENTITY_TOKEN] = token
-            it[USER_ID] = userId
-            if (refreshToken != null) it[REFRESH_TOKEN] = refreshToken
+        val store = keychain
+        if (store != null) {
+            store.set(IDENTITY_TOKEN.name, token)
+            if (refreshToken != null) store.set(REFRESH_TOKEN.name, refreshToken)
         }
+        _preferences.edit {
+            it[USER_ID] = userId
+            if (store == null) {
+                it[IDENTITY_TOKEN] = token
+                if (refreshToken != null) it[REFRESH_TOKEN] = refreshToken
+            } else {
+                // drop plaintext tokens saved by older versions
+                it.remove(IDENTITY_TOKEN)
+                it.remove(REFRESH_TOKEN)
+            }
+        }
+    }
+
+    /** With a keychain, plaintext tokens left by older versions are ignored and removed, so the user signs in once more. */
+    private suspend fun readSecret(key: Preferences.Key<String>): String? {
+        val store = keychain ?: return _preferences.data.first()[key]?.ifEmpty { null }
+        if (_preferences.data.first().contains(key)) _preferences.edit { it.remove(key) }
+        return runCatching { store.get(key.name) }.getOrNull()
     }
 
     private fun parseQueryParams(query: String): Map<String, String> {
@@ -280,35 +258,9 @@ class JVMAppleAuthLayer(
         }
     }
 
-    private fun parseJwtClaim(token: String, claim: String): String? = try {
-        val parts = token.split('.')
-        if (parts.size < 2) null
-        else {
-            val decoded = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(parts[1])
-            val obj = Json.decodeFromString<JsonObject>(decoded.decodeToString())
-            obj[claim]?.toString()?.trim('"')
-        }
-    } catch (ex: Throwable) {
-        crashLogger.logError(ex, "JVMAppleAuthLayer.parseJwtClaim")
-        null
-    }
-
-    private fun parseJwtExpiration(token: String): LocalDateTime? = try {
-        val parts = token.split('.')
-        if (parts.size < 2) null
-        else {
-            val decoded = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(parts[1])
-            val obj = Json.decodeFromString<JsonObject>(decoded.decodeToString())
-            val exp = obj["exp"]?.toString()?.toLongOrNull() ?: return null
-            Instant.fromEpochSeconds(exp).toLocalDateTime(TimeZone.currentSystemDefault())
-        }
-    } catch (ex: Throwable) {
-        crashLogger.logError(ex, "JVMAppleAuthLayer.parseJwtExpiration")
-        null
-    }
-
     private companion object {
         const val TAG = "JVMAppleAuthLayer"
+        const val KEYCHAIN_SERVICE = "ru.alexeystarchikov.moneywallet.apple-auth"
         const val SUCCESS_HTML =
             "<html><head><title>Done</title></head><body>" +
             "Authentication complete. You can close this tab and return to the app." +

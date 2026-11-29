@@ -325,6 +325,7 @@ buildkonfig {
             val appleCallbackPort =
                 project.findProperty("APPLE_CALLBACK_PORT") as? String ?: "38472"
             val appleRelayUrl = project.findProperty("APPLE_RELAY_URL") as? String ?: ""
+            val appleTokenProxyUrl = project.findProperty("APPLE_TOKEN_PROXY_URL") as? String ?: ""
 
             buildConfigField(FieldSpec.Type.STRING, "APPLE_SERVICES_ID", appleServicesId)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_TEAM_ID", appleTeamId)
@@ -332,6 +333,7 @@ buildkonfig {
             buildConfigField(FieldSpec.Type.STRING, "APPLE_PRIVATE_KEY", applePrivateKey)
             buildConfigField(FieldSpec.Type.STRING, "APPLE_RELAY_URL", appleRelayUrl)
             buildConfigField(FieldSpec.Type.INT, "APPLE_CALLBACK_PORT", appleCallbackPort)
+            buildConfigField(FieldSpec.Type.STRING, "APPLE_TOKEN_PROXY_URL", appleTokenProxyUrl)
 
             if (isAppStoreRelease) {
                 buildConfigField(FieldSpec.Type.BOOLEAN, "IGNORE_UPDATES", true.toString())

@@ -15,10 +15,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
@@ -31,9 +27,7 @@ import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SynchronizationAuthenticationProvider
 import java.util.UUID
-import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
-import kotlin.time.Instant
 
 data class AppleCallbackEvent(val code: String, val state: String)
 
@@ -233,36 +227,4 @@ class AndroidAppleAuthLayer(
         val IDENTITY_TOKEN = stringPreferencesKey("apple_auth_identity_token")
         val REFRESH_TOKEN = stringPreferencesKey("apple_auth_refresh_token")
     }
-}
-
-@OptIn(ExperimentalEncodingApi::class)
-internal fun parseAppleJwtClaim(token: String, claim: String, crashLogger: CrashLogger? = null): String? = try {
-    val parts = token.split('.')
-    if (parts.size < 2) null
-    else {
-        val decoded = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(parts[1])
-        val obj = Json.decodeFromString<JsonObject>(decoded.decodeToString())
-        obj[claim]?.toString()?.trim('"')
-    }
-} catch (ex: Throwable) {
-    crashLogger?.logError(ex, "AndroidAppleAuthLayer.parseAppleJwtClaim")
-    null
-}
-
-internal fun appleNonceMatches(idToken: String, nonce: String): Boolean =
-    parseAppleJwtClaim(idToken, "nonce") == nonce
-
-@OptIn(ExperimentalEncodingApi::class)
-internal fun parseAppleJwtExpiration(token: String, crashLogger: CrashLogger? = null): LocalDateTime? = try {
-    val parts = token.split('.')
-    if (parts.size < 2) null
-    else {
-        val decoded = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(parts[1])
-        val obj = Json.decodeFromString<JsonObject>(decoded.decodeToString())
-        val exp = obj["exp"]?.toString()?.toLongOrNull() ?: return null
-        Instant.fromEpochSeconds(exp).toLocalDateTime(TimeZone.currentSystemDefault())
-    }
-} catch (ex: Throwable) {
-    crashLogger?.logError(ex, "AndroidAppleAuthLayer.parseAppleJwtExpiration")
-    null
 }
