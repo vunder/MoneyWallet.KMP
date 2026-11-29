@@ -110,15 +110,11 @@ build task name. Flavor source sets live under `androidApp/android-{flavor}/`.
 
 ### Issue tracker
 
-Issues live as local markdown files under `.scratch/`. See `docs/agents/issue-tracker.md`.
-
-### Triage labels
-
-Five canonical triage roles mapped to default label strings (applied as ADO tags). See `docs/agents/triage-labels.md`.
+GitHub Issues (`vunder/MoneyWallet.KMP`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
 ### Domain docs
 
-Multi-context layout: `CONTEXT-MAP.md` at root, per-context `CONTEXT.md` and `docs/adr/` per module. See `docs/agents/domain.md`.
+Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
 ## Development Workflow
 
