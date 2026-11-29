@@ -45,7 +45,6 @@ import com.kizitonwose.calendar.core.CalendarDay
 import com.kizitonwose.calendar.core.DayPosition
 import com.kizitonwose.calendar.core.daysOfWeek
 import com.kizitonwose.calendar.core.minusMonths
-import com.kizitonwose.calendar.core.now
 import com.kizitonwose.calendar.core.plusMonths
 import kotlinx.coroutines.launch
 import kotlinx.datetime.DateTimeUnit
@@ -84,7 +83,7 @@ fun SchedulePostponeDialog(
 ) {
     var option by remember { mutableIntStateOf(0) }
     val sourceDate = remember { date }
-    var calendarDate by remember { mutableStateOf(LocalDate.now()) }
+    var calendarDate by remember { mutableStateOf(date.date) }
 
     AlertDialog(
         properties = DialogProperties(dismissOnClickOutside = false),
