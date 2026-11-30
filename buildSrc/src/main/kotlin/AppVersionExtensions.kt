@@ -32,7 +32,7 @@ fun Project.getVersionCode(): Int {
 
 fun Project.getFullVersion(): String {
     return try {
-        val versionText = runCommand("git describe --tags --long")
+        val versionText = runCommand("git describe --tags --long --exclude=*.*.*")
         println("version: $versionText")
         versionText
     } catch (ex: Exception) {
@@ -43,7 +43,7 @@ fun Project.getFullVersion(): String {
 
 fun Project.getVersionTag(): String {
     return try {
-        val tagText = runCommand("git describe --tags --abbrev=0")
+        val tagText = runCommand("git describe --tags --abbrev=0 --exclude=*.*.*")
         println("tag: $tagText")
         tagText
     } catch (ex: Exception) {

@@ -39,6 +39,7 @@ hms-location = "6.11.0.301"
 hms-maps = "6.15.1.324"
 hms-scanplus = "2.15.0.301"
 huawei-publish = "1.6.0"
+rustore-publish = "0.6.0"
 
 msal = "8.6.0"
 msal4j = "1.26.0"
@@ -251,6 +252,7 @@ googlePublish = { id = "com.github.triplet.play", version.ref = "google-publish"
 googleServices = { id = "com.google.gms.google-services", version.ref = "google-services" }
 gradleVersions = { id = "io.github.ben-manes.versions", version.ref = "gradle-versions" }
 huaweiPublish = { id = "ru.cian.huawei-publish-gradle-plugin", version.ref = "huawei-publish" }
+rustorePublish = { id = "ru.cian.rustore-publish-gradle-plugin", version.ref = "rustore-publish" }
 jetbrainsKotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 jetbrainsKotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kotlin-ksp" }
