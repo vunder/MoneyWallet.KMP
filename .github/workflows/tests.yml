@@ -38,7 +38,7 @@ jobs:
 
       - uses: actions/setup-java@v6
         with:
-          distribution: temurin
+          distribution: corretto
           java-version: 18
 
       - uses: gradle/actions/setup-gradle@v6
