@@ -125,3 +125,7 @@ Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 3. **Refactor** — clean up with tests green.
 
 For bug fixes, the first step is a test that reproduces the bug. Run `./gradlew allTests` (or the single-module task) before calling work done.
+
+**Branching:** start each new session's work on a fresh feature branch off `master`; never commit to `master` directly.
+
+**Release notes:** if a change affects UI/UX, update `androidApp/src/google/play/release-notes/{en-US,ru-RU,cs-CZ}/beta.txt` accordingly.
