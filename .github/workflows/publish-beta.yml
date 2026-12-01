@@ -111,7 +111,7 @@ jobs:
   ios:
     needs: version
     if: ${{ contains(format(',{0},', inputs.targets), ',ios,') }}
-    runs-on: macos-latest
+    runs-on: self-hosted
     steps:
       - uses: actions/checkout@v7
         with:
@@ -234,7 +234,7 @@ jobs:
           name: msi
           path: composeApp/build/compose/binaries/main-release/msi/*.msi
 
-  desktop:
+  publish-desktop:
     needs: [version, desktop-macos, desktop-windows]
     runs-on: ubuntu-latest
     env:
