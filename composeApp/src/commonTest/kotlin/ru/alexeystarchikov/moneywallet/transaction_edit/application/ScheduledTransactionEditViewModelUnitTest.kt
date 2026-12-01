@@ -377,6 +377,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             )
 
             sut.setId(Uuid.new())
+            // load runs on Dispatchers.IO; let it settle before reading hasChanges
+            withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
             assertTrue(_sut.hasChanges.first())
         }
@@ -392,6 +394,8 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             )
 
             sut.setId(Uuid.new())
+            // load runs on Dispatchers.IO; let it settle before reading hasChanges
+            withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
             assertFalse(_sut.hasChanges.first())
         }
@@ -415,7 +419,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         lastUsedAccountFlow.emit(id2)
         everySuspend { scheduledTransactionDaoMock.get(any()) } returns null
         sut.setId(Uuid.new())
-//        kotlinx.coroutines.delay(2000)
+        withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
         assertEquals(id2, _sut.account.first().id)
     }
