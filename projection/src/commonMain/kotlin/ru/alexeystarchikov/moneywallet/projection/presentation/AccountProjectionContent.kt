@@ -26,12 +26,13 @@ import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionModel
-import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
+import ru.alexeystarchikov.moneywallet.accounts.presentation.details.AccountTransactionListItem
 
 @Composable
 fun AccountProjectionContent(
     modifier: Modifier = Modifier,
-    projection: ImmutableList<Pair<ProjectionModel.ProjectionHeader, ImmutableList<ProjectionUiModel>>>
+    projection: ImmutableList<Pair<ProjectionModel.ProjectionHeader, ImmutableList<AccountTransactionUiModel.DataUiModel>>>
 ) {
     LazyColumn(modifier = modifier) {
         projection.forEach { projectionInfo ->
@@ -49,10 +50,10 @@ fun AccountProjectionContent(
             }
 
             items(items = list, key = { it.id }) { projectionItem ->
-                AccountProjectionItem(
+                AccountTransactionListItem(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 16.dp)
+                        .padding(horizontal = 8.dp)
                         .animateItem(),
                     item = projectionItem
                 )
