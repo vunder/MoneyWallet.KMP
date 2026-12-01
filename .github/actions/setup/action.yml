@@ -21,6 +21,8 @@ runs:
       env:
         CI_FILES: ${{ inputs.ci-files }}
       run: |
+        # JDK 18 NPEs in cgroup detection on Linux runners (breaks AGP lint); never fixed in 18
+        echo "JAVA_TOOL_OPTIONS=-XX:-UseContainerSupport" >> "$GITHUB_ENV"
         echo "$CI_FILES" | base64 --decode | tar xz
         echo "github_user=${{ github.actor }}" >> local.properties
         echo "github_token=${{ inputs.github-token }}" >> local.properties
