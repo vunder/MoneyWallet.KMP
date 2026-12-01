@@ -24,10 +24,10 @@ tar cz "${files[@]}" | base64 | gh secret set CI_FILES -R $repo
 echo "✔ CI_FILES"
 
 ask() { # ask <secret> <prompt> [file]  — empty answer keeps the current value
-  local v; read -rp "$2: " v
+  local v; if [[ $2 == *assword* ]]; then read -rsp "$2: " v; echo; else read -rp "$2: " v; fi
   [[ -z $v ]] && { echo "  skipped $1"; return; }
   if [[ ${3:-} == file ]]; then
-    case $1 in MAC_CERTS_P12) base64 < "${v/#\~/$HOME}" | gh secret set "$1" -R $repo ;;
+    case $1 in MAC_CERTS_P12|DEVELOPER_ID_P12) base64 < "${v/#\~/$HOME}" | gh secret set "$1" -R $repo ;;
                 *) gh secret set "$1" -R $repo < "${v/#\~/$HOME}" ;; esac
   else gh secret set "$1" -R $repo --body "$v"; fi
   echo "  ✔ $1"
@@ -40,6 +40,12 @@ ask ASC_MAC_APP_ID "Mac app's Apple ID (App Store Connect → App Information)"
 echo "Keychain Access: export '3rd Party Mac Developer Application' + 'Installer' identities into one .p12"
 ask MAC_CERTS_P12 "Path to .p12" file
 ask MAC_CERTS_PASSWORD "p12 password"
+echo "Desktop DMG: Keychain Access → export 'Developer ID Application' (with its key) as .p12"
+ask DEVELOPER_ID_P12 "Path to Developer ID .p12" file
+ask DEVELOPER_ID_PASSWORD "p12 password"
+echo "Notarization: Apple ID + app-specific password (account.apple.com → Sign-In and Security → App-Specific Passwords)"
+ask NOTARIZATION_APPLE_ID "Apple ID email"
+ask NOTARIZATION_PASSWORD "App-specific password"
 echo "Desktop beta channel server (key must be in the server's authorized_keys)"
 ask PUBLISH_SSH "user@host"
 ask PUBLISH_DIR "Remote dir served as /files/Distro"
