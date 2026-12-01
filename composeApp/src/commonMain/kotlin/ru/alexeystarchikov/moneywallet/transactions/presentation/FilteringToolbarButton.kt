@@ -11,13 +11,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.transactions_kit.generated.resources.Res as TransactionsKitRes
 import moneywallet.composeapp.generated.resources.filter_confirmed
 import moneywallet.composeapp.generated.resources.filter_no_transfers
 import moneywallet.composeapp.generated.resources.filter_none
 import moneywallet.composeapp.generated.resources.filter_not_confirmed
 import moneywallet.composeapp.generated.resources.filter_transfers_only
-import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
-import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
+import moneywallet.transactions_kit.generated.resources.ic_arrow_expense_24dp
+import moneywallet.transactions_kit.generated.resources.ic_arrow_income_24dp
 import moneywallet.composeapp.generated.resources.ic_filter_confirmed_black_24dp
 import moneywallet.composeapp.generated.resources.ic_filter_no_transfers_black_24dp
 import moneywallet.composeapp.generated.resources.ic_filter_none_black_24dp
@@ -44,8 +45,8 @@ fun FilteringToolbarButton(
                 TransactionFilterModeEnum.ConfirmedOnly -> Res.drawable.ic_filter_confirmed_black_24dp
                 TransactionFilterModeEnum.ExcludeTransfers -> Res.drawable.ic_filter_no_transfers_black_24dp
                 TransactionFilterModeEnum.TransfersOnly -> Res.drawable.ic_filter_transfers_only_black_24dp
-                TransactionFilterModeEnum.Incomes -> Res.drawable.ic_arrow_income_24dp
-                TransactionFilterModeEnum.Expenses -> Res.drawable.ic_arrow_expense_24dp
+                TransactionFilterModeEnum.Incomes -> TransactionsKitRes.drawable.ic_arrow_income_24dp
+                TransactionFilterModeEnum.Expenses -> TransactionsKitRes.drawable.ic_arrow_expense_24dp
             },
             contentDescription = stringResource(Res.string.filter_none),
             tint = when (filterMode) {
@@ -152,7 +153,7 @@ fun FilteringToolbarButton(
         DropdownMenuItem(
             leadingIcon = {
                 DrawableResource(
-                    drawableRes = Res.drawable.ic_arrow_income_24dp,
+                    drawableRes = TransactionsKitRes.drawable.ic_arrow_income_24dp,
                     tint = customColors.amountPositiveColor
                 )
             },
@@ -170,7 +171,7 @@ fun FilteringToolbarButton(
         DropdownMenuItem(
             leadingIcon = {
                 DrawableResource(
-                    drawableRes = Res.drawable.ic_arrow_expense_24dp,
+                    drawableRes = TransactionsKitRes.drawable.ic_arrow_expense_24dp,
                     tint = customColors.amountNegativeColor
                 )
             },

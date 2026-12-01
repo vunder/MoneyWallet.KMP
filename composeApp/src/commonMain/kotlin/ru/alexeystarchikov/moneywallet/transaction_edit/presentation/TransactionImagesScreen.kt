@@ -49,8 +49,9 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.readByteArray
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.transactions_kit.generated.resources.Res as TransactionsKitRes
 import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
-import moneywallet.composeapp.generated.resources.baseline_check_circle_24
+import moneywallet.transactions_kit.generated.resources.baseline_check_circle_24
 import moneywallet.composeapp.generated.resources.baseline_clear_24
 import moneywallet.composeapp.generated.resources.baseline_delete_24
 import moneywallet.composeapp.generated.resources.baseline_image_24
@@ -420,7 +421,7 @@ private fun ImageItem(
         if (isSelected)
             Icon(
                 modifier = Modifier.align(Alignment.TopStart),
-                painter = painterResource(Res.drawable.baseline_check_circle_24),
+                painter = painterResource(TransactionsKitRes.drawable.baseline_check_circle_24),
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary
             )

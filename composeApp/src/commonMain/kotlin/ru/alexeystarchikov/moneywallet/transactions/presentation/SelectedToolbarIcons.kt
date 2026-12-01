@@ -11,11 +11,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.transactions_kit.generated.resources.Res as TransactionsKitRes
 import moneywallet.composeapp.generated.resources.baseline_content_copy_24
 import moneywallet.composeapp.generated.resources.baseline_delete_24
 import moneywallet.composeapp.generated.resources.baseline_schedule_24
 import moneywallet.composeapp.generated.resources.budget_delete
-import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
+import moneywallet.transactions_kit.generated.resources.ic_confirmed_black_24dp
 import moneywallet.composeapp.generated.resources.transaction_confirm
 import moneywallet.composeapp.generated.resources.transaction_duplicate
 import moneywallet.composeapp.generated.resources.transaction_schedule
@@ -37,7 +38,7 @@ fun RowScope.SelectedToolbarIcons(
         IconButton(onClick = { onAction(ActionOverSelection.Confirm) }) {
             DrawableResource(
                 modifier = Modifier.size(InputChipDefaults.AvatarSize),
-                drawableRes = Res.drawable.ic_confirmed_black_24dp,
+                drawableRes = TransactionsKitRes.drawable.ic_confirmed_black_24dp,
                 contentDescription = stringResource(Res.string.transaction_confirm),
                 tint = MaterialTheme.colorScheme.onSurface
             )
