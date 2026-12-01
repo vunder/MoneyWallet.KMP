@@ -70,7 +70,13 @@ kotlin {
         commonTest {
             dependencies {
                 implementation(libs.test.kotlin)
+                implementation(libs.test.compose.uiTest)
             }
+        }
+
+        // skiko native runtime for UI tests on desktop
+        getByName("desktopTest").dependencies {
+            implementation(compose.desktop.currentOs)
         }
 
         androidMain {

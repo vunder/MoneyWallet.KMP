@@ -4,9 +4,11 @@ import androidx.compose.runtime.Immutable
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.helpers.UuidSerializer
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import kotlin.uuid.Uuid
 
@@ -36,7 +38,9 @@ sealed interface TransactionUiModel {
         val projectName: String? = null,
         val otherAccountName: String? = null,
         val otherAccountType: AccountType? = null,
-        val tags: List<String>? = null
+        val tags: List<String>? = null,
+        // running balance, shown only in projection
+        @Transient val balance: AccountBalance? = null
     ) : TransactionUiModel {
         companion object {
             fun from(

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.projection.presentation
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,6 +28,7 @@ import moneywallet.projection.generated.resources.projection_budgets
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
+import ru.alexeystarchikov.moneywallet.presentation.TransactionListItem
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.projection.application.ProjectionViewModel
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionSummaryModel
@@ -82,21 +82,9 @@ fun ProjectionScreen(
                 }
                 items(items.size, contentType = { "projection" }) {
                     val item = items[it]
-                    ProjectionItem(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = {})
-                            .padding(horizontal = 8.dp, vertical = 10.dp),
-                        date = item.date,
-                        year = item.year,
-                        source = item.source.text(),
-                        dest = item.dest.text(),
-                        receiver = item.receiver,
-                        project = item.project,
-                        memo = item.memo,
-                        amount = item.amount,
-                        account = item.account,
-                        balance = item.balance
+                    TransactionListItem(
+                        item = item,
+                        modifier = Modifier.padding(horizontal = 8.dp)
                     )
                 }
                 if (group.budgetContributions.isNotEmpty()) {

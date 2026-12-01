@@ -20,16 +20,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
-import moneywallet.transactions_kit.generated.resources.Res
-import moneywallet.transactions_kit.generated.resources.has_splits_text
-import moneywallet.transactions_kit.generated.resources.transfer_dest
-import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_negative
-import moneywallet.transactions_kit.generated.resources.transfer_from_account_to_debt_positive
-import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_negative
-import moneywallet.transactions_kit.generated.resources.transfer_from_debt_to_account_positive
-import moneywallet.transactions_kit.generated.resources.transfer_source
 import ru.alexeystarchikov.moneywallet.Platform
-import ru.alexeystarchikov.moneywallet.UIText
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -37,10 +28,10 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
-import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -50,7 +41,9 @@ import ru.alexeystarchikov.moneywallet.projection.domain.Period
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionBudgetContribution
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionGroup
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionSummaryModel
-import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionTransactionUiModel
+import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.uuid.Uuid
 
@@ -151,7 +144,7 @@ class ProjectionViewModel(
         scheduledTransactions: List<ScheduleDetails>,
         budgets: List<Budget>,
         monthsCount: Int
-    ): List<Pair<ProjectionGroup, List<ProjectionTransactionUiModel>>> {
+    ): List<Pair<ProjectionGroup, List<TransactionUiModel.DataUiModel>>> {
         val dateFormat = transactionPreferenceAccessor.dateFormatFlow.first().let { fmt ->
             LocalDateTime.Format { byUnicodePattern(fmt) }
         }
@@ -162,12 +155,9 @@ class ProjectionViewModel(
         }
         val dateProvider: ((LocalDateTime) -> String) = { it.format(dateFormat) }
         val currentYear = currentLocalDateTime().year
-        val yearProvider: ((LocalDateTime) -> String) = {
+        val yearProvider: ((LocalDateTime) -> Int?) = {
             val yearValue = it.year
-            if (yearValue != currentYear)
-                yearValue.toString()
-            else
-                ""
+            if (yearValue != currentYear) yearValue else null
         }
 
         val currencies = mutableMapOf<Uuid, Currency>()
@@ -255,50 +245,39 @@ class ProjectionViewModel(
                     val rate = rates[currency.id]!!
                     balance += itemBalanceDifference +
                             item.transaction.amount.multiply(BigDecimal.fromDouble(rate))
-                    ProjectionTransactionUiModel(
-                        date = dateProvider(item.transaction.nextPayDate),
-                        year = yearProvider(item.transaction.nextPayDate),
-                        source = if (item.transaction.otherTransactionId != null) {
-                            if (item.accountType == AccountType.Loan)
-                                UIText.Resource(if (item.transaction.amount.isPositive) Res.string.transfer_from_debt_to_account_positive else Res.string.transfer_from_debt_to_account_negative)
-                            else if (item.otherAccountType == AccountType.Loan)
-                                UIText.Resource(if (item.transaction.amount.isPositive) Res.string.transfer_from_account_to_debt_positive else Res.string.transfer_from_account_to_debt_negative)
-                            else
-                                UIText.Resource(
-                                    if (!item.transaction.amount.isPositive) Res.string.transfer_dest else Res.string.transfer_source,
-                                    listOf(item.otherAccountName ?: "<unknown>")
-                                )
-                        } else if (item.hasSplits)
-                            UIText.Resource(Res.string.has_splits_text)
-                        else if (!item.categoryName.isNullOrBlank())
-                            UIText.Text(item.categoryName ?: "")
-                        else
-                            UIText.None,
-                        dest = if (item.transaction.otherTransactionId != null) {
-                            if (item.accountType == AccountType.Loan)
-                                UIText.Text("[${item.accountName ?: "<unknown>"}]")
-                            else if (item.otherAccountType == AccountType.Loan)
-                                UIText.Text("[${item.otherAccountName ?: "<unknown>"}]")
-                            else
-                                UIText.Resource(
-                                    if (!item.transaction.amount.isPositive) Res.string.transfer_source else Res.string.transfer_dest,
-                                    listOf(item.accountName ?: "<unknown>")
-                                )
-                        } else
-                            UIText.None,
-                        receiver = item.receiverName ?: "",
-                        project = item.projectName ?: "",
+                    TransactionUiModel.DataUiModel(
+                        id = item.transaction.id,
+                        date = TransactionDate(
+                            year = yearProvider(item.transaction.nextPayDate),
+                            dateText = dateProvider(item.transaction.nextPayDate),
+                            timeText = "",
+                            value = item.transaction.nextPayDate
+                        ),
+                        amount = item.transaction.amount.let { amount ->
+                            val text = amount.formatWith(platform, mainCurrency, preserveDecimals)
+                            when {
+                                item.transaction.otherTransactionId != null ->
+                                    Amount.TransferAmount(text, amount, amount.isPositive)
+                                amount.isPositive -> Amount.IncomeAmount(text, amount)
+                                else -> Amount.ExpenseAmount(text, amount)
+                            }
+                        },
                         memo = memoProcessor.processTemplates(
                             item.transaction.memo,
                             item.transaction.nextPayDate
-                        ) ?: "",
-                        amount = item.transaction.amount.formatWith(
-                            platform,
-                            mainCurrency,
-                            preserveDecimals
                         ),
-                        account = item.accountName ?: "[unknown]",
-                        balance = balance.formatWith(platform, mainCurrency, preserveDecimals)
+                        hasSplits = item.hasSplits,
+                        accountName = item.accountName,
+                        accountType = item.accountType,
+                        receiverName = item.receiverName,
+                        categoryName = item.categoryName,
+                        projectName = item.projectName,
+                        otherAccountName = item.otherAccountName,
+                        otherAccountType = item.otherAccountType,
+                        balance = AccountBalance(
+                            balance,
+                            balance.formatWith(platform, mainCurrency, preserveDecimals)
+                        )
                     )
                 }
                 val groupAmount = groupItems.sumBigDecimal {
