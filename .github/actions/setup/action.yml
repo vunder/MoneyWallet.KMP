@@ -1,0 +1,23 @@
+name: Build setup
+description: JDK, Gradle, local.properties and the git-ignored secret files (CI_FILES tarball)
+inputs:
+  ci-files:
+    description: base64 tar.gz of git-ignored files (gradle.properties, keystores, store keys…), made by scripts/setup-ci-secrets.sh
+    required: true
+  github-token:
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v6
+      with:
+        distribution: temurin
+        java-version: 21
+    - uses: gradle/actions/setup-gradle@v6
+    - shell: bash
+      env:
+        CI_FILES: ${{ inputs.ci-files }}
+      run: |
+        echo "$CI_FILES" | base64 --decode | tar xz
+        echo "github_user=${{ github.actor }}" >> local.properties
+        echo "github_token=${{ inputs.github-token }}" >> local.properties

@@ -4,6 +4,7 @@ plugins {
 
     alias(libs.plugins.googlePublish)
     alias(libs.plugins.huaweiPublish)
+    alias(libs.plugins.rustorePublish)
     alias(libs.plugins.sh.measure.android.gradle)
 }
 
@@ -256,6 +257,29 @@ play {
     releaseStatus.set(com.github.triplet.gradle.androidpublisher.ReleaseStatus.COMPLETED)
     serviceAccountCredentials.set(file("google-play-builds-upload-key.json"))
     releaseName.set("$appVersionCode ($appFullVersion)")
+}
+
+rustorePublish {
+    instances {
+        create("rustoreRelease") {
+            credentialsPath = file("rustore-publish-key.json").path
+            buildFormat = ru.cian.rustore.publish.BuildFormat.APK
+            // No draft-only mode: goes to moderation, then waits for a manual publish
+            publishType = ru.cian.rustore.publish.PublishType.MANUAL
+            minAndroidVersion = "8"
+            developerContacts = ru.cian.rustore.publish.DeveloperContacts(
+                email = "support@money-wallet.net",
+                website = "https://money-wallet.net",
+                vkCommunity = "https://vk.ru/moneywallet",
+            )
+            releaseNotes = listOf(
+                ru.cian.rustore.publish.ReleaseNote(
+                    lang = "ru-RU",
+                    filePath = file("src/google/play/release-notes/ru-RU/beta.txt").path
+                )
+            )
+        }
+    }
 }
 
 huaweiPublish {
