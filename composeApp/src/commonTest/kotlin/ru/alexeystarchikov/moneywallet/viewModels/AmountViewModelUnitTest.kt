@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet.viewModels
 
 import androidx.lifecycle.SavedStateHandle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.DecimalMode
+import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -23,6 +25,17 @@ class AmountViewModelUnitTest {
         savedStateHandleMock = SavedStateHandle()
 
         sut = AmountViewModel(savedStateHandleMock)
+    }
+
+    @Test
+    fun setup_withFractionalAmount_doesNotThrow() {
+        // amounts from DB/conversion may carry a DecimalMode with RoundingMode.NONE
+        sut.setup(
+            BigDecimal.parseStringWithMode("12.34", DecimalMode(20, RoundingMode.NONE)),
+            2,
+            false
+        )
+        assertEquals(12.34, sut.getCurrentNumber().toDouble())
     }
 
     @Test
