@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: corretto
-          java-version: 18
+          java-version: 18.0.2.9.1
 
       - uses: gradle/actions/setup-gradle@v6
 
