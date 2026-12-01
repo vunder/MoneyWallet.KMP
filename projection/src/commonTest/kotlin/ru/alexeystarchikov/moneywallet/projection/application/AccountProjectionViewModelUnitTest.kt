@@ -14,6 +14,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -146,6 +148,17 @@ class AccountProjectionViewModelUnitTest {
             assertEquals(listOf(0, 1), result.map { it.second.size })
             assertEquals("$150", result[1].first.amount)
         }
+
+    @Test
+    fun `projected items should use shared account transaction model with balance after`() = runTest {
+        val result = createViewModel(
+            listOf(schedule(LocalDateTime(2026, 5, 10, 0, 0))),
+            emptyList()
+        ).projection.first()
+
+        val item: AccountTransactionUiModel.DataUiModel = result.single().second.single()
+        assertEquals(AccountBalance(BigDecimal.fromInt(1100), "$1100"), item.balance)
+    }
 
     @Test
     fun `projection should be empty without budgets and scheduled transactions`() = runTest {

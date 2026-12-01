@@ -48,7 +48,8 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.projection.domain.Period
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionBudgetContribution
 import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionModel
-import ru.alexeystarchikov.moneywallet.projection.domain.ProjectionUiModel
+import ru.alexeystarchikov.moneywallet.accounts.domain.AccountTransactionUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.time.Duration.Companion.milliseconds
@@ -241,7 +242,7 @@ class AccountProjectionViewModel(
                         prevDate = item.date
 
                         accountBalance += itemAccountBalanceDifference + item.amount
-                        ProjectionUiModel(
+                        AccountTransactionUiModel.DataUiModel(
                             id = Uuid.new(),
                             date = TransactionDate(
                                 year = yearProvider(item.date),
@@ -274,24 +275,10 @@ class AccountProjectionViewModel(
                             projectName = if (hasProjectField) item.project else null,
                             otherAccountName = item.otherAccount,
                             tags = if (hasTagsField) item.tags else null,
-                            balanceAfter = if (accountBalance.isPositive)
-                                Amount.IncomeAmount(
-                                    accountBalance.formatWith(
-                                        platform,
-                                        item.currency,
-                                        preserveDecimals
-                                    ),
-                                    accountBalance
-                                )
-                            else
-                                Amount.ExpenseAmount(
-                                    accountBalance.formatWith(
-                                        platform,
-                                        item.currency,
-                                        preserveDecimals
-                                    ),
-                                    accountBalance
-                                )
+                            balance = AccountBalance(
+                                accountBalance,
+                                accountBalance.formatWith(platform, item.currency, preserveDecimals)
+                            )
                         )
                     }
                     .toImmutableList()
