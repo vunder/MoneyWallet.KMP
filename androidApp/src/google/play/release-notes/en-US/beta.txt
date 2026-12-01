@@ -3,3 +3,4 @@ Account editor asks before discarding unsaved changes
 On tablets and in landscape, the selected report opens next to the reports list
 Report settings and transactions open next to the report on big screens
 On tablets and in landscape, the selected settings section opens next to the settings list
+Projections (main and account) show transactions in the same layout as the transactions list, with the running balance
