@@ -734,6 +734,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             everySuspend { transactionDaoMock.get(any()) } returns Transaction(accountId = account.id)
 
             sut.setId(Uuid.new())
+            // load runs on Dispatchers.IO; let it settle before reading hasChanges
+            withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
             assertFalse(_sut.hasChanges.first())
         }

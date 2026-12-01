@@ -205,7 +205,7 @@ class DashboardViewModelUnitTest {
         val accessorMock = mock<DashboardTotalsAccessor>()
         every { accessorMock.lastUpdateDate } returns Clock.System.now().toEpochMilliseconds()
         val recalculated = CompletableDeferred<Unit>()
-        every { accessorMock.updateDailyIncome(any()) } calls { recalculated.complete(Unit); Unit }
+        every { accessorMock.updateDailyIncome(any()) } calls { recalculated.complete(Unit) }
         every { accessorMock.updateDailyExpense(any()) } returns Unit
         every { accessorMock.updateWeeklyIncome(any()) } returns Unit
         every { accessorMock.updateWeeklyExpense(any()) } returns Unit
