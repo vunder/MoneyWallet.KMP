@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
@@ -357,6 +358,26 @@ fun PreviewIncome() {
                 accountName = "CitiBank",
                 categoryName = "Incomes:Salary",
                 projectName = "Work"
+            ),
+            onClick = {}
+        )
+    }
+}
+
+@Preview//(heightDp = 70)
+@Composable
+fun PreviewIncomeWithBalance() {
+    AppTheme(true) {
+        TransactionListItem(
+            modifier = Modifier.height(70.dp),
+            item = TransactionUiModel.DataUiModel(
+                amount = Amount.IncomeAmount("$136543.89", BigDecimal.ZERO),
+                memo = "Monthly salary for Nov 2023",
+                isConfirmed = true,
+                accountName = "CitiBank",
+                categoryName = "Incomes:Salary",
+                projectName = "Work",
+                balance = AccountBalance(BigDecimal.fromInt(120), "$120")
             ),
             onClick = {}
         )
