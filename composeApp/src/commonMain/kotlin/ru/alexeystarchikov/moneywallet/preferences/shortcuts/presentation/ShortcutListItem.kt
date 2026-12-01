@@ -27,13 +27,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_attach_file_24
+import moneywallet.transactions_kit.generated.resources.Res as TransactionsKitRes
+import moneywallet.transactions_kit.generated.resources.baseline_attach_file_24
 import moneywallet.composeapp.generated.resources.baseline_delete_24
-import moneywallet.composeapp.generated.resources.baseline_my_location_24
-import moneywallet.composeapp.generated.resources.ic_arrow_expense_24dp
-import moneywallet.composeapp.generated.resources.ic_arrow_income_24dp
-import moneywallet.composeapp.generated.resources.ic_arrow_transfer_24dp
-import moneywallet.composeapp.generated.resources.ic_confirmed_black_24dp
+import moneywallet.transactions_kit.generated.resources.baseline_my_location_24
+import moneywallet.transactions_kit.generated.resources.ic_arrow_expense_24dp
+import moneywallet.transactions_kit.generated.resources.ic_arrow_income_24dp
+import moneywallet.transactions_kit.generated.resources.ic_arrow_transfer_24dp
+import moneywallet.transactions_kit.generated.resources.ic_confirmed_black_24dp
 import org.jetbrains.compose.resources.painterResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.TransactionDate
@@ -101,9 +102,9 @@ fun ShortcutListItem(
                             .size(14.dp)
                             .offset(x = 4.dp, y = 10.dp),
                         drawableRes = when (model.amount) {
-                            is Amount.TransferAmount -> Res.drawable.ic_arrow_transfer_24dp
-                            is Amount.IncomeAmount -> Res.drawable.ic_arrow_income_24dp
-                            else -> Res.drawable.ic_arrow_expense_24dp
+                            is Amount.TransferAmount -> TransactionsKitRes.drawable.ic_arrow_transfer_24dp
+                            is Amount.IncomeAmount -> TransactionsKitRes.drawable.ic_arrow_income_24dp
+                            else -> TransactionsKitRes.drawable.ic_arrow_expense_24dp
                         },
                         tint = when (model.amount) {
                             is Amount.TransferAmount -> customColors.amountTransferColor
@@ -117,7 +118,7 @@ fun ShortcutListItem(
                             modifier = Modifier
                                 .size(9.dp)
                                 .offset(y = 20.dp),
-                            painter = painterResource(Res.drawable.baseline_my_location_24),
+                            painter = painterResource(TransactionsKitRes.drawable.baseline_my_location_24),
                             tint = MaterialTheme.colorScheme.onSurface,
                             contentDescription = null
                         )
@@ -127,7 +128,7 @@ fun ShortcutListItem(
                             modifier = Modifier
                                 .size(10.dp)
                                 .offset(y = 1.dp),
-                            painter = painterResource(Res.drawable.baseline_attach_file_24),
+                            painter = painterResource(TransactionsKitRes.drawable.baseline_attach_file_24),
                             tint = MaterialTheme.colorScheme.onSurface,
                             contentDescription = null
                         )
@@ -137,7 +138,7 @@ fun ShortcutListItem(
                             modifier = Modifier
                                 .size(10.dp)
                                 .offset(x = 12.dp, y = 16.dp),
-                            drawableRes = Res.drawable.ic_confirmed_black_24dp,
+                            drawableRes = TransactionsKitRes.drawable.ic_confirmed_black_24dp,
                             tint = MaterialTheme.colorScheme.onSurface
                         )
                 }
