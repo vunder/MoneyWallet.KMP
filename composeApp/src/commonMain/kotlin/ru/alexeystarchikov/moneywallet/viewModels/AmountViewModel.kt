@@ -111,7 +111,11 @@ class AmountViewModel(
             )
             val integerPart = truncated.abs().toBigInteger()
             fraction = if (truncated.abs() > BigDecimal.fromBigInteger(integerPart)) precision else 0
-            setCurrentNumber(truncated.scale(fraction.toLong()))
+            // drop truncated's DecimalMode: scale() keeps its RoundingMode, which may be NONE and throw
+            setCurrentNumber(
+                BigDecimal.fromBigIntegerWithExponent(truncated.significand, truncated.exponent)
+                    .scale(fraction.toLong())
+            )
             setDigits(integerPart.toString().length + fraction)
         }
 
