@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.loanCalculator.presentation
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -48,7 +49,7 @@ private val PrincipalColor = Color(0xFF2196F3)
 private val InterestColor = Color(0xFFFF9800)
 private val Colors = arrayOf(InterestColor, PrincipalColor)
 
-@OptIn(ExperimentalKoalaPlotApi::class)
+@OptIn(ExperimentalKoalaPlotApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ChartContent(
     entries: ImmutableList<LoanData>,

@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.categories.presentation
 
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
@@ -15,7 +14,6 @@ import ru.alexeystarchikov.moneywallet.domain.CategoryUiModelFactory
 import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import kotlin.test.Test
 
-@OptIn(ExperimentalTestApi::class)
 class CategoriesCatalogScreenUITest {
 
     @Test

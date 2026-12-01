@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.projects.presentation
 
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
@@ -17,7 +16,6 @@ import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalTestApi::class)
 class ProjectsCatalogScreenUITest {
 
     @Test

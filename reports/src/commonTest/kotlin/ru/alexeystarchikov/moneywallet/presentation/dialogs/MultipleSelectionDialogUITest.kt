@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.presentation.dialogs
 
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.onNodeWithText
@@ -17,7 +16,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalTestApi::class)
 class MultipleSelectionDialogUITest {
 
     private val a = Uuid.random() to "Alpha"

@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation
 
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onAllNodesWithText
@@ -16,7 +15,6 @@ import ru.alexeystarchikov.moneywallet.models.AccountType
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalTestApi::class)
 class AccountDetailsBottomSheetUITest {
 
     @Test

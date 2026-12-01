@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.budgets.presentation
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.MockMode
@@ -25,7 +24,6 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalTestApi::class)
 class BudgetDetailsScreenUITest {
 
     private fun buildViewModel(): BudgetDetailsViewModel {

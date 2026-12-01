@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.catalogs_screen.receivers.presentation
 
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
@@ -10,13 +9,12 @@ import kotlinx.coroutines.flow.flowOf
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.LocationObserver
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Receiver
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import kotlin.test.Test
 
-@OptIn(ExperimentalTestApi::class)
 class ReceiversCatalogScreenUITest {
 
     @Test

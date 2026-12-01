@@ -5,7 +5,7 @@ plugins {
 android {
     namespace = "ru.alexeystarchikov.moneywallet.locationkit_google"
     compileSdk {
-        version = release(libs.versions.android.compileSdk.get().toInt())
+        version = release(libs.versions.android.compileSdk.get().toInt()) { minorApiLevel = 1 }
     }
 
     defaultConfig {
