@@ -1,6 +1,4 @@
-Na tabletech a na šířku se detail a úprava účtu otevírají vedle seznamu účtů
+Na tabletech a na šířku se účty, přehledy a nastavení otevírají vedle seznamu
 Editor účtu se před zahozením neuložených změn zeptá na potvrzení
-Na tabletech a na šířku se vybraný přehled otevírá vedle seznamu přehledů
 Na velké obrazovce se nastavení a transakce přehledu otevírají vedle přehledu
-Na tabletech a na šířku se vybraná sekce nastavení otevírá vedle seznamu nastavení
 Projekce (hlavní i u účtu) zobrazují transakce stejně jako seznam transakcí, včetně průběžného zůstatku
