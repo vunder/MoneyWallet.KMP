@@ -270,7 +270,7 @@ rustorePublish {
             developerContacts = ru.cian.rustore.publish.DeveloperContacts(
                 email = "support@money-wallet.net",
                 website = "https://money-wallet.net",
-                vkCommunity = null,
+                vkCommunity = "https://vk.ru/moneywallet",
             )
             releaseNotes = listOf(
                 ru.cian.rustore.publish.ReleaseNote(
