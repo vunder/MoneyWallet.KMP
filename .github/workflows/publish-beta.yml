@@ -69,7 +69,7 @@ jobs:
         with:
           ci-files: ${{ secrets.CI_FILES }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - run: ./gradlew --console=plain :androidApp:bundleGoogleRelease :androidApp:publishGoogleReleaseBundle
+      - run: ./gradlew --console=plain --stacktrace :androidApp:bundleGoogleRelease :androidApp:publishGoogleReleaseBundle
 
   huawei:
     needs: version
@@ -84,7 +84,7 @@ jobs:
         with:
           ci-files: ${{ secrets.CI_FILES }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - run: ./gradlew --console=plain :androidApp:bundleHuaweiRelease :androidApp:publishHuaweiAppGalleryHuaweiRelease
+      - run: ./gradlew --console=plain --stacktrace :androidApp:bundleHuaweiRelease :androidApp:publishHuaweiAppGalleryHuaweiRelease
 
   rustore:
     needs: version
@@ -101,7 +101,7 @@ jobs:
         with:
           ci-files: ${{ secrets.CI_FILES }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-      - run: ./gradlew --console=plain :androidApp:assembleRustoreRelease :androidApp:publishRustoreRustoreRelease
+      - run: ./gradlew --console=plain --stacktrace :androidApp:assembleRustoreRelease :androidApp:publishRustoreRustoreRelease
       - name: Attach APK to prerelease (for a manual RuStore beta)
         run: |
           apk=$(ls androidApp/build/outputs/apk/rustore/release/*.apk | head -1)
