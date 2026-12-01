@@ -2,6 +2,7 @@ name: Tests
 
 on:
   push:
+  pull_request:
   workflow_dispatch:
   workflow_call:
 
@@ -58,7 +59,7 @@ jobs:
           files: '**/build/test-results/desktopTest/**/TEST-*.xml'
 
       - name: Publish coverage
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.event_name == 'pull_request' }}
         uses: madrapps/jacoco-report@v1.8.0
         with:
           paths: ${{ github.workspace }}/**/build/reports/kover/reportDesktop.xml
