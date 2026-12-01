@@ -14,6 +14,9 @@ runs:
         distribution: corretto
         java-version: 18.0.2.9.1
     - uses: gradle/actions/setup-gradle@v6
+      with:
+        # self-hosted runner keeps ~/.gradle on disk; caching would upload the whole local Gradle home
+        cache-disabled: ${{ runner.environment == 'self-hosted' }}
     - shell: bash
       env:
         CI_FILES: ${{ inputs.ci-files }}
