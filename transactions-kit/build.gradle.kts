@@ -22,7 +22,9 @@ kotlin {
     android {
         namespace = "ru.alexeystarchikov.moneywallet.transactions_kit"
         minSdk = libs.versions.android.minSdk.get().toInt()
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) { minorApiLevel = 1 } // CMP 1.13 needs 37.1
+        }
 
         androidResources.enable = true
 
@@ -102,6 +104,14 @@ dependencies {
     commonMainImplementation(project(":core"))
     commonMainImplementation(project(":database"))
     commonMainImplementation(project(":uikit"))
+}
+
+// Compose UI tests need a rendering backend; they run on desktop/iOS, not the Android host JVM.
+tasks.withType<Test>().configureEach {
+    if (name.contains("AndroidHostTest")) filter {
+        excludeTestsMatching("*UITest")
+        isFailOnNoMatchingTests = false
+    }
 }
 
 compose.resources {

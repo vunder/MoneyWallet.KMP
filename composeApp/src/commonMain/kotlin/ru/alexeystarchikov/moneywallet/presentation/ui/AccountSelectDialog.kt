@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation.ui
 
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
@@ -18,7 +17,6 @@ import kotlin.math.roundToInt
 import kotlin.random.Random
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountSelectDialog(
     accounts: ImmutableList<AccountUiModel>,

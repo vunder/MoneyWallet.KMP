@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
@@ -12,7 +11,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-@OptIn(ExperimentalTestApi::class)
 class CurrencyTransferDialogContentUITest {
 
     private fun state(exchangeRateError: Boolean = false) = CurrencyTransferUiState(

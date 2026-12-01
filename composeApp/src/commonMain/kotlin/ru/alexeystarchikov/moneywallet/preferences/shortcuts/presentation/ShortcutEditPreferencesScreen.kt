@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.preferences.shortcuts.presentation
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.BasicAlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -32,7 +31,6 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRa
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ShortcutEditPreferencesScreen(
     modifier: Modifier = Modifier,

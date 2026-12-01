@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.accounts.presentation.edit
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ComposeUiTest
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.MockMode
@@ -30,7 +29,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalTestApi::class)
 class AccountEditScreenUITest {
 
     @Test

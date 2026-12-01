@@ -28,7 +28,9 @@ kotlin {
     android {
         namespace = "ru.alexeystarchikov.moneywallet.database"
         minSdk = libs.versions.android.minSdk.get().toInt()
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
+        compileSdk {
+            version = release(libs.versions.android.compileSdk.get().toInt()) { minorApiLevel = 1 } // CMP 1.13 needs 37.1
+        }
 
         androidResources.enable = true
 

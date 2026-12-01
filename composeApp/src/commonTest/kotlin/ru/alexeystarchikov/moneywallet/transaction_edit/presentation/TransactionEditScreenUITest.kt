@@ -2,7 +2,6 @@ package ru.alexeystarchikov.moneywallet.transaction_edit.presentation
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.SavedStateHandle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
@@ -47,7 +46,6 @@ import ru.alexeystarchikov.moneywallet.transaction_edit.application.TransactionE
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalTestApi::class)
 class TransactionEditScreenUITest {
 
     private fun buildViewModel(): TransactionEditViewModel {
