@@ -58,6 +58,10 @@ Set the secrets with `scripts/setup-ci-secrets.sh` (needs `gh` and the files bel
 | `ASC_MAC_APP_ID` | macappstore | Apple ID of the Mac app (App Store Connect → App Information) |
 | `MAC_CERTS_P12` | macappstore | base64 .p12 with "3rd Party Mac Developer Application" + "Installer" identities |
 | `MAC_CERTS_PASSWORD` | macappstore | password of that .p12 |
+| `DEVELOPER_ID_P12` | desktop-macos | base64 .p12 with the "Developer ID Application" identity and its key |
+| `DEVELOPER_ID_PASSWORD` | desktop-macos | password of that .p12 |
+| `NOTARIZATION_APPLE_ID` | desktop-macos | Apple ID email used for notarization |
+| `NOTARIZATION_PASSWORD` | desktop-macos | app-specific password for that Apple ID |
 | `PUBLISH_SSH` | desktop | `user@host` of the download server |
 | `PUBLISH_DIR` | desktop | remote dir served as `/files/Distro` |
 | `PUBLISH_SSH_KEY` | desktop | private SSH key allowed on that server |

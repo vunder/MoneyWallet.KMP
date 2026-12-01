@@ -263,6 +263,10 @@ tasks.withType<Test>().configureEach {
 val isAppStoreRelease: Boolean =
     (project.findProperty("macOsAppStoreRelease") as String?)?.toBoolean() ?: false
 
+// -PmacOsDeveloperId=true: sign the DMG with Developer ID and enable notarizeReleaseDmg (needs the cert in the keychain)
+val isDeveloperIdRelease: Boolean =
+    (project.findProperty("macOsDeveloperId") as String?)?.toBoolean() ?: false
+
 buildkonfig {
     packageName = "ru.alexeystarchikov.moneywallet"
 
@@ -435,6 +439,17 @@ compose.desktop {
                     signing {
                         sign.set(true)
                         identity.set("Aleksei Starchikov")
+                    }
+                } else if (isDeveloperIdRelease) {
+                    // Outside the App Store: Developer ID identity + notarization (#28)
+                    signing {
+                        sign.set(true)
+                        identity.set("Aleksei Starchikov")
+                    }
+                    notarization {
+                        appleID.set(project.findProperty("NOTARIZATION_APPLE_ID") as String? ?: "")
+                        password.set(project.findProperty("NOTARIZATION_PASSWORD") as String? ?: "")
+                        teamID.set("2PACHQ3LD9")
                     }
                 }
             }
