@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
@@ -190,6 +191,7 @@ class ProjectionViewModelUnitTest {
         assertEquals(Amount.IncomeAmount("$100", BigDecimal.fromInt(100)), item.amount)
         assertEquals("Cash", item.accountName)
         assertEquals("15.04.2026", item.date.dateText)
+        assertEquals(AccountBalance(BigDecimal.fromInt(100), "$100"), item.balance)
     }
 
     @Test

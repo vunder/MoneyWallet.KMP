@@ -28,6 +28,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
@@ -272,7 +273,11 @@ class ProjectionViewModel(
                         categoryName = item.categoryName,
                         projectName = item.projectName,
                         otherAccountName = item.otherAccountName,
-                        otherAccountType = item.otherAccountType
+                        otherAccountType = item.otherAccountType,
+                        balance = AccountBalance(
+                            balance,
+                            balance.formatWith(platform, mainCurrency, preserveDecimals)
+                        )
                     )
                 }
                 val groupAmount = groupItems.sumBigDecimal {

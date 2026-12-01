@@ -272,6 +272,18 @@ fun TransactionListItem(
                 lineHeight = 13.sp,
                 style = bodyStyle,
             )
+            item.balance?.let {
+                Text(
+                    text = it.text,
+                    fontSize = 11.sp,
+                    lineHeight = 13.sp,
+                    style = bodyStyle,
+                    color = if (it.isNegative)
+                        customColors.accountNegativeBalanceColor
+                    else
+                        MaterialTheme.colorScheme.onSurface
+                )
+            }
         }
     }
 }
