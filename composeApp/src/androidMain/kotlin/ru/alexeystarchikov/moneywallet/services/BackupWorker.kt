@@ -37,9 +37,9 @@ class BackupWorker(
             { createCancelIndent() }
         )
         return when (result) {
-            true -> Result.success()
-            false -> Result.failure(resultData)
-            else -> Result.retry()
+            BackupOutcome.Success -> Result.success()
+            BackupOutcome.Retry -> Result.retry()
+            else -> Result.failure(resultData)
         }
     }
 

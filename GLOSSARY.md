@@ -25,3 +25,12 @@ _Avoid_: using "release" for a CI publish
 **Target** — one distribution destination: Google Play, Huawei AppGallery, RuStore, App Store (iOS), Mac App Store, Desktop macOS, Desktop Windows.
 
 **Test track** — a Target's pre-production lane (Play internal, TestFlight, store drafts, desktop `beta` channel). Releases land here; promotion to production is manual.
+
+**Automatic backup** — a backup the app starts on its own on the user's chosen period, without user action.
+_Avoid_: periodic backup, scheduled backup
+
+**Manual backup** — a backup the user starts explicitly from the app.
+
+**Backup attempt** — one all-or-nothing try at a backup. An interrupted attempt is discarded, never resumed.
+
+**Backup retry** — a new Backup attempt started shortly after a failed or interrupted one. After 3 failed Backup attempts in a row the app gives up until the next regular Automatic backup.

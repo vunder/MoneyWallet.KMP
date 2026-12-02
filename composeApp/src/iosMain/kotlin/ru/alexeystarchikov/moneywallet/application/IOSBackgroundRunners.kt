@@ -9,6 +9,7 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
@@ -17,6 +18,18 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.async
+import kotlin.concurrent.Volatile
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.plus
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.notifications_backup_gave_up
+import moneywallet.composeapp.generated.resources.notifications_backup_title
+import org.jetbrains.compose.resources.getString
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.services.BackupOutcome
+import ru.alexeystarchikov.moneywallet.services.BackupRetryPolicy
+import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
@@ -259,7 +272,7 @@ fun runDatabaseBackup(periodic: Boolean): Int {
         val fileManager = IOSFileManager()
         val dataStoreFactory = DataStoreFactoryImpl(fileManager)
         val databasePreferenceAccessor = DatabasePreferenceAccessorImpl(dataStoreFactory)
-        val notifier = IOSDatabaseBackupNotifier(platform)
+        val notifier = IOSDatabaseBackupNotifier(platform, quiet = periodic)
         val timeService = TimeServiceImpl()
         val json = Json {
             ignoreUnknownKeys = true
@@ -317,7 +330,8 @@ fun runDatabaseBackup(periodic: Boolean): Int {
         val reportEnumerator = ReportEnumeratorImpl(storageProvider)
         val syncPreferences = SynchronizationPreferenceAccessorImpl(dataStoreFactory)
         print("IOSBackgroundRunners.runDatabaseBackup()")
-        runBlocking {
+        val outcome = runBlocking {
+            val job = async {
             DatabaseBackupProcessor(
                 notifier = notifier,
                 authenticator = authenticator,
@@ -340,16 +354,71 @@ fun runDatabaseBackup(periodic: Boolean): Int {
                 platform = platform,
                 crashLogger = crashLogger
             ).process(null, null, periodic, {})
+            }
+            // only the periodic task is cancelled by an iOS expiration handler
+            if (periodic) currentBackupJob = job
+            try {
+                job.await()
+            } catch (_: CancellationException) {
+                BackupOutcome.Interrupted
+            } finally {
+                if (periodic) currentBackupJob = null
+            }
         }
-        return runBlocking { databasePreferenceAccessor.autoBackupPeriodFlow.first().days }
+        if (!periodic) return if (outcome == BackupOutcome.Success) 1 else -1
+        return runBlocking { nextBackupRunMinutes(outcome, databasePreferenceAccessor, notifier, timeService) }
     } catch (ex: Throwable) {
         crashLogger.logError(
             ex,
             "IOSBackgroundRunners.runDatabaseBackup",
             mutableMapOf("periodic" to periodic.toString())
         )
-        return -1
+        if (!periodic) return -1
+        // counts toward the retry limit, so a run that always crashes during setup still gives up
+        return runCatching {
+            val fileManager = IOSFileManager()
+            runBlocking {
+                nextBackupRunMinutes(
+                    BackupOutcome.Failed,
+                    DatabasePreferenceAccessorImpl(DataStoreFactoryImpl(fileManager)),
+                    IOSDatabaseBackupNotifier(IOSPlatform(), quiet = true),
+                    TimeServiceImpl()
+                )
+            }
+        }.getOrDefault(BackupRetryPolicy.RETRY_DELAY_MINUTES)
     }
+}
+
+@Volatile
+private var currentBackupJob: Job? = null
+
+// Called from the iOS task expiration handler: the attempt is discarded (upload cancelled, temp file deleted), never resumed
+fun cancelDatabaseBackup() {
+    currentBackupJob?.cancel()
+}
+
+// Returns minutes until the next automatic backup attempt
+private suspend fun nextBackupRunMinutes(
+    outcome: BackupOutcome,
+    preferences: DatabasePreferenceAccessor,
+    notifier: IOSDatabaseBackupNotifier,
+    timeService: TimeService
+): Int {
+    val periodDays = preferences.autoBackupPeriodFlow.first().days
+    val next = BackupRetryPolicy.next(outcome, preferences.autoBackupFailuresFlow.first(), periodDays)
+    preferences.setAutoBackupFailures(next.consecutiveFailures)
+    if (next.gaveUp) {
+        notifier.gaveUp(
+            getString(Res.string.notifications_backup_title),
+            getString(
+                Res.string.notifications_backup_gave_up,
+                BackupRetryPolicy.MAX_ATTEMPTS.toString(),
+                notifier.lastError.ifBlank { outcome.name },
+                timeService.getLocalDateTime().date.plus(periodDays, DateTimeUnit.DAY).toString()
+            )
+        )
+    }
+    return next.delayMinutes
 }
 
 @OptIn(ExperimentalSerializationApi::class)

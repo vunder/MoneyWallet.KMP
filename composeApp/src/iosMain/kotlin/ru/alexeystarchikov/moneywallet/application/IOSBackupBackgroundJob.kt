@@ -12,6 +12,7 @@ import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
@@ -31,7 +32,8 @@ class IOSBackupBackgroundJob(
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
     private val fileManager: FileManager,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val databasePreferences: DatabasePreferenceAccessor
 ) : BackupBackgroundJob {
     override fun cancelAllSingle() {
 //        TODO("IOSBackupBackgroundJob.cancelAllSingle: Not yet implemented")
@@ -56,7 +58,8 @@ class IOSBackupBackgroundJob(
                 syncPreferences = syncPreferences,
                 timeService = timeService,
                 fileManager = fileManager,
-                crashLogger = crashLogger
+                crashLogger = crashLogger,
+                databasePreferences = databasePreferences
             ).processWork(wdb, Work())
         }
     }
@@ -76,7 +79,8 @@ class IOSBackupBackgroundJob(
                 syncPreferences = syncPreferences,
                 timeService = timeService,
                 fileManager = fileManager,
-                crashLogger = crashLogger
+                crashLogger = crashLogger,
+                databasePreferences = databasePreferences
             ).processWork(wdb, Work())
         }
     }

@@ -21,9 +21,14 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import kotlin.uuid.Uuid
 
 class IOSDatabaseBackupNotifier(
-    private val platform: Platform
+    private val platform: Platform,
+    // automatic background backup: no progress, silent success, so the device stays idle and iOS keeps the task running
+    private val quiet: Boolean = false
 ) : DatabaseBackupNotifier {
     private lateinit var notificationId: String
+
+    var lastError: String = ""
+        private set
 
     override suspend fun init() {
         notificationId = Uuid.new().asString()
@@ -47,6 +52,7 @@ class IOSDatabaseBackupNotifier(
     }
 
     override suspend fun update(title: String, text: String, p: Any) {
+        if (quiet) return
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
@@ -71,6 +77,7 @@ class IOSDatabaseBackupNotifier(
     }
 
     override suspend fun progress(title: String, text: String, progress: Int, max: Int, p: Any) {
+        if (quiet) return
         val progressText = platform.formatNumber(
             (progress / max.toFloat() * 100.0).coerceAtMost(100.0),
             2
@@ -101,6 +108,7 @@ class IOSDatabaseBackupNotifier(
     }
 
     override fun genericError(title: String, text: String, subText: String) {
+        lastError = listOf(text, subText).filter { it.isNotBlank() }.joinToString(" ")
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
@@ -126,6 +134,7 @@ class IOSDatabaseBackupNotifier(
     }
 
     override suspend fun quotaError(title: String, text: String) {
+        lastError = text
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
@@ -150,6 +159,7 @@ class IOSDatabaseBackupNotifier(
     }
 
     override suspend fun signinError(title: String, text: String) {
+        lastError = text
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
@@ -179,9 +189,12 @@ class IOSDatabaseBackupNotifier(
             setBody(text)
             if (subText.isNotBlank())
                 setSubtitle(subText)
-            setSound(UNNotificationSound.defaultSound)
+            if (!quiet) setSound(UNNotificationSound.defaultSound)
             setThreadIdentifier("database-backup")
-            setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
+            setInterruptionLevel(
+                if (quiet) UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive
+                else UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive
+            )
 //            setLaunchImageName(R.drawable.ic_stat_tile)
         }
 
@@ -195,6 +208,29 @@ class IOSDatabaseBackupNotifier(
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
                 Log.e("IOSDatabaseBackupNotifier", "notify finish: $error")
+            }
+    }
+
+    fun gaveUp(title: String, text: String) {
+        val content = UNMutableNotificationContent().apply {
+            setTitle(title)
+            setBody(text)
+            setSound(UNNotificationSound.defaultSound)
+            setThreadIdentifier("database-backup")
+            setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive)
+            setUserInfo(mapOf("deeplink" to "mwapp://prefs/database_preferences"))
+        }
+
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
+        val request = UNNotificationRequest.requestWithIdentifier(
+            Uuid.new().asString(),
+            content,
+            trigger
+        )
+
+        UNUserNotificationCenter.currentNotificationCenter()
+            .addNotificationRequest(request) { error ->
+                Log.e("IOSDatabaseBackupNotifier", "notify gaveUp: $error")
             }
     }
 

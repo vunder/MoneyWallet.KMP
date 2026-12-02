@@ -30,6 +30,19 @@ private func schedulePeriodicDatabaseBackup(days: Int) {
     }
 }
 
+// Replaces any pending request: the result of the attempt that just ran decides the next run
+private func submitPeriodicDatabaseBackup(minutes: Int) {
+    let request = BGProcessingTaskRequest(identifier: databaseBackupProcessing)
+    request.requiresNetworkConnectivity = true
+    request.earliestBeginDate = Date(timeIntervalSinceNow: 60 * Double(minutes))
+    print("Periodic backup will run at: \(request.earliestBeginDate!.formatted())")
+    do {
+        try BGTaskScheduler.shared.submit(request)
+    } catch {
+        print("Could not schedule periodic database backup task: \(error)")
+    }
+}
+
 private func launchBackup() {
     print("[launchBackup] will try to launch backup")
     BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: databaseBackupOnce)
@@ -67,13 +80,15 @@ func registerPeriodicDatabaseBackup() {
             return
         }
         task.expirationHandler = {
-            task.setTaskCompleted(success: false)
-            schedulePeriodicDatabaseBackup(days: -1)
+            // safety net: if cleanup outlives the grace period and iOS kills the app, a retry is still pending
+            submitPeriodicDatabaseBackup(minutes: 5)
+            // runDatabaseBackup returns once the attempt is discarded; completion and rescheduling happen below, once
+            IOSBackgroundRunnersKt.cancelDatabaseBackup()
         }
         registerAppTracking()
-        let daysToNextRun = IOSBackgroundRunnersKt.runDatabaseBackup(periodic: true)
-        task.setTaskCompleted(success: daysToNextRun > 0)
-        schedulePeriodicDatabaseBackup(days: Int(daysToNextRun))
+        let minutesToNextRun = IOSBackgroundRunnersKt.runDatabaseBackup(periodic: true)
+        task.setTaskCompleted(success: minutesToNextRun > 5) // 5 = BackupRetryPolicy.RETRY_DELAY_MINUTES
+        submitPeriodicDatabaseBackup(minutes: Int(minutesToNextRun))
     }
     IOSBackupBackgroundJobKt.scheduleDatabaseBackupFunction = { (days: KotlinInt) in
         schedulePeriodicDatabaseBackup(days: days.intValue)

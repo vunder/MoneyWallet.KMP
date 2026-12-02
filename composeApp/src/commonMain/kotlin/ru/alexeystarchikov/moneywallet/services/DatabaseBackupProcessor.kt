@@ -77,7 +77,7 @@ class DatabaseBackupProcessor(
         sourceFilename: String?,
         isPeriodicBackup: Boolean,
         cancellationParamGetter: () -> Any
-    ): Boolean? {
+    ): BackupOutcome {
         notifier.init()
         updateNotification(Res.string.notifications_backup_preparing, cancellationParamGetter())
 
@@ -88,7 +88,7 @@ class DatabaseBackupProcessor(
                     Res.string.notifications_backup_error_sign_in_error,
                     preferences.autoBackupAuthProviderFlow.first().name
                 )
-                return false
+                return BackupOutcome.SignInError
             } else {
                 authHeader = authenticator.authHeader
             }
@@ -135,7 +135,7 @@ class DatabaseBackupProcessor(
                     )
                 ) {
                     errorNotification(Res.string.notifications_backup_error_database_prepare)
-                    return false
+                    return BackupOutcome.Failed
                 }
                 encryptedBackupPath.toString()
             } else {
@@ -149,7 +149,7 @@ class DatabaseBackupProcessor(
             if (quotaInfo.remaining < fileLength) {
                 SystemFileSystem.delete(Path(filePath))
                 quotaReachedErrorNotification(fileLength, quotaInfo.remaining)
-                return false
+                return BackupOutcome.QuotaError
             }
 
             // Create folder
@@ -179,7 +179,7 @@ class DatabaseBackupProcessor(
                     )
                 if (e !is SocketTimeoutException && e !is CancellationException)
                     crashLogger.logError(e, "Create session exception")
-                return null//retry
+                return if (e is CancellationException) BackupOutcome.Interrupted else BackupOutcome.Retry
             }
             uploadUrl = uploadSession.url
             //Uploading data by SESSION_PART_SIZE
@@ -214,7 +214,7 @@ class DatabaseBackupProcessor(
                                     uploadUrl = ""
                                 }
                                 Log.d("backup", "CancellationException during session upload")
-                                return false
+                                return BackupOutcome.Interrupted
                             } catch (e: SocketTimeoutException) {
                                 ++sendErrorCount
                                 if (sendErrorCount >= 4) {
@@ -232,7 +232,7 @@ class DatabaseBackupProcessor(
                                         wrapper.cancelUploadSession(uploadSession.url)
                                         uploadUrl = ""
                                     }
-                                    return null//retry
+                                    return BackupOutcome.Retry
                                 } else {
                                     uploadSuccess = false
                                 }
@@ -259,7 +259,7 @@ class DatabaseBackupProcessor(
                                         uploadUrl = ""
                                     }
                                     SystemFileSystem.delete(Path(filePath))
-                                    return null//retry
+                                    return BackupOutcome.Retry
                                 } else {
                                     uploadSuccess = false
                                 }
@@ -297,7 +297,8 @@ class DatabaseBackupProcessor(
             finishNotification(filename, fileLength)
 //            setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
             SystemFileSystem.delete(Path(filePath))
-            return true
+            preferences.setAutoBackupFailures(0)
+            return BackupOutcome.Success
         } catch (exception: Throwable) {
             filePath?.let {
                 try {
@@ -338,7 +339,11 @@ class DatabaseBackupProcessor(
                     }
                 }
             }
-            return false
+            return when (exception) {
+                is UnauthorizedException -> BackupOutcome.SignInError
+                is CancellationException -> BackupOutcome.Interrupted
+                else -> BackupOutcome.Failed
+            }
         }
     }
 

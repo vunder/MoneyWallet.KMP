@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.application
 
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -44,14 +45,20 @@ class DatabasePreferenceAccessorImpl(
     }
 
     override suspend fun setAutoBackup(value: Boolean) {
-        _preferences.edit { it[DATABASE_AUTO_BACKUP] = value }
+        _preferences.edit {
+            it[DATABASE_AUTO_BACKUP] = value
+            it[DATABASE_AUTO_BACKUP_FAILURES] = 0
+        }
     }
 
     override val autoBackupFlow: Flow<Boolean> = _preferences.data
         .map { it[DATABASE_AUTO_BACKUP] ?: false }
 
     override suspend fun setAutoBackupPeriod(value: DaysEnum) {
-        _preferences.edit { it[DATABASE_AUTO_BACKUP_PERIOD] = value.name }
+        _preferences.edit {
+            it[DATABASE_AUTO_BACKUP_PERIOD] = value.name
+            it[DATABASE_AUTO_BACKUP_FAILURES] = 0
+        }
     }
 
     override val autoBackupPeriodFlow: Flow<DaysEnum> = _preferences.data
@@ -59,7 +66,10 @@ class DatabasePreferenceAccessorImpl(
         .map { DaysEnum.valueOf(it) }
 
     override suspend fun setAutoBackupAuthProvider(value: CloudStorageAuthProvider) {
-        _preferences.edit { it[DATABASE_AUTO_BACKUP_AUTH_PROVIDER] = value.name }
+        _preferences.edit {
+            it[DATABASE_AUTO_BACKUP_AUTH_PROVIDER] = value.name
+            it[DATABASE_AUTO_BACKUP_FAILURES] = 0
+        }
     }
 
     override val autoBackupAuthProviderFlow: Flow<CloudStorageAuthProvider> = _preferences.data
@@ -68,6 +78,13 @@ class DatabasePreferenceAccessorImpl(
             runCatching { CloudStorageAuthProvider.valueOf(it) }
                 .getOrElse { CloudStorageAuthProvider.Microsoft }
         }
+
+    override suspend fun setAutoBackupFailures(value: Int) {
+        _preferences.edit { it[DATABASE_AUTO_BACKUP_FAILURES] = value }
+    }
+
+    override val autoBackupFailuresFlow: Flow<Int> = _preferences.data
+        .map { it[DATABASE_AUTO_BACKUP_FAILURES] ?: 0 }
 
     override suspend fun setAutoRunDatabaseCheck(value: Boolean) {
         _preferences.edit { it[AUTORUN_DATABASE_CHECK] = value }
@@ -93,6 +110,7 @@ class DatabasePreferenceAccessorImpl(
         val DATABASE_AUTO_BACKUP = booleanPreferencesKey("auto_backup")
         val DATABASE_AUTO_BACKUP_PERIOD = stringPreferencesKey("auto_backup_period")
         val DATABASE_AUTO_BACKUP_AUTH_PROVIDER = stringPreferencesKey("auto_backup_auth_provider")
+        val DATABASE_AUTO_BACKUP_FAILURES = intPreferencesKey("auto_backup_failures")
         val RESET_DATABASE_SETTINGS = stringPreferencesKey("clear_database")
 
         const val DATABASE_PREFS_NAME = "DatabasePreferences"

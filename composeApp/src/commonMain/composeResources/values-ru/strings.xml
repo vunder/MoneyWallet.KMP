@@ -683,6 +683,8 @@
     <string name="notifications_backup_done">Архивация успешно завершена</string>
     <string name="notifications_backup_done_status">Выгружено %1$sМб в файл "%2$s"</string>
     <string name="notifications_backup_signin">Выполнить вход</string>
+    <string name="notifications_backup_gave_up">Автоматическая архивация не удалась %1$s раза подряд: %2$s\nСледующая попытка: %3$s</string>
+
     <string name="notifications_backup_quota_issue">Недостаточно места для выполнения архивации.\n
 Требуется %1$sМб, доступно %2$sМб</string>
     <string name="notifications_backup_quota_control">Управление хранилищем</string>
