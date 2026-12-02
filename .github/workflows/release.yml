@@ -1,0 +1,150 @@
+name: Release
+
+# Promotes an existing Beta (Build tag) to production on every selected Target — never a fresh build.
+# Versioning: docs/adr/0002-line-and-build-tags-versioning.md
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Build tag of the Beta to release (X.Y.Z)
+        required: true
+      targets:
+        description: Comma-separated Targets, no spaces
+        default: google,huawei,rustore,ios,macappstore,desktop
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ inputs.tag }}
+      code: ${{ steps.v.outputs.code }}
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: v
+        run: |
+          [[ $TAG =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$TAG is not a Build tag"; exit 1; }
+          gh release view "$TAG" --json isPrerelease -q .isPrerelease | grep -qx true || { echo "::error::no Beta (prerelease) for $TAG"; exit 1; }
+          echo "code=$(git rev-list --count "$TAG")" | tee -a "$GITHUB_OUTPUT"
+
+  google:
+    needs: check
+    if: ${{ contains(format(',{0},', inputs.targets), ',google,') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          ci-files: ${{ secrets.CI_FILES }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: ./gradlew --console=plain --stacktrace :androidApp:promoteGoogleReleaseArtifact --from-track beta --promote-track production --release-status completed
+
+  huawei:
+    needs: check
+    if: ${{ contains(format(',{0},', inputs.targets), ',huawei,') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          ci-files: ${{ secrets.CI_FILES }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: HUAWEI_KEY=androidApp/huawei-appgallery-builds-upload-key.json HUAWEI_APP_ID=$(jq -er .client.app_id androidApp/agconnect-services.json) scripts/release-huawei.sh ${{ needs.check.outputs.tag }}
+
+  rustore:
+    needs: check
+    if: ${{ contains(format(',{0},', inputs.targets), ',rustore,') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.check.outputs.tag }}
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          ci-files: ${{ secrets.CI_FILES }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - run: RUSTORE_KEY=androidApp/rustore-publish-key.json scripts/release-rustore.sh ${{ needs.check.outputs.code }}
+
+  ios:
+    needs: check
+    if: ${{ contains(format(',{0},', inputs.targets), ',ios,') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Submit for App Store review
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          export ASC_KEY_PATH=$RUNNER_TEMP/asc.p8; echo "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          scripts/release-appstore.sh IOS ${{ needs.check.outputs.tag }} ${{ needs.check.outputs.code }}
+
+  macappstore:
+    needs: check
+    if: ${{ contains(format(',{0},', inputs.targets), ',macappstore,') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Submit for App Store review
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          export ASC_KEY_PATH=$RUNNER_TEMP/asc.p8; echo "$ASC_KEY_P8" > "$ASC_KEY_PATH"
+          scripts/release-appstore.sh MAC_OS ${{ needs.check.outputs.tag }} ${{ needs.check.outputs.code }}
+
+  desktop:
+    needs: check
+    if: ${{ contains(format(',{0},', inputs.targets), ',desktop,') }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      BIN_DIR: ${{ github.workspace }}/bin
+      PUBLISH_SSH: ${{ secrets.PUBLISH_SSH }}
+      PUBLISH_DIR: ${{ secrets.PUBLISH_DIR }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Installers from the Beta's GitHub prerelease
+        run: |
+          tag=${{ needs.check.outputs.tag }}
+          gh release download "$tag" -p '*.dmg' -D bin/dmg
+          gh release download "$tag" -p '*.msi' -D bin/msi
+          # GitHub stores "Money Wallet-…" as "Money.Wallet-…"; publish-desktop.sh wants the original name
+          for f in bin/*/Money.Wallet-*; do mv "$f" "${f/Money.Wallet/Money Wallet}"; done
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.PUBLISH_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh; echo "$KEY" > ~/.ssh/id_ed25519; chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.PUBLISH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - run: scripts/publish-desktop.sh ${{ needs.check.outputs.tag }} release
+
+  # Marks the line as released, so the next "Publish beta" (bump: auto) starts minor+1.
+  github-release:
+    needs: [check, google, huawei, rustore, ios, macappstore, desktop]
+    if: ${{ !failure() && !cancelled() }}
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - run: gh release edit "${{ needs.check.outputs.tag }}" -R "$GITHUB_REPOSITORY" --prerelease=false --latest
