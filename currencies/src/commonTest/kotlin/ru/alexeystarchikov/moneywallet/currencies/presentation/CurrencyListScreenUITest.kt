@@ -2,15 +2,16 @@ package ru.alexeystarchikov.moneywallet.currencies.presentation
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
 import ru.alexeystarchikov.moneywallet.CrashLogger
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyListViewModel
 import ru.alexeystarchikov.moneywallet.dao.CurrencyDao
@@ -21,6 +22,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalTestApi::class)
 class CurrencyListScreenUITest {
 
     private fun buildViewModel(currencies: List<Currency>): CurrencyListViewModel {

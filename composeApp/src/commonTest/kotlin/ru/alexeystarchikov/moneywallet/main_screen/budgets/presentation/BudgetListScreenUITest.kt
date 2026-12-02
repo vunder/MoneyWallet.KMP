@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import dev.mokkery.answering.returns
@@ -26,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalTestApi::class)
 class BudgetListScreenUITest {
 
     private fun buildViewModel(): BudgetsViewModel {

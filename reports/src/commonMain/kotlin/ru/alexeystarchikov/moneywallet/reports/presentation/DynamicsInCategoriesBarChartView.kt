@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.reports.presentation
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
@@ -41,7 +40,7 @@ import ru.alexeystarchikov.moneywallet.extensions.toFloat
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
 
-@OptIn(ExperimentalKoalaPlotApi::class, ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalKoalaPlotApi::class)
 @Composable
 fun DynamicsInCategoriesBarChartView(
     modifier: Modifier,

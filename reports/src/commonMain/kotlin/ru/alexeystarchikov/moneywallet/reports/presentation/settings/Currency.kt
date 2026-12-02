@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -17,8 +18,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import moneywallet.currencies.generated.resources.currency_maincurrency
 import moneywallet.reports.generated.resources.Res
+import moneywallet.currencies.generated.resources.currency_maincurrency
 import moneywallet.reports.generated.resources.report_settings_report_currency
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -47,6 +48,7 @@ fun getReportCurrencySettingsValue(viewModel: ReportSettingsViewModel): String {
 //                }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CurrencySelectDialog(
     currencies: List<Currency>,

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.onChild
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -20,6 +21,7 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customLightColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
+@OptIn(ExperimentalTestApi::class)
 class ScheduleItemUITest {
 
     private fun makeSchedule(
