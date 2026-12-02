@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.v2.runComposeUiTest
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
@@ -12,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalTestApi::class)
 class DashboardContentUITest {
 
     @Test

@@ -29,9 +29,7 @@ val appFullVersion = getFullVersion()
 android {
     namespace = "ru.alexeystarchikov.moneywallet"
     compileSdk {
-        version = release(libs.versions.android.compileSdk.get().toInt()) {
-            minorApiLevel = 1 // CMP 1.13 AARs require 37.1
-        }
+        version = release(libs.versions.android.compileSdk.get().toInt())
     }
 
     defaultConfig {

@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
@@ -22,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.helpers.toggle
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalTestApi::class)
 class TransactionsListContentUITest {
 
     private val first = TransactionUiModel.DataUiModel(id = Uuid.random(), memo = "First memo")

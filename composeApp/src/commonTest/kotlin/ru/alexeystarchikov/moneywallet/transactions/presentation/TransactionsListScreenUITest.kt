@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.transactions.presentation
 
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.lifecycle.SavedStateHandle
 import dev.mokkery.MockMode
@@ -29,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesF
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalTestApi::class)
 class TransactionsListScreenUITest {
 
     @Test

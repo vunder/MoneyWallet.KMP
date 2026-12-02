@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.Card
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -88,6 +89,7 @@ fun getReportSplitProjectsSettingsValue(value: State<Boolean>): String =
             Res.string.report_settings_split_projects_false
     )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SplitProjectsSelectDialog(
     value: Boolean,

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.presentation
 
+import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
@@ -9,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import kotlin.test.Test
 
+@OptIn(ExperimentalTestApi::class)
 class TransactionListItemUITest {
 
     private fun item(balance: AccountBalance?) = TransactionUiModel.DataUiModel(

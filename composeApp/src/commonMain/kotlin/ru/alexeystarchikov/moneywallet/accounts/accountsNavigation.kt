@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.accounts
 
 import androidx.compose.material3.BasicAlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogCo
 import ru.alexeystarchikov.moneywallet.projection.accountProjectionNavigation
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 fun EntryProviderScope<NavKey>.accountsNavigation(
     navigator: AppNavigator,
     accountEditGuard: UnsavedChangesGuard
