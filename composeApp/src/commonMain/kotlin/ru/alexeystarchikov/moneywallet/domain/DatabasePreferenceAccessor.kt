@@ -11,6 +11,8 @@ interface DatabasePreferenceAccessor : PreferenceBackupRestore {
     val autoBackupPeriodFlow: Flow<DaysEnum>
     suspend fun setAutoBackupAuthProvider(value: CloudStorageAuthProvider)
     val autoBackupAuthProviderFlow: Flow<CloudStorageAuthProvider>
+    suspend fun setAutoBackupFailures(value: Int)
+    val autoBackupFailuresFlow: Flow<Int>
     suspend fun setAutoRunDatabaseCheck(value: Boolean)
     val autoRunDatabaseCheckFlow: Flow<Boolean>
     suspend fun setResetDatabaseSettings(value: String?)

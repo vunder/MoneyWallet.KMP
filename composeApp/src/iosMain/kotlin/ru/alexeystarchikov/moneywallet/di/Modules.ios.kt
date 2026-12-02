@@ -96,7 +96,8 @@ actual val platformModule = module {
             syncPreferences = get(),
             timeService = get(),
             fileManager = get(),
-            crashLogger = get()
+            crashLogger = get(),
+            databasePreferences = get()
         )
     }
     factoryOf(::IOSBiometricSystemManager).bind<BiometricSystemManager>()

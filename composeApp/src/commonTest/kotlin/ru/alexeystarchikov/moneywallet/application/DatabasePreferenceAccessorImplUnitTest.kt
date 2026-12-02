@@ -123,4 +123,31 @@ class DatabasePreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest() 
 
         assertEquals("foo-boo", sut.resetDatabaseSettingsFlow.first())
     }
+
+    @Test
+    fun `changing auto backup period resets backup failures`() = runTest {
+        sut.setAutoBackupFailures(2)
+
+        sut.setAutoBackupPeriod(DaysEnum.`7days`)
+
+        assertEquals(0, sut.autoBackupFailuresFlow.first())
+    }
+
+    @Test
+    fun `changing auto backup cloud account resets backup failures`() = runTest {
+        sut.setAutoBackupFailures(2)
+
+        sut.setAutoBackupAuthProvider(sut.autoBackupAuthProviderFlow.first())
+
+        assertEquals(0, sut.autoBackupFailuresFlow.first())
+    }
+
+    @Test
+    fun `toggling auto backup resets backup failures`() = runTest {
+        sut.setAutoBackupFailures(2)
+
+        sut.setAutoBackup(true)
+
+        assertEquals(0, sut.autoBackupFailuresFlow.first())
+    }
 }

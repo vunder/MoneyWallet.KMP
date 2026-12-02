@@ -60,7 +60,8 @@ class IOSBackupWorker(
     private val syncPreferences: SynchronizationPreferenceAccessor,
     private val timeService: TimeService,
     private val fileManager: FileManager,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val databasePreferences: DatabasePreferenceAccessor
 ) {
     suspend fun processWork(wdb: IWorkDatabase, work: Work) {
 //        if (database.openHelper.readableDatabase.inTransaction())
@@ -295,6 +296,7 @@ class IOSBackupWorker(
                 }
             }
             Log.d("backup", "Upload done")
+            databasePreferences.setAutoBackupFailures(0)
 //            finishNotification(filename, fileLength)
 //            setProgress(resultDataBuilder.putInt(PROGRESS, 100).build())
             SystemFileSystem.delete(Path(filePath))

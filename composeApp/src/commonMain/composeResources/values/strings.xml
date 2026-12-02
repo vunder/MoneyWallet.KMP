@@ -695,6 +695,8 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="notifications_backup_done">Backup successfully complete</string>
     <string name="notifications_backup_done_status">Uploaded %1$sMb to "%2$s" file</string>
     <string name="notifications_backup_signin">Sign in</string>
+    <string name="notifications_backup_gave_up">Automatic backup failed %1$s times in a row: %2$s\nNext attempt: %3$s</string>
+
     <string name="notifications_backup_quota_issue">Insufficient space to complete the backup.\n
 Required %1$sMb, available %2$sMb</string>
     <string name="notifications_backup_quota_control">Sign in</string>
