@@ -126,6 +126,6 @@ Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.
 
 For bug fixes, the first step is a test that reproduces the bug. Run `./gradlew allTests` (or the single-module task) before calling work done.
 
-**Branching:** start each new session's work on a fresh feature branch off `master`; never commit to `master` directly.
+**Branching:** start each new session's work on a fresh feature branch off `master`; never commit to `master` directly. Switch back to `master` only once the PR is merged or the user explicitly confirms the task is done.
 
 **Release notes:** if a change affects UI/UX, update `androidApp/src/google/play/release-notes/{en-US,ru-RU,cs-CZ}/beta.txt` accordingly.
