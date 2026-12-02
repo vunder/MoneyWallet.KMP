@@ -179,7 +179,7 @@ class DatabaseBackupProcessor(
                     )
                 if (e !is SocketTimeoutException && e !is CancellationException)
                     crashLogger.logError(e, "Create session exception")
-                return if (e is CancellationException) BackupOutcome.Interrupted else BackupOutcome.Retry
+                return BackupOutcome.Retry
             }
             uploadUrl = uploadSession.url
             //Uploading data by SESSION_PART_SIZE
