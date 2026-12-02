@@ -104,6 +104,14 @@ dependencies {
     commonMainImplementation(project(":uikit"))
 }
 
+// Compose UI tests need a rendering backend; they run on desktop/iOS, not the Android host JVM.
+tasks.withType<Test>().configureEach {
+    if (name.contains("AndroidHostTest")) filter {
+        excludeTestsMatching("*UITest")
+        isFailOnNoMatchingTests = false
+    }
+}
+
 compose.resources {
     publicResClass = true
 }
