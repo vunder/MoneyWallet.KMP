@@ -262,6 +262,8 @@ tasks.withType<Test>().configureEach {
     }
 }
 
+val macMinimumSystemVersion = "12.0"
+
 val isAppStoreRelease: Boolean =
     (project.findProperty("macOsAppStoreRelease") as String?)?.toBoolean() ?: false
 
@@ -396,7 +398,7 @@ compose.desktop {
                 iconFile.set(File("${rootDir.toPath()}/composeApp/resources/icon.icns"))
                 jvmArgs("-Dapple.awt.application.name=Money Wallet")
                 dockName = "Money Wallet"
-                minimumSystemVersion = "12.0"
+                minimumSystemVersion = macMinimumSystemVersion
                 appStore = isAppStoreRelease
                 infoPlist {
                     extraKeysRawXml = """
@@ -491,9 +493,46 @@ val unquarantineApp = tasks.register<Exec>("unquarantineMacApp") {
     commandLine("xattr", "-dr", "com.apple.quarantine", appPath.get())
 }
 
+/**
+ * Rebuilds the App Store .pkg with a product definition whose min OS matches LSMinimumSystemVersion.
+ *
+ * shortcut: CMP 1.13.0 stopped passing --resource-dir to jpackage, so the pkg falls back to os=10.11
+ * and App Store Connect rejects it (90264). Drop this task once the plugin passes product-def.plist again.
+ */
+val fixPkgProductDefinition = tasks.register<Exec>("fixMacPkgProductDefinition") {
+    group = "macOS"
+    onlyIf { org.gradle.internal.os.OperatingSystem.current().isMacOsX }
+
+    val binaries = layout.buildDirectory.dir("compose/binaries/main-release").get().asFile
+    val productDef = layout.buildDirectory.file("tmp/product-def.plist").get().asFile
+    doFirst {
+        productDef.parentFile.mkdirs()
+        productDef.writeText(
+            """
+            <?xml version="1.0" encoding="UTF-8"?>
+            <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+            <plist version="1.0"><dict>
+                <key>os</key><array><string>$macMinimumSystemVersion</string></array>
+            </dict></plist>
+            """.trimIndent()
+        )
+    }
+    commandLine(
+        "sh", "-euc",
+        """
+        pkg=$(ls "$binaries"/pkg/*.pkg | head -1)
+        productbuild --component "$binaries/app/Money Wallet.app" /Applications \
+            --product "$productDef" --sign "3rd Party Mac Developer Installer: Aleksei Starchikov" "${'$'}pkg.tmp"
+        mv "${'$'}pkg.tmp" "${'$'}pkg"
+        """.trimIndent()
+    )
+}
+
 tasks.matching { it.name == "packageReleasePkg" }.configureEach {
-    if (isAppStoreRelease)
+    if (isAppStoreRelease) {
         dependsOn(unquarantineApp)
+        finalizedBy(fixPkgProductDefinition)
+    }
 }
 
 // test.kexe loads MSAL via @rpath/Frameworks, but nothing copies the SPM-built framework there
