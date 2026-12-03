@@ -137,7 +137,7 @@ class AmountViewModel(
                 setNegative(false)
             }
         }
-        var current = getCurrentNumber()
+        var current = getCurrentNumberWithoutMode()
         val number = digit.toInt()
         val digits = getDigits()
         if (digits > 0) {
@@ -169,6 +169,10 @@ class AmountViewModel(
     fun getCurrentNumber(): BigDecimal =
         _currentNumber.value.convertToBigDecimal()
 
+    // bignum 0.4.0 propagates a DecimalMode into add/multiply results, padding significand; digit edits need a mode-less number
+    private fun getCurrentNumberWithoutMode(): BigDecimal =
+        getCurrentNumber().let { BigDecimal.fromBigIntegerWithExponent(it.significand, it.exponent) }
+
     fun separator() {
         if (hasDecimalSeparator())
             return
@@ -195,7 +199,7 @@ class AmountViewModel(
             return
 
         setNewInput(false)
-        var current = getCurrentNumber()
+        var current = getCurrentNumberWithoutMode()
         if (hasDecimalSeparator()) {
             var fraction = getDecimalPoints()
             if (fraction > 0) {
