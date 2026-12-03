@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dao
 
 import androidx.sqlite.SQLiteConnection
+import androidx.sqlite.SQLiteStatement
 import kotlinx.datetime.LocalDateTime
 import moneywallet.database.generated.resources.Res
 import moneywallet.database.generated.resources.db_account_bankaccount
@@ -36,10 +37,12 @@ import ru.alexeystarchikov.moneywallet.models.AccountTypeTypeConverter
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.uuid.Uuid
 
+internal typealias SqlExec = suspend (sql: String, bind: SQLiteStatement.() -> Unit) -> Unit
+
 internal class DatabasePopulator {
     suspend fun populate(connection: SQLiteConnection) {
         populateCurrencies(connection)
-        populateCategories(connection)
+        populateCategories { sql, bind -> connection.prepare(sql).use(bind) }
         populateAccounts(connection)
     }
 
@@ -765,109 +768,109 @@ internal class DatabasePopulator {
         getMainCurrency(connection)
     }
 
-    private suspend fun populateCategories(connection: SQLiteConnection) {
-        connection.prepare("SELECT COUNT(*) FROM Category").use { cursor ->
-            if (cursor.step() && cursor.getInt(0) <= 0) {
-                var parentName = getString(Res.string.db_category1_salary)
-                val c1 = insertCategory(connection, parentName, true)
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category1_sub1_basic),
-                    parentName,
-                    true,
-                    c1
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category1_sub2_bonus),
-                    parentName,
-                    true,
-                    c1
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category1_sub3_overtime),
-                    parentName,
-                    true,
-                    c1
-                )
-                parentName = getString(Res.string.db_category2_automobile)
-                val c2 = insertCategory(connection, parentName, false)
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category2_sub1_gasoline),
-                    parentName,
-                    false,
-                    c2
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category2_sub2_repair),
-                    parentName,
-                    false,
-                    c2
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category2_sub3_service),
-                    parentName,
-                    false,
-                    c2
-                )
-                parentName = getString(Res.string.db_category3_food)
-                val c3 = insertCategory(connection, parentName, false)
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category3_sub1_products),
-                    parentName,
-                    false,
-                    c3
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category3_sub2_lunch),
-                    parentName,
-                    false,
-                    c3
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category3_sub3_restaurant),
-                    parentName,
-                    false,
-                    c3
-                )
-                parentName = getString(Res.string.db_category4_bills)
-                val c4 = insertCategory(connection, parentName, false)
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category4_sub1_internet),
-                    parentName,
-                    false,
-                    c4
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category4_sub2_phone),
-                    parentName,
-                    false,
-                    c4
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category4_sub3_electricity),
-                    parentName,
-                    false,
-                    c4
-                )
-                insertCategory(
-                    connection,
-                    getString(Res.string.db_category4_sub4_rent),
-                    parentName,
-                    false,
-                    c4
-                )
-            }
+    suspend fun populateCategories(exec: SqlExec) {
+        var count = 0
+        exec("SELECT COUNT(*) FROM Category") { if (step()) count = getInt(0) }
+        if (count <= 0) {
+            var parentName = getString(Res.string.db_category1_salary)
+            val c1 = insertCategory(exec, parentName, true)
+            insertCategory(
+                exec,
+                getString(Res.string.db_category1_sub1_basic),
+                parentName,
+                true,
+                c1
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category1_sub2_bonus),
+                parentName,
+                true,
+                c1
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category1_sub3_overtime),
+                parentName,
+                true,
+                c1
+            )
+            parentName = getString(Res.string.db_category2_automobile)
+            val c2 = insertCategory(exec, parentName, false)
+            insertCategory(
+                exec,
+                getString(Res.string.db_category2_sub1_gasoline),
+                parentName,
+                false,
+                c2
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category2_sub2_repair),
+                parentName,
+                false,
+                c2
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category2_sub3_service),
+                parentName,
+                false,
+                c2
+            )
+            parentName = getString(Res.string.db_category3_food)
+            val c3 = insertCategory(exec, parentName, false)
+            insertCategory(
+                exec,
+                getString(Res.string.db_category3_sub1_products),
+                parentName,
+                false,
+                c3
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category3_sub2_lunch),
+                parentName,
+                false,
+                c3
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category3_sub3_restaurant),
+                parentName,
+                false,
+                c3
+            )
+            parentName = getString(Res.string.db_category4_bills)
+            val c4 = insertCategory(exec, parentName, false)
+            insertCategory(
+                exec,
+                getString(Res.string.db_category4_sub1_internet),
+                parentName,
+                false,
+                c4
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category4_sub2_phone),
+                parentName,
+                false,
+                c4
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category4_sub3_electricity),
+                parentName,
+                false,
+                c4
+            )
+            insertCategory(
+                exec,
+                getString(Res.string.db_category4_sub4_rent),
+                parentName,
+                false,
+                c4
+            )
         }
     }
 
@@ -897,35 +900,33 @@ internal class DatabasePopulator {
         }
     }
 
-    private fun insertCategory(connection: SQLiteConnection, name: String, income: Boolean): Uuid {
+    private suspend fun insertCategory(exec: SqlExec, name: String, income: Boolean): Uuid {
         val id = Uuid.new()
-        connection.prepare("INSERT INTO Category (CategoryID, Name, FullName, IsIncome) VALUES (?,?,?,?)")
-            .use {
-                it.bindBlob(1, id.toByteArray())
-                it.bindText(2, name)
-                it.bindText(3, name)
-                it.bindBoolean(4, income)
-                it.step()
-            }
+        exec("INSERT INTO Category (CategoryID, Name, FullName, IsIncome) VALUES (?,?,?,?)") {
+            bindBlob(1, id.toByteArray())
+            bindText(2, name)
+            bindText(3, name)
+            bindBoolean(4, income)
+            step()
+        }
         return id
     }
 
-    private fun insertCategory(
-        connection: SQLiteConnection,
+    private suspend fun insertCategory(
+        exec: SqlExec,
         name: String,
         parentFullName: String,
         income: Boolean,
         parentId: Uuid
     ) {
-        connection.prepare("INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?,?)")
-            .use {
-                it.bindBlob(1, newUUID())
-                it.bindText(2, name)
-                it.bindText(3, "$parentFullName:$name")
-                it.bindBoolean(4, income)
-                it.bindBlob(5, parentId.toByteArray())
-                it.step()
-            }
+        exec("INSERT INTO Category (CategoryID, Name, FullName, IsIncome, ParentCategoryCategoryID) VALUES (?,?,?,?,?)") {
+            bindBlob(1, newUUID())
+            bindText(2, name)
+            bindText(3, "$parentFullName:$name")
+            bindBoolean(4, income)
+            bindBlob(5, parentId.toByteArray())
+            step()
+        }
     }
 
     private fun insertCurrency(

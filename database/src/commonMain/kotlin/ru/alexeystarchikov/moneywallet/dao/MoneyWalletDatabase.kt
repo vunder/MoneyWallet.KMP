@@ -90,8 +90,24 @@ class MoneyWalletDatabase(
         mDatabaseInternal.invalidationTracker.refresh(tableName)
     }
 
+    override suspend fun clearAllExceptCurrencies() {
+        statement("PRAGMA defer_foreign_keys = ON") { step() }
+        CLEARED_TABLES.forEach { statement("DELETE FROM `$it`") { step() } }
+        DatabasePopulator().populateCategories { sql, bind -> statement(sql, bind) }
+    }
+
     override suspend fun statement(sql: String, block: SQLiteStatement.() -> Unit) =
         mDatabaseInternal.useWriterConnection { transactor ->
             transactor.usePrepared(sql, block)
         }
 }
+
+// Everything except Currency, CurrencyRate and app metadata (Version, Option, IdReference)
+private val CLEARED_TABLES = listOf(
+    "HistoryBudgetAccount", "HistoryBudgetCategory", "HistoryBudgetProject", "HistoryBudgetReceiver",
+    "HistoryBudgetTag", "HistoryBudget", "BudgetAccount", "BudgetCategory", "BudgetProject",
+    "BudgetReceiver", "BudgetTag", "Budget", "HistoryScheduledTag", "HistoryScheduledSplit",
+    "HistoryScheduledTransaction", "TagScheduledTransaction", "ScheduledSplit", "ScheduledTransaction",
+    "TagTransaction", "TransactionImage", "TransactionLocation", "Split", "Transaction", "Tags",
+    "AccountGroupPair", "AccountsGroup", "Account", "Receiver", "Category", "Project",
+)
