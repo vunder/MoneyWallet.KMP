@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dataImport
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.toBigDecimal
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.ensureActive
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.atTime
@@ -43,8 +44,7 @@ class CsvDataImporter(
         job: Job
     ) {
         for (account in accounts.filter { !it.useExistingAccount }) {
-            if (job.isCancelled || job.isCompleted)
-                return
+            job.ensureActive() // throw so the surrounding transaction rolls back
 
             account.existingAccount = Account(
                 id = Uuid.new(),
@@ -109,7 +109,8 @@ class CsvDataImporter(
 
             var transaction: Transaction? = null
 
-            while (job.isActive) {
+            while (true) {
+                job.ensureActive() // throw so the surrounding transaction rolls back
                 val values = source.readCsvRecord(separator) ?: break
                 if (values.size == 1 && values[0].isBlank()) continue // blank line
 

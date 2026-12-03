@@ -52,4 +52,21 @@ class CsvImportAtomicityDbTest {
 
         assertEquals(before, tables.associateWith { count(it) })
     }
+
+    @Test
+    fun cancelledImportLeavesDatabaseUntouched() = runTest {
+        val account = database.accountDao.all().first().name
+        val before = count("Transaction")
+        val csv = Buffer().apply { writeString("01.02.2026 10:00:00,$account,-10\n") }
+        val fields = listOf(DataField.Date, DataField.Account, DataField.Amount).mapIndexed { i, f -> FieldPositionInfo(i, f, "") }
+
+        assertFails {
+            database.runInTransaction {
+                CsvDataImporter("dd.MM.yyyy", mock<CrashLogger>(MockMode.autoUnit))
+                    .importTransactions(csv, false, ',', database, emptyList(), fields, Job().apply { cancel() }) {}
+            }
+        }
+
+        assertEquals(before, count("Transaction"))
+    }
 }
