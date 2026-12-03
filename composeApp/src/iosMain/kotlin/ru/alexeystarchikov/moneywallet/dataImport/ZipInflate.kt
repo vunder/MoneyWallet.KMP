@@ -23,6 +23,7 @@ internal actual fun inflateRaw(data: ByteArray, uncompressedSize: Int): ByteArra
     if (uncompressedSize == 0) return out
     memScoped {
         val stream = alloc<z_stream>()
+        stream.zalloc = null; stream.zfree = null; stream.opaque = null // zlib reads these; alloc is not zeroed
         // -15 window bits = raw deflate, as stored in zip entries
         require(inflateInit2_(stream.ptr, -15, zlibVersion(), sizeOf<z_stream>().toInt()) == Z_OK) { "zlib init failed" }
         try {

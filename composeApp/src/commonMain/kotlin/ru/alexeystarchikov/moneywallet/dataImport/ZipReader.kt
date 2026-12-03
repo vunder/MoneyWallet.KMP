@@ -7,7 +7,7 @@ internal expect fun inflateRaw(data: ByteArray, uncompressedSize: Int): ByteArra
  * Reads all entries of a zip archive held in memory, by path.
  * shortcut: no ZIP64 or encryption, fine for spreadsheets under 4 GB; upgrade if such files show up.
  */
-fun readZipEntries(zip: ByteArray): Map<String, ByteArray> {
+internal fun readZipEntries(zip: ByteArray): Map<String, ByteArray> {
     fun u16(at: Int) = (zip[at].toInt() and 0xFF) or ((zip[at + 1].toInt() and 0xFF) shl 8)
     fun u32(at: Int) = u16(at).toLong() or (u16(at + 2).toLong() shl 16)
 

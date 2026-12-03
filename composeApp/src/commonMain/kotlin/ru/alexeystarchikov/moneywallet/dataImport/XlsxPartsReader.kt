@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.dataImport
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.atTime
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
@@ -49,7 +50,9 @@ private fun cellText(attrs: String, body: String, shared: List<String>, dateStyl
         "s" -> value?.toIntOrNull()?.let(shared::getOrNull).orEmpty()
         "inlineStr" -> elements(body, "is").firstOrNull()?.let(::text).orEmpty()
         "b" -> (value == "1").toString().takeIf { value != null }.orEmpty()
-        "str", "e" -> value.orEmpty()
+        "str" -> value.orEmpty()
+        "e" -> "" // like POI: #DIV/0! etc. are not data
+        "d" -> value?.let { (if ('T' in it) LocalDateTime.parse(it) else LocalDate.parse(it).atTime(0, 0)).format(dateFormat) }.orEmpty()
         else -> when {
             value.isNullOrEmpty() -> ""
             attr(attrs, "s")?.toIntOrNull() in dateStyles -> excelDate(value.toDouble(), date1904)
@@ -94,7 +97,7 @@ private fun attr(tag: String, name: String): String? =
 
 /** Inner XML of each <tag>…</tag> (self-closing tags yield ""). */
 private fun elements(xml: String, tag: String): Sequence<String> =
-    Regex("""<$tag(?:\s[^>]*)?(?:/>|>([\s\S]*?)</$tag>)""").findAll(xml).map { it.groupValues[1] }
+    Regex("""<$tag(?:\s[^>]*?)?(?:/>|>([\s\S]*?)</$tag>)""").findAll(xml).map { it.groupValues[1] }
 
 /** Concatenated <t> runs, skipping phonetic <rPh> hints. */
 private fun text(xml: String): String =
