@@ -29,6 +29,9 @@ interface CategoryDao {
     @get:Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
     val all: Flow<List<Category>>
 
+    @Query("SELECT * FROM Category ORDER BY IsIncome DESC, FullName")
+    suspend fun all(): List<Category>
+
     @RawQuery(observedEntities = [Category::class])
     fun getAllFts(query: RoomRawQuery): Flow<List<Category>>
 
