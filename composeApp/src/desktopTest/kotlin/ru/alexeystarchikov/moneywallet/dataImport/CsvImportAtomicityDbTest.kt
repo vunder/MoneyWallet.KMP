@@ -1,0 +1,55 @@
+package ru.alexeystarchikov.moneywallet.dataImport
+
+import androidx.room3.Room
+import dev.mokkery.MockMode
+import dev.mokkery.mock
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.test.runTest
+import kotlinx.io.Buffer
+import kotlinx.io.writeString
+import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFails
+
+/** #50: a failing row must roll back the whole import, as CsvImportViewModel.startImport runs it. */
+class CsvImportAtomicityDbTest {
+    private val database = MoneyWalletDatabase(
+        MoneyWalletDatabaseInternal.createInstance(Room.inMemoryDatabaseBuilder<MoneyWalletDatabaseInternal>())
+    )
+
+    @AfterTest
+    fun close() = database.close()
+
+    private suspend fun count(table: String): Long {
+        var count = 0L
+        database.statement("SELECT count(*) FROM `$table`") { step(); count = getLong(0) }
+        return count
+    }
+
+    @Test
+    fun failingRowLeavesDatabaseUntouched() = runTest {
+        val account = database.accountDao.all().first().name
+        val tables = listOf("Account", "Transaction", "Category", "Receiver")
+        val before = tables.associateWith { count(it) }
+        val csv = Buffer().apply {
+            writeString("01.02.2026 10:00:00,$account,-10,Shop\n")
+            writeString("not a date,$account,-5,Shop\n")
+        }
+        val fields = listOf(DataField.Date, DataField.Account, DataField.Amount, DataField.Receiver)
+            .mapIndexed { i, f -> FieldPositionInfo(i, f, "") }
+
+        assertFails {
+            database.runInTransaction {
+                database.clearAllExceptCurrencies()
+                val importer = CsvDataImporter("dd.MM.yyyy", mock<CrashLogger>(MockMode.autoUnit))
+                importer.importTransactions(csv, false, ',', database, emptyList(), fields, Job()) {}
+            }
+        }
+
+        assertEquals(before, tables.associateWith { count(it) })
+    }
+}

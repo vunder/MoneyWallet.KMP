@@ -1,7 +1,6 @@
 package ru.alexeystarchikov.moneywallet.dataImport.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -92,11 +91,12 @@ class ImportDataResolver private constructor(
     }
 
     companion object {
+        // One-shot queries, not Flow.first(): observing a table inside the import's write transaction deadlocks
         suspend fun create(database: IMoneyWalletDatabase): ImportDataResolver = ImportDataResolver(
-            accounts = database.accountRepo.all.first(),
-            categories = database.categoryRepo.all.first().toMutableList(),
-            receivers = database.receiverDao.all.first().toMutableList(),
-            projects = database.projectRepo.all.first().toMutableList()
+            accounts = database.accountDao.all(),
+            categories = database.categoryDao.all().toMutableList(),
+            receivers = database.receiverDao.all().toMutableList(),
+            projects = database.projectDao.all().toMutableList()
         )
     }
 }

@@ -9,7 +9,6 @@ import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verifySuspend
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
@@ -44,10 +43,10 @@ class ImportDataResolverUnitTest {
     @BeforeTest
     fun setup() {
         accountDaoMock = mock<AccountDao> {
-            every { all } returns flowOf(emptyList())
+            everySuspend { all() } returns (emptyList())
         }
         categoryDaoMock = mock<CategoryDao> {
-            every { all } returns flowOf(
+            everySuspend { all() } returns (
                 listOf(
                     Category(
                         id = root1Id,
@@ -74,7 +73,7 @@ class ImportDataResolverUnitTest {
             everySuspend { add(any<Category>()) } returns Unit
         }
         receiverDaoMock = mock {
-            every { all } returns flowOf(
+            everySuspend { all() } returns (
                 listOf(
                     Receiver(
                         id = root1Id,
@@ -90,7 +89,7 @@ class ImportDataResolverUnitTest {
         }
 
         projectDaoMock = mock {
-            every { all } returns flowOf(
+            everySuspend { all() } returns (
                 listOf(
                     Project(
                         id = root1Id,
@@ -136,11 +135,11 @@ class ImportDataResolverUnitTest {
     fun `create should get data from`() = runTest {
         ImportDataResolver.create(databaseMock)
 
-        verify {
-            accountDaoMock.all
-            categoryDaoMock.all
-            receiverDaoMock.all
-            projectDaoMock.all
+        verifySuspend {
+            accountDaoMock.all()
+            categoryDaoMock.all()
+            receiverDaoMock.all()
+            projectDaoMock.all()
         }
     }
 
@@ -152,7 +151,7 @@ class ImportDataResolverUnitTest {
 
     @Test
     fun `resolveAccountId should be account not found`() = runTest {
-        every { accountDaoMock.all } returns flowOf(
+        everySuspend { accountDaoMock.all() } returns (
             listOf(
                 Account(id = Uuid.random(), name = "Account1"),
                 Account(id = Uuid.random(), name = "Other"),
@@ -167,7 +166,7 @@ class ImportDataResolverUnitTest {
         val id1 = Uuid.random()
         val id2 = Uuid.random()
         val id3 = Uuid.random()
-        every { accountDaoMock.all } returns flowOf(
+        everySuspend { accountDaoMock.all() } returns (
             listOf(
                 Account(id = id1, name = "Account1"),
                 Account(id = id2, name = "Some account"),
@@ -184,7 +183,7 @@ class ImportDataResolverUnitTest {
         val id1 = Uuid.random()
         val id2 = Uuid.random()
         val id3 = Uuid.random()
-        every { accountDaoMock.all } returns flowOf(
+        everySuspend { accountDaoMock.all() } returns (
             listOf(
                 Account(id = id1, name = "Account1"),
                 Account(id = id2, name = "Some account"),
@@ -201,7 +200,7 @@ class ImportDataResolverUnitTest {
         val id1 = Uuid.random()
         val id2 = Uuid.random()
         val id3 = Uuid.random()
-        every { accountDaoMock.all } returns flowOf(
+        everySuspend { accountDaoMock.all() } returns (
             listOf(
                 Account(id = id1, name = "Account1"),
                 Account(id = id2, name = "Some account"),
