@@ -314,10 +314,7 @@ class CsvImportViewModel(
             try {
                 mDatabase.runInTransaction {
                     val duration = measureTime {
-                        val importer = CsvDataImporter(
-                            exportPreferenceAccessor.exportDateFormatFlow.first(),
-                            crashLogger
-                        )
+                        val importer = CsvDataImporter(exportPreferenceAccessor.exportDateFormatFlow.first())
                         setImportProgress(0)
                         if (_clearDatabaseFlow.first())
                             mDatabase.clearAllExceptCurrencies()

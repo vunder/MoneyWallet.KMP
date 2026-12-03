@@ -80,9 +80,15 @@ class CsvColumnAnalyzer {
 
         if (skipFirstRow)
             source.readCsvRecord(separator.first()) ?: return Pair(emptyList(), 0)
+        // Row numbers count CSV records (= spreadsheet rows), not text lines: a quoted multi-line cell is one row
+        var fileRow = if (skipFirstRow) 1 else 0
+        val columnsNeeded = listOfNotNull(accountField, categoryField, currencyField).maxOf { it.position + 1 }
         while (true) {
             val line = source.readCsvRecord(separator.first()) ?: break
+            ++fileRow
             if (line.size == 1 && line[0].isBlank()) continue // blank line
+            if (line.size < columnsNeeded)
+                throw Exception("Row $fileRow: Expected at least $columnsNeeded columns, found ${line.size}")
             ++rowsCount
 
             // Processing account

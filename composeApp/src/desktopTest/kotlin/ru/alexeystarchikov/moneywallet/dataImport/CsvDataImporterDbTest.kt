@@ -2,14 +2,11 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import androidx.room3.Room
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import dev.mokkery.MockMode
-import dev.mokkery.mock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import kotlinx.io.Buffer
 import kotlinx.io.writeString
-import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -22,7 +19,7 @@ class CsvDataImporterDbTest {
     private val database = MoneyWalletDatabase(
         MoneyWalletDatabaseInternal.createInstance(Room.inMemoryDatabaseBuilder<MoneyWalletDatabaseInternal>())
     )
-    private val importer = CsvDataImporter("dd.MM.yyyy", mock<CrashLogger>(MockMode.autoUnit))
+    private val importer = CsvDataImporter("dd.MM.yyyy")
     private val basic = listOf(DataField.Date, DataField.Account, DataField.Amount)
 
     @AfterTest

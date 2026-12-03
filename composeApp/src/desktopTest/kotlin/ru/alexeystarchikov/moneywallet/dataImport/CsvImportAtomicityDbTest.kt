@@ -1,13 +1,10 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
 import androidx.room3.Room
-import dev.mokkery.MockMode
-import dev.mokkery.mock
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.Buffer
 import kotlinx.io.writeString
-import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import kotlin.test.AfterTest
@@ -45,7 +42,7 @@ class CsvImportAtomicityDbTest {
         assertFails {
             database.runInTransaction {
                 database.clearAllExceptCurrencies()
-                val importer = CsvDataImporter("dd.MM.yyyy", mock<CrashLogger>(MockMode.autoUnit))
+                val importer = CsvDataImporter("dd.MM.yyyy")
                 importer.importTransactions(csv, false, ',', database, emptyList(), fields, Job()) {}
             }
         }
@@ -62,7 +59,7 @@ class CsvImportAtomicityDbTest {
 
         assertFails {
             database.runInTransaction {
-                CsvDataImporter("dd.MM.yyyy", mock<CrashLogger>(MockMode.autoUnit))
+                CsvDataImporter("dd.MM.yyyy")
                     .importTransactions(csv, false, ',', database, emptyList(), fields, Job().apply { cancel() }) {}
             }
         }
@@ -76,7 +73,7 @@ class CsvImportAtomicityDbTest {
         val fields = listOf(DataField.Date, DataField.Account, DataField.Amount).mapIndexed { i, f -> FieldPositionInfo(i, f, "") }
         suspend fun importError(vararg lines: String): String? = runCatching {
             database.runInTransaction {
-                CsvDataImporter("dd.MM.yyyy", mock<CrashLogger>(MockMode.autoUnit)).importTransactions(
+                CsvDataImporter("dd.MM.yyyy").importTransactions(
                     Buffer().apply { lines.forEach { writeString(it + "\n") } }, true, ',', database, emptyList(), fields, Job()
                 ) {}
             }
@@ -94,5 +91,15 @@ class CsvImportAtomicityDbTest {
             "Row 2: Expected at least 3 columns, found 2",
             importError("Date,Account,Amount", "01.02.2026 10:00:00,$account")
         )
+        val withLocation = listOf(DataField.Date, DataField.Account, DataField.Amount, DataField.Location)
+            .mapIndexed { i, f -> FieldPositionInfo(i, f, "") }
+        val locationError = runCatching {
+            database.runInTransaction {
+                CsvDataImporter("dd.MM.yyyy").importTransactions(
+                    Buffer().apply { writeString("01.02.2026 10:00:00,$account,-1,north;1\n") }, false, ',', database, emptyList(), withLocation, Job()
+                ) {}
+            }
+        }.exceptionOrNull()?.message
+        assertEquals("Row 1: Error parsing location \"north;1\"", locationError)
     }
 }

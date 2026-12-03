@@ -165,4 +165,17 @@ class CsvColumnAnalyzerTest {
         val (accounts, _) = analyze("Cash;Food;XXX\n")
         assertEquals(main, accounts.single().currency)
     }
+
+    @Test
+    fun analyzeAccountsShortRowNamesRow() = runTest {
+        val error = assertFailsWith<Exception> { analyze("Account;Category;Currency\nCash;Food;USD\n\nCash\n", skipFirstRow = true) }
+        assertEquals("Row 4: Expected at least 3 columns, found 1", error.message)
+    }
+
+    @Test
+    fun analyzeAccountsCountsMultiLineCellAsOneRow() = runTest {
+        // Row numbers follow spreadsheet rows (records), not text lines
+        val error = assertFailsWith<Exception> { analyze("Cash;\"Food\nand more\";USD\nCash\n") }
+        assertEquals("Row 2: Expected at least 3 columns, found 1", error.message)
+    }
 }

@@ -12,7 +12,6 @@ import kotlinx.datetime.format.DateTimeFormat
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.io.Source
-import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.csv.readCsvRecord
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.application.ImportDataResolver
@@ -27,10 +26,7 @@ import ru.alexeystarchikov.moneywallet.models.TransactionLocation
 import kotlin.uuid.Uuid
 
 @OptIn(FormatStringsInDatetimeFormats::class)
-class CsvDataImporter(
-    dateFormat: String,
-    private val crashLogger: CrashLogger
-) {
+class CsvDataImporter(dateFormat: String) {
     private val defFormatter =
         LocalDate.Format { byUnicodePattern(dateFormat) }
     private val defFormatterLongYear =
@@ -110,6 +106,7 @@ class CsvDataImporter(
 
             var transaction: Transaction? = null
 
+            // Row numbers count CSV records (= spreadsheet rows), not text lines: a quoted multi-line cell is one row
             var fileRow = if (skipFirstLine) 1 else 0
             val columnsNeeded = fields.filter { it.field != DataField.Ignore }.maxOfOrNull { it.position + 1 } ?: 0
             try {
@@ -197,7 +194,7 @@ class CsvDataImporter(
                         //Location
                         if (location >= 0) {
                             val items = values[location].split(';').filter { it.isNotBlank() }
-                                .map { it.toDouble() }
+                                .map { it.toDoubleOrNull() ?: throw Exception("Error parsing location \"${values[location]}\"") }
                             if (items.size > 1)
                                 database.transactionDao.add(
                                     TransactionLocation(
@@ -388,11 +385,6 @@ class CsvDataImporter(
                 .replace(",", ".")
                 .toBigDecimal(decimalMode = BigDecimalTypeConverter.DECIMAL_MODE)
         } catch (ex: Throwable) {
-            crashLogger.logError(
-                ex,
-                "CsvDataImporter.resolveAmount",
-                mutableMapOf("value" to value)
-            )
             throw Exception("Error parsing amount \"$value\"", ex)
         }
     }
