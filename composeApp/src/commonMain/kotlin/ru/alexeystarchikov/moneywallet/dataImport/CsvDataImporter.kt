@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.dataImport
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.decimal.toBigDecimal
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
 import kotlinx.datetime.LocalDate
@@ -109,124 +110,132 @@ class CsvDataImporter(
 
             var transaction: Transaction? = null
 
-            while (true) {
-                job.ensureActive() // throw so the surrounding transaction rolls back
-                val values = source.readCsvRecord(separator) ?: break
-                if (values.size == 1 && values[0].isBlank()) continue // blank line
+            var fileRow = if (skipFirstLine) 1 else 0
+            try {
+                while (true) {
+                    job.ensureActive() // throw so the surrounding transaction rolls back
+                    val values = source.readCsvRecord(separator) ?: break
+                    ++fileRow
+                    if (values.size == 1 && values[0].isBlank()) continue // blank line
 
-                if (values[account].isBlank()) {
-                    if (transaction == null)
-                        throw Exception("Found split without transaction")
+                    if (values[account].isBlank()) {
+                        if (transaction == null)
+                            throw Exception("Found split without transaction")
 
-                    ++splitsCount
-                    val splitAmount = resolveAmount(values[amount])
-                    val split = Split(
-                        id = Uuid.new(),
-                        amount = splitAmount,
-                        categoryId =
-                            if (category >= 0)
-                                dataResolver.resolveCategoryId(
-                                    values[category],
-                                    splitAmount,
-                                    database
+                        ++splitsCount
+                        val splitAmount = resolveAmount(values[amount])
+                        val split = Split(
+                            id = Uuid.new(),
+                            amount = splitAmount,
+                            categoryId =
+                                if (category >= 0)
+                                    dataResolver.resolveCategoryId(
+                                        values[category],
+                                        splitAmount,
+                                        database
+                                    )
+                                else
+                                    null,
+                            projectId =
+                                if (project >= 0)
+                                    dataResolver.resolveProjectId(values[project], database)
+                                else
+                                    null,
+                            memo = if (memo >= 0) values[memo] else null,
+                            transactionId = transaction.id
+                        )
+                        database.transactionDao.add(split)
+                    } else {
+                        ++transactionsCount
+                        val transactionAmount = resolveAmount(values[amount])
+                        transaction = Transaction(
+                            id = Uuid.new(),
+                            receiverId =
+                                if (receiver >= 0)
+                                    dataResolver.resolveReceiverId(values[receiver], database)
+                                else
+                                    null,
+                            date = resolveDate(values[date].replace("  ", " "))
+                                ?: throw Exception("Error parsing date \"${values[date]}\""),
+                            accountId = rAccounts[values[account]]
+                                ?: throw Exception("Account \"${values[account]}\" was not found"),
+                            amount = transactionAmount,
+                            categoryId =
+                                if (category >= 0)
+                                    dataResolver.resolveCategoryId(
+                                        values[category],
+                                        transactionAmount,
+                                        database
+                                    )
+                                else
+                                    null,
+                            projectId =
+                                if (project >= 0)
+                                    dataResolver.resolveProjectId(values[project], database)
+                                else
+                                    null,
+                            contact = if (contact >= 0) values[contact] else null,
+                            number = if (number >= 0) values[number] else null,
+                            memo = if (memo >= 0) values[memo] else null,
+                            isConfirmed = isConfirmed >= 0 && values[isConfirmed].trim()
+                                .isNotBlank()
+                        )
+                        database.transactionDao.add(transaction)
+
+                        // Tags
+                        if (tags >= 0) {
+                            for (tag in values[tags].replace("|", ",").split(',')
+                                .filter { it.isNotBlank() }) {
+                                resolveTag(tag, database)
+                                database.tagDao.addTransactionTag(Uuid.new(), transaction.id, tag)
+                            }
+                        }
+
+                        //Location
+                        if (location >= 0) {
+                            val items = values[location].split(';').filter { it.isNotBlank() }
+                                .map { it.toDouble() }
+                            if (items.size > 1)
+                                database.transactionDao.add(
+                                    TransactionLocation(
+                                        id = Uuid.new(),
+                                        transactionId = transaction.id,
+                                        latitude = items[0],
+                                        longitude = items[1],
+                                        accuracy = if (items.size > 2) items[2] else 0.0
+                                    )
                                 )
-                            else
-                                null,
-                        projectId =
-                            if (project >= 0)
-                                dataResolver.resolveProjectId(values[project], database)
-                            else
-                                null,
-                        memo = if (memo >= 0) values[memo] else null,
-                        transactionId = transaction.id
-                    )
-                    database.transactionDao.add(split)
-                } else {
-                    ++transactionsCount
-                    val transactionAmount = resolveAmount(values[amount])
-                    transaction = Transaction(
-                        id = Uuid.new(),
-                        receiverId =
-                            if (receiver >= 0)
-                                dataResolver.resolveReceiverId(values[receiver], database)
-                            else
-                                null,
-                        date = resolveDate(values[date].replace("  ", " "))
-                            ?: throw Exception("Error parsing date \"${values[date]}\""),
-                        accountId = rAccounts[values[account]]
-                            ?: throw Exception("Account \"${values[account]}\" was not found"),
-                        amount = transactionAmount,
-                        categoryId =
-                            if (category >= 0)
-                                dataResolver.resolveCategoryId(
-                                    values[category],
-                                    transactionAmount,
-                                    database
-                                )
-                            else
-                                null,
-                        projectId =
-                            if (project >= 0)
-                                dataResolver.resolveProjectId(values[project], database)
-                            else
-                                null,
-                        contact = if (contact >= 0) values[contact] else null,
-                        number = if (number >= 0) values[number] else null,
-                        memo = if (memo >= 0) values[memo] else null,
-                        isConfirmed = isConfirmed >= 0 && values[isConfirmed].trim()
-                            .isNotBlank()
-                    )
-                    database.transactionDao.add(transaction)
+                        }
 
-                    // Tags
-                    if (tags >= 0) {
-                        for (tag in values[tags].replace("|", ",").split(',')
-                            .filter { it.isNotBlank() }) {
-                            resolveTag(tag, database)
-                            database.tagDao.addTransactionTag(Uuid.new(), transaction.id, tag)
+                        val transferMatch = if (category >= 0) regex.find(values[category]) else null
+                        if (transferMatch != null && transferMatch.groupValues.size > 1) {
+                            ++transfersCount
+                            val otherTransaction = Transaction(
+                                id = Uuid.new(),
+                                receiverId = transaction.receiverId,
+                                date = transaction.date,
+                                accountId = rAccounts[transferMatch.groupValues[1]]
+                                    ?: throw Exception("Account \"${transferMatch.groupValues[1]}\" was not found"),
+                                amount = -transaction.amount,
+                                categoryId = transaction.categoryId,
+                                projectId = transaction.projectId,
+                                contact = transaction.contact,
+                                number = transaction.number,
+                                memo = transaction.memo,
+                                isConfirmed = transaction.isConfirmed,
+                                otherTransactionId = transaction.id
+                            )
+                            database.transactionDao.add(otherTransaction)
+                            transaction.otherTransactionId = otherTransaction.id
+                            database.transactionDao.update(transaction)
                         }
                     }
-
-                    //Location
-                    if (location >= 0) {
-                        val items = values[location].split(';').filter { it.isNotBlank() }
-                            .map { it.toDouble() }
-                        if (items.size > 1)
-                            database.transactionDao.add(
-                                TransactionLocation(
-                                    id = Uuid.new(),
-                                    transactionId = transaction.id,
-                                    latitude = items[0],
-                                    longitude = items[1],
-                                    accuracy = if (items.size > 2) items[2] else 0.0
-                                )
-                            )
-                    }
-
-                    val transferMatch = regex.find(values[category])
-                    if (transferMatch != null && transferMatch.groupValues.size > 1) {
-                        ++transfersCount
-                        val otherTransaction = Transaction(
-                            id = Uuid.new(),
-                            receiverId = transaction.receiverId,
-                            date = transaction.date,
-                            accountId = rAccounts[transferMatch.groupValues[1]]
-                                ?: throw Exception("Account \"${transferMatch.groupValues[1]}\" was not found"),
-                            amount = -transaction.amount,
-                            categoryId = transaction.categoryId,
-                            projectId = transaction.projectId,
-                            contact = transaction.contact,
-                            number = transaction.number,
-                            memo = transaction.memo,
-                            isConfirmed = transaction.isConfirmed,
-                            otherTransactionId = transaction.id
-                        )
-                        database.transactionDao.add(otherTransaction)
-                        transaction.otherTransactionId = otherTransaction.id
-                        database.transactionDao.update(transaction)
-                    }
+                    progress(++row)
                 }
-                progress(++row)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                throw Exception("Row $fileRow: ${e.message}", e)
             }
         }
 
@@ -381,7 +390,7 @@ class CsvDataImporter(
                 "CsvDataImporter.resolveAmount",
                 mutableMapOf("value" to value)
             )
-            throw ex
+            throw Exception("Error parsing amount \"$value\"", ex)
         }
     }
 

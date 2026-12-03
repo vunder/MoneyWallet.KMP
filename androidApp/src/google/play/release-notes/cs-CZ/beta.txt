@@ -4,3 +4,4 @@ Na velké obrazovce se nastavení a transakce přehledu otevírají vedle přehl
 Projekce (hlavní i u účtu) zobrazují transakce stejně jako seznam transakcí, včetně průběžného zůstatku
 Import CSV s volbou „Vymazat databázi“ nyní odstraní všechna data kromě měn a obnoví výchozí kategorie
 Import nyní přijímá i soubory Excel (.xlsx) na Androidu a počítači
+Chyby importu nyní uvádějí řádek souboru a důvod

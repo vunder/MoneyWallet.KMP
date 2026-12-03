@@ -69,4 +69,26 @@ class CsvImportAtomicityDbTest {
 
         assertEquals(before, count("Transaction"))
     }
+
+    @Test
+    fun errorNamesFileRowAndReason() = runTest {
+        val account = database.accountDao.all().first().name
+        val fields = listOf(DataField.Date, DataField.Account, DataField.Amount).mapIndexed { i, f -> FieldPositionInfo(i, f, "") }
+        suspend fun importError(vararg lines: String): String? = runCatching {
+            database.runInTransaction {
+                CsvDataImporter("dd.MM.yyyy", mock<CrashLogger>(MockMode.autoUnit)).importTransactions(
+                    Buffer().apply { lines.forEach { writeString(it + "\n") } }, true, ',', database, emptyList(), fields, Job()
+                ) {}
+            }
+        }.exceptionOrNull()?.message
+
+        assertEquals(
+            "Row 4: Error parsing date \"31/02/26\"",
+            importError("Date,Account,Amount", "01.02.2026 10:00:00,$account,-10", "", "31/02/26,$account,-5")
+        )
+        assertEquals(
+            "Row 2: Error parsing amount \"12abc\"",
+            importError("Date,Account,Amount", "01.02.2026 10:00:00,$account,12abc")
+        )
+    }
 }
