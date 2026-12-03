@@ -457,14 +457,14 @@
 			repositoryURL = "https://github.com/AzureAD/microsoft-authentication-library-for-objc";
 			requirement = {
 				kind = exactVersion;
-				version = 2.18.1;
+				version = 2.19.2;
 			};
 		};
 		05DDAB4E2E59CF4100326C3A /* XCRemoteSwiftPackageReference "measure" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/measure-sh/measure.git";
 			requirement = {
-				branch = "ios-v0.18.0";
+				branch = "ios-v0.19.0";
 				kind = branch;
 			};
 		};
