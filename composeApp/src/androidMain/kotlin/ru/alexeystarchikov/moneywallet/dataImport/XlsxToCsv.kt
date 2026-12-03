@@ -11,8 +11,6 @@ import ru.alexeystarchikov.moneywallet.csv.writeCsvRecord
 import java.math.BigDecimal
 import java.time.format.DateTimeFormatter
 
-actual val isXlsxImportSupported = true
-
 // Matches CsvDataImporter's long-year format
 private val dateFormat = DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss")
 

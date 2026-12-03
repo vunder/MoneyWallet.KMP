@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
 import kotlinx.io.Buffer
+import kotlinx.io.readString
 import kotlinx.io.write
 import org.apache.poi.xssf.usermodel.XSSFWorkbook
 import ru.alexeystarchikov.moneywallet.csv.readCsvRecord
@@ -34,6 +35,8 @@ class XlsxToCsvTest {
         val bytes = ByteArrayOutputStream().also { wb.write(it) }.toByteArray()
 
         val csv = xlsxToCsv(Buffer().apply { write(bytes) })
+        val portable = readZipEntries(bytes).let { entries -> xlsxPartsToCsv { entries[it]?.decodeToString() } }
+        assertEquals(csv.peek().readString(), portable.readString()) // iOS reader matches POI
 
         assertEquals(listOf("Date", "Amount, RUB", "", "Note"), csv.readCsvRecord())
         assertEquals(listOf("05.03.2026 14:07:09", "-12.5", "100", "87.5"), csv.readCsvRecord())

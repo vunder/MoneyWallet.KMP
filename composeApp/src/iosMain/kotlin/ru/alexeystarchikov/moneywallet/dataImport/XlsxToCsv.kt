@@ -1,7 +1,7 @@
 package ru.alexeystarchikov.moneywallet.dataImport
 
 import kotlinx.io.Source
+import kotlinx.io.readByteArray
 
-actual val isXlsxImportSupported = false
-
-actual fun xlsxToCsv(source: Source): Source = throw UnsupportedOperationException("xlsx import on iOS: #49")
+actual fun xlsxToCsv(source: Source): Source =
+    readZipEntries(source.readByteArray()).let { entries -> xlsxPartsToCsv { entries[it]?.decodeToString() } }
