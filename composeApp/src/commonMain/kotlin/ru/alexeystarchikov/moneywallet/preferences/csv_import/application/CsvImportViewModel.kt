@@ -319,6 +319,8 @@ class CsvImportViewModel(
                             crashLogger
                         )
                         setImportProgress(0)
+                        if (_clearDatabaseFlow.first())
+                            mDatabase.clearAllExceptCurrencies()
                         setImportStatus(ImportProgressStatus.ImportingAccounts)
                         importer.importAccounts(mDatabase, _accountsMappingFlow.first(), _job!!)
 
@@ -345,7 +347,7 @@ class CsvImportViewModel(
                 _job = null
                 _resultsFlow.emit(importStatistics)
                 setStep(CsvImportConfigurationStep.Finish)
-                if (importStatistics?.anyChange() == true)
+                if (_clearDatabaseFlow.value || importStatistics?.anyChange() == true)
                     GlobalBus.post(DataChangeNotification("Transaction", null))
             }
         }

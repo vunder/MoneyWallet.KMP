@@ -2,3 +2,4 @@ On tablets and in landscape, accounts, reports and settings open their details n
 Account editor asks before discarding unsaved changes
 Report settings and transactions open next to the report on big screens
 Projections (main and account) show transactions in the same layout as the transactions list, with the running balance
+CSV import with "Clear database" now removes all data except currencies and restores default categories

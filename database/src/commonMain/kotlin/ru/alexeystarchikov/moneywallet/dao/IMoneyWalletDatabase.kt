@@ -29,6 +29,8 @@ interface IMoneyWalletDatabase {
     val serviceDao: ServiceDao
 
     suspend fun runInTransaction(body: suspend () -> Unit)
+    /** Deletes all data except currencies and re-adds default categories. Call inside [runInTransaction]. */
+    suspend fun clearAllExceptCurrencies()
     suspend fun notifyTableChange(tableName: String)
     fun close()
     suspend fun statement(sql: String, block: SQLiteStatement.() -> Unit)
