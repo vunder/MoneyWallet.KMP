@@ -1,14 +1,9 @@
 name: Publish beta
 
-# One Beta to every selected Target's Test track. Versioning: docs/adr/0002-line-and-build-tags-versioning.md
+# One Beta to every selected Target's Test track. Version = `git describe` (nearest MAJOR.MINOR tag + commits since); tags are made by hand.
 on:
   workflow_dispatch:
     inputs:
-      bump:
-        description: auto = next line if this one has a Release; hotfix = stay on the line
-        type: choice
-        options: [auto, hotfix, minor, major]
-        default: auto
       targets:
         description: Comma-separated Targets, no spaces
         default: google,huawei,rustore,ios,macappstore,desktop
@@ -33,28 +28,13 @@ jobs:
     needs: tests
     runs-on: ubuntu-latest
     outputs:
-      tag: ${{ steps.v.outputs.build }}
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      tag: ${{ steps.v.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - id: v
-        run: |
-          export RELEASED_TAGS=$(gh release list --exclude-pre-releases --limit 1000 --json tagName -q '.[].tagName')
-          scripts/beta-version.sh ${{ inputs.bump }} | tee -a "$GITHUB_OUTPUT"
-      - name: Create Line/Build tags
-        if: steps.v.outputs.reused == 'false'
-        run: |
-          git config user.name github-actions; git config user.email github-actions@users.noreply.github.com
-          [[ -z "${{ steps.v.outputs.line }}" ]] || git tag "${{ steps.v.outputs.line }}"
-          git tag "${{ steps.v.outputs.build }}"
-          git push origin --tags
-      - name: Create prerelease (also on re-run, if an earlier run died before it)
-        run: |
-          gh release view "${{ steps.v.outputs.build }}" >/dev/null 2>&1 || gh release create "${{ steps.v.outputs.build }}" --prerelease --verify-tag \
-            --title "${{ steps.v.outputs.build }}" --notes-file androidApp/src/google/play/release-notes/ru-RU/beta.txt
+      - id: v # same as getSemanticVersion() in buildSrc: 3.12-179-gabc -> 3.12.179
+        run: d=$(git describe --tags --long --exclude='*.*.*'); d=${d%-*}; echo "version=${d//-/.}" | tee -a "$GITHUB_OUTPUT"
 
   google:
     needs: version
@@ -63,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.tag }}
+          ref: ${{ github.sha }}
           fetch-depth: 0 # version is derived from git history/tags
       - uses: ./.github/actions/setup
         with:
@@ -78,7 +58,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.tag }}
+          ref: ${{ github.sha }}
           fetch-depth: 0 # version is derived from git history/tags
       - uses: ./.github/actions/setup
         with:
@@ -90,23 +70,20 @@ jobs:
     needs: version
     if: ${{ contains(format(',{0},', inputs.targets), ',rustore,') }}
     runs-on: ubuntu-latest
-    env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.tag }}
+          ref: ${{ github.sha }}
           fetch-depth: 0 # version is derived from git history/tags
       - uses: ./.github/actions/setup
         with:
           ci-files: ${{ secrets.CI_FILES }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - run: ./gradlew --console=plain --stacktrace :androidApp:assembleRustoreRelease :androidApp:publishRustoreRustoreRelease
-      - name: Attach APK to prerelease (for a manual RuStore beta)
-        run: |
-          apk=$(ls androidApp/build/outputs/apk/rustore/release/*.apk | head -1)
-          cp "$apk" "MoneyWallet-rustore-${{ needs.version.outputs.tag }}.apk"
-          gh release upload "${{ needs.version.outputs.tag }}" "MoneyWallet-rustore-${{ needs.version.outputs.tag }}.apk" --clobber
+      - uses: actions/upload-artifact@v4 # for a manual RuStore beta
+        with:
+          name: rustore-apk
+          path: androidApp/build/outputs/apk/rustore/release/*.apk
 
   ios:
     needs: version
@@ -115,7 +92,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.tag }}
+          ref: ${{ github.sha }}
           fetch-depth: 0 # version is derived from git history/tags
       - uses: ./.github/actions/setup
         with:
@@ -160,7 +137,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.tag }}
+          ref: ${{ github.sha }}
           fetch-depth: 0 # version is derived from git history/tags
       - uses: ./.github/actions/setup
         with:
@@ -192,7 +169,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.tag }}
+          ref: ${{ github.sha }}
           fetch-depth: 0 # version is derived from git history/tags
       - uses: ./.github/actions/setup
         with:
@@ -222,7 +199,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.tag }}
+          ref: ${{ github.sha }}
           fetch-depth: 0 # version is derived from git history/tags
       - uses: ./.github/actions/setup
         with:
@@ -238,14 +215,13 @@ jobs:
     needs: [version, desktop-macos, desktop-windows]
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       BIN_DIR: ${{ github.workspace }}/bin
       PUBLISH_SSH: ${{ secrets.PUBLISH_SSH }}
       PUBLISH_DIR: ${{ secrets.PUBLISH_DIR }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ needs.version.outputs.tag }}
+          ref: ${{ github.sha }}
       - uses: actions/download-artifact@v4
         with:
           path: bin
@@ -256,4 +232,3 @@ jobs:
           mkdir -p ~/.ssh; echo "$KEY" > ~/.ssh/id_ed25519; chmod 600 ~/.ssh/id_ed25519
           echo "${{ secrets.PUBLISH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
       - run: scripts/publish-desktop.sh ${{ needs.version.outputs.tag }} beta
-      - run: gh release upload ${{ needs.version.outputs.tag }} bin/dmg/*.dmg bin/msi/*.msi --clobber

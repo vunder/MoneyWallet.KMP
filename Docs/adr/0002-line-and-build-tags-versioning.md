@@ -1,7 +1,7 @@
 # ADR-0002: Line tags and Build tags for versioning
 
 ## Status
-Accepted
+Superseded: CI no longer creates tags. Version = `git describe` (nearest `MAJOR.MINOR` tag + commits since); Release tags are created by hand.
 
 ## Context
 Versions come from `git describe`: nearest `MAJOR.MINOR` tag + commits since it (e.g. `1.2-54`). One tag was doing two jobs — anchoring the commit count and marking what shipped. Tagging a shipped commit therefore reset the count and forced a new minor, so an urgent fix to a released build could not stay on its line (`1.2.54` → `1.2.57`).
