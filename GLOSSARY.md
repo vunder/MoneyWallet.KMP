@@ -2,7 +2,7 @@
 
 **Line tag** — git tag `MAJOR.MINOR` (e.g. `1.2`) marking the commit where a version line starts. Never moves.
 
-**Build tag** — git tag `MAJOR.MINOR.BUILD` (e.g. `1.2.57`) marking the exact commit of one published Beta.
+**Build tag** — legacy git tag `MAJOR.MINOR.BUILD` (e.g. `1.2.57`); old CI made one per Beta. Ignored by versioning.
 
 **Short version** — `MAJOR.MINOR` (e.g. `3.12`); taken from the nearest Line tag.
 _Avoid_: tag version, marketing version

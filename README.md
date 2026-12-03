@@ -45,7 +45,7 @@ scripts/check-no-apple-key.sh androidApp/build/outputs/apk/google/release/*.apk 
 
 ## Publish beta (CI)
 
-`.github/workflows/publish-beta.yml` — run manually on `master` (Actions → Publish beta). Inputs: `bump` (auto|hotfix|minor|major), `targets` (comma-separated, no spaces: `google,huawei,rustore,ios,macappstore,desktop`). Versioning: `docs/adr/0002-line-and-build-tags-versioning.md`.
+`.github/workflows/publish-beta.yml` — run manually on `master` (Actions → Publish beta). Input: `targets` (comma-separated, no spaces: `google,huawei,rustore,ios,macappstore,desktop`). Version comes from `git describe` (nearest `MAJOR.MINOR` tag + commits since); CI creates no tags or GitHub releases. Tag a Release by hand.
 
 Set the secrets with `scripts/setup-ci-secrets.sh` (needs `gh` and the files below in your checkout).
 
