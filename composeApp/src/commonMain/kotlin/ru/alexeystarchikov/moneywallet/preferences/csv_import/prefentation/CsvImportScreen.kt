@@ -16,6 +16,10 @@ import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.source
 import org.koin.compose.viewmodel.koinViewModel
+import io.github.vinceglb.filekit.extension
+import kotlinx.io.buffered
+import ru.alexeystarchikov.moneywallet.dataImport.isXlsxImportSupported
+import ru.alexeystarchikov.moneywallet.dataImport.xlsxToCsv
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.application.CsvImportViewModel
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
 
@@ -94,11 +98,13 @@ fun CsvImportScreen(
         when (stage) {
             CsvImportConfigurationStep.WelcomeAndFileSelect -> {
                 val launcher = rememberFilePickerLauncher(
-                    type = FileKitType.File(extension = "csv"),
+                    type = FileKitType.File(listOfNotNull("csv", "xlsx".takeIf { isXlsxImportSupported })),
                     mode = FileKitMode.Single
                 ) { pickedFile ->
                     if (pickedFile != null) {
-                        viewModel.inputStream = pickedFile.source()
+                        viewModel.inputStream = if (pickedFile.extension.equals("xlsx", ignoreCase = true))
+                            xlsxToCsv(pickedFile.source().buffered())
+                        else pickedFile.source()
                     }
                 }
 
