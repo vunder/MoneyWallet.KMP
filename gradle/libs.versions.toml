@@ -96,7 +96,7 @@ kover = "0.9.11"
 mokkery = "3.7.0"
 turbine = "1.2.1"
 kotlinx-resources = "0.16.3"
-ui-test = "1.13.0"
+ui-test = "1.12.2"
 
 # Plugins
 spmForKmp = "1.9.7"
