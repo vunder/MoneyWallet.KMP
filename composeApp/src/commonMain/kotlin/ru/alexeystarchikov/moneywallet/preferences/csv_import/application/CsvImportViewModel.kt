@@ -223,7 +223,7 @@ class CsvImportViewModel(
             // Do not analyze again when came from prev page
             startImport()
         }
-        checkIfCanNextOrPrev(value)
+        checkIfCanNextOrPrev(_stepFlow.value) // step may have moved on (e.g. to Finish on error)
     }
 
     private suspend fun checkIfHasNextOrPrev(step: CsvImportConfigurationStep) {
