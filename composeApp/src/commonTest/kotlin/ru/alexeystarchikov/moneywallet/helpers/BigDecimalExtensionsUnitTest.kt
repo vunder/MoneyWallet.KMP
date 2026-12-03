@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.helpers
 
 import kotlin.test.*
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import ru.alexeystarchikov.moneywallet.extensions.max
 import ru.alexeystarchikov.moneywallet.extensions.min
 import ru.alexeystarchikov.moneywallet.extensions.roundBy
@@ -96,7 +97,7 @@ class BigDecimalExtensionsUnitTest {
 
     @Test
     fun `stripTrailingZeros should do string small number`() {
-        val value = BigDecimal.fromDouble(23.400000001).scale(3)
+        val value = BigDecimal.fromDouble(23.400000001).scale(3, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)
 
         val result = value.stripTrailingZeros()
 

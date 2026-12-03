@@ -114,7 +114,7 @@ class AmountViewModel(
             // drop truncated's DecimalMode: scale() keeps its RoundingMode, which may be NONE and throw
             setCurrentNumber(
                 BigDecimal.fromBigIntegerWithExponent(truncated.significand, truncated.exponent)
-                    .scale(fraction.toLong())
+                    .scale(fraction.toLong(), RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)
             )
             setDigits(integerPart.toString().length + fraction)
         }
@@ -137,7 +137,7 @@ class AmountViewModel(
                 setNegative(false)
             }
         }
-        var current = getCurrentNumber()
+        var current = getCurrentNumberWithoutMode()
         val number = digit.toInt()
         val digits = getDigits()
         if (digits > 0) {
@@ -160,7 +160,7 @@ class AmountViewModel(
             current = BigDecimal.fromBigIntegerWithExponent(
                 current.significand,
                 exponent
-            ).scale(fraction.toLong())
+            ).scale(fraction.toLong(), RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)
             setDecimalPoints(fraction, current.abs() > BigDecimal.ONE)
         }
         setCurrentNumber(current)
@@ -168,6 +168,10 @@ class AmountViewModel(
 
     fun getCurrentNumber(): BigDecimal =
         _currentNumber.value.convertToBigDecimal()
+
+    // bignum 0.4.0 propagates a DecimalMode into add/multiply results, padding significand; digit edits need a mode-less number
+    private fun getCurrentNumberWithoutMode(): BigDecimal =
+        getCurrentNumber().let { BigDecimal.fromBigIntegerWithExponent(it.significand, it.exponent) }
 
     fun separator() {
         if (hasDecimalSeparator())
@@ -195,7 +199,7 @@ class AmountViewModel(
             return
 
         setNewInput(false)
-        var current = getCurrentNumber()
+        var current = getCurrentNumberWithoutMode()
         if (hasDecimalSeparator()) {
             var fraction = getDecimalPoints()
             if (fraction > 0) {
@@ -280,7 +284,7 @@ class AmountViewModel(
         } else {
             //There were no operations
             val num = if (hasDecimalSeparator())
-                getCurrentNumber().scale(getDecimalPoints().toLong())
+                getCurrentNumber().scale(getDecimalPoints().toLong(), RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)
             else
                 getCurrentNumber()
             setHistory(getHistory() + num.toPlainString())
@@ -311,7 +315,7 @@ class AmountViewModel(
                     currentNumber.precision
                 amount = amount.multiply(currentNumber, decimalMode)
                 if (amountDecimalPoints > 0 || currentDecimalPoints > 0)
-                    amount = amount.scale(max(amountDecimalPoints, currentDecimalPoints))
+                    amount = amount.scale(max(amountDecimalPoints, currentDecimalPoints), decimalMode.roundingMode)
             }
             "÷" -> {
                 if (currentNumber.isZero()) {
@@ -326,7 +330,7 @@ class AmountViewModel(
                 else
                     digits
                 if (currentPrecision > precision) {
-                    amount = amount.scale(precision.toLong())
+                    amount = amount.scale(precision.toLong(), decimalMode.roundingMode)
                 }
             }
         }

@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.extensions
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
@@ -11,7 +12,7 @@ fun BigDecimal.stripTrailingZeros(): BigDecimal {
     if (decimalIndex > 0) {
         val trimmedLength = this.significand.toString().trimEnd('0').length
         val stripLength = this.significand.numberOfDecimalDigits() - trimmedLength
-        return this.scale(this.numberOfDecimalDigits() - decimalIndex - stripLength)
+        return this.scale(this.numberOfDecimalDigits() - decimalIndex - stripLength, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)
     } else {
         return this
     }
