@@ -4,7 +4,11 @@ import androidx.room3.Room
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
@@ -22,7 +26,8 @@ class BackupImportTest : MigrationTestBase() {
         val fixtures = File(FIXTURES_DIR).listFiles { f -> f.extension == "sqlite" }!!.sorted()
         assertTrue(fixtures.isNotEmpty(), "No fixtures in $FIXTURES_DIR")
 
-        val failures = fixtures.mapNotNull { fixture ->
+        val failures = withContext(Dispatchers.IO) {
+            fixtures.map { fixture -> async {
             val startTime = Date().time
             val db = File(tempDir, fixture.name).also { fixture.copyTo(it) }
             val countsBefore = db.rowCounts()
@@ -49,7 +54,7 @@ class BackupImportTest : MigrationTestBase() {
             }.also {
                 Log.d("importsRealBackups", "[${fixture.name}]: ${Date().time - startTime}ms")
             }
-        }
+        } }.awaitAll() }.filterNotNull()
         assertEquals(emptyList(), failures, failures.joinToString("\n"))
     }
 
@@ -99,7 +104,8 @@ class BackupImportTest : MigrationTestBase() {
             }
         assertTrue(fixtures.isNotEmpty(), "No fixtures with SyncId")
 
-        val failures = fixtures.flatMap { fixture ->
+        val failures = withContext(Dispatchers.IO) {
+            fixtures.map { fixture -> async {
             val startTime = Date().time
             val db = File(tempDir, "values-${fixture.name}").also { fixture.copyTo(it) }
             val before = BEFORE_QUERIES.mapValues { (_, sql) -> db.rows(sql) }
@@ -111,7 +117,7 @@ class BackupImportTest : MigrationTestBase() {
             )
             if (!error.hasNoError()) {
                 Log.d("importKeepsRecordValues", "[${fixture.name}]: ${Date().time - startTime}ms")
-                return@flatMap listOf("${fixture.name}: $error ${logger.errors}")
+                return@async listOf("${fixture.name}: $error ${logger.errors}")
             }
 
             before.flatMap { (table, rowsBefore) ->
@@ -138,7 +144,7 @@ class BackupImportTest : MigrationTestBase() {
             }.also {
                 Log.d("importKeepsRecordValues", "[${fixture.name}]: ${Date().time - startTime}ms")
             }
-        }
+        } }.awaitAll() }.flatten()
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 
