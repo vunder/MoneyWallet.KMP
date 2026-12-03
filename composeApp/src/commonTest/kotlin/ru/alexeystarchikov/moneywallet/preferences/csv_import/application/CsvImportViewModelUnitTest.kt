@@ -5,7 +5,9 @@ import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.MockMode
 import dev.mokkery.mock
+import dev.mokkery.verify
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -24,13 +26,18 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgressStatus
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CsvImportViewModelUnitTest {
@@ -45,17 +52,21 @@ class CsvImportViewModelUnitTest {
 
         val currencyDaoMock = mock<CurrencyDao> {
             every { observeAll() } returns flowOf(listOf(Currency.UNKNOWN))
+            every { mainCurrency() } returns flowOf(Currency.UNKNOWN)
         }
         val accountDaoMock = mock<AccountDao> {
-            every { all } returns flowOf(emptyList())
+            every { all } returns flowOf(listOf(Account(name = "Cash")))
+            everySuspend { all() } returns listOf(Account(name = "Cash"))
         }
         databaseMock = mock {
             every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
             every { accountRepo } returns AccountRepository(accountDaoMock)
+            every { currencyDao } returns currencyDaoMock
+            every { accountDao } returns accountDaoMock
             everySuspend { runInTransaction(any()) } calls { (body: suspend () -> Unit) -> body.invoke() }
         }
         exportPreferenceAccessorMock = mock()
-        crashLoggerMock = mock()
+        crashLoggerMock = mock(MockMode.autoUnit)
 
         sut = CsvImportViewModel(databaseMock, exportPreferenceAccessorMock, crashLoggerMock)
     }
@@ -129,5 +140,116 @@ class CsvImportViewModelUnitTest {
         sut.setNewFieldPosition(unknown, DataField.Notes)
 
         assertEquals(before, sut.fieldsMapping.first())
+    }
+
+    @Test
+    fun `init should start at welcome step with only next possible`() = runTest {
+        sut.init()
+
+        assertEquals(CsvImportConfigurationStep.WelcomeAndFileSelect, sut.stage.value)
+        assertFalse(sut.hasPrev.value)
+        assertTrue(sut.hasNext.value)
+        assertFalse(sut.canDoPrev.value)
+        assertFalse(sut.canDoNext.value)
+    }
+
+    @Test
+    fun `setting input should move to file parameters and detect headers`() = runTest {
+        loadCsv()
+
+        assertEquals(CsvImportConfigurationStep.FileParameters, sut.stage.value)
+        assertTrue(sut.hasPrev.value)
+        assertTrue(sut.canDoPrev.value)
+        assertTrue(sut.canDoNext.value)
+        assertTrue(sut.skipFirstRow.value)
+        assertEquals(2, sut.fieldsMapping.value.size)
+    }
+
+    @Test
+    fun `goBack should return to welcome with next allowed when input set`() = runTest {
+        loadCsv()
+
+        sut.goBack()
+
+        assertEquals(CsvImportConfigurationStep.WelcomeAndFileSelect, sut.stage.value)
+        assertTrue(sut.canDoNext.value)
+        assertEquals(sut.fieldsMapping.value.size, 2)
+    }
+
+    @Test
+    fun `setSeparator should re-detect headers when skip not set manually`() = runTest {
+        loadCsv()
+
+        sut.setSeparator(";")
+
+        assertEquals(";", sut.separator.value)
+        assertTrue(sut.canDoNext.value)
+        assertFalse(sut.skipFirstRow.value)
+        assertEquals(1, sut.fieldsMapping.value.size)
+    }
+
+    @Test
+    fun `setSeparator should keep manual skipFirstRow`() = runTest {
+        loadCsv()
+        sut.setSkipFirstRow(true)
+
+        sut.setSeparator(";")
+
+        assertTrue(sut.skipFirstRow.value)
+    }
+
+    @Test
+    fun `failing account analysis should report error and finish`() = runTest {
+        loadCsv()
+
+        sut.goForward()
+
+        assertEquals(CsvImportConfigurationStep.Finish, sut.stage.value)
+        assertTrue(sut.errors.value.isNotEmpty())
+        assertNull(sut.results.value)
+        assertFalse(sut.canDoPrev.value)
+        assertFalse(sut.canDoNext.value)
+        verify { crashLoggerMock.logError(any<Throwable>(), "CsvImportViewModel.analyzeAccounts") }
+    }
+
+    private suspend fun loadAccountsCsv() {
+        sut.inputStream = Buffer().apply { writeString("Account,Category\nWallet,Food\nCard,Food\n") }
+        sut.goForward()
+        sut.accountsMapping.first { it.isNotEmpty() } // analysis finishes off the main dispatcher
+    }
+
+    @Test
+    fun `setAccountType should change only matching account`() = runTest {
+        loadAccountsCsv()
+        val before = sut.accountsMapping.value
+
+        sut.setAccountType("Wallet", AccountType.Deposit)
+
+        val after = sut.accountsMapping.value
+        assertEquals(AccountType.Deposit, after.single { it.sourceName == "Wallet" }.type)
+        assertEquals(before.filter { it.sourceName != "Wallet" }, after.filter { it.sourceName != "Wallet" })
+    }
+
+    @Test
+    fun `setAccountName should change only matching account`() = runTest {
+        loadAccountsCsv()
+        val before = sut.accountsMapping.value
+
+        sut.setAccountName("Wallet", "Pocket")
+
+        val after = sut.accountsMapping.value
+        assertEquals("Pocket", after.single { it.sourceName == "Wallet" }.name)
+        assertEquals(before.filter { it.sourceName != "Wallet" }, after.filter { it.sourceName != "Wallet" })
+    }
+
+    @Test
+    fun `account setters with unknown name should keep state`() = runTest {
+        loadAccountsCsv()
+        val before = sut.accountsMapping.value
+
+        sut.setAccountType("Missing", AccountType.Deposit)
+        sut.setAccountName("Missing", "Pocket")
+
+        assertEquals(before, sut.accountsMapping.value)
     }
 }
