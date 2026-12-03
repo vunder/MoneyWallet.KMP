@@ -251,6 +251,8 @@ kotlin {
 // Compose UI tests need a rendering backend (Skiko on desktop, device/Robolectric on Android).
 // Exclude them from the Android host JVM task to avoid NPE from missing InstrumentationRegistry.
 tasks.withType<Test>().configureEach {
+    // Separate JVMs per test class, e.g. the two slow backup import tests run side by side
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
     if (name.contains("AndroidHostTest")) {
         filter {
             excludeTestsMatching("*UITest")
