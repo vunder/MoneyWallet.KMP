@@ -5,3 +5,4 @@ Projections (main and account) show transactions in the same layout as the trans
 CSV import with "Clear database" now removes all data except currencies and restores default categories
 Import now also accepts Excel (.xlsx) files on Android and desktop
 Import errors now name the file row and the reason
+Receivers report filtered by category now includes matching split parts

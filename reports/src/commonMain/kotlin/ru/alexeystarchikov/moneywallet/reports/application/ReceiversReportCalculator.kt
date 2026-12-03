@@ -51,6 +51,15 @@ class ReceiversReportCalculator(
             .applyProjectsFilter("Transaction")
             .applyConfirmationFilter()
             .applyTagsFilter()
+            .append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=TransactionID)=0)")
+        val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .append("`Transaction`.ReceiverReceiverID=?")
+            .append(" AND (`Transaction`.Date>=?) AND (`Transaction`.Date<?)")
+            .applyAccountsFilter()
+            .applyCategoriesFilter("Split")
+            .applyProjectsFilter("Split")
+            .applyConfirmationFilter()
+            .applyTagsFilter()
         val currencyStatement =
             if (currency.isMain)
                 currencyRateStatement
@@ -60,29 +69,28 @@ class ReceiversReportCalculator(
             "SELECT TOTAL(`Transaction`.Amount * ($currencyStatement)) FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${transactionsQueryBuilder.build()}"
         val transactionsCountQuery =
             "SELECT COUNT(*) FROM `Transaction` WHERE ${transactionsQueryBuilder.build()}"
+        val splitsFrom =
+            "FROM Split JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID WHERE ${splitsQueryBuilder.build()}"
+        val splitsQuery = "SELECT TOTAL(Split.Amount * ($currencyStatement)) $splitsFrom"
+        val splitsCountQuery = "SELECT COUNT(DISTINCT Split.ParentTransactionTransactionID) $splitsFrom"
         val items = ArrayList<ChartItem>()
         for (i in receivers.indices) {
             val receiver = receivers[i]
-            val value = database.transactionDao.sumTransactions(
-                RoomRawQuery(transactionsQuery) {
+            suspend fun scalar(query: String) = database.transactionDao.sumTransactions(
+                RoomRawQuery(query) {
                     it.bindBlob(1, receiver.id.toByteArray())
                     it.bindText(2, DateTypeConverter.toString(dates[0]))
                     it.bindText(3, DateTypeConverter.toString(dates[1]))
                 }
             )
+            val value = scalar(transactionsQuery) + scalar(splitsQuery)
             val item = ChartItem(
                 Id = receiver.id,
                 Title = receiver.name,
                 Value = value,
                 ValueText = value.formatWith(platform, currency, preserveDecimals)
             )
-            item.count = database.transactionDao.sumTransactions(
-                RoomRawQuery(transactionsCountQuery) {
-                    it.bindBlob(1, receiver.id.toByteArray())
-                    it.bindText(2, DateTypeConverter.toString(dates[0]))
-                    it.bindText(3, DateTypeConverter.toString(dates[1]))
-                }
-            ).toInt()
+            item.count = (scalar(transactionsCountQuery) + scalar(splitsCountQuery)).toInt()
             items.add(item)
             progress((i.toDouble() / receivers.size * 100).toInt())
         }
@@ -120,15 +128,27 @@ class ReceiversReportCalculator(
             .applyProjectsFilter("t")
             .applyConfirmationFilter("t")
             .applyTagsFilter("t")
+            .append(" AND ((SELECT COUNT(*) FROM Split WHERE ParentTransactionTransactionID=t.TransactionID)=0)")
+        val splitsQueryBuilder = reportQueryConditionBuilderFactory.create(configuration)
+            .append("(t.ReceiverReceiverID=?)")
+            .append(" AND (t.Date>=?) AND (t.Date<?)")
+            .applyAccountsFilter("t")
+            .applyCategoriesFilter("Split")
+            .applyProjectsFilter("Split")
+            .applyConfirmationFilter("t")
+            .applyTagsFilter("t")
 
         //Date range
         val dates = getDateRange()
         return database.transactionDao.createTransactionsDetailsQuery(
-            "SELECT TransactionID FROM `Transaction` t WHERE ${transactionsQueryBuilder.build()}",
+            "SELECT TransactionID FROM `Transaction` t WHERE ${transactionsQueryBuilder.build()}" +
+                " UNION SELECT t.TransactionID FROM Split JOIN `Transaction` t ON t.TransactionID=Split.ParentTransactionTransactionID WHERE ${splitsQueryBuilder.build()}",
             SqlParameters().apply {
-                add(chartItem.Id.toByteArray())
-                add(DateTypeConverter.toString(dates[0]))
-                add(DateTypeConverter.toString(dates[1]))
+                repeat(2) {
+                    add(chartItem.Id.toByteArray())
+                    add(DateTypeConverter.toString(dates[0]))
+                    add(DateTypeConverter.toString(dates[1]))
+                }
             }
         )
     }
