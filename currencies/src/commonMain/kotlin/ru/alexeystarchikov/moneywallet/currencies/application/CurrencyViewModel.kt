@@ -19,7 +19,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
-import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
 import ru.alexeystarchikov.moneywallet.currencies.domain.RateUpdateEvent
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -70,7 +69,13 @@ class CurrencyViewModel(
 
     val currencies =
         currencyInfoRepository.getCurrencyList()
-            .catch { emptyList<CurrencyInfo>() }
+            .catch {
+                crashLogger.logError(
+                    it,
+                    "CurrencyViewModel.currencies -> currencyInfoRepository.getCurrencyList()"
+                )
+                emit(emptyList())
+            }
             .map { it.toImmutableList() }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), persistentListOf())
 

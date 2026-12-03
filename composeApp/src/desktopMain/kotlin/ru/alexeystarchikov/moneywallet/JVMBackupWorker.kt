@@ -373,6 +373,7 @@ class JVMBackupWorker(
                 .map { it == AuthState.SignedIn }
                 .take(1)
                 .catch {
+                    crashLogger.logError(it, "JVMBackupWorker.initCloudStorage")
                     channel.send(false)
                 }
                 .collect { channel.send(it) }

@@ -389,6 +389,7 @@ class IOSBackupWorker(
                 .map { it == AuthState.SignedIn }
                 .take(1)
                 .catch {
+                    crashLogger.logError(it, "IOSBackupWorker.initCouldStorage")
                     channel.send(false)
                 }
                 .collect { channel.send(it) }

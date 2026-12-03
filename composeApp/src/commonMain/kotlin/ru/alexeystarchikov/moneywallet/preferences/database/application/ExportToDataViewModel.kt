@@ -159,7 +159,6 @@ class ExportToDataViewModel(
     val fieldsOrder = exportPreferenceAccessor.exportFieldsOrderFlow
         .map { order ->
             if (!order.isNullOrBlank()) {
-                ExportField.entries.associateWith { true }.toMutableMap()
                 val result = order.split('&')
                     .map { it.split('=') }
                     .filter { it.size == 2 }

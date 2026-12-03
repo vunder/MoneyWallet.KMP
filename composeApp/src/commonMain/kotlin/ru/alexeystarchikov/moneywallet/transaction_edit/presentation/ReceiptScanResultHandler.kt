@@ -37,6 +37,7 @@ fun ReceiptScanResultHandler(status: State<ReceiptScanStatus>, onNavigateToFnsLo
                 duration = SnackbarDuration.Long
             )
         }
+        Unit
     }
 
     when (val value = status.value) {
