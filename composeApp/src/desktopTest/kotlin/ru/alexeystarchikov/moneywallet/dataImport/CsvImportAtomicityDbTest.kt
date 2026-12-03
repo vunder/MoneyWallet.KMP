@@ -90,5 +90,9 @@ class CsvImportAtomicityDbTest {
             "Row 2: Error parsing amount \"12abc\"",
             importError("Date,Account,Amount", "01.02.2026 10:00:00,$account,12abc")
         )
+        assertEquals(
+            "Row 2: Expected at least 3 columns, found 2",
+            importError("Date,Account,Amount", "01.02.2026 10:00:00,$account")
+        )
     }
 }

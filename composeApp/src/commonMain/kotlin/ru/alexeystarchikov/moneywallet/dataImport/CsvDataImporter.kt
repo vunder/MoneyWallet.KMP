@@ -111,12 +111,15 @@ class CsvDataImporter(
             var transaction: Transaction? = null
 
             var fileRow = if (skipFirstLine) 1 else 0
+            val columnsNeeded = fields.filter { it.field != DataField.Ignore }.maxOfOrNull { it.position + 1 } ?: 0
             try {
                 while (true) {
                     job.ensureActive() // throw so the surrounding transaction rolls back
                     val values = source.readCsvRecord(separator) ?: break
                     ++fileRow
                     if (values.size == 1 && values[0].isBlank()) continue // blank line
+                    if (values.size < columnsNeeded)
+                        throw Exception("Expected at least $columnsNeeded columns, found ${values.size}")
 
                     if (values[account].isBlank()) {
                         if (transaction == null)
