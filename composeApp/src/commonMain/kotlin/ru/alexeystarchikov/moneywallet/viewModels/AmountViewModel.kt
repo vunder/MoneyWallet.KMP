@@ -8,6 +8,7 @@ import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import com.ionspin.kotlin.bignum.integer.BigInteger
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import ru.alexeystarchikov.moneywallet.extensions.DECIMAL_MODE
 import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
@@ -19,7 +20,8 @@ import kotlin.math.max
 class AmountViewModel(
     private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
-    private val decimalMode = DecimalMode(30, RoundingMode.ROUND_HALF_TO_EVEN)
+    // rounding must match DB amounts (DECIMAL_MODE): bignum 0.4.0 throws on mixed rounding modes; no fixed scale keeps display clean
+    private val decimalMode = DecimalMode(30, DECIMAL_MODE.roundingMode)
     private val _currentNumber = savedStateHandle.getStateFlow("current-number", "")
     val currentNumber = combine(
         _currentNumber,
