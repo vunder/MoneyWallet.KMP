@@ -41,3 +41,5 @@
 -keep class org.apache.poi.schemas.** { *; }
 -keep class org.openxmlformats.schemas.** { *; }
 -keep class com.microsoft.schemas.** { *; }
+# commons-compress (via POI) optionally references zstd-jni; not used
+-dontwarn com.github.luben.zstd.**
