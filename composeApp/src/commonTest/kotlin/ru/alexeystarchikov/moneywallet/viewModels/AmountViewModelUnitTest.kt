@@ -11,6 +11,7 @@ import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.extensions.toInt
 import ru.alexeystarchikov.moneywallet.helpers.format
+import ru.alexeystarchikov.moneywallet.models.BigDecimalTypeConverter
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -572,7 +573,7 @@ class AmountViewModelUnitTest {
         sut.inputNumber("4")
         sut.equals()
 
-        assertEquals(BigDecimal.fromInt(12).divide(BigDecimal.TEN), sut.getCurrentNumber())
+        assertEquals(BigDecimal.fromInt(13).divide(BigDecimal.TEN), sut.getCurrentNumber())
     }
 
     @Test
@@ -758,5 +759,17 @@ class AmountViewModelUnitTest {
         assertEquals(0, BigDecimal.parseString("1.05").compareTo(sut.getCurrentNumber()))
         sut.back()
         assertEquals("1.0", sut.currentNumber.first())
+    }
+
+    @Test
+    fun `calculated result can be summed with database amounts`() {
+        // DB amounts carry DECIMAL_MODE; a calculator result with another rounding mode made bignum throw
+        sut.setup(BigDecimal.ZERO, 2, false)
+        sut.inputNumber("5")
+        sut.plus()
+        sut.inputNumber("3")
+        sut.equals()
+        val fromDb = BigDecimalTypeConverter.toNullableBigDecimal(1.5)!!
+        assertEquals(9.5, fromDb.add(sut.getCurrentNumber()).toDouble())
     }
 }
