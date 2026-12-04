@@ -1,8 +1,7 @@
-Na tabletech a na šířku se účty, přehledy a nastavení otevírají vedle seznamu
-Editor účtu se před zahozením neuložených změn zeptá na potvrzení
-Na velké obrazovce se nastavení a transakce přehledu otevírají vedle přehledu
-Projekce (hlavní i u účtu) zobrazují transakce stejně jako seznam transakcí, včetně průběžného zůstatku
-Import CSV s volbou „Vymazat databázi“ nyní odstraní všechna data kromě měn a obnoví výchozí kategorie
-Import nyní přijímá i soubory Excel (.xlsx) na Androidu a počítači
-Chyby importu nyní uvádějí řádek souboru a důvod
-Přehled příjemců filtrovaný podle kategorií nyní započítává odpovídající části rozdělených transakcí
+Tablety/na šířku: účty, přehledy a nastavení se otevírají vedle seznamu
+Editor účtu potvrdí zahození změn
+Projekce zobrazují transakce jako seznam transakcí, s průběžným zůstatkem
+Import CSV „Vymazat databázi“ ponechá měny a obnoví výchozí kategorie
+Import přijímá Excel (.xlsx) na Androidu a počítači
+Chyby importu uvádějí řádek a důvod
+Přehled příjemců s filtrem kategorií počítá části rozdělených transakcí

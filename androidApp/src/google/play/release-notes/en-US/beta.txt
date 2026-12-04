@@ -1,8 +1,7 @@
-On tablets and in landscape, accounts, reports and settings open their details next to the list
-Account editor asks before discarding unsaved changes
-Report settings and transactions open next to the report on big screens
-Projections (main and account) show transactions in the same layout as the transactions list, with the running balance
-CSV import with "Clear database" now removes all data except currencies and restores default categories
-Import now also accepts Excel (.xlsx) files on Android and desktop
-Import errors now name the file row and the reason
-Receivers report filtered by category now includes matching split parts
+Tablets/landscape: accounts, reports and settings open beside the list
+Account editor confirms before discarding changes
+Projections show transactions like the transactions list, with running balance
+CSV import "Clear database" keeps currencies and restores default categories
+Import accepts Excel (.xlsx) on Android and desktop
+Import errors show file row and reason
+Receivers report category filter counts split parts
