@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,6 +35,7 @@ import moneywallet.composeapp.generated.resources.dialog_no
 import moneywallet.composeapp.generated.resources.schedule_skip
 import moneywallet.composeapp.generated.resources.schedule_skip_message
 import moneywallet.composeapp.generated.resources.schedule_skip_title
+import moneywallet.composeapp.generated.resources.schedule_skip_ends_series_warning
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
@@ -47,6 +49,7 @@ fun ScheduleSkipDialog(
     onIncSkip: () -> Unit,
     onDecSkip: () -> Unit,
     nextDate: State<String>,
+    endsSeries: Boolean = false,
     onConfirm: () -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -93,6 +96,13 @@ fun ScheduleSkipDialog(
                         Spacer(Modifier.size(8.dp))
                         Text(nextDate.value)
                     }
+                }
+                if (endsSeries) {
+                    Text(
+                        stringResource(Res.string.schedule_skip_ends_series_warning),
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(top = 8.dp)
+                    )
                 }
             }
         },

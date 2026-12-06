@@ -51,6 +51,7 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
@@ -129,6 +130,7 @@ fun DashboardContent(
             onIncSkip = { counter.value += 1 },
             onDecSkip = { counter.value = (counter.value - 1).coerceAtLeast(1) },
             nextDate = nextDate,
+            endsSeries = skipEndsSeries(scheduleSkipConfirmation.remainingOccurrences, counter.value),
             onConfirm = {
                 skipSchedule(scheduleSkipConfirmation.id, counter.value)
                 scheduleSkipConfirmation = ScheduleUiModel.EMPTY
