@@ -101,6 +101,20 @@ fun DashboardContent(
         )
     }
 
+    var scheduleEditAndExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
+    if (scheduleEditAndExecuteConfirmation != ScheduleUiModel.EMPTY) {
+        ScheduleExecutionDialog(
+            date = scheduleEditAndExecuteConfirmation.date.dateText,
+            amount = scheduleEditAndExecuteConfirmation.amount.text,
+            isLastOccurrence = true,
+            onConfirm = {
+                editAndExecuteSchedule(scheduleEditAndExecuteConfirmation.id)
+                scheduleEditAndExecuteConfirmation = ScheduleUiModel.EMPTY
+            },
+            onDismiss = { scheduleEditAndExecuteConfirmation = ScheduleUiModel.EMPTY }
+        )
+    }
+
     var scheduleSkipConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleSkipConfirmation != ScheduleUiModel.EMPTY) {
         val counter = remember { mutableStateOf(1) }
@@ -197,7 +211,11 @@ fun DashboardContent(
                     icon = Res.drawable.baseline_edit_24,
                     text = stringResource(Res.string.schedule_edit_and_execute),
                     onClick = {
-                        editAndExecuteSchedule(contextMenuSchedule.id)
+                        if (contextMenuSchedule.isLastOccurrence) {
+                            scheduleEditAndExecuteConfirmation = contextMenuSchedule
+                        } else {
+                            editAndExecuteSchedule(contextMenuSchedule.id)
+                        }
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )
