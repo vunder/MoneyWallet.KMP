@@ -92,6 +92,7 @@ fun DashboardContent(
         ScheduleExecutionDialog(
             date = scheduleExecuteConfirmation.date.dateText,
             amount = scheduleExecuteConfirmation.amount.text,
+            isLastOccurrence = scheduleExecuteConfirmation.isLastOccurrence,
             onConfirm = {
                 executeSchedule(scheduleExecuteConfirmation.id)
                 scheduleExecuteConfirmation = ScheduleUiModel.EMPTY
@@ -183,7 +184,7 @@ fun DashboardContent(
                     icon = Res.drawable.baseline_play_arrow_24,
                     text = stringResource(Res.string.schedule_execute),
                     onClick = {
-                        if (needAskScheduleExecution()) {
+                        if (needAskScheduleExecution() || contextMenuSchedule.isLastOccurrence) {
                             scheduleExecuteConfirmation = contextMenuSchedule
                         } else {
                             executeSchedule(contextMenuSchedule.id)

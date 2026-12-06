@@ -53,6 +53,7 @@ fun SkipTemplate(
                     text = item.nextPayDateText,
                     style = MaterialTheme.typography.bodyMedium
                 )
+                LastOccurrenceMark(item)
             }
         }
     }

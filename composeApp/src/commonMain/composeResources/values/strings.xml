@@ -551,6 +551,7 @@ Input value %1$s is equals to "%2$s" account balance %3$s</string>
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>
     <string name="schedule_execute_message">Scheduled transaction from %1$s with amount %2$s</string>
+    <string name="schedule_last_occurrence_warning">This is the last scheduled payment in this series.</string>
     <string name="schedule_edit_and_execute">Edit &amp; execute</string>
     <string name="schedule_skip">Skip</string>
     <string name="schedule_skip_title">Skip scheduled transaction</string>

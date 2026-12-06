@@ -5,3 +5,4 @@ CSV import "Clear database" keeps currencies and restores default categories
 Import accepts Excel (.xlsx) on Android and desktop
 Import errors show file row and reason
 Receivers report category filter counts split parts
+Warning on last payment of a recurring series
