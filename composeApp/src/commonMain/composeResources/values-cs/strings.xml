@@ -324,12 +324,12 @@ Are you sure to restore this backup?</string>
     <string name="prefs_restore_restore_error_database_query">Database query error</string>
     <string name="prefs_restore_restore_error_unknown">Unknown error (%1$s)</string>
     <string name="prefs_database_import_export">Import or Export data</string>
-    <string name="prefs_database_import_from_csv_title">Importovat z CSV</string>
-    <string name="prefs_database_import_from_csv_summary">Imporovat data z CSV formátu</string>
-    <string name="prefs_database_import_from_csv_welcome_message">Import finance data from CSV-format file\n\n
-1. Select file to import\n
-2. Setup import options\n
-3. Setup importing accounts data</string>
+    <string name="prefs_database_import_from_csv_title">Importovat z CSV / Excelu</string>
+    <string name="prefs_database_import_from_csv_summary">Importovat data ze souboru CSV nebo Excel (.xlsx)</string>
+    <string name="prefs_database_import_from_csv_welcome_message">Importovat finanční data ze souboru CSV nebo Excel (.xlsx). U Excelu se importuje první list; ponechte oddělovač sloupců \",\".\n\n
+1. Vyberte soubor k importu\n
+2. Nastavte parametry importu\n
+3. Nastavte importované účty</string>
     <string name="prefs_database_import_from_csv_select_file">Select file</string>
     <string name="prefs_database_import_from_csv_parameters_clear_database">Clear database</string>
     <string name="prefs_database_import_from_csv_parameters_have_headers_line">Contain headers row</string>
@@ -342,7 +342,7 @@ Are you sure to restore this backup?</string>
     <string name="prefs_database_import_from_csv_progress_importing_transactions">Importing transactions and splits</string>
     <string name="prefs_database_import_from_csv_progress_importing_transfers">Importing transfers</string>
     <string name="prefs_database_import_from_csv_completed">Import completed in %1$s with %2$d accounts, %3$d transactions, %4$d splits and %5$d transfers</string>
-    <string name="prefs_database_import_from_csv_error">An error occurred while processing CSV import\n
+    <string name="prefs_database_import_from_csv_error">Při importu z CSV/Excelu došlo k chybě\n
 %1$s</string>
     <string name="prefs_database_export">Export</string>
     <string name="prefs_database_export_not_available_without_accounts">Import/Export not available since there are no accounts</string>
