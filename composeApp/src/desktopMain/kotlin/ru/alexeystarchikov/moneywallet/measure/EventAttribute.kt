@@ -20,7 +20,7 @@ data class EventAttribute(
     val platform: String = "android"
 
     @SerialName("measure_sdk_version")
-    val measureSdkVersion: String = "0.9.2"
+    val measureSdkVersion: String = "0.24.1"
 
     @SerialName("os_name")
     val osName: String = "android"

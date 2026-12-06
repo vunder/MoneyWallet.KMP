@@ -1,7 +1,7 @@
 import BackgroundTasks
 import SwiftUI
 import ComposeApp
-// import AppTrackingTransparency
+import AppTrackingTransparency
 
 class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, configurationForConnecting connectingSceneSession: UISceneSession,
@@ -18,9 +18,9 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
-//         if (ATTrackingManager.trackingAuthorizationStatus == .authorized) {
-//             AppTracker.shared.measureInit(analyticReports: true, crashReports: true)
-//         }
+        if (ATTrackingManager.trackingAuthorizationStatus == .authorized) {
+            AppTracker.shared.measureInit(analyticReports: true, crashReports: true)
+        }
         return true
     }
 
@@ -28,10 +28,10 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
         print("Showed notification with: \(notification.request.content.threadIdentifier)")
         switch notification.request.content.threadIdentifier {
-        case "schedule": completionHandler(UNNotificationPresentationOptions.banner)
-        case "database-maintenance": completionHandler(UNNotificationPresentationOptions.banner)
-        case "database-backup": completionHandler(UNNotificationPresentationOptions.banner)
-        default: completionHandler(UNNotificationPresentationOptions.list)
+            case "schedule": completionHandler(UNNotificationPresentationOptions.banner)
+            case "database-maintenance": completionHandler(UNNotificationPresentationOptions.banner)
+            case "database-backup": completionHandler(UNNotificationPresentationOptions.banner)
+            default: completionHandler(UNNotificationPresentationOptions.list)
         }
     }
 
