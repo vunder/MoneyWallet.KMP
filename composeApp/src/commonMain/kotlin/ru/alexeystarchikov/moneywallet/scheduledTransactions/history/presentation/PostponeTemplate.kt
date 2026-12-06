@@ -54,6 +54,7 @@ fun PostponeTemplate(
                     text = item.nextPayDateText,
                     style = MaterialTheme.typography.bodyMedium
                 )
+                LastOccurrenceMark(item)
             }
         }
     }

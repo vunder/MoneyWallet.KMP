@@ -66,6 +66,7 @@ fun EditTemplate(
                     text = item.nextPayDateText,
                     style = MaterialTheme.typography.bodyMedium
                 )
+                LastOccurrenceMark(item)
             }
 
             val changeLog =

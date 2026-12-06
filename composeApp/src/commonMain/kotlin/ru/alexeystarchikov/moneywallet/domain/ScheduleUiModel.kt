@@ -6,6 +6,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.ScheduleDetails
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import ru.alexeystarchikov.moneywallet.helpers.isLastOccurrence
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import kotlin.uuid.Uuid
@@ -29,7 +30,8 @@ data class ScheduleUiModel(
     val otherAccountType: AccountType? = null,
     val type: ScheduleType = ScheduleType.None,
     val overdueType: ScheduleOverdue = ScheduleOverdue.Today,
-    val tags: List<String> = emptyList()
+    val tags: List<String> = emptyList(),
+    val isLastOccurrence: Boolean = false
 ) {
     companion object {
         val EMPTY = ScheduleUiModel()
@@ -49,6 +51,7 @@ data class ScheduleUiModel(
         ): ScheduleUiModel {
             return ScheduleUiModel(
                 id = details.transaction.id,
+                isLastOccurrence = details.transaction.isLastOccurrence(),
                 date = TransactionDate(
                     year = yearProvider(details.transaction.nextPayDate),
                     dateText = dateProvider(details.transaction.nextPayDate),

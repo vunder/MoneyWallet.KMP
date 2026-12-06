@@ -85,6 +85,7 @@ fun EditAndExecuteTemplate(
                     text = item.nextPayDateText,
                     style = MaterialTheme.typography.bodyMedium
                 )
+                LastOccurrenceMark(item)
             }
 
             val changeLog = buildChangelog(item = item, prevItem = prevItem)

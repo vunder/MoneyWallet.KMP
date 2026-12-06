@@ -92,11 +92,26 @@ fun DashboardContent(
         ScheduleExecutionDialog(
             date = scheduleExecuteConfirmation.date.dateText,
             amount = scheduleExecuteConfirmation.amount.text,
+            isLastOccurrence = scheduleExecuteConfirmation.isLastOccurrence,
             onConfirm = {
                 executeSchedule(scheduleExecuteConfirmation.id)
                 scheduleExecuteConfirmation = ScheduleUiModel.EMPTY
             },
             onDismiss = { scheduleExecuteConfirmation = ScheduleUiModel.EMPTY }
+        )
+    }
+
+    var scheduleEditAndExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
+    if (scheduleEditAndExecuteConfirmation != ScheduleUiModel.EMPTY) {
+        ScheduleExecutionDialog(
+            date = scheduleEditAndExecuteConfirmation.date.dateText,
+            amount = scheduleEditAndExecuteConfirmation.amount.text,
+            isLastOccurrence = true,
+            onConfirm = {
+                editAndExecuteSchedule(scheduleEditAndExecuteConfirmation.id)
+                scheduleEditAndExecuteConfirmation = ScheduleUiModel.EMPTY
+            },
+            onDismiss = { scheduleEditAndExecuteConfirmation = ScheduleUiModel.EMPTY }
         )
     }
 
@@ -183,7 +198,7 @@ fun DashboardContent(
                     icon = Res.drawable.baseline_play_arrow_24,
                     text = stringResource(Res.string.schedule_execute),
                     onClick = {
-                        if (needAskScheduleExecution()) {
+                        if (needAskScheduleExecution() || contextMenuSchedule.isLastOccurrence) {
                             scheduleExecuteConfirmation = contextMenuSchedule
                         } else {
                             executeSchedule(contextMenuSchedule.id)
@@ -196,7 +211,11 @@ fun DashboardContent(
                     icon = Res.drawable.baseline_edit_24,
                     text = stringResource(Res.string.schedule_edit_and_execute),
                     onClick = {
-                        editAndExecuteSchedule(contextMenuSchedule.id)
+                        if (contextMenuSchedule.isLastOccurrence) {
+                            scheduleEditAndExecuteConfirmation = contextMenuSchedule
+                        } else {
+                            editAndExecuteSchedule(contextMenuSchedule.id)
+                        }
                         contextMenuSchedule = ScheduleUiModel.EMPTY
                     }
                 )

@@ -539,6 +539,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="schedule_execute">Execute</string>
     <string name="schedule_execute_title">Execute scheduled transaction</string>
     <string name="schedule_execute_message">Scheduled transaction from %1$s with amount %2$s</string>
+    <string name="schedule_last_occurrence_warning">Toto je poslední plánovaná platba v této sérii.</string>
     <string name="schedule_edit_and_execute">Editovat a provést</string>
     <string name="schedule_skip">Přeskočit</string>
     <string name="schedule_skip_title">Skip scheduled transaction</string>

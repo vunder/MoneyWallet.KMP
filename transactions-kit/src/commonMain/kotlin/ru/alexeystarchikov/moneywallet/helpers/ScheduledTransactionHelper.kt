@@ -296,6 +296,12 @@ fun ScheduledTransaction.getNextPayDate(lastPayedDate: LocalDateTime): LocalDate
     return this.getNextPayDate(lastPayedDate, "")
 }
 
+/** True when executing the next occurrence finishes a series limited by [ScheduledTransaction.repeatCount]. */
+fun ScheduledTransaction.isLastOccurrence(): Boolean = isLastOccurrence(type, repeatCount, payedCount)
+
+fun isLastOccurrence(type: ScheduleType, repeatCount: Int?, payedCount: Int): Boolean =
+    repeatCount != null && type.isRepeatable() && payedCount == repeatCount - 1
+
 fun ScheduledTransaction.isNothingToExecute(): Boolean {
     return this.type === ScheduleType.Once ||
             this.repeatCount != null && this.payedCount >= this.repeatCount!!

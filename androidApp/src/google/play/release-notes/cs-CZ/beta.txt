@@ -5,3 +5,4 @@ Import CSV „Vymazat databázi“ ponechá měny a obnoví výchozí kategorie
 Import přijímá Excel (.xlsx) na Androidu a počítači
 Chyby importu uvádějí řádek a důvod
 Přehled příjemců s filtrem kategorií počítá části rozdělených transakcí
+Upozornění na poslední platbu série
