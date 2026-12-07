@@ -1,8 +1,7 @@
 Tablety/na šířku: účty, přehledy a nastavení se otevírají vedle seznamu
 Editor účtu potvrdí zahození změn
 Projekce zobrazují transakce jako seznam transakcí, s průběžným zůstatkem
-Import CSV „Vymazat databázi“ ponechá měny a obnoví výchozí kategorie
-Import přijímá Excel (.xlsx) na Androidu a počítači
-Chyby importu uvádějí řádek a důvod
+Import přijímá Excel (.xlsx)
 Přehled příjemců s filtrem kategorií počítá části rozdělených transakcí
 Upozornění na poslední platbu série
+Úroková sazba může záviset na výši zůstatku

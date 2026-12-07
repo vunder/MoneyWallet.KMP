@@ -22,6 +22,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTier
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
@@ -314,7 +315,7 @@ class AccountEditViewModelUnitTest {
         sut.setCreditLimitValue(BigDecimal.fromInt(1500))
         sut.setOverdraftValue(BigDecimal.fromInt(300))
 
-        assertEquals(2.5, sut.getInterestRateValue())
+        assertEquals(2.5, sut.interestTiers.value.single().rate)
         assertEquals(13.0, sut.getIncomeTaxValue())
         assertEquals(1500.0, sut.getCreditLimitValue().toDouble())
         assertEquals(300.0, sut.getOverdraftValue().toDouble())
@@ -408,6 +409,44 @@ class AccountEditViewModelUnitTest {
         sut.save("") {}.join()
 
         verifySuspend { scheduledDaoMock.update(matches<ScheduledTransaction> { !it.isExecuteAutomatically }) }
+    }
+
+    @Test
+    fun `editing the single rate updates the stored tier`() = runTest {
+        sut.setInterestRateValue(3.5)
+
+        assertEquals(listOf(InterestTier(0.0, 3.5)), sut.interestTiers.first { it.first().rate == 3.5 })
+    }
+
+    @Test
+    fun `tiers can be added edited and removed`() = runTest {
+        sut.setInterestRateValue(5.0)
+        sut.addInterestTier()
+        sut.setInterestTierFrom(1, 100_000.0)
+        sut.setInterestTierRate(1, 4.0)
+
+        assertEquals(
+            listOf(InterestTier(0.0, 5.0), InterestTier(100_000.0, 4.0)),
+            sut.interestTiers.first { it.size == 2 && it[1].rate == 4.0 }
+        )
+
+        sut.removeInterestTier(1)
+        assertEquals(listOf(InterestTier(0.0, 5.0)), sut.interestTiers.first { it.size == 1 })
+    }
+
+    @Test
+    fun `invalid tier values are rejected and tiers stay sorted`() = runTest {
+        sut.setInterestRateValue(5.0)
+        sut.addInterestTier()
+        sut.setInterestTierFrom(1, 500.0)
+        sut.addInterestTier()
+        sut.setInterestTierFrom(2, 100.0) // sorts before 500
+        sut.setInterestTierFrom(2, 100.0) // now index 2 is 500 -> duplicate of 100 rejected
+        sut.setInterestTierFrom(1, 0.0) // only the first tier starts at 0
+        sut.setInterestTierRate(1, -1.0)
+
+        assertEquals(listOf(0.0, 100.0, 500.0), sut.interestTiers.first { it.size == 3 }.map { it.from })
+        assertTrue(sut.interestTiers.value.all { it.rate >= 0 })
     }
 
     @Test

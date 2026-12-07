@@ -34,3 +34,10 @@ _Avoid_: periodic backup, scheduled backup
 **Backup attempt** — one all-or-nothing try at a backup. An interrupted attempt is discarded, never resumed.
 
 **Backup retry** — a new Backup attempt started shortly after a failed or interrupted one. After 3 failed Backup attempts in a row the app gives up until the next regular Automatic backup.
+
+**Interest tier** — a lower balance bound and the annual rate charged on the part of the balance from that bound up to the next tier's bound. The first tier always starts at 0.
+
+**Tiered rate** — an interest rate made of several Interest tiers, applied marginally (like tax brackets). A fixed rate is a Tiered rate with a single tier from 0.
+_Avoid_: progressive rate, stepped rate
+
+**Effective rate** — annual rate actually earned over a period: interest ÷ average daily balance × 365 ÷ days in the period. Shown on automatic interest transactions instead of the Tiered rate.

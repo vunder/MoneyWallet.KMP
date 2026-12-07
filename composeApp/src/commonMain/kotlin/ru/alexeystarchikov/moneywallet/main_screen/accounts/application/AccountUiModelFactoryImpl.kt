@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTiers
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import ru.alexeystarchikov.moneywallet.CrashLogger
@@ -32,9 +33,8 @@ class AccountUiModelFactoryImpl(
 ) : AccountUiModelFactory {
     override suspend fun create(account: Account, currency: Currency): AccountUiModel {
         val hasProjection = database.accountDao.hasProjection(account.id).first()
-        val interestRate =
-            AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
-        val hasInterest = account.type == AccountType.BankAccount && abs(interestRate) > 1e-6
+        val hasInterest =
+            account.type == AccountType.BankAccount && InterestTiers.fromAdditionalInfo(account.additionalInfo).hasInterest
         val useCase = accountDetailsFactory.get(account.type)
         val details = useCase(account, currency)
         val balance = account.balance ?: BigDecimal.zero()

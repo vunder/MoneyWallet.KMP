@@ -29,6 +29,8 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
 import ru.alexeystarchikov.moneywallet.accounts.domain.CurrencyUiModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTier
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTiers
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -176,15 +178,8 @@ class AccountEditViewModel(
             val accountModel =
                 if (accountId.isNotEmpty()) database.accountDao.get(accountId) else Account()
             if (accountId.isNotEmpty()) {
-                val oldRate =
-                    AccountHelper.getValue(
-                        accountModel?.additionalInfo,
-                        Account.INTEREST_RATE_INFO,
-                        .0
-                    )
-                val newRate =
-                    AccountHelper.getValue(_additionalInfo.value, Account.INTEREST_RATE_INFO, .0)
-                if (abs(oldRate - newRate) > 1e-6 && abs(newRate) < 1e-6) {
+                val hadInterest = InterestTiers.fromAdditionalInfo(accountModel?.additionalInfo).hasInterest
+                if (hadInterest && !InterestTiers.fromAdditionalInfo(_additionalInfo.value).hasInterest) {
                     database.scheduledTransactionDao.getAccountInterestSchedule(accountId)?.let {
                         if (it.isExecuteAutomatically) {
                             it.isExecuteAutomatically = false
@@ -233,13 +228,10 @@ class AccountEditViewModel(
         }
 
     // Bank account
-    fun getInterestRateValue(): Double = this.getAdditionalValue(Account.INTEREST_RATE_INFO, 0.0)
-    val interestRate = combine(
-        _currency,
-        _additionalInfo
-    ) { currency, _ ->
-        getInterestRateValue().format(currency.digits)
-    }.stateIn(viewModelScope, SharingStarted.Lazily, "")
+    /** Formatted (lower bound, rate) pairs of the tiered rate */
+    val interestTierTexts = combine(_currency, _additionalInfo) { currency, info ->
+        InterestTiers.fromAdditionalInfo(info).tiers.map { it.from.format(currency.digits) to it.rate.format(currency.digits) }
+    }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     fun getIncomeTaxValue(): Double = this.getAdditionalValue(Account.INCOME_TAX, 0.0)
     val incomeTax = combine(
@@ -249,8 +241,40 @@ class AccountEditViewModel(
         getIncomeTaxValue().format(currency.digits)
     }.stateIn(viewModelScope, SharingStarted.Lazily, "")
 
-    fun setInterestRateValue(value: Double) =
-        this.setAdditionalValue(Account.INTEREST_RATE_INFO, value)
+    fun setInterestRateValue(value: Double) = setInterestTierRate(0, value)
+
+    val interestTiers = _additionalInfo
+        .map { InterestTiers.fromAdditionalInfo(it).tiers }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, InterestTiers.fromAdditionalInfo(_additionalInfo.value).tiers)
+
+    private fun currentTiers() = InterestTiers.fromAdditionalInfo(_additionalInfo.value).tiers
+
+    private fun setTiers(tiers: List<InterestTier>) =
+        edit("additional_info", InterestTiers(tiers).writeToAdditionalInfo(_additionalInfo.value))
+
+    fun setInterestTierRate(index: Int, rate: Double) {
+        if (rate < 0) return
+        val tiers = currentTiers()
+        if (index in tiers.indices) setTiers(tiers.toMutableList().also { it[index] = it[index].copy(rate = rate) })
+    }
+
+    /** Only the first tier starts at 0; other lower bounds must be positive and unique */
+    fun setInterestTierFrom(index: Int, from: Double) {
+        val tiers = currentTiers()
+        if (index !in tiers.indices || index == 0 || from <= 0 || tiers.any { it.from == from }) return
+        setTiers(tiers.toMutableList().also { it[index] = it[index].copy(from = from) })
+    }
+
+    fun addInterestTier() {
+        val tiers = currentTiers()
+        val last = tiers.last()
+        setTiers(tiers + InterestTier(last.from + NEW_TIER_STEP, last.rate))
+    }
+
+    fun removeInterestTier(index: Int) {
+        val tiers = currentTiers()
+        if (index in tiers.indices && index > 0) setTiers(tiers.filterIndexed { i, _ -> i != index })
+    }
 
     fun setIncomeTaxValue(value: Double) =
         this.setAdditionalValue(Account.INCOME_TAX, value)
@@ -370,3 +394,6 @@ class AccountEditViewModel(
         }
     }
 }
+
+/** Default gap for a newly added interest tier; the user edits it right after */
+private const val NEW_TIER_STEP = 1000.0

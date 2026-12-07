@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.answering.calls
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestResult
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -125,7 +126,7 @@ class BankAccountDetailsUseCaseUnitTest {
                 any(),
                 any()
             )
-        } returns BigDecimal.zero()
+        } returns InterestResult(BigDecimal.zero(), BigDecimal.zero(), 0)
         every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 2, 2)
 
         sut.invoke(account, currency)

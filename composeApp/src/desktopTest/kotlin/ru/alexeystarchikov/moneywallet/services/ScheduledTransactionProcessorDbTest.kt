@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.services
 import androidx.room3.Room
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.everySuspend
@@ -14,6 +15,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.accounts.domain.CalculateInterestUseCase
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestResult
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
 import ru.alexeystarchikov.moneywallet.domain.MemoProcessor
@@ -43,7 +45,7 @@ class ScheduledTransactionProcessorDbTest {
             override suspend fun processTemplates(input: String?, date: LocalDateTime) = input
         },
         calculateInterestUseCase = mock<CalculateInterestUseCase> {
-            everySuspend { invoke(any(), any(), any(), any()) } returns BigDecimal.fromInt(100)
+            everySuspend { invoke(any(), any(), any(), any()) } calls { interestResult }
         },
         widgetHelper = mock(MockMode.autoUnit),
         notifier = mock(MockMode.autofill),
@@ -55,6 +57,55 @@ class ScheduledTransactionProcessorDbTest {
             every { preserveDecimalsFlow } returns flowOf(false)
         },
     )
+
+    // 100 interest on 12 000 average over 30 days -> effective 10.14% annual
+    private var interestResult = InterestResult(BigDecimal.fromInt(100), BigDecimal.fromInt(12_000), 30)
+
+    private suspend fun addDueInterestSchedule(): Account {
+        val account = database.accountDao.all().first()
+            .apply { additionalInfo = "${Account.INTEREST_RATE_INFO}=12" }
+        database.accountDao.update(account)
+        val yesterday = currentLocalDateTime().date.minus(1, DateTimeUnit.DAY)
+        val due = LocalDateTime(yesterday.year, yesterday.month, yesterday.day, 12, 0)
+        database.scheduledTransactionDao.add(
+            ScheduledTransaction(id = Uuid.random(), accountId = account.id, date = due)
+                .apply { type = ScheduleType.AccountInterest; nextPayDate = due }
+        )
+        return account
+    }
+
+    @Test
+    fun interestMemoShowsEffectiveRate() = runTest {
+        addDueInterestSchedule()
+
+        processor.process(lastRun = null)
+
+        var memo = ""
+        database.statement("SELECT Memo FROM `Transaction`") { step(); memo = getText(0) }
+        assertTrue(memo.contains("10.14"), "memo: $memo")
+    }
+
+    @Test
+    fun interestFromPositiveDaysIsBookedEvenWithNegativeAverage() = runTest {
+        interestResult = InterestResult(BigDecimal.fromInt(5), BigDecimal.fromInt(-50), 30)
+        addDueInterestSchedule()
+
+        processor.process(lastRun = null)
+
+        assertEquals(1, transactionCount())
+    }
+
+    @Test
+    fun noInterestTransactionForNonPositiveAverageBalance() = runTest {
+        interestResult = InterestResult(BigDecimal.ZERO, BigDecimal.fromInt(-50), 30)
+        val account = addDueInterestSchedule()
+
+        processor.process(lastRun = null)
+
+        assertEquals(0, transactionCount())
+        val next = database.scheduledTransactionDao.getAccountInterestSchedule(account.id)!!.nextPayDate
+        assertTrue(next > currentLocalDateTime(), "schedule not moved on: $next")
+    }
 
     private suspend fun transactionCount(): Long {
         var count = 0L

@@ -1,8 +1,7 @@
 Tablets/landscape: accounts, reports and settings open beside the list
 Account editor confirms before discarding changes
 Projections show transactions like the transactions list, with running balance
-CSV import "Clear database" keeps currencies and restores default categories
-Import accepts Excel (.xlsx) on Android and desktop
-Import errors show file row and reason
+Import accepts Excel (.xlsx)
 Receivers report category filter counts split parts
 Warning on last payment of a recurring series
+Interest rate can be tiered by balance

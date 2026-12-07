@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTiers
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
@@ -48,10 +49,9 @@ class BankAccountDetailsUseCase(
             )
         )
 
-        val interestRate =
-            AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
-        if (abs(interestRate) > 1e-6) {
-            result.add("interest_rate" to "$interestRate%")
+        val tiers = InterestTiers.fromAdditionalInfo(account.additionalInfo)
+        if (tiers.hasInterest) {
+            result.add("interest_rate" to tiers.formatRates())
 
             val interestPayDay: Int?
             val lastDayOfMonth: Boolean?
@@ -88,10 +88,10 @@ class BankAccountDetailsUseCase(
 
             val interest = calculateInterestUseCase(
                 account.id,
-                interestRate,
+                tiers,
                 startDate,
                 endDate
-            )
+            ).interest
             if (interest.abs().toDouble() > 10.0.pow(currency.digits * -2))
                 result.add(
                     "bank_account_interest" to interest.formatWith(

@@ -79,6 +79,8 @@ data class Account(
         const val CREDIT_LIMIT_INFO = "CreditLimit"
         const val OVERDRAFT_INFO = "Overdraft"
         const val INTEREST_RATE_INFO = "InterestRate"
+        /** JSON list of interest tiers; INTEREST_RATE_INFO is kept = first tier rate for older clients (ADR 0003) */
+        const val INTEREST_TIERS_INFO = "InterestTiers"
         const val INCOME_TAX = "IncomeTax"
         const val GRACE_PERIOD = "GracePeriod"
         const val GRACE_PERIOD_DAY = "StatementDay"
