@@ -178,8 +178,8 @@ class AccountEditViewModel(
             val accountModel =
                 if (accountId.isNotEmpty()) database.accountDao.get(accountId) else Account()
             if (accountId.isNotEmpty()) {
-                val hadInterest = InterestTiers.from(accountModel?.additionalInfo).hasInterest
-                if (hadInterest && !InterestTiers.from(_additionalInfo.value).hasInterest) {
+                val hadInterest = InterestTiers.fromAdditionalInfo(accountModel?.additionalInfo).hasInterest
+                if (hadInterest && !InterestTiers.fromAdditionalInfo(_additionalInfo.value).hasInterest) {
                     database.scheduledTransactionDao.getAccountInterestSchedule(accountId)?.let {
                         if (it.isExecuteAutomatically) {
                             it.isExecuteAutomatically = false
@@ -230,7 +230,7 @@ class AccountEditViewModel(
     // Bank account
     /** Formatted (lower bound, rate) pairs of the tiered rate */
     val interestTierTexts = combine(_currency, _additionalInfo) { currency, info ->
-        InterestTiers.from(info).tiers.map { it.from.format(currency.digits) to it.rate.format(currency.digits) }
+        InterestTiers.fromAdditionalInfo(info).tiers.map { it.from.format(currency.digits) to it.rate.format(currency.digits) }
     }.stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     fun getIncomeTaxValue(): Double = this.getAdditionalValue(Account.INCOME_TAX, 0.0)
@@ -244,13 +244,13 @@ class AccountEditViewModel(
     fun setInterestRateValue(value: Double) = setInterestTierRate(0, value)
 
     val interestTiers = _additionalInfo
-        .map { InterestTiers.from(it).tiers }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, InterestTiers.from(_additionalInfo.value).tiers)
+        .map { InterestTiers.fromAdditionalInfo(it).tiers }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, InterestTiers.fromAdditionalInfo(_additionalInfo.value).tiers)
 
-    private fun currentTiers() = InterestTiers.from(_additionalInfo.value).tiers
+    private fun currentTiers() = InterestTiers.fromAdditionalInfo(_additionalInfo.value).tiers
 
     private fun setTiers(tiers: List<InterestTier>) =
-        edit("additional_info", InterestTiers(tiers).writeTo(_additionalInfo.value))
+        edit("additional_info", InterestTiers(tiers).writeToAdditionalInfo(_additionalInfo.value))
 
     fun setInterestTierRate(index: Int, rate: Double) {
         if (rate < 0) return

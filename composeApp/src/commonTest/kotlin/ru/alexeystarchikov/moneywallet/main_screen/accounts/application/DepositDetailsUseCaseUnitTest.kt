@@ -92,7 +92,7 @@ class DepositDetailsUseCaseUnitTest {
     @Test
     fun `mapAdditionalDetails should use tiered rate for the current balance`() = runTest {
         // 10% up to 1000, 0% above -> 100 per year on 5000 = 2% effective; 1 month -> 8.33
-        account.additionalInfo = InterestTiers(listOf(InterestTier(0.0, 10.0), InterestTier(1000.0, 0.0))).writeTo(
+        account.additionalInfo = InterestTiers(listOf(InterestTier(0.0, 10.0), InterestTier(1000.0, 0.0))).writeToAdditionalInfo(
             "${Account.SAVING_ACCOUNT_START_DATE}=2022-11-01 00:00:00&${Account.SAVING_ACCOUNT_END_DATE}=2022-11-30 00:00:00"
         )
         account.balance = BigDecimal.fromInt(5000)

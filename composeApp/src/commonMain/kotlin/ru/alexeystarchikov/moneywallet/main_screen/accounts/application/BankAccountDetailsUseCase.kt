@@ -49,9 +49,9 @@ class BankAccountDetailsUseCase(
             )
         )
 
-        val tiers = InterestTiers.from(account.additionalInfo)
+        val tiers = InterestTiers.fromAdditionalInfo(account.additionalInfo)
         if (tiers.hasInterest) {
-            result.add("interest_rate" to tiers.display())
+            result.add("interest_rate" to tiers.formatRates())
 
             val interestPayDay: Int?
             val lastDayOfMonth: Boolean?

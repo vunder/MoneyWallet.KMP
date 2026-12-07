@@ -43,9 +43,9 @@ class DepositDetailsUseCase(
             Account.SAVING_ACCOUNT_END_DATE,
             now
         )
-        val tiers = InterestTiers.from(account.additionalInfo)
+        val tiers = InterestTiers.fromAdditionalInfo(account.additionalInfo)
         if (startDate < endDate && tiers.hasInterest) {
-            result.add("interest_rate" to tiers.display())
+            result.add("interest_rate" to tiers.formatRates())
             result.add(
                 "deposit_end_date" to endDate.toString()
             )
@@ -59,7 +59,7 @@ class DepositDetailsUseCase(
             }
 
             val balance = account.balance ?: database.accountDao.getBalance(account.id)
-            val rate = tiers.effectiveRate(balance) ?: 0.0
+            val rate = tiers.effectiveRateFor(balance) ?: 0.0
             val factor = BigDecimal.fromDouble(1 + rate / 12.0 / 100.0).pow(months)
             val interest = balance.multiply(factor).subtract(balance)
 

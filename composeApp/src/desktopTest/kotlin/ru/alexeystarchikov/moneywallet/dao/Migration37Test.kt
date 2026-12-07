@@ -34,9 +34,9 @@ class Migration37Test : MigrationTestBase() {
             close()
 
             val rate = infos["Rate"]
-            assertEquals(InterestTiers(listOf(InterestTier(0.0, 12.5))), InterestTiers.from(rate))
+            assertEquals(InterestTiers(listOf(InterestTier(0.0, 12.5))), InterestTiers.fromAdditionalInfo(rate))
             val tiersOnly = AccountHelper.setValue(rate, Account.INTEREST_RATE_INFO, null)
-            assertEquals(InterestTiers(listOf(InterestTier(0.0, 12.5))), InterestTiers.from(tiersOnly), "tiers key missing: $rate")
+            assertEquals(InterestTiers(listOf(InterestTier(0.0, 12.5))), InterestTiers.fromAdditionalInfo(tiersOnly), "tiers key missing: $rate")
             assertEquals(12.5, AccountHelper.getValue(rate, Account.INTEREST_RATE_INFO, 0.0))
             assertEquals(13.0, AccountHelper.getValue(rate, Account.INCOME_TAX, 0.0))
             assertEquals("IncomeTax=13", infos["NoRate"])

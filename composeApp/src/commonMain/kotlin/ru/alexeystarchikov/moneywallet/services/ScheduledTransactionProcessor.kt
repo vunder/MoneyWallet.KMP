@@ -141,7 +141,7 @@ class ScheduledTransactionProcessor(
                 database.accountDao.get(scheduledTransaction.accountId) ?: Account.UNKNOWN
             // Interest payment
             val prevDate = scheduledTransaction.nextPayDate.date.minus(1, DateTimeUnit.MONTH)
-            val tiers = InterestTiers.from(account.additionalInfo)
+            val tiers = InterestTiers.fromAdditionalInfo(account.additionalInfo)
             val result = calculateInterestUseCase(
                 scheduledTransaction.accountId,
                 tiers,

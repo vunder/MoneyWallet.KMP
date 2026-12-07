@@ -34,7 +34,7 @@ class AccountUiModelFactoryImpl(
     override suspend fun create(account: Account, currency: Currency): AccountUiModel {
         val hasProjection = database.accountDao.hasProjection(account.id).first()
         val hasInterest =
-            account.type == AccountType.BankAccount && InterestTiers.from(account.additionalInfo).hasInterest
+            account.type == AccountType.BankAccount && InterestTiers.fromAdditionalInfo(account.additionalInfo).hasInterest
         val useCase = accountDetailsFactory.get(account.type)
         val details = useCase(account, currency)
         val balance = account.balance ?: BigDecimal.zero()
