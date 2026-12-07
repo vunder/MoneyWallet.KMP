@@ -27,6 +27,9 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.test.assertNull
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTier
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTiers
 import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
@@ -46,6 +49,50 @@ class CalculateInterestUseCaseImplUnitTest {
         sut = CalculateInterestUseCaseImpl(dbMock)
     }
 
+    private fun fixed(rate: Double) = InterestTiers(listOf(InterestTier(0.0, rate)))
+
+    @Test
+    fun should_calculate_tiered_interest_marginally() = runTest {
+        everySuspend { transactionsDaoMock.sumTransactions(any()) } sequentially {
+            returns(BigDecimal.fromInt(759_000)) // balance before
+            repeat { returns(BigDecimal.ZERO) }
+        }
+        val tiers = InterestTiers(
+            listOf(InterestTier(0.0, 5.0), InterestTier(100_000.0, 4.0), InterestTier(500_000.0, 2.0))
+        )
+
+        val result = sut.invoke(Uuid.new(), tiers, LocalDate(2024, 1, 1), LocalDate(2024, 1, 2))
+
+        assertEquals(26_180.0 / 365, result.interest.toDouble(), 1e-6)
+    }
+
+    @Test
+    fun should_report_effective_rate_from_average_balance() = runTest {
+        // 2 days at 100 and 2 days at 300 -> average 200; 100% annual on both -> effective 100%
+        everySuspend { transactionsDaoMock.sumTransactions(any()) } sequentiallyReturns listOf(
+            BigDecimal.fromInt(100), BigDecimal.ZERO, BigDecimal.ZERO,
+            BigDecimal.fromInt(200), BigDecimal.fromInt(200)
+        )
+
+        val result = sut.invoke(Uuid.new(), fixed(100.0), LocalDate(2024, 1, 1), LocalDate(2024, 1, 5))
+
+        assertEquals(200.0, result.averageBalance.toDouble(), 1e-6)
+        assertEquals(100.0, result.effectiveRate!!, 1e-6)
+    }
+
+    @Test
+    fun should_give_no_interest_and_no_effective_rate_for_negative_balance() = runTest {
+        everySuspend { transactionsDaoMock.sumTransactions(any()) } sequentially {
+            returns(BigDecimal.fromInt(-500))
+            repeat { returns(BigDecimal.ZERO) }
+        }
+
+        val result = sut.invoke(Uuid.new(), fixed(10.0), LocalDate(2024, 1, 1), LocalDate(2024, 1, 11))
+
+        assertEquals(0.0, result.interest.toDouble())
+        assertNull(result.effectiveRate)
+    }
+
     @Test
     fun should_calculate() = runTest {
         val x = 10.0 / 365 // 100% annual rate, 10 days
@@ -56,13 +103,13 @@ class CalculateInterestUseCaseImplUnitTest {
 
         val result = sut.invoke(
             Uuid.new(),
-            100.0,
+            fixed(100.0),
             LocalDate(2024, 1, 1),
             LocalDate(2024, 1, 11)
         )
 
         verifySuspend(VerifyMode.exactly(1 + 10)) { transactionsDaoMock.sumTransactions(any()) }
-        assertEquals(x * 10, result.toDouble(), 1e-6)
+        assertEquals(x * 10, result.interest.toDouble(), 1e-6)
     }
 
     @Test
@@ -77,7 +124,7 @@ class CalculateInterestUseCaseImplUnitTest {
 
         val result = sut.invoke(
             Uuid.new(),
-            100.0,
+            fixed(100.0),
             LocalDate(2024, 1, 1),
             LocalDate(2024, 1, 4)
         )
@@ -86,7 +133,7 @@ class CalculateInterestUseCaseImplUnitTest {
             x * (10 + 0) + // 1 day
                     x * (10 + 1) + // 2 day
                     x * (10 + 10) // 3 day
-        assertEquals(expected, result.toDouble(), 1e-6)
+        assertEquals(expected, result.interest.toDouble(), 1e-6)
     }
 
     @Test
@@ -108,13 +155,13 @@ class CalculateInterestUseCaseImplUnitTest {
 
         val result = sut.invoke(
             Uuid.new(),
-            4.0,
+            fixed(4.0),
             LocalDate(2025, 4, 30),
             LocalDate(2025, 5, 30)
         )
 
-        println("interest=${result.toPlainString()}")
-        assertEquals(1144.09, result.toDouble(), 1e-2)
+        
+        assertEquals(1144.09, result.interest.toDouble(), 1e-2)
     }
 
     // The bind lambda reads loop state when it runs, so bind inside the DAO call like the real query does
@@ -130,7 +177,7 @@ class CalculateInterestUseCaseImplUnitTest {
             statements.add(statement)
             BigDecimal.ZERO
         }
-        runTest { sut.invoke(accountId, 4.0, fromDate, toDate) }
+        runTest { sut.invoke(accountId, fixed(4.0), fromDate, toDate) }
         return statements
     }
 

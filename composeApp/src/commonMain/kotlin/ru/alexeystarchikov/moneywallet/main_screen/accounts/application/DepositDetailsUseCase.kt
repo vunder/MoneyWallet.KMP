@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.accounts.application
 
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTiers
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
@@ -42,10 +43,9 @@ class DepositDetailsUseCase(
             Account.SAVING_ACCOUNT_END_DATE,
             now
         )
-        val rate =
-            AccountHelper.getValue(account.additionalInfo, Account.INTEREST_RATE_INFO, 0.0)
-        if (startDate < endDate && rate > 0) {
-            result.add("interest_rate" to "$rate%")
+        val tiers = InterestTiers.from(account.additionalInfo)
+        if (startDate < endDate && tiers.hasInterest) {
+            result.add("interest_rate" to tiers.display())
             result.add(
                 "deposit_end_date" to endDate.toString()
             )
@@ -59,6 +59,7 @@ class DepositDetailsUseCase(
             }
 
             val balance = account.balance ?: database.accountDao.getBalance(account.id)
+            val rate = tiers.effectiveRate(balance) ?: 0.0
             val factor = BigDecimal.fromDouble(1 + rate / 12.0 / 100.0).pow(months)
             val interest = balance.multiply(factor).subtract(balance)
 

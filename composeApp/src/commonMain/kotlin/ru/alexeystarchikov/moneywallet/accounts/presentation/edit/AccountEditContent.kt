@@ -106,8 +106,11 @@ fun AccountEditContent(
     consider: Boolean,
     onConsiderChange: (Boolean) -> Unit,
 
-    interestRate: String,
-    onInterestRateClick: () -> Unit,
+    interestTiers: List<Pair<String, String>>,
+    onInterestRateClick: (Int) -> Unit,
+    onInterestTierFromClick: (Int) -> Unit = {},
+    onAddInterestTier: () -> Unit = {},
+    onRemoveInterestTier: (Int) -> Unit = {},
     incomeTax: String,
     onIncomeTaxClick: () -> Unit,
     gracePeriod: Int,
@@ -238,17 +241,13 @@ fun AccountEditContent(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(Modifier.size(16.dp))
 
-                Text(
-                    text = stringResource(Res.string.account_details_interest_rate),
-                    color = MaterialTheme.colorScheme.onSurface
+                InterestTiersEditor(
+                    tiers = interestTiers,
+                    onRateClick = onInterestRateClick,
+                    onFromClick = onInterestTierFromClick,
+                    onAdd = onAddInterestTier,
+                    onRemove = onRemoveInterestTier
                 )
-                ElevatedButton(onClick = onInterestRateClick) {
-                    Text(
-                        text = interestRate,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
                 Text(
                     text = stringResource(Res.string.account_details_interest_rate_tax),
                     color = MaterialTheme.colorScheme.onSurface
@@ -440,17 +439,13 @@ fun AccountEditContent(
             Column(modifier = Modifier.fillMaxWidth()) {
                 Spacer(Modifier.size(16.dp))
 
-                Text(
-                    text = stringResource(Res.string.account_details_interest_rate),
-                    color = MaterialTheme.colorScheme.onSurface
+                InterestTiersEditor(
+                    tiers = interestTiers,
+                    onRateClick = onInterestRateClick,
+                    onFromClick = onInterestTierFromClick,
+                    onAdd = onAddInterestTier,
+                    onRemove = onRemoveInterestTier
                 )
-                ElevatedButton(onClick = onInterestRateClick) {
-                    Text(
-                        text = interestRate,
-                        textAlign = TextAlign.Start,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
 
                 Spacer(Modifier.size(8.dp))
                 Column(
@@ -538,7 +533,7 @@ private fun PreviewDebitCardEditContent() {
             consider = true,
             onConsiderChange = {},
 
-            interestRate = "",
+            interestTiers = listOf("0" to ""),
             onInterestRateClick = {},
             incomeTax = "15%",
             onIncomeTaxClick = {},
@@ -587,7 +582,7 @@ private fun PreviewBankAccountEditContent() {
             consider = true,
             onConsiderChange = {},
 
-            interestRate = "4.2%",
+            interestTiers = listOf("0" to "4.2"),
             onInterestRateClick = {},
             incomeTax = "15%",
             onIncomeTaxClick = {},

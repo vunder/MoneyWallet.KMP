@@ -71,9 +71,13 @@ fun EntryProviderScope<NavKey>.accountsNavigation(
                 amountDialogValue = viewModel.getBalanceValue()
                 amountSetCallback = viewModel::setBalance
             },
-            onInterestClick = {
-                amountDialogValue = BigDecimal.fromDouble(viewModel.getInterestRateValue())
-                amountSetCallback = { x -> viewModel.setInterestRateValue(x.toDouble()) }
+            onInterestClick = { index ->
+                amountDialogValue = BigDecimal.fromDouble(viewModel.interestTiers.value[index].rate)
+                amountSetCallback = { x -> viewModel.setInterestTierRate(index, x.toDouble()) }
+            },
+            onInterestTierFromClick = { index ->
+                amountDialogValue = BigDecimal.fromDouble(viewModel.interestTiers.value[index].from)
+                amountSetCallback = { x -> viewModel.setInterestTierFrom(index, x.toDouble()) }
             },
             onIncomeTaxClick = {
                 amountDialogValue = BigDecimal.fromDouble(viewModel.getIncomeTaxValue())

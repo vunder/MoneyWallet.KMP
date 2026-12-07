@@ -46,7 +46,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 fun AccountEditScreen(
     viewModel: AccountEditViewModel,
     onAmountClick: () -> Unit,
-    onInterestClick: () -> Unit,
+    onInterestClick: (Int) -> Unit,
+    onInterestTierFromClick: (Int) -> Unit,
     onIncomeTaxClick: () -> Unit,
     onCreditLimitClick: () -> Unit,
     onOverdraftClick: () -> Unit,
@@ -158,7 +159,7 @@ fun AccountEditScreen(
         val isOpen by viewModel.isOpen.collectAsState()
         val considerBalance by viewModel.considerBalance.collectAsState()
         val currency by viewModel.currency.collectAsState()
-        val interestRate by viewModel.interestRate.collectAsState()
+        val interestTiers by viewModel.interestTierTexts.collectAsState()
         val incomeTax by viewModel.incomeTax.collectAsState()
         val creditLimit by viewModel.creditLimit.collectAsState()
         val gracePeriod by viewModel.gracePeriod.collectAsState()
@@ -190,8 +191,11 @@ fun AccountEditScreen(
             consider = considerBalance,
             onConsiderChange = viewModel::setConsiderBalance,
 
-            interestRate = interestRate,
+            interestTiers = interestTiers,
             onInterestRateClick = onInterestClick,
+            onInterestTierFromClick = onInterestTierFromClick,
+            onAddInterestTier = viewModel::addInterestTier,
+            onRemoveInterestTier = viewModel::removeInterestTier,
             incomeTax = incomeTax,
             onIncomeTaxClick = onIncomeTaxClick,
 

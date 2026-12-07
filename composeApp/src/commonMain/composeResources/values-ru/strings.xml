@@ -491,6 +491,8 @@
     <string name="account_details_credit_limit">Кредитный лимит</string>
     <string name="account_details_interest_setup">Начисление процентов</string>
     <string name="account_details_interest_after">Доход через</string>
+    <string name="account_details_interest_tier_add">Добавить уровень</string>
+    <string name="account_details_interest_tier_remove">Удалить уровень</string>
     <string name="account_details_interest_rate">Процентная ставка</string>
     <string name="account_details_interest_rate_tax">Подоходный налог</string>
     <string name="account_details_interest_pay_day">День выплаты</string>

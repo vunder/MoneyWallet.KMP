@@ -13,6 +13,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTier
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTiers
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
@@ -83,6 +85,23 @@ class DepositDetailsUseCaseUnitTest {
 
         assertEquals(
             "$" + 41.67.format(currency.digits),
+            details.firstOrNull { it.first == "possible_interest" }?.second
+        )
+    }
+
+    @Test
+    fun `mapAdditionalDetails should use tiered rate for the current balance`() = runTest {
+        // 10% up to 1000, 0% above -> 100 per year on 5000 = 2% effective; 1 month -> 8.33
+        account.additionalInfo = InterestTiers(listOf(InterestTier(0.0, 10.0), InterestTier(1000.0, 0.0))).writeTo(
+            "${Account.SAVING_ACCOUNT_START_DATE}=2022-11-01 00:00:00&${Account.SAVING_ACCOUNT_END_DATE}=2022-11-30 00:00:00"
+        )
+        account.balance = BigDecimal.fromInt(5000)
+
+        val details = sut(account, currency)
+
+        assertEquals("10% / 0%", details.firstOrNull { it.first == "interest_rate" }?.second)
+        assertEquals(
+            "$" + 8.33.format(currency.digits),
             details.firstOrNull { it.first == "possible_interest" }?.second
         )
     }

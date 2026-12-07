@@ -1,5 +1,9 @@
 package ru.alexeystarchikov.moneywallet.services
 
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTiers
+import ru.alexeystarchikov.moneywallet.helpers.skip
+import ru.alexeystarchikov.moneywallet.helpers.updateHistory
+import ru.alexeystarchikov.moneywallet.models.ScheduleEditHistory
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
@@ -136,26 +140,31 @@ class ScheduledTransactionProcessor(
             val account =
                 database.accountDao.get(scheduledTransaction.accountId) ?: Account.UNKNOWN
             // Interest payment
-            val interestRate =
-                AccountHelper.getValue(
-                    account.additionalInfo,
-                    Account.INTEREST_RATE_INFO,
-                    .0
-                )
             val prevDate = scheduledTransaction.nextPayDate.date.minus(1, DateTimeUnit.MONTH)
-            val interest = calculateInterestUseCase(
+            val result = calculateInterestUseCase(
                 scheduledTransaction.accountId,
-                interestRate,
+                InterestTiers.from(account.additionalInfo),
                 prevDate,
                 scheduledTransaction.nextPayDate.date.plus(1, DateTimeUnit.DAY)
             )
+            val effectiveRate = result.effectiveRate
+            if (effectiveRate == null) {
+                // No positive balance -> nothing earned; move the schedule on without a transaction
+                scheduledTransaction.skip(database, null)
+                scheduledTransaction.updateHistory(
+                    database, null, emptyList(), emptyList(), ScheduleEditHistory.Skip, increaseTime = false
+                )
+                hadChanges = true
+                continue
+            }
+            val interest = result.interest
             val currency = database.currencyDao.getForAccount(scheduledTransaction.accountId)
                 ?: Currency.UNKNOWN
             val scheduleToExecute = scheduledTransaction.copy(
                 amount = interest.roundBy(currency.digits),
                 memo = getString(
                     Res.string.notifications_schedule_interest_memo,
-                    interestRate.format(2)
+                    effectiveRate.format(2)
                 )
             )
             val id = scheduleToExecute.execute(

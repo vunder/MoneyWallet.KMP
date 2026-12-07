@@ -95,6 +95,7 @@ class AccountEditScreenUITest {
                         viewModel = vm,
                         onAmountClick = {},
                         onInterestClick = {},
+                        onInterestTierFromClick = {},
                         onIncomeTaxClick = {},
                         onCreditLimitClick = {},
                         onOverdraftClick = {},
