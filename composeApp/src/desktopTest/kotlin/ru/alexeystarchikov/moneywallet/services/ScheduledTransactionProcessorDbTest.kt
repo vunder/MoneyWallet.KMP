@@ -86,6 +86,16 @@ class ScheduledTransactionProcessorDbTest {
     }
 
     @Test
+    fun interestFromPositiveDaysIsBookedEvenWithNegativeAverage() = runTest {
+        interestResult = InterestResult(BigDecimal.fromInt(5), BigDecimal.fromInt(-50), 30)
+        addDueInterestSchedule()
+
+        processor.process(lastRun = null)
+
+        assertEquals(1, transactionCount())
+    }
+
+    @Test
     fun noInterestTransactionForNonPositiveAverageBalance() = runTest {
         interestResult = InterestResult(BigDecimal.ZERO, BigDecimal.fromInt(-50), 30)
         val account = addDueInterestSchedule()

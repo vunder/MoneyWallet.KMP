@@ -18,6 +18,7 @@ object Migration37 {
                     if (pairs.any { p -> p.first == Account.INTEREST_TIERS_INFO }) continue
                     val rate = pairs.firstOrNull { p -> p.first == Account.INTEREST_RATE_INFO }
                         ?.second?.toDoubleOrNull() ?: continue
+                    // Fixed literal on purpose: migrations must not depend on live app code (InterestTiers JSON format)
                     updates += it.getLong(0) to
                         "$info&${Account.INTEREST_TIERS_INFO}=[{\"from\":0.0,\"rate\":$rate}]"
                 }

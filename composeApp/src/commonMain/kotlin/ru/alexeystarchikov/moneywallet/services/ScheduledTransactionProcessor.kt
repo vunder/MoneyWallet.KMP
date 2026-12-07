@@ -141,15 +141,18 @@ class ScheduledTransactionProcessor(
                 database.accountDao.get(scheduledTransaction.accountId) ?: Account.UNKNOWN
             // Interest payment
             val prevDate = scheduledTransaction.nextPayDate.date.minus(1, DateTimeUnit.MONTH)
+            val tiers = InterestTiers.from(account.additionalInfo)
             val result = calculateInterestUseCase(
                 scheduledTransaction.accountId,
-                InterestTiers.from(account.additionalInfo),
+                tiers,
                 prevDate,
                 scheduledTransaction.nextPayDate.date.plus(1, DateTimeUnit.DAY)
             )
-            val effectiveRate = result.effectiveRate
-            if (effectiveRate == null) {
-                // No positive balance -> nothing earned; move the schedule on without a transaction
+            val currency = database.currencyDao.getForAccount(scheduledTransaction.accountId)
+                ?: Currency.UNKNOWN
+            val interest = result.interest.roundBy(currency.digits)
+            if (interest <= BigDecimal.ZERO) {
+                // Nothing earned -> move the schedule on without a transaction
                 scheduledTransaction.skip(database, null)
                 scheduledTransaction.updateHistory(
                     database, null, emptyList(), emptyList(), ScheduleEditHistory.Skip, increaseTime = false
@@ -157,14 +160,14 @@ class ScheduledTransactionProcessor(
                 hadChanges = true
                 continue
             }
-            val interest = result.interest
-            val currency = database.currencyDao.getForAccount(scheduledTransaction.accountId)
-                ?: Currency.UNKNOWN
+            // Negative average balance has no meaningful effective rate -> show configured tier rates
+            val rateText = result.effectiveRate?.format(2)
+                ?: tiers.tiers.joinToString(" / ") { it.rate.format(2) }
             val scheduleToExecute = scheduledTransaction.copy(
-                amount = interest.roundBy(currency.digits),
+                amount = interest,
                 memo = getString(
                     Res.string.notifications_schedule_interest_memo,
-                    effectiveRate.format(2)
+                    rateText
                 )
             )
             val id = scheduleToExecute.execute(
