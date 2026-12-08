@@ -4,4 +4,4 @@ Projections show transactions like the transactions list, with running balance
 Import accepts Excel (.xlsx)
 Receivers report category filter counts split parts
 Warning on last payment of a recurring series
-Interest rate can be tiered by balance
+Deposit interest rate can have multiple tiers by balance
