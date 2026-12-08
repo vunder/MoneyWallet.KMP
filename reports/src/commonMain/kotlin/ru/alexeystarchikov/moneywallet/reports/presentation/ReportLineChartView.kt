@@ -283,7 +283,12 @@ fun ReportLineChartView(
                                             }
                                             ?.let { item ->
                                                 Text(
-                                                    text = "${(item as IPercentageChange).amountChangeText} (${item.percentageChangeText})",
+                                                    text = "${(item as IPercentageChange).amountChangeText} (${item.percentageChangeText})\n${
+                                                        dateFormat.format(
+                                                            item.Date
+                                                        )
+                                                    }",
+                                                    textAlign = TextAlign.Center,
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color =
                                                         if (item.isPositive)

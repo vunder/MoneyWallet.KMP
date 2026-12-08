@@ -179,7 +179,8 @@ fun ProfitAndLossBarChartView(
                             tooltip = {
                                 PlainTooltip {
                                     Text(
-                                        text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
+                                        text = "${amount2Text(BigDecimal.fromFloat(plotItem.y.end))}\n${plotItem.x}",
+                                        textAlign = TextAlign.Center,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }
@@ -204,7 +205,8 @@ fun ProfitAndLossBarChartView(
                             tooltip = {
                                 PlainTooltip {
                                     Text(
-                                        text = amount2Text(BigDecimal.fromFloat(plotItem.y.end)),
+                                        text = "${amount2Text(BigDecimal.fromFloat(plotItem.y.end))}\n${plotItem.x}",
+                                        textAlign = TextAlign.Center,
                                         style = MaterialTheme.typography.labelSmall
                                     )
                                 }

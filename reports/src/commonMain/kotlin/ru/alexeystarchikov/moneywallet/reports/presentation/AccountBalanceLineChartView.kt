@@ -248,7 +248,12 @@ fun AccountBalanceLineChartView(
                                             }?.let { item ->
                                                 Text(
                                                     modifier = Modifier.background(Color.Transparent),
-                                                    text = "${item.amountChangeText} (${item.percentageChangeText})",
+                                                    text = "${item.amountChangeText} (${item.percentageChangeText})\n${
+                                                        dateFormat.format(
+                                                            item.Date
+                                                        )
+                                                    }",
+                                                    textAlign = TextAlign.Center,
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color =
                                                         if (item.isPositive)
