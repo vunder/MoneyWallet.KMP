@@ -68,7 +68,7 @@ fun AccountBalanceLineChartView(
     if (list.isEmpty())
         return
 
-    val dateFormat = remember {
+    val dateFormat = remember(frequency) {
         when (frequency) {
             ReportFrequency.Day, ReportFrequency.Week -> {
                 if (list.first().Date.year == list.last().Date.year)
