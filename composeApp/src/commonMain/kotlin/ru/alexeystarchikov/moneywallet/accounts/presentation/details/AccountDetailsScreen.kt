@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -77,6 +78,7 @@ import ru.alexeystarchikov.moneywallet.transactions.domain.ActionOverSelection
 import ru.alexeystarchikov.moneywallet.transactions.presentation.FilteringToolbarButton
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedMoreMenu
 import ru.alexeystarchikov.moneywallet.transactions.presentation.SelectedToolbarIcons
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 @Composable
@@ -250,7 +252,8 @@ fun AccountDetailsScreen(
                                 singleLine = true,
                                 value = searchText,
                                 onValueChange = viewModel::setSearchPattern,
-                                modifier = Modifier.focusRequester(searchFocusRequester),
+                                modifier = Modifier.fillMaxWidth()
+                                    .focusRequester(searchFocusRequester),
                                 placeholder = {
                                     if (searchText.isEmpty())
                                         Icon(painterResource(Res.drawable.baseline_search_24), null)
@@ -347,7 +350,7 @@ fun AccountDetailsScreen(
             LaunchedEffect(Unit) {
                 snapshotFlow { transactionsListState.firstVisibleItemScrollOffset }
                     .onEach { fabVisibility = false }
-                    .debounce(500)
+                    .debounce(500.milliseconds)
                     .onEach { fabVisibility = true }
                     .collect {}
             }

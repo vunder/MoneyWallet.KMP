@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -206,7 +207,8 @@ fun TransactionsListScreen(
                                 singleLine = true,
                                 value = searchText,
                                 onValueChange = viewModel::setSearchPattern,
-                                modifier = Modifier.focusRequester(searchFocusRequester),
+                                modifier = Modifier.fillMaxWidth()
+                                    .focusRequester(searchFocusRequester),
                                 placeholder = {
                                     if (searchText.isEmpty())
                                         Icon(painterResource(Res.drawable.baseline_search_24), null)
