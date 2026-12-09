@@ -6,7 +6,9 @@ data class NextBackupRun(val delayMinutes: Int, val consecutiveFailures: Int, va
 
 object BackupRetryPolicy {
     const val RETRY_DELAY_MINUTES = 5
-    const val MAX_ATTEMPTS = 3
+    const val MAX_ATTEMPTS = 5
+    // longest delay a retry can get (before the last attempt); anything longer is a regular run
+    const val MAX_RETRY_DELAY_MINUTES = RETRY_DELAY_MINUTES * (MAX_ATTEMPTS - 1)
 
     fun next(outcome: BackupOutcome, consecutiveFailures: Int, periodDays: Int): NextBackupRun {
         val regular = NextBackupRun(periodDays * 24 * 60, 0, false)
@@ -16,7 +18,7 @@ object BackupRetryPolicy {
             BackupOutcome.Retry, BackupOutcome.Failed, BackupOutcome.Interrupted -> {
                 val failures = consecutiveFailures + 1
                 if (failures >= MAX_ATTEMPTS) regular.copy(gaveUp = true)
-                else NextBackupRun(RETRY_DELAY_MINUTES, failures, false)
+                else NextBackupRun(RETRY_DELAY_MINUTES * failures, failures, false)
             }
         }
     }

@@ -27,6 +27,8 @@ import ru.alexeystarchikov.moneywallet.application.JVMAppServices
 import ru.alexeystarchikov.moneywallet.application.JVMAppTracerConfigurator
 import ru.alexeystarchikov.moneywallet.application.JVMBackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.application.JVMBackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.application.JVMDatabaseBackupNotifier
+import ru.alexeystarchikov.moneywallet.domain.DatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.application.JVMCustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.application.JVMFileManager
 import ru.alexeystarchikov.moneywallet.application.JVMPermissionsController
@@ -274,21 +276,9 @@ actual val cloudBackupModule = module {
         )
     }
     factory<BackupBackgroundJob> {
-        JVMBackupBackgroundJob(
-            authenticator = get(named("GenericCloudStorageAuthenticator")),
-            wdb = get(),
-            database = get(),
-            preferencesToBackup = getAll(),
-            reportEnumerator = get(),
-            storageProvider = get(),
-            cloudStorageFactory = get(),
-            preferences = get(),
-            syncPreferences = get(),
-            timeService = get(),
-            fileManager = get(),
-            crashLogger = get()
-        )
+        JVMBackupBackgroundJob(processor = get())
     }
+    factory<DatabaseBackupNotifier> { JVMDatabaseBackupNotifier(get()) }
 }
 
 actual val networkModule = module {

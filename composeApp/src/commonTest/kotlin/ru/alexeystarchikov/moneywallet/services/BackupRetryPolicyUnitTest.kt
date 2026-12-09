@@ -23,7 +23,7 @@ class BackupRetryPolicyUnitTest {
 
     @Test
     fun interruptedAttemptRetriesInFiveMinutes() {
-        assertEquals(NextBackupRun(5, 2, false), BackupRetryPolicy.next(BackupOutcome.Interrupted, 1, period))
+        assertEquals(NextBackupRun(5, 1, false), BackupRetryPolicy.next(BackupOutcome.Interrupted, 0, period))
     }
 
     @Test
@@ -37,7 +37,14 @@ class BackupRetryPolicyUnitTest {
     }
 
     @Test
-    fun thirdConsecutiveFailureGivesUpUntilNextRegularBackup() {
-        assertEquals(NextBackupRun(7 * 24 * 60, 0, true), BackupRetryPolicy.next(BackupOutcome.Failed, 2, period))
+    fun retryDelayGrowsByFiveMinutesPerFailure() {
+        assertEquals(NextBackupRun(10, 2, false), BackupRetryPolicy.next(BackupOutcome.Failed, 1, period))
+        assertEquals(NextBackupRun(15, 3, false), BackupRetryPolicy.next(BackupOutcome.Failed, 2, period))
+        assertEquals(NextBackupRun(20, 4, false), BackupRetryPolicy.next(BackupOutcome.Failed, 3, period))
+    }
+
+    @Test
+    fun fifthConsecutiveFailureGivesUpUntilNextRegularBackup() {
+        assertEquals(NextBackupRun(7 * 24 * 60, 0, true), BackupRetryPolicy.next(BackupOutcome.Failed, 4, period))
     }
 }

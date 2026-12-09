@@ -87,7 +87,7 @@ func registerPeriodicDatabaseBackup() {
         }
         registerAppTracking()
         let minutesToNextRun = IOSBackgroundRunnersKt.runDatabaseBackup(periodic: true)
-        task.setTaskCompleted(success: minutesToNextRun > 5) // 5 = BackupRetryPolicy.RETRY_DELAY_MINUTES
+        task.setTaskCompleted(success: minutesToNextRun > 20) // 20 = BackupRetryPolicy.MAX_RETRY_DELAY_MINUTES
         submitPeriodicDatabaseBackup(minutes: Int(minutesToNextRun))
     }
     IOSBackupBackgroundJobKt.scheduleDatabaseBackupFunction = { (days: KotlinInt) in

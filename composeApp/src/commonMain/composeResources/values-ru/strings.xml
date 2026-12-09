@@ -682,6 +682,7 @@
     <string name="notifications_backup_error_sign_in_error">Ошибка входа в облачный сервис %1$s</string>
     <string name="notifications_backup_error_sign_in_request_error">Ошибка при отправке запроса на вход в облачное хранилище</string>
     <string name="notifications_backup_error_database_prepare">Ошибка при подготовке файла архива базы данных</string>
+    <string name="notifications_backup_cancelled">Архивация была отменена</string>
     <string name="notifications_backup_error_session_request_error">Ошибка при отправке запроса на инициализацию выгрузки файла</string>
     <string name="notifications_backup_error_send_part_request_error">Ошибка при отправке запроса на выгрузку файла</string>
     <string name="notifications_backup_done">Архивация успешно завершена</string>

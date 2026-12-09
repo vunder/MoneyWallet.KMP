@@ -681,6 +681,7 @@ Vložená hodnota %1$s se rovná "%2$s" zůstatku účtu %3$s.</string>
     <string name="notifications_backup_error_sign_in_error">Error while signing in to %1$s cloud storage</string>
     <string name="notifications_backup_error_sign_in_request_error">Error while sending sing-in request</string>
     <string name="notifications_backup_error_database_prepare">Error while preparing database backup file</string>
+    <string name="notifications_backup_cancelled">Záloha byla zrušena</string>
     <string name="notifications_backup_error_session_request_error">Error while sending initial upload request</string>
     <string name="notifications_backup_error_send_part_request_error">Error while sending file request</string>
     <string name="notifications_backup_done">Backup successfully complete</string>
