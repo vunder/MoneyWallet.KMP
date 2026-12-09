@@ -86,18 +86,7 @@ actual val platformModule = module {
     factoryOf(::IOSFileManager).bind<FileManager>()
     factory<BackupBackgroundJob> {
         IOSBackupBackgroundJob(
-            authenticator = get(named("GenericCloudStorageAuthenticator")),
-            wdb = get(),
-            database = get(),
-            preferencesToBackup = getAll(),
-            reportEnumerator = get(),
-            storageProvider = get(),
-            cloudStorageFactory = get(),
-            syncPreferences = get(),
-            timeService = get(),
-            fileManager = get(),
-            crashLogger = get(),
-            databasePreferences = get()
+            processor = get()
         )
     }
     factoryOf(::IOSBiometricSystemManager).bind<BiometricSystemManager>()
