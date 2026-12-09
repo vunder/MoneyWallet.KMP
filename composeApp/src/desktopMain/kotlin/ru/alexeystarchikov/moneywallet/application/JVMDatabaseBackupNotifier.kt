@@ -1,18 +1,26 @@
 package ru.alexeystarchikov.moneywallet.application
 
 import me.kosert.flowbus.GlobalBus
+import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.DatabaseBackupNotifier
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 
 // desktop has no system notifications here: progress as toasts, results as snackbars
-class JVMDatabaseBackupNotifier : DatabaseBackupNotifier {
+class JVMDatabaseBackupNotifier(
+    private val platform: Platform
+) : DatabaseBackupNotifier {
     override suspend fun init() {}
 
     override suspend fun update(title: String, text: String, p: Any) = toast(text)
 
-    override suspend fun progress(title: String, text: String, progress: Int, max: Int, p: Any) =
-        toast("$text ${(progress.coerceAtMost(max) * 100 / max.coerceAtLeast(1))}%")
+    override suspend fun progress(title: String, text: String, progress: Int, max: Int, p: Any) {
+        val progressText = platform.formatNumber(
+            (progress / max.toFloat() * 100.0).coerceAtMost(100.0),
+            2
+        ) + "%"
+        toast("$text $progressText")
+    }
 
     override fun genericError(title: String, text: String, subText: String) =
         snackbar(listOf(title, text, subText).filter { it.isNotBlank() }.joinToString("\n"))

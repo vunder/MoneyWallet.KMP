@@ -278,7 +278,7 @@ actual val cloudBackupModule = module {
     factory<BackupBackgroundJob> {
         JVMBackupBackgroundJob(processor = get())
     }
-    factory<DatabaseBackupNotifier> { JVMDatabaseBackupNotifier() }
+    factory<DatabaseBackupNotifier> { JVMDatabaseBackupNotifier(get()) }
 }
 
 actual val networkModule = module {
