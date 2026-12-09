@@ -114,7 +114,8 @@ actual val platformModule = module {
 
     singleOf(::IOSScheduledTransactionsNotifier).bind<ScheduledTransactionsNotifier>()
     singleOf(::IOSDatabaseMaintenanceNotifier).bind<DatabaseMaintenanceNotifier>()
-    singleOf(::IOSDatabaseBackupNotifier).bind<DatabaseBackupNotifier>()
+    // lambda, not factoryOf: Koin would try to inject the default quiet parameter
+    factory<DatabaseBackupNotifier> { IOSDatabaseBackupNotifier(get()) }
 
     singleOf(::ApplicationThemeDetectorImpl).bind<ApplicationThemeDetector>()
 
