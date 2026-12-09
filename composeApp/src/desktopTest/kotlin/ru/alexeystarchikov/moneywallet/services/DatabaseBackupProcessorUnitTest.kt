@@ -212,7 +212,28 @@ class DatabaseBackupProcessorUnitTest {
         assertEquals(BackupOutcome.Interrupted, process())
 
         verifySuspend { uploader.cancelUploadSession("https://upload/session") }
+        verifySuspend { notifier.genericError(any(), any(), any()) }
         assertFalse(SystemFileSystem.exists(backupFile))
+    }
+
+    @Test
+    fun `cancellation while creating upload session shows cancelled notification`() = runTest {
+        givenBackupFile(10)
+        everySuspend { uploader.createUploadSession(any(), any()) } throws CancellationException("expired")
+
+        process()
+
+        verifySuspend { notifier.genericError(any(), any(), any()) }
+    }
+
+    @Test
+    fun `cancellation before upload ends as interrupted with cancelled notification`() = runTest {
+        givenBackupFile(10)
+        everySuspend { uploader.createFolder(any()) } throws CancellationException("expired")
+
+        assertEquals(BackupOutcome.Interrupted, process())
+
+        verifySuspend { notifier.genericError(any(), any(), any()) }
     }
 
     @Test

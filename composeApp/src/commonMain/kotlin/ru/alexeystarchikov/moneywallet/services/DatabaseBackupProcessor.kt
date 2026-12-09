@@ -34,6 +34,9 @@ import moneywallet.composeapp.generated.resources.notifications_backup_preparing
 import moneywallet.composeapp.generated.resources.notifications_backup_quota_issue
 import moneywallet.composeapp.generated.resources.notifications_backup_sending_file
 import moneywallet.composeapp.generated.resources.notifications_backup_title
+import moneywallet.composeapp.generated.resources.notifications_backup_cancelled
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import ru.alexeystarchikov.moneywallet.CrashLogger
@@ -171,7 +174,7 @@ class DatabaseBackupProcessor(
             } catch (e: Throwable) {
                 SystemFileSystem.delete(Path(filePath))
                 if (e is CancellationException)
-                    notifier.cancel()
+                    cancelledNotification()
                 else
                     errorNotification(
                         Res.string.notifications_backup_error_session_request_error,
@@ -208,7 +211,7 @@ class DatabaseBackupProcessor(
                                 uploadSuccess = true
                             } catch (_: CancellationException) {
                                 SystemFileSystem.delete(Path(filePath))
-                                notifier.cancel()
+                                cancelledNotification()
                                 runBlocking(Dispatchers.IO + SupervisorJob()) {
                                     wrapper.cancelUploadSession(uploadSession.url)
                                     uploadUrl = ""
@@ -321,7 +324,7 @@ class DatabaseBackupProcessor(
                 }
                 when (exception) {
                     is CancellationException -> {
-                        notifier.cancel()
+                        cancelledNotification()
                     }
 
                     !is CancellationException -> {
@@ -375,6 +378,11 @@ class DatabaseBackupProcessor(
             ),
             getString(Res.string.notifications_backup_done)
         )
+    }
+
+    // the coroutine is already cancelled here, so getString must not be cancelled too
+    private suspend fun cancelledNotification() = withContext(NonCancellable) {
+        errorNotification(Res.string.notifications_backup_cancelled)
     }
 
     private suspend fun errorNotification(messageId: StringResource, additionalText: String = "") {
