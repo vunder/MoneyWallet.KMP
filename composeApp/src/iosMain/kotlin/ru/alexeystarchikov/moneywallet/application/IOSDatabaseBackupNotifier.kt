@@ -56,11 +56,11 @@ class IOSDatabaseBackupNotifier(
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
-            setSound(UNNotificationSound.defaultSound)
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
             setCategoryIdentifier(CANCEL_CATEGORY)
+            setUserInfo(silent)
         }
 
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
@@ -87,11 +87,11 @@ class IOSDatabaseBackupNotifier(
             setTitle(title)
             setBody(text)
             setSubtitle(progressText)
-            setSound(UNNotificationSound.defaultSound)
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
             setCategoryIdentifier(CANCEL_CATEGORY)
+            setUserInfo(silent)
         }
 
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
@@ -190,6 +190,7 @@ class IOSDatabaseBackupNotifier(
             if (subText.isNotBlank())
                 setSubtitle(subText)
             if (!quiet) setSound(UNNotificationSound.defaultSound)
+            if (quiet) setUserInfo(silent)
             setThreadIdentifier("database-backup")
             setInterruptionLevel(
                 if (quiet) UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive
@@ -240,6 +241,9 @@ class IOSDatabaseBackupNotifier(
     }
 
     companion object {
+        private val silent: Map<Any?, Any?> =
+            mapOf(ForegroundNotificationPresentation.KEY to ForegroundNotificationPresentation.SILENT)
+
         const val CANCEL_ACTION = "BACKUP_CANCEL_ACTION"
         const val CANCEL_CATEGORY = "BACKUP_CANCEL"
     }
