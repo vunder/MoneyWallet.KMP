@@ -133,6 +133,25 @@ class IOSDatabaseBackupNotifier(
             }
     }
 
+    // user-initiated: Notification Center only, no banner or sound
+    override fun cancelled(title: String, text: String) {
+        val content = UNMutableNotificationContent().apply {
+            setTitle(title)
+            setBody(text)
+            setThreadIdentifier("database-backup")
+            setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
+            setUserInfo(silent)
+        }
+
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
+        val request = UNNotificationRequest.requestWithIdentifier(notificationId, content, trigger)
+
+        UNUserNotificationCenter.currentNotificationCenter()
+            .addNotificationRequest(request) { error ->
+                Log.e("IOSDatabaseBackupNotifier", "notify cancelled: $error")
+            }
+    }
+
     override suspend fun quotaError(title: String, text: String) {
         lastError = text
         val content = UNMutableNotificationContent().apply {

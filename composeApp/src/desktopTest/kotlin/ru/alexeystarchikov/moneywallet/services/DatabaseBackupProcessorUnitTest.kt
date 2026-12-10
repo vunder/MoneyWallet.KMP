@@ -10,6 +10,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode.Companion.exactly
 import dev.mokkery.verify.VerifyMode.Companion.not
+import dev.mokkery.verify
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.flowOf
@@ -212,7 +213,7 @@ class DatabaseBackupProcessorUnitTest {
         assertEquals(BackupOutcome.Interrupted, process())
 
         verifySuspend { uploader.cancelUploadSession("https://upload/session") }
-        verifySuspend { notifier.genericError(any(), any(), any()) }
+        verify { notifier.cancelled(any(), any()) }
         assertFalse(SystemFileSystem.exists(backupFile))
     }
 
@@ -223,7 +224,7 @@ class DatabaseBackupProcessorUnitTest {
 
         process()
 
-        verifySuspend { notifier.genericError(any(), any(), any()) }
+        verify { notifier.cancelled(any(), any()) }
     }
 
     @Test
@@ -233,7 +234,7 @@ class DatabaseBackupProcessorUnitTest {
 
         assertEquals(BackupOutcome.Interrupted, process())
 
-        verifySuspend { notifier.genericError(any(), any(), any()) }
+        verify { notifier.cancelled(any(), any()) }
     }
 
     @Test
