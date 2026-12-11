@@ -56,11 +56,11 @@ class IOSDatabaseBackupNotifier(
         val content = UNMutableNotificationContent().apply {
             setTitle(title)
             setBody(text)
-            setSound(UNNotificationSound.defaultSound)
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
             setCategoryIdentifier(CANCEL_CATEGORY)
+            setUserInfo(silent)
         }
 
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
@@ -87,11 +87,11 @@ class IOSDatabaseBackupNotifier(
             setTitle(title)
             setBody(text)
             setSubtitle(progressText)
-            setSound(UNNotificationSound.defaultSound)
             setThreadIdentifier("database-backup")
             setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
 //            setLaunchImageName(R.drawable.ic_stat_tile)
             setCategoryIdentifier(CANCEL_CATEGORY)
+            setUserInfo(silent)
         }
 
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
@@ -130,6 +130,25 @@ class IOSDatabaseBackupNotifier(
         UNUserNotificationCenter.currentNotificationCenter()
             .addNotificationRequest(request) { error ->
                 Log.e("IOSDatabaseBackupNotifier", "notify genericError: $error")
+            }
+    }
+
+    // user-initiated: Notification Center only, no banner or sound
+    override fun cancelled(title: String, text: String) {
+        val content = UNMutableNotificationContent().apply {
+            setTitle(title)
+            setBody(text)
+            setThreadIdentifier("database-backup")
+            setInterruptionLevel(UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive)
+            setUserInfo(silent)
+        }
+
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(0.1, false)
+        val request = UNNotificationRequest.requestWithIdentifier(notificationId, content, trigger)
+
+        UNUserNotificationCenter.currentNotificationCenter()
+            .addNotificationRequest(request) { error ->
+                Log.e("IOSDatabaseBackupNotifier", "notify cancelled: $error")
             }
     }
 
@@ -190,6 +209,7 @@ class IOSDatabaseBackupNotifier(
             if (subText.isNotBlank())
                 setSubtitle(subText)
             if (!quiet) setSound(UNNotificationSound.defaultSound)
+            if (quiet) setUserInfo(silent)
             setThreadIdentifier("database-backup")
             setInterruptionLevel(
                 if (quiet) UNNotificationInterruptionLevel.UNNotificationInterruptionLevelPassive
@@ -240,6 +260,9 @@ class IOSDatabaseBackupNotifier(
     }
 
     companion object {
+        private val silent: Map<Any?, Any?> =
+            mapOf(ForegroundNotificationPresentation.KEY to ForegroundNotificationPresentation.SILENT)
+
         const val CANCEL_ACTION = "BACKUP_CANCEL_ACTION"
         const val CANCEL_CATEGORY = "BACKUP_CANCEL"
     }

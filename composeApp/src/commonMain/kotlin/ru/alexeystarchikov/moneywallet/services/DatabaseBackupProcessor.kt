@@ -382,7 +382,10 @@ class DatabaseBackupProcessor(
 
     // the coroutine is already cancelled here, so getString must not be cancelled too
     private suspend fun cancelledNotification() = withContext(NonCancellable) {
-        errorNotification(Res.string.notifications_backup_cancelled)
+        notifier.cancelled(
+            getString(Res.string.notifications_backup_title),
+            getString(Res.string.notifications_backup_cancelled)
+        )
     }
 
     private suspend fun errorNotification(messageId: StringResource, additionalText: String = "") {

@@ -24,20 +24,29 @@ class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDele
         return true
     }
 
-    // Received notification when app is in the foreground - forward to notification center
+    // Received notification when app is in the foreground: iOS hides it unless options are returned here
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
-        print("Showed notification with: \(notification.request.content.threadIdentifier)")
-        switch notification.request.content.threadIdentifier {
-            case "schedule": completionHandler(UNNotificationPresentationOptions.banner)
-            case "database-maintenance": completionHandler(UNNotificationPresentationOptions.banner)
-            case "database-backup": completionHandler(UNNotificationPresentationOptions.banner)
-            default: completionHandler(UNNotificationPresentationOptions.list)
-        }
+        let content = notification.request.content
+        print("Showed notification with: \(content.threadIdentifier)")
+        let presentation = ForegroundNotificationPresentation.shared.resolve(
+            threadIdentifier: content.threadIdentifier,
+            presentation: content.userInfo[ForegroundNotificationPresentation.shared.KEY] as? String
+        )
+        var options: UNNotificationPresentationOptions = []
+        if presentation.banner { options.insert(.banner) }
+        if presentation.list { options.insert(.list) }
+        if presentation.sound { options.insert(.sound) }
+        completionHandler(options)
     }
 
     // Handle notification action
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
         print("Received notification with: \(response.notification.request.content.threadIdentifier)")
+        if response.actionIdentifier == IOSDatabaseBackupNotifier.companion.CANCEL_ACTION {
+            IOSBackupBackgroundJobKt.cancelSingleDatabaseBackup()
+            completionHandler()
+            return
+        }
         guard let deepLink = response.notification.request.content.userInfo["deeplink"] as? String else {
             completionHandler()
             return
