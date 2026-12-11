@@ -6,11 +6,12 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.schedule_skip_ends_series_warning
+import org.jetbrains.compose.resources.getString
 
 @OptIn(ExperimentalTestApi::class)
 class ScheduleSkipDialogUITest {
-    private val warning = "Skipping will finish this series — no payments will remain."
-
     private fun show(endsSeries: Boolean) = runComposeUiTest {
         setContent {
             ScheduleSkipDialog(
@@ -25,6 +26,7 @@ class ScheduleSkipDialogUITest {
                 onDismiss = {}
             )
         }
+        val warning = getString(Res.string.schedule_skip_ends_series_warning)
         if (endsSeries) onNodeWithText(warning).assertIsDisplayed()
         else onNodeWithText(warning).assertDoesNotExist()
     }
