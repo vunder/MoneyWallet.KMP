@@ -27,7 +27,7 @@ import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-class DynamicsInCategoriesRunningTotalDbTest {
+class DynamicsInCategoriesReportCalculatorDbTest {
     private val database = MoneyWalletDatabase(
         MoneyWalletDatabaseInternal.createInstance(Room.inMemoryDatabaseBuilder<MoneyWalletDatabaseInternal>())
     )
@@ -71,55 +71,13 @@ class DynamicsInCategoriesRunningTotalDbTest {
         return sut.calculate {}.items.single() as DynamicsInCategoryChartItem
     }
 
-    private fun DynamicsInCategoryChartItem.totals() = runningTotal.data.map { it.Date.month.ordinal + 1 to it.Value.intValue(false) }
-
     @Test
-    fun runningTotalAccumulatesFromReportStartOnly() = runTest {
-        import(
-            "15.12.2025 10:00:00,ACC,-10,Shop,Food",
-            "10.01.2026 10:00:00,ACC,-30,Shop,Food",
-            "10.03.2026 10:00:00,ACC,-20,Shop,Food"
-        )
-        range(1, 4)
-        assertEquals(listOf(1 to -30, 2 to -30, 3 to -50), item("Food").totals())
-    }
-
-    @Test
-    fun barsKeepPerPeriodAmounts() = runTest {
+    fun eachPeriodHoldsItsOwnAmount() = runTest {
         import(
             "10.01.2026 10:00:00,ACC,-30,Shop,Food",
             "10.03.2026 10:00:00,ACC,-20,Shop,Food"
         )
         range(1, 4)
         assertEquals(listOf(-30, 0, -20), item("Food").months.map { it.Value.intValue(false) })
-    }
-
-    @Test
-    fun lineStartsAtFirstNonZeroPeriod() = runTest {
-        import("10.02.2026 10:00:00,ACC,-5,Shop,Fun")
-        range(1, 4)
-        assertEquals(listOf(2 to -5, 3 to -5), item("Fun").totals())
-    }
-
-    @Test
-    fun middleOfThreeEqualPointsIsDropped() = runTest {
-        import(
-            "10.01.2026 10:00:00,ACC,-30,Shop,Food",
-            "10.04.2026 10:00:00,ACC,-1,Shop,Food"
-        )
-        range(1, 5)
-        assertEquals(listOf(1 to -30, 3 to -30, 4 to -31), item("Food").totals())
-    }
-
-    @Test
-    fun splitLinesCountTowardsTheirCategory() = runTest {
-        import(
-            "10.01.2026 10:00:00,ACC,-30,Shop,Food",
-            ",,-10,,Food",
-            ",,-20,,Fun",
-            "10.02.2026 10:00:00,ACC,-4,Shop,Fun"
-        )
-        range(1, 3)
-        assertEquals(listOf(1 to -20, 2 to -24), item("Fun").totals())
     }
 }

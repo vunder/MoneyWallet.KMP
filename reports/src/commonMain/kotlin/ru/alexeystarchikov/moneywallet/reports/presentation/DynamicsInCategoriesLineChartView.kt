@@ -91,14 +91,14 @@ fun DynamicsInCategoriesLineChartView(
         }
     }
 
-    // Each category's running total line; categories with no amounts yet have no points.
-    val data = list.map { (it as DynamicsInCategoryChartItem).runningTotal }
-        .filter { it.data.isNotEmpty() }
+    // One line per category: the amount for each period, same values as the bar chart.
+    val data = list.map { it as DynamicsInCategoryChartItem }
+        .filter { it.months.isNotEmpty() }
     if (data.isEmpty())
         return
     val dates = data
-        .maxBy { it.data.size }
-        .data
+        .maxBy { it.months.size }
+        .months
         .map {
             it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
         }
@@ -117,8 +117,8 @@ fun DynamicsInCategoriesLineChartView(
     }
 
     // Plotted as positive values, like the bar chart.
-    val minValue = data.flatMap { it.data }.minOfOrNull { it.Value.abs() }?.toFloat() ?: 0f
-    val maxValue = data.flatMap { it.data }.maxOfOrNull { it.Value.abs() }?.toFloat() ?: 0f
+    val minValue = data.flatMap { it.months }.minOfOrNull { it.Value.abs() }?.toFloat() ?: 0f
+    val maxValue = data.flatMap { it.months }.maxOfOrNull { it.Value.abs() }?.toFloat() ?: 0f
     var max = maxValue + (maxValue - minValue) * 0.05f
     var min = (minValue - (maxValue - minValue) * 0.05f)
     if (min < 0 && max < 0) {
@@ -220,7 +220,7 @@ fun DynamicsInCategoriesLineChartView(
             ) {
                 data.forEachIndexed { index, account ->
                     LinePlot(
-                        data = account.data.map { item ->
+                        data = account.months.map { item ->
                             Point(
                                 item.Date.toInstant(TimeZone.currentSystemDefault())
                                     .toEpochMilliseconds(),
@@ -246,7 +246,7 @@ fun DynamicsInCategoriesLineChartView(
                                     ),
                                     tooltip = {
                                         PlainTooltip {
-                                            data[index].data.find { x ->
+                                            data[index].months.find { x ->
                                                 x.Date.toInstant(TimeZone.currentSystemDefault())
                                                     .toEpochMilliseconds() == it.x
                                             }?.let { item ->
@@ -276,7 +276,7 @@ fun DynamicsInCategoriesLineChartView(
                                         modifier = Modifier
                                             .padding(bottom = 30.dp),
                                         // Exact calculated value, not the plotted float.
-                                        text = data[index].data.find { x ->
+                                        text = data[index].months.find { x ->
                                             x.Date.toInstant(TimeZone.currentSystemDefault())
                                                 .toEpochMilliseconds() == it.x
                                         }?.ValueText ?: amount2Text(BigDecimal.fromFloat(it.y)),
