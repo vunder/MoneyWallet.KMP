@@ -2,8 +2,8 @@ package ru.alexeystarchikov.moneywallet.reports.application
 
 import dev.mokkery.mock
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
-import kotlin.test.Test
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 

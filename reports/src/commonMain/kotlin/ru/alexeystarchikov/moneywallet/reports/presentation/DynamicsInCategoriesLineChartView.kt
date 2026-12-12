@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
-import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -52,7 +51,10 @@ import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
 import kotlin.time.Instant
 
@@ -146,7 +148,7 @@ fun DynamicsInCategoriesLineChartView(
         minAbbreviation.length == 2 || maxAbbreviation.length == 2 -> decimalsInFormat = 1
     }
 
-    val colors = generateHueColorPalette(data.size.coerceAtLeast(1))// JOYFUL_COLORS
+    val colors = generateHueColorPalette(data.size.coerceAtLeast(1))
     val minimumEndXValue = dates.first() + 10
     Box(modifier = modifier) {
         ChartLayout(
@@ -164,7 +166,7 @@ fun DynamicsInCategoriesLineChartView(
                 modifier = Modifier.fillMaxSize(),
                 xAxisModel = rememberLongLinearAxisModel(
                     dates.first()..dates.last().coerceAtLeast(minimumEndXValue)
-                ),//remember(list) { CategoryAxisModel(dates) },
+                ),
                 yAxisModel = rememberFloatLinearAxisModel(
                     if (min == max)
                         min..(min + 1)
@@ -202,14 +204,6 @@ fun DynamicsInCategoriesLineChartView(
                     title = {},
                     style = rememberAxisStyle()
                 ),
-//            xAxisLabels = {
-//                dateFormat.format(
-//                    Instant.fromEpochMilliseconds(it)
-//                        .toLocalDateTime(TimeZone.currentSystemDefault())
-//                )
-//            },
-//            xAxisTitle = null,
-//            yAxisLabels = { HumanReadable.abbreviation(it) },
                 gestureConfig = GestureConfig(
                     panXEnabled = true,
                     panYEnabled = true,
@@ -218,9 +212,9 @@ fun DynamicsInCategoriesLineChartView(
                     independentZoomEnabled = true
                 )
             ) {
-                data.forEachIndexed { index, account ->
+                data.forEachIndexed { index, category ->
                     LinePlot(
-                        data = account.months.map { item ->
+                        data = category.months.map { item ->
                             Point(
                                 item.Date.toInstant(TimeZone.currentSystemDefault())
                                     .toEpochMilliseconds(),
@@ -264,9 +258,9 @@ fun DynamicsInCategoriesLineChartView(
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color =
                                                         if (item.isPositive)
-                                                            ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
+                                                            AmountPositiveColor
                                                         else
-                                                            ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
+                                                            AmountNegativeColor
                                                 )
                                             }
                                         }

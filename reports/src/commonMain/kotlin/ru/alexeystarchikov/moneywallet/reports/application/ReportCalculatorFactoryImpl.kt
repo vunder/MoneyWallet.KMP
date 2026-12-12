@@ -1,6 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
-import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -11,6 +10,7 @@ import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculator
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportCalculatorFactory
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportQueryConditionBuilderFactory
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
 
 class ReportCalculatorFactoryImpl(
     private val queryConditionBuilderFactory: ReportQueryConditionBuilderFactory,
