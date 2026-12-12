@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -162,7 +163,7 @@ class ReportCalculatorFactoryImpl(
                 pieView = false,
                 listView = true,
                 transactionsView = true,
-                barFirst = true
+                defaultView = ReportViewPresenter.BarChartView
             )
 
             ReportClassType.DailyExpenses -> AvailableViews(

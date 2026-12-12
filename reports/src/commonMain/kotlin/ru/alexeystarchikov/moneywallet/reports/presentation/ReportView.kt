@@ -49,7 +49,7 @@ fun ReportViewScreen(
     val reportType by viewModel.reportType.collectAsState(ReportClassType.None)
     var reportViewPresenter by rememberSaveable(availableViews) {
         val viewPresenter = when {
-            availableViews.barFirst && availableViews.barView -> ReportViewPresenter.BarChartView
+            availableViews.isAvailable(availableViews.defaultView) -> availableViews.defaultView
             availableViews.lineView -> ReportViewPresenter.LineChartView
             availableViews.barView -> ReportViewPresenter.BarChartView
             availableViews.pieView -> ReportViewPresenter.PieChartView

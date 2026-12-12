@@ -6,5 +6,12 @@ data class AvailableViews(
     val pieView: Boolean,
     val listView: Boolean,
     val transactionsView: Boolean,
-    val barFirst: Boolean = false
-)
+    val defaultView: ReportViewPresenter = ReportViewPresenter.LineChartView
+) {
+    fun isAvailable(view: ReportViewPresenter): Boolean = when (view) {
+        ReportViewPresenter.LineChartView -> lineView
+        ReportViewPresenter.BarChartView -> barView
+        ReportViewPresenter.PieChartView -> pieView
+        ReportViewPresenter.ListItemsView -> listView
+    }
+}

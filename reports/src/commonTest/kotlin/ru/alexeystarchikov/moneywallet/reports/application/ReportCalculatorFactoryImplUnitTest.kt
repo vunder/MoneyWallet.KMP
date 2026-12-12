@@ -3,6 +3,8 @@ package ru.alexeystarchikov.moneywallet.reports.application
 import dev.mokkery.mock
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import kotlin.test.Test
+import ru.alexeystarchikov.moneywallet.reports.domain.ReportViewPresenter
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 class ReportCalculatorFactoryImplUnitTest {
@@ -13,6 +15,6 @@ class ReportCalculatorFactoryImplUnitTest {
         val views = sut.getAvailableViews(ReportClassType.DynamicsInCategories)
         assertTrue(views.lineView, "line view available")
         assertTrue(views.barView, "bar view available")
-        assertTrue(views.barFirst, "bars open by default")
+        assertEquals(ReportViewPresenter.BarChartView, views.defaultView, "bars open by default")
     }
 }
