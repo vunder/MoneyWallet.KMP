@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
+import kotlin.math.abs
 import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -116,18 +117,13 @@ fun DynamicsInCategoriesLineChartView(
         dates.add(dates.size, dates.last() + averageDifference)
     }
 
-    val minValue = data.flatMap { it.data }.minOfOrNull { it.Value }?.toFloat() ?: 0f
-    val maxValue = data.flatMap { it.data }.maxOfOrNull { it.Value }?.toFloat() ?: 0f
-    var max = maxValue + (maxValue - minValue) * 0.05f
-    var min = (minValue - (maxValue - minValue) * 0.05f)
-    if (min < 0 && max < 0) {
-        max = 0f
-    } else {
-        min = min.coerceAtLeast(0f)
-    }
+    val yRange = lineChartYRange(data.flatMap { it.data }.map { it.Value.toFloat() })
+    val min = yRange.start
+    val max = yRange.endInclusive
     var decimalsInFormat = 0
-    val minAbbreviation = HumanReadable.abbreviation(min)
-    val maxAbbreviation = HumanReadable.abbreviation(max)
+    // Compare magnitudes: a minus sign must not count towards the abbreviation length.
+    val minAbbreviation = HumanReadable.abbreviation(abs(min))
+    val maxAbbreviation = HumanReadable.abbreviation(abs(max))
     val delta = (max - min) / list.size
     when {
         minAbbreviation.length == maxAbbreviation.length && minAbbreviation != maxAbbreviation -> {
