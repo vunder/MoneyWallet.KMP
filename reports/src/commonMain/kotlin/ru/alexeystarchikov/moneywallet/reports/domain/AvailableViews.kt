@@ -5,5 +5,6 @@ data class AvailableViews(
     val barView: Boolean,
     val pieView: Boolean,
     val listView: Boolean,
-    val transactionsView: Boolean
+    val transactionsView: Boolean,
+    val barFirst: Boolean = false
 )

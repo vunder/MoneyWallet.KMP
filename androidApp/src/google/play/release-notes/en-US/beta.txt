@@ -5,3 +5,4 @@ Import accepts Excel (.xlsx)
 Receivers report category filter counts split parts
 Warning on last payment of a recurring series
 Deposit interest rate can have multiple tiers by balance
+Dynamics in categories: line view with running totals

@@ -5,3 +5,4 @@ Import přijímá Excel (.xlsx)
 Přehled příjemců s filtrem kategorií počítá části rozdělených transakcí
 Upozornění na poslední platbu série
 Úroková sazba vkladu může mít více pásem podle výše zůstatku
+Dynamika v kategoriích: čárový graf s průběžným součtem

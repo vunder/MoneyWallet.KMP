@@ -157,11 +157,12 @@ class ReportCalculatorFactoryImpl(
             )
 
             ReportClassType.DynamicsInCategories -> AvailableViews(
-                lineView = false,
+                lineView = true,
                 barView = true,
                 pieView = false,
                 listView = true,
-                transactionsView = true
+                transactionsView = true,
+                barFirst = true
             )
 
             ReportClassType.DailyExpenses -> AvailableViews(

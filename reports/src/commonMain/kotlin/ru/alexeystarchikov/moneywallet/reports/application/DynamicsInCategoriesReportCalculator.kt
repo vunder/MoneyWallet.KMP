@@ -1,5 +1,9 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.models.Currency
+import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
+import ru.alexeystarchikov.moneywallet.reports.models.AccountItem
 import androidx.room3.RoomRawQuery
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
@@ -118,6 +122,7 @@ class DynamicsInCategoriesReportCalculator(
             var calendar = dates[0]
             val chartItem = DynamicsInCategoryChartItem(id = categoryId, title = categoryName)
             var itemStartDate = dates[0]
+            var runningTotal = BigDecimal.ZERO
             while (itemStartDate < dates[1]) {
                 calendar = increaseDate(calendar.date, getFrequency()).atTime(0, 0)
                 val itemEndDate = calendar
@@ -169,6 +174,17 @@ class DynamicsInCategoriesReportCalculator(
                     id = categoryId
                 )
                 chartItem.months.add(item)
+                if (itemStartDate >= reportFirstDate) {
+                    runningTotal += sum
+                    addRunningTotalPoint(
+                        chartItem.runningTotal,
+                        itemStartDate,
+                        sdf.format(itemStartDate),
+                        runningTotal,
+                        currency,
+                        preserveDecimals
+                    )
+                }
                 itemStartDate = itemEndDate
                 val dateProgress =
                     (1 - itemEndDate.date.daysUntil(dates[1].date) / totalDate).coerceAtMost(1f)
@@ -224,5 +240,37 @@ class DynamicsInCategoriesReportCalculator(
                 add(DateTypeConverter.toString(endDate))
             }
         )
+    }
+    private fun addRunningTotalPoint(
+        line: AccountChartItem,
+        date: LocalDateTime,
+        title: String,
+        total: BigDecimal,
+        currency: Currency,
+        preserveDecimals: Boolean
+    ) {
+        val data = line.data
+        if (data.isEmpty() && total.isZero()) return
+        val previous = data.lastOrNull()?.Value
+        val change = when {
+            previous == null -> AmountChange.full(total)
+            previous.isZero() -> AmountChange.full(total.subtract(previous))
+            else -> AmountChange.from(total.subtract(previous), previous)
+        }
+        val signText = if (change.isPositive) "+" else "-"
+        data.add(
+            AccountItem(
+                date = date,
+                title = title,
+                value = total,
+                valueText = total.formatWith(platform, currency, preserveDecimals),
+                percentageChangeText = if (change.isZero) "" else signText + change.percentage.toDouble().format(2) + "%",
+                amountChangeText = if (change.isZero) "" else signText + change.value.formatWith(platform, currency, preserveDecimals),
+                isPositive = change.isPositive
+            )
+        )
+        val n = data.size
+        if (n >= 3 && data[n - 3].Value.compareTo(data[n - 2].Value) == 0 && data[n - 2].Value.compareTo(data[n - 1].Value) == 0)
+            data.removeAt(n - 2)
     }
 }
