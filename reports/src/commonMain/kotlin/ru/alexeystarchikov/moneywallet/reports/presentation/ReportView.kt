@@ -48,15 +48,7 @@ fun ReportViewScreen(
     val availableViews by viewModel.availableViews.collectAsState()
     val reportType by viewModel.reportType.collectAsState(ReportClassType.None)
     var reportViewPresenter by rememberSaveable(availableViews) {
-        val viewPresenter = when {
-            availableViews.isAvailable(availableViews.defaultView) -> availableViews.defaultView
-            availableViews.lineView -> ReportViewPresenter.LineChartView
-            availableViews.barView -> ReportViewPresenter.BarChartView
-            availableViews.pieView -> ReportViewPresenter.PieChartView
-            availableViews.lineView -> ReportViewPresenter.ListItemsView
-            else -> ReportViewPresenter.LineChartView
-        }
-        mutableStateOf(viewPresenter)
+        mutableStateOf(availableViews.initialView)
     }
 
     Scaffold(
@@ -64,7 +56,7 @@ fun ReportViewScreen(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
             NavigationBar {
-                if (availableViews.lineView)
+                if (ReportViewPresenter.LineChartView in availableViews.views)
                     NavigationBarItem(
                         icon = {
                             Icon(
@@ -76,7 +68,7 @@ fun ReportViewScreen(
                         selected = reportViewPresenter == ReportViewPresenter.LineChartView,
                         onClick = { reportViewPresenter = ReportViewPresenter.LineChartView }
                     )
-                if (availableViews.barView)
+                if (ReportViewPresenter.BarChartView in availableViews.views)
                     NavigationBarItem(
                         icon = {
                             Icon(
@@ -88,7 +80,7 @@ fun ReportViewScreen(
                         selected = reportViewPresenter == ReportViewPresenter.BarChartView,
                         onClick = { reportViewPresenter = ReportViewPresenter.BarChartView }
                     )
-                if (availableViews.pieView)
+                if (ReportViewPresenter.PieChartView in availableViews.views)
                     NavigationBarItem(
                         icon = {
                             Icon(
@@ -100,7 +92,7 @@ fun ReportViewScreen(
                         selected = reportViewPresenter == ReportViewPresenter.PieChartView,
                         onClick = { reportViewPresenter = ReportViewPresenter.PieChartView }
                     )
-                if (availableViews.listView)
+                if (ReportViewPresenter.ListItemsView in availableViews.views)
                     NavigationBarItem(
                         icon = {
                             Icon(

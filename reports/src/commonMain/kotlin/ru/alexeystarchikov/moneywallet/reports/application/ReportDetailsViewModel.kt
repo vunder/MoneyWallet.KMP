@@ -129,10 +129,7 @@ class ReportDetailsViewModel(
             viewModelScope,
             SharingStarted.Lazily,
             AvailableViews(
-                lineView = false,
-                barView = false,
-                pieView = false,
-                listView = false,
+                views = emptySet(),
                 transactionsView = false
             )
         )

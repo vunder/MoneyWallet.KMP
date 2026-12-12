@@ -110,83 +110,53 @@ class ReportCalculatorFactoryImpl(
     override fun getAvailableViews(reportClassType: ReportClassType): AvailableViews =
         when (reportClassType) {
             ReportClassType.NetWorth -> AvailableViews(
-                lineView = true,
-                barView = false,
-                pieView = false,
-                listView = true,
+                views = setOf(ReportViewPresenter.LineChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true
             )
 
             ReportClassType.AccountBalance -> AvailableViews(
-                lineView = true,
-                barView = false,
-                pieView = false,
-                listView = false,
+                views = setOf(ReportViewPresenter.LineChartView),
                 transactionsView = false
             )
 
             ReportClassType.ProfitAndLoss -> AvailableViews(
-                lineView = false,
-                barView = true,
-                pieView = false,
-                listView = true,
+                views = setOf(ReportViewPresenter.BarChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true
             )
 
             ReportClassType.Projects -> AvailableViews(
-                lineView = false,
-                barView = false,
-                pieView = true,
-                listView = true,
+                views = setOf(ReportViewPresenter.PieChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true
             )
 
             ReportClassType.IncomeCategory -> AvailableViews(
-                lineView = false,
-                barView = false,
-                pieView = true,
-                listView = true,
+                views = setOf(ReportViewPresenter.PieChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true
             )
 
             ReportClassType.ExpenseCategory -> AvailableViews(
-                lineView = false,
-                barView = false,
-                pieView = true,
-                listView = true,
+                views = setOf(ReportViewPresenter.PieChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true
             )
 
             ReportClassType.DynamicsInCategories -> AvailableViews(
-                lineView = true,
-                barView = true,
-                pieView = false,
-                listView = true,
+                views = setOf(ReportViewPresenter.LineChartView, ReportViewPresenter.BarChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true,
                 defaultView = ReportViewPresenter.BarChartView
             )
 
             ReportClassType.DailyExpenses -> AvailableViews(
-                lineView = true,
-                barView = false,
-                pieView = false,
-                listView = true,
+                views = setOf(ReportViewPresenter.LineChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true
             )
 
             ReportClassType.Receivers -> AvailableViews(
-                lineView = false,
-                barView = false,
-                pieView = true,
-                listView = true,
+                views = setOf(ReportViewPresenter.PieChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true
             )
 
             ReportClassType.Tags -> AvailableViews(
-                lineView = false,
-                barView = false,
-                pieView = true,
-                listView = true,
+                views = setOf(ReportViewPresenter.PieChartView, ReportViewPresenter.ListItemsView),
                 transactionsView = true
             )
 
@@ -197,10 +167,7 @@ class ReportCalculatorFactoryImpl(
                     mutableMapOf("type" to reportClassType.name)
                 )
                 AvailableViews(
-                    lineView = false,
-                    barView = false,
-                    pieView = false,
-                    listView = false,
+                    views = emptySet(),
                     transactionsView = false
                 )
             }

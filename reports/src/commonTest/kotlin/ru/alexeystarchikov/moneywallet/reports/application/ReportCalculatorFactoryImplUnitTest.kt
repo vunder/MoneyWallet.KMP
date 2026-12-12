@@ -13,8 +13,8 @@ class ReportCalculatorFactoryImplUnitTest {
     @Test
     fun dynamicsInCategoriesOffersLineViewButOpensOnBars() {
         val views = sut.getAvailableViews(ReportClassType.DynamicsInCategories)
-        assertTrue(views.lineView, "line view available")
-        assertTrue(views.barView, "bar view available")
-        assertEquals(ReportViewPresenter.BarChartView, views.defaultView, "bars open by default")
+        assertTrue(ReportViewPresenter.LineChartView in views.views, "line view available")
+        assertTrue(ReportViewPresenter.BarChartView in views.views, "bar view available")
+        assertEquals(ReportViewPresenter.BarChartView, views.initialView, "bars open by default")
     }
 }
