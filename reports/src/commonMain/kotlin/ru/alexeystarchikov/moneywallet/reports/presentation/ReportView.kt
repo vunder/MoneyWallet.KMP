@@ -1,8 +1,5 @@
 package ru.alexeystarchikov.moneywallet.reports.presentation
 
-import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
-import ru.alexeystarchikov.moneywallet.reports.models.DynamicsInCategoryChartItem
-import ru.alexeystarchikov.moneywallet.toImmutableList
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -151,19 +148,19 @@ fun ReportViewScreen(
                             )
                         }
                     }
-                    if (reportType == ReportClassType.AccountBalance || reportType == ReportClassType.DynamicsInCategories) {
-                        val lines = remember(chartItems, reportType) {
-                            if (reportType == ReportClassType.DynamicsInCategories)
-                                chartItems.map { (it as DynamicsInCategoryChartItem).runningTotal }
-                                    .filter { it.data.isNotEmpty() }
-                                    .toImmutableList<ChartItem>()
-                            else
-                                chartItems
-                        }
-                        if (lines.isNotEmpty()) AccountBalanceLineChartView(
+                    if (reportType == ReportClassType.AccountBalance) {
+                        AccountBalanceLineChartView(
                             modifier = viewModifier,
                             frequency = frequency,
-                            list = lines,
+                            list = chartItems,
+                            amount2Text = amountFormatFunction,
+                            onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
+                        )
+                    } else if (reportType == ReportClassType.DynamicsInCategories) {
+                        DynamicsInCategoriesLineChartView(
+                            modifier = viewModifier,
+                            frequency = frequency,
+                            list = chartItems,
                             amount2Text = amountFormatFunction,
                             onExpandLeft = { viewModel.expandLeftBorder(); Unit }.takeIf { canExpandLeft }
                         )
