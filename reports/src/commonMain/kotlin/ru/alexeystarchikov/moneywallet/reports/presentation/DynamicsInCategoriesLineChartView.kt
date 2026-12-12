@@ -232,7 +232,11 @@ fun DynamicsInCategoriesLineChartView(
                             strokeWidth = 3.dp,
                             pathEffect = PathEffect.cornerPathEffect(30f)
                         ),
-                        symbol = {
+                        symbol = { point ->
+                            val periodItem = data[index].months.find { x ->
+                                x.Date.toInstant(TimeZone.currentSystemDefault())
+                                    .toEpochMilliseconds() == point.x
+                            }
                             Box(Modifier.drawBehind {
                                 drawCircle(
                                     color = colors[index % colors.size],
@@ -246,10 +250,7 @@ fun DynamicsInCategoriesLineChartView(
                                     ),
                                     tooltip = {
                                         PlainTooltip {
-                                            data[index].months.find { x ->
-                                                x.Date.toInstant(TimeZone.currentSystemDefault())
-                                                    .toEpochMilliseconds() == it.x
-                                            }?.let { item ->
+                                            periodItem?.let { item ->
                                                 Text(
                                                     modifier = Modifier.background(Color.Transparent),
                                                     text = listOfNotNull(
@@ -276,10 +277,7 @@ fun DynamicsInCategoriesLineChartView(
                                         modifier = Modifier
                                             .padding(bottom = 30.dp),
                                         // Exact calculated value, not the plotted float.
-                                        text = data[index].months.find { x ->
-                                            x.Date.toInstant(TimeZone.currentSystemDefault())
-                                                .toEpochMilliseconds() == it.x
-                                        }?.ValueText ?: amount2Text(BigDecimal.fromFloat(it.y)),
+                                        text = periodItem?.ValueText ?: amount2Text(BigDecimal.fromFloat(point.y)),
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                 }
