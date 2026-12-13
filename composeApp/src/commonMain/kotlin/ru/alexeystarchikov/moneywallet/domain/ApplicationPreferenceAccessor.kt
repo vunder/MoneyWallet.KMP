@@ -14,8 +14,6 @@ interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     val useDynamicColorFlow: Flow<Boolean>
     suspend fun setLanguage(value: String?)
     val languageFlow: Flow<String>
-    suspend fun setYearlyDashboardValues(value: Boolean)
-    val yearlyDashboardValuesFlow: Flow<Boolean>
     suspend fun setYearlyDashboardValuesMonth(value: Int)
     val yearlyDashboardValuesMonthFlow: Flow<Int>
     suspend fun setDashboardPeriod(value: DashboardPeriod)

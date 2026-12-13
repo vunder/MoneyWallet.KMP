@@ -108,7 +108,6 @@ class DashboardScreenUITest {
             every { preserveDecimalsFlow } returns flowOf(false)
         }
         val appPrefsMock = mock<ApplicationPreferenceAccessor>(MockMode.autofill) {
-            every { yearlyDashboardValuesFlow } returns flowOf(false)
             every { dashboardPeriodFlow } returns flowOf(DashboardPeriod.MONTH)
             // used in DashboardViewModel.init combine and updateValues(); autofill returns null for Flow<Int>
             every { yearlyDashboardValuesMonthFlow } returns flowOf(1)

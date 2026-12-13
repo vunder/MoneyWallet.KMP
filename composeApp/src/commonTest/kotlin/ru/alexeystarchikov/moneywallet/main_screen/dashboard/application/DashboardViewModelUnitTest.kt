@@ -66,7 +66,6 @@ class DashboardViewModelUnitTest {
 
     private lateinit var mainCurrencyFlow: MutableStateFlow<Currency>
     private lateinit var accountsFlow: MutableStateFlow<List<Account>>
-    private lateinit var yearlyDashboardFlow: MutableStateFlow<Boolean>
     private lateinit var yearlyDashboardMonthFlow: MutableStateFlow<Int>
     private lateinit var dashboardDataFlow: MutableStateFlow<DashboardValues?>
     private lateinit var preserveDecimalsFlow: MutableStateFlow<Boolean>
@@ -106,7 +105,6 @@ class DashboardViewModelUnitTest {
 
         mainCurrencyFlow = MutableStateFlow(Currency.UNKNOWN)
         accountsFlow = MutableStateFlow(emptyList())
-        yearlyDashboardFlow = MutableStateFlow(false)
         yearlyDashboardMonthFlow = MutableStateFlow(0)
         dashboardDataFlow = MutableStateFlow(null)
         preserveDecimalsFlow = MutableStateFlow(true)
@@ -125,7 +123,6 @@ class DashboardViewModelUnitTest {
         every { databaseMock.accountRepo } returns AccountRepository(accountDaoMock)
         every { currencyRepoMock.mainCurrency } returns mainCurrencyFlow
         every { accountDaoMock.all } returns accountsFlow
-        every { appPreferencesMock.yearlyDashboardValuesFlow } returns yearlyDashboardFlow
         every { appPreferencesMock.yearlyDashboardValuesMonthFlow } returns yearlyDashboardMonthFlow
         every { dashboardStorageMock.data } returns dashboardDataFlow
         every { appPreferencesMock.dashboardPeriodFlow } returns dashboardPeriodFlow
@@ -192,13 +189,6 @@ class DashboardViewModelUnitTest {
     fun `noAccountsFlow emits false when accounts exist`() = runTest {
         accountsFlow.value = listOf(Account())
         assertEquals(false, sut.noAccountsFlow.first())
-    }
-
-    // --- totalValues default state ---
-
-    @Test
-    fun `totalValues initial value has showAnnualValue false before any emission`() {
-        assertFalse(sut.totalValues.value.showAnnualValue)
     }
 
     // --- triggerDate ---
@@ -289,21 +279,6 @@ class DashboardViewModelUnitTest {
         advanceUntilIdle()
         assertEquals("01 Jul", sut.totalValues.value.dailyTitle)
         assertEquals("Jul 2024", sut.totalValues.value.monthTitle)
-    }
-
-    // --- showAnnualValue ---
-
-    @Test
-    fun `totalValues showAnnualValue is true when preference is true`() = runTest {
-        yearlyDashboardFlow.value = true
-        activateFlow()
-        assertTrue(sut.totalValues.value.showAnnualValue)
-    }
-
-    @Test
-    fun `totalValues showAnnualValue is false when preference is false`() = runTest {
-        activateFlow()
-        assertFalse(sut.totalValues.value.showAnnualValue)
     }
 
     // --- animation init flag ---

@@ -91,9 +91,8 @@ class DashboardViewModel(
             .onEach { GlobalBus.post(SqlTableNotification("ScheduledTransaction")) } // Forcing ScheduledTransaction sql notification to force scheduled transactions update within ScheduledTransactionsViewModel
 
     // Re-derive titles on day change too (raw saved-state flow: avoids re-posting _currentDate's side effect)
-    private val _initialDashboardState = appPreferenceAccessor.yearlyDashboardValuesFlow
-        .combine(savedStateHandle.getStateFlow("Date", "")) { showAnnual, _ -> showAnnual }
-        .map { _valuesState.value.copy(showAnnualValue = it) }
+    private val _initialDashboardState = savedStateHandle.getStateFlow("Date", "")
+        .map { _valuesState.value }
         .map { state ->
             val today = timeService.getLocalDate()
             val dailyText = dailyFormat.format(today)
@@ -170,7 +169,7 @@ class DashboardViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            DashboardValuesState.Empty.copy(showAnnualValue = false)
+            DashboardValuesState.Empty
         )
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }

@@ -45,9 +45,6 @@ class ApplicationPreferenceAccessorImpl(
                 else
                     null
             },
-            data[SHOW_YEARLY_VALUES_ON_DASHBOARD]?.let {
-                Option("application.yearlyvaluesondashboard", it.toString())
-            },
             data[YEARLY_VALUES_ON_DASHBOARD_MONTH]?.let {
                 Option("application.yearlyvaluesondashboardmonth", it.toString())
             },
@@ -98,11 +95,8 @@ class ApplicationPreferenceAccessorImpl(
                 ?: run {
                     data -= APP_LANGUAGE
                 }
-            options.firstOrNull { it.name == "application.yearlyvaluesondashboard" && !it.value.isNullOrBlank() }
-                ?.let {
-                    data[SHOW_YEARLY_VALUES_ON_DASHBOARD] = it.value.toBoolean()
-                }
-                ?: run { data.safeDelete(SHOW_YEARLY_VALUES_ON_DASHBOARD) }
+            // Obsolete "yearly values on dashboard" toggle: Year is now a Dashboard period; old backups ignored
+            data.safeDelete(SHOW_YEARLY_VALUES_ON_DASHBOARD)
             options.firstOrNull { it.name == "application.yearlyvaluesondashboardmonth" && !it.value.isNullOrBlank() }
                 ?.let { data[YEARLY_VALUES_ON_DASHBOARD_MONTH] = it.value!!.toInt() }
                 ?: run { data.safeDelete(YEARLY_VALUES_ON_DASHBOARD_MONTH) }
@@ -182,13 +176,6 @@ class ApplicationPreferenceAccessorImpl(
             _preferences.edit { p -> p -= APP_LANGUAGE }
             emit("System")
         }
-
-    override suspend fun setYearlyDashboardValues(value: Boolean) {
-        _preferences.edit { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] = value }
-    }
-
-    override val yearlyDashboardValuesFlow: Flow<Boolean> = _preferences.data
-        .map { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] ?: false }
 
     override suspend fun setDashboardPeriod(value: DashboardPeriod) {
         _preferences.edit { it[DASHBOARD_PERIOD] = value.name }
