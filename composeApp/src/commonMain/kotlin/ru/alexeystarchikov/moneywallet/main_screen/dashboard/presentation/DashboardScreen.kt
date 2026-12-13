@@ -51,6 +51,7 @@ fun DashboardScreen(
     val period by dashboardViewModel.period.collectAsStateWithLifecycle()
     val accounts by dashboardViewModel.accounts.collectAsStateWithLifecycle()
     val recentOperations by dashboardViewModel.recentOperations.collectAsStateWithLifecycle()
+    val categoriesPie by dashboardViewModel.categoriesPie.collectAsStateWithLifecycle()
 
     DashboardContent(
         valuesState = dashboardValues,
@@ -71,6 +72,7 @@ fun DashboardScreen(
         accounts = accounts,
         recentOperations = recentOperations,
         onOperationClick = onOperationClick,
+        categoriesPie = categoriesPie,
         onAccountClick = onAccountClick,
         onAllAccounts = onAllAccounts
     )

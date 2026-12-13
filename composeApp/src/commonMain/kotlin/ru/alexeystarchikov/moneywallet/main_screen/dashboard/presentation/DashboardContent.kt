@@ -1,102 +1,103 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.OutlinedCard
-import androidx.compose.material3.CardDefaults
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
-import androidx.compose.runtime.key
-import androidx.compose.ui.Alignment
-import org.jetbrains.compose.resources.StringResource
-import moneywallet.composeapp.generated.resources.title_accounts
-import moneywallet.composeapp.generated.resources.dashboard_widget_chart
-import moneywallet.composeapp.generated.resources.dashboard_widget_categories
-import moneywallet.composeapp.generated.resources.dashboard_widget_recent_operations
-import moneywallet.composeapp.generated.resources.dashboard_widget_placeholder
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardWidget
-import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_add_24
 import moneywallet.composeapp.generated.resources.baseline_chevron_right_24
 import moneywallet.composeapp.generated.resources.baseline_edit_24
 import moneywallet.composeapp.generated.resources.baseline_play_arrow_24
 import moneywallet.composeapp.generated.resources.baseline_skip_next_24
+import moneywallet.composeapp.generated.resources.dashboard_all_count
+import moneywallet.composeapp.generated.resources.dashboard_categories_other
+import moneywallet.composeapp.generated.resources.dashboard_categories_total
+import moneywallet.composeapp.generated.resources.dashboard_widget_categories
+import moneywallet.composeapp.generated.resources.dashboard_widget_chart
+import moneywallet.composeapp.generated.resources.dashboard_widget_placeholder
+import moneywallet.composeapp.generated.resources.dashboard_widget_recent_operations
 import moneywallet.composeapp.generated.resources.schedule_edit_and_execute
 import moneywallet.composeapp.generated.resources.schedule_execute
 import moneywallet.composeapp.generated.resources.schedule_postpone
 import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_message
 import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_title
 import moneywallet.composeapp.generated.resources.schedule_skip
+import moneywallet.composeapp.generated.resources.title_accounts
 import moneywallet.composeapp.generated.resources.title_budgets
 import moneywallet.composeapp.generated.resources.title_schedule
-import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.TextButton
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import moneywallet.composeapp.generated.resources.dashboard_all_count
+import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
+import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
-import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
-import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
-import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardWidget
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
+import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,6 +121,7 @@ fun DashboardContent(
     accounts: DashboardAccountsUiState = DashboardAccountsUiState.Empty,
     recentOperations: ImmutableList<DashboardOperationUiModel> = persistentListOf(),
     onOperationClick: (Uuid) -> Unit = {},
+    categoriesPie: CategoriesPieUiState = CategoriesPieUiState.Empty,
     onAccountClick: (Uuid) -> Unit = {},
     onAllAccounts: () -> Unit = {}
 ) {
@@ -306,7 +308,7 @@ fun DashboardContent(
                                 )
                                 DashboardWidget.BUDGETS -> BudgetsWidget(budgets = budgets, onClick = onBudgetClick)
                                 DashboardWidget.CHART -> PlaceholderWidget(widget, Res.string.dashboard_widget_chart)
-                                DashboardWidget.CATEGORIES -> PlaceholderWidget(widget, Res.string.dashboard_widget_categories)
+                                DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
                                 DashboardWidget.ACCOUNTS -> AccountsWidget(
                                     accounts = accounts,
                                     onAccountClick = onAccountClick,
@@ -383,6 +385,101 @@ private fun BudgetsWidget(budgets: ImmutableList<BudgetUiModel>, onClick: (Uuid)
         }
     }
 }
+
+/** Categories pie (#81): donut of expenses by root category (top 4 + "Other"), total in the centre, legend with shares. */
+@Composable
+private fun CategoriesPieWidget(pie: CategoriesPieUiState) {
+    if (pie.slices.isEmpty()) return
+    val colors = pieColors()
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("dashboard-categories"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(Res.string.dashboard_widget_categories),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Row(
+                modifier = Modifier.padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val stroke = size.minDimension * 0.18f
+                        val inset = stroke / 2
+                        var start = -90f
+                        pie.slices.forEachIndexed { i, s ->
+                            val sweep = s.share * 360f
+                            drawArc(
+                                color = colors[if (s.name == null) colors.lastIndex else i.coerceAtMost(colors.lastIndex - 1)],
+                                startAngle = start,
+                                sweepAngle = sweep,
+                                useCenter = false,
+                                topLeft = Offset(inset, inset),
+                                size = Size(size.width - stroke, size.height - stroke),
+                                style = Stroke(width = stroke)
+                            )
+                            start += sweep
+                        }
+                    }
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(pie.totalText, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1)
+                        Text(
+                            stringResource(Res.string.dashboard_categories_total),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Column(Modifier.weight(1f)) {
+                    pie.slices.forEachIndexed { i, s ->
+                        if (i > 0) HorizontalDivider()
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp)
+                                .testTag("dashboard-category-slice"),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(10.dp)
+                                    .background(
+                                        colors[if (s.name == null) colors.lastIndex else i.coerceAtMost(colors.lastIndex - 1)],
+                                        CircleShape
+                                    )
+                            )
+                            Text(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .padding(start = 8.dp),
+                                text = s.name ?: stringResource(Res.string.dashboard_categories_other),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (s.name == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                            Text(
+                                text = "${(s.share * 100).roundToInt()}%",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Mockup palette: 4 category colours, then the neutral "Other". */
+private fun pieColors() = listOf(Color(0xFF6750A4), Color(0xFFF59E0B), Color(0xFF0EA5E9), Color(0xFFEC4899), Color(0xFFCBD5E1))
 
 /** Recent operations widget (#80): last operations; transfer = one "A → B" row, received amount when currencies differ. */
 @Composable

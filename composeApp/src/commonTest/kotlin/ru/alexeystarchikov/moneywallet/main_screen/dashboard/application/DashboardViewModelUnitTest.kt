@@ -41,6 +41,9 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.time.Clock
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryAmount
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
+import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessor
 import kotlin.test.AfterTest
@@ -75,6 +78,8 @@ class DashboardViewModelUnitTest {
     private lateinit var dashboardPeriodFlow: MutableStateFlow<DashboardPeriod>
     private lateinit var accountsOrderFlow: MutableStateFlow<List<Uuid>>
     private lateinit var recentTransactionDaoMock: TransactionDao
+    private lateinit var categoriesFlow: MutableStateFlow<List<Category>>
+    private lateinit var categoryDaoMock: CategoryDao
     private lateinit var recentRowsFlow: MutableStateFlow<List<TransactionDetails>>
 
     private val testCurrency = Currency(
@@ -131,6 +136,11 @@ class DashboardViewModelUnitTest {
         every { recentTransactionDaoMock.getTransactionsDetailsList(any()) } returns recentRowsFlow
         everySuspend { recentTransactionDaoMock.sumTransactions(any()) } returns BigDecimal.ZERO
         every { databaseMock.transactionDao } returns recentTransactionDaoMock
+        categoriesFlow = MutableStateFlow(emptyList())
+        categoryDaoMock = mock()
+        every { categoryDaoMock.all } returns categoriesFlow
+        every { databaseMock.categoryDao } returns categoryDaoMock
+        every { recentTransactionDaoMock.getCategoryAmounts(any()) } returns MutableStateFlow(emptyList())
         every { databaseMock.currencyRepo } returns currencyRepoMock
         every { databaseMock.accountRepo } returns AccountRepository(accountDaoMock)
         every { currencyRepoMock.mainCurrency } returns mainCurrencyFlow
@@ -238,6 +248,25 @@ class DashboardViewModelUnitTest {
         backgroundScope.launch { sut.recentOperations.collect {} }
         advanceUntilIdle()
         assertEquals("Cash → Savings", sut.recentOperations.value.single().title)
+    }
+
+    // --- categories pie widget ---
+
+    @Test
+    fun `categoriesPie rolls up to root with shares for the selected period`() = runTest {
+        val food = Category(id = Uuid.random(), name = "Food")
+        val cafe = Category(id = Uuid.random(), name = "Cafe", parentId = food.id)
+        categoriesFlow.value = listOf(food, cafe)
+        every { recentTransactionDaoMock.getCategoryAmounts(any()) } returns MutableStateFlow(
+            listOf(CategoryAmount(food.id, BigDecimal.fromInt(-30)), CategoryAmount(cafe.id, BigDecimal.fromInt(-45)), CategoryAmount(null, BigDecimal.fromInt(-25)))
+        )
+
+        backgroundScope.launch { sut.categoriesPie.collect {} }
+        advanceUntilIdle()
+
+        val slices = sut.categoriesPie.value.slices
+        assertEquals(listOf("Food", null), slices.map { it.name })
+        assertEquals(listOf(0.75f, 0.25f), slices.map { it.share })
     }
 
     // --- period ---

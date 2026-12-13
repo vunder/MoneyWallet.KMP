@@ -5,6 +5,7 @@ import androidx.room3.RoomRawQuery
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryAmount
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -202,6 +203,35 @@ suspend fun TransactionDao.sumTransactions(ids: Iterable<Uuid>): BigDecimal {
         WHERE `Transaction`.TransactionID IN (${idString})
     """
     return sumTransactions(RoomRawQuery(query))
+}
+
+/**
+ * Expenses per (leaf) category in [start, end), main currency: split lines, or the transaction itself
+ * when it has no splits. Same scope as the Dashboard expense KPI: expense transactions of
+ * balance accounts, transfers excluded. Uncategorised → null CategoryID.
+ */
+fun TransactionDao.getExpensesByCategory(start: LocalDateTime, end: LocalDateTime): Flow<List<CategoryAmount>> {
+    val scope = "(`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Account.ConsiderBalance=1)" +
+        " AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)"
+    val sql = """
+        SELECT CategoryID, TOTAL(Amount) AS Amount FROM (
+            SELECT `Transaction`.CategoryCategoryID AS CategoryID, `Transaction`.Amount * ($currencyRateStatement) AS Amount
+            FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID
+            WHERE $scope AND NOT EXISTS(SELECT 1 FROM Split WHERE Split.ParentTransactionTransactionID=`Transaction`.TransactionID)
+            UNION ALL
+            SELECT Split.CategoryCategoryID AS CategoryID, Split.Amount * ($currencyRateStatement) AS Amount
+            FROM Split
+            JOIN `Transaction` ON `Transaction`.TransactionID=Split.ParentTransactionTransactionID
+            JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID
+            WHERE $scope
+        ) GROUP BY CategoryID
+    """
+    val from = DateTypeConverter.toString(start)
+    val to = DateTypeConverter.toString(end)
+    return getCategoryAmounts(RoomRawQuery(sql) {
+        it.bindText(1, from); it.bindText(2, to)
+        it.bindText(3, from); it.bindText(4, to)
+    })
 }
 
 /** Latest [limit] transactions plus the other side of any transfer among them, newest first. */

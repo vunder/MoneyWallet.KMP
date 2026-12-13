@@ -19,6 +19,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalanc
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertCountEquals
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -95,7 +97,7 @@ class DashboardContentUITest {
                 onBudgetClick = {}
             )
         }
-        listOf("CHART", "CATEGORIES").forEach {
+        listOf("CHART").forEach {
             onNodeWithTag("dashboard-placeholder-$it").assertExists()
         }
         onNodeWithTag("dashboard-column-0").assertExists()
@@ -168,6 +170,37 @@ class DashboardContentUITest {
         onNodeWithTag("dashboard-placeholder-RECENT_OPERATIONS").assertDoesNotExist()
         onNodeWithTag("dashboard-operation-${cross.id}").performScrollTo().performClick()
         assertEquals(cross.id, clickedOp)
+    }
+
+    @Test
+    fun `categories pie shows legend with shares and other`() = runComposeUiTest {
+        setContent {
+            DashboardContent(
+                valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+                format = { it.toPlainString() },
+                schedules = persistentListOf(),
+                budgets = persistentListOf(),
+                onDashboardTransactions = {},
+                needAskScheduleExecution = { false },
+                executeSchedule = {},
+                editAndExecuteSchedule = {},
+                getNextPayDate = { _, _ -> "" },
+                skipSchedule = { _, _ -> },
+                postponeSchedule = { _, _ -> },
+                onScheduleClick = {},
+                onBudgetClick = {},
+                categoriesPie = CategoriesPieUiState(
+                    persistentListOf(CategorySliceUiModel("Food", "75", 0.75f), CategorySliceUiModel(null, "25", 0.25f)),
+                    totalText = "100 Kc"
+                )
+            )
+        }
+        onNodeWithTag("dashboard-categories").assertExists()
+        onNodeWithText("Food").assertExists()
+        onNodeWithText("75%").assertExists()
+        onNodeWithText("100 Kc").assertExists()
+        onAllNodesWithTag("dashboard-category-slice").assertCountEquals(2)
+        onNodeWithTag("dashboard-placeholder-CATEGORIES").assertDoesNotExist()
     }
 
     @Test

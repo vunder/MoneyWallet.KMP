@@ -27,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
@@ -98,6 +99,10 @@ class DashboardScreenUITest {
         }
         val transactionDaoMock = mock<TransactionDao>(MockMode.autofill) {
             every { getTransactionsDetailsList(any()) } returns flowOf(emptyList())
+            every { getCategoryAmounts(any()) } returns flowOf(emptyList())
+        }
+        val categoryDaoMock = mock<CategoryDao>(MockMode.autofill) {
+            every { all } returns flowOf(emptyList())
         }
         val dbMock = mock<IMoneyWalletDatabase> {
             every { accountRepo } returns AccountRepository(accountDaoMock)
@@ -106,6 +111,7 @@ class DashboardScreenUITest {
             every { currencyRateDao } returns currencyRateDaoMock
             every { budgetDao } returns budgetDaoMock
             every { transactionDao } returns transactionDaoMock
+            every { categoryDao } returns categoryDaoMock
         }
         // autofill for unstubbed flows; directly-assigned flows that autofill nulls are stubbed explicitly
         val txPrefsMock = mock<TransactionPreferenceAccessor>(MockMode.autofill) {

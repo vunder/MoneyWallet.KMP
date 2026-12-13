@@ -14,6 +14,7 @@ import androidx.room3.paging.PagingSourceDaoReturnTypeConverter
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryAmount
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionExportModel
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionWithLocation
@@ -154,6 +155,9 @@ interface TransactionDao {
 
     @RawQuery(observedEntities = [TransactionDetails::class])
     fun getTransactionsDetails(query: RoomRawQuery): PagingSource<Int, TransactionDetails>
+
+    @RawQuery(observedEntities = [Transaction::class, Split::class])
+    fun getCategoryAmounts(query: RoomRawQuery): Flow<List<CategoryAmount>>
 
     @RawQuery(observedEntities = [TransactionDetails::class])
     fun getTransactionsDetailsList(query: RoomRawQuery): Flow<List<TransactionDetails>>
