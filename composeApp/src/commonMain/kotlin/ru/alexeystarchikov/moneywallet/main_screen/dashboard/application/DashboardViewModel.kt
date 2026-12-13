@@ -44,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccounts
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -186,7 +187,8 @@ class DashboardViewModel(
         database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
         transactionPreferences.preserveDecimalsFlow
     ) { accounts, order, currencies, preserve ->
-        DashboardAccounts.select(accounts, order)
+        val selection = DashboardAccounts.select(accounts, order)
+        val items = selection.shown
             .map { account ->
                 val currency = currencies[account.currencyId] ?: Currency.UNKNOWN
                 val balance = account.balance ?: BigDecimal.ZERO
@@ -198,7 +200,8 @@ class DashboardViewModel(
                 )
             }
             .toImmutableList()
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), persistentListOf())
+        DashboardAccountsUiState(items, selection.openCount)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardAccountsUiState.Empty)
 
     /** Selected Dashboard period; persisted in preferences only. */
     val period = appPreferenceAccessor.dashboardPeriodFlow

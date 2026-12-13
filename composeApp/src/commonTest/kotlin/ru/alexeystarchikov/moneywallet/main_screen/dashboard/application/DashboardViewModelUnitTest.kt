@@ -181,7 +181,8 @@ class DashboardViewModelUnitTest {
         backgroundScope.launch { sut.accounts.collect {} }
         advanceUntilIdle()
 
-        val rows = sut.accounts.value
+        val rows = sut.accounts.value.items
+        assertEquals(2, sut.accounts.value.openCount)
         assertEquals(listOf("Savings", "Cash"), rows.map { it.name })
         assertEquals(listOf(true, false), rows.map { it.muted })
         assertEquals(BigDecimal.TEN, rows.first().balance.value)

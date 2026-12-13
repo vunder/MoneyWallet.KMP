@@ -802,5 +802,5 @@ Or you can restore all data from server</string>
     <string name="main_add_account">Add account</string>
     <string name="main_add_account_group">Add group</string>
     <string name="main_add_schedule">Add schedule</string>
-    <string name="dashboard_all">All</string>
+    <string name="dashboard_all_count">All (%1$d)</string>
 </resources>

@@ -76,8 +76,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import moneywallet.composeapp.generated.resources.dashboard_all
+import moneywallet.composeapp.generated.resources.dashboard_all_count
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
@@ -112,7 +113,7 @@ fun DashboardContent(
     postponeSchedule: (Uuid, LocalDateTime) -> Unit,
     onScheduleClick: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit,
-    accounts: ImmutableList<DashboardAccountUiModel> = persistentListOf(),
+    accounts: DashboardAccountsUiState = DashboardAccountsUiState.Empty,
     onAccountClick: (Uuid) -> Unit = {},
     onAllAccounts: () -> Unit = {}
 ) {
@@ -376,11 +377,11 @@ private fun BudgetsWidget(budgets: ImmutableList<BudgetUiModel>, onClick: (Uuid)
 /** Accounts widget (#79): open accounts with balances; excluded-from-balance accounts muted. */
 @Composable
 private fun AccountsWidget(
-    accounts: ImmutableList<DashboardAccountUiModel>,
+    accounts: DashboardAccountsUiState,
     onAccountClick: (Uuid) -> Unit,
     onAllAccounts: () -> Unit
 ) {
-    if (accounts.isEmpty()) return
+    if (accounts.items.isEmpty()) return
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -399,11 +400,13 @@ private fun AccountsWidget(
                     text = stringResource(Res.string.title_accounts),
                     style = MaterialTheme.typography.titleMedium
                 )
-                TextButton(modifier = Modifier.testTag("dashboard-accounts-all"), onClick = onAllAccounts) {
-                    Text(stringResource(Res.string.dashboard_all))
+                if (accounts.hasMore) {
+                    TextButton(modifier = Modifier.testTag("dashboard-accounts-all"), onClick = onAllAccounts) {
+                        Text(stringResource(Res.string.dashboard_all_count, accounts.openCount))
+                    }
                 }
             }
-            accounts.forEachIndexed { index, account ->
+            accounts.items.forEachIndexed { index, account ->
                 key(account.id) {
                     if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
                     AccountRow(account = account, onClick = { onAccountClick(account.id) })
