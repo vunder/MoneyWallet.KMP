@@ -16,12 +16,17 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import moneywallet.composeapp.generated.resources.dashboard_add_transaction
+import moneywallet.composeapp.generated.resources.main_add_account
+import moneywallet.composeapp.generated.resources.main_add_account_group
+import moneywallet.composeapp.generated.resources.main_add_schedule
+import moneywallet.composeapp.generated.resources.budget_add
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.DashboardFab
 import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -213,12 +218,48 @@ fun MainScreen(
         },
         navigationSuiteType = navigationSuiteType,
         primaryActionContent = {
-            if (pagerState.currentPage == 0) {
-                val hasNoAccounts by dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
-                DashboardFab(
+            // One "add" FAB for every main tab, placed by the navigation suite
+            val hasNoAccounts by dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
+            val extended = DashboardLayout.extendedFab(deviceConfiguration)
+            when (pagerState.currentPage) {
+                0 -> MainFab(
+                    text = stringResource(Res.string.dashboard_add_transaction),
+                    extended = extended,
+                    requiresAccount = true,
                     hasNoAccounts = hasNoAccounts,
-                    extended = DashboardLayout.extendedFab(deviceConfiguration),
-                    onAddTransaction = { navigator.navigate(TransactionEditRoutes.Editor.new()) }
+                    onClick = { navigator.navigate(TransactionEditRoutes.Editor.new()) }
+                )
+                1 -> {
+                    val showAccounts by accountListViewModel.showAccounts.collectAsState()
+                    if (showAccounts) {
+                        MainFab(
+                            text = stringResource(Res.string.main_add_account),
+                            extended = extended,
+                            onClick = {
+                                accountEditGuard.runOrAsk({
+                                    navigator.navigate(AccountRoutes.Edit(emptyGuid()), popUpTo = MainRoutes.Main::class)
+                                })
+                            }
+                        )
+                    } else {
+                        MainFab(
+                            text = stringResource(Res.string.main_add_account_group),
+                            extended = extended,
+                            onClick = { navigator.navigate(AccountRoutes.EditGroup(emptyGuid())) }
+                        )
+                    }
+                }
+                2 -> MainFab(
+                    text = stringResource(Res.string.main_add_schedule),
+                    extended = extended,
+                    requiresAccount = true,
+                    hasNoAccounts = hasNoAccounts,
+                    onClick = { navigator.navigate(TransactionEditRoutes.Editor.newSchedule()) }
+                )
+                else -> MainFab(
+                    text = stringResource(Res.string.budget_add),
+                    extended = extended,
+                    onClick = { navigator.navigate(BudgetRoutes.Edit()) }
                 )
             }
         },
@@ -391,7 +432,6 @@ fun MainScreen(
 
                     2 -> ScheduleScreen(
                         viewModel = scheduleViewModel,
-                        onAddSchedule = { navigator.navigate(TransactionEditRoutes.Editor.newSchedule()) },
                         onEditSchedule = {
                             navigator.navigate(
                                 TransactionEditRoutes.Editor.editSchedule(it)
@@ -413,7 +453,6 @@ fun MainScreen(
                     else -> BudgetListScreen(
                         viewModel = budgetsViewModel,
                         onDetails = { navigator.navigate(BudgetRoutes.Details(it.asString())) },
-                        onAdd = { navigator.navigate(BudgetRoutes.Edit()) },
                         onEdit = { navigator.navigate(BudgetRoutes.Edit(it.asString())) },
                         onDelete = { id, name ->
                             navigator.navigate(BudgetRoutes.Delete(id.asString(), name))

@@ -29,19 +29,12 @@ import kotlin.uuid.Uuid
 @Composable
 fun AccountsListScreen(
     accounts: ImmutableList<AccountUiModel>,
-    onAdd: () -> Unit,
     onClick: (AccountUiModel) -> Unit,
     onLongClick: (AccountUiModel) -> Unit
 ) {
     val lazyListState = rememberLazyListState()
 
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
-                Icon(painterResource(Res.drawable.baseline_add_24), null)
-            }
-        }
-    ) { innerPaddings ->
+    Scaffold { innerPaddings ->
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize(),
@@ -129,7 +122,6 @@ private fun PreviewAccountsListScreen() {
                     balance = AccountBalance.ZERO
                 ),
             ),
-            onAdd = {},
             onClick = { },
             onLongClick = { }
         )

@@ -9,19 +9,15 @@ import kotlin.uuid.Uuid
 @Composable
 fun ScheduleScreen(
     viewModel: ScheduledTransactionsViewModel,
-    onAddSchedule: () -> Unit,
     onEditSchedule: (Uuid) -> Unit,
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onDuplicateSchedule: (Uuid) -> Unit,
     onScheduleHistory: (Uuid) -> Unit
 ) {
     val schedules by viewModel.scheduleGroups.collectAsState()
-    val noAccounts = viewModel.noAccountsFlow.collectAsState(initial = true)
 
     ScheduleContent(
         schedules = schedules,
-        hasNoAccounts = noAccounts,
-        onAddSchedule = onAddSchedule,
         onEditSchedule = onEditSchedule,
         onEditAndExecuteSchedule = onEditAndExecuteSchedule,
         onDuplicateSchedule = onDuplicateSchedule,

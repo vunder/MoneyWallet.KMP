@@ -799,4 +799,7 @@ Or you can restore all data from server</string>
     <string name="dashboard_widget_categories">Categories</string>
     <string name="dashboard_widget_recent_operations">Recent operations</string>
     <string name="dashboard_widget_placeholder">Coming soon</string>
+    <string name="main_add_account">Add account</string>
+    <string name="main_add_account_group">Add group</string>
+    <string name="main_add_schedule">Add schedule</string>
 </resources>

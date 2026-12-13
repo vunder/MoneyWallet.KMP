@@ -75,8 +75,6 @@ import kotlin.uuid.Uuid
 @Composable
 fun ScheduleContent(
     schedules: ImmutableList<ScheduleGroup>,
-    hasNoAccounts: State<Boolean>,
-    onAddSchedule: () -> Unit,
     onEditSchedule: (Uuid) -> Unit,
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onDuplicateSchedule: (Uuid) -> Unit,
@@ -88,10 +86,6 @@ fun ScheduleContent(
     postponeSchedule: (Uuid, LocalDateTime) -> Unit,
     deleteSchedule: (Uuid) -> Unit
 ) {
-    var noAccountsDialog by remember { mutableStateOf(false) }
-    if (noAccountsDialog) {
-        NoAccountsDialog { noAccountsDialog = false }
-    }
 
     var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
@@ -188,19 +182,7 @@ fun ScheduleContent(
 
     val lazyListState = rememberLazyListState()
 
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(onClick = {
-                if (hasNoAccounts.value) {
-                    noAccountsDialog = true
-                } else {
-                    onAddSchedule()
-                }
-            }) {
-                Icon(painterResource(Res.drawable.baseline_add_24), null)
-            }
-        }
-    ) { innerPaddings ->
+    Scaffold { innerPaddings ->
         var contextMenuSchedule by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
         if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberBottomSheetState(
@@ -354,8 +336,6 @@ private fun PreviewScheduleContentScreen() {
     AppTheme {
         ScheduleContent(
             schedules = persistentListOf(),
-            hasNoAccounts = remember { mutableStateOf(false) },
-            onAddSchedule = {},
             onEditSchedule = {},
             onEditAndExecuteSchedule = {},
             onDuplicateSchedule = {},
