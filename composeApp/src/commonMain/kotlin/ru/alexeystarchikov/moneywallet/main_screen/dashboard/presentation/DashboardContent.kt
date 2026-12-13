@@ -258,9 +258,9 @@ fun DashboardContent(
         }
 
         val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-        val columns = remember(windowSizeClass) {
-            DashboardLayout.columns(DeviceConfiguration.fromWindowSizeClass(windowSizeClass))
-        }
+        val configuration = remember(windowSizeClass) { DeviceConfiguration.fromWindowSizeClass(windowSizeClass) }
+        val columns = remember(configuration) { DashboardLayout.columns(configuration) }
+        val budgetLimit = DashboardLayout.budgetLimit(configuration)
         // Row of Columns with one shared vertical scroll (fixed column contents; no staggered grid)
         Column(
             modifier = Modifier
@@ -297,7 +297,7 @@ fun DashboardContent(
                                 DashboardWidget.BUDGETS -> {
                                     val today = remember { currentLocalDateTime().date }
                                     BudgetsWidget(
-                                        budgets = remember(budgets, today) { DashboardBudgets.select(budgets, today) },
+                                        budgets = remember(budgets, today, budgetLimit) { DashboardBudgets.select(budgets, today, budgetLimit) },
                                         today = today,
                                         format = format,
                                         onClick = onBudgetClick,

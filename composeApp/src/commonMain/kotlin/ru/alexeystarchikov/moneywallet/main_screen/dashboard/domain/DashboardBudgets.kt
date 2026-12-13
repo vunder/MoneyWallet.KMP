@@ -9,7 +9,7 @@ import ru.alexeystarchikov.moneywallet.toImmutableList
 
 /**
  * Budgets widget content (#87): active budgets only (upcoming and completed hidden), sorted by percent spent
- * descending (ties keep the Budgets tab order), at most [MAX]; [activeCount] drives the "All (N)" link.
+ * descending (ties keep the Budgets tab order), at most `limit` (from [DashboardLayout.budgetLimit]); [activeCount] drives the "All (N)" link.
  */
 @Immutable
 data class DashboardBudgets(
@@ -19,14 +19,12 @@ data class DashboardBudgets(
     val hasMore: Boolean get() = activeCount > items.size
 
     companion object {
-        const val MAX = 5
-
-        fun select(budgets: List<BudgetUiModel>, today: LocalDate): DashboardBudgets {
+        fun select(budgets: List<BudgetUiModel>, today: LocalDate, limit: Int): DashboardBudgets {
             val active = budgets.filter { budget ->
                 !budget.isCompleted && !budget.isUpcoming && budget.periodStart?.let { it.date > today } != true
             }
             return DashboardBudgets(
-                items = active.sortedByDescending { it.percent }.take(MAX).toImmutableList(),
+                items = active.sortedByDescending { it.percent }.take(limit).toImmutableList(),
                 activeCount = active.size
             )
         }

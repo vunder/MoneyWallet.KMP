@@ -14,21 +14,36 @@ class DashboardBudgetsUnitTest {
 
     @Test
     fun noActiveBudgetsGivesEmpty() {
-        val result = DashboardBudgets.select(emptyList(), today)
+        val result = DashboardBudgets.select(emptyList(), today, limit = 5)
         assertEquals(0, result.items.size)
         assertEquals(false, result.hasMore)
     }
 
     @Test
-    fun fiveActiveBudgetsShowAllWithoutLink() {
-        val result = DashboardBudgets.select((1..5).map { b("b$it", it / 10f) }, today)
+    fun limitThreeWithThreeActiveShowsAllWithoutLink() {
+        val result = DashboardBudgets.select((1..3).map { b("b$it", it / 10f) }, today, limit = 3)
+        assertEquals(3, result.items.size)
+        assertEquals(false, result.hasMore)
+    }
+
+    @Test
+    fun limitThreeWithFourActiveShowsTopThreeWithLink() {
+        val result = DashboardBudgets.select((1..4).map { b("b$it", it / 10f) }, today, limit = 3)
+        assertEquals(listOf("b4", "b3", "b2"), result.items.map { it.name })
+        assertEquals(4, result.activeCount)
+        assertEquals(true, result.hasMore)
+    }
+
+    @Test
+    fun limitFiveWithFiveActiveShowsAllWithoutLink() {
+        val result = DashboardBudgets.select((1..5).map { b("b$it", it / 10f) }, today, limit = 5)
         assertEquals(5, result.items.size)
         assertEquals(false, result.hasMore)
     }
 
     @Test
-    fun sixActiveBudgetsShowTopFiveWithLink() {
-        val result = DashboardBudgets.select((1..6).map { b("b$it", it / 10f) }, today)
+    fun limitFiveWithSixActiveShowsTopFiveWithLink() {
+        val result = DashboardBudgets.select((1..6).map { b("b$it", it / 10f) }, today, limit = 5)
         assertEquals(listOf("b6", "b5", "b4", "b3", "b2"), result.items.map { it.name })
         assertEquals(6, result.activeCount)
         assertEquals(true, result.hasMore)
@@ -43,7 +58,8 @@ class DashboardBudgetsUnitTest {
                 b("startsLater", 0.8f, start = LocalDateTime(2026, 6, 12, 0, 0)),
                 b("completed", 1.5f, completed = true)
             ),
-            today
+            today,
+            limit = 5
         )
         assertEquals(listOf("active"), result.items.map { it.name })
         assertEquals(1, result.activeCount)
@@ -53,7 +69,8 @@ class DashboardBudgetsUnitTest {
     fun sortedByPercentDescendingOverspentFirstTiesKeepTabOrder() {
         val result = DashboardBudgets.select(
             listOf(b("a", 0.5f), b("over", 1.3f), b("b", 0.5f), b("low", 0.1f)),
-            today
+            today,
+            limit = 5
         )
         assertEquals(listOf("over", "a", "b", "low"), result.items.map { it.name })
     }
