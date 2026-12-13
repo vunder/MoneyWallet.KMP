@@ -78,6 +78,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPi
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DayChartUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
@@ -121,6 +122,7 @@ fun DashboardContent(
     window: WindowUiState? = null,
     chartMode: DashboardChartMode = DashboardChartMode.PACE,
     onChartModeChange: (DashboardChartMode) -> Unit = {},
+    dayChart: DayChartUiState? = null,
     onAccountClick: (Uuid) -> Unit = {},
     onAllAccounts: () -> Unit = {}
 ) {
@@ -306,7 +308,7 @@ fun DashboardContent(
                                     onLongClick = { contextMenuSchedule = it }
                                 )
                                 DashboardWidget.BUDGETS -> BudgetsWidget(budgets = budgets, onClick = onBudgetClick)
-                                DashboardWidget.CHART -> ExpenseChartWidget(pace, window, chartMode, onChartModeChange)
+                                DashboardWidget.CHART -> ExpenseChartWidget(pace, window, chartMode, onChartModeChange, dayChart)
                                 DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
                                 DashboardWidget.ACCOUNTS -> AccountsWidget(
                                     accounts = accounts,

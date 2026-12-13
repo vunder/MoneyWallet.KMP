@@ -806,4 +806,8 @@
     <string name="dashboard_window_month">За последние 30 дней</string>
     <string name="dashboard_window_year">За последние 12 месяцев</string>
     <string name="dashboard_window_before">ранее</string>
+    <string name="dashboard_day_title">Сегодня против последних 14 дней</string>
+    <string name="dashboard_day_today">Сегодня %1$s</string>
+    <string name="dashboard_day_average">в среднем %1$s/день</string>
+    <string name="dashboard_day_today_label">сегодня</string>
 </resources>

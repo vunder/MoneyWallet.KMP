@@ -805,4 +805,8 @@ Or you can restore all data from server</string>
     <string name="dashboard_window_month">Za posledních 30 dní</string>
     <string name="dashboard_window_year">Za posledních 12 měsíců</string>
     <string name="dashboard_window_before">dříve</string>
+    <string name="dashboard_day_title">Dnes proti posledním 14 dnům</string>
+    <string name="dashboard_day_today">Dnes %1$s</string>
+    <string name="dashboard_day_average">průměrně %1$s/den</string>
+    <string name="dashboard_day_today_label">dnes</string>
 </resources>

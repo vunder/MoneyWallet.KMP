@@ -60,12 +60,18 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPer
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DayChartUiState
+import moneywallet.composeapp.generated.resources.dashboard_day_average
+import moneywallet.composeapp.generated.resources.dashboard_day_title
+import moneywallet.composeapp.generated.resources.dashboard_day_today
+import moneywallet.composeapp.generated.resources.dashboard_day_today_label
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 
 private val CurrentColor = Color(0xFFC2410C)
 private val PreviousColor = Color(0xFFA8A2B3)
 private val EarlierColor = Color(0xFFF4A27A)
+private val PastDayColor = Color(0xFFD6D0E0)
 
 /**
  * Expense chart (#82, #83): Pace (cumulative current vs previous period) or rolling Window,
@@ -76,22 +82,22 @@ internal fun ExpenseChartWidget(
     pace: PaceUiState?,
     window: WindowUiState? = null,
     mode: DashboardChartMode = DashboardChartMode.PACE,
-    onModeChange: (DashboardChartMode) -> Unit = {}
+    onModeChange: (DashboardChartMode) -> Unit = {},
+    day: DayChartUiState? = null
 ) {
+    if (day != null) {
+        ChartCard("dashboard-day") {
+            Text(stringResource(Res.string.dashboard_widget_chart), style = MaterialTheme.typography.titleMedium)
+            DayContent(day)
+        }
+        return
+    }
     val hasContent = when (mode) {
         DashboardChartMode.PACE -> pace != null
         DashboardChartMode.WINDOW -> window != null
     }
     if (!hasContent) return
-    OutlinedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("dashboard-pace"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(Modifier.padding(16.dp)) {
+    ChartCard("dashboard-pace") {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.dashboard_widget_chart),
@@ -104,6 +110,76 @@ internal fun ExpenseChartWidget(
                 DashboardChartMode.PACE -> PaceContent(pace!!)
                 DashboardChartMode.WINDOW -> WindowContent(window!!)
             }
+    }
+}
+
+@Composable
+private fun ChartCard(tag: String, content: @Composable () -> Unit) {
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag(tag),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(Modifier.padding(16.dp)) { content() }
+    }
+}
+
+/** Day chart (#84): 14 daily bars (today highlighted) with a dashed average of the 13 previous days. */
+@Composable
+private fun DayContent(day: DayChartUiState) {
+    Column {
+        Text(
+            text = stringResource(Res.string.dashboard_day_title),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.Bottom) {
+            Text(
+                modifier = Modifier.testTag("dashboard-day-today"),
+                text = stringResource(Res.string.dashboard_day_today, day.todayText),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                modifier = Modifier.padding(start = 8.dp).testTag("dashboard-day-average"),
+                text = "· " + stringResource(Res.string.dashboard_day_average, day.averageText),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        val averageColor = MaterialTheme.colorScheme.primary
+        Canvas(
+            Modifier
+                .padding(top = 12.dp)
+                .fillMaxWidth()
+                .height(120.dp)
+                .testTag("dashboard-day-bars")
+        ) {
+            val max = maxOf(day.bars.maxOrNull() ?: 0f, day.average).coerceAtLeast(1f)
+            val slot = size.width / day.bars.size.coerceAtLeast(1)
+            val gap = (slot * .2f).coerceAtMost(6.dp.toPx())
+            day.bars.forEachIndexed { i, v ->
+                val h = (size.height * v / max).coerceAtLeast(if (v > 0f) 1.dp.toPx() else 0f)
+                drawRoundRect(
+                    color = if (i == day.bars.lastIndex) CurrentColor else PastDayColor,
+                    topLeft = Offset(i * slot + gap / 2, size.height - h),
+                    size = Size(slot - gap, h),
+                    cornerRadius = CornerRadius(3.dp.toPx())
+                )
+            }
+            drawLine(PreviousColor.copy(alpha = .3f), Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+            if (day.average > 0f) {
+                val y = size.height - size.height * day.average / max
+                drawLine(averageColor, Offset(0f, y), Offset(size.width, y), 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx())))
+            }
+        }
+        Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+            val small = MaterialTheme.typography.bodySmall
+            Text("${day.start.day}.${day.start.month.number.pad()}", style = small, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.dashboard_day_today_label), style = small, color = CurrentColor, fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -488,3 +564,20 @@ private fun PreviewExpenseChartWidgetWindow() {
 private val PreviewCurrent = persistentListOf(320f, 1450f, 1890f, 2210f, 4870f, 5120f, 5340f, 6980f, 7410f, 8125f, 9960f, 10340f, 10790f, 12450f)
 private val PreviewPrevious = persistentListOf(540f, 980f, 2310f, 2650f, 3120f, 4890f, 5230f, 5600f, 6420f, 7880f, 8150f, 8600f, 9340f, 10120f, 11870f, 12240f, 12510f, 13980f, 14350f, 15020f, 16710f, 17090f, 17460f, 18300f, 19850f, 20180f, 20640f, 21420f, 22950f, 23310f)
 private val PreviewBars = persistentListOf(420f, 0f, 1350f, 280f, 640f, 2100f, 0f, 190f, 760f, 330f, 0f, 1480f, 560f, 2890f, 410f, 0f, 870f, 250f, 1120f, 390f, 0f, 3150f, 670f, 220f, 940f, 0f, 1760f, 480f, 310f, 1270f)
+
+
+@Preview
+@Composable
+private fun PreviewDayContent() {
+    AppTheme {
+        DayContent(
+            DayChartUiState(
+                start = LocalDate(2026, 6, 1),
+                bars = persistentListOf(640f, 0f, 1350f, 280f, 1920f, 960f, 0f, 430f, 4150f, 170f, 640f, 0f, 1350f, 2710f),
+                average = 887f,
+                todayText = "-2 710 Kč",
+                averageText = "-887 Kč"
+            )
+        )
+    }
+}

@@ -56,6 +56,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowChart
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DayChart
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DayChartUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
 import ru.alexeystarchikov.moneywallet.dao.getDailyExpenses
 import ru.alexeystarchikov.moneywallet.currentPlatform
@@ -368,6 +370,29 @@ class DashboardViewModel(
                     currentFrom = w.currentFrom,
                     currentStart = periodStart,
                     totalText = w.total.negate().formatWith(platform, currency, preserve)
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Day chart (#84): last 14 days with the average of the 13 previous ones; DAY mode only. */
+    val dayChart = combine(period, _currentDate) { p, _ -> if (p == DashboardPeriod.DAY) timeService.getLocalDate() else null }
+        .distinctUntilChanged()
+        .flatMapLatest { today ->
+            if (today == null) return@flatMapLatest flowOf(null)
+            val range = DayChart.range(today)
+            combine(
+                database.transactionDao.getDailyExpenses(range.start.atTime(0, 0), range.end.atTime(0, 0)),
+                database.currencyRepo.mainCurrency,
+                transactionPreferences.preserveDecimalsFlow
+            ) { rows, currency, preserve ->
+                val day = DayChart.build(today, rows.associate { LocalDate.parse(it.day) to it.amount.negate() })
+                DayChartUiState(
+                    start = range.start,
+                    bars = day.bars.map { it.floatValue(false) }.toImmutableList(),
+                    average = day.average.floatValue(false),
+                    todayText = day.today.negate().formatWith(platform, currency, preserve),
+                    averageText = day.average.negate().formatWith(platform, currency, preserve)
                 )
             }
         }

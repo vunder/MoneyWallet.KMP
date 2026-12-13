@@ -55,6 +55,7 @@ fun DashboardScreen(
     val pace by dashboardViewModel.pace.collectAsStateWithLifecycle()
     val window by dashboardViewModel.window.collectAsStateWithLifecycle()
     val chartMode by dashboardViewModel.chartMode.collectAsStateWithLifecycle()
+    val dayChart by dashboardViewModel.dayChart.collectAsStateWithLifecycle()
 
     DashboardContent(
         valuesState = dashboardValues,
@@ -80,6 +81,7 @@ fun DashboardScreen(
         window = window,
         chartMode = chartMode,
         onChartModeChange = dashboardViewModel::setChartMode,
+        dayChart = dayChart,
         onAccountClick = onAccountClick,
         onAllAccounts = onAllAccounts
     )
