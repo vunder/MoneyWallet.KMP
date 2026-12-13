@@ -16,6 +16,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
@@ -213,7 +214,7 @@ fun MainScreen(
         navigationSuiteType = navigationSuiteType,
         primaryActionContent = {
             if (pagerState.currentPage == 0) {
-                val hasNoAccounts by dashboardViewModel.noAccountsFlow.collectAsState(initial = true)
+                val hasNoAccounts by dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
                 DashboardFab(
                     hasNoAccounts = hasNoAccounts,
                     extended = DashboardLayout.extendedFab(deviceConfiguration),

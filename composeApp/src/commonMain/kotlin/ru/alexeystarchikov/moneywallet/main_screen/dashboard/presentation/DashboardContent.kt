@@ -189,7 +189,6 @@ fun DashboardContent(
         if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
             ModalBottomSheet(
-                modifier = Modifier,
                 onDismissRequest = {
                     contextMenuSchedule = ScheduleUiModel.EMPTY
                 },
