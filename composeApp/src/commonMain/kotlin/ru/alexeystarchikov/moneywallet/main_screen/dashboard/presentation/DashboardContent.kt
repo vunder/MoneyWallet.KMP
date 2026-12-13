@@ -74,7 +74,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPer
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardWidget
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
@@ -89,7 +89,7 @@ fun DashboardContent(
     format: (BigDecimal) -> String,
     nextDays: NextSevenDaysUiState,
     budgets: ImmutableList<BudgetUiModel>,
-    onDashboardTransactions: (ReviewType) -> Unit,
+    onDashboardTransactions: (KpiDrillDown) -> Unit,
     period: DashboardPeriod = DashboardPeriod.Default,
     onPeriodChange: (DashboardPeriod) -> Unit = {},
     needAskScheduleExecution: () -> Boolean,

@@ -40,6 +40,8 @@ class DeepLinkParserTest {
     @Test
     fun `transactions list`() {
         assertEquals(TransactionsRoutes.List("Total"), parse("mwapp://transactions-list/Total"))
+        assertEquals(TransactionsRoutes.List("MonthIncome"), parse("mwapp://transactions-list/MonthIncome"))
+        assertEquals(TransactionsRoutes.List("DayExpense"), parse("mwapp://transactions-list/DayExpense"))
     }
 
     @Test

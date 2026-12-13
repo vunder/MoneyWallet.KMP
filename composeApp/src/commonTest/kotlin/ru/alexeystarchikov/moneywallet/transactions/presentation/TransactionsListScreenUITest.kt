@@ -24,7 +24,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.models.Currency
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.test.Test
@@ -69,7 +69,7 @@ class TransactionsListScreenUITest {
         val vm = TransactionsListViewModel(
             database = dbMock,
             savedStateHandle = SavedStateHandle().apply {
-                set("review", ReviewType.Total.name)
+                set("review", KpiDrillDown.Total.wireName)
             },
             applicationPrefsAccessor = appPrefsMock,
             transactionPrefsAccessor = txPrefsMock,

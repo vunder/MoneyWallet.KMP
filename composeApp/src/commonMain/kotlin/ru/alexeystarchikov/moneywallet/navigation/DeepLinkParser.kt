@@ -4,7 +4,7 @@ import androidx.navigation3.runtime.NavKey
 import net.thauvin.erik.urlencoder.UrlEncoderUtil
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
@@ -59,7 +59,7 @@ object DeepLinkParser {
             "account-details" -> argument?.let { AccountDetailsRoutes.Details(it) }
 
             "transactions-list" -> argument
-                ?.takeIf { type -> ReviewType.entries.any { it.name == type } }
+                ?.takeIf { KpiDrillDown.parse(it) != null }
                 ?.let { TransactionsRoutes.List(it) }
 
             "transaction-edit" -> if (noArguments) editor(query) else null

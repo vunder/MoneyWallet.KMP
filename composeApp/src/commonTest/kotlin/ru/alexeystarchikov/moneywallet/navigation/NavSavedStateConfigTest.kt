@@ -13,7 +13,7 @@ import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetRoutes
 import ru.alexeystarchikov.moneywallet.main_screen.domain.MainRoutes
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 import ru.alexeystarchikov.moneywallet.preferences.domain.PrefsRoutes
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportRoutes
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
@@ -96,7 +96,7 @@ class NavSavedStateConfigTest {
             AccountRoutes.Edit("account-id"),
             AccountDetailsRoutes.InterestSetup("account-id", day = 5, hour = 9, minute = 30),
             BudgetRoutes.List,
-            TransactionsRoutes.List(ReviewType.Total),
+            TransactionsRoutes.List(KpiDrillDown.Total),
             TransactionEditRoutes.Editor(transaction = "transaction-id", date = "2026-01-01T00:00"),
             TransactionEditRoutes.TransactionLocation(latitude = 1.5, longitude = 2.5),
             PrefsRoutes.Database(scrollTo = "backup", notificationId = "7"),
