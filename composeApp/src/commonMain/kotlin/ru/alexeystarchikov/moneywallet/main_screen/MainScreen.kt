@@ -400,6 +400,7 @@ fun MainScreen(
                             })
                         },
                         onAllAccounts = { coroutineScope.launch { pagerState.animateScrollToPage(1) } },
+                        onAllBudgets = { coroutineScope.launch { pagerState.animateScrollToPage(3) } },
                         onOperationClick = { navigator.navigate(TransactionEditRoutes.Editor.edit(it)) }
                     )
 

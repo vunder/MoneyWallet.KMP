@@ -43,4 +43,13 @@ class DashboardLayoutUnitTest {
         assertEquals(DashboardWidget.entries.toSet(), DashboardLayout.columns(config).flatten().toSet())
         assertEquals(DashboardWidget.entries.size, DashboardLayout.columns(config).flatten().size)
     }
+
+    @Test
+    fun budgetLimitIsThreeOnMobileAndFiveOnTabletAndDesktop() {
+        assertEquals(3, DashboardLayout.budgetLimit(DeviceConfiguration.MOBILE_PORTRAIT))
+        assertEquals(3, DashboardLayout.budgetLimit(DeviceConfiguration.MOBILE_LANDSCAPE))
+        assertEquals(5, DashboardLayout.budgetLimit(DeviceConfiguration.TABLET_PORTRAIT))
+        assertEquals(5, DashboardLayout.budgetLimit(DeviceConfiguration.TABLET_LANDSCAPE))
+        assertEquals(5, DashboardLayout.budgetLimit(DeviceConfiguration.DESKTOP))
+    }
 }

@@ -24,6 +24,12 @@ object DashboardLayout {
         listOf(NEXT_7_DAYS, BUDGETS)
     )
 
+    /** Budgets widget (#87): at most 3 budgets on mobile, 5 on tablet / desktop. */
+    fun budgetLimit(configuration: DeviceConfiguration): Int = when (configuration) {
+        DeviceConfiguration.MOBILE_PORTRAIT, DeviceConfiguration.MOBILE_LANDSCAPE -> 3
+        DeviceConfiguration.TABLET_PORTRAIT, DeviceConfiguration.TABLET_LANDSCAPE, DeviceConfiguration.DESKTOP -> 5
+    }
+
     fun columns(configuration: DeviceConfiguration): List<List<DashboardWidget>> = when (configuration) {
         DeviceConfiguration.MOBILE_PORTRAIT -> ONE
         DeviceConfiguration.MOBILE_LANDSCAPE, DeviceConfiguration.TABLET_PORTRAIT -> TWO

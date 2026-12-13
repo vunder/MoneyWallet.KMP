@@ -129,7 +129,8 @@ class BudgetsViewModel(
                 balanceText = budget.balance.formatWith(platform, currency, preserveDecimals),
                 isUpcoming = budget.type == BudgetType.OneTime && today < helper.dateStart,
                 isCompleted = budget.type == BudgetType.OneTime && today >= helper.dateEnd,
-                periodEnd = helper.dateEnd
+                periodEnd = helper.dateEnd,
+                periodStart = helper.dateStart
             )
         }
     }

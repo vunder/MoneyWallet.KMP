@@ -826,4 +826,12 @@ Or you can restore all data from server</string>
     <string name="dashboard_overdue">Overdue</string>
     <string name="dashboard_overdue_total">overdue: %1$s</string>
     <string name="dashboard_missed_times">missed %1$d times</string>
+    <string name="dashboard_budget_left">%1$s left</string>
+    <string name="dashboard_budget_left_days">%1$s left · %2$s</string>
+    <string name="dashboard_budget_per_day">you can spend %1$s/day</string>
+    <string name="dashboard_budget_overspent">Overspent %1$s</string>
+    <plurals name="dashboard_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
 </resources>

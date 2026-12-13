@@ -27,15 +27,10 @@ fun DashboardScreen(
     onBudgetClick: (Uuid) -> Unit,
     onAccountClick: (Uuid) -> Unit,
     onAllAccounts: () -> Unit,
+    onAllBudgets: () -> Unit,
     onOperationClick: (Uuid) -> Unit
 ) {
     val budgets by budgetsViewModel.budgets.collectAsStateWithLifecycle()
-    val filteredBudgets = remember(budgets) {
-        val factor = BigDecimal.fromDouble(0.7)
-        budgets
-            .filter { it.balance.abs() > it.limit.abs() * factor }
-            .toImmutableList()
-    }
     val nextDays by scheduleViewModel.nextSevenDays.collectAsStateWithLifecycle()
     val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
     val period by dashboardViewModel.period.collectAsStateWithLifecycle()
@@ -51,7 +46,7 @@ fun DashboardScreen(
         valuesState = dashboardValues,
         format = remember { dashboardViewModel::format },
         nextDays = nextDays,
-        budgets = filteredBudgets,
+        budgets = budgets,
         onDashboardTransactions = onDashboardTransactions,
         period = period,
         onPeriodChange = dashboardViewModel::setPeriod,
@@ -73,7 +68,8 @@ fun DashboardScreen(
         onChartModeChange = dashboardViewModel::setChartMode,
         dayChart = dayChart,
         onAccountClick = onAccountClick,
-        onAllAccounts = onAllAccounts
+        onAllAccounts = onAllAccounts,
+        onAllBudgets = onAllBudgets
     )
 
     // ON_START, not first composition: iOS resumes the app without recomposing, so the day may have changed

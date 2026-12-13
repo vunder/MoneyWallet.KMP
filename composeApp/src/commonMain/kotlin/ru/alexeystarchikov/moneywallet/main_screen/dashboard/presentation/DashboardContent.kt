@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardBudgets
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
 import androidx.compose.foundation.BorderStroke
@@ -108,7 +110,8 @@ fun DashboardContent(
     onChartModeChange: (DashboardChartMode) -> Unit = {},
     dayChart: DayChartUiState? = null,
     onAccountClick: (Uuid) -> Unit = {},
-    onAllAccounts: () -> Unit = {}
+    onAllAccounts: () -> Unit = {},
+    onAllBudgets: () -> Unit = {}
 ) {
     var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
@@ -255,9 +258,9 @@ fun DashboardContent(
         }
 
         val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-        val columns = remember(windowSizeClass) {
-            DashboardLayout.columns(DeviceConfiguration.fromWindowSizeClass(windowSizeClass))
-        }
+        val configuration = remember(windowSizeClass) { DeviceConfiguration.fromWindowSizeClass(windowSizeClass) }
+        val columns = remember(configuration) { DashboardLayout.columns(configuration) }
+        val budgetLimit = DashboardLayout.budgetLimit(configuration)
         // Row of Columns with one shared vertical scroll (fixed column contents; no staggered grid)
         Column(
             modifier = Modifier
@@ -291,7 +294,16 @@ fun DashboardContent(
                                     onClick = onScheduleClick,
                                     onLongClick = { contextMenuSchedule = it }
                                 )
-                                DashboardWidget.BUDGETS -> BudgetsWidget(budgets = budgets, onClick = onBudgetClick)
+                                DashboardWidget.BUDGETS -> {
+                                    val today = remember { currentLocalDateTime().date }
+                                    BudgetsWidget(
+                                        budgets = remember(budgets, today, budgetLimit) { DashboardBudgets.select(budgets, today, budgetLimit) },
+                                        today = today,
+                                        format = format,
+                                        onClick = onBudgetClick,
+                                        onAllBudgets = onAllBudgets
+                                    )
+                                }
                                 DashboardWidget.CHART -> ExpenseChartWidget(pace, window, chartMode, onChartModeChange, dayChart)
                                 DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
                                 DashboardWidget.ACCOUNTS -> AccountsWidget(
