@@ -83,6 +83,8 @@ import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
@@ -125,6 +127,9 @@ fun DashboardContent(
     onOperationClick: (Uuid) -> Unit = {},
     categoriesPie: CategoriesPieUiState = CategoriesPieUiState.Empty,
     pace: PaceUiState? = null,
+    window: WindowUiState? = null,
+    chartMode: DashboardChartMode = DashboardChartMode.PACE,
+    onChartModeChange: (DashboardChartMode) -> Unit = {},
     onAccountClick: (Uuid) -> Unit = {},
     onAllAccounts: () -> Unit = {}
 ) {
@@ -310,7 +315,7 @@ fun DashboardContent(
                                     onLongClick = { contextMenuSchedule = it }
                                 )
                                 DashboardWidget.BUDGETS -> BudgetsWidget(budgets = budgets, onClick = onBudgetClick)
-                                DashboardWidget.CHART -> PaceChartWidget(pace)
+                                DashboardWidget.CHART -> PaceChartWidget(pace, window, chartMode, onChartModeChange)
                                 DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
                                 DashboardWidget.ACCOUNTS -> AccountsWidget(
                                     accounts = accounts,

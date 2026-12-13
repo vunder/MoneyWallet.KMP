@@ -799,4 +799,10 @@ Or you can restore all data from server</string>
     <string name="dashboard_pace_by_weekday">minulý týden k tomuto dni (%1$s) to bylo %2$s</string>
     <string name="dashboard_pace_by_month">loni k tomuto měsíci (%1$s) to bylo %2$s</string>
     <string name="dashboard_pace_empty">Zatím žádné operace: %1$s</string>
+    <string name="dashboard_chart_pace">Tempo</string>
+    <string name="dashboard_chart_window">Okno</string>
+    <string name="dashboard_window_week">Za posledních 7 dní</string>
+    <string name="dashboard_window_month">Za posledních 30 dní</string>
+    <string name="dashboard_window_year">Za posledních 12 měsíců</string>
+    <string name="dashboard_window_before">dříve</string>
 </resources>

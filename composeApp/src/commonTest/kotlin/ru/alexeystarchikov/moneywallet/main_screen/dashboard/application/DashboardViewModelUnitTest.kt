@@ -33,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardValues
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import dev.mokkery.verifySuspend
 import ru.alexeystarchikov.moneywallet.models.Account
@@ -78,6 +79,7 @@ class DashboardViewModelUnitTest {
     private lateinit var dashboardDataFlow: MutableStateFlow<DashboardValues?>
     private lateinit var preserveDecimalsFlow: MutableStateFlow<Boolean>
     private lateinit var dashboardPeriodFlow: MutableStateFlow<DashboardPeriod>
+    private lateinit var chartModeFlow: MutableStateFlow<DashboardChartMode>
     private lateinit var accountsOrderFlow: MutableStateFlow<List<Uuid>>
     private lateinit var recentTransactionDaoMock: TransactionDao
     private lateinit var categoriesFlow: MutableStateFlow<List<Category>>
@@ -122,6 +124,7 @@ class DashboardViewModelUnitTest {
         dashboardDataFlow = MutableStateFlow(null)
         preserveDecimalsFlow = MutableStateFlow(true)
         dashboardPeriodFlow = MutableStateFlow(DashboardPeriod.MONTH)
+        chartModeFlow = MutableStateFlow(DashboardChartMode.PACE)
         accountsOrderFlow = MutableStateFlow(emptyList())
 
         databaseMock = mock()
@@ -151,6 +154,8 @@ class DashboardViewModelUnitTest {
         every { appPreferencesMock.yearlyDashboardValuesMonthFlow } returns yearlyDashboardMonthFlow
         every { dashboardStorageMock.data } returns dashboardDataFlow
         every { appPreferencesMock.dashboardPeriodFlow } returns dashboardPeriodFlow
+        every { appPreferencesMock.dashboardChartModeFlow } returns chartModeFlow
+        everySuspend { appPreferencesMock.setDashboardChartMode(any()) } returns Unit
         every { appPreferencesMock.accountsOrderFlow } returns accountsOrderFlow
         every { currencyRepoMock.observeAll } returns MutableStateFlow(listOf(testCurrency))
         every { platformMock.formatNumber(any<Double>(), any<Int?>()) } returns "1"
@@ -302,6 +307,38 @@ class DashboardViewModelUnitTest {
         backgroundScope.launch { sut.pace.collect {} }
         advanceUntilIdle()
         assertEquals(null, sut.pace.value)
+    }
+
+    @Test
+    fun `window is hidden in day mode`() = runTest {
+        dashboardPeriodFlow.value = DashboardPeriod.DAY
+        backgroundScope.launch { sut.window.collect {} }
+        advanceUntilIdle()
+        assertEquals(null, sut.window.value)
+    }
+
+    @Test
+    fun `month window has 30 daily bars and marks the current month`() = runTest {
+        backgroundScope.launch { sut.window.collect {} }
+        advanceUntilIdle()
+        val w = sut.window.value!!
+        assertEquals(30, w.bars.size)
+        assertEquals(LocalDate(2024, 5, 17), w.start)
+        assertEquals(testDate, w.end)
+        assertEquals(15, w.currentFrom)
+    }
+
+    @Test
+    fun `chart mode follows the preference and setChartMode persists it`() = runTest {
+        backgroundScope.launch { sut.chartMode.collect {} }
+        advanceUntilIdle()
+        assertEquals(DashboardChartMode.PACE, sut.chartMode.value)
+        chartModeFlow.value = DashboardChartMode.WINDOW
+        advanceUntilIdle()
+        assertEquals(DashboardChartMode.WINDOW, sut.chartMode.value)
+        sut.setChartMode(DashboardChartMode.PACE)
+        advanceUntilIdle()
+        verifySuspend { appPreferencesMock.setDashboardChartMode(DashboardChartMode.PACE) }
     }
 
     // --- period ---

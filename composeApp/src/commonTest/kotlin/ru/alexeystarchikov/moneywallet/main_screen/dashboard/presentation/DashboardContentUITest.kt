@@ -21,6 +21,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAcc
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import kotlinx.datetime.LocalDate
@@ -28,6 +30,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextEquals
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -208,7 +211,12 @@ class DashboardContentUITest {
         onNodeWithTag("dashboard-placeholder-CATEGORIES").assertDoesNotExist()
     }
 
-    private fun ComposeUiTest.setPace(pace: PaceUiState?) = setContent {
+    private fun ComposeUiTest.setPace(
+        pace: PaceUiState?,
+        window: WindowUiState? = null,
+        mode: DashboardChartMode = DashboardChartMode.PACE,
+        onModeChange: (DashboardChartMode) -> Unit = {}
+    ) = setContent {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             format = { it.toPlainString() },
@@ -223,7 +231,10 @@ class DashboardContentUITest {
             postponeSchedule = { _, _ -> },
             onScheduleClick = {},
             onBudgetClick = {},
-            pace = pace
+            pace = pace,
+            window = window,
+            chartMode = mode,
+            onChartModeChange = onModeChange
         )
     }
 
@@ -262,6 +273,34 @@ class DashboardContentUITest {
                 ))
         onNodeWithTag("dashboard-pace-empty").assertExists()
         onNodeWithText("-7981").assertDoesNotExist()
+    }
+
+    private val testWindow = WindowUiState(
+        period = DashboardPeriod.MONTH,
+        start = LocalDate(2026, 10, 10),
+        end = LocalDate(2026, 11, 8),
+        bars = persistentListOf(*Array(30) { 1f }),
+        currentFrom = 22,
+        currentStart = LocalDate(2026, 11, 1),
+        totalText = "-20530"
+    )
+
+    @Test
+    fun `window mode shows window total and range`() = runComposeUiTest {
+        setPace(null, testWindow, DashboardChartMode.WINDOW)
+        onNodeWithTag("dashboard-window-total").assertTextEquals("-20530")
+        onNodeWithText("10.10 – 8.11").assertExists()
+        onNodeWithTag("dashboard-window-bars").assertExists()
+        onNodeWithTag("dashboard-pace-subtitle").assertDoesNotExist()
+    }
+
+    @Test
+    fun `tapping window tab requests window mode`() = runComposeUiTest {
+        var chosen: DashboardChartMode? = null
+        setPace(null, testWindow, DashboardChartMode.PACE) { chosen = it }
+        onNodeWithTag("dashboard-window-total").assertDoesNotExist()
+        onNodeWithTag("dashboard-chart-mode-WINDOW").performClick()
+        assertEquals(DashboardChartMode.WINDOW, chosen)
     }
 
     @Test

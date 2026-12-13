@@ -54,10 +54,15 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoryPie
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.range
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowChart
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
 import ru.alexeystarchikov.moneywallet.dao.getDailyExpenses
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.atTime
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
 import com.ionspin.kotlin.bignum.decimal.DecimalMode
@@ -322,6 +327,47 @@ class DashboardViewModel(
                     mark = pace.mark,
                     currentTotalText = text(pace.currentTotal),
                     previousAtMarkText = text(pace.previousAtMark)
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Chart view: Pace or Window (#83); persisted in preferences. */
+    val chartMode = appPreferenceAccessor.dashboardChartModeFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardChartMode.PACE)
+
+    fun setChartMode(value: DashboardChartMode) {
+        viewModelScope.launch { appPreferenceAccessor.setDashboardChartMode(value) }
+    }
+
+    /** Window chart (#83): rolling 7 days / 30 days / 12 months ending today; null in DAY mode. */
+    val window = combine(
+        period,
+        _currentDate,
+        appPreferenceAccessor.yearlyDashboardValuesMonthFlow.distinctUntilChanged()
+    ) { p, _, month ->
+        val today = timeService.getLocalDate()
+        val helper = DashboardHelper("${currentPlatform.language}-${currentPlatform.country}", today.atTime(0, 0), month)
+        Triple(p, helper.range(p).first.date, WindowChart.range(p, today))
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { (p, periodStart, range) ->
+            if (range == null) return@flatMapLatest flowOf(null)
+            combine(
+                database.transactionDao.getDailyExpenses(range.start.atTime(0, 0), range.end.atTime(0, 0)),
+                database.currencyRepo.mainCurrency,
+                transactionPreferences.preserveDecimalsFlow
+            ) { rows, currency, preserve ->
+                val daily = rows.associate { LocalDate.parse(it.day) to it.amount.negate() }
+                val w = WindowChart.build(p, range, daily, periodStart)
+                WindowUiState(
+                    period = p,
+                    start = range.start,
+                    end = range.end.minus(1, DateTimeUnit.DAY),
+                    bars = w.buckets.map { it.amount.floatValue(false) }.toImmutableList(),
+                    currentFrom = w.currentFrom,
+                    currentStart = periodStart,
+                    totalText = w.total.negate().formatWith(platform, currency, preserve)
                 )
             }
         }
