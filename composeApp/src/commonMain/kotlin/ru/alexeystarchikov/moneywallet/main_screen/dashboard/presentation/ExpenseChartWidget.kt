@@ -114,7 +114,7 @@ internal fun ExpenseChartWidget(
 }
 
 @Composable
-private fun ChartCard(tag: String, content: @Composable () -> Unit) {
+internal fun ChartCard(tag: String, content: @Composable () -> Unit) {
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()

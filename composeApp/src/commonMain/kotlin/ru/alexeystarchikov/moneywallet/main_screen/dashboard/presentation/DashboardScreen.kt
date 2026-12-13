@@ -6,9 +6,7 @@ import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.atTime
-import kotlinx.datetime.plus
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
@@ -38,15 +36,7 @@ fun DashboardScreen(
             .filter { it.balance.abs() > it.limit.abs() * factor }
             .toImmutableList()
     }
-    val schedules by scheduleViewModel.schedules.collectAsStateWithLifecycle()
-    val filteredSchedules = remember(schedules) {
-        val calendar = currentLocalDateTime().date
-            .plus(3, DateTimeUnit.DAY)
-            .atTime(0, 0)
-        schedules
-            .filter { it.date.value < calendar }
-            .toImmutableList()
-    }
+    val nextDays by scheduleViewModel.nextSevenDays.collectAsStateWithLifecycle()
     val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
     val period by dashboardViewModel.period.collectAsStateWithLifecycle()
     val accounts by dashboardViewModel.accounts.collectAsStateWithLifecycle()
@@ -60,7 +50,7 @@ fun DashboardScreen(
     DashboardContent(
         valuesState = dashboardValues,
         format = remember { dashboardViewModel::format },
-        schedules = filteredSchedules,
+        nextDays = nextDays,
         budgets = filteredBudgets,
         onDashboardTransactions = onDashboardTransactions,
         period = period,

@@ -822,4 +822,8 @@ Or you can restore all data from server</string>
     <string name="dashboard_day_today">Today %1$s</string>
     <string name="dashboard_day_average">average %1$s/day</string>
     <string name="dashboard_day_today_label">today</string>
+    <string name="dashboard_next_days">Next 7 days</string>
+    <string name="dashboard_overdue">Overdue</string>
+    <string name="dashboard_overdue_total">overdue: %1$s</string>
+    <string name="dashboard_missed_times">missed %1$d times</string>
 </resources>

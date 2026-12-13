@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -83,7 +85,7 @@ import kotlin.uuid.Uuid
 fun DashboardContent(
     valuesState: State<DashboardValuesState>,
     format: (BigDecimal) -> String,
-    schedules: ImmutableList<ScheduleUiModel>,
+    nextDays: NextSevenDaysUiState,
     budgets: ImmutableList<BudgetUiModel>,
     onDashboardTransactions: (ReviewType) -> Unit,
     period: DashboardPeriod = DashboardPeriod.Default,
@@ -285,7 +287,7 @@ fun DashboardContent(
                         widgets.forEach { widget ->
                             when (widget) {
                                 DashboardWidget.NEXT_7_DAYS -> SchedulesWidget(
-                                    schedules = schedules,
+                                    nextDays = nextDays,
                                     onClick = onScheduleClick,
                                     onLongClick = { contextMenuSchedule = it }
                                 )
@@ -356,10 +358,12 @@ private fun PreviewDashboardScreen() {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             format = { "$$it" },
-            schedules = persistentListOf(
-                ScheduleUiModel(id = Uuid.new()),
-                ScheduleUiModel(id = Uuid.new()),
-                ScheduleUiModel(id = Uuid.new())
+            nextDays = NextSevenDaysUiState(
+                upcoming = persistentListOf(
+                    NextDaysRow(ScheduleUiModel(id = Uuid.new()), isNearest = true),
+                    NextDaysRow(ScheduleUiModel(id = Uuid.new()), isNearest = true),
+                    NextDaysRow(ScheduleUiModel(id = Uuid.new()), isNearest = false)
+                )
             ),
             budgets = persistentListOf(
                 BudgetUiModel.Empty.copy(
