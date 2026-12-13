@@ -810,4 +810,8 @@
     <string name="dashboard_day_today">Сегодня %1$s</string>
     <string name="dashboard_day_average">в среднем %1$s/день</string>
     <string name="dashboard_day_today_label">сегодня</string>
+    <string name="dashboard_next_days">План на 7 дней</string>
+    <string name="dashboard_overdue">Просрочено</string>
+    <string name="dashboard_overdue_total">просрочено: %1$s</string>
+    <string name="dashboard_missed_times">пропущено %1$d раз</string>
 </resources>

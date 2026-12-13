@@ -39,6 +39,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.uuid.Uuid
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
 
 class ScheduledTransactionsViewModelUnitTest {
     private val scheduleDetailsFlow = MutableSharedFlow<List<ScheduleDetails>>(1)
@@ -79,6 +81,7 @@ class ScheduledTransactionsViewModelUnitTest {
             every { historyScheduledTransactionDao } returns mock {
                 everySuspend { add(any<HistoryScheduledTransaction>()) } returns Unit
                 everySuspend { add(any<HistoryScheduledSplit>()) } returns Unit
+                every { getLastHistory(any()) } returns flowOf(null)
             }
             every { currencyRateDao } returns mock {
                 every { latestRates() } returns latestRatesFlow
@@ -155,6 +158,29 @@ class ScheduledTransactionsViewModelUnitTest {
         sut.skip(id, 1).join()
 
         verifySuspend { scheduleDaoMock.get(id) }
+    }
+
+    @Test
+    fun `nextSevenDays expands occurrences and groups overdue and skips transfers in the sum`() = runTest {
+        every { timeServiceMock.getLocalDate() } returns LocalDate(2025, 3, 25)
+        val daily = ScheduledTransaction(id = Uuid.random(), type = ScheduleType.EveryDay, amount = BigDecimal.fromInt(-100),
+            date = LocalDateTime(2025, 3, 23, 0, 0), nextPayDate = LocalDateTime(2025, 3, 23, 0, 0))
+        val transfer = ScheduledTransaction(id = Uuid.random(), type = ScheduleType.EveryWeek, amount = BigDecimal.fromInt(-500),
+            date = LocalDateTime(2025, 3, 26, 0, 0), nextPayDate = LocalDateTime(2025, 3, 26, 0, 0), otherTransactionId = Uuid.random())
+        scheduleDetailsFlow.emit(listOf(daily, transfer).map {
+            ScheduleDetails(transaction = it, currencyID = Currency.UNKNOWN.id, currency = Currency.UNKNOWN, tags = emptyList())
+        })
+        latestRatesFlow.emit(listOf(CurrencyRate(parentCurrencyId = Currency.UNKNOWN.id, rate = 2.0)))
+
+        val result = sut.nextSevenDaysSource.first()
+
+        assertEquals(1, result.overdue.size)
+        assertEquals(2, result.overdue.single().missed)
+        assertEquals(true, result.overdue.single().isNearest)
+        assertEquals(8, result.upcoming.size)
+        assertEquals(listOf(transfer.id), result.upcoming.filter { it.isNearest }.map { it.model.id })
+        assertEquals(BigDecimal.fromInt(-1400), result.total)
+        assertEquals(BigDecimal.fromInt(-400), result.overdueTotal)
     }
 
     @Test

@@ -809,4 +809,8 @@ Or you can restore all data from server</string>
     <string name="dashboard_day_today">Dnes %1$s</string>
     <string name="dashboard_day_average">průměrně %1$s/den</string>
     <string name="dashboard_day_today_label">dnes</string>
+    <string name="dashboard_next_days">Plán na 7 dní</string>
+    <string name="dashboard_overdue">Po splatnosti</string>
+    <string name="dashboard_overdue_total">po splatnosti: %1$s</string>
+    <string name="dashboard_missed_times">vynecháno %1$d×</string>
 </resources>

@@ -1,5 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -46,7 +48,7 @@ class DashboardContentUITest {
             DashboardContent(
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
-                schedules = persistentListOf(),
+                nextDays = NextSevenDaysUiState.Empty,
                 budgets = persistentListOf(),
                 onDashboardTransactions = {},
                 needAskScheduleExecution = { false },
@@ -69,7 +71,7 @@ class DashboardContentUITest {
             DashboardContent(
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
-                schedules = persistentListOf(ScheduleUiModel.EMPTY.copy(id = Uuid.random())),
+                nextDays = NextSevenDaysUiState(upcoming = persistentListOf(NextDaysRow(ScheduleUiModel.EMPTY.copy(id = Uuid.random()), isNearest = true))),
                 budgets = persistentListOf(BudgetUiModel.Empty),
                 onDashboardTransactions = {},
                 needAskScheduleExecution = { false },
@@ -93,7 +95,7 @@ class DashboardContentUITest {
             DashboardContent(
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
-                schedules = persistentListOf(),
+                nextDays = NextSevenDaysUiState.Empty,
                 budgets = persistentListOf(),
                 onDashboardTransactions = {},
                 needAskScheduleExecution = { false },
@@ -123,7 +125,7 @@ class DashboardContentUITest {
             DashboardContent(
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
-                schedules = persistentListOf(),
+                nextDays = NextSevenDaysUiState.Empty,
                 budgets = persistentListOf(),
                 onDashboardTransactions = {},
                 needAskScheduleExecution = { false },
@@ -157,7 +159,7 @@ class DashboardContentUITest {
             DashboardContent(
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
-                schedules = persistentListOf(),
+                nextDays = NextSevenDaysUiState.Empty,
                 budgets = persistentListOf(),
                 onDashboardTransactions = {},
                 needAskScheduleExecution = { false },
@@ -187,7 +189,7 @@ class DashboardContentUITest {
             DashboardContent(
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
-                schedules = persistentListOf(),
+                nextDays = NextSevenDaysUiState.Empty,
                 budgets = persistentListOf(),
                 onDashboardTransactions = {},
                 needAskScheduleExecution = { false },
@@ -222,7 +224,7 @@ class DashboardContentUITest {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             format = { it.toPlainString() },
-            schedules = persistentListOf(),
+            nextDays = NextSevenDaysUiState.Empty,
             budgets = persistentListOf(),
             onDashboardTransactions = {},
             needAskScheduleExecution = { false },
@@ -344,7 +346,7 @@ class DashboardContentUITest {
             DashboardContent(
                 valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
                 format = { it.toPlainString() },
-                schedules = persistentListOf(),
+                nextDays = NextSevenDaysUiState.Empty,
                 budgets = persistentListOf(),
                 onDashboardTransactions = {},
                 needAskScheduleExecution = { false },
