@@ -12,7 +12,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
@@ -21,7 +21,7 @@ fun DashboardScreen(
     dashboardViewModel: DashboardViewModel,
     scheduleViewModel: ScheduledTransactionsViewModel,
     budgetsViewModel: BudgetsViewModel,
-    onDashboardTransactions: (ReviewType) -> Unit,
+    onDashboardTransactions: (KpiDrillDown) -> Unit,
     onScheduleClick: (Uuid) -> Unit,
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit,

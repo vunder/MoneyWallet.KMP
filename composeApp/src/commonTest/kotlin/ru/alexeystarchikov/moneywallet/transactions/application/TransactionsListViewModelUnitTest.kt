@@ -22,7 +22,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.new
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
 import kotlin.test.BeforeTest
@@ -94,11 +94,11 @@ class TransactionsListViewModelUnitTest {
     }
 
     @Test
-    fun `setReviewType should set review state value`() {
-        ReviewType.entries.forEach { value ->
-            sut.setReviewType(value)
+    fun `setDrillDown should set review state value`() {
+        KpiDrillDown.all.forEach { value ->
+            sut.setDrillDown(value)
 
-            assertEquals(value.name, savedStateHandleMock["review"])
+            assertEquals(value.wireName, savedStateHandleMock["review"])
         }
     }
 

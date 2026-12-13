@@ -55,7 +55,8 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPer
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.SavingsRate
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.kpi
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
+import ru.alexeystarchikov.moneywallet.models.FlowDirection
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
@@ -72,7 +73,7 @@ fun KpiHeader(
     period: DashboardPeriod,
     onPeriodChange: (DashboardPeriod) -> Unit,
     format: (BigDecimal) -> String,
-    onCardClick: (ReviewType) -> Unit
+    onCardClick: (KpiDrillDown) -> Unit
 ) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
     val deviceConfiguration =
@@ -123,7 +124,7 @@ private fun CompactHeader(
     kpi: DashboardKpi,
     amounts: KpiAmounts,
     period: DashboardPeriod,
-    onCardClick: (ReviewType) -> Unit
+    onCardClick: (KpiDrillDown) -> Unit
 ) {
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     Card(
@@ -140,7 +141,7 @@ private fun CompactHeader(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable { onCardClick(ReviewType.Total) }
+                    .clickable { onCardClick(KpiDrillDown.Total) }
                     .padding(4.dp)
             ) {
                 Text(
@@ -163,13 +164,13 @@ private fun CompactHeader(
                     modifier = Modifier.weight(1f).testTag("kpi-income"),
                     label = stringResource(Res.string.dashboard_income),
                     value = amounts.income,
-                    onClick = { onCardClick(period.incomeReview()) }
+                    onClick = { onCardClick(KpiDrillDown.PeriodFlow(period, FlowDirection.INCOME)) }
                 )
                 Tile(
                     modifier = Modifier.weight(1f).testTag("kpi-expense"),
                     label = stringResource(Res.string.dashboard_expense),
                     value = amounts.expense,
-                    onClick = { onCardClick(period.expenseReview()) }
+                    onClick = { onCardClick(KpiDrillDown.PeriodFlow(period, FlowDirection.EXPENSE)) }
                 )
             }
             kpi.savingsRate?.let { rate ->
@@ -202,7 +203,7 @@ private fun BannerHeader(
     kpi: DashboardKpi,
     amounts: KpiAmounts,
     period: DashboardPeriod,
-    onCardClick: (ReviewType) -> Unit
+    onCardClick: (KpiDrillDown) -> Unit
 ) {
     val onPrimary = MaterialTheme.colorScheme.onPrimary
     Card(
@@ -223,7 +224,7 @@ private fun BannerHeader(
                 Modifier
                     .weight(1f, fill = false)
                     .clip(RoundedCornerShape(12.dp))
-                    .clickable { onCardClick(ReviewType.Total) }
+                    .clickable { onCardClick(KpiDrillDown.Total) }
                     .padding(8.dp)
             ) {
                 Text(
@@ -244,11 +245,11 @@ private fun BannerHeader(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 BannerStat(
-                    modifier = Modifier.testTag("kpi-income").clip(RoundedCornerShape(12.dp)).clickable { onCardClick(period.incomeReview()) }.padding(8.dp),
+                    modifier = Modifier.testTag("kpi-income").clip(RoundedCornerShape(12.dp)).clickable { onCardClick(KpiDrillDown.PeriodFlow(period, FlowDirection.INCOME)) }.padding(8.dp),
                     label = stringResource(Res.string.dashboard_income)
                 ) { BannerValue(amounts.income, onPrimary) }
                 BannerStat(
-                    modifier = Modifier.testTag("kpi-expense").clip(RoundedCornerShape(12.dp)).clickable { onCardClick(period.expenseReview()) }.padding(8.dp),
+                    modifier = Modifier.testTag("kpi-expense").clip(RoundedCornerShape(12.dp)).clickable { onCardClick(KpiDrillDown.PeriodFlow(period, FlowDirection.EXPENSE)) }.padding(8.dp),
                     label = stringResource(Res.string.dashboard_expense)
                 ) { BannerValue(amounts.expense, onPrimary) }
                 kpi.savingsRate?.let { rate ->
@@ -304,7 +305,7 @@ private fun WideHeader(
     amounts: KpiAmounts,
     period: DashboardPeriod,
     title: String,
-    onCardClick: (ReviewType) -> Unit
+    onCardClick: (KpiDrillDown) -> Unit
 ) {
     Row(
         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).testTag("kpi-header"),
@@ -318,7 +319,7 @@ private fun WideHeader(
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary
             ),
-            onClick = { onCardClick(ReviewType.Total) }
+            onClick = { onCardClick(KpiDrillDown.Total) }
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(
@@ -337,14 +338,14 @@ private fun WideHeader(
         WideCard(
             modifier = cardModifier.weight(1f).testTag("kpi-income"),
             label = stringResource(Res.string.dashboard_income) + " · " + title,
-            onClick = { onCardClick(period.incomeReview()) }
+            onClick = { onCardClick(KpiDrillDown.PeriodFlow(period, FlowDirection.INCOME)) }
         ) {
             WideValue(amounts.income, customColors.amountPositiveColor)
         }
         WideCard(
             modifier = cardModifier.weight(1f).testTag("kpi-expense"),
             label = stringResource(Res.string.dashboard_expense) + " · " + title,
-            onClick = { onCardClick(period.expenseReview()) }
+            onClick = { onCardClick(KpiDrillDown.PeriodFlow(period, FlowDirection.EXPENSE)) }
         ) {
             WideValue(amounts.expense, customColors.amountNegativeColor)
         }
@@ -484,20 +485,6 @@ private fun DashboardPeriod.label(short: Boolean): StringResource = when (this) 
     DashboardPeriod.WEEK -> if (short) Res.string.dashboard_period_week_short else Res.string.dashboard_period_week
     DashboardPeriod.MONTH -> if (short) Res.string.dashboard_period_month_short else Res.string.dashboard_period_month
     DashboardPeriod.YEAR -> if (short) Res.string.dashboard_period_year_short else Res.string.dashboard_period_year
-}
-
-private fun DashboardPeriod.incomeReview() = when (this) {
-    DashboardPeriod.DAY -> ReviewType.DayIncome
-    DashboardPeriod.WEEK -> ReviewType.WeekIncome
-    DashboardPeriod.MONTH -> ReviewType.MonthIncome
-    DashboardPeriod.YEAR -> ReviewType.YearIncome
-}
-
-private fun DashboardPeriod.expenseReview() = when (this) {
-    DashboardPeriod.DAY -> ReviewType.DayExpense
-    DashboardPeriod.WEEK -> ReviewType.WeekExpense
-    DashboardPeriod.MONTH -> ReviewType.MonthExpense
-    DashboardPeriod.YEAR -> ReviewType.YearExpense
 }
 
 @Preview
