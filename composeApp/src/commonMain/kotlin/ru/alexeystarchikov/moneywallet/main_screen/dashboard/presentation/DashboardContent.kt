@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
 import androidx.compose.foundation.BorderStroke
@@ -291,7 +292,12 @@ fun DashboardContent(
                                     onClick = onScheduleClick,
                                     onLongClick = { contextMenuSchedule = it }
                                 )
-                                DashboardWidget.BUDGETS -> BudgetsWidget(budgets = budgets, onClick = onBudgetClick)
+                                DashboardWidget.BUDGETS -> BudgetsWidget(
+                                    budgets = budgets,
+                                    today = remember { currentLocalDateTime().date },
+                                    format = format,
+                                    onClick = onBudgetClick
+                                )
                                 DashboardWidget.CHART -> ExpenseChartWidget(pace, window, chartMode, onChartModeChange, dayChart)
                                 DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
                                 DashboardWidget.ACCOUNTS -> AccountsWidget(

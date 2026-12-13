@@ -5,5 +5,6 @@ Dashboard: recent operations, transfers as one row
 Dashboard: expenses by category chart
 Dashboard: spending pace vs previous period
 Dashboard: Pace / Window switch on the expenses chart
-Dashboard: Day chart, last 14 days with average
-Dashboard: next 7 days with every payment and overdue on top
+Dashboard: Day chart (14 days, average)
+Dashboard: next 7 days, overdue on top
+Dashboard: budgets with days left and daily allowance

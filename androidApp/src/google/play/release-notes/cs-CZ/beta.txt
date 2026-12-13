@@ -5,5 +5,6 @@ Přehled: poslední operace, převod jedním řádkem
 Přehled: graf výdajů podle kategorií
 Přehled: tempo výdajů proti minulému období
 Přehled: přepínač „Tempo / Okno" v grafu výdajů
-Přehled: graf dne, posledních 14 dní s průměrem
-Přehled: plán na 7 dní, všechny platby a po splatnosti nahoře
+Přehled: graf dne (14 dní, průměr)
+Přehled: plán na 7 dní, po splatnosti nahoře
+Přehled: rozpočty se zbývajícími dny a denním limitem
