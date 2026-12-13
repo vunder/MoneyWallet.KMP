@@ -290,8 +290,9 @@ private fun WideCard(
             content()
         }
     }
-    if (onClick != null) Card(modifier = modifier, shape = shape, colors = colors, onClick = onClick) { body() }
-    else Card(modifier = modifier, shape = shape, colors = colors) { body() }
+    val border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    if (onClick != null) Card(modifier = modifier, shape = shape, colors = colors, border = border, onClick = onClick) { body() }
+    else Card(modifier = modifier, shape = shape, colors = colors, border = border) { body() }
 }
 
 @Composable
@@ -393,6 +394,20 @@ private fun PreviewCompactHeader() {
             kpi = DashboardValuesState.Empty.kpi(DashboardPeriod.MONTH).copy(savingsRate = 96),
             amounts = KpiAmounts("250 493,55", "+220 872", "\u22127 981,5"),
             period = DashboardPeriod.MONTH,
+            onCardClick = {}
+        )
+    }
+}
+
+@Preview(widthDp = 800)
+@Composable
+private fun PreviewWideHeader() {
+    AppTheme {
+        WideHeader(
+            kpi = DashboardValuesState.Empty.kpi(DashboardPeriod.MONTH).copy(savingsRate = 96),
+            amounts = KpiAmounts("250 493,55", "+220 872", "\u22127 981,5"),
+            period = DashboardPeriod.MONTH,
+            title = "Custom",
             onCardClick = {}
         )
     }
