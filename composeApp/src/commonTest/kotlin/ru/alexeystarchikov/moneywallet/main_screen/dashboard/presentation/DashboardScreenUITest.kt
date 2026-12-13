@@ -182,6 +182,7 @@ class DashboardScreenUITest {
                     onBudgetClick = {},
                     onAccountClick = {},
                     onAllAccounts = {},
+                    onAllBudgets = {},
                     onOperationClick = {}
                 )
             }

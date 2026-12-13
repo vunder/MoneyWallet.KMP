@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardBudgets
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
@@ -109,7 +110,8 @@ fun DashboardContent(
     onChartModeChange: (DashboardChartMode) -> Unit = {},
     dayChart: DayChartUiState? = null,
     onAccountClick: (Uuid) -> Unit = {},
-    onAllAccounts: () -> Unit = {}
+    onAllAccounts: () -> Unit = {},
+    onAllBudgets: () -> Unit = {}
 ) {
     var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
@@ -292,12 +294,16 @@ fun DashboardContent(
                                     onClick = onScheduleClick,
                                     onLongClick = { contextMenuSchedule = it }
                                 )
-                                DashboardWidget.BUDGETS -> BudgetsWidget(
-                                    budgets = budgets,
-                                    today = remember { currentLocalDateTime().date },
-                                    format = format,
-                                    onClick = onBudgetClick
-                                )
+                                DashboardWidget.BUDGETS -> {
+                                    val today = remember { currentLocalDateTime().date }
+                                    BudgetsWidget(
+                                        budgets = remember(budgets, today) { DashboardBudgets.select(budgets, today) },
+                                        today = today,
+                                        format = format,
+                                        onClick = onBudgetClick,
+                                        onAllBudgets = onAllBudgets
+                                    )
+                                }
                                 DashboardWidget.CHART -> ExpenseChartWidget(pace, window, chartMode, onChartModeChange, dayChart)
                                 DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
                                 DashboardWidget.ACCOUNTS -> AccountsWidget(

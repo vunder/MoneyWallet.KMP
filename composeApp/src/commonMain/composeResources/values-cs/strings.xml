@@ -817,7 +817,6 @@ Or you can restore all data from server</string>
     <string name="dashboard_budget_left_days">Zbývá %1$s · %2$s</string>
     <string name="dashboard_budget_per_day">můžete utratit %1$s/den</string>
     <string name="dashboard_budget_overspent">Překročeno o %1$s</string>
-    <string name="dashboard_budget_starts">Začíná %1$s</string>
     <plurals name="dashboard_days">
         <item quantity="one">%1$d den</item>
         <item quantity="few">%1$d dny</item>

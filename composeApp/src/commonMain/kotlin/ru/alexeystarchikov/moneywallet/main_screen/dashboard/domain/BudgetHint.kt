@@ -15,11 +15,9 @@ sealed interface BudgetHint {
     /** [days]: days from today to the exclusive period end (null when open-ended); [perDay]: remaining / days rounded down to a whole unit, only when it is > 0. */
     data class Remaining(val amount: BigDecimal, val days: Int?, val perDay: BigDecimal?) : BudgetHint
     data class Overspent(val amount: BigDecimal) : BudgetHint
-    data class Upcoming(val start: LocalDate) : BudgetHint
 
     companion object {
-        fun of(limit: BigDecimal, balance: BigDecimal, start: LocalDateTime, end: LocalDateTime?, today: LocalDate): BudgetHint {
-            if (today < start.date) return Upcoming(start.date)
+        fun of(limit: BigDecimal, balance: BigDecimal, end: LocalDateTime?, today: LocalDate): BudgetHint {
             val remaining = limit.abs() + balance
             if (remaining < BigDecimal.ZERO) return Overspent(remaining.abs())
             val days = end?.let { today.daysUntil(it.date) }?.takeIf { it > 0 }

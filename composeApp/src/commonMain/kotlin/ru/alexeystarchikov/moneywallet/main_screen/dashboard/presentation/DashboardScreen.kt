@@ -27,6 +27,7 @@ fun DashboardScreen(
     onBudgetClick: (Uuid) -> Unit,
     onAccountClick: (Uuid) -> Unit,
     onAllAccounts: () -> Unit,
+    onAllBudgets: () -> Unit,
     onOperationClick: (Uuid) -> Unit
 ) {
     val budgets by budgetsViewModel.budgets.collectAsStateWithLifecycle()
@@ -67,7 +68,8 @@ fun DashboardScreen(
         onChartModeChange = dashboardViewModel::setChartMode,
         dayChart = dayChart,
         onAccountClick = onAccountClick,
-        onAllAccounts = onAllAccounts
+        onAllAccounts = onAllAccounts,
+        onAllBudgets = onAllBudgets
     )
 
     // ON_START, not first composition: iOS resumes the app without recomposing, so the day may have changed

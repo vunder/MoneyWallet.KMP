@@ -1,5 +1,8 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import androidx.compose.material3.TextButton
+import moneywallet.composeapp.generated.resources.dashboard_all_count
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardBudgets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -17,13 +20,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import kotlin.math.roundToInt
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.atTime
-import kotlinx.datetime.number
 import moneywallet.composeapp.generated.resources.dashboard_budget_left
 import moneywallet.composeapp.generated.resources.dashboard_budget_left_days
 import moneywallet.composeapp.generated.resources.dashboard_budget_per_day
 import moneywallet.composeapp.generated.resources.dashboard_budget_overspent
-import moneywallet.composeapp.generated.resources.dashboard_budget_starts
 import moneywallet.composeapp.generated.resources.dashboard_days
 import org.jetbrains.compose.resources.pluralStringResource
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.BudgetHint
@@ -47,28 +47,36 @@ import kotlin.uuid.Uuid
 
 /**
  * Budgets widget (#87): active and upcoming budgets, each with name + percent, a full-width bar and a caption:
- * "N left · M days" + "you can spend K/day", "N left", red "Overspent N" or "Starts DD.MM".
+ * "N left · M days" + "you can spend K/day", "N left" or red "Overspent N". Top 5 by percent, "All (N)" when more.
  */
 @Composable
 internal fun BudgetsWidget(
-    budgets: ImmutableList<BudgetUiModel>,
+    budgets: DashboardBudgets,
     today: LocalDate,
     format: (BigDecimal) -> String,
-    onClick: (Uuid) -> Unit
+    onClick: (Uuid) -> Unit,
+    onAllBudgets: () -> Unit
 ) {
-    if (budgets.isEmpty()) return
+    if (budgets.items.isEmpty()) return
     ChartCard("dashboard-budgets") {
-        Text(
-            modifier = Modifier.padding(bottom = 6.dp).testTag("budgets-title"),
-            text = stringResource(Res.string.title_budgets),
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold
-        )
-        budgets.forEachIndexed { i, budget ->
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                modifier = Modifier.weight(1f).testTag("budgets-title"),
+                text = stringResource(Res.string.title_budgets),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
+            if (budgets.hasMore) {
+                TextButton(modifier = Modifier.testTag("dashboard-budgets-all"), onClick = onAllBudgets) {
+                    Text(stringResource(Res.string.dashboard_all_count, budgets.activeCount))
+                }
+            }
+        }
+        budgets.items.forEachIndexed { i, budget ->
             key(budget.id) {
                 BudgetRow(
                     budget = budget,
-                    hint = BudgetHint.of(budget.limit, budget.balance, budget.periodStart ?: today.atTime(0, 0), budget.periodEnd, today),
+                    hint = BudgetHint.of(budget.limit, budget.balance, budget.periodEnd, today),
                     format = format,
                     modifier = Modifier.padding(top = if (i == 0) 0.dp else 14.dp),
                     onClick = { onClick(budget.id) }
@@ -105,14 +113,12 @@ private fun BudgetRow(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            if (hint !is BudgetHint.Upcoming) {
-                Text(
-                    text = "${(budget.percent * 100).roundToInt()}%",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = colors.text
-                )
-            }
+            Text(
+                text = "${(budget.percent * 100).roundToInt()}%",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = colors.text
+            )
         }
         Box(
             Modifier
@@ -131,10 +137,6 @@ private fun BudgetRow(
             )
         }
         val caption = when (hint) {
-            is BudgetHint.Upcoming -> stringResource(
-                Res.string.dashboard_budget_starts,
-                "${hint.start.day.toString().padStart(2, '0')}.${hint.start.month.number.toString().padStart(2, '0')}"
-            )
             is BudgetHint.Overspent -> stringResource(Res.string.dashboard_budget_overspent, format(hint.amount))
             is BudgetHint.Remaining -> hint.days?.let {
                 stringResource(Res.string.dashboard_budget_left_days, format(hint.amount), pluralStringResource(Res.plurals.dashboard_days, it, it))
@@ -164,19 +166,18 @@ private fun BudgetRow(
 private fun PreviewBudgetsWidget() {
     AppTheme {
         BudgetsWidget(
-            budgets = persistentListOf(
+            budgets = DashboardBudgets(persistentListOf(
                 BudgetUiModel(Uuid.random(), "June", "Everyday expenses", 1.27f, "127%", BigDecimal.fromInt(6000), "6 000 Kč", BigDecimal.fromInt(-7632), "-7 632 Kč",
                     periodStart = LocalDateTime(2026, 6, 1, 0, 0), periodEnd = LocalDateTime(2026, 7, 1, 0, 0)),
                 BudgetUiModel(Uuid.random(), "June", "Cafe", 0.72f, "72%", BigDecimal.fromInt(2000), "2 000 Kč", BigDecimal.fromInt(-1440), "-1 440 Kč",
                     periodStart = LocalDateTime(2026, 6, 1, 0, 0), periodEnd = LocalDateTime(2026, 7, 1, 0, 0)),
                 BudgetUiModel(Uuid.random(), "June", "Entertainment", 0.15f, "15%", BigDecimal.fromInt(3000), "3 000 Kč", BigDecimal.fromInt(-450), "-450 Kč",
-                    periodStart = LocalDateTime(2026, 6, 1, 0, 0)),
-                BudgetUiModel(Uuid.random(), "Vacation", "Vacation", 0f, "0%", BigDecimal.fromInt(20000), "20 000 Kč", BigDecimal.ZERO, "0 Kč",
-                    isUpcoming = true, periodStart = LocalDateTime(2026, 7, 15, 0, 0), periodEnd = LocalDateTime(2026, 7, 30, 0, 0))
-            ),
+                    periodStart = LocalDateTime(2026, 6, 1, 0, 0))
+            ), activeCount = 7),
             today = LocalDate(2026, 6, 8),
             format = { "${it.toPlainString()} Kč" },
-            onClick = {}
+            onClick = {},
+            onAllBudgets = {}
         )
     }
 }
