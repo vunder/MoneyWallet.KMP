@@ -39,6 +39,7 @@ import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
+import ru.alexeystarchikov.moneywallet.helpers.occurrences
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNothingToExecute
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -111,21 +112,10 @@ class AccountProjectionViewModel(
                                 otherItem.isBusinessDaysOnly
                         }
                 }
-                var first = true
-                while (item.transaction.nextPayDate < maxDate && !item.transaction.isNothingToExecute()) {
-                    list.add(item.copy(transaction = item.transaction.copy(date = item.transaction.nextPayDate)))
-                    item.transaction.apply {
-                        ++payedCount
-                        nextPayDate = if (first) {
-                            val history =
-                                database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id)
-                                    .first()
-                            history?.let { this.getNextPayDate(it.nextPayDate) }
-                                ?: this.getNextPayDate()
-                        } else
-                            this.getNextPayDate()
-                    }
-                    first = false
+                val lastPaid = database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id).first()?.nextPayDate
+                val base = item.transaction
+                if (!base.isNothingToExecute()) base.occurrences(maxDate, lastPaid).forEachIndexed { i, date ->
+                    list.add(item.copy(transaction = base.copy(date = date, nextPayDate = date, payedCount = base.payedCount + i)))
                 }
             }
         }
