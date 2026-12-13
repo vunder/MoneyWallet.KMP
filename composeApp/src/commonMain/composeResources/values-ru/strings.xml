@@ -784,7 +784,9 @@
     <string name="dashboard_period_year_short">Год</string>
     <string name="dashboard_add_transaction">Добавить операцию</string>
     <string name="dashboard_widget_chart">Расходы</string>
-    <string name="dashboard_widget_categories">Категории</string>
+    <string name="dashboard_widget_categories">Расходы по категориям</string>
+    <string name="dashboard_categories_total">всего</string>
+    <string name="dashboard_categories_other">Прочее</string>
     <string name="dashboard_widget_recent_operations">Последние операции</string>
     <string name="dashboard_widget_placeholder">Скоро</string>
     <string name="main_add_account">Добавить счёт</string>

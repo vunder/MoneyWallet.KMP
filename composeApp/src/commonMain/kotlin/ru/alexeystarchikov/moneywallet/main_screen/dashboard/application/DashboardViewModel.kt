@@ -49,6 +49,13 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOpe
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.RecentOperation
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.RecentOperations
 import ru.alexeystarchikov.moneywallet.dao.getRecentTransactionsDetails
+import ru.alexeystarchikov.moneywallet.dao.getExpensesByCategory
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoryPie
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.range
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
+import com.ionspin.kotlin.bignum.decimal.DecimalMode
+import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -248,6 +255,34 @@ class DashboardViewModel(
     /** Selected Dashboard period; persisted in preferences only. */
     val period = appPreferenceAccessor.dashboardPeriodFlow
         .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardPeriod.Default)
+
+    /** Categories pie (#81): expenses of the selected period by root category, top 4 + "Other". */
+    val categoriesPie = combine(
+        period,
+        _currentDate,
+        appPreferenceAccessor.yearlyDashboardValuesMonthFlow.distinctUntilChanged()
+    ) { p, _, month -> DashboardHelper(month).range(p) }
+        .distinctUntilChanged()
+        .flatMapLatest { (start, end) ->
+            combine(
+                database.transactionDao.getExpensesByCategory(start, end),
+                database.categoryDao.all,
+                database.currencyRepo.mainCurrency,
+                transactionPreferences.preserveDecimalsFlow
+            ) { amounts, categories, currency, preserve ->
+                val slices = CategoryPie.build(amounts, categories)
+                val total = slices.fold(BigDecimal.ZERO) { acc, s -> acc + s.amount }
+                val items = slices.map { s ->
+                    CategorySliceUiModel(
+                        name = (s as? CategoryPie.Slice.Category)?.name,
+                        amountText = s.amount.formatWith(platform, currency, preserve),
+                        share = s.amount.divide(total, DecimalMode(10, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)).floatValue(false)
+                    )
+                }.toImmutableList()
+                CategoriesPieUiState(items, total.formatWith(platform, currency, preserve))
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesPieUiState.Empty)
 
     fun setPeriod(value: DashboardPeriod) {
         viewModelScope.launch { appPreferenceAccessor.setDashboardPeriod(value) }

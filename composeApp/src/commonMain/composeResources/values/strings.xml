@@ -796,7 +796,9 @@ Or you can restore all data from server</string>
     <string name="dashboard_period_year_short">Yr</string>
     <string name="dashboard_add_transaction">Add transaction</string>
     <string name="dashboard_widget_chart">Expenses</string>
-    <string name="dashboard_widget_categories">Categories</string>
+    <string name="dashboard_widget_categories">Expenses by category</string>
+    <string name="dashboard_categories_total">total</string>
+    <string name="dashboard_categories_other">Other</string>
     <string name="dashboard_widget_recent_operations">Recent operations</string>
     <string name="dashboard_widget_placeholder">Coming soon</string>
     <string name="main_add_account">Add account</string>
