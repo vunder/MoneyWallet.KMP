@@ -29,7 +29,4 @@ object DashboardLayout {
         DeviceConfiguration.MOBILE_LANDSCAPE, DeviceConfiguration.TABLET_PORTRAIT -> TWO
         DeviceConfiguration.TABLET_LANDSCAPE, DeviceConfiguration.DESKTOP -> THREE
     }
-
-    /** FAB shows its text only on desktop. */
-    fun extendedFab(configuration: DeviceConfiguration): Boolean = configuration == DeviceConfiguration.DESKTOP
 }

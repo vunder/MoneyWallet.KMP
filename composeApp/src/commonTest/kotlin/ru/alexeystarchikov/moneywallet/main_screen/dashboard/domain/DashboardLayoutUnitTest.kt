@@ -43,9 +43,4 @@ class DashboardLayoutUnitTest {
         assertEquals(DashboardWidget.entries.toSet(), DashboardLayout.columns(config).flatten().toSet())
         assertEquals(DashboardWidget.entries.size, DashboardLayout.columns(config).flatten().size)
     }
-
-    @Test
-    fun fabIsExtendedOnlyOnDesktop() = DeviceConfiguration.entries.forEach { config ->
-        assertEquals(config == DeviceConfiguration.DESKTOP, DashboardLayout.extendedFab(config))
-    }
 }

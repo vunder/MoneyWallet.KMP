@@ -1,9 +1,7 @@
 package ru.alexeystarchikov.moneywallet.main_screen
 
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,13 +16,12 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 
 /**
  * "Add" FAB of a main tab. Placed by the navigation suite: bottom-end with the bottom bar,
- * in the rail on medium+ windows. [extended] (icon + text) is for desktop only.
+ * in the rail on medium+ windows. Icon-only everywhere (design); [text] is the accessible label.
  * With [requiresAccount] and no accounts, shows the no-accounts dialog instead of [onClick].
  */
 @Composable
 fun MainFab(
     text: String,
-    extended: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     requiresAccount: Boolean = false,
@@ -35,16 +32,7 @@ fun MainFab(
         NoAccountsDialog { noAccountsDialog = false }
     }
     val click = { if (requiresAccount && hasNoAccounts) noAccountsDialog = true else onClick() }
-    if (extended) {
-        ExtendedFloatingActionButton(
-            modifier = modifier.testTag("main-fab"),
-            onClick = click,
-            icon = { Icon(painterResource(Res.drawable.baseline_add_24), null) },
-            text = { Text(text) }
-        )
-    } else {
-        FloatingActionButton(modifier = modifier.testTag("main-fab"), onClick = click) {
-            Icon(painterResource(Res.drawable.baseline_add_24), text)
-        }
+    FloatingActionButton(modifier = modifier.testTag("main-fab"), onClick = click) {
+        Icon(painterResource(Res.drawable.baseline_add_24), text)
     }
 }
