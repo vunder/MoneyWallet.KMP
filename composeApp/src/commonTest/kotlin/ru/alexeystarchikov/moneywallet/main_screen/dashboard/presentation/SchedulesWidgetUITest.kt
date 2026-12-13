@@ -37,7 +37,7 @@ class SchedulesWidgetUITest {
             )
         }
         onNodeWithTag("dashboard-overdue-total").assertIsDisplayed()
-        onAllNodesWithTag("dashboard-missed").assertCountEquals(1)
+        onAllNodesWithTag("dashboard-missed", useUnmergedTree = true).assertCountEquals(1)
         onAllNodesWithTag("dashboard-next-days-row").assertCountEquals(2)
         onNodeWithTag("dashboard-next-days-row-readonly").performTouchInput { longClick() }
         assertEquals(emptyList(), longClicked)

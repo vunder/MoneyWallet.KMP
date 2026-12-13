@@ -1,6 +1,16 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_today
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_tomorrow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,19 +36,18 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.title_schedule
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import kotlin.uuid.Uuid
 
 /**
- * Next 7 days widget (#86): overdue group on top (one row per schedule, "missed K times", own sum),
- * then every occurrence up to today+6 with the total. Only nearest rows open the pay / skip / postpone menu.
+ * Next 7 days widget (#86): card with total in the header; overdue group on top (one row per schedule,
+ * "missed K times", own sum), then every occurrence up to today+6. Row: day chip, name, amount.
+ * Only nearest rows open the pay / skip / postpone menu.
  */
 @Composable
 internal fun SchedulesWidget(
@@ -47,56 +56,128 @@ internal fun SchedulesWidget(
     onLongClick: (ScheduleUiModel) -> Unit
 ) {
     if (nextDays.isEmpty) return
-    Column(Modifier.fillMaxWidth().testTag("dashboard-next-days")) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f)) { WidgetTitle(stringResource(Res.string.dashboard_next_days), "schedules-title") }
+    ChartCard("dashboard-next-days") {
+        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                modifier = Modifier.weight(1f).testTag("schedules-title"),
+                text = stringResource(Res.string.dashboard_next_days),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold
+            )
             Text(
                 modifier = Modifier.testTag("dashboard-next-days-total"),
                 text = nextDays.totalText,
-                style = MaterialTheme.typography.bodyMedium,
+                style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         if (nextDays.overdue.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     text = stringResource(Res.string.dashboard_overdue),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = OverdueText,
                     modifier = Modifier.weight(1f)
                 )
                 Text(
                     modifier = Modifier.testTag("dashboard-overdue-total"),
                     text = stringResource(Res.string.dashboard_overdue_total, nextDays.overdueTotalText),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.error
+                    style = MaterialTheme.typography.labelMedium,
+                    color = OverdueText
                 )
             }
-            nextDays.overdue.forEach { NextDaysItem(it, onClick, onLongClick) }
         }
-        nextDays.upcoming.forEach { NextDaysItem(it, onClick, onLongClick) }
+        val rows = nextDays.overdue + nextDays.upcoming
+        rows.forEachIndexed { i, row ->
+            NextDaysItem(row, isOverdue = i < nextDays.overdue.size, divider = i < rows.lastIndex, onClick, onLongClick)
+        }
     }
 }
 
+private val OverdueText = Color(0xFFB91C1C)
+
+private data class ChipStyle(val background: Color, val content: Color)
+
 @Composable
-private fun NextDaysItem(row: NextDaysRow, onClick: (Uuid) -> Unit, onLongClick: (ScheduleUiModel) -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-        ScheduleItem(
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(if (row.isNearest) "dashboard-next-days-row" else "dashboard-next-days-row-readonly"),
-            item = row.model,
-            onClick = { onClick(row.model.id) },
-            onLongClick = { if (row.isNearest) onLongClick(row.model) }
-        )
-        if (row.missed > 1) {
+private fun chipStyle(model: ScheduleUiModel, isOverdue: Boolean): ChipStyle = when {
+    isOverdue -> ChipStyle(Color(0xFFFEE2E2), OverdueText)
+    model.overdueType == ScheduleOverdue.Today -> ChipStyle(Color(0xFFFFEDD5), Color(0xFF9A3412))
+    model.overdueType == ScheduleOverdue.Tomorrow -> ChipStyle(Color(0xFFDCFCE7), Color(0xFF166534))
+    else -> ChipStyle(MaterialTheme.colorScheme.surfaceContainerHigh, MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+@Composable
+private fun chipText(model: ScheduleUiModel, isOverdue: Boolean): String = when {
+    isOverdue -> model.date.dateText
+    model.overdueType == ScheduleOverdue.Today -> stringResource(Res.string.notifications_schedule_reminder_today)
+    model.overdueType == ScheduleOverdue.Tomorrow -> stringResource(Res.string.notifications_schedule_reminder_tomorrow)
+    else -> model.date.dateText
+}
+
+private fun ScheduleUiModel.title(): String = when {
+    amount is Amount.TransferAmount -> "${accountName.orEmpty()} → ${otherAccountName.orEmpty()}"
+    else -> receiverName ?: categoryName ?: memo ?: accountName.orEmpty()
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun NextDaysItem(
+    row: NextDaysRow,
+    isOverdue: Boolean,
+    divider: Boolean,
+    onClick: (Uuid) -> Unit,
+    onLongClick: (ScheduleUiModel) -> Unit
+) {
+    val model = row.model
+    val chip = chipStyle(model, isOverdue)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .testTag(if (row.isNearest) "dashboard-next-days-row" else "dashboard-next-days-row-readonly")
+            .combinedClickable(
+                onClick = { onClick(model.id) },
+                onLongClick = if (row.isNearest) ({ onLongClick(model) }) else null
+            )
+    ) {
+        Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                modifier = Modifier.padding(start = 16.dp).testTag("dashboard-missed"),
-                text = stringResource(Res.string.dashboard_missed_times, row.missed),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(chip.background)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                text = chipText(model, isOverdue),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = chip.content
+            )
+            Column(Modifier.weight(1f).padding(horizontal = 8.dp)) {
+                Text(
+                    text = model.title(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (row.missed > 1) {
+                    Text(
+                        modifier = Modifier.testTag("dashboard-missed"),
+                        text = stringResource(Res.string.dashboard_missed_times, row.missed),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = OverdueText
+                    )
+                }
+            }
+            Text(
+                text = model.amount.text,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = when (model.amount) {
+                    is Amount.IncomeAmount -> Color(0xFF2E7D32)
+                    is Amount.ExpenseAmount -> Color(0xFFC2410C)
+                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                }
             )
         }
+        if (divider) HorizontalDivider(color = MaterialTheme.colorScheme.surfaceContainerHigh)
     }
 }
 
