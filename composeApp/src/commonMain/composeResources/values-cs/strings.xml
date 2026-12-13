@@ -772,4 +772,9 @@ Or you can restore all data from server</string>
     <string name="list_detail_feedback_text">Na širokých obrazovkách se podrobnosti nyní otevírají vedle seznamu. Můžete ho vypnout v Nastavení.</string>
     <string name="list_detail_feedback_like">Líbí se mi</string>
     <string name="list_detail_feedback_dislike">Nelíbí se mi</string>
+    <string name="dashboard_period_day">Den</string>
+    <string name="dashboard_period_week">Týden</string>
+    <string name="dashboard_period_month">Měsíc</string>
+    <string name="dashboard_period_year">Rok</string>
+    <string name="dashboard_savings_rate">Míra úspor: %1$s</string>
 </resources>

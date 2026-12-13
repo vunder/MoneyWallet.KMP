@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Option
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.models.Theme
 import kotlin.uuid.Uuid
 
@@ -188,6 +189,13 @@ class ApplicationPreferenceAccessorImpl(
 
     override val yearlyDashboardValuesFlow: Flow<Boolean> = _preferences.data
         .map { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] ?: false }
+
+    override suspend fun setDashboardPeriod(value: DashboardPeriod) {
+        _preferences.edit { it[DASHBOARD_PERIOD] = value.name }
+    }
+
+    override val dashboardPeriodFlow: Flow<DashboardPeriod> = _preferences.data
+        .map { DashboardPeriod.fromName(it[DASHBOARD_PERIOD]) }
 
     override suspend fun setYearlyDashboardValuesMonth(value: Int) {
         _preferences.edit { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] = value }
@@ -369,6 +377,7 @@ class ApplicationPreferenceAccessorImpl(
         val APP_EXTENDED_PREFERENCES =
             booleanPreferencesKey("application_extended_preferences")
         val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
+        val DASHBOARD_PERIOD = stringPreferencesKey("dashboard_period")
 
         val LAST_USED_ACCOUNT_ID = stringPreferencesKey("last_used_account_id")
         val LAST_USED_CATEGORY_ID = stringPreferencesKey("last_used_category_id")

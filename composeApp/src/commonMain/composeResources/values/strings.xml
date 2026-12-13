@@ -785,4 +785,9 @@ Or you can restore all data from server</string>
     <string name="list_detail_feedback_text">On wide screens, details now open next to the list. You can turn this off in Settings.</string>
     <string name="list_detail_feedback_like">Like it</string>
     <string name="list_detail_feedback_dislike">Not for me</string>
+    <string name="dashboard_period_day">Day</string>
+    <string name="dashboard_period_week">Week</string>
+    <string name="dashboard_period_month">Month</string>
+    <string name="dashboard_period_year">Year</string>
+    <string name="dashboard_savings_rate">Savings rate: %1$s</string>
 </resources>

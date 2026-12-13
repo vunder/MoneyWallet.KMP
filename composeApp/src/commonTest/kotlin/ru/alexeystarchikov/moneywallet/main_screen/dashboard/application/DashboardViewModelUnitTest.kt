@@ -33,6 +33,8 @@ import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardValues
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
+import dev.mokkery.verifySuspend
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -68,6 +70,7 @@ class DashboardViewModelUnitTest {
     private lateinit var yearlyDashboardMonthFlow: MutableStateFlow<Int>
     private lateinit var dashboardDataFlow: MutableStateFlow<DashboardValues?>
     private lateinit var preserveDecimalsFlow: MutableStateFlow<Boolean>
+    private lateinit var dashboardPeriodFlow: MutableStateFlow<DashboardPeriod>
 
     private val testCurrency = Currency(
         name = "USD",
@@ -107,6 +110,7 @@ class DashboardViewModelUnitTest {
         yearlyDashboardMonthFlow = MutableStateFlow(0)
         dashboardDataFlow = MutableStateFlow(null)
         preserveDecimalsFlow = MutableStateFlow(true)
+        dashboardPeriodFlow = MutableStateFlow(DashboardPeriod.MONTH)
 
         databaseMock = mock()
         currencyRepoMock = mock()
@@ -124,6 +128,8 @@ class DashboardViewModelUnitTest {
         every { appPreferencesMock.yearlyDashboardValuesFlow } returns yearlyDashboardFlow
         every { appPreferencesMock.yearlyDashboardValuesMonthFlow } returns yearlyDashboardMonthFlow
         every { dashboardStorageMock.data } returns dashboardDataFlow
+        every { appPreferencesMock.dashboardPeriodFlow } returns dashboardPeriodFlow
+        everySuspend { appPreferencesMock.setDashboardPeriod(any()) } returns Unit
         everySuspend { dashboardStorageMock.update(any()) } returns Unit
         every { transactionPrefsMock.preserveDecimalsFlow } returns preserveDecimalsFlow
         every { timeServiceMock.getLocalDate() } returns testDate
@@ -154,6 +160,25 @@ class DashboardViewModelUnitTest {
         advanceUntilIdle()
         dashboardDataFlow.value = data
         advanceUntilIdle()
+    }
+
+    // --- period ---
+
+    @Test
+    fun `period follows the persisted preference`() = runTest {
+        backgroundScope.launch { sut.period.collect {} }
+        advanceUntilIdle()
+        assertEquals(DashboardPeriod.MONTH, sut.period.value)
+        dashboardPeriodFlow.value = DashboardPeriod.WEEK
+        advanceUntilIdle()
+        assertEquals(DashboardPeriod.WEEK, sut.period.value)
+    }
+
+    @Test
+    fun `setPeriod persists the choice in preferences`() = runTest {
+        sut.setPeriod(DashboardPeriod.YEAR)
+        advanceUntilIdle()
+        verifySuspend { appPreferencesMock.setDashboardPeriod(DashboardPeriod.YEAR) }
     }
 
     // --- noAccountsFlow ---

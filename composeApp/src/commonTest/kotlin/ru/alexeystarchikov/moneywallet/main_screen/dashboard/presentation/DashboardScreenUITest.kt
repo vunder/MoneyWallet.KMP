@@ -36,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -108,6 +109,7 @@ class DashboardScreenUITest {
         }
         val appPrefsMock = mock<ApplicationPreferenceAccessor>(MockMode.autofill) {
             every { yearlyDashboardValuesFlow } returns flowOf(false)
+            every { dashboardPeriodFlow } returns flowOf(DashboardPeriod.MONTH)
             // used in DashboardViewModel.init combine and updateValues(); autofill returns null for Flow<Int>
             every { yearlyDashboardValuesMonthFlow } returns flowOf(1)
             every { budgetsOrderFlow } returns flowOf(emptyList())

@@ -4,258 +4,174 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dashboard_period_day
+import moneywallet.composeapp.generated.resources.dashboard_period_month
+import moneywallet.composeapp.generated.resources.dashboard_period_week
+import moneywallet.composeapp.generated.resources.dashboard_period_year
+import moneywallet.composeapp.generated.resources.dashboard_savings_rate
 import moneywallet.composeapp.generated.resources.review_week_text
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.SavingsRate
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.kpi
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.ExpenseCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.IncomeCard
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.cards.TotalCard
 import ru.alexeystarchikov.moneywallet.models.ReviewType
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 
+/** KPI header: period selector, total, income/expense of the selected period and savings rate. */
 @Composable
 fun CardsContent(
     state: State<DashboardValuesState>,
+    period: DashboardPeriod,
+    onPeriodChange: (DashboardPeriod) -> Unit,
     format: (BigDecimal) -> String,
     onCardClick: (ReviewType) -> Unit
 ) {
-    val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-    val deviceConfiguration =
-        remember(windowSizeClass) { DeviceConfiguration.fromWindowSizeClass(windowSizeClass) }
-    // Hoisted above the portrait/landscape branch so rotation (a branch swap on iOS) keeps it.
     val animatedTargets = rememberAnimatedTargets()
+    KpiHeader(
+        state = state.value,
+        period = period,
+        onPeriodChange = onPeriodChange,
+        format = format,
+        onCardClick = onCardClick,
+        animatedTargets = animatedTargets
+    )
+}
+
+@Composable
+private fun KpiHeader(
+    state: DashboardValuesState,
+    period: DashboardPeriod,
+    onPeriodChange: (DashboardPeriod) -> Unit,
+    format: (BigDecimal) -> String,
+    onCardClick: (ReviewType) -> Unit,
+    animatedTargets: AnimatedTargets
+) {
+    val kpi = remember(state, period) { state.kpi(period) }
     Column(Modifier.fillMaxWidth()) {
-        if (deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT || deviceConfiguration == DeviceConfiguration.TABLET_PORTRAIT) {
-            PortraitCards(state = state.value, format = format, onCardClick = onCardClick, animatedTargets = animatedTargets)
-        } else {
-            LandscapeCards(state = state.value, format = format, onCardClick = onCardClick, animatedTargets = animatedTargets)
+        PeriodSelector(period = period, onPeriodChange = onPeriodChange)
+
+        val t by animateBigDecimal(kpi.total, "total", animatedTargets)
+        TotalCard(
+            modifier = Modifier.padding(8.dp),
+            value = { format(t) },
+            onClick = { onCardClick(ReviewType.Total) }
+        )
+
+        val title = when (period) {
+            DashboardPeriod.DAY -> state.dailyTitle
+            DashboardPeriod.WEEK -> stringResource(Res.string.review_week_text, state.weekNumber)
+            DashboardPeriod.MONTH -> state.monthTitle
+            DashboardPeriod.YEAR -> state.yearlyTitle
+        }
+        Row(Modifier.fillMaxWidth()) {
+            val cardModifier = Modifier
+                .weight(.5f)
+                .padding(8.dp)
+            val i by animateBigDecimal(kpi.income, "income", animatedTargets)
+            IncomeCard(
+                modifier = cardModifier,
+                title = title,
+                value = { format(i) },
+                onClick = { onCardClick(period.incomeReview()) }
+            )
+            val e by animateBigDecimal(kpi.expense, "expense", animatedTargets)
+            ExpenseCard(
+                modifier = cardModifier,
+                title = title,
+                value = { format(e) },
+                onClick = { onCardClick(period.expenseReview()) }
+            )
+        }
+
+        kpi.savingsRate?.let { rate ->
+            Text(
+                modifier = Modifier
+                    .testTag("savings-rate")
+                    .fillMaxWidth()
+                    .padding(horizontal = 8.dp),
+                text = stringResource(Res.string.dashboard_savings_rate, SavingsRate.format(rate)),
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.bodyLarge,
+                color = if (rate < 0) MaterialTheme.colorScheme.error
+                else MaterialTheme.colorScheme.onBackground
+            )
         }
     }
 }
 
 @Composable
-private fun PortraitCards(
-    state: DashboardValuesState,
-    format: (BigDecimal) -> String,
-    onCardClick: (ReviewType) -> Unit,
-    animatedTargets: AnimatedTargets
-) {
-    Row(Modifier.fillMaxWidth()) {
-        val cardModifier = Modifier
-            .weight(.5f)
+private fun PeriodSelector(period: DashboardPeriod, onPeriodChange: (DashboardPeriod) -> Unit) {
+    val entries = DashboardPeriod.entries
+    SingleChoiceSegmentedButtonRow(
+        modifier = Modifier
+            .testTag("dashboard-period")
+            .fillMaxWidth()
             .padding(8.dp)
-        val di by animateBigDecimal(state.dailyIncome, "dailyIncome", animatedTargets)
-        IncomeCard(
-            modifier = cardModifier,
-            title = state.dailyTitle,
-            value = { format(di) },
-            onClick = { onCardClick(ReviewType.DayIncome) }
-        )
-        val de by animateBigDecimal(state.dailyExpense, "dailyExpense", animatedTargets)
-        ExpenseCard(
-            modifier = cardModifier,
-            title = state.dailyTitle,
-            value = { format(de) },
-            onClick = { onCardClick(ReviewType.DayExpense) }
-        )
-    }
-
-    Row {
-        val cardModifier = Modifier
-            .weight(.5f)
-            .padding(8.dp)
-        val wi by animateBigDecimal(state.weeklyIncome, "weeklyIncome", animatedTargets)
-        IncomeCard(
-            modifier = cardModifier,
-            title = stringResource(Res.string.review_week_text, state.weekNumber),
-            value = { format(wi) },
-            onClick = { onCardClick(ReviewType.WeekIncome) }
-        )
-        val we by animateBigDecimal(state.weeklyExpense, "weeklyExpense", animatedTargets)
-        ExpenseCard(
-            modifier = cardModifier,
-            title = stringResource(Res.string.review_week_text, state.weekNumber),
-            value = { format(we) },
-            onClick = { onCardClick(ReviewType.WeekExpense) }
-        )
-    }
-
-    Row {
-        val cardModifier = Modifier
-            .weight(.5f)
-            .padding(8.dp)
-        val mi by animateBigDecimal(state.monthlyIncome, "monthlyIncome", animatedTargets)
-        IncomeCard(
-            modifier = cardModifier,
-            title = state.monthTitle,
-            value = { format(mi) },
-            onClick = { onCardClick(ReviewType.MonthIncome) }
-        )
-        val me by animateBigDecimal(state.monthlyExpense, "monthlyExpense", animatedTargets)
-        ExpenseCard(
-            modifier = cardModifier,
-            title = state.monthTitle,
-            value = { format(me) },
-            onClick = { onCardClick(ReviewType.MonthExpense) }
-        )
-    }
-
-    if (state.showAnnualValue) {
-        Row {
-            val cardModifier = Modifier
-                .weight(.5f)
-                .padding(8.dp)
-            val yi by animateBigDecimal(state.yearlyIncome, "yearlyIncome", animatedTargets)
-            IncomeCard(
-                modifier = cardModifier,
-                title = state.yearlyTitle,
-                value = { format(yi) },
-                onClick = { onCardClick(ReviewType.YearIncome) }
-            )
-            val ye by animateBigDecimal(state.yearlyExpense, "yearlyExpense", animatedTargets)
-            ExpenseCard(
-                modifier = cardModifier,
-                title = state.yearlyTitle,
-                value = { format(ye) },
-                onClick = { onCardClick(ReviewType.YearExpense) }
+    ) {
+        entries.forEachIndexed { index, item ->
+            SegmentedButton(
+                modifier = Modifier.testTag("dashboard-period-${item.name}"),
+                selected = item == period,
+                onClick = { onPeriodChange(item) },
+                shape = SegmentedButtonDefaults.itemShape(index, entries.size),
+                label = { Text(stringResource(item.label())) }
             )
         }
     }
-
-    val t by animateBigDecimal(state.total, "total", animatedTargets)
-    TotalCard(
-        modifier = Modifier.padding(8.dp),
-        value = { format(t) },
-        onClick = { onCardClick(ReviewType.Total) }
-    )
 }
 
-@Composable
-private fun LandscapeCards(
-    state: DashboardValuesState,
-    format: (BigDecimal) -> String,
-    onCardClick: (ReviewType) -> Unit,
-    animatedTargets: AnimatedTargets
-) {
-    Row(Modifier.fillMaxWidth()) {
-        val cardModifier = Modifier
-            .weight(.5f)
-            .padding(8.dp)
-        val di by animateBigDecimal(state.dailyIncome, "dailyIncome", animatedTargets)
-        IncomeCard(
-            modifier = cardModifier,
-            title = state.dailyTitle,
-            value = { format(di) },
-            onClick = { onCardClick(ReviewType.DayIncome) }
-        )
-        val wi by animateBigDecimal(state.weeklyIncome, "weeklyIncome", animatedTargets)
-        IncomeCard(
-            modifier = cardModifier,
-            title = stringResource(Res.string.review_week_text, state.weekNumber),
-            value = { format(wi) },
-            onClick = { onCardClick(ReviewType.WeekIncome) }
-        )
-        val mi by animateBigDecimal(state.monthlyIncome, "monthlyIncome", animatedTargets)
-        IncomeCard(
-            modifier = cardModifier,
-            title = state.monthTitle,
-            value = { format(mi) },
-            onClick = { onCardClick(ReviewType.MonthIncome) }
-        )
-    }
+private fun DashboardPeriod.label() = when (this) {
+    DashboardPeriod.DAY -> Res.string.dashboard_period_day
+    DashboardPeriod.WEEK -> Res.string.dashboard_period_week
+    DashboardPeriod.MONTH -> Res.string.dashboard_period_month
+    DashboardPeriod.YEAR -> Res.string.dashboard_period_year
+}
 
-    Row {
-        val cardModifier = Modifier
-            .weight(.5f)
-            .padding(8.dp)
-        val de by animateBigDecimal(state.dailyExpense, "dailyExpense", animatedTargets)
-        ExpenseCard(
-            modifier = cardModifier,
-            title = state.dailyTitle,
-            value = { format(de) },
-            onClick = { onCardClick(ReviewType.DayExpense) }
-        )
-        val we by animateBigDecimal(state.weeklyExpense, "weeklyExpense", animatedTargets)
-        ExpenseCard(
-            modifier = cardModifier,
-            title = stringResource(Res.string.review_week_text, state.weekNumber),
-            value = { format(we) },
-            onClick = { onCardClick(ReviewType.WeekExpense) }
-        )
-        val me by animateBigDecimal(state.monthlyExpense, "monthlyExpense", animatedTargets)
-        ExpenseCard(
-            modifier = cardModifier,
-            title = state.monthTitle,
-            value = { format(me) },
-            onClick = { onCardClick(ReviewType.MonthExpense) }
-        )
-    }
+private fun DashboardPeriod.incomeReview() = when (this) {
+    DashboardPeriod.DAY -> ReviewType.DayIncome
+    DashboardPeriod.WEEK -> ReviewType.WeekIncome
+    DashboardPeriod.MONTH -> ReviewType.MonthIncome
+    DashboardPeriod.YEAR -> ReviewType.YearIncome
+}
 
-    if (state.showAnnualValue) {
-        Row {
-            val cardModifier = Modifier
-                .weight(.5f)
-                .padding(8.dp)
-            val yi by animateBigDecimal(state.yearlyIncome, "yearlyIncome", animatedTargets)
-            IncomeCard(
-                modifier = cardModifier,
-                title = state.yearlyTitle,
-                value = { format(yi) },
-                onClick = { onCardClick(ReviewType.YearIncome) }
-            )
-            val ye by animateBigDecimal(state.yearlyExpense, "yearlyExpense", animatedTargets)
-            ExpenseCard(
-                modifier = cardModifier,
-                title = state.yearlyTitle,
-                value = { format(ye) },
-                onClick = { onCardClick(ReviewType.YearExpense) }
-            )
-        }
-    }
-
-    val t by animateBigDecimal(state.total, "total", animatedTargets)
-    TotalCard(
-        modifier = Modifier.padding(8.dp),
-        value = { format(t) },
-        onClick = { onCardClick(ReviewType.Total) }
-    )
+private fun DashboardPeriod.expenseReview() = when (this) {
+    DashboardPeriod.DAY -> ReviewType.DayExpense
+    DashboardPeriod.WEEK -> ReviewType.WeekExpense
+    DashboardPeriod.MONTH -> ReviewType.MonthExpense
+    DashboardPeriod.YEAR -> ReviewType.YearExpense
 }
 
 @Preview
 @Composable
-private fun PreviewPortraitCards() {
+private fun PreviewKpiHeader() {
     AppTheme {
-        Column {
-            PortraitCards(
-                state = DashboardValuesState.Empty,
-                format = { "$$it" },
-                onCardClick = {},
-                animatedTargets = rememberAnimatedTargets())
-        }
-    }
-}
-
-@Preview
-@Composable
-private fun PreviewLandscapeCards() {
-    AppTheme {
-        Column {
-            LandscapeCards(
-                state = DashboardValuesState.Empty,
-                format = { "$$it" },
-                onCardClick = {},
-                animatedTargets = rememberAnimatedTargets())
-        }
+        KpiHeader(
+            state = DashboardValuesState.Empty,
+            period = DashboardPeriod.MONTH,
+            onPeriodChange = {},
+            format = { "$$it" },
+            onCardClick = {},
+            animatedTargets = rememberAnimatedTargets()
+        )
     }
 }

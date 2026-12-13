@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -173,6 +174,14 @@ class DashboardViewModel(
         )
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
+
+    /** Selected Dashboard period; persisted in preferences only. */
+    val period = appPreferenceAccessor.dashboardPeriodFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardPeriod.Default)
+
+    fun setPeriod(value: DashboardPeriod) {
+        viewModelScope.launch { appPreferenceAccessor.setDashboardPeriod(value) }
+    }
 
     fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(timeService.getLocalDate()))
 
