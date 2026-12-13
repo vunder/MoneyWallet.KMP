@@ -16,6 +16,12 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation.DashboardFab
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -146,12 +152,17 @@ fun MainScreen(
 
     var menuExpanded by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    val navigationSuiteType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
+    val deviceConfiguration = remember(adaptiveInfo.windowSizeClass) {
+        DeviceConfiguration.fromWindowSizeClass(adaptiveInfo.windowSizeClass)
+    }
     NavigationSuiteScaffold(
         modifier = Modifier.fillMaxSize(),
-        navigationSuiteItems = {
-            item(
+        navigationItems = {
+            NavigationSuiteItem(
+                navigationSuiteType = navigationSuiteType,
                 selected = pagerState.currentPage == 0,
-                alwaysShowLabel = false,
                 icon = { Icon(painterResource(Res.drawable.baseline_dashboard_24), null) },
                 label = { Text(stringResource(Res.string.title_review)) },
                 onClick = {
@@ -160,9 +171,9 @@ fun MainScreen(
                     }
                 }
             )
-            item(
+            NavigationSuiteItem(
+                navigationSuiteType = navigationSuiteType,
                 selected = pagerState.currentPage == 1,
-                alwaysShowLabel = false,
                 icon = { Icon(painterResource(Res.drawable.baseline_list_24), null) },
                 label = { Text(stringResource(Res.string.title_accounts)) },
                 onClick = {
@@ -171,9 +182,9 @@ fun MainScreen(
                     }
                 }
             )
-            item(
+            NavigationSuiteItem(
+                navigationSuiteType = navigationSuiteType,
                 selected = pagerState.currentPage == 2,
-                alwaysShowLabel = false,
                 icon = { Icon(painterResource(Res.drawable.baseline_schedule_24), null) },
                 label = { Text(stringResource(Res.string.title_schedule)) },
                 onClick = {
@@ -182,9 +193,9 @@ fun MainScreen(
                     }
                 }
             )
-            item(
+            NavigationSuiteItem(
+                navigationSuiteType = navigationSuiteType,
                 selected = pagerState.currentPage == 3,
-                alwaysShowLabel = false,
                 icon = {
                     Icon(
                         painterResource(Res.drawable.ic_account_balance_wallet_black_24dp),
@@ -198,6 +209,17 @@ fun MainScreen(
                     }
                 }
             )
+        },
+        navigationSuiteType = navigationSuiteType,
+        primaryActionContent = {
+            if (pagerState.currentPage == 0) {
+                val hasNoAccounts by dashboardViewModel.noAccountsFlow.collectAsState(initial = true)
+                DashboardFab(
+                    hasNoAccounts = hasNoAccounts,
+                    extended = DashboardLayout.extendedFab(deviceConfiguration),
+                    onAddTransaction = { navigator.navigate(TransactionEditRoutes.Editor.new()) }
+                )
+            }
         },
     ) {
         Scaffold(
@@ -333,7 +355,6 @@ fun MainScreen(
                         onDashboardTransactions = {
                             navigator.navigate(TransactionsRoutes.List(it))
                         },
-                        onAddTransaction = { navigator.navigate(TransactionEditRoutes.Editor.new()) },
                         onScheduleClick = { navigator.navigate(MainRoutes.ScheduleHistory(it.asString())) },
                         onEditAndExecuteSchedule = {
                             navigator.navigate(

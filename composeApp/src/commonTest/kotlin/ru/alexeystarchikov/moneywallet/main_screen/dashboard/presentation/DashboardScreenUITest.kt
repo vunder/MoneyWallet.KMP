@@ -161,7 +161,6 @@ class DashboardScreenUITest {
                     scheduleViewModel = scheduleVm,
                     budgetsViewModel = budgetsVm,
                     onDashboardTransactions = {},
-                    onAddTransaction = {},
                     onScheduleClick = {},
                     onEditAndExecuteSchedule = {},
                     onBudgetClick = {}

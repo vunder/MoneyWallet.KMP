@@ -1,5 +1,25 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import org.jetbrains.compose.resources.StringResource
+import moneywallet.composeapp.generated.resources.title_accounts
+import moneywallet.composeapp.generated.resources.dashboard_widget_chart
+import moneywallet.composeapp.generated.resources.dashboard_widget_categories
+import moneywallet.composeapp.generated.resources.dashboard_widget_recent_operations
+import moneywallet.composeapp.generated.resources.dashboard_widget_placeholder
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardWidget
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,11 +92,9 @@ fun DashboardContent(
     format: (BigDecimal) -> String,
     schedules: ImmutableList<ScheduleUiModel>,
     budgets: ImmutableList<BudgetUiModel>,
-    hasNoAccounts: State<Boolean>,
     onDashboardTransactions: (ReviewType) -> Unit,
     period: DashboardPeriod = DashboardPeriod.Default,
     onPeriodChange: (DashboardPeriod) -> Unit = {},
-    onAddTransaction: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (Uuid) -> Unit,
     editAndExecuteSchedule: (Uuid) -> Unit,
@@ -86,11 +104,6 @@ fun DashboardContent(
     onScheduleClick: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit
 ) {
-    var noAccountsDialog by remember { mutableStateOf(false) }
-    if (noAccountsDialog) {
-        NoAccountsDialog { noAccountsDialog = false }
-    }
-
     var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
         ScheduleExecutionDialog(
@@ -171,27 +184,12 @@ fun DashboardContent(
         )
     }
 
-    val lazyListState = rememberLazyListState()
-
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(onClick = {
-                if (hasNoAccounts.value) {
-                    noAccountsDialog = true
-                } else {
-                    onAddTransaction()
-                }
-            }) {
-                Icon(painterResource(Res.drawable.baseline_add_24), null)
-            }
-        }
-    ) { innerPaddings ->
-
+    Box(Modifier.fillMaxSize()) {
         var contextMenuSchedule by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
         if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
             ModalBottomSheet(
-                modifier = Modifier.padding(innerPaddings),
+                modifier = Modifier,
                 onDismissRequest = {
                     contextMenuSchedule = ScheduleUiModel.EMPTY
                 },
@@ -247,86 +245,139 @@ fun DashboardContent(
             }
         }
 
-        LazyColumn(
+        val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+        val columns = remember(windowSizeClass) {
+            DashboardLayout.columns(DeviceConfiguration.fromWindowSizeClass(windowSizeClass))
+        }
+        // Row of Columns with one shared vertical scroll (fixed column contents; no staggered grid)
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-//                .padding(innerPaddings)
-            ,
-            contentPadding = PaddingValues(16.dp),
-            state = lazyListState
+                .testTag("dashboard-scroll")
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item(key = 1) {
-                KpiHeader(
-                    state = valuesState,
-                    period = period,
-                    onPeriodChange = onPeriodChange,
-                    format = format,
-                    onCardClick = onDashboardTransactions
+            KpiHeader(
+                state = valuesState,
+                period = period,
+                onPeriodChange = onPeriodChange,
+                format = format,
+                onCardClick = onDashboardTransactions
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                columns.forEachIndexed { index, widgets ->
+                    Column(
+                        modifier = Modifier.weight(1f).testTag("dashboard-column-$index"),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        widgets.forEach { widget ->
+                            when (widget) {
+                                DashboardWidget.NEXT_7_DAYS -> SchedulesWidget(
+                                    schedules = schedules,
+                                    onClick = onScheduleClick,
+                                    onLongClick = { contextMenuSchedule = it }
+                                )
+                                DashboardWidget.BUDGETS -> BudgetsWidget(budgets = budgets, onClick = onBudgetClick)
+                                DashboardWidget.CHART -> PlaceholderWidget(widget, Res.string.dashboard_widget_chart)
+                                DashboardWidget.CATEGORIES -> PlaceholderWidget(widget, Res.string.dashboard_widget_categories)
+                                DashboardWidget.ACCOUNTS -> PlaceholderWidget(widget, Res.string.title_accounts)
+                                DashboardWidget.RECENT_OPERATIONS -> PlaceholderWidget(widget, Res.string.dashboard_widget_recent_operations)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetTitle(text: String, tag: String) {
+    Text(
+        modifier = Modifier
+            .testTag(tag)
+            .fillMaxWidth()
+            .padding(bottom = 8.dp),
+        text = text,
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodyMedium.copy(
+            fontSize = 24.sp,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+    )
+}
+
+@Composable
+private fun SchedulesWidget(
+    schedules: ImmutableList<ScheduleUiModel>,
+    onClick: (Uuid) -> Unit,
+    onLongClick: (ScheduleUiModel) -> Unit
+) {
+    if (schedules.isEmpty()) return
+    Column(Modifier.fillMaxWidth()) {
+        WidgetTitle(stringResource(Res.string.title_schedule), "schedules-title")
+        schedules.forEach {
+            key(it.id) {
+                ScheduleItem(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(bottom = 8.dp),
+                    item = it,
+                    onClick = { onClick(it.id) },
+                    onLongClick = { onLongClick(it) }
                 )
             }
+        }
+    }
+}
 
-            if (schedules.isNotEmpty()) {
-                item(key = 2) {
-                    Text(
-                        modifier = Modifier
-                            .testTag("schedules-title")
-                            .fillMaxWidth()
-                            .padding(top = 16.dp, bottom = 8.dp)
-                            .animateItem(),
-                        text = stringResource(Res.string.title_schedule),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 24.sp,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    )
-                }
-                items(items = schedules, key = { it.id }) {
-                    ScheduleItem(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                            .animateItem(),
-                        item = it,
-                        onClick = { onScheduleClick(it.id) },
-                        onLongClick = { contextMenuSchedule = it }
-                    )
-                }
+@Composable
+private fun BudgetsWidget(budgets: ImmutableList<BudgetUiModel>, onClick: (Uuid) -> Unit) {
+    if (budgets.isEmpty()) return
+    Column(Modifier.fillMaxWidth()) {
+        WidgetTitle(stringResource(Res.string.title_budgets), "budgets-title")
+        budgets.forEach {
+            key(it.id) {
+                BudgetItem(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    name = it.name,
+                    balance = it.balanceText,
+                    percent = it.percent,
+                    percentText = it.percentText,
+                    onClick = { onClick(it.id) }
+                )
             }
+        }
+    }
+}
 
-            if (budgets.isNotEmpty()) {
-                item(key = 3) {
-                    Text(
-                        modifier = Modifier
-                            .testTag("budgets-title")
-                            .fillMaxWidth()
-                            .padding(
-                                top = if (schedules.isNotEmpty()) 8.dp else 16.dp,
-                                bottom = 8.dp
-                            )
-                            .animateItem(),
-                        text = stringResource(Res.string.title_budgets),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 24.sp,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    )
-                }
-                items(items = budgets, key = { it.id }) {
-                    BudgetItem(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .animateItem(),
-                        name = it.name,
-                        balance = it.balanceText,
-                        percent = it.percent,
-                        percentText = it.percentText,
-                        onClick = { onBudgetClick(it.id) }
-                    )
-                }
-            }
+/** Stand-in for a widget that isn't built yet (#76). */
+@Composable
+private fun PlaceholderWidget(widget: DashboardWidget, title: StringResource) {
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("dashboard-placeholder-${widget.name}"),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                modifier = Modifier.padding(top = 8.dp),
+                text = stringResource(Res.string.dashboard_widget_placeholder),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -357,9 +408,7 @@ private fun PreviewDashboardScreen() {
                     balanceText = "$-10.55"
                 )
             ),
-            hasNoAccounts = remember { mutableStateOf(false) },
             onDashboardTransactions = {},
-            onAddTransaction = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
             editAndExecuteSchedule = {},

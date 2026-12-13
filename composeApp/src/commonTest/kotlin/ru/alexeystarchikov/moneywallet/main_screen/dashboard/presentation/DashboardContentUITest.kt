@@ -25,9 +25,7 @@ class DashboardContentUITest {
                 format = { it.toPlainString() },
                 schedules = persistentListOf(),
                 budgets = persistentListOf(),
-                hasNoAccounts = remember { mutableStateOf(false) },
                 onDashboardTransactions = {},
-                onAddTransaction = {},
                 needAskScheduleExecution = { false },
                 executeSchedule = {},
                 editAndExecuteSchedule = {},
@@ -50,9 +48,7 @@ class DashboardContentUITest {
                 format = { it.toPlainString() },
                 schedules = persistentListOf(ScheduleUiModel.EMPTY.copy(id = Uuid.random())),
                 budgets = persistentListOf(BudgetUiModel.Empty),
-                hasNoAccounts = remember { mutableStateOf(false) },
                 onDashboardTransactions = {},
-                onAddTransaction = {},
                 needAskScheduleExecution = { false },
                 executeSchedule = {},
                 editAndExecuteSchedule = {},
@@ -66,5 +62,30 @@ class DashboardContentUITest {
 
         onNodeWithTag("schedules-title").assertIsDisplayed()
         onNodeWithTag("budgets-title").assertIsDisplayed()
+    }
+
+    @Test
+    fun `shows placeholders for widgets not built yet`() = runComposeUiTest {
+        setContent {
+            DashboardContent(
+                valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+                format = { it.toPlainString() },
+                schedules = persistentListOf(),
+                budgets = persistentListOf(),
+                onDashboardTransactions = {},
+                needAskScheduleExecution = { false },
+                executeSchedule = {},
+                editAndExecuteSchedule = {},
+                getNextPayDate = { _, _ -> "" },
+                skipSchedule = { _, _ -> },
+                postponeSchedule = { _, _ -> },
+                onScheduleClick = {},
+                onBudgetClick = {}
+            )
+        }
+        listOf("CHART", "CATEGORIES", "ACCOUNTS", "RECENT_OPERATIONS").forEach {
+            onNodeWithTag("dashboard-placeholder-$it").assertExists()
+        }
+        onNodeWithTag("dashboard-column-0").assertExists()
     }
 }
