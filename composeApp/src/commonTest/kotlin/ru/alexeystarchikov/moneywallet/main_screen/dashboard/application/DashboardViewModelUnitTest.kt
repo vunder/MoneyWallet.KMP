@@ -42,6 +42,7 @@ import kotlin.time.Clock
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessor
 import kotlin.test.AfterTest
+import kotlin.uuid.Uuid
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -70,6 +71,7 @@ class DashboardViewModelUnitTest {
     private lateinit var dashboardDataFlow: MutableStateFlow<DashboardValues?>
     private lateinit var preserveDecimalsFlow: MutableStateFlow<Boolean>
     private lateinit var dashboardPeriodFlow: MutableStateFlow<DashboardPeriod>
+    private lateinit var accountsOrderFlow: MutableStateFlow<List<Uuid>>
 
     private val testCurrency = Currency(
         name = "USD",
@@ -109,6 +111,7 @@ class DashboardViewModelUnitTest {
         dashboardDataFlow = MutableStateFlow(null)
         preserveDecimalsFlow = MutableStateFlow(true)
         dashboardPeriodFlow = MutableStateFlow(DashboardPeriod.MONTH)
+        accountsOrderFlow = MutableStateFlow(emptyList())
 
         databaseMock = mock()
         currencyRepoMock = mock()
@@ -126,6 +129,9 @@ class DashboardViewModelUnitTest {
         every { appPreferencesMock.yearlyDashboardValuesMonthFlow } returns yearlyDashboardMonthFlow
         every { dashboardStorageMock.data } returns dashboardDataFlow
         every { appPreferencesMock.dashboardPeriodFlow } returns dashboardPeriodFlow
+        every { appPreferencesMock.accountsOrderFlow } returns accountsOrderFlow
+        every { currencyRepoMock.observeAll } returns MutableStateFlow(listOf(testCurrency))
+        every { platformMock.formatNumber(any<Double>(), any<Int?>()) } returns "1"
         everySuspend { appPreferencesMock.setDashboardPeriod(any()) } returns Unit
         everySuspend { dashboardStorageMock.update(any()) } returns Unit
         every { transactionPrefsMock.preserveDecimalsFlow } returns preserveDecimalsFlow
@@ -157,6 +163,28 @@ class DashboardViewModelUnitTest {
         advanceUntilIdle()
         dashboardDataFlow.value = data
         advanceUntilIdle()
+    }
+
+    // --- accounts widget ---
+
+    @Test
+    fun `accounts lists open accounts in user order and mutes excluded ones`() = runTest {
+        val cash = Account(id = Uuid.random(), name = "Cash", currencyId = testCurrency.id, balance = BigDecimal.ONE)
+        val closed = Account(id = Uuid.random(), name = "Old", isOpen = false, balance = BigDecimal.ONE)
+        val savings = Account(
+            id = Uuid.random(), name = "Savings", currencyId = testCurrency.id,
+            balance = BigDecimal.TEN, isConsiderBalance = false
+        )
+        accountsFlow.value = listOf(cash, closed, savings)
+        accountsOrderFlow.value = listOf(savings.id, cash.id)
+
+        backgroundScope.launch { sut.accounts.collect {} }
+        advanceUntilIdle()
+
+        val rows = sut.accounts.value
+        assertEquals(listOf("Savings", "Cash"), rows.map { it.name })
+        assertEquals(listOf(true, false), rows.map { it.muted })
+        assertEquals(BigDecimal.TEN, rows.first().balance.value)
     }
 
     // --- period ---

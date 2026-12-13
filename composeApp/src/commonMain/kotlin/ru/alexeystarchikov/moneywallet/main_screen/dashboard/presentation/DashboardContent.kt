@@ -70,6 +70,15 @@ import moneywallet.composeapp.generated.resources.title_schedule
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import moneywallet.composeapp.generated.resources.dashboard_all
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
 import ru.alexeystarchikov.moneywallet.helpers.new
@@ -102,7 +111,10 @@ fun DashboardContent(
     skipSchedule: (Uuid, Int) -> Unit,
     postponeSchedule: (Uuid, LocalDateTime) -> Unit,
     onScheduleClick: (Uuid) -> Unit,
-    onBudgetClick: (Uuid) -> Unit
+    onBudgetClick: (Uuid) -> Unit,
+    accounts: ImmutableList<DashboardAccountUiModel> = persistentListOf(),
+    onAccountClick: (Uuid) -> Unit = {},
+    onAllAccounts: () -> Unit = {}
 ) {
     var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
@@ -284,7 +296,11 @@ fun DashboardContent(
                                 DashboardWidget.BUDGETS -> BudgetsWidget(budgets = budgets, onClick = onBudgetClick)
                                 DashboardWidget.CHART -> PlaceholderWidget(widget, Res.string.dashboard_widget_chart)
                                 DashboardWidget.CATEGORIES -> PlaceholderWidget(widget, Res.string.dashboard_widget_categories)
-                                DashboardWidget.ACCOUNTS -> PlaceholderWidget(widget, Res.string.title_accounts)
+                                DashboardWidget.ACCOUNTS -> AccountsWidget(
+                                    accounts = accounts,
+                                    onAccountClick = onAccountClick,
+                                    onAllAccounts = onAllAccounts
+                                )
                                 DashboardWidget.RECENT_OPERATIONS -> PlaceholderWidget(widget, Res.string.dashboard_widget_recent_operations)
                             }
                         }
@@ -354,6 +370,78 @@ private fun BudgetsWidget(budgets: ImmutableList<BudgetUiModel>, onClick: (Uuid)
                 )
             }
         }
+    }
+}
+
+/** Accounts widget (#79): open accounts with balances; excluded-from-balance accounts muted. */
+@Composable
+private fun AccountsWidget(
+    accounts: ImmutableList<DashboardAccountUiModel>,
+    onAccountClick: (Uuid) -> Unit,
+    onAllAccounts: () -> Unit
+) {
+    if (accounts.isEmpty()) return
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("dashboard-accounts"),
+        shape = RoundedCornerShape(16.dp)
+    ) {
+        Column(Modifier.padding(vertical = 8.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 4.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(Res.string.title_accounts),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                TextButton(modifier = Modifier.testTag("dashboard-accounts-all"), onClick = onAllAccounts) {
+                    Text(stringResource(Res.string.dashboard_all))
+                }
+            }
+            accounts.forEachIndexed { index, account ->
+                key(account.id) {
+                    if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                    AccountRow(account = account, onClick = { onAccountClick(account.id) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AccountRow(account: DashboardAccountUiModel, onClick: () -> Unit) {
+    val alpha = if (account.muted) .5f else 1f
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("dashboard-account-${account.id}")
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .alpha(alpha),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            modifier = Modifier.weight(1f, fill = false),
+            text = account.name,
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Text(
+            modifier = Modifier.padding(start = 12.dp),
+            text = account.balance.text,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = if (account.balance.isNegative) customColors.amountNegativeColor
+            else MaterialTheme.colorScheme.onSurface,
+            maxLines = 1
+        )
     }
 }
 

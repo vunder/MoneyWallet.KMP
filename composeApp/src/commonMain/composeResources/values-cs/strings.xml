@@ -789,4 +789,5 @@ Or you can restore all data from server</string>
     <string name="main_add_account">Přidat účet</string>
     <string name="main_add_account_group">Přidat skupinu</string>
     <string name="main_add_schedule">Přidat plán</string>
+    <string name="dashboard_all">Vše</string>
 </resources>

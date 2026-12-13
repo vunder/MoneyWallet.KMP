@@ -92,6 +92,7 @@ class DashboardScreenUITest {
         }
         val currencyRepoMock = mock<CurrencyRepository> {
             every { mainCurrency } returns MutableStateFlow(currency)
+            every { observeAll } returns MutableStateFlow(listOf(currency))
         }
         val dbMock = mock<IMoneyWalletDatabase> {
             every { accountRepo } returns AccountRepository(accountDaoMock)
@@ -109,6 +110,7 @@ class DashboardScreenUITest {
         }
         val appPrefsMock = mock<ApplicationPreferenceAccessor>(MockMode.autofill) {
             every { dashboardPeriodFlow } returns flowOf(DashboardPeriod.MONTH)
+            every { accountsOrderFlow } returns flowOf(emptyList())
             // used in DashboardViewModel.init combine and updateValues(); autofill returns null for Flow<Int>
             every { yearlyDashboardValuesMonthFlow } returns flowOf(1)
             every { budgetsOrderFlow } returns flowOf(emptyList())
@@ -163,7 +165,9 @@ class DashboardScreenUITest {
                     onDashboardTransactions = {},
                     onScheduleClick = {},
                     onEditAndExecuteSchedule = {},
-                    onBudgetClick = {}
+                    onBudgetClick = {},
+                    onAccountClick = {},
+                    onAllAccounts = {}
                 )
             }
         }

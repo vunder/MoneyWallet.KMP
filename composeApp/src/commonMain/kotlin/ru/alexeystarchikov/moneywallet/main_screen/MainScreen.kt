@@ -392,7 +392,14 @@ fun MainScreen(
                                 TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
                         },
-                        onBudgetClick = { navigator.navigate(BudgetRoutes.Details(it.asString())) }
+                        onBudgetClick = { navigator.navigate(BudgetRoutes.Details(it.asString())) },
+                        onAccountClick = {
+                            accountListViewModel.setAccountId(it)
+                            accountEditGuard.runOrAsk({
+                                navigator.navigate(AccountDetailsRoutes.Details(it), popUpTo = MainRoutes.Main::class)
+                            })
+                        },
+                        onAllAccounts = { coroutineScope.launch { pagerState.animateScrollToPage(1) } }
                     )
 
                     1 -> AccountsAndGroupsScreen(
