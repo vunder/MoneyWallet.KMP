@@ -32,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalanc
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
+import ru.alexeystarchikov.moneywallet.helpers.occurrences
 import ru.alexeystarchikov.moneywallet.models.Budget
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -111,28 +112,10 @@ class ProjectionViewModel(
                                     otherSchedule.isBusinessDaysOnly
                             }
                     }
-                    var first = true
-                    var lastNextPayDate: LocalDateTime? = null
-                    while (schedule.transaction.nextPayDate < maxDate && (schedule.transaction.repeatCount == null || schedule.transaction.payedCount < schedule.transaction.repeatCount!!)) {
-                        forecast.add(schedule.copy(transaction = schedule.transaction.copy(date = schedule.transaction.nextPayDate)))
-                        ++schedule.transaction.payedCount
-                        if (first) {
-                            val historyItem =
-                                database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id)
-                                    .first()
-                            schedule.transaction.nextPayDate =
-                                if (historyItem != null)
-                                    schedule.transaction.getNextPayDate(historyItem.nextPayDate)
-                                else
-                                    schedule.transaction.getNextPayDate()
-                        } else {
-                            schedule.transaction.nextPayDate = schedule.transaction.getNextPayDate()
-                            if (lastNextPayDate == schedule.transaction.nextPayDate) {
-                                break
-                            }
-                            lastNextPayDate = schedule.transaction.nextPayDate
-                        }
-                        first = false
+                    val lastPaid = database.historyScheduledTransactionDao.getLastHistory(schedule.transaction.id).first()?.nextPayDate
+                    val base = schedule.transaction
+                    base.occurrences(maxDate, lastPaid).forEachIndexed { i, date ->
+                        forecast.add(schedule.copy(transaction = base.copy(date = date, nextPayDate = date, payedCount = base.payedCount + i)))
                     }
                 }
             }
