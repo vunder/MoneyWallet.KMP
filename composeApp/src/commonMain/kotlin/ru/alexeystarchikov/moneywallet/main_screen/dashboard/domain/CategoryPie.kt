@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryAmount
+import ru.alexeystarchikov.moneywallet.models.Category as CategoryModel
 import kotlin.uuid.Uuid
 
 /** Dashboard categories pie (#81): expenses per root category, top [TOP] + "Other". */
@@ -19,10 +20,10 @@ object CategoryPie {
     /** [amounts]: signed per leaf category (expenses negative); [categories]: all, for the parent chain. */
     fun build(
         amounts: List<CategoryAmount>,
-        categories: List<ru.alexeystarchikov.moneywallet.models.Category>
+        categories: List<CategoryModel>
     ): List<Slice> {
         val byId = categories.associateBy { it.id }
-        fun root(id: Uuid?): ru.alexeystarchikov.moneywallet.models.Category? {
+        fun root(id: Uuid?): CategoryModel? {
             var c = id?.let(byId::get) ?: return null
             val seen = HashSet<Uuid>()
             while (seen.add(c.id)) c = c.parentId?.let(byId::get) ?: return c

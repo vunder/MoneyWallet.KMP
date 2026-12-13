@@ -82,6 +82,7 @@ import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
@@ -390,7 +391,6 @@ private fun BudgetsWidget(budgets: ImmutableList<BudgetUiModel>, onClick: (Uuid)
 @Composable
 private fun CategoriesPieWidget(pie: CategoriesPieUiState) {
     if (pie.slices.isEmpty()) return
-    val colors = pieColors()
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -417,7 +417,7 @@ private fun CategoriesPieWidget(pie: CategoriesPieUiState) {
                         pie.slices.forEachIndexed { i, s ->
                             val sweep = s.share * 360f
                             drawArc(
-                                color = colors[if (s.name == null) colors.lastIndex else i.coerceAtMost(colors.lastIndex - 1)],
+                                color = pieColor(i, s),
                                 startAngle = start,
                                 sweepAngle = sweep,
                                 useCenter = false,
@@ -451,7 +451,7 @@ private fun CategoriesPieWidget(pie: CategoriesPieUiState) {
                                 Modifier
                                     .size(10.dp)
                                     .background(
-                                        colors[if (s.name == null) colors.lastIndex else i.coerceAtMost(colors.lastIndex - 1)],
+                                        pieColor(i, s),
                                         CircleShape
                                     )
                             )
@@ -479,7 +479,10 @@ private fun CategoriesPieWidget(pie: CategoriesPieUiState) {
 }
 
 /** Mockup palette: 4 category colours, then the neutral "Other". */
-private fun pieColors() = listOf(Color(0xFF6750A4), Color(0xFFF59E0B), Color(0xFF0EA5E9), Color(0xFFEC4899), Color(0xFFCBD5E1))
+private val PieColors = listOf(Color(0xFF6750A4), Color(0xFFF59E0B), Color(0xFF0EA5E9), Color(0xFFEC4899), Color(0xFFCBD5E1))
+
+private fun pieColor(index: Int, slice: CategorySliceUiModel) =
+    if (slice.name == null) PieColors.last() else PieColors[index.coerceAtMost(PieColors.lastIndex - 1)]
 
 /** Recent operations widget (#80): last operations; transfer = one "A → B" row, received amount when currencies differ. */
 @Composable
