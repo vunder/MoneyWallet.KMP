@@ -86,7 +86,7 @@ internal fun ExpenseChartWidget(
     day: DayChartUiState? = null
 ) {
     if (day != null) {
-        ChartCard {
+        ChartCard("dashboard-day") {
             Text(stringResource(Res.string.dashboard_widget_chart), style = MaterialTheme.typography.titleMedium)
             DayContent(day)
         }
@@ -97,15 +97,7 @@ internal fun ExpenseChartWidget(
         DashboardChartMode.WINDOW -> window != null
     }
     if (!hasContent) return
-    OutlinedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("dashboard-pace"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(Modifier.padding(16.dp)) {
+    ChartCard("dashboard-pace") {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(Res.string.dashboard_widget_chart),
@@ -118,16 +110,15 @@ internal fun ExpenseChartWidget(
                 DashboardChartMode.PACE -> PaceContent(pace!!)
                 DashboardChartMode.WINDOW -> WindowContent(window!!)
             }
-        }
     }
 }
 
 @Composable
-private fun ChartCard(content: @Composable () -> Unit) {
+private fun ChartCard(tag: String, content: @Composable () -> Unit) {
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
-            .testTag("dashboard-pace"),
+            .testTag(tag),
         shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
