@@ -45,6 +45,11 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPer
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccounts
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.RecentOperation
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.RecentOperations
+import ru.alexeystarchikov.moneywallet.dao.getRecentTransactionsDetails
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -202,6 +207,36 @@ class DashboardViewModel(
             .toImmutableList()
         DashboardAccountsUiState(items, selection.openCount)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardAccountsUiState.Empty)
+
+    /** Recent operations widget (#80): last operations, a transfer counts as one. */
+    val recentOperations = combine(
+        database.transactionDao.getRecentTransactionsDetails(RecentOperations.LIMIT * 2),
+        transactionPreferences.preserveDecimalsFlow
+    ) { rows, preserve ->
+        fun money(d: TransactionDetails) =
+            AccountBalance(d.transaction.amount, d.transaction.amount.formatWith(platform, d.currency, preserve))
+        RecentOperations.build(rows).map { op ->
+            val sent = op.sent
+            when (op) {
+                is RecentOperation.Single -> DashboardOperationUiModel(
+                    id = sent.transaction.id,
+                    title = sent.categoryName ?: sent.receiverName ?: sent.accountName.orEmpty(),
+                    subtitle = sent.accountName,
+                    amount = money(sent),
+                    received = null,
+                    isTransfer = false
+                )
+                is RecentOperation.Transfer -> DashboardOperationUiModel(
+                    id = sent.transaction.id,
+                    title = "${sent.accountName.orEmpty()} → ${(op.received?.accountName ?: sent.otherAccountName).orEmpty()}",
+                    subtitle = null,
+                    amount = money(sent),
+                    received = op.receivedIfDifferentCurrency?.let { money(it).text },
+                    isTransfer = true
+                )
+            }
+        }.toImmutableList()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), persistentListOf())
 
     /** Selected Dashboard period; persisted in preferences only. */
     val period = appPreferenceAccessor.dashboardPeriodFlow
