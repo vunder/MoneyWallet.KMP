@@ -52,6 +52,12 @@ import ru.alexeystarchikov.moneywallet.dao.getRecentTransactionsDetails
 import ru.alexeystarchikov.moneywallet.dao.getExpensesByCategory
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoryPie
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.range
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
+import ru.alexeystarchikov.moneywallet.dao.getDailyExpenses
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.atTime
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
 import com.ionspin.kotlin.bignum.decimal.DecimalMode
@@ -283,6 +289,43 @@ class DashboardViewModel(
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesPieUiState.Empty)
+
+    /** Pace chart (#82): current vs previous period, cumulative expense; null in DAY mode. */
+    val pace = combine(
+        period,
+        _currentDate,
+        appPreferenceAccessor.yearlyDashboardValuesMonthFlow.distinctUntilChanged()
+    ) { p, _, month ->
+        val today = timeService.getLocalDate()
+        val helper = DashboardHelper("${currentPlatform.language}-${currentPlatform.country}", today.atTime(0, 0), month)
+        val (start, end) = helper.range(p)
+        Triple(p, today, PaceChart.bounds(p, start.date, end.date))
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { (p, today, bounds) ->
+            if (bounds == null) return@flatMapLatest flowOf(null)
+            combine(
+                database.transactionDao.getDailyExpenses(bounds.previousStart.atTime(0, 0), bounds.currentEnd.atTime(0, 0)),
+                database.currencyRepo.mainCurrency,
+                transactionPreferences.preserveDecimalsFlow
+            ) { rows, currency, preserve ->
+                val daily = rows.associate { LocalDate.parse(it.day) to it.amount.negate() }
+                val pace = PaceChart.build(p, bounds, today, daily)
+                fun text(v: BigDecimal) = v.negate().formatWith(platform, currency, preserve)
+                PaceUiState(
+                    period = p,
+                    currentStart = bounds.currentStart,
+                    previousStart = bounds.previousStart,
+                    current = pace.current.map { it.floatValue(false) }.toImmutableList(),
+                    previous = pace.previous.map { it.floatValue(false) }.toImmutableList(),
+                    bucketCount = pace.bucketCount,
+                    mark = pace.mark,
+                    currentTotalText = text(pace.currentTotal),
+                    previousAtMarkText = text(pace.previousAtMark)
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun setPeriod(value: DashboardPeriod) {
         viewModelScope.launch { appPreferenceAccessor.setDashboardPeriod(value) }

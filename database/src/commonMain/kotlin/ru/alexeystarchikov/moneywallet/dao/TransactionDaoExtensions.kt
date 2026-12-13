@@ -6,6 +6,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryAmount
+import ru.alexeystarchikov.moneywallet.dao.pojo.DayAmount
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper.currencyRateStatement
@@ -203,6 +204,22 @@ suspend fun TransactionDao.sumTransactions(ids: Iterable<Uuid>): BigDecimal {
         WHERE `Transaction`.TransactionID IN (${idString})
     """
     return sumTransactions(RoomRawQuery(query))
+}
+
+/**
+ * Expenses per day in [start, end), main currency, same scope as the Dashboard expense KPI
+ * (expense transactions of balance accounts, transfers excluded). Amounts are negative.
+ */
+fun TransactionDao.getDailyExpenses(start: LocalDateTime, end: LocalDateTime): Flow<List<DayAmount>> {
+    val sql = "SELECT date(`Transaction`.Date) AS Day, TOTAL(`Transaction`.Amount * ($currencyRateStatement)) AS Amount" +
+        " FROM `Transaction` JOIN Account ON Account.AccountID=`Transaction`.AccountAccountID" +
+        " WHERE (`Transaction`.Date>=?) AND (`Transaction`.Date<?) AND (Account.ConsiderBalance=1)" +
+        " AND (`Transaction`.OtherTransactionTransactionID IS NULL) AND (`Transaction`.Amount<0)" +
+        " GROUP BY date(`Transaction`.Date)"
+    return getDayAmounts(RoomRawQuery(sql) {
+        it.bindText(1, DateTypeConverter.toString(start))
+        it.bindText(2, DateTypeConverter.toString(end))
+    })
 }
 
 /**

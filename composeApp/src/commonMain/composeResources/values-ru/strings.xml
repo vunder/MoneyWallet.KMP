@@ -793,4 +793,11 @@
     <string name="main_add_account_group">Добавить группу</string>
     <string name="main_add_schedule">Добавить план</string>
     <string name="dashboard_all_count">Все (%1$d)</string>
+    <string name="dashboard_pace_vs">%1$s против %2$s</string>
+    <string name="dashboard_pace_vs_year">%1$d против %2$d · по месяцам</string>
+    <string name="dashboard_pace_week">неделя %1$d</string>
+    <string name="dashboard_pace_by_day">к %1$d-му дню прошлого месяца было %2$s</string>
+    <string name="dashboard_pace_by_weekday">на прошлой неделе к этому дню (%1$s) было %2$s</string>
+    <string name="dashboard_pace_by_month">в прошлом году к этому месяцу (%1$s) было %2$s</string>
+    <string name="dashboard_pace_empty">Пока нет операций: %1$s</string>
 </resources>

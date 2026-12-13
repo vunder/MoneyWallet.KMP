@@ -3,3 +3,4 @@ Dashboard: 2–3 columns on wide screens, add button in the side rail on all tab
 Dashboard: accounts with balances
 Dashboard: recent operations, transfers as one row
 Dashboard: expenses by category chart
+Dashboard: spending pace vs previous period

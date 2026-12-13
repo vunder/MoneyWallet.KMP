@@ -100,6 +100,7 @@ class DashboardScreenUITest {
         val transactionDaoMock = mock<TransactionDao>(MockMode.autofill) {
             every { getTransactionsDetailsList(any()) } returns flowOf(emptyList())
             every { getCategoryAmounts(any()) } returns flowOf(emptyList())
+            every { getDayAmounts(any()) } returns flowOf(emptyList())
         }
         val categoryDaoMock = mock<CategoryDao>(MockMode.autofill) {
             every { all } returns flowOf(emptyList())

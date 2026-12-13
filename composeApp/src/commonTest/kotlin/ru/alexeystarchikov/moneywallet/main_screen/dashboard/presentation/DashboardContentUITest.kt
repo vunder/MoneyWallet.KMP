@@ -20,6 +20,11 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAcc
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
+import kotlinx.datetime.LocalDate
+import androidx.compose.ui.test.ComposeUiTest
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.assertCountEquals
@@ -97,7 +102,7 @@ class DashboardContentUITest {
                 onBudgetClick = {}
             )
         }
-        listOf("CHART").forEach {
+        emptyList<String>().forEach {
             onNodeWithTag("dashboard-placeholder-$it").assertExists()
         }
         onNodeWithTag("dashboard-column-0").assertExists()
@@ -201,6 +206,68 @@ class DashboardContentUITest {
         onNodeWithText("100 Kc").assertExists()
         onAllNodesWithTag("dashboard-category-slice").assertCountEquals(2)
         onNodeWithTag("dashboard-placeholder-CATEGORIES").assertDoesNotExist()
+    }
+
+    private fun ComposeUiTest.setPace(pace: PaceUiState?) = setContent {
+        DashboardContent(
+            valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+            format = { it.toPlainString() },
+            schedules = persistentListOf(),
+            budgets = persistentListOf(),
+            onDashboardTransactions = {},
+            needAskScheduleExecution = { false },
+            executeSchedule = {},
+            editAndExecuteSchedule = {},
+            getNextPayDate = { _, _ -> "" },
+            skipSchedule = { _, _ -> },
+            postponeSchedule = { _, _ -> },
+            onScheduleClick = {},
+            onBudgetClick = {},
+            pace = pace
+        )
+    }
+
+    @Test
+    fun `pace shows current total and previous amount at mark`() = runComposeUiTest {
+        setPace(PaceUiState(
+                    period = DashboardPeriod.MONTH,
+                    currentStart = LocalDate(2026, 11, 1),
+                    previousStart = LocalDate(2026, 10, 1),
+                    current = persistentListOf(1f, 2f),
+                    previous = persistentListOf(1f, 2f, 3f),
+                    bucketCount = 30,
+                    mark = PaceChart.Mark.DayOfMonth(8),
+                    currentTotalText = "-7981",
+                    previousAtMarkText = "-3420"
+                ))
+        onNodeWithTag("dashboard-pace").assertExists()
+        onNodeWithText("-7981").assertExists()
+        onNodeWithText("-3420", substring = true).assertExists()
+        onNodeWithTag("dashboard-pace-empty").assertDoesNotExist()
+        onNodeWithTag("dashboard-placeholder-CHART").assertDoesNotExist()
+    }
+
+    @Test
+    fun `pace with empty current period shows only the no-operations text`() = runComposeUiTest {
+        setPace(PaceUiState(
+                    period = DashboardPeriod.MONTH,
+                    currentStart = LocalDate(2026, 11, 1),
+                    previousStart = LocalDate(2026, 10, 1),
+                    current = persistentListOf(),
+                    previous = persistentListOf(1f, 2f, 3f),
+                    bucketCount = 30,
+                    mark = PaceChart.Mark.DayOfMonth(8),
+                    currentTotalText = "-7981",
+                    previousAtMarkText = "-3420"
+                ))
+        onNodeWithTag("dashboard-pace-empty").assertExists()
+        onNodeWithText("-7981").assertDoesNotExist()
+    }
+
+    @Test
+    fun `pace is not shown without state in DAY mode`() = runComposeUiTest {
+        setPace(null)
+        onNodeWithTag("dashboard-pace").assertDoesNotExist()
     }
 
     @Test
