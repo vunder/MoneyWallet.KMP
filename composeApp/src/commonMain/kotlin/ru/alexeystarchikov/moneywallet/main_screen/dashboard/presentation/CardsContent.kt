@@ -75,9 +75,9 @@ fun CardsContent(
     onCardClick: (ReviewType) -> Unit
 ) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-    val compact = remember(windowSizeClass) {
-        DeviceConfiguration.fromWindowSizeClass(windowSizeClass) == DeviceConfiguration.MOBILE_PORTRAIT
-    }
+    val deviceConfiguration = remember(windowSizeClass) { DeviceConfiguration.fromWindowSizeClass(windowSizeClass) }
+    // Phones and tablets: single primary card; desktop: row of four cards.
+    val compact = deviceConfiguration != DeviceConfiguration.DESKTOP
     // Hoisted above the compact/wide branch so rotation (a branch swap on iOS) keeps it.
     val animatedTargets = rememberAnimatedTargets()
     val values = state.value
@@ -95,7 +95,7 @@ fun CardsContent(
         PeriodSelector(
             modifier = Modifier.align(Alignment.End),
             period = period,
-            compact = compact,
+            compact = deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT,
             onPeriodChange = onPeriodChange
         )
         if (compact) {
