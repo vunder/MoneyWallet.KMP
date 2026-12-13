@@ -23,6 +23,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPi
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DayChartUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import kotlinx.datetime.LocalDate
@@ -215,6 +216,7 @@ class DashboardContentUITest {
         pace: PaceUiState?,
         window: WindowUiState? = null,
         mode: DashboardChartMode = DashboardChartMode.PACE,
+        day: DayChartUiState? = null,
         onModeChange: (DashboardChartMode) -> Unit = {}
     ) = setContent {
         DashboardContent(
@@ -234,7 +236,8 @@ class DashboardContentUITest {
             pace = pace,
             window = window,
             chartMode = mode,
-            onChartModeChange = onModeChange
+            onChartModeChange = onModeChange,
+            dayChart = day
         )
     }
 
@@ -316,6 +319,15 @@ class DashboardContentUITest {
                     previousAtMarkText = "-1"
                 ), window = null, mode = DashboardChartMode.WINDOW)
         onNodeWithTag("dashboard-pace").assertDoesNotExist()
+    }
+
+    @Test
+    fun `day mode shows today and average without switch`() = runComposeUiTest {
+        setPace(null, day = DayChartUiState(LocalDate(2026, 11, 26), persistentListOf(*Array(14) { 1f }), 1f, "-1270", "-429"))
+        onNodeWithText("-1270", substring = true).assertExists()
+        onNodeWithText("-429", substring = true).assertExists()
+        onNodeWithTag("dashboard-day-bars").assertExists()
+        onNodeWithTag("dashboard-chart-mode-WINDOW").assertDoesNotExist()
     }
 
     @Test

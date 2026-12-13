@@ -818,4 +818,8 @@ Or you can restore all data from server</string>
     <string name="dashboard_window_month">Last 30 days</string>
     <string name="dashboard_window_year">Last 12 months</string>
     <string name="dashboard_window_before">earlier</string>
+    <string name="dashboard_day_title">Today vs the last 14 days</string>
+    <string name="dashboard_day_today">Today %1$s</string>
+    <string name="dashboard_day_average">average %1$s/day</string>
+    <string name="dashboard_day_today_label">today</string>
 </resources>

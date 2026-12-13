@@ -341,6 +341,18 @@ class DashboardViewModelUnitTest {
         verifySuspend { appPreferencesMock.setDashboardChartMode(DashboardChartMode.PACE) }
     }
 
+    @Test
+    fun `day chart is shown only in day mode`() = runTest {
+        backgroundScope.launch { sut.dayChart.collect {} }
+        advanceUntilIdle()
+        assertEquals(null, sut.dayChart.value)
+        dashboardPeriodFlow.value = DashboardPeriod.DAY
+        advanceUntilIdle()
+        val d = sut.dayChart.value!!
+        assertEquals(14, d.bars.size)
+        assertEquals(LocalDate(2024, 6, 2), d.start)
+    }
+
     // --- period ---
 
     @Test

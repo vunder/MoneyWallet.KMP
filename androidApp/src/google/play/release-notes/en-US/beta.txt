@@ -5,3 +5,4 @@ Dashboard: recent operations, transfers as one row
 Dashboard: expenses by category chart
 Dashboard: spending pace vs previous period
 Dashboard: Pace / Window switch on the expenses chart
+Dashboard: Day chart, last 14 days with average
