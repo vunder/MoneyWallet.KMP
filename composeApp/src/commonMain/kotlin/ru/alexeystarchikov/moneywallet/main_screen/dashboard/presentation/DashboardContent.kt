@@ -256,7 +256,7 @@ fun DashboardContent(
             state = lazyListState
         ) {
             item(key = 1) {
-                CardsContent(
+                KpiHeader(
                     state = valuesState,
                     period = period,
                     onPeriodChange = onPeriodChange,

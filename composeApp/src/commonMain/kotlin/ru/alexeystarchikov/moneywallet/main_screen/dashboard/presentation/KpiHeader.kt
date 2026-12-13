@@ -67,7 +67,7 @@ private const val MINUS = '\u2212'
  * savings rate. Phone: one primary card with tiles; wider windows: a row of four cards.
  */
 @Composable
-fun CardsContent(
+fun KpiHeader(
     state: State<DashboardValuesState>,
     period: DashboardPeriod,
     onPeriodChange: (DashboardPeriod) -> Unit,
@@ -75,9 +75,11 @@ fun CardsContent(
     onCardClick: (ReviewType) -> Unit
 ) {
     val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
-    val deviceConfiguration = remember(windowSizeClass) { DeviceConfiguration.fromWindowSizeClass(windowSizeClass) }
-    // Phones and tablets: single primary card; desktop: row of four cards.
-    val compact = deviceConfiguration != DeviceConfiguration.DESKTOP
+    val deviceConfiguration =
+        remember(windowSizeClass) { DeviceConfiguration.fromWindowSizeClass(windowSizeClass) }
+    // Phone portrait: primary card with tiles; tablets/landscape: one-row primary banner; desktop: four cards.
+    val compact = deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT
+    val wide = deviceConfiguration == DeviceConfiguration.DESKTOP
     // Hoisted above the compact/wide branch so rotation (a branch swap on iOS) keeps it.
     val animatedTargets = rememberAnimatedTargets()
     val values = state.value
@@ -98,10 +100,10 @@ fun CardsContent(
             compact = deviceConfiguration == DeviceConfiguration.MOBILE_PORTRAIT,
             onPeriodChange = onPeriodChange
         )
-        if (compact) {
-            CompactHeader(kpi, amounts, period, onCardClick)
-        } else {
-            WideHeader(kpi, amounts, period, periodTitle(values, period), onCardClick)
+        when {
+            compact -> CompactHeader(kpi, amounts, period, onCardClick)
+            wide -> WideHeader(kpi, amounts, period, periodTitle(values, period), onCardClick)
+            else -> BannerHeader(kpi, amounts, period, onCardClick)
         }
     }
 }
@@ -130,23 +132,31 @@ private fun CompactHeader(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = onPrimary
-        ),
-        onClick = { onCardClick(ReviewType.Total) }
+        )
     ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(
-                text = stringResource(Res.string.review_total_balance),
-                fontSize = 13.sp,
-                color = onPrimary.copy(alpha = .85f)
-            )
-            Text(
-                modifier = Modifier.padding(top = 4.dp).testTag("kpi-total"),
-                text = amounts.total,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold
-            )
+        // Card itself is not clickable: balance, income and expense are separate targets.
+        Column(Modifier.padding(12.dp)) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onCardClick(ReviewType.Total) }
+                    .padding(4.dp)
+            ) {
+                Text(
+                    text = stringResource(Res.string.review_total_balance),
+                    fontSize = 13.sp,
+                    color = onPrimary.copy(alpha = .85f)
+                )
+                Text(
+                    modifier = Modifier.padding(top = 4.dp).testTag("kpi-total"),
+                    text = amounts.total,
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold
+                )
+            }
             Row(
-                modifier = Modifier.fillMaxWidth().padding(top = 14.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 10.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Tile(
@@ -164,7 +174,7 @@ private fun CompactHeader(
             }
             kpi.savingsRate?.let { rate ->
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+                    modifier = Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
@@ -172,12 +182,105 @@ private fun CompactHeader(
                         fontSize = 12.sp,
                         color = onPrimary.copy(alpha = .85f)
                     )
-                    SavingsRateText(rate, fontSize = 12, positiveColor = onPrimary, negativeColor = MaterialTheme.colorScheme.errorContainer)
+                    SavingsRateText(
+                        rate,
+                        fontSize = 12,
+                        positiveColor = onPrimary,
+                        negativeColor = MaterialTheme.colorScheme.errorContainer
+                    )
                 }
-                SavingsBar(rate, color = onPrimary, trackColor = onPrimary.copy(alpha = .25f))
+                Box(Modifier.padding(horizontal = 4.dp)) {
+                    SavingsBar(rate, color = onPrimary, trackColor = onPrimary.copy(alpha = .25f))
+                }
             }
         }
     }
+}
+
+@Composable
+private fun BannerHeader(
+    kpi: DashboardKpi,
+    amounts: KpiAmounts,
+    period: DashboardPeriod,
+    onCardClick: (ReviewType) -> Unit
+) {
+    val onPrimary = MaterialTheme.colorScheme.onPrimary
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("kpi-header"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = onPrimary
+        )
+    ) {
+        // Card itself is not clickable: balance, income and expense are separate targets.
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(
+                Modifier
+                    .weight(1f, fill = false)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable { onCardClick(ReviewType.Total) }
+                    .padding(8.dp)
+            ) {
+                Text(
+                    text = stringResource(Res.string.review_total_balance),
+                    fontSize = 13.sp,
+                    color = onPrimary.copy(alpha = .85f)
+                )
+                Text(
+                    modifier = Modifier.padding(top = 4.dp).testTag("kpi-total"),
+                    text = amounts.total,
+                    fontSize = 30.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1
+                )
+            }
+            Row(
+                modifier = Modifier.padding(start = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                BannerStat(
+                    modifier = Modifier.testTag("kpi-income").clip(RoundedCornerShape(12.dp)).clickable { onCardClick(period.incomeReview()) }.padding(8.dp),
+                    label = stringResource(Res.string.dashboard_income)
+                ) { BannerValue(amounts.income, onPrimary) }
+                BannerStat(
+                    modifier = Modifier.testTag("kpi-expense").clip(RoundedCornerShape(12.dp)).clickable { onCardClick(period.expenseReview()) }.padding(8.dp),
+                    label = stringResource(Res.string.dashboard_expense)
+                ) { BannerValue(amounts.expense, onPrimary) }
+                kpi.savingsRate?.let { rate ->
+                    BannerStat(modifier = Modifier.padding(8.dp), label = stringResource(Res.string.dashboard_savings_rate)) {
+                        SavingsRateText(
+                            rate,
+                            fontSize = 20,
+                            positiveColor = onPrimary,
+                            negativeColor = MaterialTheme.colorScheme.errorContainer
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BannerStat(modifier: Modifier, label: String, value: @Composable () -> Unit) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.End) {
+        Text(
+            text = label,
+            fontSize = 12.sp,
+            color = MaterialTheme.colorScheme.onPrimary.copy(alpha = .85f)
+        )
+        value()
+    }
+}
+
+@Composable
+private fun BannerValue(value: String, color: Color) {
+    Text(text = value, fontSize = 20.sp, fontWeight = FontWeight.Bold, color = color, maxLines = 1)
 }
 
 @Composable
@@ -277,7 +380,8 @@ private fun WideCard(
     onClick: (() -> Unit)?,
     content: @Composable () -> Unit
 ) {
-    val colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
+    val colors =
+        CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest)
     val shape = RoundedCornerShape(16.dp)
     val body: @Composable () -> Unit = {
         Column(Modifier.padding(16.dp)) {
@@ -290,8 +394,15 @@ private fun WideCard(
             content()
         }
     }
-    val border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    if (onClick != null) Card(modifier = modifier, shape = shape, colors = colors, border = border, onClick = onClick) { body() }
+    val border =
+        androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    if (onClick != null) Card(
+        modifier = modifier,
+        shape = shape,
+        colors = colors,
+        border = border,
+        onClick = onClick
+    ) { body() }
     else Card(modifier = modifier, shape = shape, colors = colors, border = border) { body() }
 }
 
@@ -342,7 +453,10 @@ private fun PeriodSelector(
         modifier = modifier.testTag("dashboard-period"),
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        border = androidx.compose.foundation.BorderStroke(
+            1.dp,
+            MaterialTheme.colorScheme.outlineVariant
+        )
     ) {
         Row(Modifier.padding(3.dp)) {
             DashboardPeriod.entries.forEach { item ->
@@ -388,6 +502,32 @@ private fun DashboardPeriod.expenseReview() = when (this) {
 
 @Preview
 @Composable
+private fun PreviewPeriodSelector() {
+    AppTheme {
+        PeriodSelector(
+            modifier = Modifier,
+            period = DashboardPeriod.MONTH,
+            compact = false,
+            onPeriodChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewPeriodSelectorCompact() {
+    AppTheme {
+        PeriodSelector(
+            modifier = Modifier,
+            period = DashboardPeriod.MONTH,
+            compact = true,
+            onPeriodChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
 private fun PreviewCompactHeader() {
     AppTheme {
         CompactHeader(
@@ -408,6 +548,19 @@ private fun PreviewWideHeader() {
             amounts = KpiAmounts("250 493,55", "+220 872", "\u22127 981,5"),
             period = DashboardPeriod.MONTH,
             title = "Custom",
+            onCardClick = {}
+        )
+    }
+}
+
+@Preview(widthDp = 600)
+@Composable
+private fun PreviewBannerHeader() {
+    AppTheme {
+        BannerHeader(
+            kpi = DashboardValuesState.Empty.kpi(DashboardPeriod.MONTH).copy(savingsRate = 96),
+            amounts = KpiAmounts("250 493,55", "+220 872", "\u22127 981,5"),
+            period = DashboardPeriod.MONTH,
             onCardClick = {}
         )
     }

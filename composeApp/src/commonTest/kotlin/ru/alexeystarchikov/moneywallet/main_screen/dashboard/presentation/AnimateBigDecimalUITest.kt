@@ -20,7 +20,7 @@ class AnimateBigDecimalUITest {
         var shown = BigDecimal.ZERO
         setContent {
             val targets = rememberAnimatedTargets()
-            // Mirrors CardsContent: rotation swaps Portrait/Landscape branches.
+            // Mirrors KpiHeader: rotation swaps Portrait/Landscape branches.
             if (portrait) {
                 val v by animateBigDecimal(history, "daily", targets)
                 shown = v
