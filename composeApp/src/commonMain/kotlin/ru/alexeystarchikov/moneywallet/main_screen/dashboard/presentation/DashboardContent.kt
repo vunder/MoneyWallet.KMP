@@ -8,6 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -200,7 +203,11 @@ fun DashboardContent(
         )
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
         var contextMenuSchedule by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
         if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -388,7 +395,9 @@ private fun RecentOperationsWidget(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("dashboard-recent"),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.padding(vertical = 8.dp)) {
             Text(
@@ -466,7 +475,9 @@ private fun AccountsWidget(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("dashboard-accounts"),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.padding(vertical = 8.dp)) {
             Row(
@@ -535,7 +546,9 @@ private fun PlaceholderWidget(widget: DashboardWidget, title: StringResource) {
         modifier = Modifier
             .fillMaxWidth()
             .testTag("dashboard-placeholder-${widget.name}"),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(
