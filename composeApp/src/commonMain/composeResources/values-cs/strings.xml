@@ -776,5 +776,11 @@ Or you can restore all data from server</string>
     <string name="dashboard_period_week">Týden</string>
     <string name="dashboard_period_month">Měsíc</string>
     <string name="dashboard_period_year">Rok</string>
-    <string name="dashboard_savings_rate">Míra úspor: %1$s</string>
+    <string name="dashboard_savings_rate">Úspory</string>
+    <string name="dashboard_income">Příjmy</string>
+    <string name="dashboard_expense">Výdaje</string>
+    <string name="dashboard_period_day_short">Den</string>
+    <string name="dashboard_period_week_short">Týd.</string>
+    <string name="dashboard_period_month_short">Měs.</string>
+    <string name="dashboard_period_year_short">Rok</string>
 </resources>

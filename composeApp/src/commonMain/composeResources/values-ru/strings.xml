@@ -777,5 +777,11 @@
     <string name="dashboard_period_week">Неделя</string>
     <string name="dashboard_period_month">Месяц</string>
     <string name="dashboard_period_year">Год</string>
-    <string name="dashboard_savings_rate">Норма сбережений: %1$s</string>
+    <string name="dashboard_savings_rate">Сбережения</string>
+    <string name="dashboard_income">Доходы</string>
+    <string name="dashboard_expense">Расходы</string>
+    <string name="dashboard_period_day_short">День</string>
+    <string name="dashboard_period_week_short">Нед.</string>
+    <string name="dashboard_period_month_short">Мес.</string>
+    <string name="dashboard_period_year_short">Год</string>
 </resources>

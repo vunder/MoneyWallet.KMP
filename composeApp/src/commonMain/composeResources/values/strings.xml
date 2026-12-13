@@ -789,5 +789,11 @@ Or you can restore all data from server</string>
     <string name="dashboard_period_week">Week</string>
     <string name="dashboard_period_month">Month</string>
     <string name="dashboard_period_year">Year</string>
-    <string name="dashboard_savings_rate">Savings rate: %1$s</string>
+    <string name="dashboard_savings_rate">Savings</string>
+    <string name="dashboard_income">Income</string>
+    <string name="dashboard_expense">Expenses</string>
+    <string name="dashboard_period_day_short">Day</string>
+    <string name="dashboard_period_week_short">Wk</string>
+    <string name="dashboard_period_month_short">Mo</string>
+    <string name="dashboard_period_year_short">Yr</string>
 </resources>
