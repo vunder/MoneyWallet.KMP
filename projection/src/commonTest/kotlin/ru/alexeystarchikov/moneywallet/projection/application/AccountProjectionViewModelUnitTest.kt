@@ -34,6 +34,9 @@ import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
+import kotlin.test.assertIs
+import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.models.AccountType
 
 class AccountProjectionViewModelUnitTest {
     private val accountId = Uuid.random()
@@ -158,6 +161,28 @@ class AccountProjectionViewModelUnitTest {
 
         val item: AccountTransactionUiModel.DataUiModel = result.single().second.single()
         assertEquals(AccountBalance(BigDecimal.fromInt(1100), "$1100"), item.balance)
+    }
+
+    @Test
+    fun `projected transfer should be transfer amount with other account`() = runTest {
+        val transfer = schedule(LocalDateTime(2026, 5, 10, 0, 0)).let {
+            it.copy(
+                transaction = it.transaction.copy(
+                    amount = BigDecimal.fromInt(-100),
+                    otherTransactionId = Uuid.random()
+                ),
+                otherAccountName = "Bank",
+                otherAccountType = AccountType.BankAccount
+            )
+        }
+
+        val item = createViewModel(listOf(transfer), emptyList())
+            .projection.first().single().second.single()
+
+        val amount = assertIs<Amount.TransferAmount>(item.amount)
+        assertEquals(false, amount.isIncome)
+        assertEquals("Bank", item.otherAccountName)
+        assertEquals(AccountType.BankAccount, item.otherAccountType)
     }
 
     @Test
