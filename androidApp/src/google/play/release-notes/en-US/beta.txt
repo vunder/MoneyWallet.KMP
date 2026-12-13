@@ -4,3 +4,4 @@ Dashboard: accounts with balances
 Dashboard: recent operations, transfers as one row
 Dashboard: expenses by category chart
 Dashboard: spending pace vs previous period
+Dashboard: Pace / Window switch on the expenses chart

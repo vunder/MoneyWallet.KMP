@@ -19,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Option
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.models.Theme
 import kotlin.uuid.Uuid
@@ -183,6 +184,13 @@ class ApplicationPreferenceAccessorImpl(
 
     override val dashboardPeriodFlow: Flow<DashboardPeriod> = _preferences.data
         .map { DashboardPeriod.fromName(it[DASHBOARD_PERIOD]) }
+
+    override suspend fun setDashboardChartMode(value: DashboardChartMode) {
+        _preferences.edit { it[DASHBOARD_CHART_MODE] = value.name }
+    }
+
+    override val dashboardChartModeFlow: Flow<DashboardChartMode> = _preferences.data
+        .map { DashboardChartMode.fromName(it[DASHBOARD_CHART_MODE]) }
 
     override suspend fun setYearlyDashboardValuesMonth(value: Int) {
         _preferences.edit { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] = value }
@@ -365,6 +373,7 @@ class ApplicationPreferenceAccessorImpl(
             booleanPreferencesKey("application_extended_preferences")
         val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
         val DASHBOARD_PERIOD = stringPreferencesKey("dashboard_period")
+        val DASHBOARD_CHART_MODE = stringPreferencesKey("dashboard_chart_mode")
 
         val LAST_USED_ACCOUNT_ID = stringPreferencesKey("last_used_account_id")
         val LAST_USED_CATEGORY_ID = stringPreferencesKey("last_used_category_id")

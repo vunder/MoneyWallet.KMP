@@ -812,4 +812,10 @@ Or you can restore all data from server</string>
     <string name="dashboard_pace_by_weekday">by %1$s last week it was %2$s</string>
     <string name="dashboard_pace_by_month">by %1$s last year it was %2$s</string>
     <string name="dashboard_pace_empty">No operations yet for %1$s</string>
+    <string name="dashboard_chart_pace">Pace</string>
+    <string name="dashboard_chart_window">Window</string>
+    <string name="dashboard_window_week">Last 7 days</string>
+    <string name="dashboard_window_month">Last 30 days</string>
+    <string name="dashboard_window_year">Last 12 months</string>
+    <string name="dashboard_window_before">earlier</string>
 </resources>

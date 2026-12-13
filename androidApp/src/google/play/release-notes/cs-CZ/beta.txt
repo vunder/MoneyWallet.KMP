@@ -4,3 +4,4 @@ Přehled: účty se zůstatky
 Přehled: poslední operace, převod jedním řádkem
 Přehled: graf výdajů podle kategorií
 Přehled: tempo výdajů proti minulému období
+Přehled: přepínač „Tempo / Okno" v grafu výdajů
