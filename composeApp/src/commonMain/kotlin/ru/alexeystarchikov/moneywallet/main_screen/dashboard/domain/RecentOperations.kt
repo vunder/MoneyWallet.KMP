@@ -19,10 +19,13 @@ sealed interface RecentOperation {
 object RecentOperations {
     const val LIMIT = 5
 
+    /** Rows to read: every operation may be a two-row transfer. */
+    const val WINDOW = LIMIT * 2
+
     /** [rows] newest first, including both sides of transfers; a transfer counts as one operation. */
     fun build(rows: List<TransactionDetails>, limit: Int = LIMIT): List<RecentOperation> {
         val byId = rows.associateBy { it.transaction.id }
-        val seen = HashSet<Any>()
+        val seen = HashSet<kotlin.uuid.Uuid>()
         val result = ArrayList<RecentOperation>(limit)
         for (row in rows) {
             if (result.size == limit) break
@@ -34,6 +37,7 @@ object RecentOperations {
                 continue
             }
             seen.add(otherId)
+            // sender = negative side; with the partner missing, the row stays as is (title follows its direction)
             val other = byId[otherId]
             result += if (other != null && t.amount > BigDecimal.ZERO) RecentOperation.Transfer(other, row)
             else RecentOperation.Transfer(row, other)

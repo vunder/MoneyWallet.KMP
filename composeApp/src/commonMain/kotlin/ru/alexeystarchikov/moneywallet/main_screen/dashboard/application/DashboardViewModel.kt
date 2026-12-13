@@ -210,7 +210,7 @@ class DashboardViewModel(
 
     /** Recent operations widget (#80): last operations, a transfer counts as one. */
     val recentOperations = combine(
-        database.transactionDao.getRecentTransactionsDetails(RecentOperations.LIMIT * 2),
+        database.transactionDao.getRecentTransactionsDetails(RecentOperations.WINDOW),
         transactionPreferences.preserveDecimalsFlow
     ) { rows, preserve ->
         fun money(d: TransactionDetails) =
@@ -221,14 +221,14 @@ class DashboardViewModel(
                 is RecentOperation.Single -> DashboardOperationUiModel(
                     id = sent.transaction.id,
                     title = sent.categoryName ?: sent.receiverName ?: sent.accountName.orEmpty(),
-                    subtitle = sent.accountName,
+                    subtitle = sent.accountName.takeIf { sent.categoryName != null || sent.receiverName != null },
                     amount = money(sent),
                     received = null,
                     isTransfer = false
                 )
                 is RecentOperation.Transfer -> DashboardOperationUiModel(
                     id = sent.transaction.id,
-                    title = "${sent.accountName.orEmpty()} → ${(op.received?.accountName ?: sent.otherAccountName).orEmpty()}",
+                    title = transferTitle(sent, op.received),
                     subtitle = null,
                     amount = money(sent),
                     received = op.receivedIfDifferentCurrency?.let { money(it).text },
@@ -237,6 +237,13 @@ class DashboardViewModel(
             }
         }.toImmutableList()
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), persistentListOf())
+
+    private fun transferTitle(sent: TransactionDetails, received: TransactionDetails?): String {
+        val here = sent.accountName.orEmpty()
+        val other = (received?.accountName ?: sent.otherAccountName).orEmpty()
+        // only the receiving half known: money came from the other account
+        return if (received == null && sent.transaction.amount > BigDecimal.ZERO) "$other → $here" else "$here → $other"
+    }
 
     /** Selected Dashboard period; persisted in preferences only. */
     val period = appPreferenceAccessor.dashboardPeriodFlow

@@ -223,8 +223,21 @@ class DashboardViewModelUnitTest {
         val rows = sut.recentOperations.value
         assertEquals(listOf("Cash → Euro", "Food"), rows.map { it.title })
         assertEquals(BigDecimal.fromInt(-2500), rows[0].amount.value)
-        assertEquals(true, rows[0].received != null)
+        assertEquals(true, rows[0].received?.startsWith("1"))
         assertEquals(null, rows[1].received)
+        assertEquals("Cash", rows[1].subtitle)
+    }
+
+    @Test
+    fun `recentOperations orders a lone receiving half as from other account`() = runTest {
+        val lone = TransactionDetails(
+            transaction = Transaction(id = Uuid.random(), amount = BigDecimal.fromInt(100), otherTransactionId = Uuid.random()),
+            accountName = "Savings", otherAccountName = "Cash", currencyId = testCurrency.id, currency = testCurrency
+        )
+        recentRowsFlow.value = listOf(lone)
+        backgroundScope.launch { sut.recentOperations.collect {} }
+        advanceUntilIdle()
+        assertEquals("Cash → Savings", sut.recentOperations.value.single().title)
     }
 
     // --- period ---
