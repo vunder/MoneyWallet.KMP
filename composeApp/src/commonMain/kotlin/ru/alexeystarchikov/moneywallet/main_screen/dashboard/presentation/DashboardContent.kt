@@ -3,7 +3,6 @@ package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,20 +25,18 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -58,20 +55,16 @@ import moneywallet.composeapp.generated.resources.baseline_chevron_right_24
 import moneywallet.composeapp.generated.resources.baseline_edit_24
 import moneywallet.composeapp.generated.resources.baseline_play_arrow_24
 import moneywallet.composeapp.generated.resources.baseline_skip_next_24
-import moneywallet.composeapp.generated.resources.dashboard_all_count
 import moneywallet.composeapp.generated.resources.dashboard_categories_other
 import moneywallet.composeapp.generated.resources.dashboard_categories_total
 import moneywallet.composeapp.generated.resources.dashboard_widget_categories
-import moneywallet.composeapp.generated.resources.dashboard_widget_chart
 import moneywallet.composeapp.generated.resources.dashboard_widget_placeholder
-import moneywallet.composeapp.generated.resources.dashboard_widget_recent_operations
 import moneywallet.composeapp.generated.resources.schedule_edit_and_execute
 import moneywallet.composeapp.generated.resources.schedule_execute
 import moneywallet.composeapp.generated.resources.schedule_postpone
 import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_message
 import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_title
 import moneywallet.composeapp.generated.resources.schedule_skip
-import moneywallet.composeapp.generated.resources.title_accounts
 import moneywallet.composeapp.generated.resources.title_budgets
 import moneywallet.composeapp.generated.resources.title_schedule
 import org.jetbrains.compose.resources.StringResource
@@ -86,7 +79,6 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
@@ -99,7 +91,6 @@ import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
@@ -333,7 +324,7 @@ fun DashboardContent(
 }
 
 @Composable
-private fun WidgetTitle(text: String, tag: String) {
+internal fun WidgetTitle(text: String, tag: String) {
     Text(
         modifier = Modifier
             .testTag(tag)
@@ -490,161 +481,6 @@ private val PieColors = listOf(Color(0xFF6750A4), Color(0xFFF59E0B), Color(0xFF0
 
 private fun pieColor(index: Int, slice: CategorySliceUiModel) =
     if (slice.name == null) PieColors.last() else PieColors[index.coerceAtMost(PieColors.lastIndex - 1)]
-
-/** Recent operations widget (#80): last operations; transfer = one "A → B" row, received amount when currencies differ. */
-@Composable
-private fun RecentOperationsWidget(
-    operations: ImmutableList<DashboardOperationUiModel>,
-    onClick: (Uuid) -> Unit
-) {
-    if (operations.isEmpty()) return
-    OutlinedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("dashboard-recent"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(Modifier.padding(vertical = 8.dp)) {
-            Text(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                text = stringResource(Res.string.dashboard_widget_recent_operations),
-                style = MaterialTheme.typography.titleMedium
-            )
-            operations.forEachIndexed { index, op ->
-                key(op.id) {
-                    if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    OperationRow(op, onClick = { onClick(op.id) })
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun OperationRow(op: DashboardOperationUiModel, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .testTag("dashboard-operation-${op.id}")
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Column(Modifier.weight(1f, fill = false)) {
-            Text(op.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            op.subtitle?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-            }
-        }
-        Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) {
-            Text(
-                text = op.amount.text,
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = FontWeight.SemiBold,
-                color = when {
-                    op.isTransfer -> customColors.amountTransferColor
-                    op.amount.isNegative -> customColors.amountNegativeColor
-                    else -> customColors.amountPositiveColor
-                },
-                maxLines = 1
-            )
-            op.received?.let {
-                Text(
-                    modifier = Modifier.testTag("dashboard-operation-received"),
-                    text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1
-                )
-            }
-        }
-    }
-}
-
-/** Accounts widget (#79): open accounts with balances; excluded-from-balance accounts muted. */
-@Composable
-private fun AccountsWidget(
-    accounts: DashboardAccountsUiState,
-    onAccountClick: (Uuid) -> Unit,
-    onAllAccounts: () -> Unit
-) {
-    if (accounts.items.isEmpty()) return
-    OutlinedCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag("dashboard-accounts"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-    ) {
-        Column(Modifier.padding(vertical = 8.dp)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 16.dp, end = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(Res.string.title_accounts),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                if (accounts.hasMore) {
-                    TextButton(modifier = Modifier.testTag("dashboard-accounts-all"), onClick = onAllAccounts) {
-                        Text(stringResource(Res.string.dashboard_all_count, accounts.openCount))
-                    }
-                }
-            }
-            accounts.items.forEachIndexed { index, account ->
-                key(account.id) {
-                    if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    AccountRow(account = account, onClick = { onAccountClick(account.id) })
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun AccountRow(account: DashboardAccountUiModel, onClick: () -> Unit) {
-    val alpha = if (account.muted) .5f else 1f
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .testTag("dashboard-account-${account.id}")
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-            .alpha(alpha),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            modifier = Modifier.weight(1f, fill = false),
-            text = account.name,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            modifier = Modifier.padding(start = 12.dp),
-            text = account.balance.text,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = if (account.balance.isNegative) customColors.amountNegativeColor
-            else MaterialTheme.colorScheme.onSurface,
-            maxLines = 1
-        )
-    }
-}
 
 /** Stand-in for a widget that isn't built yet (#76). */
 @Composable
