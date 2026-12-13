@@ -40,6 +40,8 @@ import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.time.Clock
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessor
 import kotlin.test.AfterTest
 import kotlin.uuid.Uuid
@@ -72,6 +74,8 @@ class DashboardViewModelUnitTest {
     private lateinit var preserveDecimalsFlow: MutableStateFlow<Boolean>
     private lateinit var dashboardPeriodFlow: MutableStateFlow<DashboardPeriod>
     private lateinit var accountsOrderFlow: MutableStateFlow<List<Uuid>>
+    private lateinit var recentTransactionDaoMock: TransactionDao
+    private lateinit var recentRowsFlow: MutableStateFlow<List<TransactionDetails>>
 
     private val testCurrency = Currency(
         name = "USD",
@@ -122,6 +126,11 @@ class DashboardViewModelUnitTest {
         transactionPrefsMock = mock()
         timeServiceMock = mock()
 
+        recentTransactionDaoMock = mock()
+        recentRowsFlow = MutableStateFlow(emptyList())
+        every { recentTransactionDaoMock.getTransactionsDetailsList(any()) } returns recentRowsFlow
+        everySuspend { recentTransactionDaoMock.sumTransactions(any()) } returns BigDecimal.ZERO
+        every { databaseMock.transactionDao } returns recentTransactionDaoMock
         every { databaseMock.currencyRepo } returns currencyRepoMock
         every { databaseMock.accountRepo } returns AccountRepository(accountDaoMock)
         every { currencyRepoMock.mainCurrency } returns mainCurrencyFlow
@@ -186,6 +195,49 @@ class DashboardViewModelUnitTest {
         assertEquals(listOf("Savings", "Cash"), rows.map { it.name })
         assertEquals(listOf(true, false), rows.map { it.muted })
         assertEquals(BigDecimal.TEN, rows.first().balance.value)
+    }
+
+    // --- recent operations widget ---
+
+    @Test
+    fun `recentOperations shows transfer as one row with received amount when currencies differ`() = runTest {
+        val eur = Currency(id = Uuid.random(), isoCode = "EUR")
+        val a = Uuid.random(); val b = Uuid.random()
+        val sent = TransactionDetails(
+            transaction = Transaction(id = a, amount = BigDecimal.fromInt(-2500), otherTransactionId = b),
+            accountName = "Cash", otherAccountName = "Euro", currencyId = testCurrency.id, currency = testCurrency
+        )
+        val received = TransactionDetails(
+            transaction = Transaction(id = b, amount = BigDecimal.fromInt(100), otherTransactionId = a),
+            accountName = "Euro", otherAccountName = "Cash", currencyId = eur.id, currency = eur
+        )
+        val food = TransactionDetails(
+            transaction = Transaction(id = Uuid.random(), amount = BigDecimal.fromInt(-50)),
+            accountName = "Cash", categoryName = "Food", currencyId = testCurrency.id, currency = testCurrency
+        )
+        recentRowsFlow.value = listOf(received, sent, food)
+
+        backgroundScope.launch { sut.recentOperations.collect {} }
+        advanceUntilIdle()
+
+        val rows = sut.recentOperations.value
+        assertEquals(listOf("Cash → Euro", "Food"), rows.map { it.title })
+        assertEquals(BigDecimal.fromInt(-2500), rows[0].amount.value)
+        assertEquals(true, rows[0].received?.startsWith("1"))
+        assertEquals(null, rows[1].received)
+        assertEquals("Cash", rows[1].subtitle)
+    }
+
+    @Test
+    fun `recentOperations orders a lone receiving half as from other account`() = runTest {
+        val lone = TransactionDetails(
+            transaction = Transaction(id = Uuid.random(), amount = BigDecimal.fromInt(100), otherTransactionId = Uuid.random()),
+            accountName = "Savings", otherAccountName = "Cash", currencyId = testCurrency.id, currency = testCurrency
+        )
+        recentRowsFlow.value = listOf(lone)
+        backgroundScope.launch { sut.recentOperations.collect {} }
+        advanceUntilIdle()
+        assertEquals("Cash → Savings", sut.recentOperations.value.single().title)
     }
 
     // --- period ---

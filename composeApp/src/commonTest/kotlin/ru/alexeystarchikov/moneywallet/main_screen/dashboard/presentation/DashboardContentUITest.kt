@@ -18,6 +18,9 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.assertCountEquals
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -92,7 +95,7 @@ class DashboardContentUITest {
                 onBudgetClick = {}
             )
         }
-        listOf("CHART", "CATEGORIES", "RECENT_OPERATIONS").forEach {
+        listOf("CHART", "CATEGORIES").forEach {
             onNodeWithTag("dashboard-placeholder-$it").assertExists()
         }
         onNodeWithTag("dashboard-column-0").assertExists()
@@ -132,6 +135,39 @@ class DashboardContentUITest {
         onNodeWithTag("dashboard-account-${cash.id}").performScrollTo().performClick()
         assertEquals(cash.id, clicked)
         onNodeWithTag("dashboard-accounts-all").assertDoesNotExist()
+    }
+
+    @Test
+    fun `recent operations shows transfer row and received line only across currencies`() = runComposeUiTest {
+        val same = DashboardOperationUiModel(Uuid.random(), "Cash → Card", null, AccountBalance(BigDecimal.fromInt(-100), "-100 Kc"), null, isTransfer = true)
+        var clickedOp: Uuid? = null
+        val cross = DashboardOperationUiModel(Uuid.random(), "Cash → Euro", null, AccountBalance(BigDecimal.fromInt(-2500), "-2500 Kc"), "100 EUR", isTransfer = true)
+        setContent {
+            DashboardContent(
+                valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+                format = { it.toPlainString() },
+                schedules = persistentListOf(),
+                budgets = persistentListOf(),
+                onDashboardTransactions = {},
+                needAskScheduleExecution = { false },
+                executeSchedule = {},
+                editAndExecuteSchedule = {},
+                getNextPayDate = { _, _ -> "" },
+                skipSchedule = { _, _ -> },
+                postponeSchedule = { _, _ -> },
+                onScheduleClick = {},
+                onBudgetClick = {},
+                recentOperations = persistentListOf(same, cross),
+                onOperationClick = { clickedOp = it }
+            )
+        }
+        onNodeWithTag("dashboard-recent").assertExists()
+        onNodeWithText("Cash → Card").assertExists()
+        onNodeWithText("100 EUR").assertExists()
+        onAllNodesWithTag("dashboard-operation-received", useUnmergedTree = true).assertCountEquals(1)
+        onNodeWithTag("dashboard-placeholder-RECENT_OPERATIONS").assertDoesNotExist()
+        onNodeWithTag("dashboard-operation-${cross.id}").performScrollTo().performClick()
+        assertEquals(cross.id, clickedOp)
     }
 
     @Test

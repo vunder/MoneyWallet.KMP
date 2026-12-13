@@ -204,6 +204,18 @@ suspend fun TransactionDao.sumTransactions(ids: Iterable<Uuid>): BigDecimal {
     return sumTransactions(RoomRawQuery(query))
 }
 
+/** Latest [limit] transactions plus the other side of any transfer among them, newest first. */
+fun TransactionDao.getRecentTransactionsDetails(limit: Int): Flow<List<TransactionDetails>> {
+    val recent = "SELECT TransactionID, OtherTransactionTransactionID FROM `Transaction` ORDER BY Date DESC LIMIT $limit"
+    return getTransactionsDetailsList(
+        createTransactionsDetailsQuery(
+            "SELECT TransactionID FROM ($recent) UNION " +
+                "SELECT OtherTransactionTransactionID AS TransactionID FROM ($recent) WHERE OtherTransactionTransactionID IS NOT NULL",
+            SqlParameters()
+        )
+    )
+}
+
 fun TransactionDao.getTransactionsDetails(date: LocalDateTime): Flow<List<TransactionDetails>> {
     return getTransactionsDetailsList(
         createTransactionsDetailsQuery(

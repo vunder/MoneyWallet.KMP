@@ -8,6 +8,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
@@ -79,6 +82,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import moneywallet.composeapp.generated.resources.dashboard_all_count
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
@@ -114,6 +118,8 @@ fun DashboardContent(
     onScheduleClick: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit,
     accounts: DashboardAccountsUiState = DashboardAccountsUiState.Empty,
+    recentOperations: ImmutableList<DashboardOperationUiModel> = persistentListOf(),
+    onOperationClick: (Uuid) -> Unit = {},
     onAccountClick: (Uuid) -> Unit = {},
     onAllAccounts: () -> Unit = {}
 ) {
@@ -197,7 +203,11 @@ fun DashboardContent(
         )
     }
 
-    Box(Modifier.fillMaxSize()) {
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
         var contextMenuSchedule by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
         if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
@@ -302,7 +312,7 @@ fun DashboardContent(
                                     onAccountClick = onAccountClick,
                                     onAllAccounts = onAllAccounts
                                 )
-                                DashboardWidget.RECENT_OPERATIONS -> PlaceholderWidget(widget, Res.string.dashboard_widget_recent_operations)
+                                DashboardWidget.RECENT_OPERATIONS -> RecentOperationsWidget(recentOperations, onOperationClick)
                             }
                         }
                     }
@@ -374,6 +384,85 @@ private fun BudgetsWidget(budgets: ImmutableList<BudgetUiModel>, onClick: (Uuid)
     }
 }
 
+/** Recent operations widget (#80): last operations; transfer = one "A → B" row, received amount when currencies differ. */
+@Composable
+private fun RecentOperationsWidget(
+    operations: ImmutableList<DashboardOperationUiModel>,
+    onClick: (Uuid) -> Unit
+) {
+    if (operations.isEmpty()) return
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("dashboard-recent"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(Modifier.padding(vertical = 8.dp)) {
+            Text(
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                text = stringResource(Res.string.dashboard_widget_recent_operations),
+                style = MaterialTheme.typography.titleMedium
+            )
+            operations.forEachIndexed { index, op ->
+                key(op.id) {
+                    if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
+                    OperationRow(op, onClick = { onClick(op.id) })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OperationRow(op: DashboardOperationUiModel, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .testTag("dashboard-operation-${op.id}")
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f, fill = false)) {
+            Text(op.title, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            op.subtitle?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Column(Modifier.padding(start = 12.dp), horizontalAlignment = Alignment.End) {
+            Text(
+                text = op.amount.text,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = when {
+                    op.isTransfer -> customColors.amountTransferColor
+                    op.amount.isNegative -> customColors.amountNegativeColor
+                    else -> customColors.amountPositiveColor
+                },
+                maxLines = 1
+            )
+            op.received?.let {
+                Text(
+                    modifier = Modifier.testTag("dashboard-operation-received"),
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1
+                )
+            }
+        }
+    }
+}
+
 /** Accounts widget (#79): open accounts with balances; excluded-from-balance accounts muted. */
 @Composable
 private fun AccountsWidget(
@@ -386,7 +475,9 @@ private fun AccountsWidget(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("dashboard-accounts"),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.padding(vertical = 8.dp)) {
             Row(
@@ -455,7 +546,9 @@ private fun PlaceholderWidget(widget: DashboardWidget, title: StringResource) {
         modifier = Modifier
             .fillMaxWidth()
             .testTag("dashboard-placeholder-${widget.name}"),
-        shape = RoundedCornerShape(16.dp)
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.padding(16.dp)) {
             Text(

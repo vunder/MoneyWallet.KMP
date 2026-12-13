@@ -14,6 +14,7 @@ import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -25,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
@@ -94,13 +96,16 @@ class DashboardScreenUITest {
             every { mainCurrency } returns MutableStateFlow(currency)
             every { observeAll } returns MutableStateFlow(listOf(currency))
         }
+        val transactionDaoMock = mock<TransactionDao>(MockMode.autofill) {
+            every { getTransactionsDetailsList(any()) } returns flowOf(emptyList())
+        }
         val dbMock = mock<IMoneyWalletDatabase> {
             every { accountRepo } returns AccountRepository(accountDaoMock)
             every { currencyRepo } returns currencyRepoMock
             every { scheduledTransactionDao } returns scheduledTransactionDaoMock
             every { currencyRateDao } returns currencyRateDaoMock
             every { budgetDao } returns budgetDaoMock
-            every { transactionDao } returns mock(MockMode.autofill)
+            every { transactionDao } returns transactionDaoMock
         }
         // autofill for unstubbed flows; directly-assigned flows that autofill nulls are stubbed explicitly
         val txPrefsMock = mock<TransactionPreferenceAccessor>(MockMode.autofill) {
@@ -167,7 +172,8 @@ class DashboardScreenUITest {
                     onEditAndExecuteSchedule = {},
                     onBudgetClick = {},
                     onAccountClick = {},
-                    onAllAccounts = {}
+                    onAllAccounts = {},
+                    onOperationClick = {}
                 )
             }
         }
