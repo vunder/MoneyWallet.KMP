@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.domain
 
 import kotlinx.coroutines.flow.Flow
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.models.Theme
 import kotlin.uuid.Uuid
 
@@ -13,10 +14,10 @@ interface ApplicationPreferenceAccessor : PreferenceBackupRestore {
     val useDynamicColorFlow: Flow<Boolean>
     suspend fun setLanguage(value: String?)
     val languageFlow: Flow<String>
-    suspend fun setYearlyDashboardValues(value: Boolean)
-    val yearlyDashboardValuesFlow: Flow<Boolean>
     suspend fun setYearlyDashboardValuesMonth(value: Int)
     val yearlyDashboardValuesMonthFlow: Flow<Int>
+    suspend fun setDashboardPeriod(value: DashboardPeriod)
+    val dashboardPeriodFlow: Flow<DashboardPeriod>
     suspend fun setExtendedPreferences(value: Boolean)
     val extendedPreferencesFlow: Flow<Boolean>
     suspend fun setTransactionOperations(value: TransactionOperations)

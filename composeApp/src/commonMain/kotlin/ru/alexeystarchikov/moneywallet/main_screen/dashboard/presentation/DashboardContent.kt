@@ -54,6 +54,7 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
 import ru.alexeystarchikov.moneywallet.helpers.new
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
 import ru.alexeystarchikov.moneywallet.models.ReviewType
@@ -73,6 +74,8 @@ fun DashboardContent(
     budgets: ImmutableList<BudgetUiModel>,
     hasNoAccounts: State<Boolean>,
     onDashboardTransactions: (ReviewType) -> Unit,
+    period: DashboardPeriod = DashboardPeriod.Default,
+    onPeriodChange: (DashboardPeriod) -> Unit = {},
     onAddTransaction: () -> Unit,
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (Uuid) -> Unit,
@@ -253,8 +256,10 @@ fun DashboardContent(
             state = lazyListState
         ) {
             item(key = 1) {
-                CardsContent(
+                KpiHeader(
                     state = valuesState,
+                    period = period,
+                    onPeriodChange = onPeriodChange,
                     format = format,
                     onCardClick = onDashboardTransactions
                 )

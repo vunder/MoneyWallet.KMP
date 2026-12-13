@@ -33,6 +33,8 @@ import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardValues
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
+import dev.mokkery.verifySuspend
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -64,10 +66,10 @@ class DashboardViewModelUnitTest {
 
     private lateinit var mainCurrencyFlow: MutableStateFlow<Currency>
     private lateinit var accountsFlow: MutableStateFlow<List<Account>>
-    private lateinit var yearlyDashboardFlow: MutableStateFlow<Boolean>
     private lateinit var yearlyDashboardMonthFlow: MutableStateFlow<Int>
     private lateinit var dashboardDataFlow: MutableStateFlow<DashboardValues?>
     private lateinit var preserveDecimalsFlow: MutableStateFlow<Boolean>
+    private lateinit var dashboardPeriodFlow: MutableStateFlow<DashboardPeriod>
 
     private val testCurrency = Currency(
         name = "USD",
@@ -103,10 +105,10 @@ class DashboardViewModelUnitTest {
 
         mainCurrencyFlow = MutableStateFlow(Currency.UNKNOWN)
         accountsFlow = MutableStateFlow(emptyList())
-        yearlyDashboardFlow = MutableStateFlow(false)
         yearlyDashboardMonthFlow = MutableStateFlow(0)
         dashboardDataFlow = MutableStateFlow(null)
         preserveDecimalsFlow = MutableStateFlow(true)
+        dashboardPeriodFlow = MutableStateFlow(DashboardPeriod.MONTH)
 
         databaseMock = mock()
         currencyRepoMock = mock()
@@ -121,9 +123,10 @@ class DashboardViewModelUnitTest {
         every { databaseMock.accountRepo } returns AccountRepository(accountDaoMock)
         every { currencyRepoMock.mainCurrency } returns mainCurrencyFlow
         every { accountDaoMock.all } returns accountsFlow
-        every { appPreferencesMock.yearlyDashboardValuesFlow } returns yearlyDashboardFlow
         every { appPreferencesMock.yearlyDashboardValuesMonthFlow } returns yearlyDashboardMonthFlow
         every { dashboardStorageMock.data } returns dashboardDataFlow
+        every { appPreferencesMock.dashboardPeriodFlow } returns dashboardPeriodFlow
+        everySuspend { appPreferencesMock.setDashboardPeriod(any()) } returns Unit
         everySuspend { dashboardStorageMock.update(any()) } returns Unit
         every { transactionPrefsMock.preserveDecimalsFlow } returns preserveDecimalsFlow
         every { timeServiceMock.getLocalDate() } returns testDate
@@ -156,6 +159,25 @@ class DashboardViewModelUnitTest {
         advanceUntilIdle()
     }
 
+    // --- period ---
+
+    @Test
+    fun `period follows the persisted preference`() = runTest {
+        backgroundScope.launch { sut.period.collect {} }
+        advanceUntilIdle()
+        assertEquals(DashboardPeriod.MONTH, sut.period.value)
+        dashboardPeriodFlow.value = DashboardPeriod.WEEK
+        advanceUntilIdle()
+        assertEquals(DashboardPeriod.WEEK, sut.period.value)
+    }
+
+    @Test
+    fun `setPeriod persists the choice in preferences`() = runTest {
+        sut.setPeriod(DashboardPeriod.YEAR)
+        advanceUntilIdle()
+        verifySuspend { appPreferencesMock.setDashboardPeriod(DashboardPeriod.YEAR) }
+    }
+
     // --- noAccountsFlow ---
 
     @Test
@@ -167,13 +189,6 @@ class DashboardViewModelUnitTest {
     fun `noAccountsFlow emits false when accounts exist`() = runTest {
         accountsFlow.value = listOf(Account())
         assertEquals(false, sut.noAccountsFlow.first())
-    }
-
-    // --- totalValues default state ---
-
-    @Test
-    fun `totalValues initial value has showAnnualValue false before any emission`() {
-        assertFalse(sut.totalValues.value.showAnnualValue)
     }
 
     // --- triggerDate ---
@@ -264,21 +279,6 @@ class DashboardViewModelUnitTest {
         advanceUntilIdle()
         assertEquals("01 Jul", sut.totalValues.value.dailyTitle)
         assertEquals("Jul 2024", sut.totalValues.value.monthTitle)
-    }
-
-    // --- showAnnualValue ---
-
-    @Test
-    fun `totalValues showAnnualValue is true when preference is true`() = runTest {
-        yearlyDashboardFlow.value = true
-        activateFlow()
-        assertTrue(sut.totalValues.value.showAnnualValue)
-    }
-
-    @Test
-    fun `totalValues showAnnualValue is false when preference is false`() = runTest {
-        activateFlow()
-        assertFalse(sut.totalValues.value.showAnnualValue)
     }
 
     // --- animation init flag ---

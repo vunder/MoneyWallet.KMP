@@ -1,11 +1,8 @@
 package ru.alexeystarchikov.moneywallet.preferences.app.presentation
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -19,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_app_settings_alt_24
@@ -30,13 +26,11 @@ import moneywallet.composeapp.generated.resources.prefs_app_balance_reset_comple
 import moneywallet.composeapp.generated.resources.prefs_app_dashboard_reset_completed
 import moneywallet.composeapp.generated.resources.prefs_app_extended_preferences
 import moneywallet.composeapp.generated.resources.prefs_app_language
-import moneywallet.composeapp.generated.resources.prefs_app_list_detail
-import moneywallet.composeapp.generated.resources.prefs_app_list_detail_description
 import moneywallet.composeapp.generated.resources.prefs_app_language_description
 import moneywallet.composeapp.generated.resources.prefs_app_language_names
 import moneywallet.composeapp.generated.resources.prefs_app_language_values
-import moneywallet.composeapp.generated.resources.prefs_app_show_yearly_values_on_dashboard
-import moneywallet.composeapp.generated.resources.prefs_app_show_yearly_values_on_dashboard_description
+import moneywallet.composeapp.generated.resources.prefs_app_list_detail
+import moneywallet.composeapp.generated.resources.prefs_app_list_detail_description
 import moneywallet.composeapp.generated.resources.prefs_app_theme
 import moneywallet.composeapp.generated.resources.prefs_app_theme_description
 import moneywallet.composeapp.generated.resources.prefs_app_theme_names
@@ -68,7 +62,6 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
     val systemHasDynamicColors = remember { viewModel.hasDynamicColorsSupport }
     val useDynamicColor = viewModel.useDynamicColor.collectAsState()
     val language = viewModel.language.collectAsState()
-    val yearlyValues = viewModel.yearlyValues.collectAsState()
     val yearlyValuesMonth = viewModel.yearlyValuesMonth.collectAsState()
     val transactionOperations by viewModel.transactionOperations.collectAsState()
     val extendedPreferences = viewModel.extendedPreferences.collectAsState()
@@ -100,17 +93,10 @@ fun ApplicationPreferencesContent(modifier: Modifier = Modifier) {
             onChange = viewModel::setLanguage
         )
 
-        YearlyDashboardValuesComponent(
-            value = yearlyValues,
-            onChange = viewModel::setYearlyValues
+        YearlyDashboardValuesMonthComponent(
+            value = yearlyValuesMonth,
+            onChange = viewModel::setYearlyValuesMonth
         )
-
-        AnimatedVisibility(visible = yearlyValues.value) {
-            YearlyDashboardValuesMonthComponent(
-                value = yearlyValuesMonth,
-                onChange = viewModel::setYearlyValuesMonth
-            )
-        }
 
         TransactionOperationsComponent(
             value = transactionOperations,
@@ -216,19 +202,6 @@ fun LanguageComponent(
 }
 
 @Composable
-fun YearlyDashboardValuesComponent(
-    value: State<Boolean>,
-    onChange: (Boolean) -> Unit
-) {
-    SettingsSwitch(
-        name = stringResource(Res.string.prefs_app_show_yearly_values_on_dashboard),
-        description = stringResource(Res.string.prefs_app_show_yearly_values_on_dashboard_description),
-        state = value,
-        onClick = { onChange(!value.value) }
-    )
-}
-
-@Composable
 fun YearlyDashboardValuesMonthComponent(
     value: State<Int>,
     onChange: (Int) -> Unit
@@ -281,17 +254,6 @@ private fun PreviewLanguageComponent() {
     AppTheme(useDarkTheme = isSystemInDarkTheme()) {
         LanguageComponent(
             value = remember { mutableStateOf("ru-RU") },
-            onChange = {}
-        )
-    }
-}
-
-@Preview
-@Composable
-private fun PreviewYearlyDashboardValuesComponent() {
-    AppTheme(useDarkTheme = isSystemInDarkTheme()) {
-        YearlyDashboardValuesComponent(
-            value = remember { mutableStateOf(false) },
             onChange = {}
         )
     }

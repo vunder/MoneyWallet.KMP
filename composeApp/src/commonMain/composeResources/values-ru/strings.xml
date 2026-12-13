@@ -264,8 +264,6 @@
     <string name="prefs_app_language_description">Язык интерфейса (%1$s)</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.ru</string>
     <string name="prefs_app_extended_preferences">Расширенные настройки</string>
-    <string name="prefs_app_show_yearly_values_on_dashboard">Годовые показатели</string>
-    <string name="prefs_app_show_yearly_values_on_dashboard_description">Отображать годовые показатели доходом и расходов на главном экране</string>
     <string name="prefs_app_yearly_values_on_dashboard_month">Первый месяц годовых показателей</string>
     <string name="prefs_app_yearly_values_on_dashboard_month_description">Задать начальный месяц финансового года: %1$s</string>
     <string name="prefs_app_transaction_operation">Операции над платежами в списках</string>
@@ -773,4 +771,15 @@
     <string name="list_detail_feedback_text">На широких экранах подробности теперь открываются рядом со списком. Его можно отключить в настройках.</string>
     <string name="list_detail_feedback_like">Нравится</string>
     <string name="list_detail_feedback_dislike">Не нравится</string>
+    <string name="dashboard_period_day">День</string>
+    <string name="dashboard_period_week">Неделя</string>
+    <string name="dashboard_period_month">Месяц</string>
+    <string name="dashboard_period_year">Год</string>
+    <string name="dashboard_savings_rate">Сбережения</string>
+    <string name="dashboard_income">Доходы</string>
+    <string name="dashboard_expense">Расходы</string>
+    <string name="dashboard_period_day_short">День</string>
+    <string name="dashboard_period_week_short">Нед.</string>
+    <string name="dashboard_period_month_short">Мес.</string>
+    <string name="dashboard_period_year_short">Год</string>
 </resources>

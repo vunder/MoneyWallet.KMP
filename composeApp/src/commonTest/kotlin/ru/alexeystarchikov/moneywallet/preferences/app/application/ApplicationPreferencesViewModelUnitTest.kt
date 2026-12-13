@@ -101,14 +101,6 @@ class ApplicationPreferencesViewModelUnitTest {
         verifySuspend { appServicesMock.restartApp() }
     }
 
-    @Test
-    fun `setYearlyValues should set preference value`() = runTest {
-        listOf(false, true).forEach { value ->
-            sut.setYearlyValues(value).join()
-
-            verifySuspend { preferenceAccessorMock.setYearlyDashboardValues(value) }
-        }
-    }
 
     @Test
     fun `setTransactionOperations should set preference value`() = runTest {

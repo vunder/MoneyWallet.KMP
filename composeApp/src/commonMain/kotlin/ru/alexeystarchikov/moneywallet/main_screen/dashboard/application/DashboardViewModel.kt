@@ -41,6 +41,7 @@ import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -90,9 +91,8 @@ class DashboardViewModel(
             .onEach { GlobalBus.post(SqlTableNotification("ScheduledTransaction")) } // Forcing ScheduledTransaction sql notification to force scheduled transactions update within ScheduledTransactionsViewModel
 
     // Re-derive titles on day change too (raw saved-state flow: avoids re-posting _currentDate's side effect)
-    private val _initialDashboardState = appPreferenceAccessor.yearlyDashboardValuesFlow
-        .combine(savedStateHandle.getStateFlow("Date", "")) { showAnnual, _ -> showAnnual }
-        .map { _valuesState.value.copy(showAnnualValue = it) }
+    private val _initialDashboardState = savedStateHandle.getStateFlow("Date", "")
+        .map { _valuesState.value }
         .map { state ->
             val today = timeService.getLocalDate()
             val dailyText = dailyFormat.format(today)
@@ -169,10 +169,18 @@ class DashboardViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            DashboardValuesState.Empty.copy(showAnnualValue = false)
+            DashboardValuesState.Empty
         )
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
+
+    /** Selected Dashboard period; persisted in preferences only. */
+    val period = appPreferenceAccessor.dashboardPeriodFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardPeriod.Default)
+
+    fun setPeriod(value: DashboardPeriod) {
+        viewModelScope.launch { appPreferenceAccessor.setDashboardPeriod(value) }
+    }
 
     fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(timeService.getLocalDate()))
 

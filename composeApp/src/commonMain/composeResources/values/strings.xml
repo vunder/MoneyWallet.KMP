@@ -266,8 +266,6 @@ All data is aggregated by user ID and cannot be associated with any specific per
     <string name="prefs_app_language_description">Application's language (%1$s)</string>
     <string name="prefs_app_web_site_fb">http://facebook.com/MoneyWallet.en</string>
     <string name="prefs_app_extended_preferences">Extended preferences</string>
-    <string name="prefs_app_show_yearly_values_on_dashboard">Yearly values on dashboard</string>
-    <string name="prefs_app_show_yearly_values_on_dashboard_description">Show yearly income and expense values on the dashboard</string>
     <string name="prefs_app_yearly_values_on_dashboard_month">Yearly values start month</string>
     <string name="prefs_app_yearly_values_on_dashboard_month_description">Set the first month for fiscal year: %1$s</string>
     <string name="prefs_app_transaction_operation">Operations over transactions in lists</string>
@@ -785,4 +783,15 @@ Or you can restore all data from server</string>
     <string name="list_detail_feedback_text">On wide screens, details now open next to the list. You can turn this off in Settings.</string>
     <string name="list_detail_feedback_like">Like it</string>
     <string name="list_detail_feedback_dislike">Not for me</string>
+    <string name="dashboard_period_day">Day</string>
+    <string name="dashboard_period_week">Week</string>
+    <string name="dashboard_period_month">Month</string>
+    <string name="dashboard_period_year">Year</string>
+    <string name="dashboard_savings_rate">Savings</string>
+    <string name="dashboard_income">Income</string>
+    <string name="dashboard_expense">Expenses</string>
+    <string name="dashboard_period_day_short">Day</string>
+    <string name="dashboard_period_week_short">Wk</string>
+    <string name="dashboard_period_month_short">Mo</string>
+    <string name="dashboard_period_year_short">Yr</string>
 </resources>

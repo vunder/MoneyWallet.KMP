@@ -46,6 +46,7 @@ fun DashboardScreen(
             .toImmutableList()
     }
     val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
+    val period by dashboardViewModel.period.collectAsStateWithLifecycle()
     val noAccounts =
         dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
 
@@ -56,6 +57,8 @@ fun DashboardScreen(
         budgets = filteredBudgets,
         hasNoAccounts = noAccounts,
         onDashboardTransactions = onDashboardTransactions,
+        period = period,
+        onPeriodChange = dashboardViewModel::setPeriod,
         onAddTransaction = onAddTransaction,
         needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
         executeSchedule = scheduleViewModel::execute,
