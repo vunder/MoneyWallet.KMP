@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.number
@@ -398,15 +397,22 @@ private fun PreviewPaceContent() {
     AppTheme {
         PaceContent(
             pace = PaceUiState(
-                period = DashboardPeriod.WEEK,
-                currentStart = LocalDate(2026, 10, 1),
-                previousStart = LocalDate(2026, 10, 1),
-                current = persistentListOf(),
-                previous = persistentListOf(),
-                bucketCount = 0,
-                mark = PaceChart.Mark.Weekday(day = DayOfWeek.WEDNESDAY),
-                currentTotalText = "",
-                previousAtMarkText = ""
+                period = DashboardPeriod.MONTH,
+                currentStart = LocalDate(2026, 6, 1),
+                previousStart = LocalDate(2026, 5, 1),
+                current = persistentListOf(
+                    320f, 1450f, 1890f, 2210f, 4870f, 5120f, 5340f, 6980f, 7410f, 8125f,
+                    9960f, 10340f, 10790f, 12450f
+                ),
+                previous = persistentListOf(
+                    540f, 980f, 2310f, 2650f, 3120f, 4890f, 5230f, 5600f, 6420f, 7880f,
+                    8150f, 8600f, 9340f, 10120f, 11870f, 12240f, 12510f, 13980f, 14350f, 15020f,
+                    16710f, 17090f, 17460f, 18300f, 19850f, 20180f, 20640f, 21420f, 22950f, 23310f
+                ),
+                bucketCount = 30,
+                mark = PaceChart.Mark.DayOfMonth(14),
+                currentTotalText = "-12 450 Kč",
+                previousAtMarkText = "-10 120 Kč"
             )
         )
     }
@@ -419,13 +425,80 @@ private fun PreviewWindowContent() {
         WindowContent(
             window = WindowUiState(
                 period = DashboardPeriod.MONTH,
-                start = LocalDate(2026, 10, 1),
-                end = LocalDate(2026, 12, 1),
-                bars = persistentListOf(),
-                currentFrom = 0,
-                currentStart = LocalDate(2026, 10, 1),
-                totalText = ""
+                start = LocalDate(2026, 5, 16),
+                end = LocalDate(2026, 6, 14),
+                bars = persistentListOf(
+                    420f, 0f, 1350f, 280f, 640f, 2100f, 0f, 190f, 760f, 330f,
+                    0f, 1480f, 560f, 2890f, 410f, 0f, 870f, 250f, 1120f, 390f,
+                    0f, 3150f, 670f, 220f, 940f, 0f, 1760f, 480f, 310f, 1270f
+                ),
+                currentFrom = 16,
+                currentStart = LocalDate(2026, 6, 1),
+                totalText = "-24 960 Kč"
             )
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewLegend() {
+    AppTheme {
+        Legend("$", Color.Red, "US Dollar")
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewPaceChartWidgetPace() {
+    AppTheme {
+        PaceChartWidget(
+            pace = PaceUiState(
+                period = DashboardPeriod.MONTH,
+                currentStart = LocalDate(2026, 6, 1),
+                previousStart = LocalDate(2026, 5, 1),
+                current = persistentListOf(
+                    320f, 1450f, 1890f, 2210f, 4870f, 5120f, 5340f, 6980f, 7410f, 8125f,
+                    9960f, 10340f, 10790f, 12450f
+                ),
+                previous = persistentListOf(
+                    540f, 980f, 2310f, 2650f, 3120f, 4890f, 5230f, 5600f, 6420f, 7880f,
+                    8150f, 8600f, 9340f, 10120f, 11870f, 12240f, 12510f, 13980f, 14350f, 15020f,
+                    16710f, 17090f, 17460f, 18300f, 19850f, 20180f, 20640f, 21420f, 22950f, 23310f
+                ),
+                bucketCount = 30,
+                mark = PaceChart.Mark.DayOfMonth(14),
+                currentTotalText = "-12 450 Kč",
+                previousAtMarkText = "-10 120 Kč"
+            ),
+            window = null,
+            mode = DashboardChartMode.PACE,
+            onModeChange = {}
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun PreviewPaceChartWidgetWindow() {
+    AppTheme {
+        PaceChartWidget(
+            pace = null,
+            window = WindowUiState(
+                period = DashboardPeriod.MONTH,
+                start = LocalDate(2026, 5, 16),
+                end = LocalDate(2026, 6, 14),
+                bars = persistentListOf(
+                    420f, 0f, 1350f, 280f, 640f, 2100f, 0f, 190f, 760f, 330f,
+                    0f, 1480f, 560f, 2890f, 410f, 0f, 870f, 250f, 1120f, 390f,
+                    0f, 3150f, 670f, 220f, 940f, 0f, 1760f, 480f, 310f, 1270f
+                ),
+                currentFrom = 16,
+                currentStart = LocalDate(2026, 6, 1),
+                totalText = "-24 960 Kč"
+            ),
+            mode = DashboardChartMode.WINDOW,
+            onModeChange = {}
         )
     }
 }
