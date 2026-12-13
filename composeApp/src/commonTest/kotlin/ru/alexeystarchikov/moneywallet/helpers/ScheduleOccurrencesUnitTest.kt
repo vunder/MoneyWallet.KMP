@@ -58,6 +58,12 @@ class ScheduleOccurrencesUnitTest {
     }
 
     @Test
+    fun stopsWhenTheNextDateDoesNotMove() {
+        val result = schedule(ScheduleType.None, d(6, 1)).occurrences(until = d(7, 1), now = now)
+        assertEquals(true, result.size <= 3)
+    }
+
+    @Test
     fun scheduleIsNotMutated() {
         val s = schedule(ScheduleType.EveryDay, d(6, 1), repeatCount = 10)
         s.occurrences(until = d(6, 5), now = now)
