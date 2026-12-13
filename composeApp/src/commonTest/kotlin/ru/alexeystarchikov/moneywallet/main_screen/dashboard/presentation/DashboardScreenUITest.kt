@@ -172,7 +172,8 @@ class DashboardScreenUITest {
                     onEditAndExecuteSchedule = {},
                     onBudgetClick = {},
                     onAccountClick = {},
-                    onAllAccounts = {}
+                    onAllAccounts = {},
+                    onOperationClick = {}
                 )
             }
         }

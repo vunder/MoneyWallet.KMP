@@ -399,7 +399,8 @@ fun MainScreen(
                                 navigator.navigate(AccountDetailsRoutes.Details(it), popUpTo = MainRoutes.Main::class)
                             })
                         },
-                        onAllAccounts = { coroutineScope.launch { pagerState.animateScrollToPage(1) } }
+                        onAllAccounts = { coroutineScope.launch { pagerState.animateScrollToPage(1) } },
+                        onOperationClick = { navigator.navigate(TransactionEditRoutes.Editor.edit(it)) }
                     )
 
                     1 -> AccountsAndGroupsScreen(

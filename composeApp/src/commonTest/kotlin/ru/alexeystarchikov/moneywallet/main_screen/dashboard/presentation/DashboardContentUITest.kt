@@ -140,6 +140,7 @@ class DashboardContentUITest {
     @Test
     fun `recent operations shows transfer row and received line only across currencies`() = runComposeUiTest {
         val same = DashboardOperationUiModel(Uuid.random(), "Cash → Card", null, AccountBalance(BigDecimal.fromInt(-100), "-100 Kc"), null, isTransfer = true)
+        var clickedOp: Uuid? = null
         val cross = DashboardOperationUiModel(Uuid.random(), "Cash → Euro", null, AccountBalance(BigDecimal.fromInt(-2500), "-2500 Kc"), "100 EUR", isTransfer = true)
         setContent {
             DashboardContent(
@@ -156,14 +157,17 @@ class DashboardContentUITest {
                 postponeSchedule = { _, _ -> },
                 onScheduleClick = {},
                 onBudgetClick = {},
-                recentOperations = persistentListOf(same, cross)
+                recentOperations = persistentListOf(same, cross),
+                onOperationClick = { clickedOp = it }
             )
         }
         onNodeWithTag("dashboard-recent").assertExists()
         onNodeWithText("Cash → Card").assertExists()
         onNodeWithText("100 EUR").assertExists()
-        onAllNodesWithTag("dashboard-operation-received").assertCountEquals(1)
+        onAllNodesWithTag("dashboard-operation-received", useUnmergedTree = true).assertCountEquals(1)
         onNodeWithTag("dashboard-placeholder-RECENT_OPERATIONS").assertDoesNotExist()
+        onNodeWithTag("dashboard-operation-${cross.id}").performScrollTo().performClick()
+        assertEquals(cross.id, clickedOp)
     }
 
     @Test

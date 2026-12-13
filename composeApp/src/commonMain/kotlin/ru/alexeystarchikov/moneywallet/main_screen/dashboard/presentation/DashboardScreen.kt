@@ -28,7 +28,8 @@ fun DashboardScreen(
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit,
     onAccountClick: (Uuid) -> Unit,
-    onAllAccounts: () -> Unit
+    onAllAccounts: () -> Unit,
+    onOperationClick: (Uuid) -> Unit
 ) {
     val budgets by budgetsViewModel.budgets.collectAsStateWithLifecycle()
     val filteredBudgets = remember(budgets) {
@@ -69,6 +70,7 @@ fun DashboardScreen(
         onScheduleClick = onScheduleClick,
         accounts = accounts,
         recentOperations = recentOperations,
+        onOperationClick = onOperationClick,
         onAccountClick = onAccountClick,
         onAllAccounts = onAllAccounts
     )

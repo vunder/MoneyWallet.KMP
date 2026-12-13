@@ -116,6 +116,7 @@ fun DashboardContent(
     onBudgetClick: (Uuid) -> Unit,
     accounts: DashboardAccountsUiState = DashboardAccountsUiState.Empty,
     recentOperations: ImmutableList<DashboardOperationUiModel> = persistentListOf(),
+    onOperationClick: (Uuid) -> Unit = {},
     onAccountClick: (Uuid) -> Unit = {},
     onAllAccounts: () -> Unit = {}
 ) {
@@ -304,7 +305,7 @@ fun DashboardContent(
                                     onAccountClick = onAccountClick,
                                     onAllAccounts = onAllAccounts
                                 )
-                                DashboardWidget.RECENT_OPERATIONS -> RecentOperationsWidget(recentOperations)
+                                DashboardWidget.RECENT_OPERATIONS -> RecentOperationsWidget(recentOperations, onOperationClick)
                             }
                         }
                     }
@@ -378,7 +379,10 @@ private fun BudgetsWidget(budgets: ImmutableList<BudgetUiModel>, onClick: (Uuid)
 
 /** Recent operations widget (#80): last operations; transfer = one "A → B" row, received amount when currencies differ. */
 @Composable
-private fun RecentOperationsWidget(operations: ImmutableList<DashboardOperationUiModel>) {
+private fun RecentOperationsWidget(
+    operations: ImmutableList<DashboardOperationUiModel>,
+    onClick: (Uuid) -> Unit
+) {
     if (operations.isEmpty()) return
     OutlinedCard(
         modifier = Modifier
@@ -395,7 +399,7 @@ private fun RecentOperationsWidget(operations: ImmutableList<DashboardOperationU
             operations.forEachIndexed { index, op ->
                 key(op.id) {
                     if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    OperationRow(op)
+                    OperationRow(op, onClick = { onClick(op.id) })
                 }
             }
         }
@@ -403,10 +407,11 @@ private fun RecentOperationsWidget(operations: ImmutableList<DashboardOperationU
 }
 
 @Composable
-private fun OperationRow(op: DashboardOperationUiModel) {
+private fun OperationRow(op: DashboardOperationUiModel, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .clickable(onClick = onClick)
             .testTag("dashboard-operation-${op.id}")
             .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -430,7 +435,7 @@ private fun OperationRow(op: DashboardOperationUiModel) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = when {
-                    op.isTransfer -> MaterialTheme.colorScheme.onSurface
+                    op.isTransfer -> customColors.amountTransferColor
                     op.amount.isNegative -> customColors.amountNegativeColor
                     else -> customColors.amountPositiveColor
                 },
