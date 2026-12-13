@@ -781,4 +781,12 @@ Or you can restore all data from server</string>
     <string name="dashboard_period_week_short">Týd.</string>
     <string name="dashboard_period_month_short">Měs.</string>
     <string name="dashboard_period_year_short">Rok</string>
+    <string name="dashboard_add_transaction">Přidat transakci</string>
+    <string name="dashboard_widget_chart">Výdaje</string>
+    <string name="dashboard_widget_categories">Kategorie</string>
+    <string name="dashboard_widget_recent_operations">Poslední operace</string>
+    <string name="dashboard_widget_placeholder">Již brzy</string>
+    <string name="main_add_account">Přidat účet</string>
+    <string name="main_add_account_group">Přidat skupinu</string>
+    <string name="main_add_schedule">Přidat plán</string>
 </resources>

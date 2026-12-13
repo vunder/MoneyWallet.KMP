@@ -794,4 +794,12 @@ Or you can restore all data from server</string>
     <string name="dashboard_period_week_short">Wk</string>
     <string name="dashboard_period_month_short">Mo</string>
     <string name="dashboard_period_year_short">Yr</string>
+    <string name="dashboard_add_transaction">Add transaction</string>
+    <string name="dashboard_widget_chart">Expenses</string>
+    <string name="dashboard_widget_categories">Categories</string>
+    <string name="dashboard_widget_recent_operations">Recent operations</string>
+    <string name="dashboard_widget_placeholder">Coming soon</string>
+    <string name="main_add_account">Add account</string>
+    <string name="main_add_account_group">Add group</string>
+    <string name="main_add_schedule">Add schedule</string>
 </resources>

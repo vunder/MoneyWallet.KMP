@@ -37,7 +37,6 @@ class AccountsListScreenUITest {
             CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
                 AccountsListScreen(
                     accounts = persistentListOf(buildAccount("My Wallet"), buildAccount("Savings")),
-                    onAdd = {},
                     onClick = {},
                     onLongClick = {}
                 )
@@ -54,7 +53,6 @@ class AccountsListScreenUITest {
             CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
                 AccountsListScreen(
                     accounts = persistentListOf(),
-                    onAdd = {},
                     onClick = {},
                     onLongClick = {}
                 )
@@ -73,7 +71,6 @@ class AccountsListScreenUITest {
             CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
                 AccountsListScreen(
                     accounts = persistentListOf(account),
-                    onAdd = {},
                     onClick = { clickedId = it.id },
                     onLongClick = {}
                 )
@@ -94,7 +91,6 @@ class AccountsListScreenUITest {
             CompositionLocalProvider(LocalSnackbarHostState provides SnackbarHostState()) {
                 AccountsListScreen(
                     accounts = accounts,
-                    onAdd = {},
                     onClick = { clickedName = it.name },
                     onLongClick = {}
                 )

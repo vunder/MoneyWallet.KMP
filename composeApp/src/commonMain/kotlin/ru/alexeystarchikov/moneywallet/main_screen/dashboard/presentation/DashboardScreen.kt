@@ -24,7 +24,6 @@ fun DashboardScreen(
     scheduleViewModel: ScheduledTransactionsViewModel,
     budgetsViewModel: BudgetsViewModel,
     onDashboardTransactions: (ReviewType) -> Unit,
-    onAddTransaction: () -> Unit,
     onScheduleClick: (Uuid) -> Unit,
     onEditAndExecuteSchedule: (Uuid) -> Unit,
     onBudgetClick: (Uuid) -> Unit
@@ -47,19 +46,15 @@ fun DashboardScreen(
     }
     val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
     val period by dashboardViewModel.period.collectAsStateWithLifecycle()
-    val noAccounts =
-        dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
 
     DashboardContent(
         valuesState = dashboardValues,
         format = remember { dashboardViewModel::format },
         schedules = filteredSchedules,
         budgets = filteredBudgets,
-        hasNoAccounts = noAccounts,
         onDashboardTransactions = onDashboardTransactions,
         period = period,
         onPeriodChange = dashboardViewModel::setPeriod,
-        onAddTransaction = onAddTransaction,
         needAskScheduleExecution = scheduleViewModel::needAskScheduleExecution,
         executeSchedule = scheduleViewModel::execute,
         editAndExecuteSchedule = onEditAndExecuteSchedule,

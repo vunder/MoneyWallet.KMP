@@ -68,7 +68,6 @@ class BudgetListScreenUITest {
                 BudgetListScreen(
                     viewModel = viewModel,
                     onDetails = {},
-                    onAdd = {},
                     onEdit = {},
                     onDelete = { _, _ -> },
                     additionalActions = additionalActions,

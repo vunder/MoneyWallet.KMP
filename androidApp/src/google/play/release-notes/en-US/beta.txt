@@ -1,1 +1,2 @@
 Dashboard: choose day/week/month/year, savings rate
+Dashboard: 2–3 columns on wide screens, add button in the side rail on all tabs
