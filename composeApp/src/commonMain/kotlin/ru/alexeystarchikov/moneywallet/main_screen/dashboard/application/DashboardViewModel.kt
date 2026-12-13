@@ -42,6 +42,12 @@ import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccounts
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -173,6 +179,29 @@ class DashboardViewModel(
         )
 
     val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
+
+    /** Accounts widget (#79): same stored-balance source as the accounts list; no extra query. */
+    val accounts = combine(
+        database.accountRepo.allWithBalanceNoCache,
+        appPreferenceAccessor.accountsOrderFlow,
+        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
+        transactionPreferences.preserveDecimalsFlow
+    ) { accounts, order, currencies, preserve ->
+        val selection = DashboardAccounts.select(accounts, order)
+        val items = selection.shown
+            .map { account ->
+                val currency = currencies[account.currencyId] ?: Currency.UNKNOWN
+                val balance = account.balance ?: BigDecimal.ZERO
+                DashboardAccountUiModel(
+                    id = account.id,
+                    name = account.name,
+                    balance = AccountBalance(balance, balance.formatWith(platform, currency, preserve)),
+                    muted = DashboardAccounts.isMuted(account)
+                )
+            }
+            .toImmutableList()
+        DashboardAccountsUiState(items, selection.openCount)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardAccountsUiState.Empty)
 
     /** Selected Dashboard period; persisted in preferences only. */
     val period = appPreferenceAccessor.dashboardPeriodFlow

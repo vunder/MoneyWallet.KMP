@@ -26,7 +26,9 @@ fun DashboardScreen(
     onDashboardTransactions: (ReviewType) -> Unit,
     onScheduleClick: (Uuid) -> Unit,
     onEditAndExecuteSchedule: (Uuid) -> Unit,
-    onBudgetClick: (Uuid) -> Unit
+    onBudgetClick: (Uuid) -> Unit,
+    onAccountClick: (Uuid) -> Unit,
+    onAllAccounts: () -> Unit
 ) {
     val budgets by budgetsViewModel.budgets.collectAsStateWithLifecycle()
     val filteredBudgets = remember(budgets) {
@@ -46,6 +48,7 @@ fun DashboardScreen(
     }
     val dashboardValues = dashboardViewModel.totalValues.collectAsStateWithLifecycle()
     val period by dashboardViewModel.period.collectAsStateWithLifecycle()
+    val accounts by dashboardViewModel.accounts.collectAsStateWithLifecycle()
 
     DashboardContent(
         valuesState = dashboardValues,
@@ -62,7 +65,10 @@ fun DashboardScreen(
         skipSchedule = scheduleViewModel::skip,
         postponeSchedule = scheduleViewModel::postpone,
         onBudgetClick = onBudgetClick,
-        onScheduleClick = onScheduleClick
+        onScheduleClick = onScheduleClick,
+        accounts = accounts,
+        onAccountClick = onAccountClick,
+        onAllAccounts = onAllAccounts
     )
 
     // ON_START, not first composition: iOS resumes the app without recomposing, so the day may have changed

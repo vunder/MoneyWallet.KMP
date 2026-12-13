@@ -11,7 +11,16 @@ import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.persistentListOf
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalTestApi::class)
@@ -83,9 +92,73 @@ class DashboardContentUITest {
                 onBudgetClick = {}
             )
         }
-        listOf("CHART", "CATEGORIES", "ACCOUNTS", "RECENT_OPERATIONS").forEach {
+        listOf("CHART", "CATEGORIES", "RECENT_OPERATIONS").forEach {
             onNodeWithTag("dashboard-placeholder-$it").assertExists()
         }
         onNodeWithTag("dashboard-column-0").assertExists()
+        onNodeWithTag("dashboard-accounts").assertDoesNotExist()
+    }
+
+    @Test
+    fun `accounts widget lists accounts and routes clicks`() = runComposeUiTest {
+        val cash = DashboardAccountUiModel(Uuid.random(), "Cash", AccountBalance(BigDecimal.ONE, "1 Kc"), muted = false)
+        val savings = DashboardAccountUiModel(Uuid.random(), "Savings", AccountBalance(BigDecimal.TEN, "10 Kc"), muted = true)
+        var clicked: Uuid? = null
+        var all = 0
+        setContent {
+            DashboardContent(
+                valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+                format = { it.toPlainString() },
+                schedules = persistentListOf(),
+                budgets = persistentListOf(),
+                onDashboardTransactions = {},
+                needAskScheduleExecution = { false },
+                executeSchedule = {},
+                editAndExecuteSchedule = {},
+                getNextPayDate = { _, _ -> "" },
+                skipSchedule = { _, _ -> },
+                postponeSchedule = { _, _ -> },
+                onScheduleClick = {},
+                onBudgetClick = {},
+                accounts = DashboardAccountsUiState(persistentListOf(cash, savings), openCount = 2),
+                onAccountClick = { clicked = it },
+                onAllAccounts = { all++ }
+            )
+        }
+        onNodeWithTag("dashboard-accounts").assertExists()
+        onNodeWithText("Savings").assertExists()
+        onNodeWithText("10 Kc").assertExists()
+        onNodeWithTag("dashboard-placeholder-ACCOUNTS").assertDoesNotExist()
+        onNodeWithTag("dashboard-account-${cash.id}").performScrollTo().performClick()
+        assertEquals(cash.id, clicked)
+        onNodeWithTag("dashboard-accounts-all").assertDoesNotExist()
+    }
+
+    @Test
+    fun `all link shows open count when more than five`() = runComposeUiTest {
+        val rows = List(5) { DashboardAccountUiModel(Uuid.random(), "a$it", AccountBalance(BigDecimal.ONE, "1"), muted = false) }
+        var all = 0
+        setContent {
+            DashboardContent(
+                valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+                format = { it.toPlainString() },
+                schedules = persistentListOf(),
+                budgets = persistentListOf(),
+                onDashboardTransactions = {},
+                needAskScheduleExecution = { false },
+                executeSchedule = {},
+                editAndExecuteSchedule = {},
+                getNextPayDate = { _, _ -> "" },
+                skipSchedule = { _, _ -> },
+                postponeSchedule = { _, _ -> },
+                onScheduleClick = {},
+                onBudgetClick = {},
+                accounts = DashboardAccountsUiState(rows.toImmutableList(), openCount = 6),
+                onAllAccounts = { all++ }
+            )
+        }
+        onNodeWithText("(6)", substring = true).assertExists()
+        onNodeWithTag("dashboard-accounts-all").performScrollTo().performClick()
+        assertEquals(1, all)
     }
 }
