@@ -1,0 +1,31 @@
+name: Publish desktop release
+
+# Promotes the current desktop beta (msi + dmg named in latest.json) to release.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+concurrency:
+  group: publish-beta # shares latest.json with the beta workflow
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  promote-desktop:
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.release.prerelease }}
+    runs-on: ubuntu-latest
+    env:
+      PUBLISH_SSH: ${{ secrets.PUBLISH_SSH }}
+      PUBLISH_DIR: ${{ secrets.PUBLISH_DIR }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.PUBLISH_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh; echo "$KEY" > ~/.ssh/id_ed25519; chmod 600 ~/.ssh/id_ed25519
+          echo "${{ secrets.PUBLISH_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+      - run: scripts/promote-desktop.sh
