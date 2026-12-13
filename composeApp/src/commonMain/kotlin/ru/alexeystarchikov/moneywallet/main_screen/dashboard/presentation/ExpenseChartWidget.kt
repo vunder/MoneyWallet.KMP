@@ -72,13 +72,17 @@ private val EarlierColor = Color(0xFFF4A27A)
  * switched in the header; the choice is persisted. Not shown in DAY mode.
  */
 @Composable
-internal fun PaceChartWidget(
+internal fun ExpenseChartWidget(
     pace: PaceUiState?,
     window: WindowUiState? = null,
     mode: DashboardChartMode = DashboardChartMode.PACE,
     onModeChange: (DashboardChartMode) -> Unit = {}
 ) {
-    if (pace == null && window == null) return
+    val hasContent = when (mode) {
+        DashboardChartMode.PACE -> pace != null
+        DashboardChartMode.WINDOW -> window != null
+    }
+    if (!hasContent) return
     OutlinedCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -97,8 +101,8 @@ internal fun PaceChartWidget(
                 ModeSwitch(mode, onModeChange)
             }
             when (mode) {
-                DashboardChartMode.PACE -> if (pace != null) PaceContent(pace)
-                DashboardChartMode.WINDOW -> if (window != null) WindowContent(window)
+                DashboardChartMode.PACE -> PaceContent(pace!!)
+                DashboardChartMode.WINDOW -> WindowContent(window!!)
             }
         }
     }
@@ -400,15 +404,8 @@ private fun PreviewPaceContent() {
                 period = DashboardPeriod.MONTH,
                 currentStart = LocalDate(2026, 6, 1),
                 previousStart = LocalDate(2026, 5, 1),
-                current = persistentListOf(
-                    320f, 1450f, 1890f, 2210f, 4870f, 5120f, 5340f, 6980f, 7410f, 8125f,
-                    9960f, 10340f, 10790f, 12450f
-                ),
-                previous = persistentListOf(
-                    540f, 980f, 2310f, 2650f, 3120f, 4890f, 5230f, 5600f, 6420f, 7880f,
-                    8150f, 8600f, 9340f, 10120f, 11870f, 12240f, 12510f, 13980f, 14350f, 15020f,
-                    16710f, 17090f, 17460f, 18300f, 19850f, 20180f, 20640f, 21420f, 22950f, 23310f
-                ),
+                current = PreviewCurrent,
+                previous = PreviewPrevious,
                 bucketCount = 30,
                 mark = PaceChart.Mark.DayOfMonth(14),
                 currentTotalText = "-12 450 Kč",
@@ -427,11 +424,7 @@ private fun PreviewWindowContent() {
                 period = DashboardPeriod.MONTH,
                 start = LocalDate(2026, 5, 16),
                 end = LocalDate(2026, 6, 14),
-                bars = persistentListOf(
-                    420f, 0f, 1350f, 280f, 640f, 2100f, 0f, 190f, 760f, 330f,
-                    0f, 1480f, 560f, 2890f, 410f, 0f, 870f, 250f, 1120f, 390f,
-                    0f, 3150f, 670f, 220f, 940f, 0f, 1760f, 480f, 310f, 1270f
-                ),
+                bars = PreviewBars,
                 currentFrom = 16,
                 currentStart = LocalDate(2026, 6, 1),
                 totalText = "-24 960 Kč"
@@ -450,22 +443,15 @@ private fun PreviewLegend() {
 
 @Preview
 @Composable
-private fun PreviewPaceChartWidgetPace() {
+private fun PreviewExpenseChartWidgetPace() {
     AppTheme {
-        PaceChartWidget(
+        ExpenseChartWidget(
             pace = PaceUiState(
                 period = DashboardPeriod.MONTH,
                 currentStart = LocalDate(2026, 6, 1),
                 previousStart = LocalDate(2026, 5, 1),
-                current = persistentListOf(
-                    320f, 1450f, 1890f, 2210f, 4870f, 5120f, 5340f, 6980f, 7410f, 8125f,
-                    9960f, 10340f, 10790f, 12450f
-                ),
-                previous = persistentListOf(
-                    540f, 980f, 2310f, 2650f, 3120f, 4890f, 5230f, 5600f, 6420f, 7880f,
-                    8150f, 8600f, 9340f, 10120f, 11870f, 12240f, 12510f, 13980f, 14350f, 15020f,
-                    16710f, 17090f, 17460f, 18300f, 19850f, 20180f, 20640f, 21420f, 22950f, 23310f
-                ),
+                current = PreviewCurrent,
+                previous = PreviewPrevious,
                 bucketCount = 30,
                 mark = PaceChart.Mark.DayOfMonth(14),
                 currentTotalText = "-12 450 Kč",
@@ -480,19 +466,15 @@ private fun PreviewPaceChartWidgetPace() {
 
 @Preview
 @Composable
-private fun PreviewPaceChartWidgetWindow() {
+private fun PreviewExpenseChartWidgetWindow() {
     AppTheme {
-        PaceChartWidget(
+        ExpenseChartWidget(
             pace = null,
             window = WindowUiState(
                 period = DashboardPeriod.MONTH,
                 start = LocalDate(2026, 5, 16),
                 end = LocalDate(2026, 6, 14),
-                bars = persistentListOf(
-                    420f, 0f, 1350f, 280f, 640f, 2100f, 0f, 190f, 760f, 330f,
-                    0f, 1480f, 560f, 2890f, 410f, 0f, 870f, 250f, 1120f, 390f,
-                    0f, 3150f, 670f, 220f, 940f, 0f, 1760f, 480f, 310f, 1270f
-                ),
+                bars = PreviewBars,
                 currentFrom = 16,
                 currentStart = LocalDate(2026, 6, 1),
                 totalText = "-24 960 Kč"
@@ -502,3 +484,7 @@ private fun PreviewPaceChartWidgetWindow() {
         )
     }
 }
+
+private val PreviewCurrent = persistentListOf(320f, 1450f, 1890f, 2210f, 4870f, 5120f, 5340f, 6980f, 7410f, 8125f, 9960f, 10340f, 10790f, 12450f)
+private val PreviewPrevious = persistentListOf(540f, 980f, 2310f, 2650f, 3120f, 4890f, 5230f, 5600f, 6420f, 7880f, 8150f, 8600f, 9340f, 10120f, 11870f, 12240f, 12510f, 13980f, 14350f, 15020f, 16710f, 17090f, 17460f, 18300f, 19850f, 20180f, 20640f, 21420f, 22950f, 23310f)
+private val PreviewBars = persistentListOf(420f, 0f, 1350f, 280f, 640f, 2100f, 0f, 190f, 760f, 330f, 0f, 1480f, 560f, 2890f, 410f, 0f, 870f, 250f, 1120f, 390f, 0f, 3150f, 670f, 220f, 940f, 0f, 1760f, 480f, 310f, 1270f)

@@ -306,7 +306,7 @@ fun DashboardContent(
                                     onLongClick = { contextMenuSchedule = it }
                                 )
                                 DashboardWidget.BUDGETS -> BudgetsWidget(budgets = budgets, onClick = onBudgetClick)
-                                DashboardWidget.CHART -> PaceChartWidget(pace, window, chartMode, onChartModeChange)
+                                DashboardWidget.CHART -> ExpenseChartWidget(pace, window, chartMode, onChartModeChange)
                                 DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
                                 DashboardWidget.ACCOUNTS -> AccountsWidget(
                                     accounts = accounts,

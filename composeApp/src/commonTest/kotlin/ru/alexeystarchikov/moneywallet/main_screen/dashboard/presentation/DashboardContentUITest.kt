@@ -295,12 +295,27 @@ class DashboardContentUITest {
     }
 
     @Test
-    fun `tapping window tab requests window mode`() = runComposeUiTest {
+    fun `tapping a tab requests that mode`() = runComposeUiTest {
         var chosen: DashboardChartMode? = null
-        setPace(null, testWindow, DashboardChartMode.PACE) { chosen = it }
-        onNodeWithTag("dashboard-window-total").assertDoesNotExist()
-        onNodeWithTag("dashboard-chart-mode-WINDOW").performClick()
-        assertEquals(DashboardChartMode.WINDOW, chosen)
+        setPace(null, testWindow, DashboardChartMode.WINDOW) { chosen = it }
+        onNodeWithTag("dashboard-chart-mode-PACE").performClick()
+        assertEquals(DashboardChartMode.PACE, chosen)
+    }
+
+    @Test
+    fun `card is hidden when the chosen view has no state`() = runComposeUiTest {
+        setPace(PaceUiState(
+                    period = DashboardPeriod.MONTH,
+                    currentStart = LocalDate(2026, 11, 1),
+                    previousStart = LocalDate(2026, 10, 1),
+                    current = persistentListOf(1f),
+                    previous = persistentListOf(1f),
+                    bucketCount = 30,
+                    mark = PaceChart.Mark.DayOfMonth(8),
+                    currentTotalText = "-1",
+                    previousAtMarkText = "-1"
+                ), window = null, mode = DashboardChartMode.WINDOW)
+        onNodeWithTag("dashboard-pace").assertDoesNotExist()
     }
 
     @Test
