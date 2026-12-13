@@ -3,3 +3,4 @@ Přehled: 2–3 sloupce na širokých obrazovkách, tlačítko přidání v post
 Přehled: účty se zůstatky
 Přehled: poslední operace, převod jedním řádkem
 Přehled: graf výdajů podle kategorií
+Přehled: tempo výdajů proti minulému období

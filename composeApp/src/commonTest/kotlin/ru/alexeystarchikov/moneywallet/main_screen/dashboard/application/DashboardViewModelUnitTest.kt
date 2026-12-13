@@ -42,6 +42,8 @@ import kotlin.time.Clock
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
 import ru.alexeystarchikov.moneywallet.dao.pojo.CategoryAmount
+import ru.alexeystarchikov.moneywallet.dao.pojo.DayAmount
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
 import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.models.Category
 import ru.alexeystarchikov.moneywallet.models.Transaction
@@ -141,6 +143,7 @@ class DashboardViewModelUnitTest {
         every { categoryDaoMock.all } returns categoriesFlow
         every { databaseMock.categoryDao } returns categoryDaoMock
         every { recentTransactionDaoMock.getCategoryAmounts(any()) } returns MutableStateFlow(emptyList())
+        every { recentTransactionDaoMock.getDayAmounts(any()) } returns MutableStateFlow(emptyList())
         every { databaseMock.currencyRepo } returns currencyRepoMock
         every { databaseMock.accountRepo } returns AccountRepository(accountDaoMock)
         every { currencyRepoMock.mainCurrency } returns mainCurrencyFlow
@@ -267,6 +270,38 @@ class DashboardViewModelUnitTest {
         val slices = sut.categoriesPie.value.slices
         assertEquals(listOf("Food", null), slices.map { it.name })
         assertEquals(listOf(0.75f, 0.25f), slices.map { it.share })
+    }
+
+    // --- pace chart ---
+
+    @Test
+    fun `pace compares month to date with previous month`() = runTest {
+        // testDate = 2024-06-15
+        every { recentTransactionDaoMock.getDayAmounts(any()) } returns MutableStateFlow(
+            listOf(
+                DayAmount("2024-05-10", BigDecimal.fromInt(-30)),
+                DayAmount("2024-05-20", BigDecimal.fromInt(-100)),
+                DayAmount("2024-06-02", BigDecimal.fromInt(-12))
+            )
+        )
+        backgroundScope.launch { sut.pace.collect {} }
+        advanceUntilIdle()
+
+        val pace = sut.pace.value!!
+        assertEquals(PaceChart.Mark.DayOfMonth(15), pace.mark)
+        assertEquals(15, pace.current.size)
+        assertEquals(31, pace.previous.size)
+        assertEquals(12f, pace.current.last())
+        assertEquals(30f, pace.previous[14])
+        assertEquals(LocalDate(2024, 6, 1), pace.currentStart)
+    }
+
+    @Test
+    fun `pace is hidden in day mode`() = runTest {
+        dashboardPeriodFlow.value = DashboardPeriod.DAY
+        backgroundScope.launch { sut.pace.collect {} }
+        advanceUntilIdle()
+        assertEquals(null, sut.pace.value)
     }
 
     // --- period ---

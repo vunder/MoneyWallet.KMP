@@ -805,4 +805,11 @@ Or you can restore all data from server</string>
     <string name="main_add_account_group">Add group</string>
     <string name="main_add_schedule">Add schedule</string>
     <string name="dashboard_all_count">All (%1$d)</string>
+    <string name="dashboard_pace_vs">%1$s vs %2$s</string>
+    <string name="dashboard_pace_vs_year">%1$d vs %2$d · by month</string>
+    <string name="dashboard_pace_week">week %1$d</string>
+    <string name="dashboard_pace_by_day">by day %1$d of last month it was %2$s</string>
+    <string name="dashboard_pace_by_weekday">by %1$s last week it was %2$s</string>
+    <string name="dashboard_pace_by_month">by %1$s last year it was %2$s</string>
+    <string name="dashboard_pace_empty">No operations yet for %1$s</string>
 </resources>
