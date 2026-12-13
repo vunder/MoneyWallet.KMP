@@ -56,7 +56,7 @@ private val PreviousColor = Color(0xFFA8A2B3)
 internal fun PaceChartWidget(pace: PaceUiState?) {
     if (pace == null) return
     val monthNames = remember { currentPlatform.getMonthNames() }
-    val weekNames = remember { currentPlatform.getShortWeekNames() }
+    val weekNames = remember { currentPlatform.getWeekNames() }
     val currentLabel = periodLabel(pace.period, pace.currentStart, monthNames)
     val previousLabel = periodLabel(pace.period, pace.previousStart, monthNames)
     val subtitle = when (pace.period) {
@@ -144,8 +144,7 @@ private fun periodLabel(period: DashboardPeriod, start: LocalDate, monthNames: L
     else -> monthNames[start.month.number - 1]
 }
 
-/** ISO week of the period's middle, so a Sunday-first week gets the number of its Mon–Sat. */
-private fun weekNumber(start: LocalDate) = start.plus(3, DateTimeUnit.DAY).isoWeekNumber()
+private fun weekNumber(start: LocalDate) = PaceChart.weekNumber(start)
 
 private fun DrawScope.line(values: List<Float>, steps: Int, max: Float, stroke: Stroke, color: Color) {
     if (values.isEmpty()) return

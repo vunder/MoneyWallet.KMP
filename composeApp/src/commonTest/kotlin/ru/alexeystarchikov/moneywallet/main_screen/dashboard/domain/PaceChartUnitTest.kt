@@ -72,6 +72,13 @@ class PaceChartUnitTest {
     }
 
     @Test
+    fun weekNumberSameForMondayAndSundayFirstWeek() {
+        // Mon 2026-12-07 (ISO week 50) and the Sunday-first week Sun 2026-12-06..12
+        assertEquals(50, PaceChart.weekNumber(d(2026, 12, 7)))
+        assertEquals(50, PaceChart.weekNumber(d(2026, 12, 6)))
+    }
+
+    @Test
     fun yearStartingInAprilBucketsByMonth() {
         val b = PaceChart.bounds(DashboardPeriod.YEAR, d(2026, 4, 1), d(2027, 4, 1))!!
         assertEquals(d(2025, 4, 1), b.previousStart)

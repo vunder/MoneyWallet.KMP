@@ -8,6 +8,7 @@ import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
 import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
+import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
 
 /**
  * Pace chart (#82): cumulative expense of the current Dashboard period against the previous one.
@@ -42,6 +43,9 @@ object PaceChart {
     ) {
         val isCurrentEmpty: Boolean get() = current.isEmpty()
     }
+
+    /** ISO week of the week's middle, so a Sunday-first week gets the number of its Mon–Sat. */
+    fun weekNumber(weekStart: LocalDate): Int = weekStart.plus(3, DateTimeUnit.DAY).isoWeekNumber()
 
     /** null in DAY mode: the Pace chart is not shown. */
     fun bounds(period: DashboardPeriod, currentStart: LocalDate, currentEnd: LocalDate): Bounds? {
@@ -81,7 +85,7 @@ object PaceChart {
         val mark = when (period) {
             DashboardPeriod.WEEK -> Mark.Weekday(bounds.previousStart.plus(markIndex, DateTimeUnit.DAY).dayOfWeek)
             DashboardPeriod.YEAR -> Mark.Month(bounds.previousStart.plus(markIndex, DateTimeUnit.MONTH).month)
-            else -> Mark.DayOfMonth(markIndex + 1)
+            DashboardPeriod.MONTH, DashboardPeriod.DAY -> Mark.DayOfMonth(markIndex + 1)
         }
         return Pace(
             current = if (currentTotal > BigDecimal.ZERO) current else emptyList(),

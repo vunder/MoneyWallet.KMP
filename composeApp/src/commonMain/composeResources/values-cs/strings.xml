@@ -796,7 +796,7 @@ Or you can restore all data from server</string>
     <string name="dashboard_pace_vs_year">%1$d vs %2$d · po měsících</string>
     <string name="dashboard_pace_week">týden %1$d</string>
     <string name="dashboard_pace_by_day">do %1$d. dne minulého měsíce to bylo %2$s</string>
-    <string name="dashboard_pace_by_weekday">minulý týden do %1$s to bylo %2$s</string>
-    <string name="dashboard_pace_by_month">loni do %1$s to bylo %2$s</string>
+    <string name="dashboard_pace_by_weekday">minulý týden k tomuto dni (%1$s) to bylo %2$s</string>
+    <string name="dashboard_pace_by_month">loni k tomuto měsíci (%1$s) to bylo %2$s</string>
     <string name="dashboard_pace_empty">Zatím žádné operace: %1$s</string>
 </resources>
