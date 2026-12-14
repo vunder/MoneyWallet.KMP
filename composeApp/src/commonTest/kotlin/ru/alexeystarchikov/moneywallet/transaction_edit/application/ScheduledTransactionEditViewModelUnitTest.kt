@@ -29,6 +29,10 @@ import ru.alexeystarchikov.moneywallet.models.Transaction
 import kotlin.random.Random
 import kotlin.test.BeforeTest
 import kotlin.test.Test
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.cancel
+import androidx.lifecycle.viewModelScope
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -56,22 +60,24 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         everySuspend { tagDaoMock.all() } returns emptyList()
         everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
 
-        _sut = ScheduledTransactionEditViewModel(
-            savedStateHandle,
-            databaseMock,
-            transactionPreferenceAccessorMock,
-            appPreferenceAccessorMock,
-            locationObserverMock,
-            categoryUiModelFactoryMock,
-            splitDataModelFactoryMock,
-            mock(),
-            mock(MockMode.autofill),
-            mock(),
-            mock(),
-            fileManagerMock,
-            crashLoggerMock
-        )
+        _sut = createSut()
     }
+
+    private fun createSut() = ScheduledTransactionEditViewModel(
+        savedStateHandle,
+        databaseMock,
+        transactionPreferenceAccessorMock,
+        appPreferenceAccessorMock,
+        locationObserverMock,
+        categoryUiModelFactoryMock,
+        splitDataModelFactoryMock,
+        mock(),
+        mock(MockMode.autofill),
+        mock(),
+        mock(),
+        fileManagerMock,
+        crashLoggerMock
+    )
 
     @Test
     fun `RepeatCount - setRepeatCount should set repeatCount with null when value is zero`() {
@@ -377,10 +383,10 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             )
 
             sut.setId(Uuid.new())
-            // load runs on Dispatchers.IO; let it settle before reading hasChanges
-            withContext(Dispatchers.Default) { delay(100.milliseconds) }
+            // the account check runs on Dispatchers.IO; wait for it rather than a fixed delay
+            withContext(Dispatchers.Default) { withTimeout(5.seconds) { _sut.hasChanges.first { it } } }
 
-            assertTrue(_sut.hasChanges.first())
+            assertTrue(_sut.hasChanges.value)
         }
 
     @Test
@@ -389,6 +395,9 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
             val account =
                 Account(id = Uuid.new(), name = "Test account", balance = BigDecimal.ONE)
             allAccountsFlow.emit(listOf(account))
+            // a VM built before this emit can combine the loaded id with the setup's stale account list and mark changed
+            _sut.viewModelScope.cancel()
+            _sut = createSut()
             everySuspend { scheduledTransactionDaoMock.get(any()) } returns ScheduledTransaction(
                 accountId = account.id
             )

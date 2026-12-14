@@ -17,7 +17,10 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
@@ -43,6 +46,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -67,8 +71,15 @@ class AccountEditViewModelUnitTest {
 
     private lateinit var sut: AccountEditViewModel
 
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
     @BeforeTest
     fun setup() {
+        // viewModelScope state must follow setters synchronously; the real desktop Main thread races the assertions
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         accountFlow = MutableSharedFlow(1)
         accountDaoMock = mock(MockMode.autofill) {
             every { getLive(any()) } returns accountFlow
@@ -445,7 +456,7 @@ class AccountEditViewModelUnitTest {
         sut.setInterestTierFrom(1, 0.0) // only the first tier starts at 0
         sut.setInterestTierRate(1, -1.0)
 
-        assertEquals(listOf(0.0, 100.0, 500.0), sut.interestTiers.first { it.size == 3 }.map { it.from })
+        assertEquals(listOf(0.0, 100.0, 500.0), sut.interestTiers.value.map { it.from })
         assertTrue(sut.interestTiers.value.all { it.rate >= 0 })
     }
 
