@@ -1,48 +1,48 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
-import androidx.compose.material3.TextButton
-import moneywallet.composeapp.generated.resources.dashboard_all_count
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardBudgets
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import kotlin.math.roundToInt
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dashboard_all_count
 import moneywallet.composeapp.generated.resources.dashboard_budget_left
 import moneywallet.composeapp.generated.resources.dashboard_budget_left_days
-import moneywallet.composeapp.generated.resources.dashboard_budget_per_day
 import moneywallet.composeapp.generated.resources.dashboard_budget_overspent
+import moneywallet.composeapp.generated.resources.dashboard_budget_per_day
 import moneywallet.composeapp.generated.resources.dashboard_days
-import org.jetbrains.compose.resources.pluralStringResource
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.BudgetHint
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.persistentListOf
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.title_budgets
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.BudgetHint
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardBudgets
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import kotlin.math.roundToInt
 import kotlin.uuid.Uuid
 
 /**
@@ -59,7 +59,10 @@ internal fun BudgetsWidget(
 ) {
     if (budgets.items.isEmpty()) return
     ChartCard("dashboard-budgets") {
-        Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Text(
                 modifier = Modifier.weight(1f).testTag("budgets-title"),
                 text = stringResource(Res.string.title_budgets),
@@ -67,7 +70,10 @@ internal fun BudgetsWidget(
                 fontWeight = FontWeight.SemiBold
             )
             if (budgets.hasMore) {
-                TextButton(modifier = Modifier.testTag("dashboard-budgets-all"), onClick = onAllBudgets) {
+                TextButton(
+                    modifier = Modifier.testTag("dashboard-budgets-all"),
+                    onClick = onAllBudgets
+                ) {
                     Text(stringResource(Res.string.dashboard_all_count, budgets.activeCount))
                 }
             }
@@ -92,7 +98,11 @@ private data class BarColors(val track: Color, val bar: Color, val text: Color)
 private fun barColors(percent: Float): BarColors = when {
     percent > 1f -> BarColors(Color(0xFFFEE2E2), Color(0xFFDC2626), Color(0xFFB91C1C))
     percent >= 0.7f -> BarColors(Color(0xFFFEF3C7), Color(0xFFF59E0B), Color(0xFFB45309))
-    else -> BarColors(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.primary, MaterialTheme.colorScheme.onSurface)
+    else -> BarColors(
+        MaterialTheme.colorScheme.secondaryContainer,
+        MaterialTheme.colorScheme.primary,
+        MaterialTheme.colorScheme.onSurface
+    )
 }
 
 @Composable
@@ -137,9 +147,17 @@ private fun BudgetRow(
             )
         }
         val caption = when (hint) {
-            is BudgetHint.Overspent -> stringResource(Res.string.dashboard_budget_overspent, format(hint.amount))
+            is BudgetHint.Overspent -> stringResource(
+                Res.string.dashboard_budget_overspent,
+                format(hint.amount)
+            )
+
             is BudgetHint.Remaining -> hint.days?.let {
-                stringResource(Res.string.dashboard_budget_left_days, format(hint.amount), pluralStringResource(Res.plurals.dashboard_days, it, it))
+                stringResource(
+                    Res.string.dashboard_budget_left_days,
+                    format(hint.amount),
+                    pluralStringResource(Res.plurals.dashboard_days, it, it)
+                )
             } ?: stringResource(Res.string.dashboard_budget_left, format(hint.amount))
         }
         Text(
@@ -155,7 +173,7 @@ private fun BudgetRow(
                 modifier = Modifier.padding(top = 2.dp).testTag("dashboard-budget-per-day"),
                 text = stringResource(Res.string.dashboard_budget_per_day, format(perDay)),
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF2E7D32)
+                color = customColors.dashboardAmountPositiveColor
             )
         }
     }
@@ -166,14 +184,48 @@ private fun BudgetRow(
 private fun PreviewBudgetsWidget() {
     AppTheme {
         BudgetsWidget(
-            budgets = DashboardBudgets(persistentListOf(
-                BudgetUiModel(Uuid.random(), "June", "Everyday expenses", 1.27f, "127%", BigDecimal.fromInt(6000), "6 000 Kč", BigDecimal.fromInt(-7632), "-7 632 Kč",
-                    periodStart = LocalDateTime(2026, 6, 1, 0, 0), periodEnd = LocalDateTime(2026, 7, 1, 0, 0)),
-                BudgetUiModel(Uuid.random(), "June", "Cafe", 0.72f, "72%", BigDecimal.fromInt(2000), "2 000 Kč", BigDecimal.fromInt(-1440), "-1 440 Kč",
-                    periodStart = LocalDateTime(2026, 6, 1, 0, 0), periodEnd = LocalDateTime(2026, 7, 1, 0, 0)),
-                BudgetUiModel(Uuid.random(), "June", "Entertainment", 0.15f, "15%", BigDecimal.fromInt(3000), "3 000 Kč", BigDecimal.fromInt(-450), "-450 Kč",
-                    periodStart = LocalDateTime(2026, 6, 1, 0, 0))
-            ), activeCount = 7),
+            budgets = DashboardBudgets(
+                persistentListOf(
+                    BudgetUiModel(
+                        Uuid.random(),
+                        "June",
+                        "Everyday expenses",
+                        1.27f,
+                        "127%",
+                        BigDecimal.fromInt(6000),
+                        "6 000 Kč",
+                        BigDecimal.fromInt(-7632),
+                        "-7 632 Kč",
+                        periodStart = LocalDateTime(2026, 6, 1, 0, 0),
+                        periodEnd = LocalDateTime(2026, 7, 1, 0, 0)
+                    ),
+                    BudgetUiModel(
+                        Uuid.random(),
+                        "June",
+                        "Cafe",
+                        0.72f,
+                        "72%",
+                        BigDecimal.fromInt(2000),
+                        "2 000 Kč",
+                        BigDecimal.fromInt(-1440),
+                        "-1 440 Kč",
+                        periodStart = LocalDateTime(2026, 6, 1, 0, 0),
+                        periodEnd = LocalDateTime(2026, 7, 1, 0, 0)
+                    ),
+                    BudgetUiModel(
+                        Uuid.random(),
+                        "June",
+                        "Entertainment",
+                        0.15f,
+                        "15%",
+                        BigDecimal.fromInt(3000),
+                        "3 000 Kč",
+                        BigDecimal.fromInt(-450),
+                        "-450 Kč",
+                        periodStart = LocalDateTime(2026, 6, 1, 0, 0)
+                    )
+                ), activeCount = 7
+            ),
             today = LocalDate(2026, 6, 8),
             format = { "${it.toPlainString()} Kč" },
             onClick = {},

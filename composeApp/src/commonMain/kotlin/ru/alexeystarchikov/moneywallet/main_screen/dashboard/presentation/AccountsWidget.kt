@@ -109,8 +109,11 @@ private fun AccountRow(account: DashboardAccountUiModel, onClick: () -> Unit) {
             text = account.balance.text,
             style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.SemiBold,
-            color = if (account.balance.isNegative) customColors.amountNegativeColor
-            else MaterialTheme.colorScheme.onSurface,
+            color =
+                if (account.balance.isNegative)
+                    customColors.dashboardAmountNegativeColor
+                else
+                    MaterialTheme.colorScheme.onSurface,
             maxLines = 1
         )
     }
@@ -139,11 +142,36 @@ private fun PreviewAccountsWidget() {
         AccountsWidget(
             accounts = DashboardAccountsUiState(
                 items = persistentListOf(
-                    DashboardAccountUiModel(Uuid.random(), "Cash", AccountBalance(BigDecimal.fromInt(12400), "12 400 Kč"), muted = false),
-                    DashboardAccountUiModel(Uuid.random(), "Debit card", AccountBalance(BigDecimal.fromInt(186210), "186 210 Kč"), muted = false),
-                    DashboardAccountUiModel(Uuid.random(), "Savings", AccountBalance(BigDecimal.fromInt(80000), "80 000 Kč"), muted = true),
-                    DashboardAccountUiModel(Uuid.random(), "Credit card", AccountBalance(BigDecimal.fromInt(-28116), "-28 116 Kč"), muted = false),
-                    DashboardAccountUiModel(Uuid.random(), "Euro account", AccountBalance(BigDecimal.fromInt(1250), "1 250.00 €"), muted = false)
+                    DashboardAccountUiModel(
+                        Uuid.random(),
+                        "Cash",
+                        AccountBalance(BigDecimal.fromInt(12400), "12 400 Kč"),
+                        muted = false
+                    ),
+                    DashboardAccountUiModel(
+                        Uuid.random(),
+                        "Debit card",
+                        AccountBalance(BigDecimal.fromInt(186210), "186 210 Kč"),
+                        muted = false
+                    ),
+                    DashboardAccountUiModel(
+                        Uuid.random(),
+                        "Savings",
+                        AccountBalance(BigDecimal.fromInt(80000), "80 000 Kč"),
+                        muted = true
+                    ),
+                    DashboardAccountUiModel(
+                        Uuid.random(),
+                        "Credit card",
+                        AccountBalance(BigDecimal.fromInt(-28116), "-28 116 Kč"),
+                        muted = false
+                    ),
+                    DashboardAccountUiModel(
+                        Uuid.random(),
+                        "Euro account",
+                        AccountBalance(BigDecimal.fromInt(1250), "1 250.00 €"),
+                        muted = false
+                    )
                 ),
                 openCount = 12
             ),

@@ -78,7 +78,10 @@ val customLightColors = CustomColorScheme(
     amountTransferColor = Color(0xFF0000FF),
     todayColor = Color(0xFFFFA500),
     accountNegativeBalanceColor = Color(0XFFF56E74),
-    accountPositiveBalanceColor = Color(0XFF808080)
+    accountPositiveBalanceColor = Color(0XFF808080),
+    dashboardAmountPositiveColor = Color(0xFF2E7D32),
+    dashboardAmountNegativeColor = Color(0xFFC2410C),
+    dashboardAmountTransferColor = Color(0xFF1565C0)
 )
 
 val customDarkColors = CustomColorScheme(
@@ -91,7 +94,10 @@ val customDarkColors = CustomColorScheme(
     amountTransferColor = Color(0xFF72DEFF),
     todayColor = Color(0xFFB07A1E),
     accountNegativeBalanceColor = Color(0XFFD98A8D),
-    accountPositiveBalanceColor = Color(0XFF808080)
+    accountPositiveBalanceColor = Color(0XFF808080),
+    dashboardAmountPositiveColor = Color(0xFF66BB6A),
+    dashboardAmountNegativeColor = Color(0xFFFB923C),
+    dashboardAmountTransferColor = Color(0xFF64B5F6)
 )
 
 var customColors = customLightColors

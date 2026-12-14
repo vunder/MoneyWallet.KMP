@@ -1,47 +1,46 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_today
-import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_tomorrow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import kotlinx.datetime.LocalDateTime
+import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dashboard_missed_times
 import moneywallet.composeapp.generated.resources.dashboard_next_days
 import moneywallet.composeapp.generated.resources.dashboard_overdue
 import moneywallet.composeapp.generated.resources.dashboard_overdue_total
-import moneywallet.composeapp.generated.resources.dashboard_missed_times
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
-import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
-import ru.alexeystarchikov.moneywallet.toImmutableList
-import androidx.compose.ui.tooling.preview.Preview
-import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
-import ru.alexeystarchikov.moneywallet.persistentListOf
-import com.ionspin.kotlin.bignum.decimal.BigDecimal
-import kotlinx.datetime.LocalDateTime
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_today
+import moneywallet.composeapp.generated.resources.notifications_schedule_reminder_tomorrow
+import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.domain.Amount
 import ru.alexeystarchikov.moneywallet.domain.ScheduleOverdue
-import ru.alexeystarchikov.moneywallet.domain.TransactionDate
-import ru.alexeystarchikov.moneywallet.models.ScheduleType
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
-import moneywallet.composeapp.generated.resources.Res
-import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
+import ru.alexeystarchikov.moneywallet.models.ScheduleType
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.uuid.Uuid
 
 /**
@@ -119,7 +118,6 @@ private fun ScheduleUiModel.title(): String = when {
     else -> receiverName ?: categoryName ?: memo ?: accountName.orEmpty()
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NextDaysItem(
     row: NextDaysRow,
@@ -171,8 +169,9 @@ private fun NextDaysItem(
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
                 color = when (model.amount) {
-                    is Amount.IncomeAmount -> Color(0xFF2E7D32)
-                    is Amount.ExpenseAmount -> Color(0xFFC2410C)
+                    is Amount.IncomeAmount -> customColors.dashboardAmountPositiveColor
+                    is Amount.ExpenseAmount -> customColors.dashboardAmountNegativeColor
+                    is Amount.TransferAmount -> customColors.dashboardAmountTransferColor
                     else -> MaterialTheme.colorScheme.onSurfaceVariant
                 }
             )
