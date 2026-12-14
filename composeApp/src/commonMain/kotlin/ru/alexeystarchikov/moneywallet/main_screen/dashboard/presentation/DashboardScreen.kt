@@ -76,6 +76,7 @@ fun DashboardScreen(
     LifecycleStartEffect(Unit) {
         Log.d("DashboardScreen", "DashboardScreen LifecycleStartEffect->triggerDate")
         dashboardViewModel.triggerDate()
+        budgetsViewModel.refresh()
         onStopOrDispose {}
     }
 }

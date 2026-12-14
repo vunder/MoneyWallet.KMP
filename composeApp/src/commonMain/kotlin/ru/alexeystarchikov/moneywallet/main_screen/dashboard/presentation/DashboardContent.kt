@@ -295,7 +295,7 @@ fun DashboardContent(
                                     onLongClick = { contextMenuSchedule = it }
                                 )
                                 DashboardWidget.BUDGETS -> {
-                                    val today = remember { currentLocalDateTime().date }
+                                    val today = remember(budgets) { currentLocalDateTime().date }
                                     BudgetsWidget(
                                         budgets = remember(budgets, today, budgetLimit) { DashboardBudgets.select(budgets, today, budgetLimit) },
                                         today = today,

@@ -179,6 +179,9 @@ class BudgetsViewModel(
         onDelete()
     }
 
+    // Re-reads budgets so balances of a period that rolled over while the app was in background get recalculated
+    fun refresh() = _tableNotification.update { x -> x + 1 }
+
     fun applyOrder(order: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setBudgetsOrder(order)
     }
