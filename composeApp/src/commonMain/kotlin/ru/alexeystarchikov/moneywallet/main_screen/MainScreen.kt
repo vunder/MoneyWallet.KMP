@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DropdownMenu
@@ -256,7 +258,16 @@ fun MainScreen(
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             contentWindowInsets = WindowInsets(0),
-            snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
+            snackbarHost = {
+                // On bottom-bar layouts the suite floats the FAB over content; lift snackbar above it
+                val fabOverlapsContent = navigationSuiteType == NavigationSuiteType.ShortNavigationBarCompact ||
+                    navigationSuiteType == NavigationSuiteType.ShortNavigationBarMedium ||
+                    navigationSuiteType == NavigationSuiteType.NavigationBar
+                SnackbarHost(
+                    hostState = LocalSnackbarHostState.current,
+                    modifier = if (fabOverlapsContent) Modifier.padding(bottom = 72.dp) else Modifier
+                )
+            },
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
