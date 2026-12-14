@@ -41,3 +41,7 @@ _Avoid_: periodic backup, scheduled backup
 _Avoid_: progressive rate, stepped rate
 
 **Effective rate** — annual rate actually earned over a period: interest ÷ average daily balance × 365 ÷ days in the period. Shown on automatic interest transactions instead of the Tiered rate.
+
+**Transfer** — money moved between two of the user's own accounts. Neither income nor expense; shown with its sign in the transfer colour, together with the other account.
+
+**Projection** — expected future operations and balance of one account or all accounts, derived from scheduled transactions and budgets.
