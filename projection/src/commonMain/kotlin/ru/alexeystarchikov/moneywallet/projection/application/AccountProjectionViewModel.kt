@@ -151,7 +151,9 @@ class AccountProjectionViewModel(
                     it.receiverName,
                     it.otherAccountName,
                     it.transaction.memo,
-                    it.tags.map { tag -> tag.name }
+                    it.tags.map { tag -> tag.name },
+                    isTransfer = it.transaction.otherTransactionId != null,
+                    otherAccountType = it.otherAccountType
                 )
             }
             val groups = data.groupBy {
@@ -240,7 +242,13 @@ class AccountProjectionViewModel(
                                 timeText = timeProvider(item.date),
                                 value = item.date
                             ),
-                            amount = if (item.amount.isPositive)
+                            amount = if (item.isTransfer)
+                                Amount.TransferAmount(
+                                    item.amount.formatWith(platform, currency, preserveDecimals),
+                                    item.amount,
+                                    item.amount.isPositive
+                                )
+                            else if (item.amount.isPositive)
                                 Amount.IncomeAmount(
                                     item.amount.formatWith(
                                         platform,
@@ -264,6 +272,7 @@ class AccountProjectionViewModel(
                             categoryName = item.category,
                             projectName = if (hasProjectField) item.project else null,
                             otherAccountName = item.otherAccount,
+                            otherAccountType = item.otherAccountType,
                             tags = if (hasTagsField) item.tags else null,
                             balance = AccountBalance(
                                 accountBalance,

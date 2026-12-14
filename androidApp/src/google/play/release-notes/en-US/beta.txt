@@ -8,3 +8,4 @@ Dashboard: Pace / Window switch on the expenses chart
 Dashboard: Day chart (14 days, average)
 Dashboard: next 7 days, overdue on top
 Dashboard: budgets with days left and daily allowance
+Dynamics in categories: line chart view

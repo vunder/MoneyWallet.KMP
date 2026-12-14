@@ -8,3 +8,4 @@ Přehled: přepínač „Tempo / Okno" v grafu výdajů
 Přehled: graf dne (14 dní, průměr)
 Přehled: plán na 7 dní, po splatnosti nahoře
 Přehled: rozpočty se zbývajícími dny a denním limitem
+Dynamika v kategoriích: čárový graf

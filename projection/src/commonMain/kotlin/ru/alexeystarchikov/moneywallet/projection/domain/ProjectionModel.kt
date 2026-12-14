@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.projection.domain
 
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
+import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 
 sealed class ProjectionModel {
@@ -15,7 +16,9 @@ sealed class ProjectionModel {
         val receiver: String?,
         val otherAccount: String?,
         val memo: String?,
-        val tags: List<String> = emptyList()
+        val tags: List<String> = emptyList(),
+        val isTransfer: Boolean = false,
+        val otherAccountType: AccountType? = null
     ) : ProjectionModel()
 
     data class ProjectionHeader(

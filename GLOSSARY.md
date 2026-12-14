@@ -49,3 +49,6 @@ _Avoid_: rolling window, last 30 days, period to date
 _Avoid_: review type
 
 **Savings rate** — (income − expense) ÷ income over a monthly or yearly Dashboard period, transfers excluded, counting only accounts included in the balance. Can be negative (overspending). Undefined when income is zero or less.
+**Transfer** — money moved between two of the user's own accounts. Neither income nor expense; shown with its sign in the transfer colour, together with the other account.
+
+**Projection** — expected future operations and balance of one account or all accounts, derived from scheduled transactions and budgets.
