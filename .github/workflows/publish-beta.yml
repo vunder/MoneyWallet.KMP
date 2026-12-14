@@ -20,7 +20,6 @@ permissions:
 
 jobs:
   tests:
-    if: github.ref == 'refs/heads/master'
     uses: ./.github/workflows/tests.yml
     secrets: inherit
 
