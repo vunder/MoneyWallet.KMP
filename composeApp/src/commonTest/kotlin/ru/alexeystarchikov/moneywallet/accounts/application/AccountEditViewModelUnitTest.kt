@@ -13,6 +13,7 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -25,9 +26,9 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
-import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTier
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTier
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
@@ -54,8 +55,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountEditViewModelUnitTest {
     private lateinit var accountFlow: MutableSharedFlow<Account?>
     private lateinit var accountDaoMock: AccountDao
@@ -188,7 +191,7 @@ class AccountEditViewModelUnitTest {
 
         // Making a delay to wait for a coroutine in init section
         withContext(Dispatchers.Default) {
-            delay(500)
+            delay(500.milliseconds)
         }
 
         assertNull(error)
@@ -213,7 +216,7 @@ class AccountEditViewModelUnitTest {
 
         // Making a delay to wait for a coroutine in init section
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(500.milliseconds)
         }
 
         assertEquals(dbEntity.name, savedStateHandlerMock["name"])
