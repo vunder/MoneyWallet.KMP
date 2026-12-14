@@ -752,14 +752,14 @@ ${item.name}"""
             savedStateHandle["receiver"] = transaction.receiverId?.asString()
             savedStateHandle["project"] = transaction.projectId?.asString()
             savedStateHandle["confirmed"] = (transaction.isConfirmed) && !duplicate
-            savedStateHandle["memo"] = transaction.memo.removeLineBreaks()
+            savedStateHandle["memo"] = transaction.memo.removeLineBreaks() ?: ""
             savedStateHandle["number"] = if (!duplicate)
                 transaction.number ?: ""
             else if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
                 getNextNumber(accountId)
             else
                 ""
-            savedStateHandle["contact"] = transaction.contact
+            savedStateHandle["contact"] = transaction.contact ?: ""
 
             if (transaction.id.isNotEmpty()) {
                 val splits = database.transactionDao.getSplits(transaction.id)
