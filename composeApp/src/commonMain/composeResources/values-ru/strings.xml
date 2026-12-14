@@ -792,6 +792,7 @@
     <string name="main_add_account">Добавить счёт</string>
     <string name="main_add_account_group">Добавить группу</string>
     <string name="main_add_schedule">Добавить план</string>
+    <string name="dashboard_all">Все</string>
     <string name="dashboard_all_count">Все (%1$d)</string>
     <string name="dashboard_pace_vs">%1$s против %2$s</string>
     <string name="dashboard_pace_vs_year">%1$d против %2$d · по месяцам</string>

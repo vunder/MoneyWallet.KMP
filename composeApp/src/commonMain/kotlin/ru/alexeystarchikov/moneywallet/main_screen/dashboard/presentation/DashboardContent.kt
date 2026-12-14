@@ -311,7 +311,7 @@ fun DashboardContent(
                                     onAccountClick = onAccountClick,
                                     onAllAccounts = onAllAccounts
                                 )
-                                DashboardWidget.RECENT_OPERATIONS -> RecentOperationsWidget(recentOperations, onOperationClick)
+                                DashboardWidget.RECENT_OPERATIONS -> RecentOperationsWidget(recentOperations, onOperationClick, onAllOperations = { onDashboardTransactions(KpiDrillDown.Total) })
                             }
                         }
                     }

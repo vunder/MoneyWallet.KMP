@@ -36,6 +36,7 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertTextEquals
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.test.Test
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 import kotlin.test.assertEquals
 import kotlin.uuid.Uuid
 
@@ -181,6 +182,32 @@ class DashboardContentUITest {
         onNodeWithTag("dashboard-placeholder-RECENT_OPERATIONS").assertDoesNotExist()
         onNodeWithTag("dashboard-operation-${cross.id}").performScrollTo().performClick()
         assertEquals(cross.id, clickedOp)
+    }
+
+    @Test
+    fun `recent operations all button opens whole transactions list`() = runComposeUiTest {
+        val op = DashboardOperationUiModel(Uuid.random(), "Cafe", null, AccountBalance(BigDecimal.fromInt(-100), "-100 Kc"), null, isTransfer = false)
+        var drillDown: KpiDrillDown? = null
+        setContent {
+            DashboardContent(
+                valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
+                format = { it.toPlainString() },
+                nextDays = NextSevenDaysUiState.Empty,
+                budgets = persistentListOf(),
+                onDashboardTransactions = { drillDown = it },
+                needAskScheduleExecution = { false },
+                executeSchedule = {},
+                editAndExecuteSchedule = {},
+                getNextPayDate = { _, _ -> "" },
+                skipSchedule = { _, _ -> },
+                postponeSchedule = { _, _ -> },
+                onScheduleClick = {},
+                onBudgetClick = {},
+                recentOperations = persistentListOf(op)
+            )
+        }
+        onNodeWithTag("dashboard-recent-all").performScrollTo().performClick()
+        assertEquals(KpiDrillDown.Total, drillDown)
     }
 
     @Test

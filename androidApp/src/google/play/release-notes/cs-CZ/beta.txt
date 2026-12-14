@@ -1,7 +1,7 @@
 Přehled: volba období a míra úspor
 Přehled: 2–3 sloupce na širokých obrazovkách, tlačítko přidání v postranní liště na všech kartách
 Přehled: účty se zůstatky
-Přehled: poslední operace, převod jedním řádkem
+Přehled: poslední operace, převod jedním řádkem, „Vše"
 Přehled: graf výdajů podle kategorií
 Přehled: tempo výdajů proti minulému období
 Přehled: přepínač „Tempo / Okno" v grafu výdajů

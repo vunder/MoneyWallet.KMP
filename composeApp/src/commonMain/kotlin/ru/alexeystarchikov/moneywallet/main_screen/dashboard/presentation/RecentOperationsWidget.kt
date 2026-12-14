@@ -13,15 +13,18 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.dashboard_all
 import moneywallet.composeapp.generated.resources.dashboard_widget_recent_operations
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
@@ -38,7 +41,8 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 @Composable
 internal fun RecentOperationsWidget(
     operations: ImmutableList<DashboardOperationUiModel>,
-    onClick: (Uuid) -> Unit
+    onClick: (Uuid) -> Unit,
+    onAllOperations: () -> Unit
 ) {
     if (operations.isEmpty()) return
     OutlinedCard(
@@ -50,11 +54,19 @@ internal fun RecentOperationsWidget(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
     ) {
         Column(Modifier.padding(vertical = 8.dp)) {
-            Text(
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                text = stringResource(Res.string.dashboard_widget_recent_operations),
-                style = MaterialTheme.typography.titleMedium
-            )
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+                    text = stringResource(Res.string.dashboard_widget_recent_operations),
+                    style = MaterialTheme.typography.titleMedium
+                )
+                TextButton(modifier = Modifier.testTag("dashboard-recent-all"), onClick = onAllOperations) {
+                    Text(stringResource(Res.string.dashboard_all))
+                }
+            }
             operations.forEachIndexed { index, op ->
                 key(op.id) {
                     if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp))
@@ -94,9 +106,9 @@ private fun OperationRow(op: DashboardOperationUiModel, onClick: () -> Unit) {
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.SemiBold,
                 color = when {
-                    op.isTransfer -> customColors.amountTransferColor
-                    op.amount.isNegative -> customColors.amountNegativeColor
-                    else -> customColors.amountPositiveColor
+                    op.isTransfer -> customColors.dashboardAmountTransferColor
+                    op.amount.isNegative -> customColors.dashboardAmountNegativeColor
+                    else -> customColors.dashboardAmountPositiveColor
                 },
                 maxLines = 1
             )
@@ -149,7 +161,8 @@ private fun PreviewRecentOperationsWidget() {
                 DashboardOperationUiModel(Uuid.random(), "Debit card → Euro account", "12.06", AccountBalance(BigDecimal.fromInt(-2500), "-2 500 Kč"), received = "100.00 €", isTransfer = true),
                 DashboardOperationUiModel(Uuid.random(), "Salary", "05.06 · Debit card", AccountBalance(BigDecimal.fromInt(85000), "+85 000 Kč"), received = null, isTransfer = false)
             ),
-            onClick = {}
+            onClick = {},
+            onAllOperations = {}
         )
     }
 }
