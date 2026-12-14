@@ -1202,7 +1202,9 @@ class IOSSynchronizationWorker(
 
         GlobalBus.post(
             ShowSnackbarMessageEvent(
-                "${title}\n\n" + (exception.getCauseException().message ?: exception.message)
+                message = "${title}\n\n" + (exception.getCauseException().message
+                    ?: exception.message),
+                canDismiss = true
             )
         )
     }
@@ -1226,7 +1228,7 @@ class IOSSynchronizationWorker(
 //                    .setSummaryText(exception.localizedMessage)
 //            )
 //        notificationManager.notify(notificationId, builder.build())
-        GlobalBus.post(ShowSnackbarMessageEvent("Network error"))
+        GlobalBus.post(ShowSnackbarMessageEvent(message = "Network error", canDismiss = true))
     }
 
     private suspend fun finishWithError(
