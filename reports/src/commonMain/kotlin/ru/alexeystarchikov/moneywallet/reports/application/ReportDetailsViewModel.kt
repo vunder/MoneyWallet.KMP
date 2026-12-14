@@ -84,7 +84,7 @@ class ReportDetailsViewModel(
     private val _progress = MutableStateFlow<Int?>(null)
     private val _selectedItem = MutableStateFlow<ChartItem?>(null)
     private val _configuration = _presenter
-        .map { (reportType, configName) ->
+        .map { [reportType, configName] ->
             val reportConfiguration = configLoader.load(reportType, configName)
             reportConfiguration.addOnChangeListener {
                 // refresh
@@ -93,13 +93,13 @@ class ReportDetailsViewModel(
             return@map reportConfiguration
         }
         .shareIn(viewModelScope, SharingStarted.Lazily, 1)
-    private val _calculator = _presenter.map { (reportType, _) -> reportType }
+    private val _calculator = _presenter.map { [reportType, _] -> reportType }
         .zip(_configuration) { t, c -> reportCalculatorFactory.createCalculator(t, c) }
 
     val calculator = _calculator
 
     val reportTitle = _presenter
-        .flatMapLatest { (reportType, configName) ->
+        .flatMapLatest { [reportType, configName] ->
             reportEnumerator.getTitle(
                 reportType,
                 configName
@@ -113,7 +113,7 @@ class ReportDetailsViewModel(
         )
 
     val reportDescription = _presenter
-        .flatMapLatest { (reportType, configName) ->
+        .flatMapLatest { [reportType, configName] ->
             reportEnumerator.getDescription(
                 reportType,
                 configName
@@ -124,15 +124,12 @@ class ReportDetailsViewModel(
 
     val reportType = _reportType
     val availableViews = _presenter
-        .map { (reportType, _) -> reportCalculatorFactory.getAvailableViews(reportType) }
+        .map { [reportType, _] -> reportCalculatorFactory.getAvailableViews(reportType) }
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
             AvailableViews(
-                lineView = false,
-                barView = false,
-                pieView = false,
-                listView = false,
+                views = emptySet(),
                 transactionsView = false
             )
         )
@@ -208,7 +205,7 @@ class ReportDetailsViewModel(
 
     val transactions =
         combine(_calculator, _selectedItem.filterNotNull()) { calc, item -> Pair(calc, item) }
-            .flatMapLatest { (calc, item) -> calc.getChartItemTransactions(item) }
+            .flatMapLatest { [calc, item] -> calc.getChartItemTransactions(item) }
             .flatMapLatest { list ->
                 flow {
                     val result = CoroutineScope(Dispatchers.IO).async {
