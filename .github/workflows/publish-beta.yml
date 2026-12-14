@@ -132,7 +132,7 @@ jobs:
   macappstore:
     needs: version
     if: ${{ contains(format(',{0},', inputs.targets), ',macappstore,') }}
-    runs-on: self-hosted
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
         with:
@@ -164,7 +164,7 @@ jobs:
   desktop-macos:
     needs: version
     if: ${{ contains(format(',{0},', inputs.targets), ',desktop,') }}
-    runs-on: self-hosted
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v7
         with:
