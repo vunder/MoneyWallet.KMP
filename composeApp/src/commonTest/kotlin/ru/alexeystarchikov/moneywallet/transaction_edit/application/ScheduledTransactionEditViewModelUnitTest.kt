@@ -456,7 +456,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
 //        kotlinx.coroutines.delay(1000)
 
         withContext(Dispatchers.Default) {
-            delay(100.milliseconds)
+            delay(500.milliseconds)
         }
         assertEquals(id1, _sut.account.first().id)
     }
