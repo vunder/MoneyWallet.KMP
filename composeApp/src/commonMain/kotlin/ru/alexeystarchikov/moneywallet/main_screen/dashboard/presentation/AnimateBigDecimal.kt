@@ -23,7 +23,12 @@ private val BigDecimalVectorConverter = object : TwoWayConverter<BigDecimal, Ani
 }
 
 @Composable
-fun animateBigDecimal(value: History, key: String, animatedTargets: AnimatedTargets): State<BigDecimal> {
+fun animateBigDecimal(
+    value: History,
+    key: String,
+    animatedTargets: AnimatedTargets,
+    series: Any? = null
+): State<BigDecimal> {
     // Last value animated to, per key: tells "back after a new transaction" (animate)
     // from "back or rotated with no change" (already animated).
     val lastAnimatedTarget = animatedTargets[key] ?: Double.NaN
@@ -31,7 +36,12 @@ fun animateBigDecimal(value: History, key: String, animatedTargets: AnimatedTarg
     val alreadyAnimated = !lastAnimatedTarget.isNaN() &&
             (lastAnimatedTarget - value.current.toDouble()).let { d -> d * d } < 1e-12
 
+    // Switching series (e.g. dashboard period) shows another series, not a change: snap to it.
+    val shownSeries = remember { arrayOf(series) }
+    val seriesChanged = shownSeries[0] != series
+
     val needsAnimation = !value.init
+            && !seriesChanged
             && !alreadyAnimated
             && value.previous != value.current
             && value.previous.minus(value.current).abs().toDouble() >= 1e-6
@@ -44,7 +54,8 @@ fun animateBigDecimal(value: History, key: String, animatedTargets: AnimatedTarg
         )
     }
 
-    LaunchedEffect(value.current) {
+    LaunchedEffect(value.current, series) {
+        shownSeries[0] = series
         if (needsAnimation) {
             animatable.animateTo(value.current, tween(durationMillis = 700, delayMillis = 800))
         } else {

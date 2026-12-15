@@ -38,4 +38,26 @@ class AnimateBigDecimalUITest {
         mainClock.advanceTimeBy(1000)
         assertEquals(5.0, shown.doubleValue(false), 1e-3)
     }
+
+    @Test
+    fun switchingPeriodShowsNewValueWithoutAnimation() = runComposeUiTest {
+        val day = History(BigDecimal.fromInt(1), BigDecimal.fromInt(5))
+        // Previous differs from current in the other period too, e.g. after a transaction.
+        val month = History(BigDecimal.fromInt(20), BigDecimal.fromInt(30))
+        var period by mutableStateOf("day")
+        var shown = BigDecimal.ZERO
+        setContent {
+            val targets = rememberAnimatedTargets()
+            val v by animateBigDecimal(if (period == "day") day else month, "income", targets, period)
+            shown = v
+        }
+        waitForIdle()
+        assertEquals(5.0, shown.doubleValue(false), 1e-3)
+
+        mainClock.autoAdvance = false
+        period = "month"
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        assertEquals(30.0, shown.doubleValue(false), 1e-3)
+    }
 }

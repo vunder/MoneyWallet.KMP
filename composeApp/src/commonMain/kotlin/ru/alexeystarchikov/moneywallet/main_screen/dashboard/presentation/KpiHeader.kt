@@ -85,9 +85,9 @@ fun KpiHeader(
     val animatedTargets = rememberAnimatedTargets()
     val values = state.value
     val kpi = remember(values, period) { values.kpi(period) }
-    val total by animateBigDecimal(kpi.total, "total", animatedTargets)
-    val income by animateBigDecimal(kpi.income, "income", animatedTargets)
-    val expense by animateBigDecimal(kpi.expense, "expense", animatedTargets)
+    val total by animateBigDecimal(kpi.total, "total", animatedTargets, period)
+    val income by animateBigDecimal(kpi.income, "income", animatedTargets, period)
+    val expense by animateBigDecimal(kpi.expense, "expense", animatedTargets, period)
     val amounts = KpiAmounts(
         total = format(total),
         income = "+" + format(income.abs()),
