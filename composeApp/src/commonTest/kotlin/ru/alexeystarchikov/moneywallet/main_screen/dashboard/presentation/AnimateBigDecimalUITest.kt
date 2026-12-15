@@ -60,4 +60,51 @@ class AnimateBigDecimalUITest {
         mainClock.advanceTimeByFrame()
         assertEquals(30.0, shown.doubleValue(false), 1e-3)
     }
+
+    @Test
+    fun switchingPeriodToSmallerExpenseShowsNewValueWithoutAnimation() =
+        assertPeriodSwitchSnaps(
+            from = "week" to History(BigDecimal.fromInt(-90), BigDecimal.fromInt(-100)),
+            to = "day" to History(BigDecimal.fromInt(-5), BigDecimal.fromInt(-10)),
+            key = "expense"
+        )
+
+    @Test
+    fun switchingMonthToYearShowsNewValueWithoutAnimation() =
+        assertPeriodSwitchSnaps(
+            from = "month" to History(BigDecimal.fromInt(-200), BigDecimal.fromInt(-300)),
+            to = "year" to History(BigDecimal.fromInt(-3000), BigDecimal.fromInt(-4000)),
+            key = "expense"
+        )
+
+    @Test
+    fun switchingYearToMonthShowsNewValueWithoutAnimation() =
+        assertPeriodSwitchSnaps(
+            from = "year" to History(BigDecimal.fromInt(-3000), BigDecimal.fromInt(-4000)),
+            to = "month" to History(BigDecimal.fromInt(-200), BigDecimal.fromInt(-300)),
+            key = "expense"
+        )
+
+    private fun assertPeriodSwitchSnaps(
+        from: Pair<String, History>,
+        to: Pair<String, History>,
+        key: String
+    ) = runComposeUiTest {
+        var period by mutableStateOf(from.first)
+        var shown = BigDecimal.ZERO
+        setContent {
+            val targets = rememberAnimatedTargets()
+            val history = if (period == from.first) from.second else to.second
+            val v by animateBigDecimal(history, key, targets, period)
+            shown = v
+        }
+        waitForIdle()
+        assertEquals(from.second.current.doubleValue(false), shown.doubleValue(false), 1e-3)
+
+        mainClock.autoAdvance = false
+        period = to.first
+        mainClock.advanceTimeByFrame()
+        mainClock.advanceTimeByFrame()
+        assertEquals(to.second.current.doubleValue(false), shown.doubleValue(false), 1e-3)
+    }
 }
