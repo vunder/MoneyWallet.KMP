@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.domain
 
 interface AppServices {
     fun launchEmail(receiver: String, subject: String = "", body: String = "")
+    fun launchEmailWithAttachment(receiver: String, subject: String, body: String, attachmentPath: String)
     fun openUrl(url: String)
     fun openImage(path: String)
     fun getApplicationLogs(): String

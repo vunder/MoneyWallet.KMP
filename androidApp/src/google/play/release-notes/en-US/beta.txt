@@ -9,3 +9,4 @@ Dashboard: Day chart (14 days, average)
 Dashboard: next 7 days, overdue on top
 Dashboard: budgets with days left and daily allowance
 Dynamics in categories: line chart view
+Restore errors show the exact cause and a Contact support button

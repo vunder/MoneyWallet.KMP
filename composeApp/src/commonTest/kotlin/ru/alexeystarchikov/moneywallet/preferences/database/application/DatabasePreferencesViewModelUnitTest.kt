@@ -1,24 +1,40 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
+import androidx.sqlite.SQLiteStatement
 import dev.mokkery.MockMode
+import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.throws
 import dev.mokkery.every
+import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
+import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.io.IOException
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemTemporaryDirectory
+import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
+import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
+import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -27,8 +43,12 @@ import kotlin.test.assertEquals
 @OptIn(ExperimentalCoroutinesApi::class)
 class DatabasePreferencesViewModelUnitTest {
     private lateinit var databasePrefsAccessorMock: DatabasePreferenceAccessor
+    private lateinit var authenticatorMock: AuthLayerWrapper
     private lateinit var fileManagerMock: FileManager
+    private lateinit var databaseMock: IMoneyWalletDatabase
     private lateinit var backgroundWorkerHelperMock: BackgroundWorkerHelper
+    private lateinit var backupJobMock: BackupBackgroundJob
+    private lateinit var appServicesMock: AppServices
 
     private lateinit var sut: DatabasePreferencesViewModel
 
@@ -37,32 +57,37 @@ class DatabasePreferencesViewModelUnitTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
 
         databasePrefsAccessorMock = mock(MockMode.autofill)
+        authenticatorMock = mock {
+            every { state } returns emptyFlow()
+        }
         fileManagerMock = mock()
-        val databaseMock = mock<IMoneyWalletDatabase>(MockMode.autofill) {
+        databaseMock = mock {
             every { accountRepo } returns AccountRepository(mock(MockMode.autofill))
         }
         backgroundWorkerHelperMock = mock(MockMode.autofill)
+        backupJobMock = mock()
+        appServicesMock = mock(MockMode.autofill)
 
         sut = DatabasePreferencesViewModel(
             dbPreferenceAccessor = databasePrefsAccessorMock,
             syncPreferenceAccessor = mock(),
             appPreferenceAccessor = mock(),
-            authenticator = mock(MockMode.autofill),
+            authenticator = authenticatorMock,
             database = databaseMock,
             workDb = mock {
                 every { workDao } returns mock(MockMode.autofill)
             },
-            platform = mock(),
-            backupJob = mock(),
+            platform = mock(MockMode.autofill),
+            backupJob = backupJobMock,
             fileManager = fileManagerMock,
             dbBuilderFactory = mock(),
-            appServices = mock(),
+            appServices = appServicesMock,
             backgroundWorkerHelper = backgroundWorkerHelperMock,
             customReportStorageProvider = mock(),
             preferencesToRestore = emptyList(),
             dashboardStorage = mock(),
             widgetHelper = mock(),
-            crashLogger = mock()
+            crashLogger = mock(MockMode.autofill)
         )
     }
 
@@ -103,6 +128,40 @@ class DatabasePreferencesViewModelUnitTest {
         }
 
     @Test
+    fun `restore failure is classified with its cause`() = runTest {
+        val failure = IOException("write failed: ENOSPC (No space left on device)")
+        every { fileManagerMock.getFileSize(any()) } returns 10
+        every { fileManagerMock.getDatabasePath(any()) } throws failure
+
+        var result: Boolean? = null
+        sut.restoreDatabase("temp.sqlite") { result = it }.join()
+
+        assertEquals(false, result)
+        assertEquals(DatabaseHelper.Error.InsufficientStorage, sut.dbRestoreError.value.error)
+        assertEquals(failure, sut.dbRestoreError.value.cause)
+    }
+
+    @Test
+    fun `contactSupport opens support email draft with diagnostics`() = runTest {
+        every { fileManagerMock.getFileSize(any()) } returns 10
+        every { fileManagerMock.getDatabasePath(any()) } throws IOException("Permission denied")
+        every { fileManagerMock.getCachePath(any(), any()) } returns
+                Path(SystemTemporaryDirectory, "restore-diagnostics-test.txt")
+        sut.restoreDatabase("temp.sqlite") {}.join()
+
+        sut.contactSupport().join()
+
+        verify {
+            appServicesMock.launchEmailWithAttachment(
+                "support@money-wallet.net",
+                "Database restore error — ${BuildKonfig.VERSION_NAME}",
+                any(),
+                any()
+            )
+        }
+    }
+
+    @Test
     fun `databaseFileSize should get file for database and its size`() {
         val path = Path("foo")
         every { fileManagerMock.getDatabasePath(any()) } returns path
@@ -115,5 +174,72 @@ class DatabasePreferencesViewModelUnitTest {
             fileManagerMock.getDatabasePath("moneywallet.sqlite")
             fileManagerMock.getFileSize("foo")
         }
+    }
+
+    @Test
+    fun `shrinkDatabase should call VACUUM over the db`() = runTest {
+        val statementMock = mock<SQLiteStatement> {
+            every { step() } returns true
+        }
+        everySuspend {
+            databaseMock.statement(
+                "VACUUM",
+                any()
+            )
+        } calls { (_: String, block: SQLiteStatement.() -> Unit) -> block(statementMock) }
+
+        sut.shrinkDatabase()
+
+        verifySuspend { databaseMock.statement("VACUUM", any()) }
+        verify(VerifyMode.exactly(1)) { statementMock.step() }
+    }
+
+    @Test
+    fun `setResetSettings sshould call setResetDatabaseSettings`() = runTest {
+        sut.setResetSettings("123").join()
+
+        verifySuspend { databasePrefsAccessorMock.setResetDatabaseSettings("123") }
+    }
+
+    @Test
+    fun `launchDatabaseBackup should cancel and then launche once`() = runTest {
+        every { authenticatorMock.authHeader } returns "aabbcc"
+        every { backupJobMock.cancelAllSingle() } returns Unit
+        every { backupJobMock.launchOnce(any()) } returns Unit
+
+        sut.launchDatabaseBackup()
+
+        verify {
+            backupJobMock.cancelAllSingle()
+            backupJobMock.launchOnce("aabbcc")
+        }
+    }
+
+    @Test
+    fun `setAutoBackup should launch periodical when enabling`() = runTest {
+        everySuspend { databasePrefsAccessorMock.setAutoBackup(any()) } returns Unit
+        every { backupJobMock.launchPeriodically(any()) } returns Unit
+        every { backupJobMock.cancelPeriodically() } returns Unit
+        every { databasePrefsAccessorMock.autoBackupPeriodFlow } returns flowOf(DaysEnum.`7days`)
+
+        sut.setAutoBackup(true).join()
+
+        verifySuspend { databasePrefsAccessorMock.setAutoBackup(true) }
+        verify { backupJobMock.launchPeriodically(DaysEnum.`7days`.days) }
+        verify(VerifyMode.not) { backupJobMock.cancelPeriodically() }
+    }
+
+    @Test
+    fun `setAutoBackup should cancel periodical when disabling`() = runTest {
+        everySuspend { databasePrefsAccessorMock.setAutoBackup(any()) } returns Unit
+        every { backupJobMock.launchPeriodically(any()) } returns Unit
+        every { backupJobMock.cancelPeriodically() } returns Unit
+        every { databasePrefsAccessorMock.autoBackupPeriodFlow } returns flowOf(DaysEnum.`7days`)
+
+        sut.setAutoBackup(false).join()
+
+        verifySuspend { databasePrefsAccessorMock.setAutoBackup(false) }
+        verify(VerifyMode.not) { backupJobMock.launchPeriodically(any()) }
+        verify { backupJobMock.cancelPeriodically() }
     }
 }

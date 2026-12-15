@@ -56,7 +56,6 @@ import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeN
 import ru.alexeystarchikov.moneywallet.services.notifications.models.TransactionNotificationPair
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.io.encoding.Base64
-import kotlin.math.abs
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -249,29 +248,29 @@ class AccountEditViewModel(
 
     private fun currentTiers() = InterestTiers.fromAdditionalInfo(_additionalInfo.value).tiers
 
-    private fun setTiers(tiers: List<InterestTier>) =
-        edit("additional_info", InterestTiers(tiers).writeToAdditionalInfo(_additionalInfo.value))
+    private suspend fun setTiers(tiers: List<InterestTier>) =
+        edit("additional_info", InterestTiers(tiers).writeToAdditionalInfo(_additionalInfo.first()))
 
-    fun setInterestTierRate(index: Int, rate: Double) {
-        if (rate < 0) return
+    fun setInterestTierRate(index: Int, rate: Double) = viewModelScope.launch {
+        if (rate < 0) return@launch
         val tiers = currentTiers()
         if (index in tiers.indices) setTiers(tiers.toMutableList().also { it[index] = it[index].copy(rate = rate) })
     }
 
     /** Only the first tier starts at 0; other lower bounds must be positive and unique */
-    fun setInterestTierFrom(index: Int, from: Double) {
+    fun setInterestTierFrom(index: Int, from: Double) = viewModelScope.launch {
         val tiers = currentTiers()
-        if (index !in tiers.indices || index == 0 || from <= 0 || tiers.any { it.from == from }) return
+        if (index !in tiers.indices || index == 0 || from <= 0 || tiers.any { it.from == from }) return@launch
         setTiers(tiers.toMutableList().also { it[index] = it[index].copy(from = from) })
     }
 
-    fun addInterestTier() {
+    fun addInterestTier() = viewModelScope.launch {
         val tiers = currentTiers()
         val last = tiers.last()
         setTiers(tiers + InterestTier(last.from + NEW_TIER_STEP, last.rate))
     }
 
-    fun removeInterestTier(index: Int) {
+    fun removeInterestTier(index: Int) = viewModelScope.launch {
         val tiers = currentTiers()
         if (index in tiers.indices && index > 0) setTiers(tiers.filterIndexed { i, _ -> i != index })
     }
