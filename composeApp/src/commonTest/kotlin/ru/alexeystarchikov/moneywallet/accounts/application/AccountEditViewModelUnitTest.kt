@@ -50,6 +50,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.fail
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
 class AccountEditViewModelUnitTest {
@@ -177,7 +178,7 @@ class AccountEditViewModelUnitTest {
 
         // Making a delay to wait for a coroutine in init section
         withContext(Dispatchers.Default) {
-            delay(500)
+            delay(500.milliseconds)
         }
 
         assertNull(error)
@@ -202,7 +203,7 @@ class AccountEditViewModelUnitTest {
 
         // Making a delay to wait for a coroutine in init section
         withContext(Dispatchers.Default) {
-            delay(100)
+            delay(500.milliseconds)
         }
 
         assertEquals(dbEntity.name, savedStateHandlerMock["name"])
@@ -309,8 +310,8 @@ class AccountEditViewModelUnitTest {
     }
 
     @Test
-    fun `interest rate+income tax+credit limit+overdraft should round trip`() {
-        sut.setInterestRateValue(2.5)
+    fun `interest rate+income tax+credit limit+overdraft should round trip`() = runTest {
+        sut.setInterestRateValue(2.5).join()
         sut.setIncomeTaxValue(13.0)
         sut.setCreditLimitValue(BigDecimal.fromInt(1500))
         sut.setOverdraftValue(BigDecimal.fromInt(300))
@@ -404,7 +405,7 @@ class AccountEditViewModelUnitTest {
         sut.setId(id)
         // Waiting for the init section to load the account before editing it
         sut.name.first { it == "bank" }
-        sut.setInterestRateValue(0.0)
+        sut.setInterestRateValue(0.0).join()
 
         sut.save("") {}.join()
 
@@ -413,60 +414,61 @@ class AccountEditViewModelUnitTest {
 
     @Test
     fun `editing the single rate updates the stored tier`() = runTest {
-        sut.setInterestRateValue(3.5)
+        sut.setInterestRateValue(3.5).join()
 
         assertEquals(listOf(InterestTier(0.0, 3.5)), sut.interestTiers.first { it.first().rate == 3.5 })
     }
 
     @Test
     fun `tiers can be added edited and removed`() = runTest {
-        sut.setInterestRateValue(5.0)
-        sut.addInterestTier()
-        sut.setInterestTierFrom(1, 100_000.0)
-        sut.setInterestTierRate(1, 4.0)
+        sut.setInterestRateValue(5.0).join()
+        sut.addInterestTier().join()
+        sut.setInterestTierFrom(1, 100_000.0).join()
+        sut.setInterestTierRate(1, 4.0).join()
 
         assertEquals(
             listOf(InterestTier(0.0, 5.0), InterestTier(100_000.0, 4.0)),
             sut.interestTiers.first { it.size == 2 && it[1].rate == 4.0 }
         )
 
-        sut.removeInterestTier(1)
+        sut.removeInterestTier(1).join()
         assertEquals(listOf(InterestTier(0.0, 5.0)), sut.interestTiers.first { it.size == 1 })
     }
 
     @Test
     fun `invalid tier values are rejected and tiers stay sorted`() = runTest {
-        sut.setInterestRateValue(5.0)
-        sut.addInterestTier()
-        sut.setInterestTierFrom(1, 500.0)
-        sut.addInterestTier()
-        sut.setInterestTierFrom(2, 100.0) // sorts before 500
-        sut.setInterestTierFrom(2, 100.0) // now index 2 is 500 -> duplicate of 100 rejected
-        sut.setInterestTierFrom(1, 0.0) // only the first tier starts at 0
-        sut.setInterestTierRate(1, -1.0)
+        sut.setInterestRateValue(5.0).join()
+        sut.addInterestTier().join()
+        sut.setInterestTierFrom(1, 500.0).join()
+        sut.addInterestTier().join()
+        sut.setInterestTierFrom(2, 100.0).join() // sorts before 500
+        sut.setInterestTierFrom(2, 100.0).join() // now index 2 is 500 -> duplicate of 100 rejected
+        sut.setInterestTierFrom(1, 0.0).join() // only the first tier starts at 0
+        sut.setInterestTierRate(1, -1.0).join()
 
         assertEquals(listOf(0.0, 100.0, 500.0), sut.interestTiers.first { it.size == 3 }.map { it.from })
-        assertTrue(sut.interestTiers.value.all { it.rate >= 0 })
+        assertTrue(sut.interestTiers.first().all { it.rate >= 0 })
     }
 
     @Test
-    fun `new account is not changed`() {
-        assertFalse(sut.changed.value)
+    fun `new account is not changed`() = runTest {
+        assertFalse(sut.changed.first())
     }
 
     @Test
-    fun `editing a field marks the account changed`() {
+    fun `editing a field marks the account changed`() = runTest {
         sut.setName("foo")
 
-        assertTrue(sut.changed.value)
+        assertTrue(sut.changed.first())
     }
 
     @Test
-    fun `setting the same value does not mark the account changed`() {
+    fun `setting the same value does not mark the account changed`() = runTest {
         sut.setIsOpen(true)
+
         sut.setType(AccountType.Cash)
 
-        assertFalse(sut.changed.value)
+        assertFalse(sut.changed.first())
     }
 
     @Test

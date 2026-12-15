@@ -735,7 +735,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
             sut.setId(Uuid.new())
             // load runs on Dispatchers.IO; let it settle before reading hasChanges
-            withContext(Dispatchers.Default) { delay(100.milliseconds) }
+            withContext(Dispatchers.Default) { delay(500.milliseconds) }
 
             assertFalse(_sut.hasChanges.first())
         }

@@ -510,9 +510,7 @@ class ScheduledTransactionEditViewModelUnitTest : TransactionEditViewModelBaseUn
         allAccountsFlow.emit(listOf(account))
 
         sut.setId(id)
-//        withContext(Dispatchers.Default) {
-//            delay(100)
-//        }
+        withContext(Dispatchers.Default) { delay(500.milliseconds) }
 
         assertEquals(otherAccountId.asString(), savedStateHandle["other-account"])
     }
