@@ -401,7 +401,7 @@ class ScheduledTransactionEditViewModel(
 
     private suspend fun saveScheduledSplits(transactionId: Uuid) {
         val dao = database.scheduledTransactionDao
-        for (split in _splits.value) {
+        for (split in _splits.first()) {
             val entity = when (split.state) {
                 SplitState.Add -> {
                     ScheduledSplit(
@@ -515,10 +515,10 @@ class ScheduledTransactionEditViewModel(
     init {
         viewModelScope.launch {
             combine(
-                _id_typed.filter { it is Id.ScheduledTransactionId },
+                _id_typed.filterIsInstance<Id.ScheduledTransactionId>(),
                 _duplicate
             ) { id, duplicate ->
-                Pair((id as Id.ScheduledTransactionId).value, duplicate)
+                Pair(id.value, duplicate)
             }.collect { (id, duplicate) ->
                 val transaction = if (id.isNotEmpty())
                     database.scheduledTransactionDao.get(id)
