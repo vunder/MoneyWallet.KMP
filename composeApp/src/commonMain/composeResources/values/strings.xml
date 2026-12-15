@@ -335,6 +335,11 @@ Are you sure to restore this backup?</string>
     <string name="prefs_restore_restore_error_database_helper">Database helper error</string>
     <string name="prefs_restore_restore_error_database_query">Database query error</string>
     <string name="prefs_restore_restore_error_unknown">Unknown error (%1$s)</string>
+    <string name="prefs_restore_restore_error_corrupted">Backup file is corrupted or damaged</string>
+    <string name="prefs_restore_restore_error_no_access">No access to the backup file or app storage</string>
+    <string name="prefs_restore_restore_error_insufficient_storage">Not enough free storage space on the device</string>
+    <string name="prefs_restore_restore_error_decryption_failed">Backup file cannot be read or decrypted</string>
+    <string name="prefs_restore_contact_support">Contact support</string>
     <string name="prefs_database_import_export">Import or Export data</string>
     <string name="prefs_database_import_from_csv_title">Import from CSV / Excel</string>
     <string name="prefs_database_import_from_csv_summary">Import financial data from CSV or Excel (.xlsx) file</string>

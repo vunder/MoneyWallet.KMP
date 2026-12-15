@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.room3.RoomRawQuery
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
-import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -26,7 +26,16 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
+import kotlinx.io.buffered
 import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.writeString
+import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
+import ru.alexeystarchikov.moneywallet.getCurrentStore
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.RestoreDiagnostics
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.RestoreFailureClassifier
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.RestoreSupportEmail
+import kotlin.time.Clock
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
@@ -73,7 +82,12 @@ class DatabasePreferencesViewModel(
     private val widgetHelper: WidgetHelper,
     private val crashLogger: CrashLogger
 ) : ViewModel() {
-    data class RestoreError(val error: DatabaseHelper.Error, val message: String = "") {
+    data class RestoreError(
+        val error: DatabaseHelper.Error,
+        val message: String = "",
+        val cause: Throwable? = null,
+        val backupSizeBytes: Long = 0,
+    ) {
         companion object {
             val NoError: RestoreError = RestoreError(DatabaseHelper.Error.NoError, "")
         }
@@ -164,29 +178,97 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
-    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
-        val errorHandler = CoroutineExceptionHandler { _, err ->
-            crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
-            dbRestoreError.update {
-                RestoreError(
-                    DatabaseHelper.Error.Exception,
-                    err.message ?: ""
-                )
-            }
-            onResult(false)
-        }
-        return viewModelScope.launch(Dispatchers.IO + errorHandler) {
-            val databaseFullPath = fileManager.getDatabasePath(path)
-            val error = DatabaseHelper.checkDatabase(
-                databaseFullPath,
-                { dbBuilderFactory.create(path) },
-                crashLogger
+    /** Reports a failure that happened while preparing (copying/decrypting) the backup file. */
+    fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long = 0) {
+        crashLogger.logError(err, "restoreDatabase preparation error")
+        dbRestoreError.update {
+            RestoreError(
+                RestoreFailureClassifier.classify(err, DatabaseHelper.Error.DecryptionFailed),
+                err.message ?: "",
+                err,
+                backupSizeBytes
             )
-            if (error == DatabaseHelper.Error.NoError) {
-                doDatabaseRestore(path)
+        }
+    }
+
+    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
+        var backupSize = 0L
+        return viewModelScope.launch(Dispatchers.IO) {
+            try {
+                checkAndRestore(path, onResult) { backupSize = it }
+            } catch (err: CancellationException) {
+                throw err
+            } catch (err: Throwable) {
+                crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
+                dbRestoreError.update {
+                    RestoreError(
+                        RestoreFailureClassifier.classify(err),
+                        err.message ?: "",
+                        err,
+                        backupSize
+                    )
+                }
+                onResult(false)
             }
-            dbRestoreError.update { RestoreError(error) }
-            onResult(error == DatabaseHelper.Error.NoError)
+        }
+    }
+
+    private suspend fun checkAndRestore(
+        path: String,
+        onResult: (Boolean) -> Unit,
+        onBackupSize: (Long) -> Unit
+    ) {
+        val databaseFullPath = fileManager.getDatabasePath(path)
+        val backupSize = runCatching { fileManager.getFileSize(databaseFullPath.toString()) }
+            .getOrDefault(0L)
+        onBackupSize(backupSize)
+        var checkException: Throwable? = null
+        val checkError = DatabaseHelper.checkDatabase(
+            databaseFullPath,
+            { dbBuilderFactory.create(path) },
+            crashLogger,
+            onException = { checkException = it }
+        )
+        val error = checkException
+            ?.let { RestoreFailureClassifier.classify(it, checkError) }
+            ?: checkError
+        if (error == DatabaseHelper.Error.NoError) {
+            doDatabaseRestore(path)
+        }
+        dbRestoreError.update {
+            RestoreError(error, checkException?.message ?: "", checkException, backupSize)
+        }
+        onResult(error == DatabaseHelper.Error.NoError)
+    }
+
+    /** Opens an editable support email draft describing the last restore error. */
+    fun contactSupport() = viewModelScope.launch(Dispatchers.IO) {
+        val restoreError = dbRestoreError.value
+        val email = RestoreSupportEmail.compose(
+            RestoreDiagnostics(
+                error = restoreError.error,
+                cause = restoreError.cause,
+                appVersion = BuildKonfig.VERSION_NAME,
+                appVersionCode = BuildKonfig.VERSION_CODE.toString(),
+                os = "${platform.name} ${platform.platform}",
+                device = platform.deviceName,
+                store = getCurrentStore(),
+                appDbSchemaVersion = DB_VERSION,
+                backupSizeBytes = restoreError.backupSizeBytes,
+                backupSource = "local file",
+                timestamp = Clock.System.now().toString(),
+            )
+        )
+        val attachment = email.attachmentText
+        if (attachment == null) {
+            appServices.launchEmail(email.receiver, email.subject, email.body)
+        } else {
+            val attachmentPath =
+                fileManager.getCachePath(RestoreSupportEmail.ATTACHMENT_FILE_NAME, true)
+            SystemFileSystem.sink(attachmentPath).buffered().use { it.writeString(attachment) }
+            appServices.launchEmailWithAttachment(
+                email.receiver, email.subject, email.body, attachmentPath.toString()
+            )
         }
     }
 

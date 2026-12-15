@@ -37,6 +37,21 @@ class JVMAppServices(
         }
     }
 
+    override fun launchEmailWithAttachment(
+        receiver: String,
+        subject: String,
+        body: String,
+        attachmentPath: String
+    ) {
+        // mailto cannot carry attachments: open the draft and reveal the diagnostics file to attach manually
+        launchEmail(receiver, subject, "$body\nPlease attach the diagnostics file from the opened folder.\n")
+        try {
+            File(attachmentPath).parentFile?.let { Desktop.getDesktop().open(it) }
+        } catch (e: Exception) {
+            crashLogger.logError(e, "launchEmailWithAttachment: cannot open folder")
+        }
+    }
+
     override fun openUrl(url: String) {
         Desktop.getDesktop().browse(URI(url))
     }

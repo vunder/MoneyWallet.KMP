@@ -23,6 +23,11 @@ import kotlinx.io.readByteArray
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_cloud_download_24
 import moneywallet.composeapp.generated.resources.dialog_ok
+import moneywallet.composeapp.generated.resources.prefs_restore_contact_support
+import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_corrupted
+import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_decryption_failed
+import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_insufficient_storage
+import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_no_access
 import moneywallet.composeapp.generated.resources.prefs_database_section_restoring
 import moneywallet.composeapp.generated.resources.prefs_restore
 import moneywallet.composeapp.generated.resources.prefs_restore_description
@@ -64,19 +69,26 @@ fun DatabaseRestorePreferencesContent() {
             mode = FileKitMode.Single
         ) { pickedFile ->
             if (pickedFile != null) {
-                pickedFile.source().buffered().use { rawSource ->
-                    val header = rawSource.peek().use { x -> x.readByteArray(15) }
-                    if (header.isNotEmpty()) {
-                        val outputPath = fileManager.getDatabasePath("temp.sqlite")
-                        SystemFileSystem.sink(outputPath).buffered().use { sink ->
-                            decode(header, rawSource, sink)
-                            sink.flush()
+                val prepared = try {
+                    pickedFile.source().buffered().use { rawSource ->
+                        val header = rawSource.peek().use { x -> x.readByteArray(15) }
+                        if (header.isNotEmpty()) {
+                            val outputPath = fileManager.getDatabasePath("temp.sqlite")
+                            SystemFileSystem.sink(outputPath).buffered().use { sink ->
+                                decode(header, rawSource, sink)
+                                sink.flush()
+                            }
+                        } else {
+                            emptyFileError = true
                         }
-                    } else {
-                        emptyFileError = true
                     }
+                    true
+                } catch (e: Exception) {
+                    viewModel.reportRestorePreparationFailure(e)
+                    restoreError = true
+                    false
                 }
-                if (!emptyFileError) {
+                if (prepared && !emptyFileError) {
                     viewModel.restoreDatabase("temp.sqlite") {
                         if (!it) {
                             // Removing temp file and all its leftovers
@@ -99,7 +111,11 @@ fun DatabaseRestorePreferencesContent() {
         if (restoreError) {
             val error by viewModel.dbRestoreError.collectAsState()
 
-            RestoreErrorDialogComponent(error) { restoreError = false }
+            RestoreErrorDialogComponent(
+                error = error,
+                onContactSupport = { viewModel.contactSupport() },
+                onDismiss = { restoreError = false }
+            )
         }
         RestoreComponent(
             onClick = { launcher.launch() }
@@ -152,7 +168,11 @@ fun EmptyFileDialogComponent(onDismiss: () -> Unit) {
 }
 
 @Composable
-fun RestoreErrorDialogComponent(error: DatabasePreferencesViewModel.RestoreError, onDismiss: () -> Unit) {
+fun RestoreErrorDialogComponent(
+    error: DatabasePreferencesViewModel.RestoreError,
+    onContactSupport: () -> Unit,
+    onDismiss: () -> Unit
+) {
     val errorDetails = stringResource(
         when (error.error) {
             DatabaseHelper.Error.IncompatibleVersion -> Res.string.prefs_restore_restore_error_incompatible
@@ -161,6 +181,10 @@ fun RestoreErrorDialogComponent(error: DatabasePreferencesViewModel.RestoreError
             DatabaseHelper.Error.DatabaseCreate -> Res.string.prefs_restore_restore_error_database_create
             DatabaseHelper.Error.DatabaseHelper -> Res.string.prefs_restore_restore_error_database_helper
             DatabaseHelper.Error.DatabaseQuery -> Res.string.prefs_restore_restore_error_database_query
+            DatabaseHelper.Error.Corrupted -> Res.string.prefs_restore_restore_error_corrupted
+            DatabaseHelper.Error.NoAccess -> Res.string.prefs_restore_restore_error_no_access
+            DatabaseHelper.Error.InsufficientStorage -> Res.string.prefs_restore_restore_error_insufficient_storage
+            DatabaseHelper.Error.DecryptionFailed -> Res.string.prefs_restore_restore_error_decryption_failed
             else -> Res.string.prefs_restore_restore_error_unknown
         },
         error.message
@@ -179,6 +203,11 @@ fun RestoreErrorDialogComponent(error: DatabasePreferencesViewModel.RestoreError
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(text = stringResource(Res.string.dialog_ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onContactSupport) {
+                Text(text = stringResource(Res.string.prefs_restore_contact_support))
             }
         }
     )

@@ -2,7 +2,9 @@ package ru.alexeystarchikov.moneywallet.application
 
 import me.kosert.flowbus.GlobalBus
 import platform.Foundation.NSDictionary
+import platform.Foundation.NSData
 import platform.Foundation.NSURL
+import platform.Foundation.dataWithContentsOfFile
 import platform.Foundation.dictionary
 import platform.MessageUI.MFMailComposeViewController
 import platform.UIKit.UIApplication
@@ -12,12 +14,27 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ToastMessageEvent
 
 class IOSAppServices : AppServices {
-    override fun launchEmail(receiver: String, subject: String, body: String) {
+    override fun launchEmail(receiver: String, subject: String, body: String) =
+        composeEmail(receiver, subject, body, null)
+
+    override fun launchEmailWithAttachment(
+        receiver: String,
+        subject: String,
+        body: String,
+        attachmentPath: String
+    ) = composeEmail(receiver, subject, body, attachmentPath)
+
+    private fun composeEmail(receiver: String, subject: String, body: String, attachmentPath: String?) {
         if (MFMailComposeViewController.canSendMail()) {
             val mf = MFMailComposeViewController()
             mf.setSubject(subject)
             mf.setMessageBody(body, false)
             mf.setToRecipients(listOf(receiver))
+            attachmentPath?.let { path ->
+                NSData.dataWithContentsOfFile(path)?.let { data ->
+                    mf.addAttachmentData(data, "text/plain", path.substringAfterLast('/'))
+                }
+            }
             try {
                 UIApplication.sharedApplication.keyWindow?.rootViewController?.presentViewController(
                     mf, animated = true, completion = null
@@ -60,7 +77,6 @@ class IOSAppServices : AppServices {
     }
 
     override val hasDynamicColors: Boolean = false
-
     override fun restartApp() {
         restartIOSApplicationFunction()
     }
