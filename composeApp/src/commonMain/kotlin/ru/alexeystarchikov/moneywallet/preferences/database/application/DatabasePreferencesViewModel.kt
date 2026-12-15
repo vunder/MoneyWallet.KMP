@@ -263,7 +263,8 @@ class DatabasePreferencesViewModel(
         if (attachment == null) {
             appServices.launchEmail(email.receiver, email.subject, email.body)
         } else {
-            val attachmentPath = fileManager.getCachePath(RestoreSupportEmail.ATTACHMENT_FILE_NAME, true)
+            val attachmentPath =
+                fileManager.getCachePath(RestoreSupportEmail.ATTACHMENT_FILE_NAME, true)
             SystemFileSystem.sink(attachmentPath).buffered().use { it.writeString(attachment) }
             appServices.launchEmailWithAttachment(
                 email.receiver, email.subject, email.body, attachmentPath.toString()
@@ -315,6 +316,7 @@ class DatabasePreferencesViewModel(
     fun setResetSettings(value: String?) = viewModelScope.launch(Dispatchers.IO) {
         dbPreferenceAccessor.setResetDatabaseSettings(value)
     }
+
     val resetSettings = dbPreferenceAccessor.resetDatabaseSettingsFlow
 
     fun resetDatabase(helper: DatabaseResetHelper) =
