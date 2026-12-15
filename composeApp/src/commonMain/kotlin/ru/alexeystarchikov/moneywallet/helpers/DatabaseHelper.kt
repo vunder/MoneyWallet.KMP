@@ -29,6 +29,10 @@ object DatabaseHelper {
         DatabaseCreate,
         DatabaseHelper,
         DatabaseQuery,
+        Corrupted,
+        NoAccess,
+        InsufficientStorage,
+        DecryptionFailed,
         Exception;
 
         fun hasNoError() = this == NoError
@@ -37,7 +41,8 @@ object DatabaseHelper {
     suspend fun checkDatabase(
         databaseFileFullPath: Path,
         databaseBuilderFactory: () -> RoomDatabase.Builder<MoneyWalletDatabaseInternal>,
-        crashLogger: CrashLogger
+        crashLogger: CrashLogger,
+        onException: (Throwable) -> Unit = {}
     ): Error {
         SystemFileSystem.source(databaseFileFullPath).use {
             val header = it.buffered().readString(15)
@@ -111,6 +116,7 @@ object DatabaseHelper {
                 db.close()
                 error = Error.NoError
             } catch (exception: Exception) {
+                onException(exception)
                 crashLogger.logError(
                     exception,
                     "DatabaseHelper.checkDatabase",

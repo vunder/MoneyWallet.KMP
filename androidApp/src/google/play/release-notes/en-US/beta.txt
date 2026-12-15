@@ -6,3 +6,4 @@ Receivers report category filter counts split parts
 Warning on last payment of a recurring series
 Deposit interest rate can have multiple tiers by balance
 Dynamics in categories: line chart view
+Restore errors show the exact cause and a Contact support button

@@ -2,6 +2,7 @@ package ru.alexeystarchikov.moneywallet.preferences.database.application
 
 import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
+import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.matcher.any
 import dev.mokkery.mock
@@ -13,7 +14,13 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.io.IOException
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemTemporaryDirectory
+import ru.alexeystarchikov.moneywallet.BuildKonfig
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.domain.AppServices
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
@@ -29,6 +36,7 @@ class DatabasePreferencesViewModelUnitTest {
     private lateinit var databasePrefsAccessorMock: DatabasePreferenceAccessor
     private lateinit var fileManagerMock: FileManager
     private lateinit var backgroundWorkerHelperMock: BackgroundWorkerHelper
+    private lateinit var appServicesMock: AppServices
 
     private lateinit var sut: DatabasePreferencesViewModel
 
@@ -42,6 +50,7 @@ class DatabasePreferencesViewModelUnitTest {
             every { accountRepo } returns AccountRepository(mock(MockMode.autofill))
         }
         backgroundWorkerHelperMock = mock(MockMode.autofill)
+        appServicesMock = mock(MockMode.autofill)
 
         sut = DatabasePreferencesViewModel(
             dbPreferenceAccessor = databasePrefsAccessorMock,
@@ -52,17 +61,17 @@ class DatabasePreferencesViewModelUnitTest {
             workDb = mock {
                 every { workDao } returns mock(MockMode.autofill)
             },
-            platform = mock(),
+            platform = mock<Platform>(MockMode.autofill),
             backupJob = mock(),
             fileManager = fileManagerMock,
             dbBuilderFactory = mock(),
-            appServices = mock(),
+            appServices = appServicesMock,
             backgroundWorkerHelper = backgroundWorkerHelperMock,
             customReportStorageProvider = mock(),
             preferencesToRestore = emptyList(),
             dashboardStorage = mock(),
             widgetHelper = mock(),
-            crashLogger = mock()
+            crashLogger = mock(MockMode.autofill)
         )
     }
 
@@ -101,6 +110,40 @@ class DatabasePreferencesViewModelUnitTest {
 
             verifySuspend { backgroundWorkerHelperMock.cancelDatabaseMaintenancePeriodically() }
         }
+
+    @Test
+    fun `restore failure is classified with its cause`() = runTest {
+        val failure = IOException("write failed: ENOSPC (No space left on device)")
+        every { fileManagerMock.getFileSize(any()) } returns 10
+        every { fileManagerMock.getDatabasePath(any()) } throws failure
+
+        var result: Boolean? = null
+        sut.restoreDatabase("temp.sqlite") { result = it }.join()
+
+        assertEquals(false, result)
+        assertEquals(DatabaseHelper.Error.InsufficientStorage, sut.dbRestoreError.value.error)
+        assertEquals(failure, sut.dbRestoreError.value.cause)
+    }
+
+    @Test
+    fun `contactSupport opens support email draft with diagnostics`() = runTest {
+        every { fileManagerMock.getFileSize(any()) } returns 10
+        every { fileManagerMock.getDatabasePath(any()) } throws IOException("Permission denied")
+        every { fileManagerMock.getCachePath(any(), any()) } returns
+                Path(SystemTemporaryDirectory, "restore-diagnostics-test.txt")
+        sut.restoreDatabase("temp.sqlite") {}.join()
+
+        sut.contactSupport().join()
+
+        verify {
+            appServicesMock.launchEmailWithAttachment(
+                "support@money-wallet.net",
+                "Database restore error — ${BuildKonfig.VERSION_NAME}",
+                any(),
+                any()
+            )
+        }
+    }
 
     @Test
     fun `databaseFileSize should get file for database and its size`() {

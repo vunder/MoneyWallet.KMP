@@ -33,6 +33,31 @@ class AndroidAppServices(private val context: Context) : AppServices {
         })
     }
 
+    override fun launchEmailWithAttachment(
+        receiver: String,
+        subject: String,
+        body: String,
+        attachmentPath: String
+    ) {
+        val uri = FileProvider.getUriForFile(
+            context,
+            "${BuildKonfig.APPLICATION_ID}.fileProvider",
+            File(attachmentPath)
+        )
+        val emailIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_EMAIL, arrayOf(receiver))
+            putExtra(Intent.EXTRA_SUBJECT, subject)
+            putExtra(Intent.EXTRA_TEXT, body)
+            putExtra(Intent.EXTRA_STREAM, uri)
+            selector = Intent(Intent.ACTION_SENDTO).apply { data = "mailto:".toUri() }
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(emailIntent, "Send email...").apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        })
+    }
+
     override fun openUrl(url: String) {
         val browserIntent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

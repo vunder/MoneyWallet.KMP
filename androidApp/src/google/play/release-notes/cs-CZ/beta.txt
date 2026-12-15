@@ -6,3 +6,4 @@ Přehled příjemců s filtrem kategorií počítá části rozdělených transa
 Upozornění na poslední platbu série
 Úroková sazba vkladu může mít více pásem podle výše zůstatku
 Dynamika v kategoriích: čárový graf
+Chyby obnovy ukazují příčinu a tlačítko pro kontakt s podporou
