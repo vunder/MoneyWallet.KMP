@@ -188,7 +188,7 @@ fun RestoreErrorDialogComponent(
             else -> Res.string.prefs_restore_restore_error_unknown
         },
         error.message
-    )
+    ).trimEnd()
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(text = stringResource(Res.string.prefs_database_section_restoring)) },

@@ -222,16 +222,15 @@ class DatabasePreferencesViewModel(
         val backupSize = runCatching { fileManager.getFileSize(databaseFullPath.toString()) }
             .getOrDefault(0L)
         onBackupSize(backupSize)
-        var checkException: Throwable? = null
-        val checkError = DatabaseHelper.checkDatabase(
+        val check = DatabaseHelper.checkDatabase(
             databaseFullPath,
             { dbBuilderFactory.create(path) },
-            crashLogger,
-            onException = { checkException = it }
+            crashLogger
         )
+        val checkException = check.exception
         val error = checkException
-            ?.let { RestoreFailureClassifier.classify(it, checkError) }
-            ?: checkError
+            ?.let { RestoreFailureClassifier.classify(it, check.error) }
+            ?: check.error
         if (error == DatabaseHelper.Error.NoError) {
             doDatabaseRestore(path)
         }
@@ -477,7 +476,6 @@ class DatabasePreferencesViewModel(
 
     fun runMaintenancePeriodically() =
         backgroundWorkerHelper.runDatabaseMaintenancePeriodically()
-
     fun cancelMaintenancePeriodically() =
         backgroundWorkerHelper.cancelDatabaseMaintenancePeriodically()
 }

@@ -322,15 +322,15 @@
     <string name="prefs_restore_restore_error_incompatible">Восстанавливаемый архив базы данных несовместим с текущей версией приложения. Версия базы данных больше, чем версия приложения\n
 Вы уверены, что хотите восстановить этот архив базы данных?</string>
     <string name="prefs_restore_restore_error_not_sqlite">Выбранный файл непригоден для восстановления данных</string>
-    <string name="prefs_restore_restore_error_run_migration">Ошибка выполнения миграции</string>
-    <string name="prefs_restore_restore_error_database_create">Ошибка создания базы</string>
-    <string name="prefs_restore_restore_error_database_helper">Ошибка базы</string>
-    <string name="prefs_restore_restore_error_database_query">Ошибка выполнения запроса к базе</string>
+    <string name="prefs_restore_restore_error_run_migration">Ошибка выполнения миграции\n%1$s</string>
+    <string name="prefs_restore_restore_error_database_create">Ошибка создания базы\n%1$s</string>
+    <string name="prefs_restore_restore_error_database_helper">Ошибка базы\n%1$s</string>
+    <string name="prefs_restore_restore_error_database_query">Ошибка выполнения запроса к базе\n%1$s</string>
     <string name="prefs_restore_restore_error_unknown">Неизвестная ошибка (%1$s)</string>
-    <string name="prefs_restore_restore_error_corrupted">Файл резервной копии повреждён</string>
-    <string name="prefs_restore_restore_error_no_access">Нет доступа к файлу резервной копии или хранилищу приложения</string>
-    <string name="prefs_restore_restore_error_insufficient_storage">Недостаточно свободного места на устройстве</string>
-    <string name="prefs_restore_restore_error_decryption_failed">Не удалось прочитать или расшифровать файл резервной копии</string>
+    <string name="prefs_restore_restore_error_corrupted">Файл резервной копии повреждён\n%1$s</string>
+    <string name="prefs_restore_restore_error_no_access">Нет доступа к файлу резервной копии или хранилищу приложения\n%1$s</string>
+    <string name="prefs_restore_restore_error_insufficient_storage">Недостаточно свободного места на устройстве\n%1$s</string>
+    <string name="prefs_restore_restore_error_decryption_failed">Не удалось прочитать или расшифровать файл резервной копии\n%1$s</string>
     <string name="prefs_restore_contact_support">Связаться с поддержкой</string>
     <string name="prefs_database_import_export">Импорт или Экспорт данных</string>
     <string name="prefs_database_import_from_csv_title">Импорт из CSV / Excel</string>

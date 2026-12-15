@@ -38,20 +38,24 @@ object DatabaseHelper {
         fun hasNoError() = this == NoError
     }
 
+    /** Outcome of [checkDatabase]: the error code plus the exception that caused it, if any. */
+    data class CheckResult(val error: Error, val exception: Throwable? = null) {
+        fun hasNoError() = error.hasNoError()
+    }
     suspend fun checkDatabase(
         databaseFileFullPath: Path,
         databaseBuilderFactory: () -> RoomDatabase.Builder<MoneyWalletDatabaseInternal>,
-        crashLogger: CrashLogger,
-        onException: (Throwable) -> Unit = {}
-    ): Error {
+        crashLogger: CrashLogger
+    ): CheckResult {
         SystemFileSystem.source(databaseFileFullPath).use {
             val header = it.buffered().readString(15)
             if (header != "SQLite format 3") {
-                return Error.NotSqlite
+                return CheckResult(Error.NotSqlite)
             }
         }
 
         var error = Error.NoError
+        var exception: Throwable? = null
         var version = 0
         var hasAndroidVersionColumn = false
         var isAndroidDb = true
@@ -92,8 +96,8 @@ object DatabaseHelper {
                     ALL_MIGRATIONS.filter { migration -> version == 0 || migration.startVersion >= version }
                 for (migration in migrations) {
                     if ((version == 0 || migration.startVersion >= version) && error == Error.NoError) {
-                        val stepResult = runMigration(migration, sqliteConnection, crashLogger)
-                        if (!stepResult) {
+                        exception = runMigration(migration, sqliteConnection, crashLogger)
+                        if (exception != null) {
                             error = Error.RunMigration
                             break
                         }
@@ -115,10 +119,10 @@ object DatabaseHelper {
                 db.accountDao.all().forEach { _ -> }
                 db.close()
                 error = Error.NoError
-            } catch (exception: Exception) {
-                onException(exception)
+            } catch (e: Exception) {
+                exception = e
                 crashLogger.logError(
-                    exception,
+                    e,
                     "DatabaseHelper.checkDatabase",
                     mutableMapOf(
                         "version" to version.toString(),
@@ -128,26 +132,27 @@ object DatabaseHelper {
                 )
             }
         }
-        return error
+        return CheckResult(error, exception)
     }
 
+    /** Runs [migration] in a transaction; returns the failure, or null on success. */
     private suspend fun runMigration(
         migration: Migration,
         database: SQLiteConnection,
         crashLogger: CrashLogger
-    ): Boolean {
+    ): Throwable? {
         database.execSQL("BEGIN TRANSACTION")
         return try {
             migration.migrate(database)
             database.execSQL("COMMIT TRANSACTION")
-            true
+            null
         } catch (error: Exception) {
             val properties = mutableMapOf(
                 "migration" to "${migration.startVersion}-${migration.endVersion}"
             )
             crashLogger.logError(error, "runMigration", properties)
             database.execSQL("ROLLBACK TRANSACTION")
-            false
+            error
         }
     }
 
