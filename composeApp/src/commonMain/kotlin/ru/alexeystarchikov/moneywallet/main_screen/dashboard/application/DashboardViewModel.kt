@@ -9,6 +9,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -30,6 +31,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.getFlow
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -203,11 +205,17 @@ class DashboardViewModel(
             DashboardValuesState.Empty
         )
 
-    val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
+    /** Bumped after sync: it writes through its own connection, so Room flows do not see the changes. */
+    private val _syncVersion = MutableStateFlow(0)
+
+    private fun <T> requeryOnSync(query: () -> Flow<T>): Flow<T> = _syncVersion.flatMapLatest { query() }
+
+    // DAO, not accountRepo.all: that one is shared and would replay the pre-sync list
+    val noAccountsFlow = requeryOnSync { database.accountDao.all }.map { it.isEmpty() }
 
     /** Accounts widget (#79): same stored-balance source as the accounts list; no extra query. */
     val accounts = combine(
-        database.accountRepo.allWithBalanceNoCache,
+        requeryOnSync { database.accountRepo.allWithBalanceNoCache },
         appPreferenceAccessor.accountsOrderFlow,
         database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
         transactionPreferences.preserveDecimalsFlow
@@ -230,7 +238,7 @@ class DashboardViewModel(
 
     /** Recent operations widget (#80): last operations, a transfer counts as one. */
     val recentOperations = combine(
-        database.transactionDao.getRecentTransactionsDetails(RecentOperations.WINDOW),
+        requeryOnSync { database.transactionDao.getRecentTransactionsDetails(RecentOperations.WINDOW) },
         transactionPreferences.preserveDecimalsFlow
     ) { rows, preserve ->
         fun money(d: TransactionDetails) =
@@ -278,8 +286,8 @@ class DashboardViewModel(
         .distinctUntilChanged()
         .flatMapLatest { (start, end) ->
             combine(
-                database.transactionDao.getExpensesByCategory(start, end),
-                database.categoryDao.all,
+                requeryOnSync { database.transactionDao.getExpensesByCategory(start, end) },
+                requeryOnSync { database.categoryDao.all },
                 database.currencyRepo.mainCurrency,
                 transactionPreferences.preserveDecimalsFlow
             ) { amounts, categories, currency, preserve ->
@@ -312,7 +320,9 @@ class DashboardViewModel(
         .flatMapLatest { (p, today, bounds) ->
             if (bounds == null) return@flatMapLatest flowOf(null)
             combine(
-                database.transactionDao.getDailyExpenses(bounds.previousStart.atTime(0, 0), bounds.currentEnd.atTime(0, 0)),
+                requeryOnSync {
+                    database.transactionDao.getDailyExpenses(bounds.previousStart.atTime(0, 0), bounds.currentEnd.atTime(0, 0))
+                },
                 database.currencyRepo.mainCurrency,
                 transactionPreferences.preserveDecimalsFlow
             ) { rows, currency, preserve ->
@@ -356,7 +366,7 @@ class DashboardViewModel(
         .flatMapLatest { (p, periodStart, range) ->
             if (range == null) return@flatMapLatest flowOf(null)
             combine(
-                database.transactionDao.getDailyExpenses(range.start.atTime(0, 0), range.end.atTime(0, 0)),
+                requeryOnSync { database.transactionDao.getDailyExpenses(range.start.atTime(0, 0), range.end.atTime(0, 0)) },
                 database.currencyRepo.mainCurrency,
                 transactionPreferences.preserveDecimalsFlow
             ) { rows, currency, preserve ->
@@ -382,7 +392,7 @@ class DashboardViewModel(
             if (today == null) return@flatMapLatest flowOf(null)
             val range = DayChart.range(today)
             combine(
-                database.transactionDao.getDailyExpenses(range.start.atTime(0, 0), range.end.atTime(0, 0)),
+                requeryOnSync { database.transactionDao.getDailyExpenses(range.start.atTime(0, 0), range.end.atTime(0, 0)) },
                 database.currencyRepo.mainCurrency,
                 transactionPreferences.preserveDecimalsFlow
             ) { rows, currency, preserve ->
@@ -564,6 +574,12 @@ class DashboardViewModel(
         }
         viewModelScope.launch {
             transactionPreferences.preserveDecimalsFlow.collect { preserveDecimals = it }
+        }
+        // Default: a stalled Main collector would fill the bus buffer and block events for everyone
+        viewModelScope.launch(Dispatchers.Default) {
+            GlobalBus.getFlow<SqlTableNotification>()
+                .filter { it.tableName == "Account" || it.tableName == "Transaction" }
+                .collect { _syncVersion.update { x -> x + 1 } }
         }
     }
 }

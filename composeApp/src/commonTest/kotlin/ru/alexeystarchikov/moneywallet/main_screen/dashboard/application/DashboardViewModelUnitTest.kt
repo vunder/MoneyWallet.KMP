@@ -16,6 +16,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -24,6 +25,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDate
+import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -39,6 +41,7 @@ import dev.mokkery.verifySuspend
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import kotlin.time.Clock
 import ru.alexeystarchikov.moneywallet.dao.TransactionDao
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
@@ -148,6 +151,7 @@ class DashboardViewModelUnitTest {
         every { recentTransactionDaoMock.getCategoryAmounts(any()) } returns MutableStateFlow(emptyList())
         every { recentTransactionDaoMock.getDayAmounts(any()) } returns MutableStateFlow(emptyList())
         every { databaseMock.currencyRepo } returns currencyRepoMock
+        every { databaseMock.accountDao } returns accountDaoMock
         every { databaseMock.accountRepo } returns AccountRepository(accountDaoMock)
         every { currencyRepoMock.mainCurrency } returns mainCurrencyFlow
         every { accountDaoMock.all } returns accountsFlow
@@ -166,16 +170,18 @@ class DashboardViewModelUnitTest {
         every { platformMock.getShortMonthNames() } returns testShortMonthNames
 
         savedStateHandle = SavedStateHandle()
-        sut = DashboardViewModel(
-            database = databaseMock,
-            savedStateHandle = savedStateHandle,
-            appPreferenceAccessor = appPreferencesMock,
-            dashboardStorage = dashboardStorageMock,
-            platform = platformMock,
-            transactionPreferences = transactionPrefsMock,
-            timeService = timeServiceMock
-        )
+        sut = createViewModel()
     }
+
+    private fun createViewModel() = DashboardViewModel(
+        database = databaseMock,
+        savedStateHandle = savedStateHandle,
+        appPreferenceAccessor = appPreferencesMock,
+        dashboardStorage = dashboardStorageMock,
+        platform = platformMock,
+        transactionPreferences = transactionPrefsMock,
+        timeService = timeServiceMock
+    )
 
     @AfterTest
     fun tearDown() {
@@ -213,6 +219,68 @@ class DashboardViewModelUnitTest {
         assertEquals(listOf("Savings", "Cash"), rows.map { it.name })
         assertEquals(listOf(true, false), rows.map { it.muted })
         assertEquals(BigDecimal.TEN, rows.first().balance.value)
+    }
+
+    // --- sync ---
+
+    // Sync writes through its own connection, so Room flows do not re-emit: only a new collection sees the rows.
+    @Test
+    fun `all database widgets are re-queried after sync`() = runTest {
+        var accounts = emptyList<Account>()
+        var recent = emptyList<TransactionDetails>()
+        var categories = emptyList<CategoryAmount>()
+        var days = emptyList<DayAmount>()
+        every { accountDaoMock.all } returns flow { emit(accounts) }
+        every { recentTransactionDaoMock.getTransactionsDetailsList(any()) } returns flow { emit(recent) }
+        every { recentTransactionDaoMock.getCategoryAmounts(any()) } returns flow { emit(categories) }
+        every { recentTransactionDaoMock.getDayAmounts(any()) } returns flow { emit(days) }
+        sut = createViewModel()
+        var noAccounts: Boolean? = null
+        backgroundScope.launch { sut.noAccountsFlow.collect { noAccounts = it } }
+        backgroundScope.launch { sut.accounts.collect {} }
+        backgroundScope.launch { sut.recentOperations.collect {} }
+        backgroundScope.launch { sut.categoriesPie.collect {} }
+        backgroundScope.launch { sut.pace.collect {} }
+        backgroundScope.launch { sut.window.collect {} }
+        advanceUntilIdle()
+        assertEquals(true, noAccounts)
+        assertEquals(0, sut.recentOperations.value.size)
+
+        accounts = listOf(Account(id = Uuid.random(), name = "Cash", currencyId = testCurrency.id, balance = BigDecimal.ONE))
+        recent = listOf(
+            TransactionDetails(
+                transaction = Transaction(id = Uuid.random(), amount = BigDecimal.fromInt(-50)),
+                accountName = "Cash", categoryName = "Food", currencyId = testCurrency.id, currency = testCurrency
+            )
+        )
+        categories = listOf(CategoryAmount(null, BigDecimal.fromInt(-50)))
+        days = listOf(DayAmount("2024-06-02", BigDecimal.fromInt(-50)))
+        GlobalBus.post(SqlTableNotification("Transaction"))
+
+        // The bus is collected on a real dispatcher: await each state, a widget that is not re-queried times out
+        assertEquals(listOf("Food"), sut.recentOperations.first { it.isNotEmpty() }.map { it.title })
+        assertEquals(listOf("Cash"), sut.accounts.first { it.items.isNotEmpty() }.items.map { it.name })
+        assertEquals(1, sut.categoriesPie.first { it.slices.isNotEmpty() }.slices.size)
+        assertEquals(50f, sut.pace.first { it!!.current.last() != 0f }!!.current.last())
+        assertEquals(50f, sut.window.first { it!!.bars.sum() != 0f }!!.bars.sum())
+        advanceUntilIdle()
+        assertEquals(false, noAccounts)
+    }
+
+    @Test
+    fun `day chart is re-queried after sync`() = runTest {
+        var days = emptyList<DayAmount>()
+        every { recentTransactionDaoMock.getDayAmounts(any()) } returns flow { emit(days) }
+        dashboardPeriodFlow.value = DashboardPeriod.DAY
+        sut = createViewModel()
+        backgroundScope.launch { sut.dayChart.collect {} }
+        advanceUntilIdle()
+        assertEquals(0f, sut.dayChart.value!!.bars.last())
+
+        days = listOf(DayAmount("2024-06-15", BigDecimal.fromInt(-50)))
+        GlobalBus.post(SqlTableNotification("Transaction"))
+
+        assertEquals(50f, sut.dayChart.first { it!!.bars.last() != 0f }!!.bars.last())
     }
 
     // --- recent operations widget ---
