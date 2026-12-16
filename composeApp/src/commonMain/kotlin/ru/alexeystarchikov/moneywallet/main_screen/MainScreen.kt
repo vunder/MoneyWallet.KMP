@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.DropdownMenu
@@ -16,6 +18,16 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
+import moneywallet.composeapp.generated.resources.dashboard_add_transaction
+import moneywallet.composeapp.generated.resources.main_add_account
+import moneywallet.composeapp.generated.resources.main_add_account_group
+import moneywallet.composeapp.generated.resources.main_add_schedule
+import moneywallet.composeapp.generated.resources.budget_add
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteItem
+import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -146,12 +158,14 @@ fun MainScreen(
 
     var menuExpanded by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
+    val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    val navigationSuiteType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
     NavigationSuiteScaffold(
         modifier = Modifier.fillMaxSize(),
-        navigationSuiteItems = {
-            item(
+        navigationItems = {
+            NavigationSuiteItem(
+                navigationSuiteType = navigationSuiteType,
                 selected = pagerState.currentPage == 0,
-                alwaysShowLabel = false,
                 icon = { Icon(painterResource(Res.drawable.baseline_dashboard_24), null) },
                 label = { Text(stringResource(Res.string.title_review)) },
                 onClick = {
@@ -160,9 +174,9 @@ fun MainScreen(
                     }
                 }
             )
-            item(
+            NavigationSuiteItem(
+                navigationSuiteType = navigationSuiteType,
                 selected = pagerState.currentPage == 1,
-                alwaysShowLabel = false,
                 icon = { Icon(painterResource(Res.drawable.baseline_list_24), null) },
                 label = { Text(stringResource(Res.string.title_accounts)) },
                 onClick = {
@@ -171,9 +185,9 @@ fun MainScreen(
                     }
                 }
             )
-            item(
+            NavigationSuiteItem(
+                navigationSuiteType = navigationSuiteType,
                 selected = pagerState.currentPage == 2,
-                alwaysShowLabel = false,
                 icon = { Icon(painterResource(Res.drawable.baseline_schedule_24), null) },
                 label = { Text(stringResource(Res.string.title_schedule)) },
                 onClick = {
@@ -182,9 +196,9 @@ fun MainScreen(
                     }
                 }
             )
-            item(
+            NavigationSuiteItem(
+                navigationSuiteType = navigationSuiteType,
                 selected = pagerState.currentPage == 3,
-                alwaysShowLabel = false,
                 icon = {
                     Icon(
                         painterResource(Res.drawable.ic_account_balance_wallet_black_24dp),
@@ -199,11 +213,61 @@ fun MainScreen(
                 }
             )
         },
+        navigationSuiteType = navigationSuiteType,
+        primaryActionContent = {
+            // One "add" FAB for every main tab, placed by the navigation suite
+            val hasNoAccounts by dashboardViewModel.noAccountsFlow.collectAsStateWithLifecycle(initialValue = true)
+            when (pagerState.currentPage) {
+                0 -> MainFab(
+                    text = stringResource(Res.string.dashboard_add_transaction),
+                    requiresAccount = true,
+                    hasNoAccounts = hasNoAccounts,
+                    onClick = { navigator.navigate(TransactionEditRoutes.Editor.new()) }
+                )
+                1 -> {
+                    val showAccounts by accountListViewModel.showAccounts.collectAsState()
+                    if (showAccounts) {
+                        MainFab(
+                            text = stringResource(Res.string.main_add_account),
+                            onClick = {
+                                accountEditGuard.runOrAsk({
+                                    navigator.navigate(AccountRoutes.Edit(emptyGuid()), popUpTo = MainRoutes.Main::class)
+                                })
+                            }
+                        )
+                    } else {
+                        MainFab(
+                            text = stringResource(Res.string.main_add_account_group),
+                            onClick = { navigator.navigate(AccountRoutes.EditGroup(emptyGuid())) }
+                        )
+                    }
+                }
+                2 -> MainFab(
+                    text = stringResource(Res.string.main_add_schedule),
+                    requiresAccount = true,
+                    hasNoAccounts = hasNoAccounts,
+                    onClick = { navigator.navigate(TransactionEditRoutes.Editor.newSchedule()) }
+                )
+                else -> MainFab(
+                    text = stringResource(Res.string.budget_add),
+                    onClick = { navigator.navigate(BudgetRoutes.Edit()) }
+                )
+            }
+        },
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
             contentWindowInsets = WindowInsets(0),
-            snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
+            snackbarHost = {
+                // On bottom-bar layouts the suite floats the FAB over content; lift snackbar above it
+                val fabOverlapsContent = navigationSuiteType == NavigationSuiteType.ShortNavigationBarCompact ||
+                    navigationSuiteType == NavigationSuiteType.ShortNavigationBarMedium ||
+                    navigationSuiteType == NavigationSuiteType.NavigationBar
+                SnackbarHost(
+                    hostState = LocalSnackbarHostState.current,
+                    modifier = if (fabOverlapsContent) Modifier.padding(bottom = 72.dp) else Modifier
+                )
+            },
             topBar = {
                 TopAppBar(
                     colors = topAppBarColorsDefault(),
@@ -333,14 +397,22 @@ fun MainScreen(
                         onDashboardTransactions = {
                             navigator.navigate(TransactionsRoutes.List(it))
                         },
-                        onAddTransaction = { navigator.navigate(TransactionEditRoutes.Editor.new()) },
                         onScheduleClick = { navigator.navigate(MainRoutes.ScheduleHistory(it.asString())) },
                         onEditAndExecuteSchedule = {
                             navigator.navigate(
                                 TransactionEditRoutes.Editor.editAndExecuteSchedule(it)
                             )
                         },
-                        onBudgetClick = { navigator.navigate(BudgetRoutes.Details(it.asString())) }
+                        onBudgetClick = { navigator.navigate(BudgetRoutes.Details(it.asString())) },
+                        onAccountClick = {
+                            accountListViewModel.setAccountId(it)
+                            accountEditGuard.runOrAsk({
+                                navigator.navigate(AccountDetailsRoutes.Details(it), popUpTo = MainRoutes.Main::class)
+                            })
+                        },
+                        onAllAccounts = { coroutineScope.launch { pagerState.animateScrollToPage(1) } },
+                        onAllBudgets = { coroutineScope.launch { pagerState.animateScrollToPage(3) } },
+                        onOperationClick = { navigator.navigate(TransactionEditRoutes.Editor.edit(it)) }
                     )
 
                     1 -> AccountsAndGroupsScreen(
@@ -369,7 +441,6 @@ fun MainScreen(
 
                     2 -> ScheduleScreen(
                         viewModel = scheduleViewModel,
-                        onAddSchedule = { navigator.navigate(TransactionEditRoutes.Editor.newSchedule()) },
                         onEditSchedule = {
                             navigator.navigate(
                                 TransactionEditRoutes.Editor.editSchedule(it)
@@ -391,7 +462,6 @@ fun MainScreen(
                     else -> BudgetListScreen(
                         viewModel = budgetsViewModel,
                         onDetails = { navigator.navigate(BudgetRoutes.Details(it.asString())) },
-                        onAdd = { navigator.navigate(BudgetRoutes.Edit()) },
                         onEdit = { navigator.navigate(BudgetRoutes.Edit(it.asString())) },
                         onDelete = { id, name ->
                             navigator.navigate(BudgetRoutes.Delete(id.asString(), name))

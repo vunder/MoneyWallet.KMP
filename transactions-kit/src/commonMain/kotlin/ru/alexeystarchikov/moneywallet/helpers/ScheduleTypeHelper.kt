@@ -17,10 +17,11 @@ fun ScheduleType.getNextPayDate(
     payedCount: Int,
     repeatPeriod: Int?,
     businessDaysOnly: Boolean,
-    locale: String
+    locale: String,
+    now: LocalDateTime = currentLocalDateTime()
 ): LocalDateTime {
     var nextPayDate = lastDate
-    val dateForMaxDate = currentLocalDateTime().let {
+    val dateForMaxDate = now.let {
         if (it > lastDate)
             it
         else

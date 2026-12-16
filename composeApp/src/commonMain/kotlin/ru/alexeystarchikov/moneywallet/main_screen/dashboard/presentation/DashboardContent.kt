@@ -1,30 +1,40 @@
 package ru.alexeystarchikov.moneywallet.main_screen.dashboard.presentation
 
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardBudgets
+import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
@@ -34,34 +44,42 @@ import androidx.compose.ui.unit.sp
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.datetime.LocalDateTime
 import moneywallet.composeapp.generated.resources.Res
-import moneywallet.composeapp.generated.resources.baseline_add_24
 import moneywallet.composeapp.generated.resources.baseline_chevron_right_24
 import moneywallet.composeapp.generated.resources.baseline_edit_24
 import moneywallet.composeapp.generated.resources.baseline_play_arrow_24
 import moneywallet.composeapp.generated.resources.baseline_skip_next_24
+import moneywallet.composeapp.generated.resources.dashboard_widget_placeholder
 import moneywallet.composeapp.generated.resources.schedule_edit_and_execute
 import moneywallet.composeapp.generated.resources.schedule_execute
 import moneywallet.composeapp.generated.resources.schedule_postpone
 import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_message
 import moneywallet.composeapp.generated.resources.schedule_postpone_wrong_date_title
 import moneywallet.composeapp.generated.resources.schedule_skip
-import moneywallet.composeapp.generated.resources.title_budgets
-import moneywallet.composeapp.generated.resources.title_schedule
-import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.domain.ScheduleUiModel
-import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.skipEndsSeries
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.domain.BudgetUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DayChartUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardLayout
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardWidget
 import ru.alexeystarchikov.moneywallet.main_screen.presentation.SchedulePostponeDialog
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetItem
 import ru.alexeystarchikov.moneywallet.presentation.BottomSheetSystemSpacer
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.NoAccountsDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
+import ru.alexeystarchikov.moneywallet.util.DeviceConfiguration
 import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -69,11 +87,11 @@ import kotlin.uuid.Uuid
 fun DashboardContent(
     valuesState: State<DashboardValuesState>,
     format: (BigDecimal) -> String,
-    schedules: ImmutableList<ScheduleUiModel>,
+    nextDays: NextSevenDaysUiState,
     budgets: ImmutableList<BudgetUiModel>,
-    hasNoAccounts: State<Boolean>,
-    onDashboardTransactions: (ReviewType) -> Unit,
-    onAddTransaction: () -> Unit,
+    onDashboardTransactions: (KpiDrillDown) -> Unit,
+    period: DashboardPeriod = DashboardPeriod.Default,
+    onPeriodChange: (DashboardPeriod) -> Unit = {},
     needAskScheduleExecution: () -> Boolean,
     executeSchedule: (Uuid) -> Unit,
     editAndExecuteSchedule: (Uuid) -> Unit,
@@ -81,13 +99,20 @@ fun DashboardContent(
     skipSchedule: (Uuid, Int) -> Unit,
     postponeSchedule: (Uuid, LocalDateTime) -> Unit,
     onScheduleClick: (Uuid) -> Unit,
-    onBudgetClick: (Uuid) -> Unit
+    onBudgetClick: (Uuid) -> Unit,
+    accounts: DashboardAccountsUiState = DashboardAccountsUiState.Empty,
+    recentOperations: ImmutableList<DashboardOperationUiModel> = persistentListOf(),
+    onOperationClick: (Uuid) -> Unit = {},
+    categoriesPie: CategoriesPieUiState = CategoriesPieUiState.Empty,
+    pace: PaceUiState? = null,
+    window: WindowUiState? = null,
+    chartMode: DashboardChartMode = DashboardChartMode.PACE,
+    onChartModeChange: (DashboardChartMode) -> Unit = {},
+    dayChart: DayChartUiState? = null,
+    onAccountClick: (Uuid) -> Unit = {},
+    onAllAccounts: () -> Unit = {},
+    onAllBudgets: () -> Unit = {}
 ) {
-    var noAccountsDialog by remember { mutableStateOf(false) }
-    if (noAccountsDialog) {
-        NoAccountsDialog { noAccountsDialog = false }
-    }
-
     var scheduleExecuteConfirmation by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
     if (scheduleExecuteConfirmation != ScheduleUiModel.EMPTY) {
         ScheduleExecutionDialog(
@@ -168,27 +193,15 @@ fun DashboardContent(
         )
     }
 
-    val lazyListState = rememberLazyListState()
-
-    Scaffold(
-        floatingActionButton = {
-            FloatingActionButton(onClick = {
-                if (hasNoAccounts.value) {
-                    noAccountsDialog = true
-                } else {
-                    onAddTransaction()
-                }
-            }) {
-                Icon(painterResource(Res.drawable.baseline_add_24), null)
-            }
-        }
-    ) { innerPaddings ->
-
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+    ) {
         var contextMenuSchedule by remember { mutableStateOf(ScheduleUiModel.EMPTY) }
         if (contextMenuSchedule != ScheduleUiModel.EMPTY) {
             val modalBottomSheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
             ModalBottomSheet(
-                modifier = Modifier.padding(innerPaddings),
                 onDismissRequest = {
                     contextMenuSchedule = ScheduleUiModel.EMPTY
                 },
@@ -244,84 +257,108 @@ fun DashboardContent(
             }
         }
 
-        LazyColumn(
+        val windowSizeClass = currentWindowAdaptiveInfoV2().windowSizeClass
+        val configuration = remember(windowSizeClass) { DeviceConfiguration.fromWindowSizeClass(windowSizeClass) }
+        val columns = remember(configuration) { DashboardLayout.columns(configuration) }
+        val budgetLimit = DashboardLayout.budgetLimit(configuration)
+        // Row of Columns with one shared vertical scroll (fixed column contents; no staggered grid)
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-//                .padding(innerPaddings)
-            ,
-            contentPadding = PaddingValues(16.dp),
-            state = lazyListState
+                .testTag("dashboard-scroll")
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            item(key = 1) {
-                CardsContent(
-                    state = valuesState,
-                    format = format,
-                    onCardClick = onDashboardTransactions
-                )
+            KpiHeader(
+                state = valuesState,
+                period = period,
+                onPeriodChange = onPeriodChange,
+                format = format,
+                onCardClick = onDashboardTransactions
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.Top
+            ) {
+                columns.forEachIndexed { index, widgets ->
+                    Column(
+                        modifier = Modifier.weight(1f).testTag("dashboard-column-$index"),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        widgets.forEach { widget ->
+                            when (widget) {
+                                DashboardWidget.NEXT_7_DAYS -> SchedulesWidget(
+                                    nextDays = nextDays,
+                                    onClick = onScheduleClick,
+                                    onLongClick = { contextMenuSchedule = it }
+                                )
+                                DashboardWidget.BUDGETS -> {
+                                    val today = remember(budgets) { currentLocalDateTime().date }
+                                    BudgetsWidget(
+                                        budgets = remember(budgets, today, budgetLimit) { DashboardBudgets.select(budgets, today, budgetLimit) },
+                                        today = today,
+                                        format = format,
+                                        onClick = onBudgetClick,
+                                        onAllBudgets = onAllBudgets
+                                    )
+                                }
+                                DashboardWidget.CHART -> ExpenseChartWidget(pace, window, chartMode, onChartModeChange, dayChart)
+                                DashboardWidget.CATEGORIES -> CategoriesPieWidget(categoriesPie)
+                                DashboardWidget.ACCOUNTS -> AccountsWidget(
+                                    accounts = accounts,
+                                    onAccountClick = onAccountClick,
+                                    onAllAccounts = onAllAccounts
+                                )
+                                DashboardWidget.RECENT_OPERATIONS -> RecentOperationsWidget(recentOperations, onOperationClick, onAllOperations = { onDashboardTransactions(KpiDrillDown.Total) })
+                            }
+                        }
+                    }
+                }
             }
+        }
+    }
+}
 
-            if (schedules.isNotEmpty()) {
-                item(key = 2) {
-                    Text(
-                        modifier = Modifier
-                            .testTag("schedules-title")
-                            .fillMaxWidth()
-                            .padding(top = 16.dp, bottom = 8.dp)
-                            .animateItem(),
-                        text = stringResource(Res.string.title_schedule),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 24.sp,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    )
-                }
-                items(items = schedules, key = { it.id }) {
-                    ScheduleItem(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 8.dp)
-                            .animateItem(),
-                        item = it,
-                        onClick = { onScheduleClick(it.id) },
-                        onLongClick = { contextMenuSchedule = it }
-                    )
-                }
-            }
+@Composable
+internal fun WidgetTitle(text: String, tag: String) {
+    Text(
+        modifier = Modifier
+            .testTag(tag)
+            .fillMaxWidth()
+            .padding(bottom = 8.dp),
+        text = text,
+        textAlign = TextAlign.Center,
+        style = MaterialTheme.typography.bodyMedium.copy(
+            fontSize = 24.sp,
+            color = MaterialTheme.colorScheme.onBackground
+        )
+    )
+}
 
-            if (budgets.isNotEmpty()) {
-                item(key = 3) {
-                    Text(
-                        modifier = Modifier
-                            .testTag("budgets-title")
-                            .fillMaxWidth()
-                            .padding(
-                                top = if (schedules.isNotEmpty()) 8.dp else 16.dp,
-                                bottom = 8.dp
-                            )
-                            .animateItem(),
-                        text = stringResource(Res.string.title_budgets),
-                        textAlign = TextAlign.Center,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            fontSize = 24.sp,
-                            color = MaterialTheme.colorScheme.onBackground
-                        )
-                    )
-                }
-                items(items = budgets, key = { it.id }) {
-                    BudgetItem(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .animateItem(),
-                        name = it.name,
-                        balance = it.balanceText,
-                        percent = it.percent,
-                        percentText = it.percentText,
-                        onClick = { onBudgetClick(it.id) }
-                    )
-                }
-            }
+/** Stand-in for a widget that isn't built yet (#76). */
+@Composable
+private fun PlaceholderWidget(widget: DashboardWidget, title: StringResource) {
+    OutlinedCard(
+        modifier = Modifier
+            .fillMaxWidth()
+            .testTag("dashboard-placeholder-${widget.name}"),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.outlinedCardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLowest),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+    ) {
+        Column(Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(title),
+                style = MaterialTheme.typography.titleMedium
+            )
+            Text(
+                modifier = Modifier.padding(top = 8.dp),
+                text = stringResource(Res.string.dashboard_widget_placeholder),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
@@ -333,10 +370,12 @@ private fun PreviewDashboardScreen() {
         DashboardContent(
             valuesState = remember { mutableStateOf(DashboardValuesState.Empty) },
             format = { "$$it" },
-            schedules = persistentListOf(
-                ScheduleUiModel(id = Uuid.new()),
-                ScheduleUiModel(id = Uuid.new()),
-                ScheduleUiModel(id = Uuid.new())
+            nextDays = NextSevenDaysUiState(
+                upcoming = persistentListOf(
+                    NextDaysRow(ScheduleUiModel(id = Uuid.new()), isNearest = true),
+                    NextDaysRow(ScheduleUiModel(id = Uuid.new()), isNearest = true),
+                    NextDaysRow(ScheduleUiModel(id = Uuid.new()), isNearest = false)
+                )
             ),
             budgets = persistentListOf(
                 BudgetUiModel.Empty.copy(
@@ -352,9 +391,7 @@ private fun PreviewDashboardScreen() {
                     balanceText = "$-10.55"
                 )
             ),
-            hasNoAccounts = remember { mutableStateOf(false) },
             onDashboardTransactions = {},
-            onAddTransaction = {},
             needAskScheduleExecution = { false },
             executeSchedule = {},
             editAndExecuteSchedule = {},

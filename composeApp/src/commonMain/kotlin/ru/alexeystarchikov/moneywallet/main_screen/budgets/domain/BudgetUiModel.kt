@@ -20,7 +20,9 @@ data class BudgetUiModel(
     val isUpcoming: Boolean = false,
     val isCompleted: Boolean = false,
     /** End of the budget period (exclusive), used to sort completed budgets */
-    val periodEnd: LocalDateTime? = null
+    val periodEnd: LocalDateTime? = null,
+    /** Start of the budget period (inclusive) */
+    val periodStart: LocalDateTime? = null
 ) {
     companion object {
         val Empty = BudgetUiModel(

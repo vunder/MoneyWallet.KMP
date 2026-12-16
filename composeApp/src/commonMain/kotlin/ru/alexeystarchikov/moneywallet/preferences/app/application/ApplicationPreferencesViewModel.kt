@@ -63,15 +63,8 @@ class ApplicationPreferencesViewModel(
         appService.restartApp()
     }
 
-    val yearlyValues = preferenceAccessor.yearlyDashboardValuesFlow
-        .stateIn(viewModelScope, SharingStarted.Lazily, false)
-
     val yearlyValuesMonth = preferenceAccessor.yearlyDashboardValuesMonthFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, 0)
-
-    fun setYearlyValues(value: Boolean) = viewModelScope.launch(Dispatchers.IO) {
-        preferenceAccessor.setYearlyDashboardValues(value)
-    }
 
     val transactionOperations = preferenceAccessor.transactionOperationsFlow
         .stateIn(viewModelScope, SharingStarted.Lazily, TransactionOperations.DefaultSet)

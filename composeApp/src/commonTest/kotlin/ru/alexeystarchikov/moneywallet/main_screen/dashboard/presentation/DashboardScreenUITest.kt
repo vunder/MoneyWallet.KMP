@@ -14,6 +14,7 @@ import dev.mokkery.MockMode
 import dev.mokkery.answering.calls
 import dev.mokkery.answering.returns
 import dev.mokkery.every
+import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
@@ -25,6 +26,8 @@ import ru.alexeystarchikov.moneywallet.dao.BudgetDao
 import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
+import ru.alexeystarchikov.moneywallet.dao.TransactionDao
+import ru.alexeystarchikov.moneywallet.dao.CategoryDao
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepository
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
@@ -36,6 +39,8 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetsViewModel
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardViewModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.main_screen.schedule.application.ScheduledTransactionsViewModel
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.services.TimeService
@@ -91,6 +96,15 @@ class DashboardScreenUITest {
         }
         val currencyRepoMock = mock<CurrencyRepository> {
             every { mainCurrency } returns MutableStateFlow(currency)
+            every { observeAll } returns MutableStateFlow(listOf(currency))
+        }
+        val transactionDaoMock = mock<TransactionDao>(MockMode.autofill) {
+            every { getTransactionsDetailsList(any()) } returns flowOf(emptyList())
+            every { getCategoryAmounts(any()) } returns flowOf(emptyList())
+            every { getDayAmounts(any()) } returns flowOf(emptyList())
+        }
+        val categoryDaoMock = mock<CategoryDao>(MockMode.autofill) {
+            every { all } returns flowOf(emptyList())
         }
         val dbMock = mock<IMoneyWalletDatabase> {
             every { accountRepo } returns AccountRepository(accountDaoMock)
@@ -98,7 +112,8 @@ class DashboardScreenUITest {
             every { scheduledTransactionDao } returns scheduledTransactionDaoMock
             every { currencyRateDao } returns currencyRateDaoMock
             every { budgetDao } returns budgetDaoMock
-            every { transactionDao } returns mock(MockMode.autofill)
+            every { transactionDao } returns transactionDaoMock
+            every { categoryDao } returns categoryDaoMock
         }
         // autofill for unstubbed flows; directly-assigned flows that autofill nulls are stubbed explicitly
         val txPrefsMock = mock<TransactionPreferenceAccessor>(MockMode.autofill) {
@@ -107,7 +122,9 @@ class DashboardScreenUITest {
             every { preserveDecimalsFlow } returns flowOf(false)
         }
         val appPrefsMock = mock<ApplicationPreferenceAccessor>(MockMode.autofill) {
-            every { yearlyDashboardValuesFlow } returns flowOf(false)
+            every { dashboardPeriodFlow } returns flowOf(DashboardPeriod.MONTH)
+            every { dashboardChartModeFlow } returns flowOf(DashboardChartMode.PACE)
+            every { accountsOrderFlow } returns flowOf(emptyList())
             // used in DashboardViewModel.init combine and updateValues(); autofill returns null for Flow<Int>
             every { yearlyDashboardValuesMonthFlow } returns flowOf(1)
             every { budgetsOrderFlow } returns flowOf(emptyList())
@@ -160,10 +177,13 @@ class DashboardScreenUITest {
                     scheduleViewModel = scheduleVm,
                     budgetsViewModel = budgetsVm,
                     onDashboardTransactions = {},
-                    onAddTransaction = {},
                     onScheduleClick = {},
                     onEditAndExecuteSchedule = {},
-                    onBudgetClick = {}
+                    onBudgetClick = {},
+                    onAccountClick = {},
+                    onAllAccounts = {},
+                    onAllBudgets = {},
+                    onOperationClick = {}
                 )
             }
         }

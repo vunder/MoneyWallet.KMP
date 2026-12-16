@@ -19,6 +19,8 @@ import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Option
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.models.Theme
 import kotlin.uuid.Uuid
 
@@ -43,9 +45,6 @@ class ApplicationPreferenceAccessorImpl(
                     Option("application.currentlanguage", it)
                 else
                     null
-            },
-            data[SHOW_YEARLY_VALUES_ON_DASHBOARD]?.let {
-                Option("application.yearlyvaluesondashboard", it.toString())
             },
             data[YEARLY_VALUES_ON_DASHBOARD_MONTH]?.let {
                 Option("application.yearlyvaluesondashboardmonth", it.toString())
@@ -97,11 +96,8 @@ class ApplicationPreferenceAccessorImpl(
                 ?: run {
                     data -= APP_LANGUAGE
                 }
-            options.firstOrNull { it.name == "application.yearlyvaluesondashboard" && !it.value.isNullOrBlank() }
-                ?.let {
-                    data[SHOW_YEARLY_VALUES_ON_DASHBOARD] = it.value.toBoolean()
-                }
-                ?: run { data.safeDelete(SHOW_YEARLY_VALUES_ON_DASHBOARD) }
+            // Obsolete "yearly values on dashboard" toggle: Year is now a Dashboard period; old backups ignored
+            data.safeDelete(SHOW_YEARLY_VALUES_ON_DASHBOARD)
             options.firstOrNull { it.name == "application.yearlyvaluesondashboardmonth" && !it.value.isNullOrBlank() }
                 ?.let { data[YEARLY_VALUES_ON_DASHBOARD_MONTH] = it.value!!.toInt() }
                 ?: run { data.safeDelete(YEARLY_VALUES_ON_DASHBOARD_MONTH) }
@@ -182,12 +178,19 @@ class ApplicationPreferenceAccessorImpl(
             emit("System")
         }
 
-    override suspend fun setYearlyDashboardValues(value: Boolean) {
-        _preferences.edit { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] = value }
+    override suspend fun setDashboardPeriod(value: DashboardPeriod) {
+        _preferences.edit { it[DASHBOARD_PERIOD] = value.name }
     }
 
-    override val yearlyDashboardValuesFlow: Flow<Boolean> = _preferences.data
-        .map { it[SHOW_YEARLY_VALUES_ON_DASHBOARD] ?: false }
+    override val dashboardPeriodFlow: Flow<DashboardPeriod> = _preferences.data
+        .map { DashboardPeriod.fromName(it[DASHBOARD_PERIOD]) }
+
+    override suspend fun setDashboardChartMode(value: DashboardChartMode) {
+        _preferences.edit { it[DASHBOARD_CHART_MODE] = value.name }
+    }
+
+    override val dashboardChartModeFlow: Flow<DashboardChartMode> = _preferences.data
+        .map { DashboardChartMode.fromName(it[DASHBOARD_CHART_MODE]) }
 
     override suspend fun setYearlyDashboardValuesMonth(value: Int) {
         _preferences.edit { it[YEARLY_VALUES_ON_DASHBOARD_MONTH] = value }
@@ -369,6 +372,8 @@ class ApplicationPreferenceAccessorImpl(
         val APP_EXTENDED_PREFERENCES =
             booleanPreferencesKey("application_extended_preferences")
         val TRANSACTION_OPERATIONS = intPreferencesKey("transaction_operations")
+        val DASHBOARD_PERIOD = stringPreferencesKey("dashboard_period")
+        val DASHBOARD_CHART_MODE = stringPreferencesKey("dashboard_chart_mode")
 
         val LAST_USED_ACCOUNT_ID = stringPreferencesKey("last_used_account_id")
         val LAST_USED_CATEGORY_ID = stringPreferencesKey("last_used_category_id")

@@ -28,13 +28,12 @@ import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountUiModelFactory
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.orderedBy
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
-import kotlin.math.max
-import kotlin.math.min
 import kotlin.uuid.Uuid
 
 @Immutable
@@ -58,16 +57,7 @@ class AccountListViewModel(
         appPreferenceAccessor.showClosedAccountsFlow
     ) { accounts, order, showClosed ->
         Log.d("AccountListViewModel", "viewmodel: New list of accounts from repo")
-        if (order.isNotEmpty()) {
-            for ((index, id) in order.withIndex()) {
-                accounts.find { it.id == id }?.let {
-                    val newIndex = max(0, min(index, accounts.size - 1))
-                    accounts.remove(it)
-                    accounts.add(newIndex, it)
-                }
-            }
-        }
-        accounts.filter { showClosed || it.isOpen }
+        accounts.orderedBy(order).filter { showClosed || it.isOpen }
     }.distinctUntilChanged()
 
     val accounts = combine(

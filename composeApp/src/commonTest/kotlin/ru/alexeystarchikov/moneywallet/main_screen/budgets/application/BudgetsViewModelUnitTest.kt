@@ -13,6 +13,7 @@ import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -169,5 +170,17 @@ class BudgetsViewModelUnitTest {
         assertEquals(listOf(monthly.id, upcoming.id), active.map { it.id })
         assertEquals(listOf(false, true), active.map { it.isUpcoming })
         assertEquals(listOf(completed.id, olderCompleted.id), completedList.map { it.id })
+    }
+
+    @Test
+    fun `refresh re-reads budgets so a new period is recalculated`() = runTest {
+        var reads = 0
+        every { budgetDaoMock.allObservable } calls { reads++; flowOf(emptyList()) }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { sut.budgets.collect {} }
+        val before = reads
+
+        sut.refresh()
+
+        assertTrue(reads > before)
     }
 }

@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -59,7 +58,10 @@ import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.buildFtsQuery
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
+import ru.alexeystarchikov.moneywallet.models.FlowDirection
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
+import kotlinx.coroutines.flow.mapNotNull
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.services.notifications.models.SqlTableNotification
 import ru.alexeystarchikov.moneywallet.transactions.domain.TransactionsUseCasesFactory
@@ -83,13 +85,13 @@ class TransactionsListViewModel(
     private val reviewCountErrorHandler =
         SearchErrorHandler(crashLogger, "TransactionsListViewModel.getReviewCount")
     data class Params(
-        val reviewType: ReviewType,
+        val drillDown: KpiDrillDown,
         val searchPattern: String,
         val filterMode: TransactionFilterModeEnum,
         val yearlyMonth: Int
     )
 
-    private val _reviewTypeFlow = savedStateHandle.getStateFlow<String?>("review", null)
+    private val _drillDownFlow = savedStateHandle.getStateFlow<String?>("review", null)
     private val _searchPattern = savedStateHandle.getStateFlow("search", "")
     private val _interpolatedSearchPattern = _searchPattern
         .debounce(400.milliseconds)
@@ -98,7 +100,7 @@ class TransactionsListViewModel(
     private val _selectedIds = savedStateHandle.getStateFlow("selected_ids", emptyList<String>())
     private val _forceTransactionsUpdate = MutableStateFlow(0)
 
-    val reviewType = _reviewTypeFlow.filterNotNull().map { ReviewType.valueOf(it) }
+    val drillDown = _drillDownFlow.mapNotNull { KpiDrillDown.parse(it) }
     val searchText = _searchPattern
     val hasSearchText get() = _searchPattern.value.isNotEmpty()
     val searchModeFlow = _interpolatedSearchPattern.map { it.isNotEmpty() }
@@ -108,46 +110,32 @@ class TransactionsListViewModel(
         .map { TransactionFilterModeEnum.valueOf(it) }
 
     private val commonParameters = combine(
-        reviewType.distinctUntilChanged(),
+        drillDown.distinctUntilChanged(),
         _interpolatedSearchPattern,
         filter,
         applicationPrefsAccessor.yearlyDashboardValuesMonthFlow
-    ) { reviewType, pattern, filter, yearlyMonth ->
-        Params(reviewType, pattern, filter, yearlyMonth)
+    ) { drillDown, pattern, filter, yearlyMonth ->
+        Params(drillDown, pattern, filter, yearlyMonth)
     }
 
     private fun paramsToFilters(params: Params): List<TransactionFilter> {
         val filters = ArrayList<TransactionFilter>()
-        if (params.reviewType != ReviewType.Total) {
+        val drillDown = params.drillDown
+        if (drillDown is KpiDrillDown.PeriodFlow) {
             val reviewHelper = DashboardHelper(params.yearlyMonth)
-            val dateStart: LocalDateTime
-            val dateEnd: LocalDateTime
-            when {
-                params.reviewType.isDay -> {
-                    dateStart = reviewHelper.dayStart
-                    dateEnd = reviewHelper.dayEnd
-                }
-
-                params.reviewType.isWeek -> {
-                    dateStart = reviewHelper.weekStart
-                    dateEnd = reviewHelper.weekEnd
-                }
-
-                params.reviewType.isYear -> {
-                    dateStart = reviewHelper.yearStart
-                    dateEnd = reviewHelper.yearEnd
-                }
-
-                else -> { //if (reviewType.isMonth()) {
-                    dateStart = reviewHelper.monthStart
-                    dateEnd = reviewHelper.monthEnd
-                }
+            val (dateStart, dateEnd) = when (drillDown.period) {
+                DashboardPeriod.DAY -> reviewHelper.dayStart to reviewHelper.dayEnd
+                DashboardPeriod.WEEK -> reviewHelper.weekStart to reviewHelper.weekEnd
+                DashboardPeriod.MONTH -> reviewHelper.monthStart to reviewHelper.monthEnd
+                DashboardPeriod.YEAR -> reviewHelper.yearStart to reviewHelper.yearEnd
             }
             filters.add(TransactionFilter.DateRangeFilter(dateStart, dateEnd))
-            if (params.reviewType.isExpense)
-                filters.add(TransactionFilter.ExpensesFilter)
-            else if (params.reviewType.isIncome)
-                filters.add(TransactionFilter.IncomesFilter)
+            filters.add(
+                when (drillDown.direction) {
+                    FlowDirection.EXPENSE -> TransactionFilter.ExpensesFilter
+                    FlowDirection.INCOME -> TransactionFilter.IncomesFilter
+                }
+            )
         }
 
         if (params.filterMode != TransactionFilterModeEnum.None)
@@ -293,8 +281,8 @@ class TransactionsListViewModel(
             }
         }
 
-    fun setReviewType(value: ReviewType) {
-        savedStateHandle["review"] = value.name
+    fun setDrillDown(value: KpiDrillDown) {
+        savedStateHandle["review"] = value.wireName
     }
 
     fun setSearchPattern(value: String) {

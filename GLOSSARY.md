@@ -42,6 +42,13 @@ _Avoid_: progressive rate, stepped rate
 
 **Effective rate** — annual rate actually earned over a period: interest ÷ average daily balance × 365 ÷ days in the period. Shown on automatic interest transactions instead of the Tiered rate.
 
+**Dashboard period** — the whole calendar day, week, month or year containing today, including future-dated transactions in it. A week starts on the locale's first day of week; a year starts on the user's chosen month.
+_Avoid_: rolling window, last 30 days, period to date
+
+**KPI drill-down** — what opens when the user taps a number in the Dashboard KPI header: all transactions (total balance) or the income / expense of the current Dashboard period.
+_Avoid_: review type
+
+**Savings rate** — (income − expense) ÷ income over a monthly or yearly Dashboard period, transfers excluded, counting only accounts included in the balance. Can be negative (overspending). Undefined when income is zero or less.
 **Transfer** — money moved between two of the user's own accounts. Neither income nor expense; shown with its sign in the transfer colour, together with the other account.
 
 **Projection** — expected future operations and balance of one account or all accounts, derived from scheduled transactions and budgets.

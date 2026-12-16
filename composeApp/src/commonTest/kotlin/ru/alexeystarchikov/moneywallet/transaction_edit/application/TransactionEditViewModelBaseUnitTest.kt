@@ -610,6 +610,9 @@ abstract class TransactionEditViewModelBaseUnitTest {
         everySuspend { transactionDaoMock.getLatestNumber(any()) } returns "8032689064"
 
         _sut.setAccountId(Uuid.new()).join()
+        withContext(Dispatchers.Default) {
+            delay(100.milliseconds)
+        }
 
         val currentNumber = _sut.numberText.first()
         assertEquals("8032689065", currentNumber)

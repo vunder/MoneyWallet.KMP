@@ -112,6 +112,11 @@ build task name. Flavor source sets live under `androidApp/android-{flavor}/`.
 
 GitHub Issues (`vunder/MoneyWallet.KMP`) via the `gh` CLI. See `docs/agents/issue-tracker.md`.
 
+### Triage labels
+
+Default five-role vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`,
+`wontfix`), recorded as `Status:` lines. See `docs/agents/triage-labels.md`.
+
 ### Domain docs
 
 Single-context: root `GLOSSARY.md` + `docs/adr/`. See `docs/agents/domain.md`.

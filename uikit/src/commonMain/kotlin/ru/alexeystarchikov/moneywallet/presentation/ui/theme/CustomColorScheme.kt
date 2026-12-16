@@ -12,5 +12,8 @@ data class CustomColorScheme(
     val amountTransferColor: Color,
     val todayColor: Color,
     val accountNegativeBalanceColor: Color,
-    val accountPositiveBalanceColor: Color
+    val accountPositiveBalanceColor: Color,
+    val dashboardAmountPositiveColor: Color,
+    val dashboardAmountNegativeColor: Color,
+    val dashboardAmountTransferColor: Color
 )

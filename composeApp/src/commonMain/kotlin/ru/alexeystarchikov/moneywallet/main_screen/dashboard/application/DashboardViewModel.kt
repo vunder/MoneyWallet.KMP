@@ -9,6 +9,7 @@ import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.IO
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
@@ -30,6 +31,7 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import me.kosert.flowbus.GlobalBus
+import me.kosert.flowbus.getFlow
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
@@ -41,6 +43,38 @@ import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.SQLQueryHelper
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.isoWeekNumber
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccounts
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardAccountsUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardOperationUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.RecentOperation
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.RecentOperations
+import ru.alexeystarchikov.moneywallet.dao.getRecentTransactionsDetails
+import ru.alexeystarchikov.moneywallet.dao.getExpensesByCategory
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoryPie
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.range
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceChart
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.PaceUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardChartMode
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowChart
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DayChart
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DayChartUiState
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.WindowUiState
+import ru.alexeystarchikov.moneywallet.dao.getDailyExpenses
+import ru.alexeystarchikov.moneywallet.currentPlatform
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.datetime.atTime
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategorySliceUiModel
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPieUiState
+import com.ionspin.kotlin.bignum.decimal.DecimalMode
+import com.ionspin.kotlin.bignum.decimal.RoundingMode
+import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.toImmutableList
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardValuesState
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.History.Companion.mutateWith
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -90,9 +124,8 @@ class DashboardViewModel(
             .onEach { GlobalBus.post(SqlTableNotification("ScheduledTransaction")) } // Forcing ScheduledTransaction sql notification to force scheduled transactions update within ScheduledTransactionsViewModel
 
     // Re-derive titles on day change too (raw saved-state flow: avoids re-posting _currentDate's side effect)
-    private val _initialDashboardState = appPreferenceAccessor.yearlyDashboardValuesFlow
-        .combine(savedStateHandle.getStateFlow("Date", "")) { showAnnual, _ -> showAnnual }
-        .map { _valuesState.value.copy(showAnnualValue = it) }
+    private val _initialDashboardState = savedStateHandle.getStateFlow("Date", "")
+        .map { _valuesState.value }
         .map { state ->
             val today = timeService.getLocalDate()
             val dailyText = dailyFormat.format(today)
@@ -169,10 +202,215 @@ class DashboardViewModel(
         .stateIn(
             viewModelScope,
             SharingStarted.Lazily,
-            DashboardValuesState.Empty.copy(showAnnualValue = false)
+            DashboardValuesState.Empty
         )
 
-    val noAccountsFlow = database.accountRepo.all.map { it.isEmpty() }
+    /** Bumped after sync: it writes through its own connection, so Room flows do not see the changes. */
+    private val _syncVersion = MutableStateFlow(0)
+
+    private fun <T> requeryOnSync(query: () -> Flow<T>): Flow<T> = _syncVersion.flatMapLatest { query() }
+
+    // DAO, not accountRepo.all: that one is shared and would replay the pre-sync list
+    val noAccountsFlow = requeryOnSync { database.accountDao.all }.map { it.isEmpty() }
+
+    /** Accounts widget (#79): same stored-balance source as the accounts list; no extra query. */
+    val accounts = combine(
+        requeryOnSync { database.accountRepo.allWithBalanceNoCache },
+        appPreferenceAccessor.accountsOrderFlow,
+        database.currencyRepo.observeAll.map { list -> list.associateBy { it.id } },
+        transactionPreferences.preserveDecimalsFlow
+    ) { accounts, order, currencies, preserve ->
+        val selection = DashboardAccounts.select(accounts, order)
+        val items = selection.shown
+            .map { account ->
+                val currency = currencies[account.currencyId] ?: Currency.UNKNOWN
+                val balance = account.balance ?: BigDecimal.ZERO
+                DashboardAccountUiModel(
+                    id = account.id,
+                    name = account.name,
+                    balance = AccountBalance(balance, balance.formatWith(platform, currency, preserve)),
+                    muted = DashboardAccounts.isMuted(account)
+                )
+            }
+            .toImmutableList()
+        DashboardAccountsUiState(items, selection.openCount)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardAccountsUiState.Empty)
+
+    /** Recent operations widget (#80): last operations, a transfer counts as one. */
+    val recentOperations = combine(
+        requeryOnSync { database.transactionDao.getRecentTransactionsDetails(RecentOperations.WINDOW) },
+        transactionPreferences.preserveDecimalsFlow
+    ) { rows, preserve ->
+        fun money(d: TransactionDetails) =
+            AccountBalance(d.transaction.amount, d.transaction.amount.formatWith(platform, d.currency, preserve))
+        RecentOperations.build(rows).map { op ->
+            val sent = op.sent
+            when (op) {
+                is RecentOperation.Single -> DashboardOperationUiModel(
+                    id = sent.transaction.id,
+                    title = sent.categoryName ?: sent.receiverName ?: sent.accountName.orEmpty(),
+                    subtitle = sent.accountName.takeIf { sent.categoryName != null || sent.receiverName != null },
+                    amount = money(sent),
+                    received = null,
+                    isTransfer = false
+                )
+                is RecentOperation.Transfer -> DashboardOperationUiModel(
+                    id = sent.transaction.id,
+                    title = transferTitle(sent, op.received),
+                    subtitle = null,
+                    amount = money(sent),
+                    received = op.receivedIfDifferentCurrency?.let { money(it).text },
+                    isTransfer = true
+                )
+            }
+        }.toImmutableList()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), persistentListOf())
+
+    private fun transferTitle(sent: TransactionDetails, received: TransactionDetails?): String {
+        val here = sent.accountName.orEmpty()
+        val other = (received?.accountName ?: sent.otherAccountName).orEmpty()
+        // only the receiving half known: money came from the other account
+        return if (received == null && sent.transaction.amount > BigDecimal.ZERO) "$other → $here" else "$here → $other"
+    }
+
+    /** Selected Dashboard period; persisted in preferences only. */
+    val period = appPreferenceAccessor.dashboardPeriodFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, DashboardPeriod.Default)
+
+    /** Categories pie (#81): expenses of the selected period by root category, top 4 + "Other". */
+    val categoriesPie = combine(
+        period,
+        _currentDate,
+        appPreferenceAccessor.yearlyDashboardValuesMonthFlow.distinctUntilChanged()
+    ) { p, _, month -> DashboardHelper(month).range(p) }
+        .distinctUntilChanged()
+        .flatMapLatest { (start, end) ->
+            combine(
+                requeryOnSync { database.transactionDao.getExpensesByCategory(start, end) },
+                requeryOnSync { database.categoryDao.all },
+                database.currencyRepo.mainCurrency,
+                transactionPreferences.preserveDecimalsFlow
+            ) { amounts, categories, currency, preserve ->
+                val slices = CategoryPie.build(amounts, categories)
+                val total = slices.fold(BigDecimal.ZERO) { acc, s -> acc + s.amount }
+                val items = slices.map { s ->
+                    CategorySliceUiModel(
+                        name = (s as? CategoryPie.Slice.Category)?.name,
+                        amountText = s.amount.formatWith(platform, currency, preserve),
+                        share = s.amount.divide(total, DecimalMode(10, RoundingMode.ROUND_HALF_AWAY_FROM_ZERO)).floatValue(false)
+                    )
+                }.toImmutableList()
+                CategoriesPieUiState(items, total.formatWith(platform, currency, preserve))
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CategoriesPieUiState.Empty)
+
+    /** Pace chart (#82): current vs previous period, cumulative expense; null in DAY mode. */
+    val pace = combine(
+        period,
+        _currentDate,
+        appPreferenceAccessor.yearlyDashboardValuesMonthFlow.distinctUntilChanged()
+    ) { p, _, month ->
+        val today = timeService.getLocalDate()
+        val helper = DashboardHelper("${currentPlatform.language}-${currentPlatform.country}", today.atTime(0, 0), month)
+        val (start, end) = helper.range(p)
+        Triple(p, today, PaceChart.bounds(p, start.date, end.date))
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { (p, today, bounds) ->
+            if (bounds == null) return@flatMapLatest flowOf(null)
+            combine(
+                requeryOnSync {
+                    database.transactionDao.getDailyExpenses(bounds.previousStart.atTime(0, 0), bounds.currentEnd.atTime(0, 0))
+                },
+                database.currencyRepo.mainCurrency,
+                transactionPreferences.preserveDecimalsFlow
+            ) { rows, currency, preserve ->
+                val daily = rows.associate { LocalDate.parse(it.day) to it.amount.negate() }
+                val pace = PaceChart.build(p, bounds, today, daily)
+                fun text(v: BigDecimal) = v.negate().formatWith(platform, currency, preserve)
+                PaceUiState(
+                    period = p,
+                    currentStart = bounds.currentStart,
+                    previousStart = bounds.previousStart,
+                    current = pace.current.map { it.floatValue(false) }.toImmutableList(),
+                    previous = pace.previous.map { it.floatValue(false) }.toImmutableList(),
+                    bucketCount = pace.bucketCount,
+                    mark = pace.mark,
+                    currentTotalText = text(pace.currentTotal),
+                    previousAtMarkText = text(pace.previousAtMark)
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Chart view: Pace or Window (#83); persisted in preferences. */
+    val chartMode = appPreferenceAccessor.dashboardChartModeFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), DashboardChartMode.PACE)
+
+    fun setChartMode(value: DashboardChartMode) {
+        viewModelScope.launch { appPreferenceAccessor.setDashboardChartMode(value) }
+    }
+
+    /** Window chart (#83): rolling 7 days / 30 days / 12 months ending today; null in DAY mode. */
+    val window = combine(
+        period,
+        _currentDate,
+        appPreferenceAccessor.yearlyDashboardValuesMonthFlow.distinctUntilChanged()
+    ) { p, _, month ->
+        val today = timeService.getLocalDate()
+        val helper = DashboardHelper("${currentPlatform.language}-${currentPlatform.country}", today.atTime(0, 0), month)
+        Triple(p, helper.range(p).first.date, WindowChart.range(p, today))
+    }
+        .distinctUntilChanged()
+        .flatMapLatest { (p, periodStart, range) ->
+            if (range == null) return@flatMapLatest flowOf(null)
+            combine(
+                requeryOnSync { database.transactionDao.getDailyExpenses(range.start.atTime(0, 0), range.end.atTime(0, 0)) },
+                database.currencyRepo.mainCurrency,
+                transactionPreferences.preserveDecimalsFlow
+            ) { rows, currency, preserve ->
+                val daily = rows.associate { LocalDate.parse(it.day) to it.amount.negate() }
+                val w = WindowChart.build(p, range, daily, periodStart)
+                WindowUiState(
+                    period = p,
+                    start = range.start,
+                    end = range.end.minus(1, DateTimeUnit.DAY),
+                    bars = w.buckets.map { it.amount.floatValue(false) }.toImmutableList(),
+                    currentFrom = w.currentFrom,
+                    currentStart = periodStart,
+                    totalText = w.total.negate().formatWith(platform, currency, preserve)
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** Day chart (#84): last 14 days with the average of the 13 previous ones; DAY mode only. */
+    val dayChart = combine(period, _currentDate) { p, _ -> if (p == DashboardPeriod.DAY) timeService.getLocalDate() else null }
+        .distinctUntilChanged()
+        .flatMapLatest { today ->
+            if (today == null) return@flatMapLatest flowOf(null)
+            val range = DayChart.range(today)
+            combine(
+                requeryOnSync { database.transactionDao.getDailyExpenses(range.start.atTime(0, 0), range.end.atTime(0, 0)) },
+                database.currencyRepo.mainCurrency,
+                transactionPreferences.preserveDecimalsFlow
+            ) { rows, currency, preserve ->
+                val day = DayChart.build(today, rows.associate { LocalDate.parse(it.day) to it.amount.negate() })
+                DayChartUiState(
+                    start = range.start,
+                    bars = day.bars.map { it.floatValue(false) }.toImmutableList(),
+                    average = day.average.floatValue(false),
+                    todayText = day.today.negate().formatWith(platform, currency, preserve),
+                    averageText = day.average.negate().formatWith(platform, currency, preserve)
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setPeriod(value: DashboardPeriod) {
+        viewModelScope.launch { appPreferenceAccessor.setDashboardPeriod(value) }
+    }
 
     fun triggerDate() = savedStateHandle.set("Date", dateFormat.format(timeService.getLocalDate()))
 
@@ -336,6 +574,12 @@ class DashboardViewModel(
         }
         viewModelScope.launch {
             transactionPreferences.preserveDecimalsFlow.collect { preserveDecimals = it }
+        }
+        // Default: a stalled Main collector would fill the bus buffer and block events for everyone
+        viewModelScope.launch(Dispatchers.Default) {
+            GlobalBus.getFlow<SqlTableNotification>()
+                .filter { it.tableName == "Account" || it.tableName == "Transaction" }
+                .collect { _syncVersion.update { x -> x + 1 } }
         }
     }
 }

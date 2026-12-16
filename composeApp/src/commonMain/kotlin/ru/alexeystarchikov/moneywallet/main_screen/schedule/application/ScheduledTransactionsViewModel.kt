@@ -40,6 +40,12 @@ import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.extensions.sumBigDecimal
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextDaysRow
+import ru.alexeystarchikov.moneywallet.domain.Amount
+import ru.alexeystarchikov.moneywallet.domain.TransactionDate
+import com.ionspin.kotlin.bignum.decimal.BigDecimal
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDays
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.NextSevenDaysUiState
 import ru.alexeystarchikov.moneywallet.helpers.delete
 import ru.alexeystarchikov.moneywallet.helpers.execute
 import ru.alexeystarchikov.moneywallet.helpers.getNextPayDate
@@ -119,6 +125,62 @@ class ScheduledTransactionsViewModel(
             }
             .toImmutableList()
     }
+
+    /**
+     * Next 7 days widget (#86): every occurrence from today to today+6 plus overdue schedules; sums in the main currency, transfers excluded.
+     */
+    val nextSevenDaysSource = combine(
+        _notificationsFlow.flatMapLatest { database.scheduledTransactionDao.getScheduleDetails() },
+        schedulesSource,
+        database.currencyRepo.mainCurrency,
+        transactionPrefsAccessor.preserveDecimalsFlow,
+        transactionPrefsAccessor.dateFormatFlow
+    ) { details, models, mainCurrency, preserveDecimals, dateFormat ->
+        val today = timeService.getLocalDate()
+        val byId = models.associateBy { it.id }
+        val entries = details
+            .filter { byId.containsKey(it.transaction.id) }
+            .map {
+                NextSevenDays.Entry(
+                    it.transaction,
+                    database.historyScheduledTransactionDao.getLastHistory(it.transaction.id).first()?.nextPayDate
+                )
+            }
+        val plan = NextSevenDays.plan(today, entries, currentLocalDateTime())
+        val localDateFormat = LocalDateTime.Format { byUnicodePattern(dateFormat) }
+        fun row(id: Uuid, date: LocalDateTime, isNearest: Boolean, missed: Int = 0): NextDaysRow {
+            val model = byId.getValue(id).copy(
+                date = TransactionDate(
+                    year = date.year.takeIf { it != today.year },
+                    dateText = date.format(localDateFormat),
+                    timeText = "",
+                    value = date
+                ),
+                overdueType = overdueCalculator(today, date.date)
+            )
+            return NextDaysRow(model, isNearest, missed)
+        }
+        fun NextDaysRow.counted() = model.amount !is Amount.TransferAmount
+        val overdue = plan.overdue.map { row(it.scheduleId, it.date, isNearest = true, missed = it.missed) }
+        val upcoming = plan.upcoming.map { row(it.scheduleId, it.date, it.isNearest) }
+        val overdueTotal = overdue.filter { it.counted() }
+            .fold(BigDecimal.ZERO) { a, r -> a + r.model.amount.value * BigDecimal.fromInt(r.missed) }
+        val total = upcoming.filter { it.counted() }.fold(BigDecimal.ZERO) { a, r -> a + r.model.amount.value }
+        NextSevenDaysUiState(
+            overdue = overdue.toImmutableList(),
+            upcoming = upcoming.toImmutableList(),
+            overdueTotal = overdueTotal,
+            overdueTotalText = overdueTotal.formatWith(platform, mainCurrency, preserveDecimals),
+            total = total,
+            totalText = total.formatWith(platform, mainCurrency, preserveDecimals)
+        )
+    }
+
+    /**
+     * Cached Next 7 days state
+     */
+    val nextSevenDays = nextSevenDaysSource
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), NextSevenDaysUiState.Empty)
 
     /**
      * Cached plain list of scheduled transactions

@@ -49,7 +49,6 @@ import ru.alexeystarchikov.moneywallet.extensions.convertToBigDecimal
 import ru.alexeystarchikov.moneywallet.extensions.convertToString
 import ru.alexeystarchikov.moneywallet.extensions.encodeTags
 import ru.alexeystarchikov.moneywallet.extensions.toLocationData
-import ru.alexeystarchikov.moneywallet.extensions.zero
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
@@ -528,7 +527,7 @@ open class TransactionEditViewModel(
 
     private suspend fun saveSplits(transactionId: Uuid) {
         val dao = database.transactionDao
-        for (split in _splits.value) {
+        for (split in _splits.first()) {
             val entity = when (split.state) {
                 SplitState.Add -> {
                     Split(
@@ -740,30 +739,29 @@ ${item.name}"""
             transactionPreferenceAccessor.useLocationByDefaultFlow.first()
 
         if (transaction != null) {
-            savedStateHandle["amount"] =
-                (transaction?.amount ?: BigDecimal.zero()).convertToString()
-            if (transaction?.otherTransactionId != null) {
+            savedStateHandle["amount"] = transaction.amount.convertToString()
+            if (transaction.otherTransactionId != null) {
                 database.transactionDao.get(transaction.otherTransactionId!!)?.let {
                     savedStateHandle["other-amount"] = it.amount.convertToString()
                 }
             }
-            savedStateHandle["category"] = transaction?.categoryId?.asString()
-            savedStateHandle["other-account"] = transaction?.otherTransactionId?.let {
+            savedStateHandle["category"] = transaction.categoryId?.asString()
+            savedStateHandle["other-account"] = transaction.otherTransactionId?.let {
                 database.transactionDao.get(it)?.accountId
             }?.asString()
-            savedStateHandle["receiver"] = transaction?.receiverId?.asString()
-            savedStateHandle["project"] = transaction?.projectId?.asString()
-            savedStateHandle["confirmed"] = (transaction?.isConfirmed ?: false) && !duplicate
-            savedStateHandle["memo"] = transaction?.memo?.removeLineBreaks() ?: ""
-            savedStateHandle["number"] = if (!duplicate && transaction != null)
+            savedStateHandle["receiver"] = transaction.receiverId?.asString()
+            savedStateHandle["project"] = transaction.projectId?.asString()
+            savedStateHandle["confirmed"] = (transaction.isConfirmed) && !duplicate
+            savedStateHandle["memo"] = transaction.memo.removeLineBreaks() ?: ""
+            savedStateHandle["number"] = if (!duplicate)
                 transaction.number ?: ""
             else if (transactionPreferenceAccessor.generateTransactionNumberFlow.first())
                 getNextNumber(accountId)
             else
                 ""
-            savedStateHandle["contact"] = transaction?.contact ?: ""
+            savedStateHandle["contact"] = transaction.contact ?: ""
 
-            if (transaction != null && transaction.id.isNotEmpty()) {
+            if (transaction.id.isNotEmpty()) {
                 val splits = database.transactionDao.getSplits(transaction.id)
                 val currency = database.currencyDao.getForAccount(transaction.accountId)
                     ?: Currency.UNKNOWN
@@ -784,8 +782,7 @@ ${item.name}"""
                 savedStateHandle["tags"] = database.tagDao.getTags(transaction.id).encodeTags()
                 if (!duplicate) {
                     savedStateHandle["location-data"] =
-                        (database.transactionDao.getLocation(transaction.id)
-                            ?.let { it.toLocationData() }
+                        (database.transactionDao.getLocation(transaction.id)?.toLocationData()
                             ?: LocationData.NoLocation).convert()
 
                     savedStateHandle["images"] =

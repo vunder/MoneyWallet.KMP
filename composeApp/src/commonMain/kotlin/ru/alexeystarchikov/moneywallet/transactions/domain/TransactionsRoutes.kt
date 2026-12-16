@@ -3,7 +3,7 @@ package ru.alexeystarchikov.moneywallet.transactions.domain
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
 
 // Serial names keep the former string routes, so Nav2 route patterns,
 // deep links and analytics screen names stay unchanged.
@@ -13,15 +13,15 @@ sealed interface TransactionsRoutes : NavKey {
     @Serializable
     @SerialName("transactions-list")
     data class List(val reviewType: String) : TransactionsRoutes {
-        constructor(type: ReviewType) : this(type.name)
+        constructor(type: KpiDrillDown) : this(type.wireName)
 
-        val type: ReviewType
-            get() = ReviewType.valueOf(reviewType)
+        val type: KpiDrillDown
+            get() = requireNotNull(KpiDrillDown.parse(reviewType)) { "Unknown review type: $reviewType" }
 
         companion object {
             const val DEEP_LINK = "mwapp://transactions-list/{reviewType}"
 
-            fun deepLinkUri(type: ReviewType) = "mwapp://transactions-list/${type.name}"
+            fun deepLinkUri(type: KpiDrillDown) = "mwapp://transactions-list/${type.wireName}"
         }
     }
 

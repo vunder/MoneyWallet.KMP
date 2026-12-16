@@ -13,18 +13,22 @@ import dev.mokkery.mock
 import dev.mokkery.verify.VerifyMode
 import dev.mokkery.verifySuspend
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountEditError
-import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTier
 import ru.alexeystarchikov.moneywallet.accounts.domain.DateFormatUseCase
 import ru.alexeystarchikov.moneywallet.accounts.domain.FormattedDate
+import ru.alexeystarchikov.moneywallet.accounts.domain.InterestTier
 import ru.alexeystarchikov.moneywallet.dao.AccountDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.ScheduledTransactionDao
@@ -43,6 +47,7 @@ import ru.alexeystarchikov.moneywallet.models.ScheduleType
 import ru.alexeystarchikov.moneywallet.models.ScheduledTransaction
 import ru.alexeystarchikov.moneywallet.models.Transaction
 import ru.alexeystarchikov.moneywallet.services.TimeService
+import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -53,6 +58,7 @@ import kotlin.test.fail
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountEditViewModelUnitTest {
     private lateinit var accountFlow: MutableSharedFlow<Account?>
     private lateinit var accountDaoMock: AccountDao
@@ -68,8 +74,15 @@ class AccountEditViewModelUnitTest {
 
     private lateinit var sut: AccountEditViewModel
 
+    @AfterTest
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
+
     @BeforeTest
     fun setup() {
+        // viewModelScope state must follow setters synchronously; the real desktop Main thread races the assertions
+        Dispatchers.setMain(UnconfinedTestDispatcher())
         accountFlow = MutableSharedFlow(1)
         accountDaoMock = mock(MockMode.autofill) {
             every { getLive(any()) } returns accountFlow
@@ -446,7 +459,7 @@ class AccountEditViewModelUnitTest {
         sut.setInterestTierFrom(1, 0.0).join() // only the first tier starts at 0
         sut.setInterestTierRate(1, -1.0).join()
 
-        assertEquals(listOf(0.0, 100.0, 500.0), sut.interestTiers.first { it.size == 3 }.map { it.from })
+        assertEquals(listOf(0.0, 100.0, 500.0), sut.interestTiers.first().map { it.from })
         assertTrue(sut.interestTiers.first().all { it.rate >= 0 })
     }
 

@@ -50,7 +50,12 @@ fun MainViewController() = ComposeUIViewController(
             mapOf("Source" to "setUnhandledExceptionHook"),
             "setUnhandledExceptionHook"
         )
-        GlobalBus.post(ShowSnackbarMessageEvent("Unhandled exception - ${exception.message}"))
+        GlobalBus.post(
+            ShowSnackbarMessageEvent(
+                message = "Unhandled exception - ${exception.message}",
+                canDismiss = true
+            )
+        )
 //        terminateWithUnhandledException(exception)
     }
     val handler: CPointer<NSUncaughtExceptionHandler> = staticCFunction { nsException ->

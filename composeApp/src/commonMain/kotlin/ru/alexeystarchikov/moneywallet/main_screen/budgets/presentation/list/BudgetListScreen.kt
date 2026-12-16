@@ -31,8 +31,9 @@ import kotlin.uuid.Uuid
 fun BudgetListScreen(
     viewModel: BudgetsViewModel,
     onDetails: (Uuid) -> Unit,
-    onAdd: () -> Unit,
     onEdit: (Uuid) -> Unit,
+    /** Own FAB for the standalone budgets route; null inside the main tabs (navigation suite FAB). */
+    onAdd: (() -> Unit)? = null,
     onDelete: (Uuid, String) -> Unit,
     additionalActions: SnapshotStateMap<Int, @Composable (ColumnScope.() -> Unit)>,
     onCloseMenu: () -> Unit
@@ -65,11 +66,13 @@ fun BudgetListScreen(
 
     Scaffold(
         floatingActionButton = {
-            FloatingActionButton(onClick = onAdd) {
-                Icon(
-                    painterResource(Res.drawable.baseline_add_24),
-                    stringResource(Res.string.budget_add)
-                )
+            if (onAdd != null) {
+                FloatingActionButton(onClick = onAdd) {
+                    Icon(
+                        painterResource(Res.drawable.baseline_add_24),
+                        stringResource(Res.string.budget_add)
+                    )
+                }
             }
         }
     ) { innerPaddings ->

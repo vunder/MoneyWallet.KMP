@@ -39,10 +39,10 @@ fun EntryProviderScope<NavKey>.transactionsNavigation(
     navigator: AppNavigator
 ) {
     entry<TransactionsRoutes.List> { route ->
-        val reviewType = route.type
+        val drillDown = route.type
 
         val viewModel = koinViewModel<TransactionsListViewModel>()
-        viewModel.setReviewType(reviewType)
+        viewModel.setDrillDown(drillDown)
         val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
 
         TransactionsListScreen(

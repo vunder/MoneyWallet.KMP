@@ -125,7 +125,6 @@ fun AccountsAndGroupsScreen(
     if (viewAccounts) {
         AccountsListScreen(
             accounts = accounts,
-            onAdd = { onAccountEdit(emptyGuid()) },
             onClick = {
                 viewModel.setAccountId(it.id)
                 onAccountClick(it.id)

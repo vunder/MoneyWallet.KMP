@@ -67,7 +67,9 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.helpers.toggle
-import ru.alexeystarchikov.moneywallet.models.ReviewType
+import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
+import ru.alexeystarchikov.moneywallet.models.FlowDirection
+import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.DashboardPeriod
 import ru.alexeystarchikov.moneywallet.models.TransactionFilterModeEnum
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.transactions.application.TransactionsListViewModel
@@ -162,18 +164,16 @@ fun TransactionsListScreen(
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = {
-                    val reviewType by viewModel.reviewType.collectAsState(initial = ReviewType.Total)
+                    val drillDown by viewModel.drillDown.collectAsState<KpiDrillDown, KpiDrillDown>(initial = KpiDrillDown.Total)
                     val selectedItems by viewModel.selectedIds.collectAsState(emptyList())
-                    val getTitleResId = when (reviewType) {
-                        ReviewType.DayIncome -> Res.string.review_title_day_incomes
-                        ReviewType.DayExpense -> Res.string.review_title_day_expenses
-                        ReviewType.WeekIncome -> Res.string.review_title_week_incomes
-                        ReviewType.WeekExpense -> Res.string.review_title_week_expenses
-                        ReviewType.MonthIncome -> Res.string.review_title_month_incomes
-                        ReviewType.MonthExpense -> Res.string.review_title_month_expenses
-                        ReviewType.YearIncome -> Res.string.review_title_year_incomes
-                        ReviewType.YearExpense -> Res.string.review_title_year_expenses
-                        ReviewType.Total -> Res.string.review_title_all_transactions
+                    val getTitleResId = when (val target = drillDown) {
+                        KpiDrillDown.Total -> Res.string.review_title_all_transactions
+                        is KpiDrillDown.PeriodFlow -> when (target.period) {
+                            DashboardPeriod.DAY -> if (target.direction == FlowDirection.INCOME) Res.string.review_title_day_incomes else Res.string.review_title_day_expenses
+                            DashboardPeriod.WEEK -> if (target.direction == FlowDirection.INCOME) Res.string.review_title_week_incomes else Res.string.review_title_week_expenses
+                            DashboardPeriod.MONTH -> if (target.direction == FlowDirection.INCOME) Res.string.review_title_month_incomes else Res.string.review_title_month_expenses
+                            DashboardPeriod.YEAR -> if (target.direction == FlowDirection.INCOME) Res.string.review_title_year_incomes else Res.string.review_title_year_expenses
+                        }
                     }
 
                     Row(verticalAlignment = Alignment.CenterVertically) {

@@ -546,10 +546,77 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     }
 
     @Test
+    fun `setId - should set empty memo when value in db is null`() {
+        val id = Uuid.random()
+        everySuspend { transactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getTags(id) } returns emptyList()
+        everySuspend { transactionDaoMock.get(id) } returns Transaction(
+            id = id,
+            memo = null
+        )
+        everySuspend { transactionDaoMock.getLocation(id) } returns null
+        everySuspend { transactionDaoMock.getImages(id) } returns emptyList()
+
+        sut.setId(id)
+
+        assertEquals("", savedStateHandle.get<String>("memo"))
+    }
+
+    @Test
+    fun `setId - should set empty contact when value in db is null`() {
+        val id = Uuid.random()
+        everySuspend { transactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getTags(id) } returns emptyList()
+        everySuspend { transactionDaoMock.get(id) } returns Transaction(
+            id = id,
+            contact = null
+        )
+        everySuspend { transactionDaoMock.getLocation(id) } returns null
+        everySuspend { transactionDaoMock.getImages(id) } returns emptyList()
+
+        sut.setId(id)
+
+        assertEquals("", savedStateHandle.get<String>("contact"))
+    }
+
+    @Test
+    fun `setId - should set memo from value in db`() {
+        val id = Uuid.random()
+        everySuspend { transactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getTags(id) } returns emptyList()
+        everySuspend { transactionDaoMock.get(id) } returns Transaction(
+            id = id,
+            memo = "some memo value"
+        )
+        everySuspend { transactionDaoMock.getLocation(id) } returns null
+
+        sut.setId(id)
+
+        assertEquals("some memo value", savedStateHandle.get<String>("memo"))
+    }
+
+    @Test
+    fun `setId - should set contact from value in db`() {
+        val id = Uuid.random()
+        everySuspend { transactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getTags(id) } returns emptyList()
+        everySuspend { transactionDaoMock.get(id) } returns Transaction(
+            id = id,
+            contact = "John Smith"
+        )
+        everySuspend { transactionDaoMock.getLocation(id) } returns null
+        everySuspend { transactionDaoMock.getImages(id) } returns emptyList()
+
+        sut.setId(id)
+
+        assertEquals("John Smith", savedStateHandle.get<String>("contact"))
+    }
+
+    @Test
     fun `EditAndExecute - should set transfer account and amount from the other transaction`() {
         val id = Uuid.new()
-        everySuspend { scheduledTransactionDaoMock.getSplits(any()) } returns emptyList()
-        everySuspend { currencyDaoMock.getForAccount(any()) } returns Currency.UNKNOWN
+        everySuspend { scheduledTransactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { currencyDaoMock.getForAccount(id) } returns Currency.UNKNOWN
         everySuspend {
             splitDataModelFactoryMock.from(
                 any<ScheduledSplit>(),
@@ -563,9 +630,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
                 SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
             )
         }
-        everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
-
-
+        everySuspend { tagDaoMock.getScheduledTags(id) } returns emptyList()
         val otherId = Uuid.new()
         val otherAccountId = Uuid.new()
         everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(
@@ -588,24 +653,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
     @Test
     fun `EditAndExecute - should process memo with nextPayDate`() {
         val id = Uuid.new()
-        everySuspend { scheduledTransactionDaoMock.getSplits(any()) } returns emptyList()
-        everySuspend { currencyDaoMock.getForAccount(any()) } returns Currency.UNKNOWN
-        everySuspend {
-            splitDataModelFactoryMock.from(
-                any<ScheduledSplit>(),
-                any(),
-                any(),
-                any()
-            )
-        } calls { (_: ScheduledSplit, _: Currency, _: Boolean, state: SplitState) ->
-            SplitDataModel(
-                state,
-                SplitUiModel(id = Uuid.new(), amount = Amount.Unknown)
-            )
-        }
-        everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
-
-
+        everySuspend { scheduledTransactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(id) } returns emptyList()
         val transaction = ScheduledTransaction(
             nextPayDate = LocalDateTime(2024, 5, 2, 15, 45, 12),
             memo = "foo"
@@ -647,8 +696,6 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             )
         }
         everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
-
-
         val transaction = ScheduledTransaction(
             nextPayDate = LocalDateTime(2024, 5, 2, 15, 45, 12),
             memo = "foo"
@@ -686,14 +733,80 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
             )
         }
         everySuspend { tagDaoMock.getScheduledTags(any()) } returns emptyList()
-
-
         everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction()
         everySuspend { tagDaoMock.getScheduledTags(id) } returns listOf("t1", "t3")
 
         sut.editAndExecuteSchedule(id)
 
         assertContentEquals(listOf("t1", "t3"), sut.tags.first())
+    }
+
+    @Test
+    fun `EditAndExecute - should set empty memo when memo processing returns null`() {
+        val id = Uuid.random()
+        val date = LocalDateTime(2026, 12, 14, 12, 4)
+        everySuspend { scheduledTransactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(id) } returns emptyList()
+        everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(
+            id = id,
+            nextPayDate = date,
+            memo = null
+        )
+        everySuspend { memoProcessorMock.processTemplates(any(), any()) } returns null
+
+        sut.editAndExecuteSchedule(id)
+
+        verifySuspend { memoProcessorMock.processTemplates(null, date) }
+        assertEquals("", savedStateHandle.get<String>("memo"))
+    }
+
+    @Test
+    fun `EditAndExecute - should set empty contact when value in db is null`() {
+        val id = Uuid.random()
+        everySuspend { scheduledTransactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(id) } returns emptyList()
+        everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(
+            id = id,
+            contact = null
+        )
+
+        sut.editAndExecuteSchedule(id)
+
+        assertEquals("", savedStateHandle.get<String>("contact"))
+    }
+
+    @Test
+    fun `EditAndExecute - should process memo from value in db`() {
+        val id = Uuid.random()
+        val date = LocalDateTime(2026, 12, 14, 12, 4)
+        everySuspend { scheduledTransactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(id) } returns emptyList()
+        everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(
+            id = id,
+            nextPayDate = date,
+            memo = "some memo value"
+        )
+        everySuspend { memoProcessorMock.processTemplates(any(), any()) } returns "New value"
+
+        sut.editAndExecuteSchedule(id)
+
+        verifySuspend { memoProcessorMock.processTemplates("some memo value", date) }
+        assertEquals("New value", savedStateHandle.get<String>("memo"))
+    }
+
+    @Test
+    fun `EditAndExecute - should set contact from value in db`() {
+        val id = Uuid.random()
+        everySuspend { scheduledTransactionDaoMock.getSplits(id) } returns emptyList()
+        everySuspend { tagDaoMock.getScheduledTags(id) } returns emptyList()
+        everySuspend { scheduledTransactionDaoMock.get(id) } returns ScheduledTransaction(
+            id = id,
+            contact = "John Smith"
+        )
+
+        sut.editAndExecuteSchedule(id)
+
+        assertEquals("John Smith", savedStateHandle.get<String>("contact"))
     }
 
     @Test

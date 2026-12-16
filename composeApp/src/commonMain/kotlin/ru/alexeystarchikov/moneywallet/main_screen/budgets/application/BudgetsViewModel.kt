@@ -129,7 +129,8 @@ class BudgetsViewModel(
                 balanceText = budget.balance.formatWith(platform, currency, preserveDecimals),
                 isUpcoming = budget.type == BudgetType.OneTime && today < helper.dateStart,
                 isCompleted = budget.type == BudgetType.OneTime && today >= helper.dateEnd,
-                periodEnd = helper.dateEnd
+                periodEnd = helper.dateEnd,
+                periodStart = helper.dateStart
             )
         }
     }
@@ -177,6 +178,9 @@ class BudgetsViewModel(
         }
         onDelete()
     }
+
+    // Re-reads budgets so balances of a period that rolled over while the app was in background get recalculated
+    fun refresh() = _tableNotification.update { x -> x + 1 }
 
     fun applyOrder(order: List<Uuid>) = viewModelScope.launch(Dispatchers.IO) {
         preferenceAccessor.setBudgetsOrder(order)

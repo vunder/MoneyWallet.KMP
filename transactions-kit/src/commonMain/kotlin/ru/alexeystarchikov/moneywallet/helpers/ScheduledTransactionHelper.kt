@@ -263,14 +263,15 @@ private suspend fun doExecuteScheduledTransaction(
     return Pair(transaction, otherTransaction)
 }
 
-fun ScheduledTransaction.getNextPayDate(locale: String): LocalDateTime {
+fun ScheduledTransaction.getNextPayDate(locale: String, now: LocalDateTime = currentLocalDateTime()): LocalDateTime {
     return this.type.getNextPayDate(
         this.date,
         this.nextPayDate,
         this.payedCount,
         this.repeatPeriod,
         this.isBusinessDaysOnly,
-        locale
+        locale,
+        now
     )
 }
 
@@ -280,7 +281,8 @@ fun ScheduledTransaction.getNextPayDate(): LocalDateTime {
 
 fun ScheduledTransaction.getNextPayDate(
     lastPayedDate: LocalDateTime,
-    locale: String
+    locale: String,
+    now: LocalDateTime = currentLocalDateTime()
 ): LocalDateTime {
     return this.type.getNextPayDate(
         this.date,
@@ -288,8 +290,40 @@ fun ScheduledTransaction.getNextPayDate(
         this.payedCount,
         this.repeatPeriod,
         this.isBusinessDaysOnly,
-        locale
+        locale,
+        now
     )
+}
+
+/**
+ * Dates of a repeating schedule's occurrences from [ScheduledTransaction.nextPayDate] up to [until] (exclusive).
+ * Pure: works on a copy. Honours repeat count / paid count, business-days-only and [locale].
+ * [lastPaidDate]: the last paid date from history; drives the step after the first occurrence.
+ * [now]: injectable clock for the next-date calculation. Stops if the next date stops moving.
+ */
+fun ScheduledTransaction.occurrences(
+    until: LocalDateTime,
+    lastPaidDate: LocalDateTime? = null,
+    locale: String = "",
+    now: LocalDateTime = currentLocalDateTime()
+): List<LocalDateTime> {
+    val item = copy()
+    val result = mutableListOf<LocalDateTime>()
+    var first = true
+    var previous: LocalDateTime? = null
+    while (item.nextPayDate < until && (item.repeatCount == null || item.payedCount < item.repeatCount!!)) {
+        result.add(item.nextPayDate)
+        item.payedCount++
+        if (first) {
+            item.nextPayDate = lastPaidDate?.let { item.getNextPayDate(it, locale, now) } ?: item.getNextPayDate(locale, now)
+            first = false
+        } else {
+            item.nextPayDate = item.getNextPayDate(locale, now)
+            if (previous == item.nextPayDate) break
+            previous = item.nextPayDate
+        }
+    }
+    return result
 }
 
 fun ScheduledTransaction.getNextPayDate(lastPayedDate: LocalDateTime): LocalDateTime {

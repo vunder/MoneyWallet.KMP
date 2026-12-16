@@ -58,25 +58,7 @@ fun AccountGroupsContentScreen(
 ) {
     val lazyListState = rememberLazyListState()
 
-    Scaffold(
-        floatingActionButton = {
-            var fabVisibility by remember { mutableStateOf(true) }
-
-            LaunchedEffect(Unit) {
-                snapshotFlow { lazyListState.firstVisibleItemScrollOffset }
-                    .onEach { fabVisibility = false }
-                    .debounce(500)
-                    .onEach { fabVisibility = true }
-                    .collect {}
-            }
-
-            AnimatedVisibility(visible = fabVisibility) {
-                FloatingActionButton(onClick = { onEditClick(emptyGuid()) }) {
-                    Icon(painterResource(Res.drawable.baseline_add_24), null)
-                }
-            }
-        }
-    ) { innerPaddings ->
+    Scaffold { innerPaddings ->
         val haptics = LocalHapticFeedback.current
 
         LazyColumn(
