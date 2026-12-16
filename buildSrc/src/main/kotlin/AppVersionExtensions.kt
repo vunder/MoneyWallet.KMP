@@ -64,4 +64,4 @@ fun Project.getSemanticVersion(): String {
     }
 }
 
-const val copyrightString = "Copyright © 2018-2026"
+const val copyrightString = "Copyright © 2018-2027"
