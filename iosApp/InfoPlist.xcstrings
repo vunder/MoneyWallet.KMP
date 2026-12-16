@@ -11,7 +11,8 @@
             "value" : "Money Wallet"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "CFBundleName" : {
       "comment" : "Bundle name",
@@ -23,7 +24,8 @@
             "value" : "MoneyWallet"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "Create transaction" : {
       "extractionState" : "manual",
@@ -52,10 +54,22 @@
       "comment" : "Privacy - Camera Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fotoaparát je potřeba ke skenování QR kódů."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Requires Camera for QR-Code Scanning"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Камера нужна для сканирования QR-кодов."
           }
         }
       }
@@ -64,10 +78,22 @@
       "comment" : "Privacy - Contacts Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abyste mohli vybrat jméno kontaktu pro platbu ze svého adresáře."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "So the user can select payment contact's name from the existing address book\n    "
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы вы могли выбрать имя контакта для платежа из адресной книги."
           }
         }
       }
@@ -76,34 +102,58 @@
       "comment" : "Privacy - Face ID Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abyste mohli omezit přístup k aplikaci."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "So the user can restrict access to the app"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы вы могли ограничить доступ к приложению."
           }
         }
       }
     },
     "NSHumanReadableCopyright" : {
       "comment" : "Copyright (human-readable)",
-      "extractionState" : "extracted_with_value",
       "localizations" : {
         "en" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Copyright © 2018-2026"
+            "state" : "translated",
+            "value" : "$(APP_COPYRIGHT)"
           }
         }
-      }
+      },
+      "shouldTranslate" : false
     },
     "NSLocationUsageDescription" : {
       "comment" : "Privacy - Location Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abyste mohli u platby uvést místo, kde byla provedena."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "So the user can add information at what place the payment was made"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы вы могли указать место, где был совершён платёж."
           }
         }
       }
@@ -112,10 +162,22 @@
       "comment" : "Privacy - Location When In Use Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abyste mohli u platby uvést místo, kde byla provedena."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "So the user can add information at what place the payment was made"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чтобы вы могли указать место, где был совершён платёж."
           }
         }
       }
@@ -124,10 +186,22 @@
       "comment" : "Privacy - Tracking Usage Description",
       "extractionState" : "extracted_with_value",
       "localizations" : {
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aplikace sleduje vaši aktivitu, aby mohla analyzovat, jak ji používáte a jak plánujete rozpočet, zobrazovat vám relevantní reklamy na finanční produkty a zlepšovat stabilitu a výkon aplikace. Shromažďujeme: údaje o navigaci, abychom věděli, které funkce a kdy používáte, údaje o využití prostředků zařízení, abychom odhalili problémy s výkonem, a hlášení o chybách včetně akcí, které je vyvolaly. Příklad: pokud často používáte sledování výdajů, můžeme vám zobrazovat relevantní reklamy na finanční služby, a pokud zjistíme problémy se stabilitou některé funkce, optimalizujeme ji."
+          }
+        },
         "en" : {
           "stringUnit" : {
             "state" : "new",
             "value" : "Application tracks your activity to analyze how you navigate our app and understand budgeting patterns, show you relevant financial product ads, and improve app stability and performance. We collect: navigation data to understand which features you use and when, device resource metrics to identify performance problems, and error reports including the actions that triggered them. Example: if you frequently use expense tracking, we may show you relevant financial service ads, and if we detect stability issues in a specific feature, we'll optimize it."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение отслеживает ваши действия, чтобы анализировать, как вы пользуетесь приложением и планируете бюджет, показывать вам подходящую рекламу финансовых продуктов, а также повышать стабильность и производительность приложения. Мы собираем: данные о навигации, чтобы понимать, какими функциями и когда вы пользуетесь; показатели использования ресурсов устройства, чтобы выявлять проблемы с производительностью; отчёты об ошибках, включая действия, которые к ним привели. Пример: если вы часто пользуетесь учётом расходов, мы можем показывать вам подходящую рекламу финансовых услуг, а если обнаружим проблемы со стабильностью в какой-либо функции, мы её оптимизируем."
           }
         }
       }
