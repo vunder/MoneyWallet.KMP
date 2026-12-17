@@ -99,12 +99,12 @@ android {
             val measureApiKey = (project.property("MEASURE_GOOGLE_API_KEY") as String).trim()
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
-            resValue("string", "measure_api_key", measureApiKey)
+            manifestPlaceholders["measureApiKey"] = measureApiKey
         }
         create("huawei") {
             dimension = "store"
             val measureApiKey = (project.property("MEASURE_HUAWEI_API_KEY") as String).trim()
-            resValue("string", "measure_api_key", measureApiKey)
+            manifestPlaceholders["measureApiKey"] = measureApiKey
             proguardFiles("proguard-rules-huawei.pro")
         }
         create("rustore") {
@@ -116,7 +116,7 @@ android {
             buildConfigField("String", "MapsApiKey", "\"$googleMapsApiKey\"")
             resValue("string", "maps_api_key", googleMapsApiKey)
             resValue("string", "CONSOLE_APPLICATION_ID", consoleApplicationId)
-            resValue("string", "measure_api_key", measureApiKey)
+            manifestPlaceholders["measureApiKey"] = measureApiKey
         }
     }
 
@@ -137,13 +137,13 @@ android {
     }
     buildTypes {
         all {
-            val measureApiUrl = project.property("MEASURE_API_URL") as String
+            val measureApiUrl = (project.property("MEASURE_API_URL") as String).trim()
 
             buildConfigField("String", "ShortVersion", "\"$appVersion\"")
             resValue("string", "full_version", appFullVersion)
             resValue("string", "short_version", appVersion)
             resValue("string", "app_copyright", copyrightString)
-            resValue("string", "measure_api_url", measureApiUrl)
+            manifestPlaceholders["measureApiUrl"] = measureApiUrl
 
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(
@@ -185,6 +185,31 @@ android {
 val googleImplementation = configurations.getByName("googleImplementation")
 val huaweiImplementation = configurations.getByName("huaweiImplementation")
 val rustoreImplementation = configurations.getByName("rustoreImplementation")
+
+// Measure symbolicates release crashes only if its plugin can read the API key from the merged
+// manifest; otherwise it just logs an error and skips uploading the R8 mapping.
+tasks.withType<sh.measure.ExtractManifestDataTask>().configureEach {
+    if (!name.endsWith("ReleaseManifestData")) return@configureEach
+    val manifestData = manifestOutputProperty
+    doFirst { manifestData.get().asFile.delete() }
+    doLast {
+        check(manifestData.get().asFile.exists()) {
+            "Measure API key/URL is missing or invalid in the merged manifest"
+        }
+    }
+}
+
+// Check before R8 so a bad key stops the build before anything is packaged or published
+tasks.configureEach {
+    Regex("minify(.+Release)WithR8").matchEntire(name)?.let {
+        dependsOn("extract${it.groupValues[1]}ManifestData")
+    }
+}
+
+// Debug builds have no R8 mapping to upload
+tasks.withType<sh.measure.BuildUploadTask>().configureEach {
+    if (name.endsWith("DebugBuildToMeasure")) enabled = false
+}
 
 dependencies {
     implementation(projects.core)

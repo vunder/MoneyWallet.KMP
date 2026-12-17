@@ -48,10 +48,10 @@
 
         <meta-data
             android:name="sh.measure.android.API_URL"
-            android:value="@string/measure_api_url" />
+            android:value="${measureApiUrl}" />
         <meta-data
             android:name="sh.measure.android.API_KEY"
-            android:value="@string/measure_api_key" />
+            android:value="${measureApiKey}" />
 
         <activity
             android:name=".MainActivity"
