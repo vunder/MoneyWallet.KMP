@@ -1,12 +1,8 @@
-Dashboard: choose day/week/month/year, savings rate
-Dashboard: 2–3 columns on wide screens, add button in the side rail on all tabs
-Dashboard: accounts with balances
-Dashboard: recent operations, transfers as one row, "All"
-Dashboard: expenses by category chart
-Dashboard: spending pace vs previous period
-Dashboard: Pace / Window switch on the expenses chart
-Dashboard: Day chart (14 days, average)
-Dashboard: next 7 days, overdue on top
-Dashboard: budgets with days left and daily allowance
+New Dashboard:
+• day/week/month/year periods, savings rate
+• accounts, recent operations, budgets with daily allowance
+• charts: expenses by category, spending pace, last 14 days
+• next 7 days plan, overdue on top
+• 2–3 columns on wide screens, add button in the side rail on all tabs
 Dynamics in categories: line chart view
 Restore errors show the exact cause and a Contact support button
