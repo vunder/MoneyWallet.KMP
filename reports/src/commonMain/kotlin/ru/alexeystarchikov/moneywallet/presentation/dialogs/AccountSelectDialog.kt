@@ -6,6 +6,7 @@ import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.report_settings_accounts
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.reports.application.getReportAccountSelection
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
 import kotlin.uuid.Uuid
 
@@ -18,13 +19,7 @@ fun AccountSelectDialog(
     onConfirm: (List<Uuid>?) -> Unit
 ) {
     val ids = remember(allAccounts, selectedIds, currentSettings) {
-        when {
-            selectedIds != null -> selectedIds
-            currentSettings == ReportSettings.SeveralAccounts ->
-                allAccounts.filter { it.isOpen }.take(3).map { it.id }
-
-            else -> allAccounts.map { it.id }
-        }
+        getReportAccountSelection(selectedIds, allAccounts, currentSettings)
     }
 
     MultipleSelectionDialog(
