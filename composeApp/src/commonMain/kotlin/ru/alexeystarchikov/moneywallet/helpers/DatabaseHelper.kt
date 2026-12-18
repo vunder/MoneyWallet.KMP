@@ -87,6 +87,13 @@ object DatabaseHelper {
                     it.step()
                     version = it.getInt(0)
                 }
+            } else {
+                val userVersion = sqliteConnection.prepare("PRAGMA user_version;").use {
+                    it.step()
+                    it.getText(0).toIntOrNull()
+                }
+                if (userVersion != version)
+                    sqliteConnection.execSQL("PRAGMA user_version=$version;")
             }
             if (version > DB_VERSION)
                 error = Error.IncompatibleVersion
