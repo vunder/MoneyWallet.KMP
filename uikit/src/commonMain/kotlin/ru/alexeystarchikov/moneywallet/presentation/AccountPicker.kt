@@ -40,13 +40,51 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.uuid.Uuid
 
-/** Account row of [AccountPicker]; [balance] is already formatted. */
+/** Account shown by [AccountPickerRow]; [balance] is already formatted. */
 data class AccountPickerItem(
     val id: Uuid,
     val name: String,
     val balance: String,
     val isNegativeBalance: Boolean
 )
+
+/**
+ * Account search shared by every list of [AccountPickerRow]s. Ignores case and spaces around
+ * [query]; a blank one keeps all accounts.
+ */
+fun List<AccountPickerItem>.filterByName(query: String): List<AccountPickerItem> =
+    filter { it.name.contains(query.trim(), ignoreCase = true) }
+
+/** Account row. [label] replaces the account name where the list needs to say more than that. */
+@Composable
+fun AccountPickerRow(
+    account: AccountPickerItem,
+    onClick: () -> Unit,
+    label: String = account.name
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 16.dp)
+    ) {
+        Text(
+            modifier = Modifier.weight(1f),
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            // Set explicitly: the row may be used outside a Surface
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = account.balance,
+            textAlign = TextAlign.End,
+            color = if (account.isNegativeBalance)
+                customColors.accountNegativeBalanceColor
+            else
+                customColors.accountPositiveBalanceColor
+        )
+    }
+}
 
 /** Searchable list for choosing one account. Opens scrolled to [selectedId]. */
 @Composable
@@ -92,30 +130,11 @@ fun AccountPicker(
             }
 
             val filteredAccounts = remember(searchQuery, accounts) {
-                accounts.filter { it.name.contains(searchQuery.trim(), ignoreCase = true) }
+                accounts.filterByName(searchQuery)
             }
             LazyColumn(state = lazyListState, modifier = Modifier.fillMaxWidth()) {
                 items(items = filteredAccounts, key = { it.id }) { item ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onSelect(item.id) }
-                            .padding(vertical = 16.dp)
-                    ) {
-                        Text(
-                            modifier = Modifier.weight(1f),
-                            text = item.name,
-                            style = MaterialTheme.typography.bodyMedium
-                        )
-                        Text(
-                            text = item.balance,
-                            textAlign = TextAlign.End,
-                            color = if (item.isNegativeBalance)
-                                customColors.accountNegativeBalanceColor
-                            else
-                                customColors.accountPositiveBalanceColor
-                        )
-                    }
+                    AccountPickerRow(account = item, onClick = { onSelect(item.id) })
                 }
             }
         }
