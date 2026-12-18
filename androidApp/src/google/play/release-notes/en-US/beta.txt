@@ -6,4 +6,3 @@ New Dashboard:
 • 2–3 columns on wide screens, add button in the side rail on all tabs
 Dynamics in categories: line chart view
 Restore errors show the exact cause and a Contact support button
-Account selection: one dialog with search

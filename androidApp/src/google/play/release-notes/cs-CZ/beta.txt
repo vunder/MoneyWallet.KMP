@@ -6,4 +6,3 @@ Nový Přehled:
 • 2–3 sloupce na širokých obrazovkách, tlačítko přidání v postranní liště na všech kartách
 Dynamika v kategoriích: čárový graf
 Chyby obnovy ukazují příčinu a tlačítko pro kontakt s podporou
-Výběr účtu: jednotný dialog s hledáním
