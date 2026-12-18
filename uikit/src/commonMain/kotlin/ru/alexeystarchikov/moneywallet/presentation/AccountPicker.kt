@@ -62,6 +62,8 @@ fun AccountPicker(
                 .padding(16.dp)
         ) {
             var searchQuery by remember { mutableStateOf("") }
+            // The default placeholder color is hard to tell from typed text in our theme
+            val placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .75f)
             TextField(
                 modifier = Modifier.fillMaxWidth(),
                 value = searchQuery,
@@ -70,7 +72,9 @@ fun AccountPicker(
                 leadingIcon = { Icon(painterResource(Res.drawable.baseline_search_24), null) },
                 colors = TextFieldDefaults.colors(
                     focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent
+                    unfocusedContainerColor = Color.Transparent,
+                    focusedPlaceholderColor = placeholderColor,
+                    unfocusedPlaceholderColor = placeholderColor
                 )
             )
 
