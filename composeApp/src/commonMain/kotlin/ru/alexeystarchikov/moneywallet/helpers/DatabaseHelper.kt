@@ -94,6 +94,9 @@ object DatabaseHelper {
                 }
                 if (userVersion < version)
                     sqliteConnection.execSQL("PRAGMA user_version=$version;")
+                else if (isAndroidDb)
+                    // Room keeps user_version up to date, AndroidVersion may be stale
+                    version = userVersion
             }
             if (version > DB_VERSION)
                 error = Error.IncompatibleVersion
