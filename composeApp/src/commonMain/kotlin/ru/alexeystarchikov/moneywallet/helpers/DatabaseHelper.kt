@@ -90,9 +90,9 @@ object DatabaseHelper {
             } else {
                 val userVersion = sqliteConnection.prepare("PRAGMA user_version;").use {
                     it.step()
-                    it.getText(0).toIntOrNull()
+                    it.getText(0).toIntOrNull() ?: 0
                 }
-                if (userVersion != version)
+                if (userVersion < version)
                     sqliteConnection.execSQL("PRAGMA user_version=$version;")
             }
             if (version > DB_VERSION)
