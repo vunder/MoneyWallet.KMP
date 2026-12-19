@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.size
 import io.github.vinceglb.filekit.source
 import kotlinx.io.Sink
 import kotlinx.io.Source
@@ -84,7 +85,10 @@ fun DatabaseRestorePreferencesContent() {
                     }
                     true
                 } catch (e: Exception) {
-                    viewModel.reportRestorePreparationFailure(e)
+                    viewModel.reportRestorePreparationFailure(
+                        e,
+                        backupSizeBytes = runCatching { pickedFile.size() }.getOrDefault(0L)
+                    )
                     false
                 }
                 if (prepared && !emptyFileError) {

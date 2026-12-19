@@ -8,6 +8,7 @@ import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
@@ -156,6 +157,24 @@ class DatabasePreferencesViewModelUnitTest {
                 "support@money-wallet.net",
                 "Database restore error — ${BuildKonfig.VERSION_NAME}",
                 any(),
+                any()
+            )
+        }
+    }
+
+    @Test
+    fun `support email shows picked file size when preparing the backup fails`() = runTest {
+        every { fileManagerMock.getCachePath(any(), any()) } returns
+                Path(SystemTemporaryDirectory, "restore-diagnostics-test.txt")
+        sut.reportRestorePreparationFailure(IOException("bad decrypt"), backupSizeBytes = 4096)
+
+        sut.contactSupport().join()
+
+        verify {
+            appServicesMock.launchEmailWithAttachment(
+                any(),
+                any(),
+                matches { "Backup size: 4096 bytes" in it },
                 any()
             )
         }

@@ -183,7 +183,7 @@ class DatabasePreferencesViewModel(
     }
 
     /** Reports a failure that happened while preparing (copying/decrypting) the backup file. */
-    fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long = 0) {
+    fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long) {
         crashLogger.logError(err, "restoreDatabase preparation error")
         dbRestoreError.update {
             RestoreError(

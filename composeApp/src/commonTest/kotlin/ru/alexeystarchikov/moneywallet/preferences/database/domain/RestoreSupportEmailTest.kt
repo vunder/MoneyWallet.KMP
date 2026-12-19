@@ -3,19 +3,23 @@ package ru.alexeystarchikov.moneywallet.preferences.database.domain
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.Error
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RestoreSupportEmailTest {
-    private fun diagnostics(cause: Throwable? = IllegalStateException("outer", RuntimeException("inner root"))) =
+    private fun diagnostics(
+        cause: Throwable? = IllegalStateException("outer", RuntimeException("inner root")),
+        device: String = "Pixel 9",
+    ) =
         RestoreDiagnostics(
             error = Error.Corrupted,
             cause = cause,
             appVersion = "3.1.4",
             appVersionCode = "314",
             os = "Android 15",
-            device = "Pixel 9",
+            device = device,
             store = "google",
             appDbSchemaVersion = 42,
             backupSizeBytes = 2048,
@@ -47,6 +51,12 @@ class RestoreSupportEmailTest {
     fun bodyWithoutCauseStillHasEnvironment() {
         val body = RestoreSupportEmail.compose(diagnostics(cause = null)).fullReport
         assertTrue("Pixel 9" in body)
+    }
+
+    @Test
+    fun deviceLineIsLeftOutWhenDeviceIsUnknown() {
+        val report = RestoreSupportEmail.compose(diagnostics(cause = null, device = "")).fullReport
+        assertFalse("Device:" in report, "unexpected device line in:\n$report")
     }
 
     @Test
