@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.domain.ConfirmationsPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
+import ru.alexeystarchikov.moneywallet.domain.PreferenceRollback
+import ru.alexeystarchikov.moneywallet.domain.prepareRollback
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
@@ -32,6 +34,9 @@ class ConfirmationsPreferenceAccessorImpl(
             }
         )
     }
+
+    override suspend fun prepareRollback(): List<PreferenceRollback> =
+        listOf(_preferences.prepareRollback())
 
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->

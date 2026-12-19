@@ -15,6 +15,8 @@ import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.TransactionTemplateFields
+import ru.alexeystarchikov.moneywallet.domain.PreferenceRollback
+import ru.alexeystarchikov.moneywallet.domain.prepareRollback
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
@@ -107,6 +109,9 @@ class TransactionPreferenceAccessorImpl(
             fieldsOrder
         )
     }
+
+    override suspend fun prepareRollback(): List<PreferenceRollback> =
+        listOf(_preferences.prepareRollback(), _fieldsOrderPreferences.prepareRollback())
 
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->

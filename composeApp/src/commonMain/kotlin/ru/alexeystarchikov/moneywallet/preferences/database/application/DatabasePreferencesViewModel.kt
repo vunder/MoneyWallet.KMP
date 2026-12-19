@@ -301,6 +301,8 @@ class DatabasePreferencesViewModel(
     private suspend fun replaceDatabase(path: String, screenJob: Job) {
         val syncEnabled = syncPreferenceAccessor.syncEnabledFlow.first()
         val autoSyncEnabled = syncPreferenceAccessor.autoSyncEnabledFlow.first()
+        val preferencesRollback =
+            PreferencesRollback.prepare(customReportStorageProvider, preferencesToRestore)
         val swap = DatabaseFileSwap(fileManager.getDatabasePath("moneywallet.sqlite"))
         try {
             syncPreferenceAccessor.setAutoSyncEnabled(false)
@@ -308,11 +310,14 @@ class DatabasePreferencesViewModel(
             isRestartRequired = true
             database.close()
             swap.replaceWith(fileManager.getDatabasePath(path))
-            restorePreferences()
+            restorePreferences(preferencesRollback.reportStorageProvider)
             appPreferenceAccessor.readyToRestore()
             swap.commit()
         } catch (err: Throwable) {
             logFailure("restoreDatabase files rollback") { swap.rollback() }
+            preferencesRollback.rollback {
+                crashLogger.logError(it, "restoreDatabase preferences rollback")
+            }
             logFailure("restoreDatabase sync settings rollback") {
                 syncPreferenceAccessor.setSyncEnabled(syncEnabled)
                 syncPreferenceAccessor.setAutoSyncEnabled(autoSyncEnabled)
@@ -332,13 +337,13 @@ class DatabasePreferencesViewModel(
         logFailure("restoreDatabase restart") { appServices.restartApp() }
     }
 
-    private suspend fun restorePreferences() {
+    private suspend fun restorePreferences(reportStorageProvider: CustomReportStorageProvider) {
         val db = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(dbBuilderFactory.create("moneywallet.sqlite"))
         )
         try {
             PreferencesHelper.restoreValues(
-                customReportStorageProvider,
+                reportStorageProvider,
                 db.optionDao.all.first(),
                 db.idReferenceDao,
                 preferencesToRestore,
