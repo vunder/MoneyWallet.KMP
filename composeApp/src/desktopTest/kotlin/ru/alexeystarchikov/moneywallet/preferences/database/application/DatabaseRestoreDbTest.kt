@@ -1,6 +1,11 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.lifecycle.viewModelScope
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
@@ -21,6 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
@@ -34,6 +40,11 @@ import kotlinx.io.IOException
 import kotlinx.io.RawSource
 import kotlinx.io.files.Path
 import kotlinx.io.readByteArray
+import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -42,10 +53,12 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
+import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.models.Option
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
@@ -55,6 +68,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.uuid.Uuid
 
 /** Restoring a backup over real database files: the previous database must survive any failure. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -73,6 +87,20 @@ class DatabaseRestoreDbTest {
     private val reportStorage = mock<CustomReportStorageProvider>()
     private var syncEnabled = true
     private var autoSyncEnabled = true
+
+    private val stores = mutableMapOf<String, DataStore<Preferences>>()
+    private val dataStoreFactory = mock<DataStoreFactory> {
+        every { create(any()) } calls { (name: String) -> store(name) }
+    }
+    private val confirmations = ConfirmationsPreferenceAccessorImpl(dataStoreFactory)
+    private val exportPreferences =
+        DataExportPreferenceAccessorImpl(dataStoreFactory, mock(MockMode.autofill))
+    private val realAppPreferences =
+        ApplicationPreferenceAccessorImpl(dataStoreFactory, mock(MockMode.autofill), mock(MockMode.autofill))
+    private val transactionPreferences =
+        TransactionPreferenceAccessorImpl(dataStoreFactory, mock(MockMode.autofill), mock(MockMode.autofill))
+    private val databasePreferences = DatabasePreferenceAccessorImpl(dataStoreFactory)
+
     private val syncPreferences = mock<SynchronizationPreferenceAccessor>(MockMode.autofill) {
         every { syncEnabledFlow } returns flowOf(true)
         every { autoSyncEnabledFlow } returns flowOf(true)
@@ -93,8 +121,8 @@ class DatabaseRestoreDbTest {
         Dispatchers.setMain(UnconfinedTestDispatcher())
         createDatabase(current, "current")
         createDatabase(backup, "backup")
-        val reports = PreferenceDataStoreFactory.create { File(dir, "reports.preferences_pb") }
-        every { reportStorage.get() } returns reports
+        every { reportStorage.get() } calls { _ -> store("CustomReports") }
+        every { reportStorage.get(any()) } calls { (name: String) -> store(name) }
 
         sut = DatabasePreferencesViewModel(
             dbPreferenceAccessor = mock(MockMode.autofill),
@@ -112,7 +140,9 @@ class DatabaseRestoreDbTest {
             appServices = appServices,
             backgroundWorkerHelper = mock(MockMode.autofill),
             customReportStorageProvider = reportStorage,
-            preferencesToRestore = emptyList(),
+            preferencesToRestore = listOf(
+                confirmations, exportPreferences, realAppPreferences, transactionPreferences, databasePreferences
+            ),
             dashboardStorage = mock(MockMode.autofill),
             widgetHelper = widgetHelper,
             crashLogger = mock(MockMode.autofill)
@@ -341,6 +371,98 @@ class DatabaseRestoreDbTest {
 
         assertEquals("backup", databaseName())
         verify(VerifyMode.exactly(1)) { appServices.restartApp() }
+    }
+
+    /** Makes sure the rollback tests below do not pass just because nothing is overwritten. */
+    @Test
+    fun `successful restore overwrites custom reports and preferences`() = runTest {
+        addOptionsToBackup()
+        fillPreferences()
+        val before = preferenceValues()
+
+        assertEquals(true, restore())
+
+        val after = preferenceValues()
+        assertEquals(emptyList(), before.keys.filter { before[it] == after[it] })
+    }
+
+    @Test
+    fun `custom reports and preferences stay when the last step of a restore fails`() = runTest {
+        addOptionsToBackup()
+        fillPreferences()
+        val before = preferenceValues()
+        everySuspend { appPreferences.readyToRestore() } throws IOException("disk failure")
+
+        assertEquals(false, restore())
+
+        assertEquals(before, preferenceValues())
+        assertPreviousDatabaseInUse()
+    }
+
+    @Test
+    fun `custom reports stay when restoring them fails halfway`() = runTest {
+        addOptionsToBackup()
+        fillPreferences()
+        val before = preferenceValues()
+        every { reportStorage.get("reports_order") } throws IOException("disk failure")
+
+        assertEquals(false, restore())
+
+        assertEquals(before, preferenceValues())
+    }
+
+    /** One broken storage must not prevent the others from being put back. */
+    @Test
+    fun `other preferences are put back when some of them cannot be`() = runTest {
+        val broken = setOf("CustomReports", "TransactionPreferences")
+        addOptionsToBackup()
+        fillPreferences()
+        val before = preferenceValues()
+        everySuspend { appPreferences.readyToRestore() } calls { _ ->
+            broken.forEach { name ->
+                File(dir, "$name.preferences_pb").run { delete(); mkdir(); File(this, "blocker").createNewFile() }
+            }
+            throw IOException("disk failure")
+        }
+
+        assertEquals(false, restore())
+
+        assertEquals(before - broken, preferenceValues() - broken)
+        assertPreviousDatabaseInUse()
+    }
+
+    private fun store(name: String) = stores.getOrPut(name) {
+        PreferenceDataStoreFactory.create { File(dir, "$name.preferences_pb") }
+    }
+
+    private suspend fun preferenceValues() = stores.mapValues { (_, store) -> store.data.first().asMap() }
+
+    /** Puts a value which the backup overwrites or removes into every storage. */
+    private suspend fun fillPreferences() {
+        store("CustomReports").edit { it[stringPreferencesKey("Tags_mine")] = "my report" }
+        store("Report_Tags_c1").edit { it[intPreferencesKey("mine")] = 1 }
+        store("Report_Tags_Default").edit { it[intPreferencesKey("mine")] = 1 }
+        store("reports_order").edit { it[intPreferencesKey("Tags")] = 1 }
+        confirmations.setExitConfirmation(false)
+        exportPreferences.setExportDecimalSeparator("#")
+        realAppPreferences.setYearlyDashboardValuesMonth(5)
+        transactionPreferences.setPreserveDecimals(true)
+        transactionPreferences.setFieldsOrder(listOf("MemoEdit", "DatePicker"))
+        databasePreferences.setAutoRunDatabaseCheck(false)
+    }
+
+    private suspend fun addOptionsToBackup() {
+        val report = "MoneyWallet.Reports.ViewModel.TagsViewModel"
+        val db = MoneyWalletDatabase(MoneyWalletDatabaseInternal.createInstance(builder(backup)))
+        mapOf(
+            "customreports" to "<ArrayOfReportInfo><ReportInfo><ConfigName>c1</ConfigName><Name>Theirs</Name>" +
+                    "<ReportType>$report</ReportType></ReportInfo></ArrayOfReportInfo>",
+            "container_report_${report}_c1" to "<ArrayOfContainerValue></ArrayOfContainerValue>",
+            "application.containers" to "Report_${report}_Default",
+            "container_Report_${report}_Default" to "<ArrayOfContainerValue></ArrayOfContainerValue>",
+            "reports_order" to "Tags=5",
+        ).forEach { (name, value) -> db.optionDao.addOption(Option(Uuid.random(), name, value)) }
+        db.close()
     }
 
     @Test
