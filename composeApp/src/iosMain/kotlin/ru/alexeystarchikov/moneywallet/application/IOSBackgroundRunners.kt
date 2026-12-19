@@ -50,6 +50,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.application.IOSSynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsAccessorFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
+import ru.alexeystarchikov.moneywallet.preferences.database.application.ensureInterruptedRestoreRecovered
 import ru.alexeystarchikov.moneywallet.reports.application.ReportEnumeratorImpl
 import ru.alexeystarchikov.moneywallet.services.DatabaseBackupProcessor
 import ru.alexeystarchikov.moneywallet.services.DatabaseMaintenanceProcessor
@@ -70,6 +71,7 @@ fun runScheduledTransactions(): Int {
         if (hour !in 8..22)
             return scheduledTransactionsSuccessMask
 
+        ensureInterruptedRestoreRecovered()
         val database = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(getDatabaseBuilder("moneywallet.sqlite"))
         )
@@ -231,6 +233,7 @@ fun runScheduledTransactions(): Int {
 fun runDatabaseMaintenance(): Boolean {
     val crashLogger = IOSCrashLogger()
     try {
+        ensureInterruptedRestoreRecovered()
         val database = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(getDatabaseBuilder("moneywallet.sqlite"))
         )
@@ -323,6 +326,7 @@ fun runDatabaseBackup(periodic: Boolean): Int {
         )
         val cloudStorageFactory =
             CloudStorageFactoryImpl(databasePreferenceAccessor, httpClient, json, crashLogger)
+        ensureInterruptedRestoreRecovered()
         val database = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(getDatabaseBuilder("moneywallet.sqlite"))
         )
