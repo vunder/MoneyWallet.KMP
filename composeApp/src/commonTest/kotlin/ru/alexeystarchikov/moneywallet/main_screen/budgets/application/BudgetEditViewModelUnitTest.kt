@@ -66,6 +66,7 @@ class BudgetEditViewModelUnitTest {
             every { budgetDao } returns budgetDaoMock
             every { currencyRepo } returns mock {
                 every { mainCurrency } returns MutableSharedFlow()
+                every { observeAll } returns flowOf()
             }
             every { categoryDao } returns mock {
                 every { getStructured() } returns flowOf()
@@ -84,7 +85,9 @@ class BudgetEditViewModelUnitTest {
             }
         }
 
-        transactionPrefsAccessorMock = mock(MockMode.autofill)
+        transactionPrefsAccessorMock = mock(MockMode.autofill) {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
         platformMock = mock(MockMode.autofill)
 
         sut = BudgetEditViewModel(

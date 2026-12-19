@@ -25,6 +25,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.accounts.application.observeAccountPickerItems
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.saveBudgetCreated
 import ru.alexeystarchikov.moneywallet.dao.saveBudgetUpdated
@@ -242,7 +243,8 @@ class BudgetEditViewModel(
         .map { list -> list.joinToString(", ") { it.name } }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
-    val sourceAccounts = database.accountRepo.all.map { it.toImmutableList() }
+    val accountPickerItems =
+        database.observeAccountPickerItems(platform, preferenceAccessor.preserveDecimalsFlow)
 
     private fun getSelectedAccounts(): List<Uuid> {
         val value = savedStateHandle["accounts"] ?: ""

@@ -42,11 +42,12 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.atEndOfDay
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialog
+import ru.alexeystarchikov.moneywallet.presentation.MultiAccountPickerDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
+import ru.alexeystarchikov.moneywallet.reports.application.getReportAccountSelection
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -181,10 +182,15 @@ fun ReportSettingsScreen(
         val allAccounts by viewModel.allAccounts.collectAsState(initial = emptyList())
         val selectedAccounts by viewModel.selectedAccounts.collectAsState(initial = null)
 
-        AccountSelectDialog(
-            allAccounts = allAccounts,
-            selectedIds = selectedAccounts,
-            currentSettings,
+        val pickerItems by viewModel.accountPickerItems.collectAsState(initial = persistentListOf())
+        val selectedIds = remember(allAccounts, selectedAccounts, currentSettings) {
+            getReportAccountSelection(selectedAccounts, allAccounts, currentSettings)
+        }
+
+        MultiAccountPickerDialog(
+            title = stringResource(Res.string.report_settings_accounts),
+            accounts = pickerItems,
+            selectedIds = selectedIds,
             onDismiss = { openAccountsDialog = false },
             onConfirm = { value ->
                 openAccountsDialog = false
