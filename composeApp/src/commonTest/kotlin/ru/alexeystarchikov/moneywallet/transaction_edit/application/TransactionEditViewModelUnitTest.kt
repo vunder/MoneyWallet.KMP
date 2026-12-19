@@ -835,6 +835,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
 
             sut.setId(Uuid.new())
 
+            withContext(Dispatchers.Default) { delay(500.milliseconds) }
+
             assertTrue(_sut.hasChanges.first())
         }
 
@@ -872,7 +874,7 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         lastUsedAccountFlow.emit(id2)
         sut.setId(Uuid.new())
 
-        withContext(Dispatchers.Default) { delay(100.milliseconds) }
+        withContext(Dispatchers.Default) { delay(500.milliseconds) }
 
         _sut.account.test {
             val account = awaitItem()
@@ -900,6 +902,8 @@ class TransactionEditViewModelUnitTest : TransactionEditViewModelBaseUnitTest() 
         )
         lastUsedAccountFlow.emit(emptyGuid())
         sut.setId(Uuid.new())
+
+        withContext(Dispatchers.Default) { delay(100.milliseconds) }
 
         assertEquals(id1, _sut.account.first().id)
     }

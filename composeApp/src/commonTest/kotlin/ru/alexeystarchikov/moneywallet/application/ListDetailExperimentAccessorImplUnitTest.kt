@@ -9,27 +9,23 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ListDetailExperimentAccessorImplUnitTest : PreferenceAccessorImplUnitTest() {
-    private var coin = true
     private lateinit var sut: ListDetailExperimentAccessorImpl
 
     @BeforeTest
     fun setup() {
         setupBase()
-        sut = ListDetailExperimentAccessorImpl(dataStoreFactoryMock) { coin }
+        sut = ListDetailExperimentAccessorImpl(dataStoreFactoryMock)
     }
 
     @Test
-    fun `enabledFlow assigns a random group once and keeps it`() = runTest {
-        coin = false
-        assertFalse(sut.enabledFlow.first())
+    fun `setEnabled-false set value`() = runTest {
+        sut.setEnabled(false)
 
-        coin = true
         assertFalse(sut.enabledFlow.first())
     }
 
     @Test
-    fun `setEnabled overrides the assigned group`() = runTest {
-        coin = false
+    fun `setEnabled-true set value`() = runTest {
         sut.setEnabled(true)
 
         assertTrue(sut.enabledFlow.first())
@@ -37,7 +33,7 @@ class ListDetailExperimentAccessorImplUnitTest : PreferenceAccessorImplUnitTest(
 
     @Test
     fun `feedback is asked once on the third session of the enabled group`() = runTest {
-        coin = true
+        sut.setEnabled(true)
         val answers = List(5) { sut.registerSessionAndCheckFeedback() }
         assertEquals(listOf(false, false, true, true, true), answers)
 
@@ -48,7 +44,7 @@ class ListDetailExperimentAccessorImplUnitTest : PreferenceAccessorImplUnitTest(
 
     @Test
     fun `feedback is never asked of the disabled group`() = runTest {
-        coin = false
+        sut.setEnabled(false)
         repeat(5) { assertFalse(sut.registerSessionAndCheckFeedback()) }
     }
 }
