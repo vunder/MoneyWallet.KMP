@@ -44,8 +44,6 @@ import androidx.compose.ui.unit.dp
 import com.preat.peekaboo.image.picker.toImageBitmap
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.account_credit_card_grace_period
 import moneywallet.composeapp.generated.resources.account_credit_card_grace_period_day
@@ -78,6 +76,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
@@ -372,9 +371,7 @@ fun AccountEditContent(
             if (requestStartDate) {
                 val dateState =
                     rememberDatePickerState(
-                        initialSelectedDateMillis = startDate.date.toInstant(
-                            TimeZone.currentSystemDefault()
-                        ).toEpochMilliseconds()
+                        initialSelectedDateMillis = startDate.date.date.toEpochMilliseconds()
                     )
                 DatePickerDialog(
                     onDismissRequest = { requestStartDate = false },
@@ -405,9 +402,7 @@ fun AccountEditContent(
             if (requestEndDate) {
                 val dateState =
                     rememberDatePickerState(
-                        initialSelectedDateMillis = endDate.date.toInstant(
-                            TimeZone.currentSystemDefault()
-                        ).toEpochMilliseconds()
+                        initialSelectedDateMillis = endDate.date.date.toEpochMilliseconds()
                     )
                 DatePickerDialog(
                     onDismissRequest = { requestEndDate = false },

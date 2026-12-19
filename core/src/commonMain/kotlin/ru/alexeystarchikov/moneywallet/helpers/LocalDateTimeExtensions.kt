@@ -39,6 +39,7 @@ fun LocalDate.backToMonth(month: Int): LocalDate =
             LocalDate(year, month, maxDay).minus(1, DateTimeUnit.YEAR)
     }
 
+/** UTC midnight milliseconds, the format used by Material3 DatePicker. */
 fun LocalDate.toEpochMilliseconds() =
     this.atTime(0, 0)
         .toInstant(UtcOffset.ZERO)
@@ -48,8 +49,10 @@ fun LocalDateTime.Companion.fromEpochMilliseconds(milliseconds: Long) =
     kotlin.time.Instant.fromEpochMilliseconds(milliseconds)
         .toLocalDateTime(TimeZone.currentSystemDefault())
 
+/** Inverse of [LocalDate.toEpochMilliseconds]: decodes in UTC, not in the system time zone. */
 fun LocalDate.Companion.fromEpochMilliseconds(milliseconds: Long) =
-    LocalDateTime.fromEpochMilliseconds(milliseconds)
+    kotlin.time.Instant.fromEpochMilliseconds(milliseconds)
+        .toLocalDateTime(TimeZone.UTC)
         .date
 
 fun LocalDate.isoWeekNumber(): Int {

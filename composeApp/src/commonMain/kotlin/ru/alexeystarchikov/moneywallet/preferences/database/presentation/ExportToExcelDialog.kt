@@ -27,9 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_date_range_24
 import moneywallet.composeapp.generated.resources.dialog_cancel
@@ -42,6 +39,7 @@ import moneywallet.composeapp.generated.resources.prefs_database_export_csv_star
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.preferences.database.application.ExportToDataViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.CheckboxRow
 import ru.alexeystarchikov.moneywallet.presentation.ui.AccountFieldComponent
@@ -155,9 +153,7 @@ fun ExportToExcelDialog(
                     if (requestStartDate) {
                         val dateState = rememberDatePickerState(
                             initialSelectedDateMillis =
-                                viewModel.startDateValue.atTime(0, 0)
-                                    .toInstant(TimeZone.currentSystemDefault())
-                                    .toEpochMilliseconds()
+                                viewModel.startDateValue.toEpochMilliseconds()
                         )
                         DatePickerDialog(
                             onDismissRequest = { requestStartDate = false },
@@ -188,9 +184,7 @@ fun ExportToExcelDialog(
                     if (requestEndDate) {
                         val dateState = rememberDatePickerState(
                             initialSelectedDateMillis =
-                                viewModel.endDateValue.atTime(0, 0)
-                                    .toInstant(TimeZone.currentSystemDefault())
-                                    .toEpochMilliseconds()
+                                viewModel.endDateValue.toEpochMilliseconds()
                         )
                         DatePickerDialog(
                             onDismissRequest = { requestEndDate = false },
