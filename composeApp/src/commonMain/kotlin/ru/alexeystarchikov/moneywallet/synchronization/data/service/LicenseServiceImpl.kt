@@ -17,13 +17,12 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.DataResponse
 import ru.alexeystarchikov.moneywallet.synchronization.domain.entity.LicenseStatusResponse
@@ -88,7 +87,7 @@ class LicenseServiceImpl(
 
         val preferences = dataStore.data.first()
         val lastCheck = preferences[longPreferencesKey(LICENSE_LAST_CHECK)]?.let {
-            Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.currentSystemDefault())
+            Instant.fromEpochMilliseconds(it).toSystemLocalDateTime()
         }
 
         val today = timeService.getLocalDate()

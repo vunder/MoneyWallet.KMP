@@ -4,12 +4,11 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import com.ionspin.kotlin.bignum.serialization.kotlinx.bigdecimal.BigDecimalArraySerializer
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsAccessor
 import ru.alexeystarchikov.moneywallet.extensions.zero
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import kotlin.time.Clock
 
 class DashboardTotalsAccessorImpl(
@@ -84,7 +83,7 @@ class DashboardTotalsAccessorImpl(
             val timestamp = Clock.System.now()
             Log.d(
                 "DashboardTotalsAccessorImpl",
-                "finalizeUpdates ${timestamp.toLocalDateTime(TimeZone.currentSystemDefault()).date}"
+                "finalizeUpdates ${timestamp.toSystemLocalDateTime().date}"
             )
             preferences[DashboardTotalsAccessor.LAST_CHANGED_DATE_KEY] =
                 timestamp.toEpochMilliseconds()

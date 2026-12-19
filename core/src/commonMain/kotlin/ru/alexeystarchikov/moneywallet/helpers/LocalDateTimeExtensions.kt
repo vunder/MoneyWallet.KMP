@@ -47,7 +47,7 @@ fun LocalDate.toEpochMilliseconds() =
 
 fun LocalDateTime.Companion.fromEpochMilliseconds(milliseconds: Long) =
     kotlin.time.Instant.fromEpochMilliseconds(milliseconds)
-        .toLocalDateTime(TimeZone.currentSystemDefault())
+        .toSystemLocalDateTime()
 
 /** Inverse of [LocalDate.toEpochMilliseconds]: decodes in UTC, not in the system time zone. */
 fun LocalDate.Companion.fromEpochMilliseconds(milliseconds: Long) =

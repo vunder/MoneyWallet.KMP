@@ -40,17 +40,16 @@ import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
@@ -102,7 +101,7 @@ fun DynamicsInCategoriesLineChartView(
         .maxBy { it.months.size }
         .months
         .map {
-            it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+            it.Date.toEpochMilliseconds()
         }
         .toMutableList()
     if (dates.isEmpty())
@@ -178,7 +177,7 @@ fun DynamicsInCategoriesLineChartView(
                     labels = {
                         val text = dateFormat.format(
                             Instant.fromEpochMilliseconds(it)
-                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                                .toSystemLocalDateTime()
                         )
                         Text(
                             text,
@@ -216,8 +215,7 @@ fun DynamicsInCategoriesLineChartView(
                     LinePlot(
                         data = category.months.map { item ->
                             Point(
-                                item.Date.toInstant(TimeZone.currentSystemDefault())
-                                    .toEpochMilliseconds(),
+                                item.Date.toEpochMilliseconds(),
                                 item.Value.abs().toFloat()
                             )
                         },
@@ -228,8 +226,7 @@ fun DynamicsInCategoriesLineChartView(
                         ),
                         symbol = { point ->
                             val periodItem = data[index].months.find { x ->
-                                x.Date.toInstant(TimeZone.currentSystemDefault())
-                                    .toEpochMilliseconds() == point.x
+                                x.Date.toEpochMilliseconds() == point.x
                             }
                             Box(Modifier.drawBehind {
                                 drawCircle(

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.UtcOffset
 import kotlinx.datetime.atTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.minus
@@ -370,7 +371,7 @@ class ScheduledTransactionProcessor(
         if (expired + execute + today < 0 || currentHour < 7 || currentHour > 21)
             return false
 
-        val anHourAhead = lastRunDateTime.toInstant(TimeZone.UTC).plus(1.hours).toLocalDateTime(TimeZone.UTC)
+        val anHourAhead = lastRunDateTime.toInstant(UtcOffset.ZERO).plus(1.hours).toLocalDateTime(TimeZone.UTC)
         if (lastRunDateTime != minDateTime
             && anHourAhead > currentDateTime
             && isTheBestForScheduledNotification(expired, execute, today, lastRunDateTime)
@@ -453,4 +454,4 @@ class ScheduledTransactionProcessor(
 
 // UTC on both sides: a plain +1s on wall-clock time, no DST shifts.
 internal fun taxDateAfter(interestDate: LocalDateTime): LocalDateTime =
-    interestDate.toInstant(TimeZone.UTC).plus(1.seconds).toLocalDateTime(TimeZone.UTC)
+    interestDate.toInstant(UtcOffset.ZERO).plus(1.seconds).toLocalDateTime(TimeZone.UTC)

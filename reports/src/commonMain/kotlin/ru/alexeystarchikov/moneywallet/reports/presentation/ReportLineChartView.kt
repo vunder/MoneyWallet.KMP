@@ -34,13 +34,10 @@ import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
 import org.koin.compose.KoinApplication
 import org.koin.compose.koinInject
@@ -50,6 +47,8 @@ import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.NumberFormatter
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountNegativeColor
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AmountPositiveColor
@@ -99,7 +98,7 @@ fun ReportLineChartView(
     }
 
     val dates = list
-        .map { it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds() }
+        .map { it.Date.toEpochMilliseconds() }
         .toMutableList()
     val averageDifference = dates
         .mapIndexed { i, date -> if (i > 0) date - dates[i - 1] else 0 }
@@ -150,7 +149,7 @@ fun ReportLineChartView(
     val dataPoints = remember(list) {
         list.map {
             Point(
-                it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
+                it.Date.toEpochMilliseconds(),
                 it.Value.toFloat()
             )
         }
@@ -203,7 +202,7 @@ fun ReportLineChartView(
                 labels = {
                     val text = dateFormat.format(
                         Instant.fromEpochMilliseconds(it)
-                            .toLocalDateTime(TimeZone.currentSystemDefault())
+                            .toSystemLocalDateTime()
                     )
                     Text(
                         text,
@@ -276,8 +275,7 @@ fun ReportLineChartView(
                                     if (hasPercentage) {
                                         list
                                             .find { x ->
-                                                x.Date.toInstant(TimeZone.currentSystemDefault())
-                                                    .toEpochMilliseconds() == it.x
+                                                x.Date.toEpochMilliseconds() == it.x
                                                         && x is IPercentageChange
                                                         && x.amountChangeText.isNotEmpty()
                                             }

@@ -11,15 +11,14 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
-import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.BasicCoroutineWorker
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.worklog.IWorkDatabase
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
 import ru.alexeystarchikov.moneywallet.models.worklog.Worklog
@@ -115,9 +114,7 @@ class DatabaseMaintenanceWorker(
                     TimeUnit.DAYS
                 )
                     .setInitialDelay(
-                        calendar.toInstant(TimeZone.currentSystemDefault())
-                            .toEpochMilliseconds() - now.toInstant(TimeZone.currentSystemDefault())
-                            .toEpochMilliseconds(),
+                        calendar.toEpochMilliseconds() - now.toEpochMilliseconds(),
                         TimeUnit.MILLISECONDS
                     )
                     .setBackoffCriteria(

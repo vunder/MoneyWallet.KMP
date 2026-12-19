@@ -26,10 +26,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
-import kotlinx.datetime.toLocalDateTime
 import me.kosert.flowbus.GlobalBus
 import me.kosert.flowbus.getFlow
 import ru.alexeystarchikov.moneywallet.Log
@@ -72,6 +70,7 @@ import ru.alexeystarchikov.moneywallet.main_screen.dashboard.domain.CategoriesPi
 import com.ionspin.kotlin.bignum.decimal.DecimalMode
 import com.ionspin.kotlin.bignum.decimal.RoundingMode
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionDetails
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.accounts.domain.AccountBalance
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.toImmutableList
@@ -421,9 +420,7 @@ class DashboardViewModel(
             Log.d(
                 "DashboardViewModel",
                 "updateValues -> dashboardStorage.update accessor.lastUpdateDate=${
-                    Instant.fromEpochMilliseconds(accessor.lastUpdateDate).toLocalDateTime(
-                        TimeZone.currentSystemDefault()
-                    ).date
+                    Instant.fromEpochMilliseconds(accessor.lastUpdateDate).toSystemLocalDateTime().date
                 }"
             )
             val calendar = LocalDateTime.fromEpochMilliseconds(accessor.lastUpdateDate)

@@ -25,9 +25,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toKotlinInstant
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import me.kosert.flowbus.GlobalBus
@@ -39,6 +37,7 @@ import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
@@ -254,7 +253,7 @@ class IOSMSALWrapperImpl(
 
     override suspend fun getTokenExpiration(): LocalDateTime? =
         authenticationResult?.expiresOn?.toKotlinInstant()
-            ?.toLocalDateTime(TimeZone.currentSystemDefault())
+            ?.toSystemLocalDateTime()
 
     override suspend fun onTokenExpired() {
         authenticationResult = null

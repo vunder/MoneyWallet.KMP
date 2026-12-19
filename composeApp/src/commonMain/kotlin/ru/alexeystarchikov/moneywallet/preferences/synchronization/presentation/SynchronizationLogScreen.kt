@@ -20,9 +20,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
-import kotlinx.datetime.toInstant
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_check_24
 import moneywallet.composeapp.generated.resources.baseline_clear_24
@@ -35,6 +33,7 @@ import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.getSafeDateFormat
 import ru.alexeystarchikov.moneywallet.helpers.getSafeTimeFormat
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -107,9 +106,8 @@ private fun LogItem(
         overlineContent = {
             if (data.finishDate != null) {
                 val duration = getVConfDuration(
-                    data.startDate.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds(),
-                    data.finishDate!!.toInstant(TimeZone.currentSystemDefault())
-                        .toEpochMilliseconds()
+                    data.startDate.toEpochMilliseconds(),
+                    data.finishDate!!.toEpochMilliseconds()
                 )
                 Text(text = duration)
             }
