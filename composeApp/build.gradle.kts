@@ -1,5 +1,6 @@
 import com.codingfeline.buildkonfig.compiler.FieldSpec
 import io.github.frankois944.spmForKmp.swiftPackageConfig
+import org.gradle.kotlin.dsl.support.serviceOf
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import java.net.URI
 
@@ -434,6 +435,11 @@ compose.desktop {
                         """.trimIndent()
                 }
                 if (isAppStoreRelease) {
+                    // Load the native libs signed within the bundle, see bundleMacNativeLibs
+                    jvmArgs(
+                        "-Djna.boot.library.path=\$APPDIR/resources",
+                        "-Dandroidx.sqlite.driver.bundled.path=\$APPDIR/resources",
+                    )
                     entitlementsFile.set(project.file("src/desktopMain/resources/entitlements.plist"))
                     runtimeEntitlementsFile.set(project.file("src/desktopMain/resources/runtime-entitlements.plist"))
                     provisioningProfile.set(project.file("src/desktopMain/resources/embedded.provisionprofile"))
@@ -466,6 +472,44 @@ compose.desktop {
                 isEnabled = false
             }
         }
+    }
+}
+
+/**
+ * Puts the JNA and SQLite native libs into the App Store bundle.
+ *
+ * Why:
+ * By default both libs are unpacked from their jars to a temp dir at startup. macOS quarantines
+ * files created by a sandboxed app, so Gatekeeper blocks them ("jna….tmp Not Opened").
+ */
+val bundleMacNativeLibs = tasks.register<Sync>("bundleMacNativeLibs") {
+    val isArm = System.getProperty("os.arch") == "aarch64"
+    val jnaLib = "com/sun/jna/darwin-${if (isArm) "aarch64" else "x86-64"}/libjnidispatch.jnilib"
+    val sqliteLib = "natives/osx_${if (isArm) "arm64" else "x64"}/libsqliteJni.dylib"
+    val archives = serviceOf<ArchiveOperations>()
+    val nativeJars = configurations.named("desktopRuntimeClasspath").map { classpath ->
+        classpath.filter { it.name.matches(Regex("(jna-\\d|sqlite-bundled-jvm-).*\\.jar")) }
+    }
+
+    from(nativeJars.map { jars -> jars.map { archives.zipTree(it) } }) {
+        include(jnaLib, sqliteLib)
+        // jpackage signs only .dylib files; JNA accepts both extensions
+        eachFile { path = name.replace(".jnilib", ".dylib") }
+        includeEmptyDirs = false
+    }
+    into(layout.buildDirectory.dir("macNativeLibs"))
+
+    doLast {
+        val bundled = destinationDir.list().orEmpty().toSet()
+        check(bundled == setOf("libjnidispatch.dylib", "libsqliteJni.dylib")) {
+            "Unexpected native libs for the App Store bundle: $bundled"
+        }
+    }
+}
+
+if (isAppStoreRelease) {
+    tasks.withType<Sync>().matching { it.name == "prepareAppResources" }.configureEach {
+        from(bundleMacNativeLibs)
     }
 }
 
