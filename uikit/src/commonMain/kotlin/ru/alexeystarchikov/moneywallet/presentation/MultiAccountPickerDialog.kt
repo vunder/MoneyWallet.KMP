@@ -16,7 +16,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,8 +36,71 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import kotlin.uuid.Uuid
 
 /**
- * Multi-select counterpart of [AccountPickerDialog]. [onConfirm] gets null when every account is
- * selected, so that accounts created later are included too.
+ * Multi-select counterpart of [AccountPicker]: searchable list with check all / uncheck all. The
+ * caller owns the selection and the action that saves it.
+ */
+@Composable
+fun MultiAccountPicker(
+    accounts: ImmutableList<AccountPickerItem>,
+    selectedIds: Set<Uuid>,
+    onSelectionChange: (Set<Uuid>) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+
+    Column(modifier = modifier) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                enabled = accounts.isNotEmpty(),
+                onClick = { onSelectionChange(accounts.map { it.id }.toSet()) }
+            ) {
+                Text(stringResource(Res.string.account_picker_check_all))
+            }
+            Button(onClick = { onSelectionChange(emptySet()) }) {
+                Text(stringResource(Res.string.account_picker_uncheck_all))
+            }
+        }
+
+        AccountSearchField(
+            modifier = Modifier.padding(vertical = 8.dp),
+            query = searchQuery,
+            onQueryChange = { searchQuery = it }
+        )
+
+        val filteredAccounts = remember(searchQuery, accounts) {
+            accounts.filterByName(searchQuery)
+        }
+        LazyColumn(modifier = Modifier.fillMaxWidth()) {
+            items(items = filteredAccounts, key = { it.id }) { account ->
+                val isSelected = account.id in selectedIds
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .selectable(
+                            selected = isSelected,
+                            onClick = {
+                                onSelectionChange(
+                                    if (isSelected) selectedIds - account.id
+                                    else selectedIds + account.id
+                                )
+                            },
+                            role = Role.Checkbox
+                        )
+                        .padding(vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Checkbox(checked = isSelected, onCheckedChange = null)
+                    AccountNameAndBalance(account)
+                }
+            }
+        }
+    }
+}
+
+/**
+ * [MultiAccountPicker] in its own dialog. [onConfirm] gets null when every account is selected, so
+ * that accounts created later are included too.
  */
 @Composable
 fun MultiAccountPickerDialog(
@@ -48,64 +110,17 @@ fun MultiAccountPickerDialog(
     onDismiss: () -> Unit,
     onConfirm: (List<Uuid>?) -> Unit
 ) {
-    val selected = remember(selectedIds) { mutableStateSetOf(*selectedIds.toTypedArray()) }
-    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selected by remember(selectedIds) { mutableStateOf(selectedIds.toSet()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            Column {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        enabled = accounts.isNotEmpty(),
-                        onClick = {
-                            selected.clear()
-                            selected.addAll(accounts.map { it.id })
-                        }
-                    ) {
-                        Text(stringResource(Res.string.account_picker_check_all))
-                    }
-                    Button(onClick = { selected.clear() }) {
-                        Text(stringResource(Res.string.account_picker_uncheck_all))
-                    }
-                }
-
-                AccountSearchField(
-                    modifier = Modifier.padding(vertical = 8.dp),
-                    query = searchQuery,
-                    onQueryChange = { searchQuery = it }
-                )
-
-                val filteredAccounts = remember(searchQuery, accounts) {
-                    accounts.filterByName(searchQuery)
-                }
-                LazyColumn(modifier = Modifier.fillMaxWidth()) {
-                    items(items = filteredAccounts, key = { it.id }) { account ->
-                        val isSelected = account.id in selected
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .selectable(
-                                    selected = isSelected,
-                                    onClick = {
-                                        if (isSelected)
-                                            selected.remove(account.id)
-                                        else
-                                            selected.add(account.id)
-                                    },
-                                    role = Role.Checkbox
-                                )
-                                .padding(vertical = 8.dp),
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(checked = isSelected, onCheckedChange = null)
-                            AccountNameAndBalance(account)
-                        }
-                    }
-                }
-            }
+            MultiAccountPicker(
+                accounts = accounts,
+                selectedIds = selected,
+                onSelectionChange = { selected = it }
+            )
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
