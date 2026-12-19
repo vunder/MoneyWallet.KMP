@@ -3,6 +3,7 @@ package ru.alexeystarchikov.moneywallet.presentation
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -13,6 +14,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -30,7 +32,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import moneywallet.uikit.generated.resources.Res
+import moneywallet.uikit.generated.resources.account_picker_clear_search
 import moneywallet.uikit.generated.resources.account_picker_search
+import moneywallet.uikit.generated.resources.baseline_clear_24
 import moneywallet.uikit.generated.resources.baseline_search_24
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -68,22 +72,63 @@ fun AccountPickerRow(
             .clickable(onClick = onClick)
             .padding(vertical = 16.dp)
     ) {
-        Text(
-            modifier = Modifier.weight(1f),
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            // Set explicitly: the row may be used outside a Surface
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Text(
-            text = account.balance,
-            textAlign = TextAlign.End,
-            color = if (account.isNegativeBalance)
-                customColors.accountNegativeBalanceColor
-            else
-                customColors.accountPositiveBalanceColor
-        )
+        AccountNameAndBalance(account, label)
     }
+}
+
+@Composable
+internal fun RowScope.AccountNameAndBalance(
+    account: AccountPickerItem,
+    label: String = account.name
+) {
+    Text(
+        modifier = Modifier.weight(1f),
+        text = label,
+        style = MaterialTheme.typography.bodyMedium,
+        // Set explicitly: the row may be used outside a Surface
+        color = MaterialTheme.colorScheme.onSurface
+    )
+    Text(
+        text = account.balance,
+        textAlign = TextAlign.End,
+        color = if (account.isNegativeBalance)
+            customColors.accountNegativeBalanceColor
+        else
+            customColors.accountPositiveBalanceColor
+    )
+}
+
+@Composable
+internal fun AccountSearchField(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // The default placeholder color is hard to tell from typed text in our theme
+    val placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .75f)
+    TextField(
+        modifier = modifier.fillMaxWidth(),
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = { Text(stringResource(Res.string.account_picker_search)) },
+        leadingIcon = { Icon(painterResource(Res.drawable.baseline_search_24), null) },
+        trailingIcon = if (query.isEmpty()) null else {
+            {
+                IconButton(onClick = { onQueryChange("") }) {
+                    Icon(
+                        painterResource(Res.drawable.baseline_clear_24),
+                        stringResource(Res.string.account_picker_clear_search)
+                    )
+                }
+            }
+        },
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.Transparent,
+            unfocusedContainerColor = Color.Transparent,
+            focusedPlaceholderColor = placeholderColor,
+            unfocusedPlaceholderColor = placeholderColor
+        )
+    )
 }
 
 /** Searchable list for choosing one account. Opens scrolled to [selectedId]. */
@@ -100,21 +145,7 @@ fun AccountPicker(
                 .padding(16.dp)
         ) {
             var searchQuery by remember { mutableStateOf("") }
-            // The default placeholder color is hard to tell from typed text in our theme
-            val placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = .75f)
-            TextField(
-                modifier = Modifier.fillMaxWidth(),
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                placeholder = { Text(stringResource(Res.string.account_picker_search)) },
-                leadingIcon = { Icon(painterResource(Res.drawable.baseline_search_24), null) },
-                colors = TextFieldDefaults.colors(
-                    focusedContainerColor = Color.Transparent,
-                    unfocusedContainerColor = Color.Transparent,
-                    focusedPlaceholderColor = placeholderColor,
-                    unfocusedPlaceholderColor = placeholderColor
-                )
-            )
+            AccountSearchField(query = searchQuery, onQueryChange = { searchQuery = it })
 
             Spacer(modifier = Modifier.size(16.dp))
 

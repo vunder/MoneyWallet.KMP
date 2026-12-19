@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="account_picker_search">Hledat účty</string>
+    <string name="account_picker_check_all">Vybrat vše</string>
+    <string name="account_picker_uncheck_all">Zrušit výběr</string>
+    <string name="account_picker_clear_search">Vymazat hledání</string>
+    <string name="account_picker_ok">OK</string>
+    <string name="account_picker_cancel">Zrušit</string>
 </resources>
