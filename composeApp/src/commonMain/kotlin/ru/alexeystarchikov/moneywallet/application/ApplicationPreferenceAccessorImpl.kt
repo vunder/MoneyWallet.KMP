@@ -14,6 +14,7 @@ import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.TransactionOperations
+import ru.alexeystarchikov.moneywallet.domain.snapshot
 import ru.alexeystarchikov.moneywallet.helpers.asString
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
@@ -80,6 +81,8 @@ class ApplicationPreferenceAccessorImpl(
             },
         )
     }
+
+    override suspend fun snapshot(): suspend () -> Unit = _preferences.snapshot()
 
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->
