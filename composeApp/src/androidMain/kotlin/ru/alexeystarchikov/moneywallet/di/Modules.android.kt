@@ -24,6 +24,7 @@ import org.koin.dsl.module
 import ru.alexeystarchikov.moneywallet.AndroidCrashLogger
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.accounts.accountWidget.application.AccountWidgetViewModel
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.AccountsListUpdateWorker
 import ru.alexeystarchikov.moneywallet.accounts_list_widget.application.AccountsListWidgetViewModel
 import ru.alexeystarchikov.moneywallet.application.AndroidAppAnalytics
@@ -100,6 +101,7 @@ actual val platformModule = module {
     factoryOf(::AndroidSystemContactsProvider).bind<SystemContactsProvider>()
 
     viewModelOf(::AccountsListWidgetViewModel)
+    viewModelOf(::AccountWidgetViewModel)
     single {
         AndroidConnectivity()
     }.bind<Connectivity>()
