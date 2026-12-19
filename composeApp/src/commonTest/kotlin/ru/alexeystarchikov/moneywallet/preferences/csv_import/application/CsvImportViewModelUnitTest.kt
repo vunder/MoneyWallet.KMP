@@ -26,6 +26,7 @@ import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.dataImport.DataField
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
@@ -38,6 +39,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CsvImportViewModelUnitTest {
@@ -45,6 +47,8 @@ class CsvImportViewModelUnitTest {
     private lateinit var exportPreferenceAccessorMock: DataExportPreferenceAccessor
     private lateinit var crashLoggerMock: CrashLogger
     private lateinit var sut: CsvImportViewModel
+    private val cash = Account(id = Uuid.random(), name = "Cash")
+    private val savings = Account(id = Uuid.random(), name = "Savings", isOpen = false)
 
     @BeforeTest
     fun setup() {
@@ -55,8 +59,8 @@ class CsvImportViewModelUnitTest {
             every { mainCurrency() } returns flowOf(Currency.UNKNOWN)
         }
         val accountDaoMock = mock<AccountDao> {
-            every { all } returns flowOf(listOf(Account(name = "Cash")))
-            everySuspend { all() } returns listOf(Account(name = "Cash"))
+            every { all } returns flowOf(listOf(cash, savings))
+            everySuspend { all() } returns listOf(cash, savings)
         }
         databaseMock = mock {
             every { currencyRepo } returns CurrencyRepositoryImpl(currencyDaoMock)
@@ -68,7 +72,17 @@ class CsvImportViewModelUnitTest {
         exportPreferenceAccessorMock = mock()
         crashLoggerMock = mock(MockMode.autoUnit)
 
-        sut = CsvImportViewModel(databaseMock, exportPreferenceAccessorMock, crashLoggerMock)
+        val transactionPreferenceAccessorMock = mock<TransactionPreferenceAccessor> {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
+
+        sut = CsvImportViewModel(
+            databaseMock,
+            exportPreferenceAccessorMock,
+            transactionPreferenceAccessorMock,
+            mock(MockMode.autofill),
+            crashLoggerMock
+        )
     }
 
     @AfterTest
@@ -239,6 +253,18 @@ class CsvImportViewModelUnitTest {
 
         val after = sut.accountsMapping.value
         assertEquals("Pocket", after.single { it.sourceName == "Wallet" }.name)
+        assertEquals(before.filter { it.sourceName != "Wallet" }, after.filter { it.sourceName != "Wallet" })
+    }
+
+    @Test
+    fun `setAccount should change existing account of matching account only`() = runTest {
+        loadAccountsCsv()
+        val before = sut.accountsMapping.value
+
+        sut.setAccount("Wallet", savings.id).join()
+
+        val after = sut.accountsMapping.value
+        assertEquals(savings, after.single { it.sourceName == "Wallet" }.existingAccount)
         assertEquals(before.filter { it.sourceName != "Wallet" }, after.filter { it.sourceName != "Wallet" })
     }
 
