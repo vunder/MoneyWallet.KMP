@@ -44,12 +44,13 @@ import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.customColors
 import kotlin.uuid.Uuid
 
-/** Account shown by [AccountPickerRow]; [balance] is already formatted. */
+/** Account shown by [AccountPickerRow]; [balance] is already formatted. Closed ones are dimmed. */
 data class AccountPickerItem(
     val id: Uuid,
     val name: String,
     val balance: String,
-    val isNegativeBalance: Boolean
+    val isNegativeBalance: Boolean,
+    val isClosed: Boolean = false
 )
 
 /**
@@ -81,20 +82,21 @@ internal fun RowScope.AccountNameAndBalance(
     account: AccountPickerItem,
     label: String = account.name
 ) {
+    val alpha = if (account.isClosed) .5f else 1f
     Text(
         modifier = Modifier.weight(1f),
         text = label,
         style = MaterialTheme.typography.bodyMedium,
         // Set explicitly: the row may be used outside a Surface
-        color = MaterialTheme.colorScheme.onSurface
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha)
     )
     Text(
         text = account.balance,
         textAlign = TextAlign.End,
-        color = if (account.isNegativeBalance)
+        color = (if (account.isNegativeBalance)
             customColors.accountNegativeBalanceColor
         else
-            customColors.accountPositiveBalanceColor
+            customColors.accountPositiveBalanceColor).copy(alpha = alpha)
     )
 }
 
@@ -193,7 +195,7 @@ private fun PreviewAccountPicker() {
         AccountPicker(
             accounts = persistentListOf(
                 AccountPickerItem(Uuid.random(), "Bank account", "$144.2", false),
-                AccountPickerItem(Uuid.random(), "Cash", "0p.", false),
+                AccountPickerItem(Uuid.random(), "Cash", "0p.", false, isClosed = true),
                 AccountPickerItem(Uuid.random(), "Credit Card", "-$29654.34", true)
             ),
             onSelect = {}

@@ -27,6 +27,6 @@ fun IMoneyWalletDatabase.observeAccountPickerItems(
             val value = it.balance ?: BigDecimal.ZERO
             val currency = currencyById[it.currencyId] ?: Currency.UNKNOWN
             val balance = AccountBalance(value, value.formatWith(platform, currency, preserve))
-            AccountPickerItem(it.id, it.name, balance.text, balance.isNegative)
+            AccountPickerItem(it.id, it.name, balance.text, balance.isNegative, isClosed = !it.isOpen)
         }.toImmutableList()
     }

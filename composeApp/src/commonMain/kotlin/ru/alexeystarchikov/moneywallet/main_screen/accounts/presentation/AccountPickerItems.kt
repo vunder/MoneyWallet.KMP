@@ -11,6 +11,7 @@ fun List<AccountUiModel>.toAccountPickerItems(): ImmutableList<AccountPickerItem
             id = it.id,
             name = it.name,
             balance = it.balance.text,
-            isNegativeBalance = it.balance.isNegative
+            isNegativeBalance = it.balance.isNegative,
+            isClosed = !it.isOpen
         )
     }.toImmutableList()

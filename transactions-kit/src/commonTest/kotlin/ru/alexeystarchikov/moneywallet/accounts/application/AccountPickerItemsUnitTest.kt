@@ -43,6 +43,7 @@ class AccountPickerItemsUnitTest {
         assertEquals(listOf(_cash.id, _closedCard.id), items.map { it.id })
         assertEquals(listOf("Cash", "Card"), items.map { it.name })
         assertEquals(listOf(false, true), items.map { it.isNegativeBalance })
+        assertEquals(listOf(false, true), items.map { it.isClosed })
         assertContains(items[0].balance, "10")
         assertContains(items[0].balance, "Kč")
         assertContains(items[1].balance, "20")
