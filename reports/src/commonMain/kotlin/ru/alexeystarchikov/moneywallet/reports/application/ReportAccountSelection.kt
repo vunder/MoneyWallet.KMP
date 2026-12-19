@@ -21,3 +21,17 @@ fun getReportAccountSelection(
 
         else -> allAccounts.map { it.id }
     }
+
+/**
+ * What to save for the picker's [selection], where null means all accounts.
+ * [ReportSettings.SeveralAccounts] needs the explicit list: null saved there means its default.
+ */
+fun getReportAccountsToSave(
+    selection: List<Uuid>?,
+    allAccounts: List<Account>,
+    settings: ReportSettings
+): List<Uuid>? =
+    if (selection == null && settings == ReportSettings.SeveralAccounts)
+        allAccounts.map { it.id }
+    else
+        selection

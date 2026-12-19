@@ -48,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiversSelectDialog
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
 import ru.alexeystarchikov.moneywallet.reports.application.getReportAccountSelection
+import ru.alexeystarchikov.moneywallet.reports.application.getReportAccountsToSave
 import ru.alexeystarchikov.moneywallet.reports.models.ConfirmStatus
 import ru.alexeystarchikov.moneywallet.reports.models.ReportDateRange
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -194,7 +195,9 @@ fun ReportSettingsScreen(
             onDismiss = { openAccountsDialog = false },
             onConfirm = { value ->
                 openAccountsDialog = false
-                viewModel.setAccounts(value)
+                viewModel.setAccounts(
+                    getReportAccountsToSave(value, allAccounts, currentSettings)
+                )
 //                        refresh(ReportSettings.TransactionConfirmStatus)
             }
         )

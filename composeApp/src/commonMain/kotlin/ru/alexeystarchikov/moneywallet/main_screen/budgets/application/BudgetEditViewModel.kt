@@ -253,11 +253,12 @@ class BudgetEditViewModel(
             .map { it.toUUID() }
     }
 
-    val selectedAccounts =
+    /** Nothing saved means any account, so all of them are selected. */
+    val selectedAccounts = combine(
         savedStateHandle.getStateFlow<String?>("accounts", null)
-            .map { it?.split(',') }
-            .map { it?.map { x -> x.toUUID() } }
-            .map { it ?: emptyList() }
+            .map { it?.split(',')?.map { x -> x.toUUID() } },
+        database.accountRepo.all
+    ) { selected, accounts -> selected ?: accounts.map { it.id } }
 
     fun setSelectedAccounts(value: List<Uuid>?) {
         val x = value?.ifEmpty { null }?.joinToString(",") { it.asString() }

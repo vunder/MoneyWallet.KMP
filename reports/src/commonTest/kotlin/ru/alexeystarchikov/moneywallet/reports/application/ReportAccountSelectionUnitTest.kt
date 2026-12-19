@@ -4,6 +4,7 @@ import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.uuid.Uuid
 
 class ReportAccountSelectionUnitTest {
@@ -51,6 +52,27 @@ class ReportAccountSelectionUnitTest {
         assertEquals(
             emptyList(),
             getReportAccountSelection(null, listOf(_closed), ReportSettings.SeveralAccounts)
+        )
+    }
+
+    @Test
+    fun `should save all accounts as explicit list for several accounts`() {
+        assertEquals(
+            _accounts.map { it.id },
+            getReportAccountsToSave(null, _accounts, ReportSettings.SeveralAccounts)
+        )
+    }
+
+    @Test
+    fun `should save all accounts as null for accounts`() {
+        assertNull(getReportAccountsToSave(null, _accounts, ReportSettings.Accounts))
+    }
+
+    @Test
+    fun `should save partial selection as is`() {
+        assertEquals(
+            listOf(_card.id),
+            getReportAccountsToSave(listOf(_card.id), _accounts, ReportSettings.SeveralAccounts)
         )
     }
 
