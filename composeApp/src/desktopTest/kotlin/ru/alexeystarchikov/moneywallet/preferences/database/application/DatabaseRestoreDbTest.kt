@@ -1,6 +1,7 @@
 package ru.alexeystarchikov.moneywallet.preferences.database.application
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.lifecycle.viewModelScope
 import androidx.room3.Room
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.execSQL
@@ -16,6 +17,7 @@ import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -34,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import java.io.File
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
@@ -182,6 +185,47 @@ class DatabaseRestoreDbTest {
         verify(VerifyMode.exactly(1)) { appServices.restartApp() }
     }
 
+    /** The dialog is gone with the screen, so nothing else would restart the app. */
+    @Test
+    fun `app restarts by itself if the screen was left during a failed restore`() = runTest {
+        every { databaseMock.close() } calls { _ -> sut.viewModelScope.cancel() }
+        every { reportStorage.get() } throws IOException("disk failure")
+
+        restore()
+
+        assertPreviousDatabaseInUse()
+        verify(VerifyMode.exactly(1)) { appServices.restartApp() }
+    }
+
+    @Test
+    fun `failure to restart the app is not reported as a failed restore`() = runTest {
+        every { appServices.restartApp() } throws IOException("cannot start a process")
+
+        assertEquals(true, restore())
+
+        assertEquals("backup", databaseName())
+        assertEquals(DatabaseHelper.Error.NoError, sut.dbRestoreError.value.error)
+    }
+
+    @Test
+    fun `failed restore leaves no temporary files`() = runTest {
+        every { reportStorage.get() } throws IOException("disk failure")
+        File(dir, "temp.sqlite-journal").writeText("leftover")
+
+        assertEquals(false, restore())
+
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+    }
+
+    @Test
+    fun `rejected backup leaves no temporary files`() = runTest {
+        backup.writeText("definitely not a database")
+
+        assertEquals(false, restore())
+
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+    }
+
     @Test
     fun `app does not restart when the backup is rejected before closing the database`() = runTest {
         backup.writeText("definitely not a database")
@@ -190,6 +234,7 @@ class DatabaseRestoreDbTest {
         sut.onRestoreErrorDismissed()
 
         verify(VerifyMode.exactly(0)) { appServices.restartApp() }
+        assertEquals(DatabaseHelper.Error.NoError, sut.dbRestoreError.value.error)
         assertPreviousDatabaseInUse()
     }
 

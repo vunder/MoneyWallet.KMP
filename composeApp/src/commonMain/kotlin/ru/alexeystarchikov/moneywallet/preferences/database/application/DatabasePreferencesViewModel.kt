@@ -12,6 +12,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
@@ -193,7 +195,7 @@ class DatabasePreferencesViewModel(
         }
     }
 
-    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit): Job {
+    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit = {}): Job {
         var backupSize = 0L
         return viewModelScope.launch(Dispatchers.IO) {
             try {
@@ -210,6 +212,7 @@ class DatabasePreferencesViewModel(
                         backupSize
                     )
                 }
+                logFailure("restoreDatabase cleanup") { deleteTemporaryFiles(path) }
                 onResult(false)
             }
         }
@@ -235,6 +238,8 @@ class DatabasePreferencesViewModel(
             ?: check.error
         if (error == DatabaseHelper.Error.NoError) {
             doDatabaseRestore(path)
+        } else {
+            logFailure("restoreDatabase cleanup") { deleteTemporaryFiles(path) }
         }
         dbRestoreError.update {
             RestoreError(error, checkException?.message ?: "", checkException, backupSize)
@@ -276,8 +281,9 @@ class DatabasePreferencesViewModel(
     /** The database is closed once a restore reaches its files: only a restart opens it again. */
     private var isRestartRequired = false
 
-    /** Restarts the app if the failed restore has already closed the database. */
+    /** Clears the error; restarts the app if the failed restore has already closed the database. */
     fun onRestoreErrorDismissed() {
+        dbRestoreError.value = RestoreError.NoError
         if (isRestartRequired)
             appServices.restartApp()
     }
@@ -287,7 +293,12 @@ class DatabasePreferencesViewModel(
      * If it throws, the previous database is back in place. Not cancellable, as leaving the screen
      * halfway would leave the app with a closed database.
      */
-    private suspend fun doDatabaseRestore(path: String) = withContext(NonCancellable) {
+    private suspend fun doDatabaseRestore(path: String) {
+        val screenJob = currentCoroutineContext().job
+        withContext(NonCancellable) { replaceDatabase(path, screenJob) }
+    }
+
+    private suspend fun replaceDatabase(path: String, screenJob: Job) {
         val syncEnabled = syncPreferenceAccessor.syncEnabledFlow.first()
         val autoSyncEnabled = syncPreferenceAccessor.autoSyncEnabledFlow.first()
         val swap = DatabaseFileSwap(fileManager.getDatabasePath("moneywallet.sqlite"))
@@ -305,6 +316,9 @@ class DatabasePreferencesViewModel(
                 syncPreferenceAccessor.setSyncEnabled(syncEnabled)
                 syncPreferenceAccessor.setAutoSyncEnabled(autoSyncEnabled)
             }
+            // Nobody is left to dismiss the error dialog
+            if (isRestartRequired && !screenJob.isActive)
+                appServices.restartApp()
             throw err
         }
 
@@ -314,8 +328,7 @@ class DatabasePreferencesViewModel(
             swap.commit()
             deleteTemporaryFiles(path)
         }
-
-        appServices.restartApp()
+        logFailure("restoreDatabase restart") { appServices.restartApp() }
     }
 
     private suspend fun restorePreferences() {
@@ -347,7 +360,7 @@ class DatabasePreferencesViewModel(
     private suspend fun logFailure(source: String, block: suspend () -> Unit) {
         try {
             block()
-        } catch (err: Exception) {
+        } catch (err: Throwable) {
             crashLogger.logError(err, source)
         }
     }

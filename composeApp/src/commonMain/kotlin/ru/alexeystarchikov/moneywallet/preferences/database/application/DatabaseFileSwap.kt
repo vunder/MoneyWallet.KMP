@@ -13,7 +13,7 @@ import kotlinx.io.files.SystemFileSystem
 internal class DatabaseFileSwap(private val current: Path) {
     private val previous = Path("$current.previous")
     private val movedAside = mutableListOf<String>()
-    private var isPreviousAside = false
+    private var allMovedAside = false
 
     /** Puts [replacement] in place of the current database. All its connections must be closed. */
     fun replaceWith(replacement: Path) {
@@ -24,7 +24,7 @@ internal class DatabaseFileSwap(private val current: Path) {
             if (moveIfExists(current, previous, suffix))
                 movedAside += suffix
         }
-        isPreviousAside = true
+        allMovedAside = true
 
         SystemFileSystem.atomicMove(replacement, current)
         SIDECAR_SUFFIXES.forEach { moveIfExists(replacement, current, it) }
@@ -33,11 +33,11 @@ internal class DatabaseFileSwap(private val current: Path) {
     /** Puts the previous database back. Safe to call whatever step [replaceWith] failed at. */
     fun rollback() {
         // Until everything is moved aside, the files in place still belong to the previous database
-        if (isPreviousAside)
+        if (allMovedAside)
             delete(current)
         movedAside.forEach { moveIfExists(previous, current, it) }
         movedAside.clear()
-        isPreviousAside = false
+        allMovedAside = false
     }
 
     /** Drops the previous database. */
