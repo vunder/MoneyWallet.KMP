@@ -133,4 +133,6 @@ For bug fixes, the first step is a test that reproduces the bug. Run `./gradlew 
 
 **Branching:** start each new session's work on a fresh feature branch off `master`; never commit to `master` directly. Switch back to `master` only once the PR is merged or the user explicitly confirms the task is done.
 
+**Branch names:** `feature/<issue-number>/short-description` or `bug/<issue-number>/short-description`, where `<issue-number>` is the GitHub issue number. If the change isn't related to any issue, omit that part: `feature/short-description` or `bug/short-description`.
+
 **Release notes:** if a change affects UI/UX, update `androidApp/src/google/play/release-notes/{en-US,ru-RU,cs-CZ}/beta.txt` accordingly.
