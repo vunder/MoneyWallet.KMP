@@ -13,6 +13,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
@@ -30,8 +31,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
+import kotlinx.io.RawSource
+import kotlinx.io.Source
 import kotlinx.io.buffered
 import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import kotlinx.io.writeString
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -43,6 +47,7 @@ import kotlin.time.Clock
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -61,6 +66,7 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.SQLITE_HEADER
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
@@ -183,42 +189,92 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
+    private var restoreJob: Job? = null
+
     /**
-     * Reports a failure that happened while preparing (copying/decrypting) the backup file.
-     * A null or negative [backupSizeBytes] means the size is unknown.
+     * Copies the picked backup, decrypting it if necessary, and restores the database from it.
+     * Does nothing while another backup is being restored, as both would use the same temp file.
+     * [readSize] gives the size of the picked file for the support email; it may throw or return
+     * a null or negative value when the size is unknown.
      */
-    fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long?) {
+    fun restoreBackup(readSize: () -> Long?, openBackup: () -> RawSource): Job =
+        restoreJob?.takeIf { it.isActive }
+            ?: viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    copyAndRestore(readSize, openBackup)
+                } finally {
+                    // Also when the screen was left meanwhile
+                    logFailure("restoreBackup cleanup") { deleteTemporaryFiles(TEMP_DATABASE) }
+                }
+            }.also { restoreJob = it }
+
+    private suspend fun copyAndRestore(readSize: () -> Long?, openBackup: () -> RawSource) {
+        val backupSize = runCatching(readSize).getOrNull()?.takeIf { it >= 0 }
+        val error = try {
+            openBackup().buffered().use { prepareBackup(it) }
+        } catch (err: Exception) {
+            reportRestorePreparationFailure(err, backupSize)
+            return
+        }
+        // Copying does not notice that the screen was left
+        currentCoroutineContext().ensureActive()
+        if (error.hasNoError())
+            restore(TEMP_DATABASE) {}
+        else
+            dbRestoreError.value = RestoreError(error, backupSizeBytes = backupSize)
+    }
+
+    private fun prepareBackup(backup: Source): DatabaseHelper.Error {
+        if (backup.exhausted())
+            return DatabaseHelper.Error.EmptyFile
+        // Too short for a database, and for an encrypted one as well: a cipher block is 16 bytes
+        if (!backup.request(SQLITE_HEADER.length.toLong()))
+            return DatabaseHelper.Error.NotSqlite
+
+        val header = backup.peek().use { it.readByteArray(SQLITE_HEADER.length) }.decodeToString()
+        SystemFileSystem.sink(fileManager.getDatabasePath(TEMP_DATABASE)).buffered().use { sink ->
+            if (header == SQLITE_HEADER)
+                backup.transferTo(sink)
+            else
+                getCrypto().decrypt(backup, sink)
+        }
+        return DatabaseHelper.Error.NoError
+    }
+
+    /** Reports a failure that happened while preparing (copying/decrypting) the backup file. */
+    private fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long?) {
         crashLogger.logError(err, "restoreDatabase preparation error")
         dbRestoreError.update {
             RestoreError(
                 RestoreFailureClassifier.classify(err, DatabaseHelper.Error.DecryptionFailed),
                 err.message ?: "",
                 err,
-                backupSizeBytes?.takeIf { it >= 0 }
+                backupSizeBytes
             )
         }
     }
 
-    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit = {}): Job {
+    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit = {}): Job =
+        viewModelScope.launch(Dispatchers.IO) { restore(path, onResult) }
+
+    private suspend fun restore(path: String, onResult: (Boolean) -> Unit) {
         var backupSize: Long? = null
-        return viewModelScope.launch(Dispatchers.IO) {
-            try {
-                checkAndRestore(path, onResult) { backupSize = it }
-            } catch (err: CancellationException) {
-                throw err
-            } catch (err: Throwable) {
-                crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
-                dbRestoreError.update {
-                    RestoreError(
-                        RestoreFailureClassifier.classify(err),
-                        err.message ?: "",
-                        err,
-                        backupSize
-                    )
-                }
-                logFailure("restoreDatabase cleanup") { deleteTemporaryFiles(path) }
-                onResult(false)
+        try {
+            checkAndRestore(path, onResult) { backupSize = it }
+        } catch (err: CancellationException) {
+            throw err
+        } catch (err: Throwable) {
+            crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
+            dbRestoreError.update {
+                RestoreError(
+                    RestoreFailureClassifier.classify(err),
+                    err.message ?: "",
+                    err,
+                    backupSize
+                )
             }
+            logFailure("restoreDatabase cleanup") { deleteTemporaryFiles(path) }
+            onResult(false)
         }
     }
 
@@ -305,6 +361,8 @@ class DatabasePreferencesViewModel(
     private suspend fun replaceDatabase(path: String, screenJob: Job) {
         val syncEnabled = syncPreferenceAccessor.syncEnabledFlow.first()
         val autoSyncEnabled = syncPreferenceAccessor.autoSyncEnabledFlow.first()
+        val preferencesRollback =
+            PreferencesRollback.prepare(customReportStorageProvider, preferencesToRestore)
         val swap = DatabaseFileSwap(fileManager.getDatabasePath("moneywallet.sqlite"))
         try {
             syncPreferenceAccessor.setAutoSyncEnabled(false)
@@ -312,11 +370,14 @@ class DatabasePreferencesViewModel(
             isRestartRequired = true
             database.close()
             swap.replaceWith(fileManager.getDatabasePath(path))
-            restorePreferences()
+            restorePreferences(preferencesRollback.reportStorageProvider)
             appPreferenceAccessor.readyToRestore()
             swap.commit()
         } catch (err: Throwable) {
             logFailure("restoreDatabase files rollback") { swap.rollback() }
+            preferencesRollback.rollback {
+                crashLogger.logError(it, "restoreDatabase preferences rollback")
+            }
             logFailure("restoreDatabase sync settings rollback") {
                 syncPreferenceAccessor.setSyncEnabled(syncEnabled)
                 syncPreferenceAccessor.setAutoSyncEnabled(autoSyncEnabled)
@@ -336,13 +397,13 @@ class DatabasePreferencesViewModel(
         logFailure("restoreDatabase restart") { appServices.restartApp() }
     }
 
-    private suspend fun restorePreferences() {
+    private suspend fun restorePreferences(reportStorageProvider: CustomReportStorageProvider) {
         val db = MoneyWalletDatabase(
             MoneyWalletDatabaseInternal.createInstance(dbBuilderFactory.create("moneywallet.sqlite"))
         )
         try {
             PreferencesHelper.restoreValues(
-                customReportStorageProvider,
+                reportStorageProvider,
                 db.optionDao.all.first(),
                 db.idReferenceDao,
                 preferencesToRestore,
@@ -542,4 +603,8 @@ class DatabasePreferencesViewModel(
         backgroundWorkerHelper.runDatabaseMaintenancePeriodically()
     fun cancelMaintenancePeriodically() =
         backgroundWorkerHelper.cancelDatabaseMaintenancePeriodically()
+
+    private companion object {
+        const val TEMP_DATABASE = "temp.sqlite"
+    }
 }

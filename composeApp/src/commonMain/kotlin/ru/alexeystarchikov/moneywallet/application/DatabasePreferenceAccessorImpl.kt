@@ -10,6 +10,8 @@ import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
+import ru.alexeystarchikov.moneywallet.domain.PreferenceRollback
+import ru.alexeystarchikov.moneywallet.domain.prepareRollback
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
@@ -30,6 +32,9 @@ class DatabasePreferenceAccessorImpl(
             },
         )
     }
+
+    override suspend fun prepareRollback(): List<PreferenceRollback> =
+        listOf(_preferences.prepareRollback())
 
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->
