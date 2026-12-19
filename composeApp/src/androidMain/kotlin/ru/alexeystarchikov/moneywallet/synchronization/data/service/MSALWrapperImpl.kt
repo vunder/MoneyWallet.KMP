@@ -23,13 +23,12 @@ import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import ru.alexeystarchikov.moneywallet.AndroidApp
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.R
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
@@ -92,7 +91,7 @@ class MSALWrapperImpl(
 
     override suspend fun getTokenExpiration(): LocalDateTime? =
         authenticationResult?.expiresOn?.time?.let { time ->
-            Instant.fromEpochMilliseconds(time).toLocalDateTime(TimeZone.currentSystemDefault())
+            Instant.fromEpochMilliseconds(time).toSystemLocalDateTime()
         }
 
     override suspend fun onTokenExpired() {

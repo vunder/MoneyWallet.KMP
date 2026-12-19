@@ -1,11 +1,10 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import kotlin.io.encoding.Base64
 import kotlin.time.Instant
 
@@ -32,7 +31,7 @@ internal fun parseAppleJwtExpiration(token: String, crashLogger: CrashLogger? = 
         val decoded = Base64.withPadding(Base64.PaddingOption.PRESENT_OPTIONAL).decode(parts[1])
         val obj = Json.decodeFromString<JsonObject>(decoded.decodeToString())
         val exp = obj["exp"]?.toString()?.toLongOrNull() ?: return null
-        Instant.fromEpochSeconds(exp).toLocalDateTime(TimeZone.currentSystemDefault())
+        Instant.fromEpochSeconds(exp).toSystemLocalDateTime()
     }
 } catch (ex: Throwable) {
     crashLogger?.logError(ex, "AppleJwt.parseAppleJwtExpiration")

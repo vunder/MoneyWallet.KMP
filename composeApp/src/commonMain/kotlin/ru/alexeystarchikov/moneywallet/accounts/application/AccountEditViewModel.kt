@@ -21,7 +21,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atStartOfDayIn
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
@@ -45,6 +44,7 @@ import ru.alexeystarchikov.moneywallet.helpers.format
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
 import ru.alexeystarchikov.moneywallet.helpers.isNotEmpty
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.systemTimeZone
 import ru.alexeystarchikov.moneywallet.helpers.toUUID
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.AccountType
@@ -336,7 +336,7 @@ class AccountEditViewModel(
         )
 
     fun setStartDate(value: LocalDate) {
-        val date = value.atStartOfDayIn(TimeZone.currentSystemDefault())
+        val date = value.atStartOfDayIn(systemTimeZone())
         setAdditionalValue(Account.SAVING_ACCOUNT_START_DATE, date)
     }
 
@@ -357,7 +357,7 @@ class AccountEditViewModel(
         )
 
     fun setEndDate(value: LocalDate) {
-        val date = value.atStartOfDayIn(TimeZone.currentSystemDefault())
+        val date = value.atStartOfDayIn(systemTimeZone())
         setAdditionalValue(Account.SAVING_ACCOUNT_END_DATE, date)
     }
 

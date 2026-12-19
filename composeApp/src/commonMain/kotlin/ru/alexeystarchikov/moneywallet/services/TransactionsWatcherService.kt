@@ -18,8 +18,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.EventsReceiver
 import me.kosert.flowbus.subscribe
@@ -36,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.helpers.BudgetTypeHelper
 import ru.alexeystarchikov.moneywallet.helpers.DashboardHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.isEmpty
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.models.Account
 import ru.alexeystarchikov.moneywallet.models.Budget
@@ -144,9 +143,7 @@ class TransactionsWatcherService(
             val reviewHelper = DashboardHelper(_yearMonth)
             if (!isTransfer) {
                 val lastUpdateDate =
-                    Instant.fromEpochMilliseconds(accessor.lastUpdateDate).toLocalDateTime(
-                        TimeZone.currentSystemDefault()
-                    )
+                    Instant.fromEpochMilliseconds(accessor.lastUpdateDate).toSystemLocalDateTime()
                 // Day
                 if (transaction.Date!! > reviewHelper.dayStart
                     && transaction.Date!! < reviewHelper.dayEnd

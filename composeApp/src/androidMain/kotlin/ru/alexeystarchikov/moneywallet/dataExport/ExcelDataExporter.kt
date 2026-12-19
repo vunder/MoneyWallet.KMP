@@ -4,8 +4,6 @@ import androidx.room3.RoomRawQuery
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import kotlinx.io.Sink
 import kotlinx.io.asOutputStream
 import org.apache.poi.ss.usermodel.CellStyle
@@ -19,6 +17,7 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.pojo.TransactionExportModel
 import ru.alexeystarchikov.moneywallet.extensions.toDouble
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.DateTypeConverter
 import ru.alexeystarchikov.moneywallet.models.Split
 import java.util.Date
@@ -226,7 +225,7 @@ class ExcelDataExporter(
                     // Putting date/time without formatting
                     val date = item.date
                     val javaDate =
-                        Date(date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds())
+                        Date(date.toEpochMilliseconds())
                     cell.setCellValue(javaDate)
                     cell.cellStyle = dateCellStyle
                 }

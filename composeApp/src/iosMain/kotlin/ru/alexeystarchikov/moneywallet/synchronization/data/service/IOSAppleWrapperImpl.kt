@@ -13,8 +13,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import me.kosert.flowbus.GlobalBus
@@ -34,6 +32,7 @@ import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
@@ -155,7 +154,7 @@ class IOSAppleWrapperImpl(
             val payload = decodedBytes.decodeToString()
             val jsonObject = Json.decodeFromString<JsonObject>(payload)
             val exp = jsonObject["exp"]?.toString()?.toLongOrNull() ?: return null
-            Instant.fromEpochSeconds(exp).toLocalDateTime(TimeZone.currentSystemDefault())
+            Instant.fromEpochSeconds(exp).toSystemLocalDateTime()
         } catch (ex: Throwable) {
             crashLogger.logError(ex, "IOSAppleWrapperImpl.parseJwtExpiration")
             null

@@ -1,6 +1,6 @@
 package ru.alexeystarchikov.moneywallet.synchronization.data.service
 
-import kotlinx.datetime.toInstant
+import ru.alexeystarchikov.moneywallet.helpers.toSystemInstant
 import kotlin.io.encoding.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,7 +64,7 @@ class AppleJwtHelpersTest {
         // Convert back to epoch seconds using the same timezone the implementation uses,
         // avoiding any dependency on which timezone the test machine is in.
         val resultEpochSeconds = result
-            ?.toInstant(kotlinx.datetime.TimeZone.currentSystemDefault())
+            ?.toSystemInstant()
             ?.epochSeconds
         assertEquals(expSeconds, resultEpochSeconds)
     }

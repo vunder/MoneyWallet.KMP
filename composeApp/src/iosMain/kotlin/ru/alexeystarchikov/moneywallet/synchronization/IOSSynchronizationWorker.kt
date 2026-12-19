@@ -35,8 +35,6 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.DateTimeUnit
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.until
 import kotlinx.serialization.json.Json
 import me.kosert.flowbus.GlobalBus
@@ -58,6 +56,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
 import ru.alexeystarchikov.moneywallet.helpers.fillSyncSetup
 import ru.alexeystarchikov.moneywallet.helpers.new
+import ru.alexeystarchikov.moneywallet.helpers.toSystemInstant
 import ru.alexeystarchikov.moneywallet.models.worklog.LaunchType
 import ru.alexeystarchikov.moneywallet.models.worklog.Status
 import ru.alexeystarchikov.moneywallet.models.worklog.Work
@@ -203,7 +202,7 @@ class IOSSynchronizationWorker(
             val period = syncPreferenceAccessor.autoSyncPeriodFlow.first()
             val minutesPeriod = period.toHours() * 60
             val minutesSinceLastRun =
-                lastWork.finishDate?.toInstant(TimeZone.currentSystemDefault())
+                lastWork.finishDate?.toSystemInstant()
                     ?.until(Clock.System.now(), DateTimeUnit.MINUTE)
 
             // Do process if difference between last run and current time is less than 75% of sync period

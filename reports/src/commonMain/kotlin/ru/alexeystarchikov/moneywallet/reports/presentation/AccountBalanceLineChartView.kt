@@ -40,17 +40,16 @@ import io.github.koalaplot.core.xygraph.rememberAxisStyle
 import io.github.koalaplot.core.xygraph.rememberFloatLinearAxisModel
 import io.github.koalaplot.core.xygraph.rememberLongLinearAxisModel
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.byUnicodePattern
 import kotlinx.datetime.format.char
-import kotlinx.datetime.toInstant
-import kotlinx.datetime.toLocalDateTime
 import nl.jacobras.humanreadable.HumanReadable
 import ru.alexeystarchikov.moneywallet.ImmutableList
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.extensions.toFloat
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.reports.models.AccountChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ChartItem
 import ru.alexeystarchikov.moneywallet.reports.models.ReportFrequency
@@ -96,7 +95,7 @@ fun AccountBalanceLineChartView(
         .maxBy { it.data.size }
         .data
         .map {
-            it.Date.toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+            it.Date.toEpochMilliseconds()
         }
         .toMutableList()
     if (dates.isEmpty())
@@ -171,7 +170,7 @@ fun AccountBalanceLineChartView(
                     labels = {
                         val text = dateFormat.format(
                             Instant.fromEpochMilliseconds(it)
-                                .toLocalDateTime(TimeZone.currentSystemDefault())
+                                .toSystemLocalDateTime()
                         )
                         Text(
                             text,
@@ -217,8 +216,7 @@ fun AccountBalanceLineChartView(
                     LinePlot(
                         data = account.data.map { item ->
                             Point(
-                                item.Date.toInstant(TimeZone.currentSystemDefault())
-                                    .toEpochMilliseconds(),
+                                item.Date.toEpochMilliseconds(),
                                 item.Value.toFloat()
                             )
                         },
@@ -242,8 +240,7 @@ fun AccountBalanceLineChartView(
                                     tooltip = {
                                         PlainTooltip {
                                             data[index].data.find { x ->
-                                                x.Date.toInstant(TimeZone.currentSystemDefault())
-                                                    .toEpochMilliseconds() == it.x
+                                                x.Date.toEpochMilliseconds() == it.x
                                                         && x.amountChangeText.isNotEmpty()
                                             }?.let { item ->
                                                 Text(

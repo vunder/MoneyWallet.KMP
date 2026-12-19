@@ -8,10 +8,8 @@ import io.ktor.client.request.get
 import io.ktor.http.appendPathSegments
 import io.ktor.http.isSuccess
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
-import kotlinx.datetime.toInstant
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -21,6 +19,7 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyRateInfo
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -87,7 +86,6 @@ class ExchangeRateService(
             mainCode = apiResult.code,
             rate = apiResult.rate,
             updateTime = (apiResult.date ?: timeService.getLocalDateTime())
-                .toInstant(TimeZone.currentSystemDefault())
                 .toEpochMilliseconds()
         )
     }

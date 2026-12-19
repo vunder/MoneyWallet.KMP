@@ -16,8 +16,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfoRepository
@@ -29,6 +27,7 @@ import ru.alexeystarchikov.moneywallet.dao.CurrencyRateDao
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
 import ru.alexeystarchikov.moneywallet.dashboard.domain.DashboardTotalsStorage
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.CurrencyRate
 import kotlin.test.BeforeTest
@@ -210,7 +209,7 @@ class CurrencyListViewModelUnitTest {
                         1,
                         1,
                         0
-                    ).toInstant(TimeZone.currentSystemDefault()).toEpochMilliseconds()
+                    ).toEpochMilliseconds()
                 )
             )
             val id = Uuid.random()
@@ -258,8 +257,7 @@ class CurrencyListViewModelUnitTest {
                 CurrencyRateInfo(
                     mainCode = "main",
                     code = "code",
-                    updateTime = date.toInstant(TimeZone.currentSystemDefault())
-                        .toEpochMilliseconds(),
+                    updateTime = date.toEpochMilliseconds(),
                     rate = 42.42
                 )
             )

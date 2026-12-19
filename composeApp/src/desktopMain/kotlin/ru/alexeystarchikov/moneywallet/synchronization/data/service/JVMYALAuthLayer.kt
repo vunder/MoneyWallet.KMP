@@ -26,8 +26,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -38,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProv
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthenticationProvider
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
 import ru.alexeystarchikov.moneywallet.helpers.currentLocalDateTime
+import ru.alexeystarchikov.moneywallet.helpers.toSystemLocalDateTime
 import ru.alexeystarchikov.moneywallet.services.TimeService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthState
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.SyncAuthProvider
@@ -281,7 +280,7 @@ class JVMYALAuthLayer(
         if (oauthToken != null && tokenTimestamp > 0) {
             return Instant.fromEpochMilliseconds(
                 tokenTimestamp + oauthToken!!.expiresIn.toInt()
-            ).toLocalDateTime(TimeZone.currentSystemDefault())
+            ).toSystemLocalDateTime()
         }
         return null
     }
@@ -316,7 +315,7 @@ class JVMYALAuthLayer(
         if (tokenString.isNotBlank()) {
             val token = json.decodeFromString<YandexTokenResponse>(tokenString)
             val tokenExpirationTime = Instant.fromEpochMilliseconds(timeStamp + token.expiresIn)
-                .toLocalDateTime(TimeZone.currentSystemDefault())
+                .toSystemLocalDateTime()
             if (currentLocalDateTime() < tokenExpirationTime) {
                 tokenTimestamp = timeStamp
                 oauthToken = token
