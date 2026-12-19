@@ -111,6 +111,11 @@ fun MultiAccountPickerDialog(
     onConfirm: (List<Uuid>?) -> Unit
 ) {
     var selected by remember(selectedIds) { mutableStateOf(selectedIds.toSet()) }
+    // Saved selection may have accounts deleted since. Empty while accounts are still loading.
+    val existingSelected = remember(selected, accounts) {
+        val accountIds = accounts.map { it.id }.toSet()
+        selected.filter { it in accountIds }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -129,10 +134,9 @@ fun MultiAccountPickerDialog(
         },
         confirmButton = {
             TextButton(
-                // Without accounts (still loading) "all selected" can't be told from a partial selection
-                enabled = accounts.isNotEmpty() && selected.isNotEmpty(),
+                enabled = existingSelected.isNotEmpty(),
                 onClick = {
-                    onConfirm(if (selected.size == accounts.size) null else selected.toList())
+                    onConfirm(existingSelected.takeIf { it.size < accounts.size })
                 }
             ) {
                 Text(stringResource(Res.string.account_picker_ok))
