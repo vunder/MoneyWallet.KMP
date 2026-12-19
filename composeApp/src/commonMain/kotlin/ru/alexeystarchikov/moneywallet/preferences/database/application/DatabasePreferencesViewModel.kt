@@ -446,7 +446,7 @@ class DatabasePreferencesViewModel(
     fun resetDatabase(helper: DatabaseResetHelper) =
         viewModelScope.launch(Dispatchers.IO) {
             syncPreferenceAccessor.setSyncEnabled(false)
-            syncPreferenceAccessor.setSyncEnabled(false)
+            syncPreferenceAccessor.setAutoSyncEnabled(false)
 
             val databaseFullPath = fileManager.getDatabasePath("moneywallet.sqlite")
             if (helper.allData) {
@@ -570,9 +570,9 @@ class DatabasePreferencesViewModel(
                     if (helper.transactionsData || helper.budgetsData) {
                         database.serviceDao.exec(RoomRawQuery("UPDATE Budget SET Balance=NULL,BalanceLastUpdate=NULL;"))
                     }
-//                    database.serviceDao.vacuum()
-                    database.statement("VACUUM") { step() }
                 }
+                // Not possible within a transaction. The data is gone already: a failure must not prevent the restart
+                logFailure("resetDatabase vacuum") { shrinkDatabase() }
             }
             dashboardStorage.reset()
             appPreferenceAccessor.readyToRestore()
