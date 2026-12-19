@@ -76,7 +76,7 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
         }
         val koin = KoinPlatform.getKoin()
         // Before anything, workers included, opens the database
-        recoverInterruptedRestore(koin.get(), koin.get())
+        runBlocking { recoverInterruptedRestore(koin.get(), koin.get()) }
         koin.runOnKoinStarted {
             val applicationPreferenceAccessor = koin.get<ApplicationPreferenceAccessor>()
 //            val database = koin.get<MoneyWalletDatabase>()

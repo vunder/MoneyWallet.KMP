@@ -18,8 +18,10 @@ import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -43,6 +45,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Restoring a backup over real database files: the previous database must survive any failure. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -264,8 +268,7 @@ class DatabaseRestoreDbTest {
     @Test
     fun `previous database is back at startup if the app was killed before the backup was in place`() = runTest {
         restoreAndKill()
-        databaseFiles().filter { it.startsWith("moneywallet.sqlite-") }.forEach { File(dir, it).delete() }
-        current.renameTo(backup)
+        undoMovingBackupIntoPlace()
 
         recover()
 
@@ -280,8 +283,7 @@ class DatabaseRestoreDbTest {
             worker.execSQL("UPDATE Category SET Name='from wal' WHERE Name='current'")
             restoreAndKill()
         }
-        databaseFiles().filter { it.startsWith("moneywallet.sqlite-") }.forEach { File(dir, it).delete() }
-        current.renameTo(backup)
+        undoMovingBackupIntoPlace()
         File(dir, "moneywallet.sqlite.previous-wal").renameTo(File(dir, "moneywallet.sqlite-wal"))
 
         recover()
@@ -317,6 +319,37 @@ class DatabaseRestoreDbTest {
         assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
     }
 
+    /** Opening the replacement or an empty database instead would lose whatever the user enters there. */
+    @Test
+    fun `startup fails while the previous database cannot be put back`() = runTest {
+        restoreAndKill()
+        dir.setWritable(false)
+        try {
+            assertFailsWith<IOException> { recover() }
+        } finally {
+            dir.setWritable(true)
+        }
+
+        recover()
+
+        assertEquals("current", databaseName())
+    }
+
+    /** E.g. on desktop, the previous app process may still hold the files for a moment. */
+    @Test
+    fun `startup waits for files which are temporarily locked`() = runTest {
+        restoreAndKill()
+        dir.setWritable(false)
+        launch {
+            delay(300.milliseconds)
+            dir.setWritable(true)
+        }
+
+        recover()
+
+        assertEquals("current", databaseName())
+    }
+
     @Test
     fun `startup without an interrupted restore keeps the database`() = runTest {
         recover()
@@ -324,7 +357,13 @@ class DatabaseRestoreDbTest {
         assertEquals("current", databaseName())
     }
 
-    private fun recover() = recoverInterruptedRestore(fileManager, mock(MockMode.autofill))
+    private suspend fun recover() = recoverInterruptedRestore(fileManager, mock(MockMode.autofill))
+
+    /** Turns the state left by [restoreAndKill] into the one of an earlier kill. */
+    private fun undoMovingBackupIntoPlace() {
+        databaseFiles().filter { it.startsWith("moneywallet.sqlite-") }.forEach { File(dir, it).delete() }
+        current.renameTo(backup)
+    }
 
     /** Leaves the files as they were in the middle of the restore, right after the swap. */
     private suspend fun restoreAndKill() {

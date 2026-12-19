@@ -24,14 +24,22 @@ internal class DatabaseFileSwap(private val current: Path) {
 
     /** Puts [replacement] in place of the current database. All its connections must be closed. */
     fun replaceWith(replacement: Path) {
-        rollback()
-        deletePrevious()
+        recover()
         SystemFileSystem.sink(marker).close()
 
         FILE_SUFFIXES.forEach { moveIfExists(current, previous, it) }
         SystemFileSystem.atomicMove(replacement, current)
         SIDECAR_SUFFIXES.forEach { moveIfExists(replacement, current, it) }
     }
+
+    /** Cleans up after an earlier swap, whether it was interrupted or just left files behind. */
+    fun recover() {
+        rollback()
+        deletePrevious()
+    }
+
+    /** True while the previous database, or a part of it, waits for [rollback]. */
+    fun isInterrupted() = SystemFileSystem.exists(marker) && SystemFileSystem.exists(previous)
 
     /** Puts the previous database back unless the swap is committed or has never started. */
     fun rollback() {

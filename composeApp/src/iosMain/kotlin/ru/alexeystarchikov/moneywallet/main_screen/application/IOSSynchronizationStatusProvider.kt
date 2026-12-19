@@ -226,7 +226,6 @@ class IOSSynchronizationStatusProvider(
 }
 
 fun runPeriodicSynchronizationIteration(): Double {
-    ensureInterruptedRestoreRecovered()
     var periodHours = 0.0
     runBlocking {
         val connectivity = Connectivity {}
@@ -332,7 +331,13 @@ fun runPeriodicSynchronizationIteration(): Double {
                 crashLogger = crashLogger,
                 appAnalytics = appAnalytics
             )
-            worker.run()
+            try {
+                ensureInterruptedRestoreRecovered()
+                worker.run()
+            } catch (ex: Exception) {
+                // Keeps the schedule, the next run tries again
+                crashLogger.logError(ex, "runPeriodicSynchronizationIteration")
+            }
         }
     }
     return periodHours

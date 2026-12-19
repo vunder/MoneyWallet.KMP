@@ -69,8 +69,8 @@ import kotlin.time.Duration.Companion.milliseconds
 fun main() {
     initKoin()
     val koin = KoinPlatform.getKoin()
-    recoverInterruptedRestore(koin.get(), koin.get())
     runBlocking {
+        recoverInterruptedRestore(koin.get(), koin.get())
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
         val language = appPrefs.languageFlow.first()
         if (language != "System" && language != "Default" && language.contains('-')) {
