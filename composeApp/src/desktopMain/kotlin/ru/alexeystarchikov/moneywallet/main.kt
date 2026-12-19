@@ -56,6 +56,7 @@ import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
 import ru.alexeystarchikov.moneywallet.measure.MeasureSdk
+import ru.alexeystarchikov.moneywallet.preferences.database.application.recoverInterruptedRestore
 import ru.alexeystarchikov.moneywallet.presentation.AppAnalyticsDialogWrapper
 import ru.alexeystarchikov.moneywallet.presentation.VersionUpdateDialog
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -68,6 +69,7 @@ import kotlin.time.Duration.Companion.milliseconds
 fun main() {
     initKoin()
     val koin = KoinPlatform.getKoin()
+    recoverInterruptedRestore(koin.get(), koin.get())
     runBlocking {
         val appPrefs = koin.get<ApplicationPreferenceAccessor>()
         val language = appPrefs.languageFlow.first()

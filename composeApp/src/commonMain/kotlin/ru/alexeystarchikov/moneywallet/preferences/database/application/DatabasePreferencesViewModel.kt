@@ -310,6 +310,7 @@ class DatabasePreferencesViewModel(
             swap.replaceWith(fileManager.getDatabasePath(path))
             restorePreferences()
             appPreferenceAccessor.readyToRestore()
+            swap.commit()
         } catch (err: Throwable) {
             logFailure("restoreDatabase files rollback") { swap.rollback() }
             logFailure("restoreDatabase sync settings rollback") {
@@ -325,7 +326,7 @@ class DatabasePreferencesViewModel(
         // The restore is done: failures below must not be reported as a failed restore
         logFailure("restoreDatabase widgets update") { widgetHelper.updateAllWidgets(true) }
         logFailure("restoreDatabase cleanup") {
-            swap.commit()
+            swap.deletePrevious()
             deleteTemporaryFiles(path)
         }
         logFailure("restoreDatabase restart") { appServices.restartApp() }

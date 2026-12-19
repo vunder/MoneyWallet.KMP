@@ -31,6 +31,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.di.appRateModule
 import ru.alexeystarchikov.moneywallet.main_screen.domain.AppRate
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.preferences.database.application.recoverInterruptedRestore
 import ru.alexeystarchikov.moneywallet.services.TransactionsWatcherService
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.LicenseService
 import java.lang.ref.WeakReference
@@ -74,6 +75,8 @@ class AndroidApp : Application(), KoinComponent, ActivityLifecycleCallbacks {
             )
         }
         val koin = KoinPlatform.getKoin()
+        // Before anything, workers included, opens the database
+        recoverInterruptedRestore(koin.get(), koin.get())
         koin.runOnKoinStarted {
             val applicationPreferenceAccessor = koin.get<ApplicationPreferenceAccessor>()
 //            val database = koin.get<MoneyWalletDatabase>()
