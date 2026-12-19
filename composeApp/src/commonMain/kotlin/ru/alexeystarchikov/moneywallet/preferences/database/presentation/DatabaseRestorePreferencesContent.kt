@@ -61,7 +61,7 @@ fun DatabaseRestorePreferencesContent() {
     ) {
         val viewModel: DatabasePreferencesViewModel = koinViewModel()
         var emptyFileError by remember { mutableStateOf(false) }
-        var restoreError by remember { mutableStateOf(false) }
+        val restoreError by viewModel.dbRestoreError.collectAsState()
         val fileManager = koinInject<FileManager>()
 
         val launcher = rememberFilePickerLauncher(
@@ -85,22 +85,10 @@ fun DatabaseRestorePreferencesContent() {
                     true
                 } catch (e: Exception) {
                     viewModel.reportRestorePreparationFailure(e)
-                    restoreError = true
                     false
                 }
                 if (prepared && !emptyFileError) {
-                    viewModel.restoreDatabase("temp.sqlite") {
-                        if (!it) {
-                            // Removing temp file and all its leftovers
-                            val file = fileManager.getDatabasePath("temp.sqlite")
-                            val files = fileManager.listFiles(file.parent?.toString() ?: "")
-                                .filter { x -> x.startsWith("temp.sqlite") }
-                            files.forEach { x ->
-                                SystemFileSystem.delete(fileManager.getDatabasePath(x))
-                            }
-                        }
-                        restoreError = !it
-                    }
+                    viewModel.restoreDatabase("temp.sqlite")
                 }
             }
         }
@@ -108,13 +96,11 @@ fun DatabaseRestorePreferencesContent() {
         if (emptyFileError) {
             EmptyFileDialogComponent { emptyFileError = false }
         }
-        if (restoreError) {
-            val error by viewModel.dbRestoreError.collectAsState()
-
+        if (!restoreError.error.hasNoError()) {
             RestoreErrorDialogComponent(
-                error = error,
+                error = restoreError,
                 onContactSupport = { viewModel.contactSupport() },
-                onDismiss = { restoreError = false }
+                onDismiss = { viewModel.onRestoreErrorDismissed() }
             )
         }
         RestoreComponent(
