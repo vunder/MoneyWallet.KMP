@@ -26,8 +26,12 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.io.Buffer
 import kotlinx.io.IOException
+import kotlinx.io.RawSource
 import kotlinx.io.files.Path
+import kotlinx.io.readByteArray
+import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -46,6 +50,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.milliseconds
 
 /** Restoring a backup over real database files: the previous database must survive any failure. */
@@ -124,6 +129,51 @@ class DatabaseRestoreDbTest {
         assertEquals("backup", databaseName())
         assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
         verify(VerifyMode.exactly(1)) { appServices.restartApp() }
+    }
+
+    @Test
+    fun `picked backup is restored whether it is encrypted or not`() = runTest {
+        val plain = backup.readBytes()
+        val encrypted = Buffer().also { getCrypto().encrypt(Buffer().apply { write(plain) }, it) }.readByteArray()
+
+        listOf(plain, encrypted).forEach { bytes ->
+            current.delete()
+            backup.delete()
+            createDatabase(current, "current")
+
+            sut.restoreBackup { Buffer().apply { write(bytes) } }.join()
+
+            assertEquals(DatabaseHelper.Error.NoError, sut.dbRestoreError.value.error)
+            assertEquals("backup", databaseName())
+            assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+        }
+    }
+
+    @Test
+    fun `backup which cannot be read to the end leaves no temporary files`() = runTest {
+        val start = Buffer().apply { write(backup.readBytes(), 0, 20_000) }
+        backup.delete()
+
+        sut.restoreBackup {
+            object : RawSource by start {
+                override fun readAtMostTo(sink: Buffer, byteCount: Long) =
+                    start.readAtMostTo(sink, byteCount).also { if (it < 0) throw IOException("connection lost") }
+            }
+        }.join()
+
+        assertEquals(DatabaseHelper.Error.DecryptionFailed, sut.dbRestoreError.value.error)
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+    }
+
+    @Test
+    fun `backup which cannot be decrypted leaves no temporary files`() = runTest {
+        backup.delete()
+
+        sut.restoreBackup { Buffer().apply { write(ByteArray(1000) { 7 }) } }.join()
+
+        assertFalse(sut.dbRestoreError.value.error.hasNoError())
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+        assertPreviousDatabaseInUse()
     }
 
     @Test

@@ -7,19 +7,11 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
 import io.github.vinceglb.filekit.source
-import kotlinx.io.Sink
-import kotlinx.io.Source
-import kotlinx.io.buffered
-import kotlinx.io.files.SystemFileSystem
-import kotlinx.io.readByteArray
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_cloud_download_24
 import moneywallet.composeapp.generated.resources.dialog_ok
@@ -42,10 +34,7 @@ import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_ru
 import moneywallet.composeapp.generated.resources.prefs_restore_restore_error_unknown
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import ru.alexeystarchikov.moneywallet.application.getCrypto
-import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
 import ru.alexeystarchikov.moneywallet.preferences.database.application.DatabasePreferencesViewModel
 import ru.alexeystarchikov.moneywallet.preferences.presentation.components.PrefsDivider
@@ -60,44 +49,23 @@ fun DatabaseRestorePreferencesContent() {
         icon = { Icon(painterResource(Res.drawable.baseline_cloud_download_24), null) }
     ) {
         val viewModel: DatabasePreferencesViewModel = koinViewModel()
-        var emptyFileError by remember { mutableStateOf(false) }
         val restoreError by viewModel.dbRestoreError.collectAsState()
-        val fileManager = koinInject<FileManager>()
 
         val launcher = rememberFilePickerLauncher(
             type = FileKitType.File(extension = "sqlite"),
             mode = FileKitMode.Single
         ) { pickedFile ->
             if (pickedFile != null) {
-                val prepared = try {
-                    pickedFile.source().buffered().use { rawSource ->
-                        val header = rawSource.peek().use { x -> x.readByteArray(15) }
-                        if (header.isNotEmpty()) {
-                            val outputPath = fileManager.getDatabasePath("temp.sqlite")
-                            SystemFileSystem.sink(outputPath).buffered().use { sink ->
-                                decode(header, rawSource, sink)
-                                sink.flush()
-                            }
-                        } else {
-                            emptyFileError = true
-                        }
-                    }
-                    true
-                } catch (e: Exception) {
-                    viewModel.reportRestorePreparationFailure(e)
-                    false
-                }
-                if (prepared && !emptyFileError) {
-                    viewModel.restoreDatabase("temp.sqlite")
-                }
+                viewModel.restoreBackup { pickedFile.source() }
             }
         }
 
-        if (emptyFileError) {
-            EmptyFileDialogComponent { emptyFileError = false }
-        }
-        if (!restoreError.error.hasNoError()) {
-            RestoreErrorDialogComponent(
+        when (restoreError.error) {
+            DatabaseHelper.Error.NoError -> Unit
+            DatabaseHelper.Error.EmptyFile ->
+                EmptyFileDialogComponent { viewModel.onRestoreErrorDismissed() }
+
+            else -> RestoreErrorDialogComponent(
                 error = restoreError,
                 onContactSupport = { viewModel.contactSupport() },
                 onDismiss = { viewModel.onRestoreErrorDismissed() }
@@ -108,19 +76,6 @@ fun DatabaseRestorePreferencesContent() {
         )
     }
     PrefsDivider()
-}
-
-private fun decode(header: ByteArray, inputStream: Source, outputStream: Sink) {
-    val charArray = header.map { Char(it.toUShort()) }.toCharArray()
-    val headerString = charArray.concatToString()
-    if (headerString == "SQLite format 3") {
-        //SQLite header - coping file "as is"
-        inputStream.buffered().transferTo(outputStream)
-        outputStream.flush()
-    } else {
-        //No SQLite header - decrypting
-        getCrypto().decrypt(inputStream, outputStream)
-    }
 }
 
 @Composable

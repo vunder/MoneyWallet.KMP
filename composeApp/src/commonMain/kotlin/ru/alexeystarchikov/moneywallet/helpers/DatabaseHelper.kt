@@ -24,6 +24,7 @@ object DatabaseHelper {
     enum class Error {
         NoError,
         IncompatibleVersion,
+        EmptyFile,
         NotSqlite,
         RunMigration,
         DatabaseCreate,

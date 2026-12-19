@@ -30,8 +30,11 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
+import kotlinx.io.RawSource
+import kotlinx.io.Source
 import kotlinx.io.buffered
 import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import kotlinx.io.writeString
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.dao.DB_VERSION
@@ -43,6 +46,7 @@ import kotlin.time.Clock
 import ru.alexeystarchikov.moneywallet.CrashLogger
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.cloud.domain.service.CloudStorageAuthProvider
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
@@ -54,6 +58,7 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
+import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -84,7 +89,8 @@ class DatabasePreferencesViewModel(
     private val preferencesToRestore: List<PreferenceBackupRestore>,
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper,
-    private val crashLogger: CrashLogger
+    private val crashLogger: CrashLogger,
+    private val crypto: Crypto = getCrypto()
 ) : ViewModel() {
     data class RestoreError(
         val error: DatabaseHelper.Error,
@@ -182,8 +188,40 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
+    /** Copies the picked backup, decrypting it if necessary, and restores the database from it. */
+    fun restoreBackup(openBackup: () -> RawSource): Job = viewModelScope.launch(Dispatchers.IO) {
+        val error = try {
+            openBackup().buffered().use { prepareBackup(it) }
+        } catch (err: Exception) {
+            reportRestorePreparationFailure(err)
+            logFailure("restoreBackup cleanup") { deleteTemporaryFiles(TEMP_DATABASE) }
+            return@launch
+        }
+        if (error.hasNoError())
+            restoreDatabase(TEMP_DATABASE).join()
+        else
+            dbRestoreError.value = RestoreError(error)
+    }
+
+    private fun prepareBackup(backup: Source): DatabaseHelper.Error {
+        if (backup.exhausted())
+            return DatabaseHelper.Error.EmptyFile
+        // Too short for a database, and for an encrypted one as well: a cipher block is 16 bytes
+        if (!backup.request(SQLITE_HEADER.length.toLong()))
+            return DatabaseHelper.Error.NotSqlite
+
+        val header = backup.peek().use { it.readByteArray(SQLITE_HEADER.length) }.decodeToString()
+        SystemFileSystem.sink(fileManager.getDatabasePath(TEMP_DATABASE)).buffered().use { sink ->
+            if (header == SQLITE_HEADER)
+                backup.transferTo(sink)
+            else
+                crypto.decrypt(backup, sink)
+        }
+        return DatabaseHelper.Error.NoError
+    }
+
     /** Reports a failure that happened while preparing (copying/decrypting) the backup file. */
-    fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long = 0) {
+    private fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long = 0) {
         crashLogger.logError(err, "restoreDatabase preparation error")
         dbRestoreError.update {
             RestoreError(
@@ -538,4 +576,9 @@ class DatabasePreferencesViewModel(
         backgroundWorkerHelper.runDatabaseMaintenancePeriodically()
     fun cancelMaintenancePeriodically() =
         backgroundWorkerHelper.cancelDatabaseMaintenancePeriodically()
+
+    private companion object {
+        const val TEMP_DATABASE = "temp.sqlite"
+        const val SQLITE_HEADER = "SQLite format 3"
+    }
 }
