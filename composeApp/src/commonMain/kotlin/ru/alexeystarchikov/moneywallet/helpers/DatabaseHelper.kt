@@ -21,6 +21,9 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportEnumerator
 
 object DatabaseHelper {
+    /** The first bytes of every SQLite database file. */
+    const val SQLITE_HEADER = "SQLite format 3"
+
     enum class Error {
         NoError,
         IncompatibleVersion,
@@ -49,8 +52,8 @@ object DatabaseHelper {
         crashLogger: CrashLogger
     ): CheckResult {
         SystemFileSystem.source(databaseFileFullPath).use {
-            val header = it.buffered().readString(15)
-            if (header != "SQLite format 3") {
+            val header = it.buffered().readString(SQLITE_HEADER.length.toLong())
+            if (header != SQLITE_HEADER) {
                 return CheckResult(Error.NotSqlite)
             }
         }

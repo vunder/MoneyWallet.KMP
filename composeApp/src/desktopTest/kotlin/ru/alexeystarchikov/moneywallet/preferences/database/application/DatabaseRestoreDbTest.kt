@@ -15,13 +15,16 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -163,6 +166,42 @@ class DatabaseRestoreDbTest {
 
         assertEquals(DatabaseHelper.Error.DecryptionFailed, sut.dbRestoreError.value.error)
         assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+    }
+
+    /** A decrypted copy of the user's data must not stay behind. */
+    @Test
+    fun `leaving the screen while the backup is copied leaves no temporary files`() = runTest {
+        val bytes = backup.readBytes()
+        backup.delete()
+
+        sut.restoreBackup {
+            sut.viewModelScope.cancel()
+            Buffer().apply { write(bytes) }
+        }.join()
+
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+        assertPreviousDatabaseInUse()
+    }
+
+    @Test
+    fun `another backup is ignored while one is being restored`() = runTest {
+        val bytes = backup.readBytes()
+        val copying = CompletableDeferred<Unit>()
+        var isSecondOpened = false
+        val first = sut.restoreBackup {
+            runBlocking { copying.await() }
+            Buffer().apply { write(bytes) }
+        }
+
+        val second = sut.restoreBackup {
+            isSecondOpened = true
+            Buffer()
+        }
+        copying.complete(Unit)
+        listOf(first, second).joinAll()
+
+        assertFalse(isSecondOpened)
+        assertEquals("backup", databaseName())
     }
 
     @Test

@@ -13,6 +13,7 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.catch
@@ -58,7 +59,6 @@ import ru.alexeystarchikov.moneywallet.domain.AppServices
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.BackgroundWorkerHelper
 import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
-import ru.alexeystarchikov.moneywallet.domain.Crypto
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
@@ -66,6 +66,7 @@ import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper
+import ru.alexeystarchikov.moneywallet.helpers.DatabaseHelper.SQLITE_HEADER
 import ru.alexeystarchikov.moneywallet.helpers.PreferencesHelper
 import ru.alexeystarchikov.moneywallet.helpers.disableSync
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
@@ -89,8 +90,7 @@ class DatabasePreferencesViewModel(
     private val preferencesToRestore: List<PreferenceBackupRestore>,
     private val dashboardStorage: DashboardTotalsStorage,
     private val widgetHelper: WidgetHelper,
-    private val crashLogger: CrashLogger,
-    private val crypto: Crypto = getCrypto()
+    private val crashLogger: CrashLogger
 ) : ViewModel() {
     data class RestoreError(
         val error: DatabaseHelper.Error,
@@ -188,17 +188,34 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
-    /** Copies the picked backup, decrypting it if necessary, and restores the database from it. */
-    fun restoreBackup(openBackup: () -> RawSource): Job = viewModelScope.launch(Dispatchers.IO) {
+    private var restoreJob: Job? = null
+
+    /**
+     * Copies the picked backup, decrypting it if necessary, and restores the database from it.
+     * Does nothing while another backup is being restored, as both would use the same temp file.
+     */
+    fun restoreBackup(openBackup: () -> RawSource): Job =
+        restoreJob?.takeIf { it.isActive }
+            ?: viewModelScope.launch(Dispatchers.IO) {
+                try {
+                    copyAndRestore(openBackup)
+                } finally {
+                    // Also when the screen was left meanwhile
+                    logFailure("restoreBackup cleanup") { deleteTemporaryFiles(TEMP_DATABASE) }
+                }
+            }.also { restoreJob = it }
+
+    private suspend fun copyAndRestore(openBackup: () -> RawSource) {
         val error = try {
             openBackup().buffered().use { prepareBackup(it) }
         } catch (err: Exception) {
             reportRestorePreparationFailure(err)
-            logFailure("restoreBackup cleanup") { deleteTemporaryFiles(TEMP_DATABASE) }
-            return@launch
+            return
         }
+        // Copying does not notice that the screen was left
+        currentCoroutineContext().ensureActive()
         if (error.hasNoError())
-            restoreDatabase(TEMP_DATABASE).join()
+            restore(TEMP_DATABASE) {}
         else
             dbRestoreError.value = RestoreError(error)
     }
@@ -215,7 +232,7 @@ class DatabasePreferencesViewModel(
             if (header == SQLITE_HEADER)
                 backup.transferTo(sink)
             else
-                crypto.decrypt(backup, sink)
+                getCrypto().decrypt(backup, sink)
         }
         return DatabaseHelper.Error.NoError
     }
@@ -233,26 +250,27 @@ class DatabasePreferencesViewModel(
         }
     }
 
-    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit = {}): Job {
+    fun restoreDatabase(path: String, onResult: (Boolean) -> Unit = {}): Job =
+        viewModelScope.launch(Dispatchers.IO) { restore(path, onResult) }
+
+    private suspend fun restore(path: String, onResult: (Boolean) -> Unit) {
         var backupSize = 0L
-        return viewModelScope.launch(Dispatchers.IO) {
-            try {
-                checkAndRestore(path, onResult) { backupSize = it }
-            } catch (err: CancellationException) {
-                throw err
-            } catch (err: Throwable) {
-                crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
-                dbRestoreError.update {
-                    RestoreError(
-                        RestoreFailureClassifier.classify(err),
-                        err.message ?: "",
-                        err,
-                        backupSize
-                    )
-                }
-                logFailure("restoreDatabase cleanup") { deleteTemporaryFiles(path) }
-                onResult(false)
+        try {
+            checkAndRestore(path, onResult) { backupSize = it }
+        } catch (err: CancellationException) {
+            throw err
+        } catch (err: Throwable) {
+            crashLogger.logError(err, "restoreDatabase error", mutableMapOf("path" to path))
+            dbRestoreError.update {
+                RestoreError(
+                    RestoreFailureClassifier.classify(err),
+                    err.message ?: "",
+                    err,
+                    backupSize
+                )
             }
+            logFailure("restoreDatabase cleanup") { deleteTemporaryFiles(path) }
+            onResult(false)
         }
     }
 
@@ -579,6 +597,5 @@ class DatabasePreferencesViewModel(
 
     private companion object {
         const val TEMP_DATABASE = "temp.sqlite"
-        const val SQLITE_HEADER = "SQLite format 3"
     }
 }
