@@ -2,6 +2,8 @@ package ru.alexeystarchikov.moneywallet
 
 interface Platform {
     val name: String
+
+    /** Device model, blank when the platform cannot tell. */
     val deviceName: String
     val platform: String
 

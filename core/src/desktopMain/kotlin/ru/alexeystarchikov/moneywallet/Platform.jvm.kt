@@ -12,7 +12,7 @@ import java.util.TimeZone
 
 class JVMPlatform : Platform {
     override val name: String = "Java ${System.getProperty("java.version")}"
-    override val deviceName: String = "?"
+    override val deviceName: String = ""
     override val platform: String = buildString {
         append(System.getProperty("os.name"))
         append(' ')

@@ -11,6 +11,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
 import io.github.vinceglb.filekit.dialogs.compose.rememberFilePickerLauncher
+import io.github.vinceglb.filekit.size
 import io.github.vinceglb.filekit.source
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_cloud_download_24
@@ -56,7 +57,7 @@ fun DatabaseRestorePreferencesContent() {
             mode = FileKitMode.Single
         ) { pickedFile ->
             if (pickedFile != null) {
-                viewModel.restoreBackup { pickedFile.source() }
+                viewModel.restoreBackup(readSize = { pickedFile.size() }) { pickedFile.source() }
             }
         }
 

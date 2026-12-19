@@ -174,7 +174,7 @@ class DatabaseRestoreDbTest {
             backup.delete()
             createDatabase(current, "current")
 
-            sut.restoreBackup { Buffer().apply { write(bytes) } }.join()
+            sut.restoreBackup(readSize = { null }) { Buffer().apply { write(bytes) } }.join()
 
             assertEquals(DatabaseHelper.Error.NoError, sut.dbRestoreError.value.error)
             assertEquals("backup", databaseName())
@@ -187,7 +187,7 @@ class DatabaseRestoreDbTest {
         val start = Buffer().apply { write(backup.readBytes(), 0, 20_000) }
         backup.delete()
 
-        sut.restoreBackup {
+        sut.restoreBackup(readSize = { null }) {
             object : RawSource by start {
                 override fun readAtMostTo(sink: Buffer, byteCount: Long) =
                     start.readAtMostTo(sink, byteCount).also { if (it < 0) throw IOException("connection lost") }
@@ -204,7 +204,7 @@ class DatabaseRestoreDbTest {
         val bytes = backup.readBytes()
         backup.delete()
 
-        sut.restoreBackup {
+        sut.restoreBackup(readSize = { null }) {
             sut.viewModelScope.cancel()
             Buffer().apply { write(bytes) }
         }.join()
@@ -218,12 +218,12 @@ class DatabaseRestoreDbTest {
         val bytes = backup.readBytes()
         val copying = CompletableDeferred<Unit>()
         var isSecondOpened = false
-        val first = sut.restoreBackup {
+        val first = sut.restoreBackup(readSize = { null }) {
             runBlocking { copying.await() }
             Buffer().apply { write(bytes) }
         }
 
-        val second = sut.restoreBackup {
+        val second = sut.restoreBackup(readSize = { null }) {
             isSecondOpened = true
             Buffer()
         }
@@ -238,7 +238,7 @@ class DatabaseRestoreDbTest {
     fun `backup which cannot be decrypted leaves no temporary files`() = runTest {
         backup.delete()
 
-        sut.restoreBackup { Buffer().apply { write(ByteArray(1000) { 7 }) } }.join()
+        sut.restoreBackup(readSize = { null }) { Buffer().apply { write(ByteArray(1000) { 7 }) } }.join()
 
         assertFalse(sut.dbRestoreError.value.error.hasNoError())
         assertEquals(listOf("moneywallet.sqlite"), databaseFiles())

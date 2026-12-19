@@ -232,7 +232,7 @@ class SynchronizationPreferencesViewModel(
             .append("App ").append(BuildKonfig.VERSION_NAME).append(" Code ")
             .appendLine(BuildKonfig.VERSION_CODE)
             .appendLine(platform.name)
-            .appendLine(platform.deviceName)
+            .apply { if (platform.deviceName.isNotBlank()) appendLine(platform.deviceName) }
             .append("Flavor=").appendLine(getCurrentStore())
             .appendLine("DB_VERSION=$DB_VERSION")
             .append("Country=").appendLine(platform.country)

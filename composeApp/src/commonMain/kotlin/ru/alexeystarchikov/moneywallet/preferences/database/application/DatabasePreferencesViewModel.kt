@@ -96,7 +96,8 @@ class DatabasePreferencesViewModel(
         val error: DatabaseHelper.Error,
         val message: String = "",
         val cause: Throwable? = null,
-        val backupSizeBytes: Long = 0,
+        /** Null when the size could not be read. */
+        val backupSizeBytes: Long? = null,
     ) {
         companion object {
             val NoError: RestoreError = RestoreError(DatabaseHelper.Error.NoError, "")
@@ -193,23 +194,26 @@ class DatabasePreferencesViewModel(
     /**
      * Copies the picked backup, decrypting it if necessary, and restores the database from it.
      * Does nothing while another backup is being restored, as both would use the same temp file.
+     * [readSize] gives the size of the picked file for the support email; it may throw or return
+     * a null or negative value when the size is unknown.
      */
-    fun restoreBackup(openBackup: () -> RawSource): Job =
+    fun restoreBackup(readSize: () -> Long?, openBackup: () -> RawSource): Job =
         restoreJob?.takeIf { it.isActive }
             ?: viewModelScope.launch(Dispatchers.IO) {
                 try {
-                    copyAndRestore(openBackup)
+                    copyAndRestore(readSize, openBackup)
                 } finally {
                     // Also when the screen was left meanwhile
                     logFailure("restoreBackup cleanup") { deleteTemporaryFiles(TEMP_DATABASE) }
                 }
             }.also { restoreJob = it }
 
-    private suspend fun copyAndRestore(openBackup: () -> RawSource) {
+    private suspend fun copyAndRestore(readSize: () -> Long?, openBackup: () -> RawSource) {
+        val backupSize = runCatching(readSize).getOrNull()?.takeIf { it >= 0 }
         val error = try {
             openBackup().buffered().use { prepareBackup(it) }
         } catch (err: Exception) {
-            reportRestorePreparationFailure(err)
+            reportRestorePreparationFailure(err, backupSize)
             return
         }
         // Copying does not notice that the screen was left
@@ -217,7 +221,7 @@ class DatabasePreferencesViewModel(
         if (error.hasNoError())
             restore(TEMP_DATABASE) {}
         else
-            dbRestoreError.value = RestoreError(error)
+            dbRestoreError.value = RestoreError(error, backupSizeBytes = backupSize)
     }
 
     private fun prepareBackup(backup: Source): DatabaseHelper.Error {
@@ -238,7 +242,7 @@ class DatabasePreferencesViewModel(
     }
 
     /** Reports a failure that happened while preparing (copying/decrypting) the backup file. */
-    private fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long = 0) {
+    private fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long?) {
         crashLogger.logError(err, "restoreDatabase preparation error")
         dbRestoreError.update {
             RestoreError(
@@ -254,7 +258,7 @@ class DatabasePreferencesViewModel(
         viewModelScope.launch(Dispatchers.IO) { restore(path, onResult) }
 
     private suspend fun restore(path: String, onResult: (Boolean) -> Unit) {
-        var backupSize = 0L
+        var backupSize: Long? = null
         try {
             checkAndRestore(path, onResult) { backupSize = it }
         } catch (err: CancellationException) {
@@ -277,11 +281,11 @@ class DatabasePreferencesViewModel(
     private suspend fun checkAndRestore(
         path: String,
         onResult: (Boolean) -> Unit,
-        onBackupSize: (Long) -> Unit
+        onBackupSize: (Long?) -> Unit
     ) {
         val databaseFullPath = fileManager.getDatabasePath(path)
         val backupSize = runCatching { fileManager.getFileSize(databaseFullPath.toString()) }
-            .getOrDefault(0L)
+            .getOrNull()
         onBackupSize(backupSize)
         val check = DatabaseHelper.checkDatabase(
             databaseFullPath,

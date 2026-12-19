@@ -8,6 +8,7 @@ import dev.mokkery.answering.throws
 import dev.mokkery.every
 import dev.mokkery.everySuspend
 import dev.mokkery.matcher.any
+import dev.mokkery.matcher.matches
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
@@ -35,6 +36,7 @@ import ru.alexeystarchikov.moneywallet.domain.BackupBackgroundJob
 import ru.alexeystarchikov.moneywallet.domain.DatabasePreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.FileManager
 import ru.alexeystarchikov.moneywallet.preferences.database.domain.DaysEnum
+import ru.alexeystarchikov.moneywallet.preferences.database.domain.RestoreSupportEmail
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -146,7 +148,7 @@ class DatabasePreferencesViewModelUnitTest {
     fun `empty backup file is reported as empty`() = runTest {
         every { fileManagerMock.getDatabasePath(any()) } returns Path(SystemTemporaryDirectory, "empty-backup-test.sqlite")
 
-        sut.restoreBackup { Buffer() }.join()
+        sut.restoreBackup(readSize = { null }) { Buffer() }.join()
 
         assertEquals(DatabaseHelper.Error.EmptyFile, sut.dbRestoreError.value.error)
     }
@@ -157,9 +159,12 @@ class DatabasePreferencesViewModelUnitTest {
         every { fileManagerMock.getDatabasePath(any()) } returns Path(SystemTemporaryDirectory, "short-backup-test.sqlite")
 
         listOf(1, 14).forEach { size ->
-            sut.restoreBackup { Buffer().apply { write(ByteArray(size)) } }.join()
+            sut.restoreBackup(readSize = { size.toLong() }) {
+                Buffer().apply { write(ByteArray(size)) }
+            }.join()
 
             assertEquals(DatabaseHelper.Error.NotSqlite, sut.dbRestoreError.value.error, "$size bytes")
+            assertEquals(size.toLong(), sut.dbRestoreError.value.backupSizeBytes)
         }
     }
 
@@ -167,7 +172,7 @@ class DatabasePreferencesViewModelUnitTest {
     fun `backup file which cannot be opened is reported`() = runTest {
         val failure = IOException("Permission denied")
 
-        sut.restoreBackup { throw failure }.join()
+        sut.restoreBackup(readSize = { null }) { throw failure }.join()
 
         assertEquals(DatabaseHelper.Error.NoAccess, sut.dbRestoreError.value.error)
         assertEquals(failure, sut.dbRestoreError.value.cause)
@@ -188,6 +193,49 @@ class DatabasePreferencesViewModelUnitTest {
                 "support@money-wallet.net",
                 "Database restore error — ${BuildKonfig.VERSION_NAME}",
                 any(),
+                any()
+            )
+        }
+    }
+
+    /** Always too long for the draft, so that the email has an attachment on every platform. */
+    private fun longFailure(message: String) =
+        IOException(message, IllegalStateException("x".repeat(RestoreSupportEmail.MAILTO_BODY_LIMIT)))
+
+    @Test
+    fun `support email shows picked file size when preparing the backup fails`() = runTest {
+        every { fileManagerMock.getCachePath(any(), any()) } returns
+                Path(SystemTemporaryDirectory, "restore-diagnostics-test.txt")
+        sut.restoreBackup(readSize = { 4096 }) { throw longFailure("bad decrypt") }.join()
+
+        sut.contactSupport().join()
+
+        verify {
+            appServicesMock.launchEmailWithAttachment(
+                any(),
+                any(),
+                matches { "Backup size: 4096 bytes" in it },
+                any()
+            )
+        }
+    }
+
+    @Test
+    fun `support email shows unknown size when the picked file size cannot be read`() = runTest {
+        every { fileManagerMock.getCachePath(any(), any()) } returns
+                Path(SystemTemporaryDirectory, "restore-diagnostics-test.txt")
+        val unreadableSizes = listOf<() -> Long?>({ -1 }, { throw IOException("no such file") })
+
+        unreadableSizes.forEach { readSize ->
+            sut.restoreBackup(readSize) { throw longFailure("no such file") }.join()
+            sut.contactSupport().join()
+        }
+
+        verify(VerifyMode.exactly(2)) {
+            appServicesMock.launchEmailWithAttachment(
+                any(),
+                any(),
+                matches { "Backup size: unknown" in it },
                 any()
             )
         }

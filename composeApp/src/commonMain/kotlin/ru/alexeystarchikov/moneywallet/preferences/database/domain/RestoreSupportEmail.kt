@@ -11,10 +11,12 @@ data class RestoreDiagnostics(
     val appVersion: String,
     val appVersionCode: String,
     val os: String,
+    /** Blank when the platform cannot tell; the report then has no device line. */
     val device: String,
     val store: String,
     val appDbSchemaVersion: Int,
-    val backupSizeBytes: Long,
+    /** Null when the size could not be read. */
+    val backupSizeBytes: Long?,
     val backupSource: String,
     val timestamp: String,
 )
@@ -69,9 +71,9 @@ object RestoreSupportEmail {
         appendLine("App version: ${d.appVersion} (${d.appVersionCode})")
         appendLine("Store: ${d.store}")
         appendLine("OS: ${d.os}")
-        appendLine("Device: ${d.device}")
+        if (d.device.isNotBlank()) appendLine("Device: ${d.device}")
         appendLine("App DB schema version: ${d.appDbSchemaVersion}")
-        appendLine("Backup size: ${d.backupSizeBytes} bytes")
+        appendLine("Backup size: ${d.backupSizeBytes?.let { "$it bytes" } ?: "unknown"}")
         appendLine("Backup source: ${d.backupSource}")
         appendLine("Time: ${d.timestamp}")
     }
