@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.char
@@ -271,39 +273,83 @@ class DatabasePreferencesViewModel(
         }
     }
 
-    private suspend fun doDatabaseRestore(path: String) {
-        syncPreferenceAccessor.setAutoSyncEnabled(false)
-        syncPreferenceAccessor.setSyncEnabled(false)
-        database.close()
-        SystemFileSystem.delete(fileManager.getDatabasePath("moneywallet.sqlite"))
-        SystemFileSystem.atomicMove(
-            fileManager.getDatabasePath(path),
-            fileManager.getDatabasePath("moneywallet.sqlite")
-        )
-        appPreferenceAccessor.readyToRestore()
+    /** The database is closed once a restore reaches its files: only a restart opens it again. */
+    private var isRestartRequired = false
 
-        val db = MoneyWalletDatabase(
-            MoneyWalletDatabaseInternal.createInstance(dbBuilderFactory.create("moneywallet.sqlite"))
-        )
-        PreferencesHelper.restoreValues(
-            customReportStorageProvider,
-            db.optionDao.all.first(),
-            db.idReferenceDao,
-            preferencesToRestore,
-            dashboardStorage,
-            crashLogger
-        )
-        widgetHelper.updateAllWidgets(true)
+    /** Restarts the app if the failed restore has already closed the database. */
+    fun onRestoreErrorDismissed() {
+        if (isRestartRequired)
+            appServices.restartApp()
+    }
 
-        // Removing temp file and all its leftovers
-        val file = fileManager.getDatabasePath(path)
-        val files = fileManager.listFiles(file.parent?.toString() ?: "")
-            .filter { x -> x.startsWith(path) }
-        files.forEach { x ->
-            SystemFileSystem.delete(fileManager.getDatabasePath(x))
+    /**
+     * Replaces the current database with the backup at [path] and restarts the app.
+     * If it throws, the previous database is back in place. Not cancellable, as leaving the screen
+     * halfway would leave the app with a closed database.
+     */
+    private suspend fun doDatabaseRestore(path: String) = withContext(NonCancellable) {
+        val syncEnabled = syncPreferenceAccessor.syncEnabledFlow.first()
+        val autoSyncEnabled = syncPreferenceAccessor.autoSyncEnabledFlow.first()
+        val swap = DatabaseFileSwap(fileManager.getDatabasePath("moneywallet.sqlite"))
+        try {
+            syncPreferenceAccessor.setAutoSyncEnabled(false)
+            syncPreferenceAccessor.setSyncEnabled(false)
+            isRestartRequired = true
+            database.close()
+            swap.replaceWith(fileManager.getDatabasePath(path))
+            restorePreferences()
+            appPreferenceAccessor.readyToRestore()
+        } catch (err: Throwable) {
+            logFailure("restoreDatabase files rollback") { swap.rollback() }
+            logFailure("restoreDatabase sync settings rollback") {
+                syncPreferenceAccessor.setSyncEnabled(syncEnabled)
+                syncPreferenceAccessor.setAutoSyncEnabled(autoSyncEnabled)
+            }
+            throw err
+        }
+
+        // The restore is done: failures below must not be reported as a failed restore
+        logFailure("restoreDatabase widgets update") { widgetHelper.updateAllWidgets(true) }
+        logFailure("restoreDatabase cleanup") {
+            swap.commit()
+            deleteTemporaryFiles(path)
         }
 
         appServices.restartApp()
+    }
+
+    private suspend fun restorePreferences() {
+        val db = MoneyWalletDatabase(
+            MoneyWalletDatabaseInternal.createInstance(dbBuilderFactory.create("moneywallet.sqlite"))
+        )
+        try {
+            PreferencesHelper.restoreValues(
+                customReportStorageProvider,
+                db.optionDao.all.first(),
+                db.idReferenceDao,
+                preferencesToRestore,
+                dashboardStorage,
+                crashLogger
+            )
+        } finally {
+            db.close()
+        }
+    }
+
+    /** Removes the temp file and all its leftovers. */
+    private fun deleteTemporaryFiles(path: String) {
+        val file = fileManager.getDatabasePath(path)
+        fileManager.listFiles(file.parent?.toString() ?: "")
+            .filter { x -> x.startsWith(path) }
+            .forEach { x -> SystemFileSystem.delete(fileManager.getDatabasePath(x)) }
+    }
+
+    private suspend fun logFailure(source: String, block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (err: Exception) {
+            crashLogger.logError(err, source)
+        }
     }
 
     fun databaseFileSize(): Long =

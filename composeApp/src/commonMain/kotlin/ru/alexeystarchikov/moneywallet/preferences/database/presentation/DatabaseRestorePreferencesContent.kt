@@ -114,7 +114,10 @@ fun DatabaseRestorePreferencesContent() {
             RestoreErrorDialogComponent(
                 error = error,
                 onContactSupport = { viewModel.contactSupport() },
-                onDismiss = { restoreError = false }
+                onDismiss = {
+                    restoreError = false
+                    viewModel.onRestoreErrorDismissed()
+                }
             )
         }
         RestoreComponent(
