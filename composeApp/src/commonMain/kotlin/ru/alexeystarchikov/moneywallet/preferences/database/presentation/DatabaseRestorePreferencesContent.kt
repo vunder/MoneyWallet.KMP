@@ -87,7 +87,7 @@ fun DatabaseRestorePreferencesContent() {
                 } catch (e: Exception) {
                     viewModel.reportRestorePreparationFailure(
                         e,
-                        backupSizeBytes = runCatching { pickedFile.size() }.getOrDefault(0L)
+                        backupSizeBytes = runCatching { pickedFile.size() }.getOrNull()
                     )
                     false
                 }

@@ -100,7 +100,8 @@ class ApplicationPreferencesViewModel(
         val body = buildString(500) {
             append("App=").appendLine(BuildKonfig.VERSION_NAME)
             append("Android=").appendLine(platform.name)
-            append("Device=").appendLine(platform.deviceName)
+            if (platform.deviceName.isNotBlank())
+                append("Device=").appendLine(platform.deviceName)
             append("Platform=").appendLine(platform.platform)
             append("Flavor=").appendLine(getCurrentStore())
             append("DB_VERSION=").appendLine(DB_VERSION)

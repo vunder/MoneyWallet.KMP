@@ -28,7 +28,7 @@ class AppAboutViewModel(
             append("App ").append(BuildKonfig.VERSION_NAME).append(" Code ")
                 .appendLine(BuildKonfig.VERSION_CODE)
             appendLine(platform.name)
-            appendLine(platform.deviceName)
+            if (platform.deviceName.isNotBlank()) appendLine(platform.deviceName)
             appendLine("Platform ${platform.platform} ")
             append("Flavor=").appendLine(getCurrentStore())
             append("DB_VERSION=").appendLine(DB_VERSION)

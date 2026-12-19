@@ -90,7 +90,8 @@ class DatabasePreferencesViewModel(
         val error: DatabaseHelper.Error,
         val message: String = "",
         val cause: Throwable? = null,
-        val backupSizeBytes: Long = 0,
+        /** Null when the size could not be read. */
+        val backupSizeBytes: Long? = null,
     ) {
         companion object {
             val NoError: RestoreError = RestoreError(DatabaseHelper.Error.NoError, "")
@@ -182,21 +183,24 @@ class DatabasePreferencesViewModel(
         dbPreferenceAccessor.setAutoRunDatabaseCheck(value)
     }
 
-    /** Reports a failure that happened while preparing (copying/decrypting) the backup file. */
-    fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long) {
+    /**
+     * Reports a failure that happened while preparing (copying/decrypting) the backup file.
+     * A null or negative [backupSizeBytes] means the size is unknown.
+     */
+    fun reportRestorePreparationFailure(err: Throwable, backupSizeBytes: Long?) {
         crashLogger.logError(err, "restoreDatabase preparation error")
         dbRestoreError.update {
             RestoreError(
                 RestoreFailureClassifier.classify(err, DatabaseHelper.Error.DecryptionFailed),
                 err.message ?: "",
                 err,
-                backupSizeBytes
+                backupSizeBytes?.takeIf { it >= 0 }
             )
         }
     }
 
     fun restoreDatabase(path: String, onResult: (Boolean) -> Unit = {}): Job {
-        var backupSize = 0L
+        var backupSize: Long? = null
         return viewModelScope.launch(Dispatchers.IO) {
             try {
                 checkAndRestore(path, onResult) { backupSize = it }
@@ -221,11 +225,11 @@ class DatabasePreferencesViewModel(
     private suspend fun checkAndRestore(
         path: String,
         onResult: (Boolean) -> Unit,
-        onBackupSize: (Long) -> Unit
+        onBackupSize: (Long?) -> Unit
     ) {
         val databaseFullPath = fileManager.getDatabasePath(path)
         val backupSize = runCatching { fileManager.getFileSize(databaseFullPath.toString()) }
-            .getOrDefault(0L)
+            .getOrNull()
         onBackupSize(backupSize)
         val check = DatabaseHelper.checkDatabase(
             databaseFullPath,

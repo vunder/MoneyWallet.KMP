@@ -181,6 +181,24 @@ class DatabasePreferencesViewModelUnitTest {
     }
 
     @Test
+    fun `support email shows unknown size when the picked file size cannot be read`() = runTest {
+        every { fileManagerMock.getCachePath(any(), any()) } returns
+                Path(SystemTemporaryDirectory, "restore-diagnostics-test.txt")
+        sut.reportRestorePreparationFailure(IOException("no such file"), backupSizeBytes = -1)
+
+        sut.contactSupport().join()
+
+        verify {
+            appServicesMock.launchEmailWithAttachment(
+                any(),
+                any(),
+                matches { "Backup size: unknown" in it },
+                any()
+            )
+        }
+    }
+
+    @Test
     fun `databaseFileSize should get file for database and its size`() {
         val path = Path("foo")
         every { fileManagerMock.getDatabasePath(any()) } returns path
