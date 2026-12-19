@@ -8,41 +8,26 @@ import moneywallet.reports.generated.resources.report_settings_accounts_all_acco
 import moneywallet.reports.generated.resources.report_settings_accounts_no_accounts
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.reports.application.ReportSettingsViewModel
+import ru.alexeystarchikov.moneywallet.reports.application.getReportAccountSelection
 import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
-import kotlin.uuid.Uuid
 
 @Composable
 fun getReportAccountsSettingsValue(
     viewModel: ReportSettingsViewModel,
     settings: ReportSettings
 ): String {
-    val selectedAccounts by viewModel.selectedAccounts.collectAsState(initial = null)
-    var accounts = selectedAccounts
+    val savedAccounts by viewModel.selectedAccounts.collectAsState(initial = null)
     val allAccounts by viewModel.allAccounts.collectAsState(initial = emptyList())
-    if (accounts == null && settings == ReportSettings.SeveralAccounts) {
-        val ids: MutableList<Uuid> = ArrayList()
-        for (item in allAccounts) {
-            if (!item.isOpen) continue
-            if (ids.size >= 3) break
-            ids.add(item.id)
-        }
-        if (ids.isNotEmpty()) {
-            accounts = ids
-        }
-    }
-    return if (accounts == null) {
-        stringResource(
-            if (settings == ReportSettings.Accounts)
-                Res.string.report_settings_accounts_all_accounts
-            else
-                Res.string.report_settings_accounts_no_accounts
-        )
-    } else {
-        var value = allAccounts.filter { accounts.contains(it.id) }.map { it.name }.take(3).joinToString(", ")
-        if (accounts.size > 3) {
-            value += ", ..."
-        }
-        value
-    }
-}
+    if (savedAccounts == null && settings == ReportSettings.Accounts)
+        return stringResource(Res.string.report_settings_accounts_all_accounts)
 
+    val accounts = getReportAccountSelection(savedAccounts, allAccounts, settings)
+    if (accounts.isEmpty())
+        return stringResource(Res.string.report_settings_accounts_no_accounts)
+
+    var value = allAccounts.filter { accounts.contains(it.id) }.map { it.name }.take(3).joinToString(", ")
+    if (accounts.size > 3) {
+        value += ", ..."
+    }
+    return value
+}

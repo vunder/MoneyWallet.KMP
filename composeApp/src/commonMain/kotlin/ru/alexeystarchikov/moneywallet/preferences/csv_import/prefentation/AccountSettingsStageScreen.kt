@@ -37,7 +37,7 @@ fun AccountSettingsStageScreen(
 ) {
     val accountToImport by viewModel.accountsMapping.collectAsState()
     val currencies by viewModel.currencies.collectAsState(initial = persistentListOf())
-    val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
+    val accounts by viewModel.accountPickerItems.collectAsState(initial = persistentListOf())
 
     var amountDialog by remember { mutableStateOf(false) }
     var accountName by remember { mutableStateOf("") }

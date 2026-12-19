@@ -36,9 +36,10 @@ import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountGroupSaveErrorSnack
+import ru.alexeystarchikov.moneywallet.main_screen.accounts.presentation.toAccountPickerItems
+import ru.alexeystarchikov.moneywallet.presentation.AccountPickerDialog
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReorderItemsDialog
-import ru.alexeystarchikov.moneywallet.presentation.ui.AccountSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
 import ru.alexeystarchikov.moneywallet.toImmutableList
 
@@ -146,10 +147,10 @@ fun AccountGroupEditScreen(
         val availableAccounts by viewModel.availableAccounts.collectAsState()
 
         if (showAddAccount) {
-            AccountSelectDialog(
-                accounts = availableAccounts,
+            AccountPickerDialog(
+                accounts = remember(availableAccounts) { availableAccounts.toAccountPickerItems() },
                 onSelect = {
-                    viewModel.addAccount(it.id)
+                    viewModel.addAccount(it)
                     showAddAccount = false
                 },
                 onDismiss = { showAddAccount = false }

@@ -50,7 +50,6 @@ import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.baseline_add_24
 import moneywallet.composeapp.generated.resources.baseline_arrow_back_24
 import moneywallet.composeapp.generated.resources.baseline_clear_24
-import moneywallet.composeapp.generated.resources.baseline_search_24
 import moneywallet.composeapp.generated.resources.review_title_all_transactions
 import moneywallet.composeapp.generated.resources.review_title_day_expenses
 import moneywallet.composeapp.generated.resources.review_title_day_incomes
@@ -63,6 +62,8 @@ import moneywallet.composeapp.generated.resources.review_title_year_incomes
 import moneywallet.composeapp.generated.resources.search
 import moneywallet.composeapp.generated.resources.transactions_filter_hide_total_sum
 import moneywallet.composeapp.generated.resources.transactions_filter_total_sum
+import moneywallet.uikit.generated.resources.Res as UikitRes
+import moneywallet.uikit.generated.resources.baseline_search_24
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
@@ -211,7 +212,7 @@ fun TransactionsListScreen(
                                     .focusRequester(searchFocusRequester),
                                 placeholder = {
                                     if (searchText.isEmpty())
-                                        Icon(painterResource(Res.drawable.baseline_search_24), null)
+                                        Icon(painterResource(UikitRes.drawable.baseline_search_24), null)
                                 },
                                 trailingIcon = {
                                     if (searchText.isNotEmpty())
@@ -266,7 +267,7 @@ fun TransactionsListScreen(
                         AnimatedVisibility(visible = !searchMode) {
                             IconButton(onClick = { searchMode = true }) {
                                 Icon(
-                                    painterResource(Res.drawable.baseline_search_24),
+                                    painterResource(UikitRes.drawable.baseline_search_24),
                                     stringResource(Res.string.search)
                                 )
                             }

@@ -1,5 +1,6 @@
 package ru.alexeystarchikov.moneywallet.reports.application
 
+import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.matcher.any
@@ -18,6 +19,7 @@ import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.reports.ReportConfiguration
 import ru.alexeystarchikov.moneywallet.reports.domain.ReportClassType
 import kotlin.test.BeforeTest
@@ -63,7 +65,11 @@ class ReportSettingsViewModelUnitTest {
             every { addOnChangeListener(any()) } returns Unit
         }
 
-        sut = ReportSettingsViewModel(databaseMock)
+        val preferenceAccessorMock = mock<TransactionPreferenceAccessor> {
+            every { preserveDecimalsFlow } returns flowOf(false)
+        }
+
+        sut = ReportSettingsViewModel(databaseMock, preferenceAccessorMock, mock(MockMode.autofill))
     }
 
     @Test

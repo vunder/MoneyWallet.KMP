@@ -20,6 +20,8 @@ import kotlinx.io.Source
 import kotlinx.io.buffered
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.CrashLogger
+import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.accounts.application.observeAccountPickerItems
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dataImport.CsvColumnAnalyzer
 import ru.alexeystarchikov.moneywallet.dataImport.CsvDataImporter
@@ -28,7 +30,7 @@ import ru.alexeystarchikov.moneywallet.dataImport.FieldPositionInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportAccountInfo
 import ru.alexeystarchikov.moneywallet.dataImport.ImportStatistics
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.models.AccountType
 import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.CsvImportConfigurationStep
@@ -36,10 +38,13 @@ import ru.alexeystarchikov.moneywallet.preferences.csv_import.domain.ImportProgr
 import ru.alexeystarchikov.moneywallet.services.notifications.models.DataChangeNotification
 import ru.alexeystarchikov.moneywallet.toImmutableList
 import kotlin.time.measureTime
+import kotlin.uuid.Uuid
 
 class CsvImportViewModel(
     private val mDatabase: IMoneyWalletDatabase,
     private val exportPreferenceAccessor: DataExportPreferenceAccessor,
+    transactionPreferenceAccessor: TransactionPreferenceAccessor,
+    platform: Platform,
     private val crashLogger: CrashLogger
 ) : ViewModel() {
     override fun onCleared() {
@@ -86,7 +91,8 @@ class CsvImportViewModel(
     val errors = _errorsFlow.asStateFlow()
 
     val currencies = mDatabase.currencyRepo.observeAll.map { it.toImmutableList() }
-    val accounts = mDatabase.accountRepo.all.map { it.toImmutableList() }
+    val accountPickerItems =
+        mDatabase.observeAccountPickerItems(platform, transactionPreferenceAccessor.preserveDecimalsFlow)
 
     fun init() = viewModelScope.launch {
         setStep(CsvImportConfigurationStep.WelcomeAndFileSelect)
@@ -195,13 +201,16 @@ class CsvImportViewModel(
         }
     }
 
-    fun setAccount(name: String, value: Account) {
-        _accountsMappingFlow.update {
-            it
-                .map { i -> if (i.sourceName == name) i.copy(existingAccount = value) else i }
-                .toImmutableList()
+    fun setAccount(name: String, accountId: Uuid) =
+        viewModelScope.launch {
+            val account = mDatabase.accountRepo.all.first().firstOrNull { it.id == accountId }
+                ?: return@launch
+            _accountsMappingFlow.update {
+                it
+                    .map { i -> if (i.sourceName == name) i.copy(existingAccount = account) else i }
+                    .toImmutableList()
+            }
         }
-    }
 
     private suspend fun setStep(value: CsvImportConfigurationStep, backward: Boolean = false) {
         _stepFlow.emit(value)

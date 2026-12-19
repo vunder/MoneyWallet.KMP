@@ -12,6 +12,7 @@ import androidx.navigation3.runtime.NavKey
 import com.ionspin.kotlin.bignum.decimal.BigDecimal
 import kotlinx.coroutines.launch
 import moneywallet.composeapp.generated.resources.Res
+import moneywallet.composeapp.generated.resources.budget_accounts
 import moneywallet.composeapp.generated.resources.budget_categories
 import moneywallet.composeapp.generated.resources.budget_projects
 import org.jetbrains.compose.resources.stringResource
@@ -36,12 +37,11 @@ import ru.alexeystarchikov.moneywallet.navigation.AppNavigator
 import ru.alexeystarchikov.moneywallet.navigation.dialog
 import ru.alexeystarchikov.moneywallet.navigation.flowScopeOwner
 import ru.alexeystarchikov.moneywallet.persistentListOf
-import ru.alexeystarchikov.moneywallet.presentation.dialogs.AccountSelectDialog
+import ru.alexeystarchikov.moneywallet.presentation.MultiAccountPickerDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.AmountSelectDialogContent
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.CategoriesSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ProjectsSelectDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ReceiversSelectDialog
-import ru.alexeystarchikov.moneywallet.reports.models.ReportSettings
 import ru.alexeystarchikov.moneywallet.transaction_edit.domain.TransactionEditRoutes
 import ru.alexeystarchikov.moneywallet.viewModels.AmountViewModel
 
@@ -216,13 +216,13 @@ fun EntryProviderScope<NavKey>.budgetsNavigation(
     dialog<BudgetRoutes.Accounts> {
         val budgetEditViewModel =
             koinViewModel<BudgetEditViewModel>(viewModelStoreOwner = flowScopeOwner<BudgetRoutes.Edit>())
-        val accounts by budgetEditViewModel.sourceAccounts.collectAsState(initial = emptyList())
+        val accounts by budgetEditViewModel.accountPickerItems.collectAsState(initial = persistentListOf())
         val selectedAccounts by budgetEditViewModel.selectedAccounts.collectAsState(emptyList())
 
-        AccountSelectDialog(
-            allAccounts = accounts,
+        MultiAccountPickerDialog(
+            title = stringResource(Res.string.budget_accounts),
+            accounts = accounts,
             selectedIds = selectedAccounts,
-            currentSettings = ReportSettings.Accounts,
             onDismiss = { navigator.popBackStack() },
             onConfirm = {
                 budgetEditViewModel.setSelectedAccounts(it)

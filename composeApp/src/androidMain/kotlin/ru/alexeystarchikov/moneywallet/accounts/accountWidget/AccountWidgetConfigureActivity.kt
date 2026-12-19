@@ -5,69 +5,43 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.RadioButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.state.updateAppWidgetState
-import com.preat.peekaboo.image.picker.toImageBitmap
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.koin.android.ext.android.inject
-import ru.alexeystarchikov.moneywallet.Platform
+import org.koin.compose.viewmodel.koinViewModel
 import ru.alexeystarchikov.moneywallet.R
-import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
+import ru.alexeystarchikov.moneywallet.accounts.accountWidget.application.AccountWidgetViewModel
 import ru.alexeystarchikov.moneywallet.domain.ApplicationPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
-import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.helpers.AppThemeHelper
-import ru.alexeystarchikov.moneywallet.helpers.getImageResource
 import ru.alexeystarchikov.moneywallet.models.Account
+import ru.alexeystarchikov.moneywallet.models.Currency
 import ru.alexeystarchikov.moneywallet.models.Theme
-import ru.alexeystarchikov.moneywallet.presentation.ui.extentions.DrawableResource
+import ru.alexeystarchikov.moneywallet.persistentListOf
+import ru.alexeystarchikov.moneywallet.presentation.AccountPicker
 import ru.alexeystarchikov.moneywallet.presentation.ui.theme.AppTheme
 import ru.alexeystarchikov.moneywallet.presentation.ui.topAppBarColorsDefault
-import kotlin.math.max
-import kotlin.math.min
-import kotlin.uuid.Uuid
 
 class AccountWidgetConfigureActivity : AppCompatActivity() {
-    private val database: MoneyWalletDatabase by inject()
     private val appPrefs: ApplicationPreferenceAccessor by inject()
-    private val transactionPrefs: TransactionPreferenceAccessor by inject()
-    private val platform: Platform by inject()
-    private var preserveDecimals = true
 
     private var appWidgetId = AppWidgetManager.INVALID_APPWIDGET_ID
 
@@ -91,7 +65,6 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
         runBlocking {
             theme = appPrefs.themeFlow.first()
             useDynamicColors = appPrefs.useDynamicColorFlow.first()
-            preserveDecimals = transactionPrefs.preserveDecimalsFlow.first()
         }
 
         setContent {
@@ -103,159 +76,49 @@ class AccountWidgetConfigureActivity : AppCompatActivity() {
 
     @Composable
     private fun Content() {
-        val sourceAccounts by combine(
-            database.accountRepo.allWithBalance,
-            appPrefs.showClosedAccountsFlow
-        )
-        { list, showClosed ->
-            list.filter { showClosed || it.isOpen }.associateBy { it.id }
-        }
-            .collectAsState(emptyMap())
-        val currencies by database.currencyRepo.observeAll
-            .collectAsState(emptyList())
-        val sourceCurrencies = remember(currencies) { currencies.associateBy { it.id } }
-
-        val order by appPrefs.accountsOrderFlow.collectAsState(emptyList())
-        val accounts = remember(sourceAccounts, sourceCurrencies) {
-            val list = sourceAccounts.values.toMutableList()
-            if (order.isNotEmpty()) {
-                for ((index, id) in order.withIndex()) {
-                    list.find { it.id == id }?.let {
-                        val newIndex = max(0, min(index, list.size - 1))
-                        list.remove(it)
-                        list.add(newIndex, it)
-                    }
-                }
-            }
-            list
-                .filter { sourceCurrencies.containsKey(it.currencyId) }
-                .map { it to sourceCurrencies[it.currencyId]!! }
-        }
-
-        val checkedState = remember { mutableStateOf<Uuid?>(null) }
+        val viewModel = koinViewModel<AccountWidgetViewModel>()
+        val accounts by viewModel.accounts.collectAsState(initial = persistentListOf())
         val coroutineScope = rememberCoroutineScope()
+        var isSaving by remember { mutableStateOf(false) }
+
         Scaffold(
+            // Same as the picker, it may not fill the whole screen
+            containerColor = MaterialTheme.colorScheme.surface,
             topBar = {
                 TopAppBar(
                     title = { Text(stringResource(R.string.widget_account_title)) },
-                    actions = {
-                        IconButton(
-                            onClick = {
-                                coroutineScope.launch {
-                                    val manager =
-                                        GlanceAppWidgetManager(this@AccountWidgetConfigureActivity)
-                                    val widget = AccountWidget()
-                                    val glanceId = manager.getGlanceIdBy(appWidgetId)
-                                    updateAppWidgetState(
-                                        this@AccountWidgetConfigureActivity, glanceId
-                                    ) {
-                                        val id = checkedState.value!!
-                                        val account = sourceAccounts[id]!!
-                                        val currency = sourceCurrencies[account.currencyId]!!
-                                        it.saveAccount(account, currency)
-                                    }
-                                    widget.update(this@AccountWidgetConfigureActivity, glanceId)
-
-                                    val resultValue = Intent()
-                                    resultValue.putExtra(
-                                        AppWidgetManager.EXTRA_APPWIDGET_ID,
-                                        appWidgetId
-                                    )
-                                    setResult(RESULT_OK, resultValue)
-                                    finish()
-                                }
-                            },
-                            enabled = checkedState.value != null
-                        ) {
-                            Icon(
-                                painterResource(R.drawable.baseline_save_24),
-                                null
-                            )
-                        }
-                    },
                     colors = topAppBarColorsDefault(),
                     scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
                 )
             }
         ) { contentPadding ->
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(contentPadding)
-            ) {
-                items(items = accounts, key = { it.first.id }) { item ->
-                    AccountItem(
-                        account = item.first,
-                        amountText = item.first.balance.formatWith(
-                            platform,
-                            item.second,
-                            preserveDecimals
-                        ),
-                        checkedState = checkedState
-                    )
-                }
-            }
-        }
-    }
-
-    @Composable
-    private fun AccountItem(
-        account: Account,
-        amountText: String,
-        checkedState: MutableState<Uuid?>
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(vertical = 8.dp)
-                .clickable { checkedState.value = account.id }
-        ) {
-            RadioButton(
-                selected = checkedState.value == account.id,
-                onClick = { checkedState.value = account.id }
-            )
-            if (account.hasImage())
-                Image(
-//                    bitmap = decodeSampledBitmapFromResource(
-//                        account.image!!,
-//                        100,
-//                        100
-//                    ),
-                    bitmap = account.image!!.toImageBitmap(),
-                    modifier = Modifier.size(40.dp),
-                    contentDescription = null
-                )
-            else
-                DrawableResource(
-                    drawableRes = account.type.getImageResource(),
-                    modifier = Modifier.size(40.dp)
-                )
-            Column(
-                modifier = Modifier
-                    .fillMaxHeight()
-                    .padding(start = 8.dp),
-                verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.Start
-            ) {
-                Text(
-                    text = account.name
-                )
-                Text(
-                    text = amountText
+            Box(modifier = Modifier.padding(contentPadding)) {
+                AccountPicker(
+                    accounts = accounts,
+                    onSelect = { id ->
+                        // Ignore further taps, another account could be saved over the first one
+                        if (!isSaving) {
+                            isSaving = true
+                            coroutineScope.launch {
+                                viewModel.getAccountWithCurrency(id)
+                                    ?.let { (account, currency) -> saveAndFinish(account, currency) }
+                                    ?: run { isSaving = false }
+                            }
+                        }
+                    }
                 )
             }
         }
     }
 
-    @PreviewLightDark
-    @Composable
-    private fun PreviewAccountItem() {
-        AppTheme(useDarkTheme = isSystemInDarkTheme()) {
-            AccountItem(
-                account = Account(name = "My account"),
-                amountText = "$123.45",
-                checkedState = remember { mutableStateOf(null) }
-            )
-        }
+    private suspend fun saveAndFinish(account: Account, currency: Currency) {
+        val glanceId = GlanceAppWidgetManager(this).getGlanceIdBy(appWidgetId)
+        updateAppWidgetState(this, glanceId) { it.saveAccount(account, currency) }
+        AccountWidget().update(this, glanceId)
+
+        val resultValue = Intent()
+        resultValue.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+        setResult(RESULT_OK, resultValue)
+        finish()
     }
 }

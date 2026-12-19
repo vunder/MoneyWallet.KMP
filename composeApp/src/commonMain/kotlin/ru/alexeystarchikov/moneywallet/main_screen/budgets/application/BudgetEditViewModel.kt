@@ -25,6 +25,7 @@ import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import me.kosert.flowbus.GlobalBus
 import ru.alexeystarchikov.moneywallet.Platform
+import ru.alexeystarchikov.moneywallet.accounts.application.observeAccountPickerItems
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.saveBudgetCreated
 import ru.alexeystarchikov.moneywallet.dao.saveBudgetUpdated
@@ -242,7 +243,8 @@ class BudgetEditViewModel(
         .map { list -> list.joinToString(", ") { it.name } }
         .stateIn(viewModelScope, SharingStarted.Lazily, "")
 
-    val sourceAccounts = database.accountRepo.all.map { it.toImmutableList() }
+    val accountPickerItems =
+        database.observeAccountPickerItems(platform, preferenceAccessor.preserveDecimalsFlow)
 
     private fun getSelectedAccounts(): List<Uuid> {
         val value = savedStateHandle["accounts"] ?: ""
@@ -251,11 +253,12 @@ class BudgetEditViewModel(
             .map { it.toUUID() }
     }
 
-    val selectedAccounts =
+    /** Nothing saved means any account, so all of them are selected. */
+    val selectedAccounts = combine(
         savedStateHandle.getStateFlow<String?>("accounts", null)
-            .map { it?.split(',') }
-            .map { it?.map { x -> x.toUUID() } }
-            .map { it ?: emptyList() }
+            .map { it?.split(',')?.map { x -> x.toUUID() } },
+        database.accountRepo.all
+    ) { selected, accounts -> selected ?: accounts.map { it.id } }
 
     fun setSelectedAccounts(value: List<Uuid>?) {
         val x = value?.ifEmpty { null }?.joinToString(",") { it.asString() }
