@@ -18,8 +18,10 @@ import dev.mokkery.verify.VerifyMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -43,6 +45,8 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.time.Duration.Companion.milliseconds
 
 /** Restoring a backup over real database files: the previous database must survive any failure. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -68,6 +72,12 @@ class DatabaseRestoreDbTest {
         everySuspend { setAutoSyncEnabled(any()) } calls { (value: Boolean) -> autoSyncEnabled = value }
     }
 
+    private val fileManager = mock<FileManager> {
+        every { getDatabasePath(any()) } calls { (name: String) -> Path(dir.path, name) }
+        every { getFileSize(any()) } calls { (path: String) -> File(path).length() }
+        every { listFiles(any()) } calls { (path: String) -> File(path).list().orEmpty().toList() }
+    }
+
     private lateinit var sut: DatabasePreferencesViewModel
 
     @BeforeTest
@@ -87,11 +97,7 @@ class DatabaseRestoreDbTest {
             workDb = mock { every { workDao } returns mock(MockMode.autofill) },
             platform = mock(MockMode.autofill),
             backupJob = mock(),
-            fileManager = mock<FileManager> {
-                every { getDatabasePath(any()) } calls { (name: String) -> Path(dir.path, name) }
-                every { getFileSize(any()) } calls { (path: String) -> File(path).length() }
-                every { listFiles(any()) } calls { (path: String) -> File(path).list().orEmpty().toList() }
-            },
+            fileManager = fileManager,
             dbBuilderFactory = mock {
                 every { create(any()) } calls { (name: String) -> builder(File(dir, name)) }
             },
@@ -246,6 +252,130 @@ class DatabaseRestoreDbTest {
 
         assertEquals("backup", databaseName())
         verify(VerifyMode.exactly(1)) { appServices.restartApp() }
+    }
+
+    @Test
+    fun `previous database is back at startup if the app was killed while restoring preferences`() = runTest {
+        restoreAndKill()
+        assertEquals("backup", databaseName())
+
+        recover()
+
+        assertEquals("current", databaseName())
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+    }
+
+    @Test
+    fun `previous database is back at startup if the app was killed before the backup was in place`() = runTest {
+        restoreAndKill()
+        undoMovingBackupIntoPlace()
+
+        recover()
+
+        assertEquals("current", databaseName())
+    }
+
+    /** The main file was already moved aside, its write-ahead log was not. */
+    @Test
+    fun `previous database keeps its uncheckpointed changes if the app was killed while moving it`() = runTest {
+        BundledSQLiteDriver().open(current.path).use { worker ->
+            worker.execSQL("PRAGMA journal_mode=WAL")
+            worker.execSQL("UPDATE Category SET Name='from wal' WHERE Name='current'")
+            restoreAndKill()
+        }
+        undoMovingBackupIntoPlace()
+        File(dir, "moneywallet.sqlite.previous-wal").renameTo(File(dir, "moneywallet.sqlite-wal"))
+
+        recover()
+
+        assertEquals("from wal", databaseName())
+    }
+
+    @Test
+    fun `previous database is back at startup if it could not be put back after a failure`() = runTest {
+        every { reportStorage.get() } calls { _ ->
+            dir.setWritable(false)
+            throw IOException("disk failure")
+        }
+        assertEquals(false, restore())
+        dir.setWritable(true)
+        assertEquals("backup", databaseName())
+
+        recover()
+
+        assertEquals("current", databaseName())
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+    }
+
+    @Test
+    fun `leftover of a successful restore does not replace the restored database at startup`() = runTest {
+        val leftover = current.readBytes()
+        assertEquals(true, restore())
+        File(dir, "moneywallet.sqlite.previous").writeBytes(leftover)
+
+        recover()
+
+        assertEquals("backup", databaseName())
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+    }
+
+    /** Opening the replacement or an empty database instead would lose whatever the user enters there. */
+    @Test
+    fun `startup fails while the previous database cannot be put back`() = runTest {
+        restoreAndKill()
+        dir.setWritable(false)
+        try {
+            assertFailsWith<IOException> { recover() }
+        } finally {
+            dir.setWritable(true)
+        }
+
+        recover()
+
+        assertEquals("current", databaseName())
+    }
+
+    /** E.g. on desktop, the previous app process may still hold the files for a moment. */
+    @Test
+    fun `startup waits for files which are temporarily locked`() = runTest {
+        restoreAndKill()
+        dir.setWritable(false)
+        launch {
+            delay(300.milliseconds)
+            dir.setWritable(true)
+        }
+
+        recover()
+
+        assertEquals("current", databaseName())
+    }
+
+    @Test
+    fun `startup without an interrupted restore keeps the database`() = runTest {
+        recover()
+
+        assertEquals("current", databaseName())
+    }
+
+    private suspend fun recover() = recoverInterruptedRestore(fileManager, mock(MockMode.autofill))
+
+    /** Turns the state left by [restoreAndKill] into the one of an earlier kill. */
+    private fun undoMovingBackupIntoPlace() {
+        databaseFiles().filter { it.startsWith("moneywallet.sqlite-") }.forEach { File(dir, it).delete() }
+        current.renameTo(backup)
+    }
+
+    /** Leaves the files as they were in the middle of the restore, right after the swap. */
+    private suspend fun restoreAndKill() {
+        val reports = reportStorage.get()
+        var snapshot = emptyMap<String, ByteArray>()
+        every { reportStorage.get() } calls { _ ->
+            snapshot = databaseFiles().associateWith { File(dir, it).readBytes() }
+            reports
+        }
+        restore()
+        databaseFiles().forEach { File(dir, it).delete() }
+        snapshot.forEach { (name, bytes) -> File(dir, name).writeBytes(bytes) }
     }
 
     private suspend fun restore(): Boolean? {

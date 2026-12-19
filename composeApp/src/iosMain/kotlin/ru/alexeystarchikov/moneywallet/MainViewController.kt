@@ -34,6 +34,7 @@ import ru.alexeystarchikov.moneywallet.domain.ShowSnackbarMessageEvent
 import ru.alexeystarchikov.moneywallet.domain.SubscriptionHelper
 import ru.alexeystarchikov.moneywallet.domain.SynchronizationPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.preferences.database.application.ensureInterruptedRestoreRecovered
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
 import kotlin.experimental.ExperimentalNativeApi
 import kotlin.time.Duration.Companion.seconds
@@ -41,6 +42,7 @@ import kotlin.time.Duration.Companion.seconds
 @OptIn(DelicateCoroutinesApi::class, ExperimentalNativeApi::class, ExperimentalForeignApi::class)
 fun MainViewController() = ComposeUIViewController(
     configure = {
+        ensureInterruptedRestoreRecovered()
         initKoin()
     }
 ) {

@@ -52,6 +52,7 @@ import ru.alexeystarchikov.moneywallet.domain.WidgetHelper
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsAccessorFactoryImpl
 import ru.alexeystarchikov.moneywallet.main_screen.dashboard.application.DashboardTotalsStorageImpl
 import ru.alexeystarchikov.moneywallet.main_screen.domain.SynchronizationStatusProvider
+import ru.alexeystarchikov.moneywallet.preferences.database.application.ensureInterruptedRestoreRecovered
 import ru.alexeystarchikov.moneywallet.preferences.synchronization.domain.SyncRunStatus
 import ru.alexeystarchikov.moneywallet.synchronization.IOSSynchronizationWorker
 import ru.alexeystarchikov.moneywallet.synchronization.SynchronizationOptions
@@ -330,7 +331,13 @@ fun runPeriodicSynchronizationIteration(): Double {
                 crashLogger = crashLogger,
                 appAnalytics = appAnalytics
             )
-            worker.run()
+            try {
+                ensureInterruptedRestoreRecovered()
+                worker.run()
+            } catch (ex: Exception) {
+                // Keeps the schedule, the next run tries again
+                crashLogger.logError(ex, "runPeriodicSynchronizationIteration")
+            }
         }
     }
     return periodHours
