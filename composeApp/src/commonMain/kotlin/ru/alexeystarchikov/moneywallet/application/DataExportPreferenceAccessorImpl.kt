@@ -8,7 +8,8 @@ import kotlinx.coroutines.flow.map
 import ru.alexeystarchikov.moneywallet.Platform
 import ru.alexeystarchikov.moneywallet.domain.DataExportPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.domain.DataStoreFactory
-import ru.alexeystarchikov.moneywallet.domain.snapshot
+import ru.alexeystarchikov.moneywallet.domain.PreferenceRollback
+import ru.alexeystarchikov.moneywallet.domain.prepareRollback
 import ru.alexeystarchikov.moneywallet.helpers.safeDelete
 import ru.alexeystarchikov.moneywallet.models.Option
 
@@ -36,7 +37,8 @@ class DataExportPreferenceAccessorImpl(
         )
     }
 
-    override suspend fun snapshot(): suspend () -> Unit = _preferences.snapshot()
+    override suspend fun prepareRollback(): List<PreferenceRollback> =
+        listOf(_preferences.prepareRollback())
 
     override suspend fun restore(options: List<Option>) {
         _preferences.edit { data ->

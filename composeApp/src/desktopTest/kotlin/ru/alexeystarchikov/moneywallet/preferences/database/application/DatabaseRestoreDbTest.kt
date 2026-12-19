@@ -318,18 +318,21 @@ class DatabaseRestoreDbTest {
 
     /** One broken storage must not prevent the others from being put back. */
     @Test
-    fun `other preferences are put back when one of them cannot be`() = runTest {
+    fun `other preferences are put back when some of them cannot be`() = runTest {
+        val broken = setOf("CustomReports", "TransactionPreferences")
         addOptionsToBackup()
         fillPreferences()
         val before = preferenceValues()
         everySuspend { appPreferences.readyToRestore() } calls { _ ->
-            File(dir, "CustomReports.preferences_pb").run { delete(); mkdir(); File(this, "blocker").createNewFile() }
+            broken.forEach { name ->
+                File(dir, "$name.preferences_pb").run { delete(); mkdir(); File(this, "blocker").createNewFile() }
+            }
             throw IOException("disk failure")
         }
 
         assertEquals(false, restore())
 
-        assertEquals(before - "CustomReports", preferenceValues() - "CustomReports")
+        assertEquals(before - broken, preferenceValues() - broken)
         assertPreviousDatabaseInUse()
     }
 

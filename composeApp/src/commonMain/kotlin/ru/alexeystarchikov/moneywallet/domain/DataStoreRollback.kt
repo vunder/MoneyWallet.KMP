@@ -4,8 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import kotlinx.coroutines.flow.first
 
-/** Remembers the current values; the returned function writes them back. */
-suspend fun DataStore<Preferences>.snapshot(): suspend () -> Unit {
+/** Remembers the current values of the storage. */
+suspend fun DataStore<Preferences>.prepareRollback(): PreferenceRollback {
     val values = data.first()
-    return { updateData { values.toPreferences() } }
+    return PreferenceRollback { updateData { values.toPreferences() } }
 }

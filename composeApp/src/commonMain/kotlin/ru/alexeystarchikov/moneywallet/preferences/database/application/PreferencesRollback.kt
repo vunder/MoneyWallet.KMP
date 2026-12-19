@@ -4,7 +4,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import ru.alexeystarchikov.moneywallet.domain.CustomReportStorageProvider
 import ru.alexeystarchikov.moneywallet.domain.PreferenceBackupRestore
-import ru.alexeystarchikov.moneywallet.domain.snapshot
+import ru.alexeystarchikov.moneywallet.domain.PreferenceRollback
+import ru.alexeystarchikov.moneywallet.domain.prepareRollback
 
 /**
  * Remembers the preferences which a database restore overwrites, so that a failed one can put
@@ -15,9 +16,9 @@ import ru.alexeystarchikov.moneywallet.domain.snapshot
  */
 internal class PreferencesRollback private constructor(
     reportStorageProvider: CustomReportStorageProvider,
-    private val preferenceRollbacks: List<suspend () -> Unit>
+    private val preferenceRollbacks: List<PreferenceRollback>
 ) {
-    private val reportRollbacks = mutableListOf<suspend () -> Unit>()
+    private val reportRollbacks = mutableListOf<PreferenceRollback>()
 
     val reportStorageProvider: CustomReportStorageProvider =
         object : CustomReportStorageProvider by reportStorageProvider {
@@ -33,9 +34,9 @@ internal class PreferencesRollback private constructor(
 
     /** Puts everything back. A storage which fails does not prevent the others from being put back. */
     suspend fun rollback(onError: (Throwable) -> Unit) =
-        (reportRollbacks + preferenceRollbacks).forEach { rollback ->
+        (reportRollbacks + preferenceRollbacks).forEach {
             try {
-                rollback()
+                it.rollback()
             } catch (err: Throwable) {
                 onError(err)
             }
@@ -48,7 +49,7 @@ internal class PreferencesRollback private constructor(
 
         override suspend fun updateData(transform: suspend (Preferences) -> Preferences): Preferences {
             if (!isRemembered) {
-                reportRollbacks += storage.snapshot()
+                reportRollbacks += storage.prepareRollback()
                 isRemembered = true
             }
             return storage.updateData(transform)
@@ -59,6 +60,6 @@ internal class PreferencesRollback private constructor(
         suspend fun prepare(
             reportStorageProvider: CustomReportStorageProvider,
             preferences: List<PreferenceBackupRestore>
-        ) = PreferencesRollback(reportStorageProvider, preferences.map { it.snapshot() })
+        ) = PreferencesRollback(reportStorageProvider, preferences.flatMap { it.prepareRollback() })
     }
 }

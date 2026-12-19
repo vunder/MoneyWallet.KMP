@@ -6,6 +6,6 @@ interface PreferenceBackupRestore {
     suspend fun backup(): List<Option>
     suspend fun restore(options: List<Option>)
 
-    /** Remembers everything [restore] may change; the returned function puts it back. */
-    suspend fun snapshot(): suspend () -> Unit
+    /** Remembers the current values of every storage [restore] may change. */
+    suspend fun prepareRollback(): List<PreferenceRollback>
 }
