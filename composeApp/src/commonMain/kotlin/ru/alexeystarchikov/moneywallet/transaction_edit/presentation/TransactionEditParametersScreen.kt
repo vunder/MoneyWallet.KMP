@@ -24,8 +24,6 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_no
@@ -36,6 +34,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import ru.alexeystarchikov.moneywallet.domain.PermissionsController
 import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
+import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.persistentListOf
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.ContactsPermissionRationaleDialog
 import ru.alexeystarchikov.moneywallet.presentation.dialogs.LocationPermissionRationaleDialog
@@ -147,8 +146,7 @@ fun TransactionEditParametersScreen(
     var requestDate by remember { mutableStateOf(false) }
     if (requestDate) {
         val dateState = rememberDatePickerState(
-            initialSelectedDateMillis = date.value.value.toInstant(TimeZone.currentSystemDefault())
-                .toEpochMilliseconds()
+            initialSelectedDateMillis = date.value.value.date.toEpochMilliseconds()
         )
         DatePickerDialog(
             onDismissRequest = { requestDate = false },

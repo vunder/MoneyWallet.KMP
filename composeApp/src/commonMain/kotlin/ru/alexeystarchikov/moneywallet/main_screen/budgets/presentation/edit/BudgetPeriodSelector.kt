@@ -21,18 +21,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
 import kotlinx.datetime.format
 import kotlinx.datetime.format.char
-import kotlinx.datetime.toLocalDateTime
 import moneywallet.composeapp.generated.resources.Res
 import moneywallet.composeapp.generated.resources.budget_period_end
 import moneywallet.composeapp.generated.resources.budget_period_start
 import moneywallet.composeapp.generated.resources.dialog_cancel
 import moneywallet.composeapp.generated.resources.dialog_ok
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.helpers.fromEpochMilliseconds
 import ru.alexeystarchikov.moneywallet.helpers.toEpochMilliseconds
-import kotlin.time.Instant
 
 private val periodDateFormat = LocalDate.Format {
     day()
@@ -81,7 +79,7 @@ private fun PeriodDateButton(title: String, date: LocalDate, onChanged: (LocalDa
                     onClick = {
                         isPickerVisible = false
                         state.selectedDateMillis?.let {
-                            onChanged(Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC).date)
+                            onChanged(LocalDate.fromEpochMilliseconds(it))
                         }
                     },
                     enabled = state.selectedDateMillis != null

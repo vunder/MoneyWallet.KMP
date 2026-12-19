@@ -30,11 +30,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.atTime
 import kotlinx.datetime.format.FormatStringsInDatetimeFormats
 import kotlinx.datetime.format.byUnicodePattern
-import kotlinx.datetime.toInstant
 import moneywallet.reports.generated.resources.Res
 import moneywallet.reports.generated.resources.baseline_arrow_drop_down_24
 import moneywallet.reports.generated.resources.baseline_date_range_24
@@ -210,10 +207,7 @@ fun DatesSelectDialog(
                     if (requestEndDate) {
                         val dateState =
                             rememberDatePickerState(
-                                initialSelectedDateMillis = endDateState
-                                    .atTime(0, 0)
-                                    .toInstant(TimeZone.currentSystemDefault())
-                                    .toEpochMilliseconds()
+                                initialSelectedDateMillis = endDateState.toEpochMilliseconds()
                             )
                         DatePickerDialog(
                             onDismissRequest = { requestEndDate = false },
