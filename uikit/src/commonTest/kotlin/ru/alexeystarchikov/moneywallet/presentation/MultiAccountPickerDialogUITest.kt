@@ -92,6 +92,28 @@ class MultiAccountPickerDialogUITest {
     }
 
     @Test
+    fun deletedAccountDoesNotCountAsSelected() = runComposeUiTest {
+        var confirmed: List<Uuid>? = emptyList()
+        val deletedId = Uuid.random()
+        setContent {
+            MultiAccountPickerDialog("Title", all, listOf(a.id, b.id, deletedId), {}, { confirmed = it })
+        }
+
+        onNodeWithText(ok).performClick()
+
+        assertEquals(listOf(a.id, b.id), confirmed)
+    }
+
+    @Test
+    fun okIsDisabledWhenOnlyDeletedAccountsAreSelected() = runComposeUiTest {
+        setContent {
+            MultiAccountPickerDialog("Title", all, listOf(Uuid.random()), {}, {})
+        }
+
+        onNodeWithText(ok).assertIsNotEnabled()
+    }
+
+    @Test
     fun nothingCanBeConfirmedUntilAccountsAreLoaded() = runComposeUiTest {
         setContent {
             MultiAccountPickerDialog("Title", persistentListOf(), all.map { it.id }, {}, {})
