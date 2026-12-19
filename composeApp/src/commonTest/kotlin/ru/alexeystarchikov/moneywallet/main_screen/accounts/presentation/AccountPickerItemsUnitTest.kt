@@ -15,24 +15,25 @@ class AccountPickerItemsUnitTest {
         val cardId = Uuid.random()
         val cashId = Uuid.random()
         val accounts = listOf(
-            account(cardId, "Credit Card", AccountBalance(BigDecimal.fromInt(-20), "-$20")),
+            account(cardId, "Credit Card", AccountBalance(BigDecimal.fromInt(-20), "-$20"), isOpen = false),
             account(cashId, "Cash", AccountBalance(BigDecimal.ZERO, "$0"))
         )
 
         assertEquals(
             listOf(
-                AccountPickerItem(cardId, "Credit Card", "-$20", isNegativeBalance = true),
+                AccountPickerItem(cardId, "Credit Card", "-$20", isNegativeBalance = true, isClosed = true),
                 AccountPickerItem(cashId, "Cash", "$0", isNegativeBalance = false)
             ),
             accounts.toAccountPickerItems().data
         )
     }
 
-    private fun account(id: Uuid, name: String, balance: AccountBalance) =
+    private fun account(id: Uuid, name: String, balance: AccountBalance, isOpen: Boolean = true) =
         AccountUiModel.GenericAccountUiModel(
             id = id,
             name = name,
             type = AccountType.Cash,
-            balance = balance
+            balance = balance,
+            isOpen = isOpen
         )
 }

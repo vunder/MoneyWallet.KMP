@@ -145,7 +145,7 @@ fun MultiAccountPickerDialog(
 @Composable
 private fun PreviewMultiAccountPickerDialog() {
     val cash = AccountPickerItem(Uuid.random(), "Cash", "0p.", false)
-    val card = AccountPickerItem(Uuid.random(), "Credit Card", "-$29654.34", true)
+    val card = AccountPickerItem(Uuid.random(), "Credit Card", "-$29654.34", true, isClosed = true)
     AppTheme {
         MultiAccountPickerDialog("Accounts", persistentListOf(cash, card), listOf(cash.id), {}, {})
     }
