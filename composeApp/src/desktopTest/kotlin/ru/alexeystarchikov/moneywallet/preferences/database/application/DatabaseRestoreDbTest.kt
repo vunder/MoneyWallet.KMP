@@ -20,6 +20,7 @@ import dev.mokkery.matcher.any
 import dev.mokkery.mock
 import dev.mokkery.verify
 import dev.mokkery.verify.VerifyMode
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.cancel
@@ -27,18 +28,24 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.io.Buffer
 import kotlinx.io.IOException
+import kotlinx.io.RawSource
 import kotlinx.io.files.Path
+import kotlinx.io.readByteArray
 import ru.alexeystarchikov.moneywallet.application.ApplicationPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.ConfirmationsPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DataExportPreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.DatabasePreferenceAccessorImpl
 import ru.alexeystarchikov.moneywallet.application.TransactionPreferenceAccessorImpl
+import ru.alexeystarchikov.moneywallet.application.getCrypto
 import ru.alexeystarchikov.moneywallet.dao.IMoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabase
 import ru.alexeystarchikov.moneywallet.dao.MoneyWalletDatabaseInternal
@@ -59,6 +66,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.uuid.Uuid
 
@@ -154,6 +162,87 @@ class DatabaseRestoreDbTest {
         assertEquals("backup", databaseName())
         assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
         verify(VerifyMode.exactly(1)) { appServices.restartApp() }
+    }
+
+    @Test
+    fun `picked backup is restored whether it is encrypted or not`() = runTest {
+        val plain = backup.readBytes()
+        val encrypted = Buffer().also { getCrypto().encrypt(Buffer().apply { write(plain) }, it) }.readByteArray()
+
+        listOf(plain, encrypted).forEach { bytes ->
+            current.delete()
+            backup.delete()
+            createDatabase(current, "current")
+
+            sut.restoreBackup { Buffer().apply { write(bytes) } }.join()
+
+            assertEquals(DatabaseHelper.Error.NoError, sut.dbRestoreError.value.error)
+            assertEquals("backup", databaseName())
+            assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+        }
+    }
+
+    @Test
+    fun `backup which cannot be read to the end leaves no temporary files`() = runTest {
+        val start = Buffer().apply { write(backup.readBytes(), 0, 20_000) }
+        backup.delete()
+
+        sut.restoreBackup {
+            object : RawSource by start {
+                override fun readAtMostTo(sink: Buffer, byteCount: Long) =
+                    start.readAtMostTo(sink, byteCount).also { if (it < 0) throw IOException("connection lost") }
+            }
+        }.join()
+
+        assertEquals(DatabaseHelper.Error.DecryptionFailed, sut.dbRestoreError.value.error)
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+    }
+
+    /** A decrypted copy of the user's data must not stay behind. */
+    @Test
+    fun `leaving the screen while the backup is copied leaves no temporary files`() = runTest {
+        val bytes = backup.readBytes()
+        backup.delete()
+
+        sut.restoreBackup {
+            sut.viewModelScope.cancel()
+            Buffer().apply { write(bytes) }
+        }.join()
+
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+        assertPreviousDatabaseInUse()
+    }
+
+    @Test
+    fun `another backup is ignored while one is being restored`() = runTest {
+        val bytes = backup.readBytes()
+        val copying = CompletableDeferred<Unit>()
+        var isSecondOpened = false
+        val first = sut.restoreBackup {
+            runBlocking { copying.await() }
+            Buffer().apply { write(bytes) }
+        }
+
+        val second = sut.restoreBackup {
+            isSecondOpened = true
+            Buffer()
+        }
+        copying.complete(Unit)
+        listOf(first, second).joinAll()
+
+        assertFalse(isSecondOpened)
+        assertEquals("backup", databaseName())
+    }
+
+    @Test
+    fun `backup which cannot be decrypted leaves no temporary files`() = runTest {
+        backup.delete()
+
+        sut.restoreBackup { Buffer().apply { write(ByteArray(1000) { 7 }) } }.join()
+
+        assertFalse(sut.dbRestoreError.value.error.hasNoError())
+        assertEquals(listOf("moneywallet.sqlite"), databaseFiles())
+        assertPreviousDatabaseInUse()
     }
 
     @Test

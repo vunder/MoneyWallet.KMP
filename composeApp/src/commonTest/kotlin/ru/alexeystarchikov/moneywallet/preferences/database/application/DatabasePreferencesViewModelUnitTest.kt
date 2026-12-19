@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import kotlinx.io.Buffer
 import kotlinx.io.IOException
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemTemporaryDirectory
@@ -138,6 +139,37 @@ class DatabasePreferencesViewModelUnitTest {
 
         assertEquals(false, result)
         assertEquals(DatabaseHelper.Error.InsufficientStorage, sut.dbRestoreError.value.error)
+        assertEquals(failure, sut.dbRestoreError.value.cause)
+    }
+
+    @Test
+    fun `empty backup file is reported as empty`() = runTest {
+        every { fileManagerMock.getDatabasePath(any()) } returns Path(SystemTemporaryDirectory, "empty-backup-test.sqlite")
+
+        sut.restoreBackup { Buffer() }.join()
+
+        assertEquals(DatabaseHelper.Error.EmptyFile, sut.dbRestoreError.value.error)
+    }
+
+    /** Shorter than the SQLite header, and than a block of an encrypted backup. */
+    @Test
+    fun `backup file of a few bytes is reported as not a database`() = runTest {
+        every { fileManagerMock.getDatabasePath(any()) } returns Path(SystemTemporaryDirectory, "short-backup-test.sqlite")
+
+        listOf(1, 14).forEach { size ->
+            sut.restoreBackup { Buffer().apply { write(ByteArray(size)) } }.join()
+
+            assertEquals(DatabaseHelper.Error.NotSqlite, sut.dbRestoreError.value.error, "$size bytes")
+        }
+    }
+
+    @Test
+    fun `backup file which cannot be opened is reported`() = runTest {
+        val failure = IOException("Permission denied")
+
+        sut.restoreBackup { throw failure }.join()
+
+        assertEquals(DatabaseHelper.Error.NoAccess, sut.dbRestoreError.value.error)
         assertEquals(failure, sut.dbRestoreError.value.cause)
     }
 
