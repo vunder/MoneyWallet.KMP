@@ -372,15 +372,15 @@ fun EntryProviderScope<NavKey>.transactionEditNavigation(
             topCategories = topFrequentCategories,
             categories = categories,
             onFilterChange = categoriesViewModel::setFilter,
-            accounts = accounts,
+            accounts = remember(accounts) { accounts.toAccountPickerItems() },
             onCategorySelect = {
                 categoriesViewModel.setLastUsedCategoryId(it.id)
                 transactionEditViewModel.setCategoryId(it.id)
                 navigator.navigateUp()
             },
             onAccountSelect = {
-                categoriesViewModel.setLastUsedTransferAccountId(it.id)
-                transactionEditViewModel.otherAccountId = it.id
+                categoriesViewModel.setLastUsedTransferAccountId(it)
+                transactionEditViewModel.otherAccountId = it
                 navigator.navigateUp()
             },
             isSearchActive = activateCategorySearch,
