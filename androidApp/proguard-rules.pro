@@ -43,3 +43,6 @@
 -keep class com.microsoft.schemas.** { *; }
 # commons-compress (via POI) optionally references zstd-jni; not used
 -dontwarn com.github.luben.zstd.**
+
+# kotlinx-datetime references JVM-only java.time.zone.ZoneRulesProvider
+-dontwarn java.time.zone.ZoneRulesProvider
