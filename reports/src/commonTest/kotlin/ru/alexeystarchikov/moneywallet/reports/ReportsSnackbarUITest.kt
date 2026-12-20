@@ -26,6 +26,7 @@ import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import dev.mokkery.MockMode
 import dev.mokkery.answering.returns
 import dev.mokkery.every
 import dev.mokkery.mock
@@ -47,6 +48,7 @@ import ru.alexeystarchikov.moneywallet.dao.ReceiverDao
 import ru.alexeystarchikov.moneywallet.dao.TagDao
 import ru.alexeystarchikov.moneywallet.dao.repositories.AccountRepository
 import ru.alexeystarchikov.moneywallet.dao.repositories.CurrencyRepositoryImpl
+import ru.alexeystarchikov.moneywallet.domain.TransactionPreferenceAccessor
 import ru.alexeystarchikov.moneywallet.navigation.BackStackNavigator
 import ru.alexeystarchikov.moneywallet.navigation.FlowScope
 import ru.alexeystarchikov.moneywallet.navigation.LocalFlowScope
@@ -118,7 +120,12 @@ class ReportsSnackbarUITest {
             viewModel {
                 ReportDetailsViewModel(SavedStateHandle(), mock(), mock(), mock(), mock(), mock(), mock())
             }
-            viewModel { ReportSettingsViewModel(database()) }
+            viewModel {
+                val preferences = mock<TransactionPreferenceAccessor> {
+                    every { preserveDecimalsFlow } returns flowOf(false)
+                }
+                ReportSettingsViewModel(database(), preferences, mock(MockMode.autofill))
+            }
         })
     }
 
