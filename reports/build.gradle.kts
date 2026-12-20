@@ -79,6 +79,8 @@ kotlin {
                 implementation(libs.kotlinx.resources)
                 implementation(libs.room.testing)
                 implementation(libs.test.compose.uiTest)
+                implementation(libs.navigation3)
+                implementation(libs.compose.material3.adaptive.navigation3)
             }
         }
 

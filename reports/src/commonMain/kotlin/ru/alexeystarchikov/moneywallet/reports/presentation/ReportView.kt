@@ -32,6 +32,7 @@ import moneywallet.reports.generated.resources.report_view_list
 import moneywallet.reports.generated.resources.report_view_pie
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.currentPlatform
 import ru.alexeystarchikov.moneywallet.extensions.formatWith
 import ru.alexeystarchikov.moneywallet.reports.application.ReportDetailsViewModel
@@ -54,6 +55,8 @@ fun ReportViewScreen(
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
+        // Here rather than in the outer Scaffold, so that messages don't cover the view switcher
+        snackbarHost = { AppSnackbarHost() },
         bottomBar = {
             NavigationBar {
                 if (ReportViewPresenter.LineChartView in availableViews.views)
