@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -22,6 +21,7 @@ import moneywallet.currencies.generated.resources.currency_edit_title
 import moneywallet.currencies.generated.resources.currency_refreshing_rate
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.currencies.application.CurrencyViewModel
@@ -80,7 +80,7 @@ fun CurrencyEditScreen(
     Scaffold(
         modifier = Modifier.imePadding() // for iOS
             .fillMaxSize(),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             TopAppBar(
                 colors = topAppBarColorsDefault(),

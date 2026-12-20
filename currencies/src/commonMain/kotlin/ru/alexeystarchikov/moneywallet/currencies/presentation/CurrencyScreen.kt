@@ -16,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -55,8 +54,8 @@ import moneywallet.currencies.generated.resources.currency_use_suffix
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.ImmutableList
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.currencies.domain.CurrencyInfo
 import ru.alexeystarchikov.moneywallet.presentation.AutoCompleteTextField
 import kotlin.math.max
@@ -87,7 +86,7 @@ fun CurrencyScreen(
 
     Scaffold(
         modifier = modifier,
-        snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
+        snackbarHost = { AppSnackbarHost() },
         floatingActionButton = {
             FloatingActionButton(onClick = {
                 emptyNameError = name.value.isBlank()

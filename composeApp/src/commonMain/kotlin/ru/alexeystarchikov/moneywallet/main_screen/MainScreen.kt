@@ -14,10 +14,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.helpers.emptyGuid
 import moneywallet.composeapp.generated.resources.dashboard_add_transaction
 import moneywallet.composeapp.generated.resources.main_add_account
@@ -68,7 +68,6 @@ import moneywallet.loancalculator.generated.resources.loan_calculator_title
 import moneywallet.projection.generated.resources.projection
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountDetailsRoutes
 import ru.alexeystarchikov.moneywallet.accounts.domain.AccountRoutes
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.UnsavedChangesGuard
@@ -263,8 +262,7 @@ fun MainScreen(
                 val fabOverlapsContent = navigationSuiteType == NavigationSuiteType.ShortNavigationBarCompact ||
                     navigationSuiteType == NavigationSuiteType.ShortNavigationBarMedium ||
                     navigationSuiteType == NavigationSuiteType.NavigationBar
-                SnackbarHost(
-                    hostState = LocalSnackbarHostState.current,
+                AppSnackbarHost(
                     modifier = if (fabOverlapsContent) Modifier.padding(bottom = 72.dp) else Modifier
                 )
             },

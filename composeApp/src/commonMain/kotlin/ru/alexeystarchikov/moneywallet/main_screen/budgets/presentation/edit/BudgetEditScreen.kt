@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -21,7 +20,7 @@ import moneywallet.composeapp.generated.resources.budget_projects_empty
 import moneywallet.composeapp.generated.resources.budget_receivers_empty
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.main_screen.budgets.application.BudgetEditViewModel
 import ru.alexeystarchikov.moneywallet.models.BudgetType
 import ru.alexeystarchikov.moneywallet.persistentListOf
@@ -39,10 +38,8 @@ fun BudgetEditScreen(
     onReceiversClick: () -> Unit,
     onGoBack: () -> Unit
 ) {
-    val snackbarHostState = LocalSnackbarHostState.current
-
     Scaffold(
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             val isNewBudget by viewModel.isNewBudget.collectAsState()
             TopAppBar(

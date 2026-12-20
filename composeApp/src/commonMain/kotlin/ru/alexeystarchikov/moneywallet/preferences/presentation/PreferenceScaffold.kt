@@ -3,12 +3,11 @@ package ru.alexeystarchikov.moneywallet.preferences.presentation
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.navigation.sharedNavBounds
 import ru.alexeystarchikov.moneywallet.preferences.domain.PreferenceScreen
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
@@ -29,20 +28,15 @@ fun PreferenceScaffold(
     titleModifier: Modifier = Modifier,
     content: @Composable (PaddingValues) -> Unit
 ) {
-    val snackbarHostState = LocalSnackbarHostState.current
-
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             TopAppBar(
                 colors = topAppBarColorsDefault(),
                 title = { Text(modifier = titleModifier, text = title) },
                 navigationIcon = {
-                    BackNavigationButton(onClick = {
-//                        snackbarHostState.currentSnackbarData?.dismiss()
-                        onGoBack()
-                    })
+                    BackNavigationButton(onClick = onGoBack)
                 },
             )
         },

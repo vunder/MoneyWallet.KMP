@@ -130,6 +130,3 @@ private class BackStackFlowScope(
     override fun <T : Any> routeOrNull(parent: KClass<T>): T? =
         remember(parent) { parentKey(listOf(parent)) } as T?
 }
-
-// Same as Navigation 3's internal default content key of a NavEntry
-private fun contentKeyOf(key: NavKey): Any = "$key:${key::class}"
