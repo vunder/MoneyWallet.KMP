@@ -6,7 +6,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -34,7 +33,7 @@ import moneywallet.composeapp.generated.resources.baseline_save_24
 import moneywallet.composeapp.generated.resources.dialog_no
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.domain.ByteArrayWrapper
 import ru.alexeystarchikov.moneywallet.accounts.presentation.group.AccountGroupEditBackHandler
@@ -54,7 +53,6 @@ fun AccountEditScreen(
     unsavedChangesGuard: UnsavedChangesGuard,
     onGoBack: () -> Unit
 ) {
-    val snackbarHostState = LocalSnackbarHostState.current
 
     val changedState = viewModel.changed.collectAsState()
     LaunchedEffect(unsavedChangesGuard, changedState.value) {
@@ -90,7 +88,7 @@ fun AccountEditScreen(
     Scaffold(
         modifier = Modifier.imePadding() // for iOS
         ,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             val isNewAccount by viewModel.isNewAccount.collectAsState()
             TopAppBar(

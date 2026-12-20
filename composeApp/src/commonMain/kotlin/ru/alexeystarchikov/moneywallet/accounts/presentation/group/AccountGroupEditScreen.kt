@@ -8,7 +8,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -33,7 +32,7 @@ import moneywallet.composeapp.generated.resources.baseline_save_24
 import moneywallet.composeapp.generated.resources.dialog_no
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.accounts.application.AccountGroupEditViewModel
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.AccountGroupSaveErrorSnack
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
@@ -47,7 +46,6 @@ fun AccountGroupEditScreen(
     viewModel: AccountGroupEditViewModel,
     onGoBack: () -> Unit
 ) {
-    val snackbarHostState = LocalSnackbarHostState.current
     var askToGoBack by remember { mutableStateOf(false) }
     val coroutineScope = rememberCoroutineScope()
 
@@ -98,7 +96,7 @@ fun AccountGroupEditScreen(
     Scaffold(
         modifier = Modifier.imePadding() // for iOS
         ,
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             val isNewAccount by viewModel.isNewGroup.collectAsState()
             TopAppBar(

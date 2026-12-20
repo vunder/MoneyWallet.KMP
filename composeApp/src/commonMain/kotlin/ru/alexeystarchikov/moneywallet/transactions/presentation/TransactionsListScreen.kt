@@ -15,7 +15,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -65,6 +64,7 @@ import moneywallet.composeapp.generated.resources.transactions_filter_hide_total
 import moneywallet.composeapp.generated.resources.transactions_filter_total_sum
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.helpers.toggle
 import ru.alexeystarchikov.moneywallet.models.KpiDrillDown
@@ -159,7 +159,7 @@ fun TransactionsListScreen(
     Scaffold(
         modifier = Modifier.imePadding() // for iOS
             .fillMaxSize(),
-        snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+        snackbarHost = { AppSnackbarHost() },
         topBar = {
             TopAppBar(
                 colors = topAppBarColorsDefault(),

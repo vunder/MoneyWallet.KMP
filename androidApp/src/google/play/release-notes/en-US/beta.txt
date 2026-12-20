@@ -7,3 +7,4 @@ New Dashboard:
 Dynamics in categories: line chart view
 Restore errors show the exact cause and a Contact support button
 Date pickers preselect and save the correct day in any time zone
+Tablets: messages no longer shown twice

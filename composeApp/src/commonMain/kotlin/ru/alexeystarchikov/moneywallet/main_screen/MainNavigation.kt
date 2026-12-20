@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -49,11 +48,11 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.domain.ListDetailExperimentAccessor
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.qualifier.named
 import ru.alexeystarchikov.moneywallet.ExternalUriHandler
-import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.Log
 import ru.alexeystarchikov.moneywallet.accounts.accountsNavigation
 import ru.alexeystarchikov.moneywallet.accounts.presentation.edit.UnsavedChangesGuard
@@ -96,6 +95,7 @@ import ru.alexeystarchikov.moneywallet.preferences.security.domain.PinEnterMode
 import ru.alexeystarchikov.moneywallet.preferences.security.presentation.PinEnterScreen
 import ru.alexeystarchikov.moneywallet.presentation.OnLifecycleEvent
 import ru.alexeystarchikov.moneywallet.projection.projectionNavigation
+import ru.alexeystarchikov.moneywallet.rememberSnackbarPaneNavEntryDecorator
 import ru.alexeystarchikov.moneywallet.reports.reportsNavigation
 import ru.alexeystarchikov.moneywallet.scheduledTransactions.history.scheduledTransactionsHistoryNavigation
 import ru.alexeystarchikov.moneywallet.synchronization.domain.service.AuthLayerWrapper
@@ -175,7 +175,8 @@ fun MainNavigation(
                 sharedTransitionScope = this,
                 entryDecorators = listOf(
                     rememberSaveableStateHolderNavEntryDecorator(),
-                    rememberFlowScopeNavEntryDecorator(backStack)
+                    rememberFlowScopeNavEntryDecorator(backStack),
+                    rememberSnackbarPaneNavEntryDecorator(backStack)
                 ),
                 sceneStrategies = listOf(
                     rememberAppListDetailSceneStrategy(listDetailEnabled),
@@ -398,7 +399,7 @@ private fun PinScreen(onUnlocked: () -> Unit) {
     PinBackHandler()
 
     Scaffold(
-        snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
+        snackbarHost = { AppSnackbarHost() },
     ) { innerPaddings ->
         val useBiometrics = runBlocking {
             viewModel.useBiometrics.first()

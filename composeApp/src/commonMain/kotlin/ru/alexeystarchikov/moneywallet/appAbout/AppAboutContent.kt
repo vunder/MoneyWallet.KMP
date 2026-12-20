@@ -16,7 +16,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -47,6 +46,7 @@ import moneywallet.composeapp.generated.resources.social_fb
 import moneywallet.composeapp.generated.resources.social_vk
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import ru.alexeystarchikov.moneywallet.AppSnackbarHost
 import ru.alexeystarchikov.moneywallet.BuildKonfig
 import ru.alexeystarchikov.moneywallet.LocalSnackbarHostState
 import ru.alexeystarchikov.moneywallet.presentation.BackNavigationButton
@@ -69,7 +69,7 @@ fun AppAboutContent(
 ) {
     Scaffold(
         modifier = modifier,
-        snackbarHost = { SnackbarHost(hostState = LocalSnackbarHostState.current) },
+        snackbarHost = { AppSnackbarHost() },
         floatingActionButton = {
             FloatingActionButton(onClick = onSendEmail) {
                 Icon(painterResource(Res.drawable.baseline_email_24), "")
