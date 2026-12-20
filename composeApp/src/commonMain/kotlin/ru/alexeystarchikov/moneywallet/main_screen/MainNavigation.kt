@@ -120,6 +120,7 @@ private const val TRANSITION_MILLIS = 700
 
 /**
  * @param otherDialogOpen whether a startup dialog is shown over the navigation; What's new waits for it
+ * @param launchUri data of the Android intent that started the app
  * @param onGoBack called when going back from the first screen of [backStack] (leaves the app)
  */
 @Composable
@@ -127,6 +128,7 @@ fun MainNavigation(
     backStack: NavBackStack<NavKey>,
     usePinProtection: Boolean,
     otherDialogOpen: Boolean,
+    launchUri: String? = null,
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
@@ -151,7 +153,7 @@ fun MainNavigation(
     }
 
     // Opened by a widget, notification, shortcut or link: What's new waits for the next normal launch
-    val openedForAction = rememberSaveable { mutableStateOf(isOpenedForAction(backStack)) }
+    val openedForAction = rememberSaveable { mutableStateOf(isOpenedForAction(backStack, launchUri)) }
 
     // The effect is produced only once, as `Unit` never changes
     DisposableEffect(Unit) {
@@ -410,13 +412,13 @@ fun MainNavigation(
             }
 
             val whatsNew by whatsNewViewModel.pending.collectAsState()
-            val canShowWhatsNew = canShowWhatsNew(
+            val whatsNewAllowed = canShowWhatsNew(
                 locked = locked.value,
                 mainScreenOnTop = backStack.lastOrNull() is MainRoutes.Main,
                 otherDialogOpen = otherDialogOpen,
                 openedForAction = openedForAction.value
             )
-            if (whatsNew.isNotEmpty() && canShowWhatsNew)
+            if (whatsNew.isNotEmpty() && whatsNewAllowed)
                 WhatsNewDialog(notes = whatsNew, onDismiss = whatsNewViewModel::dismiss)
         }
     }

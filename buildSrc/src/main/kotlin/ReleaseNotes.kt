@@ -12,6 +12,9 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.work.DisableCachingByDefault
 import java.io.File
 
+const val STORE_RELEASE_NOTES_PATH = "androidApp/src/google/play/release-notes"
+const val RELEASE_NOTES_ARCHIVE_PATH = "release-notes-archive"
+
 /**
  * "What's new" texts.
  *

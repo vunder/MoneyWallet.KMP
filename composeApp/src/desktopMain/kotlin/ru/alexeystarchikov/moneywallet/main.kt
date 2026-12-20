@@ -369,7 +369,7 @@ fun main() {
                 )
             }
 
-            App()
+            App(otherDialogOpen = showAnalyticsDialog.value || versionUpdateInfo != null)
         }
     }
 }

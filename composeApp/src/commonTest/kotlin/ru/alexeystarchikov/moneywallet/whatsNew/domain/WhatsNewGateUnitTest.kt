@@ -32,6 +32,10 @@ class WhatsNewGateUnitTest {
     fun `normal launch is not an action`() = assertFalse(isOpenedForAction(listOf(MainRoutes.Main())))
 
     @Test
+    fun `launch by the QR scan shortcut is an action although it opens the main screen`() =
+        assertTrue(isOpenedForAction(listOf(MainRoutes.Main()), launchUri = "SCAN_QR_CODE"))
+
+    @Test
     fun `launch with a screen on top or with a tab is an action`() {
         assertTrue(isOpenedForAction(listOf(MainRoutes.Main(), MainRoutes.Calendar)))
         assertTrue(isOpenedForAction(listOf(MainRoutes.Main(tab = "schedule"))))

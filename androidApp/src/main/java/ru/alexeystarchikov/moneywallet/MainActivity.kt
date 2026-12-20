@@ -118,10 +118,13 @@ class MainActivity : ComposableActivityBase() {
         onScanActivityResult(this, requestCode, resultCode, data)
     }
 
+    private val wrongStoreDialogOpen = mutableStateOf(false)
+
     override fun onSettingContent(savedInstanceState: Bundle?) {
         setActivityProvider { this }
 
         if (!appStoreCheck.checkCurrentStore(this)) {
+            wrongStoreDialogOpen.value = true
             AlertDialog.Builder(this)
                 .setTitle("App store is invalid")
                 .setMessage("Looks like application was installed from the wrong application store. You need to install it from the ${BuildConfig.FLAVOR} store\nPlease create database backup before reinstalling the app")
@@ -156,6 +159,7 @@ class MainActivity : ComposableActivityBase() {
                     }
                 }
                 .setNegativeButton(R.string.dialog_ignore, null)
+                .setOnDismissListener { wrongStoreDialogOpen.value = false }
                 .show()
         }
 
@@ -320,7 +324,9 @@ class MainActivity : ComposableActivityBase() {
                 MainNavigation(
                     backStack = backStack,
                     usePinProtection = passwordProtection && (isRoot || lockInBackground),
-                    otherDialogOpen = databaseUpdateVersion.value.isNotBlank() ||
+                    launchUri = intent.dataString,
+                    otherDialogOpen = wrongStoreDialogOpen.value ||
+                        databaseUpdateVersion.value.isNotBlank() ||
                         showAnalyticsDialog.value ||
                         showAppRateDialog.value,
                     onGoBack = { onBackPressedDispatcher.onBackPressed() },

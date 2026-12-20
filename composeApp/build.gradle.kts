@@ -39,8 +39,8 @@ file("${rootDir.toPath()}/iosApp/Configuration/Version.xcconfig").outputStream()
     }
 
 val generateReleaseNotes = tasks.register<GenerateReleaseNotesTask>("generateReleaseNotes") {
-    notesDir = rootProject.layout.projectDirectory.dir("androidApp/src/google/play/release-notes")
-    archiveDir = rootProject.layout.projectDirectory.dir("release-notes-archive")
+    notesDir = rootProject.layout.projectDirectory.dir(STORE_RELEASE_NOTES_PATH)
+    archiveDir = rootProject.layout.projectDirectory.dir(RELEASE_NOTES_ARCHIVE_PATH)
     version = appVersion
     outputDir = layout.buildDirectory.dir("generated/releaseNotes/commonMain/kotlin")
 }

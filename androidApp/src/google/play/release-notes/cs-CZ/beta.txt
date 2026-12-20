@@ -7,4 +7,4 @@ Nový Přehled:
 Dynamika v kategoriích: čárový graf
 Chyby obnovy ukazují příčinu a tlačítko pro kontakt s podporou
 Výběr data: správný den v každém časovém pásmu
-Co je nového po aktualizaci
+Co je nového po aktualizaci a v About

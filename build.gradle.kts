@@ -98,8 +98,8 @@ tasks.withType<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 //    }
 }
 
-val storeReleaseNotesDir = layout.projectDirectory.dir("androidApp/src/google/play/release-notes")
-val releaseNotesArchiveDir = layout.projectDirectory.dir("release-notes-archive")
+val storeReleaseNotesDir = layout.projectDirectory.dir(STORE_RELEASE_NOTES_PATH)
+val releaseNotesArchiveDir = layout.projectDirectory.dir(RELEASE_NOTES_ARCHIVE_PATH)
 
 tasks.register<ArchiveReleaseNotesTask>("archiveReleaseNotes") {
     group = "release notes"

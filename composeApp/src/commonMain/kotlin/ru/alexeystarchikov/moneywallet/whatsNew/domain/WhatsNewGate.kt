@@ -11,6 +11,10 @@ fun canShowWhatsNew(
     openedForAction: Boolean
 ): Boolean = !locked && mainScreenOnTop && !otherDialogOpen && !openedForAction
 
-/** Whether the app was started by a widget, notification or shortcut rather than normally. */
-fun isOpenedForAction(initialBackStack: List<NavKey>): Boolean =
-    initialBackStack.singleOrNull() != MainRoutes.Main()
+/**
+ * Whether the app was started by a widget, notification or shortcut rather than normally.
+ *
+ * @param launchUri data of the Android launch intent; not every one opens a screen (QR scan shortcut)
+ */
+fun isOpenedForAction(initialBackStack: List<NavKey>, launchUri: String? = null): Boolean =
+    !launchUri.isNullOrBlank() || initialBackStack.singleOrNull() != MainRoutes.Main()
