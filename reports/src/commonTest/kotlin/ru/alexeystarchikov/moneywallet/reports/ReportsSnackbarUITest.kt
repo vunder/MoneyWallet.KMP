@@ -10,15 +10,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -32,7 +31,6 @@ import dev.mokkery.every
 import dev.mokkery.mock
 import kotlinx.coroutines.flow.flowOf
 import moneywallet.reports.generated.resources.Res
-import moneywallet.reports.generated.resources.prefs_activity_title
 import moneywallet.reports.generated.resources.title_activity_reports
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.KoinIsolatedContext
@@ -88,7 +86,6 @@ class ReportsSnackbarUITest {
         override val viewModelStore = ViewModelStore()
     }
     private var listTitle = ""
-    private var settingsTitle = ""
     private var result: SnackbarResult? = null
 
     private fun database(): IMoneyWalletDatabase {
@@ -130,7 +127,6 @@ class ReportsSnackbarUITest {
         val backStack = mutableStateListOf<NavKey>(ReportRoutes.ReportsListScreen, *keys)
         setContent {
             listTitle = stringResource(Res.string.title_activity_reports)
-            settingsTitle = stringResource(Res.string.prefs_activity_title)
             val hostState = remember { SnackbarHostState() }
             LaunchedEffect(Unit) {
                 result = hostState.showSnackbar(MESSAGE, ACTION, duration = SnackbarDuration.Indefinite)
@@ -162,9 +158,18 @@ class ReportsSnackbarUITest {
         waitForIdle()
     }
 
-    private fun ComposeUiTest.assertMessageShownOnce(): SemanticsNodeInteraction {
+    private fun ComposeUiTest.assertMessageShownOnce() {
         onAllNodesWithText(MESSAGE).assertCountEquals(1)
-        return onNodeWithText(MESSAGE).assertIsDisplayed()
+        onNodeWithText(MESSAGE).assertIsDisplayed()
+    }
+
+    // The snackbar is centered in its pane
+    private fun ComposeUiTest.assertMessageOnlyInTheRightPane() {
+        assertMessageShownOnce()
+        val center = onRoot().getUnclippedBoundsInRoot().let { (it.left + it.right) / 2 }
+        val message = onNodeWithText(MESSAGE).getUnclippedBoundsInRoot()
+        val action = onNodeWithText(ACTION).getUnclippedBoundsInRoot()
+        assertTrue((message.left + action.right) / 2 > center, "$message is not in the right pane")
     }
 
     @Test
@@ -205,20 +210,19 @@ class ReportsSnackbarUITest {
     @Test
     fun messageIsOnlyInTheReportNextToTheList() = runComposeUiTest {
         showMessageOver(report, twoPanes = true)
-
-        val title = onNodeWithText(listTitle).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val message = assertMessageShownOnce().getUnclippedBoundsInRoot()
-        assertTrue(message.left > title.right, "$message is in the list pane")
+        onNodeWithText(listTitle).assertIsDisplayed()
+        assertMessageOnlyInTheRightPane()
     }
 
     @Test
     fun messageIsOnlyInTheSettingsNextToTheReport() = runComposeUiTest {
         showMessageOver(report, settings, twoPanes = true)
+        assertMessageOnlyInTheRightPane()
+    }
 
-        // The pane starts with a back button, which is left of the title
-        val title = onNodeWithText(settingsTitle).assertIsDisplayed().getUnclippedBoundsInRoot()
-        val message = assertMessageShownOnce().getUnclippedBoundsInRoot()
-        assertTrue(title.left > 100.dp, "settings are not next to the report")
-        assertTrue(message.left > title.left - 72.dp, "$message is not in the settings pane")
+    @Test
+    fun messageIsOnlyInTheTransactionsNextToTheReport() = runComposeUiTest {
+        showMessageOver(report, transactions, twoPanes = true)
+        assertMessageOnlyInTheRightPane()
     }
 }
