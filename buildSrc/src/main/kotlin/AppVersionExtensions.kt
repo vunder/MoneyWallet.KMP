@@ -52,6 +52,14 @@ fun Project.getVersionTag(): String {
     }
 }
 
+/** Short version of the line before [versionTag], or null for the first one. */
+fun Project.getPreviousVersionTag(versionTag: String): String? = try {
+    runCommand("git describe --tags --abbrev=0 --exclude=*.*.* $versionTag^")
+} catch (ex: Exception) {
+    println(ex)
+    null
+}
+
 fun Project.getSemanticVersion(): String {
     try {
         val appFullVersion = getFullVersion()

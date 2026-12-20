@@ -97,3 +97,22 @@ tasks.withType<com.github.benmanes.gradle.versions.updates.DependencyUpdatesTask
 //        isNonStable(candidate.version) || isHuaweiModule(candidate.module)
 //    }
 }
+
+val storeReleaseNotesDir = layout.projectDirectory.dir("androidApp/src/google/play/release-notes")
+val releaseNotesArchiveDir = layout.projectDirectory.dir("release-notes-archive")
+
+tasks.register<ArchiveReleaseNotesTask>("archiveReleaseNotes") {
+    group = "release notes"
+    description = "Moves beta.txt of every locale to the archive; run just before tagging a new version line"
+    notesDir = storeReleaseNotesDir
+    archiveDir = releaseNotesArchiveDir
+    version = provider { getVersionTag() }
+}
+
+tasks.register<CheckReleaseNotesTask>("checkReleaseNotes") {
+    group = "release notes"
+    description = "Fails when beta.txt is empty or left over from the previous version line"
+    notesDir = storeReleaseNotesDir
+    archiveDir = releaseNotesArchiveDir
+    previousVersion = provider { getPreviousVersionTag(getVersionTag()) }
+}

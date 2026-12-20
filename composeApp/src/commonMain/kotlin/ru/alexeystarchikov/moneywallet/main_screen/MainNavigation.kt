@@ -108,18 +108,25 @@ import ru.alexeystarchikov.moneywallet.viewModels.CategoriesViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ProjectsViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.ReceiversViewModel
 import ru.alexeystarchikov.moneywallet.viewModels.TagsViewModel
+import ru.alexeystarchikov.moneywallet.whatsNew.application.WhatsNewViewModel
+import ru.alexeystarchikov.moneywallet.whatsNew.domain.canShowWhatsNew
+import ru.alexeystarchikov.moneywallet.whatsNew.domain.isOpenedForAction
+import ru.alexeystarchikov.moneywallet.whatsNew.presentation.WhatsNewDialog
+import ru.alexeystarchikov.moneywallet.whatsNew.presentation.WhatsNewHistoryContent
 import kotlin.time.Duration.Companion.seconds
 
 // Same as the Navigation 2 NavHost defaults
 private const val TRANSITION_MILLIS = 700
 
 /**
+ * @param otherDialogOpen whether a startup dialog is shown over the navigation; What's new waits for it
  * @param onGoBack called when going back from the first screen of [backStack] (leaves the app)
  */
 @Composable
 fun MainNavigation(
     backStack: NavBackStack<NavKey>,
     usePinProtection: Boolean,
+    otherDialogOpen: Boolean,
     onGoBack: () -> Unit,
     tabChangeCallBack: () -> Unit
 ) {
@@ -143,12 +150,18 @@ fun MainNavigation(
         }
     }
 
+    // Opened by a widget, notification, shortcut or link: What's new waits for the next normal launch
+    val openedForAction = rememberSaveable { mutableStateOf(isOpenedForAction(backStack)) }
+
     // The effect is produced only once, as `Unit` never changes
     DisposableEffect(Unit) {
         // Opens deep links arriving while the app is running (iOS, desktop)
         ExternalUriHandler.listener = { uri ->
             DeepLinkParser.parse(uri)
-                ?.let { navigator.navigate(it) }
+                ?.let {
+                    openedForAction.value = true
+                    navigator.navigate(it)
+                }
                 ?: Log.d("MainNavigation", "Unknown deep link: $uri")
         }
         // Removes the listener when the composable is no longer active
@@ -156,6 +169,9 @@ fun MainNavigation(
             ExternalUriHandler.listener = null
         }
     }
+
+    val whatsNewViewModel = koinViewModel<WhatsNewViewModel>()
+    LaunchedEffect(Unit) { whatsNewViewModel.load() }
 
     val goBack = {
         if (!navigator.navigateUp())
@@ -271,9 +287,14 @@ fun MainNavigation(
                             onOpenVkPage = viewModel::openVkPage,
                             onOpenFbPage = viewModel::openFbPage,
                             onOpenUserGuide = viewModel::openUserGuide,
+                            onOpenWhatsNew = { navigator.navigate(MainRoutes.WhatsNew) },
                             onGoBack = goBack,
                             titleModifier = Modifier.sharedPreferenceTitle(PreferenceScreen.AppAbout)
                         )
+                    }
+
+                    entry<MainRoutes.WhatsNew>(metadata = ListDetailPanes.detailPane(PREFERENCES_PANES)) {
+                        WhatsNewHistoryContent(notes = whatsNewViewModel.history, onGoBack = goBack)
                     }
 
                     transactionsNavigation(navigator)
@@ -387,6 +408,16 @@ fun MainNavigation(
             if (locked.value) {
                 PinScreen(onUnlocked = { locked.value = false })
             }
+
+            val whatsNew by whatsNewViewModel.pending.collectAsState()
+            val canShowWhatsNew = canShowWhatsNew(
+                locked = locked.value,
+                mainScreenOnTop = backStack.lastOrNull() is MainRoutes.Main,
+                otherDialogOpen = otherDialogOpen,
+                openedForAction = openedForAction.value
+            )
+            if (whatsNew.isNotEmpty() && canShowWhatsNew)
+                WhatsNewDialog(notes = whatsNew, onDismiss = whatsNewViewModel::dismiss)
         }
     }
 }

@@ -85,6 +85,29 @@ class ApplicationPreferenceAccessorImplUnitTest : PreferenceAccessorImplUnitTest
     }
 
     @Test
+    fun `whatsNewSeenVersionFlow should be null by default`() = runTest {
+        assertEquals(null, sut.whatsNewSeenVersionFlow.first())
+    }
+
+    @Test
+    fun `setWhatsNewSeenVersion should keep the version`() = runTest {
+        sut.setWhatsNewSeenVersion("3.12")
+
+        assertEquals("3.12", sut.whatsNewSeenVersionFlow.first())
+    }
+
+    @Test
+    fun `seen What's new version should not be in the backup and should survive a restore`() = runTest {
+        sut.setWhatsNewSeenVersion("3.12")
+
+        val backup = sut.backup()
+        sut.restore(emptyList())
+
+        assertTrue(backup.none { it.value == "3.12" })
+        assertEquals("3.12", sut.whatsNewSeenVersionFlow.first())
+    }
+
+    @Test
     fun `readyToRestore should set key`() = runTest {
         sut.readyToRestore()
 

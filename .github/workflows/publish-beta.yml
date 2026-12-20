@@ -34,6 +34,12 @@ jobs:
           fetch-depth: 0
       - id: v # same as getSemanticVersion() in buildSrc: 3.12-179-gabc -> 3.12.179
         run: d=$(git describe --tags --long --exclude='*.*.*'); d=${d%-*}; echo "version=${d//-/.}" | tee -a "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup
+        with:
+          ci-files: ${{ secrets.CI_FILES }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Check release notes # every Target waits for this job
+        run: ./gradlew --console=plain checkReleaseNotes
 
   google:
     needs: version

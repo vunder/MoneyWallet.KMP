@@ -243,6 +243,10 @@ fun App() {
             MainNavigation(
                 backStack = backStack,
                 usePinProtection = passwordProtection,
+                otherDialogOpen = databaseUpdateVersion.value.isNotBlank() ||
+                    syncConflictOptions.value != null ||
+                    (showListDetailFeedback && isWideWindow) ||
+                    showAppRateDialog.value,
                 onGoBack = { appGoBack = true },
                 tabChangeCallBack = {}
             )

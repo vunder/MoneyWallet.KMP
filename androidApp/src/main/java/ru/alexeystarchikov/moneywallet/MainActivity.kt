@@ -320,6 +320,9 @@ class MainActivity : ComposableActivityBase() {
                 MainNavigation(
                     backStack = backStack,
                     usePinProtection = passwordProtection && (isRoot || lockInBackground),
+                    otherDialogOpen = databaseUpdateVersion.value.isNotBlank() ||
+                        showAnalyticsDialog.value ||
+                        showAppRateDialog.value,
                     onGoBack = { onBackPressedDispatcher.onBackPressed() },
                     tabChangeCallBack = ::cancelExitConfirmation
                 )
