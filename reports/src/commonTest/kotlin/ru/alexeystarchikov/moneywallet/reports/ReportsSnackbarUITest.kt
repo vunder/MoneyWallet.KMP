@@ -163,13 +163,13 @@ class ReportsSnackbarUITest {
         onNodeWithText(MESSAGE).assertIsDisplayed()
     }
 
-    // The snackbar is centered in its pane
+    // A snackbar is centered in its pane, so in a single pane the space on both sides is about equal
     private fun ComposeUiTest.assertMessageOnlyInTheRightPane() {
         assertMessageShownOnce()
-        val center = onRoot().getUnclippedBoundsInRoot().let { (it.left + it.right) / 2 }
-        val message = onNodeWithText(MESSAGE).getUnclippedBoundsInRoot()
-        val action = onNodeWithText(ACTION).getUnclippedBoundsInRoot()
-        assertTrue((message.left + action.right) / 2 > center, "$message is not in the right pane")
+        val spaceLeft = onNodeWithText(MESSAGE).getUnclippedBoundsInRoot().left
+        val spaceRight =
+            onRoot().getUnclippedBoundsInRoot().right - onNodeWithText(ACTION).getUnclippedBoundsInRoot().right
+        assertTrue(spaceLeft > spaceRight * 2, "left: $spaceLeft, right: $spaceRight")
     }
 
     @Test
