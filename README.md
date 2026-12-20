@@ -69,11 +69,16 @@ Example: `3.13` is out, `3.14` starts.
 
 Add user-visible changes to `androidApp/src/google/play/release-notes/{en-US,ru-RU,cs-CZ}/beta.txt`, under 500 characters per locale.
 
-The same text goes to the stores and to the in-app "What's new", on all platforms. If a change is for one platform only, name the platform.
+The same text is used in:
+
+- the in-app "What's new" on all platforms, so if a change is for one platform only, name the platform
+- Google Play and Huawei AppGallery (all three locales) and RuStore (Russian only)
+
+CI sends no notes to TestFlight, the App Store or the Mac App Store: enter them by hand in App Store Connect.
 
 ### 3. Publish a Beta
 
-Run Actions → Publish beta on `master` (details below). Before building anything, it runs `checkReleaseNotes`, which fails if in any locale:
+Run Actions → Publish beta on `master` (details below). After the tests and before building any Target, it runs `checkReleaseNotes`, which fails if in any locale:
 
 - `beta.txt` is empty
 - the previous version is missing from `release-notes-archive/`
